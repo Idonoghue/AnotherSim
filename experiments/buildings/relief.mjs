@@ -107,8 +107,10 @@ float beds(vec2 p, float z) {
 vec3 parts(vec2 p, float z, vec4 m) {
   vec4 s = textureLod(shapesT, p / ${TILE}., lod), t = textureLod(shapesT, vec2(p.y, -p.x) / ${TILE * 1.37}, lod);
   float seat = m.b * .55;
-  return vec3(m.r * (.1 + .6 * s.r) + seat, m.g * t.g + (m.g > .02 ? seat : 0.), m.b > .01 ? m.b * (beds(p, z) * .6 + 1.05 * s.b) : 0.)
-    + m.a;
+  float rock = 0.;
+  // A real branch: both sides of ?: are worked out on this chip, and most ground has no rock.
+  if (m.b > .01) rock = m.b * (beds(p, z) * .6 + 1.05 * s.b);
+  return vec3(m.r * (.1 + .6 * s.r) + seat, m.g * t.g + (m.g > .02 ? seat : 0.), rock) + m.a;
 }
 float top(vec3 h) { return max(h.x, max(h.y, h.z)); }
 float above(vec2 p, float z) { return top(parts(p, z, mapped(p))); }
@@ -199,6 +201,9 @@ void main() {
   ivec2 c0 = ivec2(floor(middle / spacing));
   float front = 1e9;
   o = vec4(0.);
+  // Ground and height to pixels, worked out once for all the strokes.
+  vec2 toX = (right.xy + rise * right.z) * org.z, toY = (vup.xy + rise * vup.z) * org.z, leanX = right.xy * org.z, leanY = vup.xy * .7 * org.z;
+  float upX = right.z * org.z, upY = vup.z * org.z;
   for (int k = 0; k < 25; k++) {
     ivec2 c = c0 + ivec2(k % 5, k / 5) - 2;
     uint h = uint(c.x) * 374761393u ^ uint(c.y) * 668265263u;
@@ -206,13 +211,15 @@ void main() {
     vec4 r = vec4(h & 255u, (h >> 8) & 255u, (h >> 16) & 255u, h >> 24) / 255.;
     vec2 root = (vec2(c) + r.xy) * spacing, away = root - p.xy;
     // Where the root is on screen, in pixels from this one.
-    vec3 v = vec3(away, dot(rise, away));
-    float x = dot(v, right) * org.z, y = dot(v, vup) * org.z;
+    float x = dot(away, toX), y = dot(away, toY);
     if (y > .5 || y > front) continue;
     vec2 lean = bend + (vec2(r.z, fract(r.w * 7.3 + r.x)) - .5) * .9;
-    float tall = longest * (.6 + .4 * r.w), tx = dot(vec3(lean, 1.), right) * tall * org.z, ty = dot(vec3(lean * .7, 1.), vup) * tall * org.z;
+    float tall = longest * (.6 + .4 * r.w), tx = (dot(lean, leanX) + upX) * tall, ty = (dot(lean, leanY) + upY) * tall;
     // As tall as a stroke gets. Then ask the map how tall it is here.
     if (ty < 1. || -y > ty || abs(x) > abs(tx) + 1.) continue;
+    // Wherever its height ends up, it crosses this row between these two places.
+    float part = max(0., -y) / ty, a = x + tx * part * part, b = x + tx * part;
+    if (a * b > 0. && min(abs(a), abs(b)) > .76) continue;
     vec4 m = mapped(root);
     float size = max(smoothstep(.08, .6, m.r), .7 * smoothstep(.15, .6, m.g)), up = max(0., -y) / max(.01, ty * size);
     if (size < .12 || up > 1. || abs(x + tx * size * up * up) > mix(.75, .4, up)) continue;
@@ -225,21 +232,36 @@ export const PAINT = POINT + `
 uniform sampler2D traced, strokes;
 layout(location=0) out vec4 a;
 layout(location=1) out vec4 b;
+#ifdef MAPPING
+layout(location=2) out vec4 tilt;   // of the smooth ground, and how many flowers
+layout(location=3) out vec4 colour; // stored as its square root, which keeps dark soil smooth in 8 bits
+#else
+uniform sampler2D colourT, tiltT;
+uniform vec2 colourAt; // corner and size of the stored colours
+uniform float colourSize;
+#endif
 void main() {
 #ifdef MAPPING
   vec3 at = vec3(mapAt.xy + gl_FragCoord.xy * mapAt.w, 0.), m;
   float w;
   at.z = hgt(at.xy);
-  groundAt(at, m, w);
+  colour = vec4(sqrt(groundAt(at, m, w)), w * 10.);
   a = cover * vec4(.5, .5, 1., 1.);
   b = vec4(at.z);
+  tilt = vec4(m.xy / m.z, flowering, 0.);
 #else
   vec4 T = texelFetch(traced, ivec2(gl_FragCoord.xy), 0);
   if (T.w == 0.) discard;
   uvec4 id = texelFetch(ident, ivec2(gl_FragCoord.xy), 0);
   vec3 p = point(id.x), q = p - fwd * T.z, n;
   float pool, open = (floor(T.w) - 1.) / 31., z0 = base(q.xy) + ((id.w & 0xffffffu) == 0xffffffu ? p.z - base(p.xy) : 0.);
-  vec3 c = groundAt(vec3(q.xy, z0), n, pool);
+  // Colour depends on the place alone, so it is worked out once for the whole
+  // view and looked up here. Working it out for every pixel was the dearest pass.
+  vec4 kept = textureLod(colourT, (q.xy - colourAt) * colourSize, 0.), lie = textureLod(tiltT, (q.xy - mapAt.xy) * mapAt.z, 0.);
+  vec3 c = kept.rgb * kept.rgb;
+  pool = kept.a * .1;
+  flowering = lie.z;
+  n = pool > .06 ? vec3(0., 0., 1.) : normalize(vec3(lie.xy, 1.));
   vec2 slope = T.xy, incline = n.xy / n.z;
 #ifdef LEAN
   // Slopes look flat at their true angle. Light them as if they leaned further.

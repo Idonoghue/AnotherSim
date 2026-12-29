@@ -6,7 +6,7 @@ import { viewMat } from './gpu.mjs';
 import { LIGHT } from './light.mjs';
 import { Fx, LIGHTS } from './fx-gl.mjs';
 import { Fire } from './blaze.mjs';
-import { programs } from './orbit-shaders.mjs';
+import { LAYERS, programs } from './orbit-shaders.mjs';
 import { MAP } from './relief.mjs';
 import { loadCity, triangles } from './orbit-city.mjs';
 
@@ -81,6 +81,7 @@ function sunlight(g, city, radius, size, interval, hz, sun, still) {
   function local(fx, models, full) {
     fx.pass?.('localShadow');
     const live = map('changing', fx.sun, 117, 2048);
+    if (!city.events.length) return live; // nothing here ever changes
     raster(live, models, true);
     fx.pass?.('debrisShadow');
     for (const f of fx.falls) {
@@ -94,20 +95,29 @@ function sunlight(g, city, radius, size, interval, hz, sun, still) {
 
 // Where grass, brush and rock stand and how high, and the smooth ground under
 // them. Drawn once: only the shapes within it are followed every frame.
-function reliefMap(g, p, { mid, maps }, radius) {
+function reliefMap(g, p, { mid, maps, height }, radius, inView, ppm) {
   const gl = g.gl, side = Math.min(4096, Math.ceil(2 * radius / MAP)), step = 2 * radius / side;
-  const coverT = g.tex(side, side, gl.RGBA8, 0, true), heightT = g.tex(side, side, gl.R32F, 0, true), f = g.fbo([coverT, heightT]);
+  const coverT = g.tex(side, side, gl.RGBA8, 0, true), heightT = g.tex(side, side, gl.R32F, 0, true), tiltT = g.tex(side, side, gl.RGBA16F, 0, true), f = g.fbo([coverT, heightT, tiltT]);
   const mapAt = [mid[0] - radius, mid[1] - radius, 1 / (2 * radius), step];
   gl.viewport(0, 0, side, side);
   gl.disable(gl.DEPTH_TEST);
   g.quad(p.map, { ...maps, noiseTex: p.noiseTex, mapAt });
+  // Colour, finer than the pixels that will read it, wherever the camera can see.
+  // Ground above or below the middle of the view shows from further off.
+  let hill = 0;
+  for (let x = -radius; x <= radius; x += 8) for (let y = -radius; y <= radius; y += 8) hill = Math.max(hill, Math.abs(height(mid[0] + x, mid[1] + y) - mid[2]));
+  const far = Math.min(radius, inView + hill + 3), fine = Math.min(6144, Math.ceil(2 * far * ppm * 1.7));
+  const colourT = g.tex(fine, fine, gl.RGBA8, 0, true), colourF = g.fbo([null, null, null, colourT]), colourAt = [mid[0] - far, mid[1] - far];
+  gl.viewport(0, 0, fine, fine);
+  g.quad(p.map, { ...maps, noiseTex: p.noiseTex, mapAt: [...colourAt, 1 / (2 * far), 2 * far / fine] });
+  gl.viewport(0, 0, side, side);
   const spare = g.tex(side, side, gl.RGBA8), across = g.fbo([spare]), up = g.fbo([coverT]);
   gl.bindFramebuffer(gl.FRAMEBUFFER, across);
   g.quad(p.taper, { coverT, along: [1, 0], pace: step });
   gl.bindFramebuffer(gl.FRAMEBUFFER, up);
   g.quad(p.taper, { coverT: spare, along: [0, 1], pace: step });
-  g.free(f, across, up, spare);
-  return { coverT, heightT, shapesT: p.shapes, mapAt };
+  g.free(f, across, up, spare, colourF);
+  return { coverT, heightT, tiltT, colourT, colourAt, colourSize: 1 / (2 * far), shapesT: p.shapes, mapAt };
 }
 
 export function damageStage(time, hit) {
@@ -154,7 +164,8 @@ function incident(fx, city, dt) {
 }
 
 // Everything that can come into view as the camera turns in place, with room for shadows.
-export const reach = (cam, w, h) => Math.ceil(Math.hypot(w, h / Math.abs(cam.fwd[2])) * .5 / cam.ppm + 60);
+const inView = (cam, w, h) => Math.hypot(w, h / Math.abs(cam.fwd[2])) * .5 / cam.ppm;
+export const reach = (cam, w, h) => Math.ceil(inView(cam, w, h) + 60);
 
 // town: makes a planned town (orbit-town.mjs) to use in place of the packed
 // blocks. scale: 1 for the zoom's own pixels a metre. sunAt, turnAt: light and
@@ -172,9 +183,14 @@ export function district(g, bytes, { w, h, zoom, shadow = 4096, interval = 10, r
     return cam;
   };
   const gl = g.gl, cam = orbit(0);
+  // OpenGL takes a flat value from a triangle's last corner, Direct3D from its
+  // first. Chrome on Windows hides that with an extra shader stage on every draw,
+  // which cost 40% of the geometry. All three corners agree here, so either will do.
+  const corner = gl.getExtension('WEBGL_provoking_vertex');
+  if (corner) corner.provokingVertexWEBGL(corner.FIRST_VERTEX_CONVENTION_WEBGL);
   const radius = reach(cam, w, h);
   const city = town ? town(radius) : loadCity(g, bytes, radius), { mid, mats, floorZ, stats, planned } = city;
-  const p = programs(g, { planned, ...checks }), fx = new Fx(g, null, { cam, sun: sunAt(0), crowded: true });
+  const p = programs(g, { planned, quiet: !city.events.length, ...checks }), fx = new Fx(g, null, { cam, sun: sunAt(0), crowded: true });
   const shadows = sunlight(g, city, radius, shadow, interval, hz, sunAt, stillSun);
   // Precompute the two endpoints outside the timing loop. There is no
   // directional shadow baked into either of these diffuse sky fields.
@@ -189,14 +205,14 @@ export function district(g, bytes, { w, h, zoom, shadow = 4096, interval = 10, r
   stats.skyMB = Math.round((before.bytes + (after === before ? 0 : after.bytes)) / 1e6);
   stats.radius = radius;
   const ident = g.tex(w, h, gl.RGBA32UI), z = g.tex(w, h, gl.DEPTH_COMPONENT24);
-  const relief = p.map && reliefMap(g, p, city, radius);
+  const relief = p.map && reliefMap(g, p, city, radius, inView(cam, w, h), cam.ppm);
   const seeds = checks.fullSeed && g.tex(w, h, gl.R32UI);
   const paint = planned && [0, 1].map(() => g.tex(w, h, gl.RGBA16F)), paintF = planned && g.fbo(paint);
   const traced = relief && g.tex(w, h, gl.RGBA16F), tracedF = relief && g.fbo([traced]);
   const strokes = relief && g.tex(w, h, gl.RGBA8), strokesF = relief && g.fbo([strokes]);
   const vis = g.fbo(seeds ? [ident, seeds] : [ident], z), rgb = g.tex(w, h, gl.RGBA16F);
   const scene = { f: g.fbo([rgb], z), t: rgb, z };
-  const raw = g.tex(w, h, gl.RGBA16F), rawF = g.fbo([raw]);
+  const raw = g.tex(w, h, gl.RGBA16F), sorted = planned && g.tex(w, h, gl.DEPTH_COMPONENT24), rawF = g.fbo([raw], sorted), depths = planned && g.tex(w, h, gl.R32F), sortF = planned && g.fbo([depths], sorted);
   const histories = [0, 1].map(() => {
     const t = g.tex(w, h, gl.RGBA16F, 0, true);
     return { t, f: g.fbo([rgb, t]) };
@@ -248,10 +264,14 @@ export function district(g, bytes, { w, h, zoom, shadow = 4096, interval = 10, r
       pass?.('city');
       gl.bindFramebuffer(gl.FRAMEBUFFER, vis);
       gl.viewport(0, 0, w, h);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.disable(gl.BLEND);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true); // a still sun in a quiet town draws no shadow map first
       gl.clearBufferuiv(gl.COLOR, 0, ZERO);
       if (seeds) gl.clearBufferuiv(gl.COLOR, 1, ZERO);
       gl.clearBufferfv(gl.DEPTH, 0, ONE);
-      const work = city.draw(M, p.fixed);
+      const work = city.draw(M, p.fixed, fwd);
       for (const m of state.models) {
         gl.uniform1i(p.fixed.u.first.l, m.first);
         g.draw(m);
@@ -266,17 +286,19 @@ export function district(g, bytes, { w, h, zoom, shadow = 4096, interval = 10, r
       }
       work.tris += debris;
       if (planned) {
-        pass?.('ground');
         gl.disable(gl.DEPTH_TEST);
         const over = { ident, eye: mid, org, right, vup, fwd, noiseTex, lod: Math.max(0, Math.log2(32 / ppm) - .7), spacing: Math.max(.2, (checks.tune?.spacing ?? 2.6) / ppm), ...relief };
         if (relief) {
+          pass?.('trace');
           gl.bindFramebuffer(gl.FRAMEBUFFER, tracedF);
           gl.clearBufferfv(gl.COLOR, 0, new Float32Array(4));
           g.quad(p.trace, { ...over, sunward: fx.sun, still: frame % 16 });
+          pass?.('strokes');
           gl.bindFramebuffer(gl.FRAMEBUFFER, strokesF);
           gl.clearBufferfv(gl.COLOR, 0, new Float32Array(4));
           g.quad(p.strokes, { ...over, traced });
         }
+        pass?.('ground');
         gl.bindFramebuffer(gl.FRAMEBUFFER, paintF);
         if (relief) gl.clearBufferfv(gl.COLOR, 1, new Float32Array(4));
         g.quad(p.ground, { ...over, ...city.maps, traced, strokes });
@@ -288,22 +310,40 @@ export function district(g, bytes, { w, h, zoom, shadow = 4096, interval = 10, r
       const next = histories[frame % 2], prev = histories[1 - frame % 2];
       gl.bindFramebuffer(gl.FRAMEBUFFER, rawF);
       gl.disable(gl.DEPTH_TEST);
-      g.quad(p.shade, {
+      const light = {
         ...S, ...g.light(DAY), ...(fx.falls[0]?.U || dummy),
         ident, noiseTex, mats, floorZ, burns: state.burns, lamps, lamp: fx.lamp,
         eye: mid, org, right, vup, fwd,
         ...(planned && { objects: city.objects, groundA: paint[0], groundN: paint[1] }), ...(seeds && { seeds }),
-        ...(p.shade.u.turn && { turn: frame % 16 * .618034 % 1 }),
+        depthT: depths, turn: frame % 16 * .618034 % 1,
         sk: sky.t, ok: sky.k, lo: sky.lo, sz: sky.sz, cell: sky.cell,
-      });
+      };
+      if (planned) {
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(true);
+        gl.depthFunc(gl.ALWAYS);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, sortF);
+        g.quad(p.sort, light);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, rawF);
+        gl.clearBufferfv(gl.COLOR, 0, new Float32Array(4));
+        gl.depthMask(false);
+        gl.depthFunc(gl.EQUAL);
+        g.quad(p.litGround, { ...light, layer: LAYERS.ground });
+        g.quad(p.litLeaves, { ...light, layer: LAYERS.leaves });
+        g.quad(p.litSolid, { ...light, layer: LAYERS.solid });
+        gl.depthFunc(gl.LESS);
+        gl.depthMask(true);
+        gl.disable(gl.DEPTH_TEST);
+      } else g.quad(p.shade, light);
       pass?.('resolve');
       gl.bindFramebuffer(gl.FRAMEBUFFER, next.f);
       g.quad(p.resolve, {
-        ident, raw, history: prev.t, nowM: curr, lastM: lastM || curr, eye: mid, org, right, vup, fwd, size,
+        ident, raw, ...(planned && { depthT: depths }), history: prev.t, nowM: curr, lastM: lastM || curr, eye: mid, org, right, vup, fwd, size,
         weight: !lastM ? 0 : checks.converge ? frame / (frame + 1) : Math.min(keep, frame / (frame + 1)),
       });
       // The next temporal sample must not contain the smoke or flames.
       if (active) fx.particles(scene, w, h, DAY, M, { right, vup, fwd, midT: dot(fwd, mid) });
+      pass?.('post');
       const output = g.post(rgb, w, h, 1, DAY);
       pass?.();
       return { output, ...work, debris, lots: work.buildings + city.events.length, falling: fx.falls.length, rubble: state.heaps };
@@ -321,7 +361,7 @@ export function district(g, bytes, { w, h, zoom, shadow = 4096, interval = 10, r
   }
   // Leaves the meshes, which belong to the city.
   function dispose() {
-    g.free(ident, z, rgb, raw, rawF, seeds, paint || [], paintF, vis, traced, tracedF, strokes, strokesF, p.shapes, relief?.coverT, relief?.heightT, scene.f, histories.flatMap(q => [q.f, q.t]), before.t, before.k, noiseTex);
+    g.free(ident, z, rgb, raw, rawF, sorted, depths, sortF, seeds, paint || [], paintF, vis, traced, tracedF, strokes, strokesF, p.shapes, relief?.coverT, relief?.heightT, relief?.tiltT, relief?.colourT, scene.f, histories.flatMap(q => [q.f, q.t]), before.t, before.k, noiseTex);
     if (after !== before) g.free(after.t, after.k);
     for (const q of Object.values(p)) if (q && !q.tex) gl.deleteProgram(q);
   }

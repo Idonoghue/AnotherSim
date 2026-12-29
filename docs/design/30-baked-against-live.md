@@ -2,6 +2,8 @@
 
 **29 December 2026.** The same planned, sloping town now goes through both renderers, with the same camera and sun. The first run showed live losing at edges and going soft in motion. Both are improved. What remains is almost all one shortcut, looked-up noise. With exact noise, live comes within 0.1 of baked.
 
+The live frame times below are out of date: [31](31-faster-live.md) roughly halves them.
+
 Run `node compare.mjs` in `experiments/buildings`, then open `out/compare.html` for the pictures under a slider. The first run packs the scenes, which takes a few minutes. Name scenes to run fewer: `node compare.mjs close wide`.
 
 ## How it works
