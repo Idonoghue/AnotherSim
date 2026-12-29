@@ -44,6 +44,9 @@ You are the Administration of a region: four desks in a rented house, to begin w
 | [24 Trust and anger](24-trust-and-anger.md) | **Proposed.** Eleven social scores cut to two |
 | [25 Ten years by hand](25-ten-years-by-hand.md) | How we play it in the thread before any game code. **In progress** |
 | [26 Ground and walls](26-ground-and-walls.md) | **Proposed.** When a hill gets a bank, a wall or nothing, who owns the wall, and what the wall kits receive |
+| [27 Rendering a district](27-rendering-a-district.md) | City size, bake costs and timings for up to twelve simultaneous fires and collapses |
+| [28 Twelve collapses under a moving sun](28-orbit-disaster.md) | Continuous camera rotation, changing shadows, facade detail and frame budgets in a 14,087-building city |
+| [29 Retiring debris](29-retiring-debris.md) | Removing zero-size pieces from camera and shadow draws, paired image checks and the remaining cost of 60 fps |
 | Stories | [2 Noted](stories/2-noted.md), [3 The receiver](stories/3-the-receiver.md), [4 Day nine](stories/4-day-nine.md), [5 One street's file](stories/5-one-streets-file.md) |
 
 Ten small scripts test the main arguments: [squeeze-toy.mjs](models/squeeze-toy.mjs) for budgets, [ramp-toy.mjs](models/ramp-toy.mjs) for complexity, [cycles-toy.mjs](models/cycles-toy.mjs) for the long cycle, [whipcount-toy.mjs](models/whipcount-toy.mjs) for council forecasts, [town-toy.mjs](models/town-toy.mjs) for elections and council make-up, [credit-toy.mjs](models/credit-toy.mjs) for sharing power, [money-toy.mjs](models/money-toy.mjs) for booms, [goods-toy.mjs](models/goods-toy.mjs) for why businesses succeed, [people-toy.mjs](models/people-toy.mjs) for how directors change, and [calendar-toy.mjs](models/calendar-toy.mjs) for whether memory beats attention. Run any of them with `node`.
