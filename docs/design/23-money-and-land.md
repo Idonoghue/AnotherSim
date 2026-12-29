@@ -175,4 +175,4 @@ Per town: people, homes, jobs by owner, wages, rent, land price, loans, rates. P
 - **Buying early always wins.** Secrecy has to fail sometimes, and land bought for a line that never comes has to hurt.
 - **Land is all you think about.** Trade has to matter just as much, and it isn't yours.
 - **Nobody can follow it.** You should never read a table of tonnes. You click a shut works and get three causes, each a link.
-- **Neither model has any politics in it.** The playthrough will test that.
+- **Neither model has any politics in it.** The [playthrough](25-ten-years-by-hand.md#what-it-found) did. Coal's price per town drove more of its decisions than land did, and its land prices boomed three times with nothing behind them, so that part needs rebuilding. The player found rents and land "completely opaque and random" and ignored them. **Until a price can say why it moved, land isn't a lever.** What did hold them was keeping the big employers open.

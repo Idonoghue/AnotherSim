@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Talks with Pallister</title><style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 var(--font-sans,system-ui);color:var(--foreground,#191919)}
+h1{font-size:18px;margin:0;font-weight:600}h2{font-size:14px;margin:0 0 6px;font-weight:600}p{margin:0}.q{color:var(--muted-foreground,#666)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 28px;margin-top:16px}@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+#say{font-size:16px;line-height:1.5;margin:12px 0 0;min-height:48px}
+.part{border-top:1px solid var(--border,#ddd);padding:8px 0}.part>div:first-child{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.part b{font-variant-numeric:tabular-nums}
+.part small{display:block;font-size:12.5px;color:var(--muted-foreground,#666)}input[type=range]{width:100%;accent-color:var(--primary,#257de0);margin:6px 0 2px;display:block}
+select,button{font:inherit;color:inherit;background:var(--card,transparent);border:1px solid var(--border,#ccc);border-radius:6px;padding:6px 10px;min-height:34px;cursor:pointer}option,optgroup{color:var(--popover-foreground,CanvasText);background:var(--popover,Canvas)}
+.add{width:100%;margin:2px 0 18px}.x{border:0;background:none;min-height:0;padding:0 2px;color:var(--muted-foreground,#666);text-decoration:underline;font-size:12.5px}
+.go{background:var(--primary,#257de0);color:var(--primary-foreground,#fff);border-color:transparent;font-weight:600;padding:8px 18px}
+:is(select,button,input):focus-visible{outline:2px solid var(--ring,#257de0);outline-offset:2px}
+table{border-collapse:collapse;width:100%}td,th{padding:5px 0 5px 10px;border-bottom:1px solid var(--border,#ddd);text-align:right;font-variant-numeric:tabular-nums;font-weight:400;vertical-align:bottom}td:first-child,th:first-child{text-align:left;padding-left:0}th{color:var(--muted-foreground,#666);font-size:13px}tr.sum td{font-weight:600}
+#chart{height:132px;margin:4px 0 0;position:relative}svg{display:block;width:100%;height:132px;overflow:visible}svg text{font-size:12px;fill:var(--muted-foreground,#666)}
+#letter{margin-top:18px;border-radius:var(--radius,8px);background:var(--card,#f6f6f6);border:1px solid var(--border,#ddd);padding:16px}#letter p+p{margin-top:8px}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+
+.letter{border-top:1px solid var(--border,#ddd);padding:10px 0}.letter p+p{margin-top:6px}#log{margin-top:18px}#log .last{border-radius:var(--radius,8px);background:var(--card,#f6f6f6);border:1px solid var(--border,#ddd);padding:14px 16px;margin-top:6px}
+#garside{margin-top:14px;padding-top:12px;border-top:1px solid var(--border,#ddd)}#garside select{min-height:30px;padding:3px 8px;max-width:100%}td,th{padding-left:6px}#log:empty{display:none}
+[hidden]{display:none!important}#log details{padding:8px 0}button:disabled{opacity:.5;cursor:default}
+</style></head><body>
+<h1>An offer to C. Pallister, the weaving mill</h1><p class="q" id="date"></p>
+<div id="log" aria-live="polite"></div>
+<p id="say"></p>
+<div class="grid"><div>
+<h2>We give</h2><div id="give"></div><select class="add" id="addgive" aria-label="Add something we give"></select>
+<h2>He gives</h2><div id="ask"></div><select class="add" id="addask" aria-label="Add something he gives"></select>
+<h2><label for="until">Until</label></h2><select id="until" style="width:100%"><option value="6">The end of August 1906</option><option value="12">March 1907</option><option value="24">March 1908</option></select>
+</div><div>
+<h2>What it comes to by <span id="when"></span></h2>
+<table id="sums"></table><p class="q" style="font-size:12.5px;margin-top:6px">From how far cloth has moved before: the worst fifth, the middle and the best fifth. Pym works it out from the prices of cloth, fibre and wages.</p>
+<h2 style="margin-top:16px">Cloth, a tonne Outside</h2><div id="chart"></div><p class="q" id="read" style="font-size:12.5px"></p>
+</div></div>
+<div class="row" style="margin-top:20px"><button class="go" id="send">Send it</button><button id="asks">Ask Garside first</button><span class="q" id="pym"></span></div>
+<div id="garside"><label class="q">To try: Garside <select id="knows"><option value="0">barely knows him</option><option value="1" selected>has dealt with him twice</option><option value="2">has known him for years</option></select></label><p id="gsay" style="margin-top:8px" hidden></p></div>
+<div class="row" id="endrow" hidden><button id="next">Show what cloth did next</button><button id="again">Start again</button></div><p id="after" style="margin-top:10px" hidden></p>
+<script>
+// Playthrough figures: [cloth price, fibre and coal, wages] a tonne, February 1905 to February 1908.
+const M=[[143.94,58.07,61.3],[143.17,58.55,61.33],[141.8,59.25,58.24],[138.74,59.92,58.29],[140.11,59.02,58.33],[137.11,59.94,58.37],[138.32,60.76,58.39],[139.13,59.64,58.43],[136.6,59.6,58.48],[136.96,62.16,58.53],[135.45,62.44,58.57],[135.54,63.57,58.59],[133.59,64.13,58.61],[131.23,64.19,58.63],[127.83,62.46,58.64],[129.19,62.1,58.66],[136.8,64.67,58.66],[137.83,64.43,58.67],[137.71,64.71,58.67],[138.78,63.09,58.67],[135.25,64.08,58.67],[136.58,62.91,58.66],[135.59,62.86,58.67],[134.11,62.33,58.7],[131.01,61.09,58.72],[130.62,60.92,58.75],[132.69,60.23,58.8],[139.01,61.43,58.87],[141.57,62.71,58.93],[140.94,63.13,59],[140.77,63.82,59.09],[137.65,64.4,59.15],[133.1,63.7,59.24],[135.44,64.33,59.33],[132.19,64.53,59.4],[130.84,64.64,59.45],[132.93,64.72,59.48]];
+const KEEP=9.52,TOP=11,$=i=>document.getElementById(i),R=Math.round,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),DATES=['1 March 1906','15 March 1906','1 April 1906','15 April 1906','1 May 1906'];
+const f=n=>(R(n)>0?'+':R(n)<0?'\u2212':'')+Math.abs(R(n)).toLocaleString('en-GB'),plain=n=>Math.abs(R(n)).toLocaleString('en-GB'),WHEN={6:'the end of August',12:'March 1907',24:'March 1908'};
+let round,known,give,ask,term,shown,done,best,his,read,F;
+const cost=()=>M[known-1][1]+M[known-1][2]+KEEP,now=()=>M[known-1][0],shed=p=>(p-cost())*TOP;
+// How far cloth moves: the rule that drew the playthrough's prices, run 600 times from today's price.
+function futures(){let s=7;const u=()=>(s=(s*16807)%2147483647)/2147483647,P=[];for(let n=0;n<600;n++){let w=now(),slump=0,deep=0;const a=[];for(let t=0;t<24;t++){if(!slump&&u()<.008){slump=12+20*u();deep=.12+.18*u()}w*=Math.exp(.018*(2*u()-1)-.1*Math.log(w/(139*(slump>0?1-deep:1))));if(slump>0)slump-=1;a.push(w)}P.push(a)}return P}
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function groups(){const S=F.map(a=>a.slice(0,term)).sort((a,b)=>mean(a)-mean(b)),n=S.length/5;return[S.slice(0,n),S.slice(2*n,3*n),S.slice(4*n)]}
+const GIVE={
+ loss:{part:'A share',name:'We carry a share of his losses',lo:.05,hi:1,step:.05,v:.5,show:v=>R(v*100)+'%',note:'On the top shed, in any month it loses. He has to open its books.',say:v=>v>=1?'carry all the top shed\u2019s losses':`carry ${R(v*100)}% of the top shed\u2019s losses`},
+ weir:{part:'A price',name:'Weir rent',lo:0,hi:10,step:1,v:5,show:v=>v+' a month',note:'He pays 10 now.',flat:(v,n)=>(10-v)*n,soon:v=>(10-v)*5,say:v=>+v?`cut the weir rent to ${v} a month`:'drop the weir rent'},
+ toll:{part:'A price',name:'Toll on his goods',lo:0,hi:.22,step:.02,v:.12,show:v=>(+v).toFixed(2)+' a tonne',note:'He pays .22 now. The toll ends when the line opens in August.',flat:v=>27*5*(.22-v)/.22,soon:v=>27*5*(.22-v)/.22,say:v=>+v?`take his goods over the marsh at ${(+v).toFixed(2).slice(1)}`:'let his goods over the marsh free'},
+ month:{part:'Money',name:'Money each month',lo:5,hi:100,step:5,v:30,show:v=>v+' a month',flat:(v,n)=>v*n,soon:v=>v*5,say:v=>`pay him ${v} a month`},
+ once:{part:'Money',name:'Money now',lo:50,hi:600,step:50,v:200,show:v=>v,flat:v=>+v,soon:v=>+v,say:v=>`pay him ${v} now`}};
+const ASK={
+ keep:{part:'Work',name:'Hands kept in the top shed',lo:6,hi:126,step:6,v:126,show:v=>v==126?'all 126':v+' of 126',say:v=>v==126?'keeps every hand on':`keeps ${v} of the 126 on`},
+ gain:{part:'A share',name:'A share of his gains',lo:.05,hi:1,step:.05,v:.25,show:v=>R(v*100)+'%',note:'On the top shed, in any month it pays. He has to open its books.',say:v=>`gives us ${R(v*100)}% of what the top shed clears`}};
+const books=(g,a)=>!!(g.loss||a.gain);
+function split(p,g,a){const s=a.keep?shed(p)*a.keep.v/126:0;return{s,loss:s<0&&g.loss?-s*g.loss.v:0,gain:s>0&&a.gain?s*a.gain.v:0}}
+const flat=(g,n)=>['weir','toll','month','once'].reduce((t,k)=>t+(g[k]?GIVE[k].flat(+g[k].v,n):0),0);
+// How he sees it: today's price for good against a fall of 7.6, half and half. Goodwill 30; open books cost him 60.
+const his1=(p,g,a,n)=>{const x=split(p,g,a);return(x.s+x.loss-x.gain)*n+flat(g,n)},mind=(g,a,n)=>(his1(now(),g,a,n)+his1(now()-7.6,g,a,n))/2+30-(books(g,a)?60:0);
+const WANT=[120,60,30,0],list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1),clone=x=>structuredClone(x);
+function parts(id,K,set){const el=$(id);el.innerHTML='';for(const k in K)if(set[k]){const d=K[k],s=set[k],r=document.createElement('div');r.className='part';r.innerHTML=`<div><span>${d.name}</span><span style="white-space:nowrap"><b>${d.show(s.v)}</b> <button class="x" aria-label="Remove ${d.name}">remove</button></span></div><input type="range" aria-label="${d.name}" min="${d.lo}" max="${d.hi}" step="${d.step}" value="${s.v}">`+(d.note?`<small>${d.note}</small>`:'');
+ r.querySelector('.x').onclick=()=>{delete set[k];all()};r.querySelector('input').oninput=e=>{s.v=+e.target.value;r.querySelector('b').textContent=d.show(s.v);sums()};el.append(r)}
+ const sel=$('add'+id),by={};for(const k in K)if(!set[k])(by[K[k].part]??=[]).push(k);sel.innerHTML='<option value="">Add\u2026</option>'+Object.entries(by).map(([p,ks])=>`<optgroup label="${p}">${ks.map(k=>`<option value="${k}">${K[k].name}</option>`).join('')}</optgroup>`).join('');sel.disabled=!Object.keys(by).length;sel.onchange=()=>{if(sel.value){set[sel.value]={v:K[sel.value].v};all()}}}
+function sentence(g,a,n){const x=Object.keys(GIVE).filter(k=>g[k]),y=Object.keys(ASK).filter(k=>a[k]);return(x.length?'We '+list(x.map(k=>GIVE[k].say(g[k].v))):'We give nothing')+'. '+(y.length?'He '+list(y.map(k=>ASK[k].say(a[k].v))):'He gives nothing')+', until '+WHEN[n]+'.'}
+function sums(){$('gsay').hidden=true;$('when').textContent=WHEN[term];$('say').textContent=sentence(give,ask,term);
+ const G=groups(),of=(key,months=term)=>G.map(P=>mean(P.map(a=>a.slice(0,months).reduce((t,p)=>t+split(p,give,ask)[key],0)))),s=of('s'),l=of('loss'),g=of('gain'),fl=flat(give,term),row=(n,x,c='')=>`<tr class="${c}"><td>${n}</td>${x.map(v=>`<td>${typeof v==='string'?v:f(v)}</td>`).join('')}</tr>`,head=(n,x)=>`<tr><th style="padding-top:12px">${n}</th>${x.map(v=>`<th>${v}</th>`).join('')}</tr>`;
+ const l5=of('loss',5),g5=of('gain',5),soon=['weir','toll','month','once'].reduce((t,k)=>t+(give[k]?GIVE[k].soon(+give[k].v):0),0),bank=l5.map((v,i)=>630-soon-v+g5[i]);
+ $('sums').innerHTML=head('If cloth does',['Badly','Middling','Well'])+row('Its usual price then',G.map(P=>String(R(mean(P.map(mean))))))+head('For him',['','',''])+(ask.keep?row('Running the top shed',s):'')+row('Our part',s.map((_,i)=>fl+l[i]-g[i]))+row('In all',s.map((v,i)=>v+fl+l[i]-g[i]),'sum')+head('For us',['','',''])+row('In all',s.map((_,i)=>g[i]-l[i]-fl),'sum')+row('In the bank in August',bank.map(v=>f(v).replace('+','')));
+ $('pym').innerHTML=bank[0]<0?'<b>Pym:</b> If cloth goes badly we can\u2019t pay this in August.':bank[0]<350?`<b>Pym:</b> A bad summer would leave us ${R(bank[0])} in August.`:''}
+function say(who,txt){const L=$('log');if(who.startsWith('You')){let o=L.querySelector('details');if(L.children.length&&!o){o=document.createElement('details');o.innerHTML='<summary class="q">Earlier letters</summary>'}if(o){for(const x of [...L.children])if(x!==o){x.className='letter';x.querySelector('.row')?.remove();o.append(x)}L.prepend(o)}}L.querySelectorAll('.last').forEach(x=>x.className='letter');const d=document.createElement('div');d.className='last';d.innerHTML=`<p class="q">${who}</p>${txt}`;L.append(d)}
+function counter(want){const t=[];for(let v=give.loss?+give.loss.v+.05:.25;v<=1.001;v+=.05)t.push([{...give,loss:{v:+v.toFixed(2)}},ask,term]);if(ask.gain){for(let v=ask.gain.v-.05;v>.04;v-=.05)t.push([give,{...ask,gain:{v:+v.toFixed(2)}},term]);const b=clone(ask);delete b.gain;t.push([give,b,term])}
+ if(!give.weir||+give.weir.v)t.push([{...give,weir:{v:0}},ask,term],[{...give,loss:{v:1},weir:{v:0}},ask,term]);if(term>6)t.push([{...give,loss:{v:1}},ask,6]);const b=clone(ask);delete b.gain;t.push([{...give,loss:{v:1},weir:{v:0}},b,term]);return t.find(x=>mind(...x)>=want)}
+function end(){done=1;for(const e of document.querySelectorAll('.grid select,.grid input,.grid button,#send,#asks,#knows'))e.disabled=true;$('endrow').hidden=false;$('pym').textContent=''}
+function send(){if(!ask.keep)return say('From C. Pallister','<p>You ask nothing of my looms, so I promise nothing.</p>');
+ const same=his&&JSON.stringify([give,ask,term])===JSON.stringify(his),m=mind(give,ask,term),again=best&&JSON.stringify(best)===JSON.stringify([give,ask,term]),back=best&&!again&&m<mind(...best)-20,want=WANT[round]+(back?60:0);
+ say('You, '+DATES[round],`<p>${sentence(give,ask,term)}</p>`);
+ if(same||m>=want){say('From C. Pallister',`<p>Agreed. ${ask.keep.v==126?'Every loom stays running and nobody goes.':`I keep ${ask.keep.v} of them, and the others go in May.`}${books(give,ask)?' You may see the top shed\u2019s books, and no others.':''}</p>`);return end()}
+ if(!best||m>mind(...best))best=clone([give,ask,term]);round++;const fell=round===2;if(fell){known=14;F=futures()}
+ if(round===4){say('From C. Pallister, 1 May 1906','<p>I waited as long as I could. The top shed closed on Friday, and 126 have gone.</p>');$('date').textContent='1 May 1906.';sums();draw();return end()}
+ his=counter(WANT[round]);const bad=now()-7.6;let h=`<p>${fell?`Cloth is down again, to ${R(now())}. `:''}${again?'You have sent me the same terms twice. ':back?'This is less than you offered before. ':''}${round===1?`I am not asking you to pay for today. If cloth goes to ${R(bad)}, that shed loses me ${plain(shed(bad))} a month, and you would leave me with ${give.loss?'too much':'all'} of it.`:round===2?'We are nearer, but I still carry a fall I can\u2019t carry.':'This is my last letter. In May I close the shed.'}</p>`;
+ h+=his?`<p>I would sign this: ${sentence(...his).replace(/^We /,'you ').replace(/\. He keeps/,'; I keep').replace(/ and gives us/,' and give you').replace(/\. He gives us/,'; I give you')}</p>`:'<p>I see no terms that would do it.</p>';say('From C. Pallister, '+DATES[round],h+(his?'<div class="row"><button id="take">Use his terms</button></div>':''));
+ if(his)$('take').onclick=e=>{if(done)return;give=clone(his[0]);ask=clone(his[1]);term=his[2];$('until').value=term;all()};top_();$('asks').disabled=false;all();draw()}
+function top_(){$('date').textContent=`${DATES[round]}. He may put off the 126 hands in his top shed on 1 May. A letter each way takes two weeks, so you have ${4-round===1?'one letter':4-round+' letters'} left.`}
+$('asks').onclick=()=>{const k=+$('knows').value,m=mind(give,ask,term)-WANT[round],off=[0,130,30][k]*(round%2?1:-1),v=m+off,L=$('gsay');$('asks').disabled=true;
+ L.innerHTML='<b>Garside:</b> '+(!ask.keep?'You haven\u2019t asked him for anything yet.':k===0?'I\u2019ve hardly met him. He asked about the rent, so I suppose it\u2019s the rent. I can\u2019t tell you if he\u2019d take this.':k===1?'It isn\u2019t the rent. He talks about cloth and nothing else. '+(v>60?'I think he\u2019d take this, but I\u2019ve been wrong about him.':v>-250?'He might take this. I\u2019d not swear to it.':'I don\u2019t think he\u2019d take this.'):`He\u2019s sure cloth is going to ${R(now()-7.6)}. He was badly caught once. Take the fall off him and he\u2019ll let good years go cheaply. `+(v>0?'He\u2019d sign this.':v>-120?'This is close. One more step.':'This is a long way off.'));L.hidden=false};
+$('next').onclick=()=>{shown=1;draw();const n0=known,fut=M.slice(13,13+term);let s=0,us=-flat(give,term);for(const m of fut){const v=(m[0]-m[1]-m[2]-KEEP)*TOP*(ask.keep?.v??126)/126;s+=v;us+=v<0&&give.loss?v*give.loss.v:v>0&&ask.gain?v*ask.gain.v:0}
+ const signed=round<4;$('after').hidden=false;$('after').textContent=`Cloth fell to 128 in April and was back at 137 by June. By ${WHEN[term]} the top shed ${signed?'cleared':'would have cleared'} ${f(s)}. ${signed?'We came out at '+f(us)+', and he at '+f(s-us)+'.':'Your last offer would have left us at '+f(us)+'.'}`;$('next').hidden=true};
+function draw(){const w=$('chart').clientWidth||320,n=known+24,x=i=>4+i*(w-40)/(n-1),lo=112,hi=152,y=v=>116-(v-lo)/(hi-lo)*108,q=(t,p)=>{const a=F.map(r=>r[t]).sort((a,b)=>a-b);return a[Math.floor(p*(a.length-1))]},T=[...Array(24).keys()],up=T.map(t=>x(known+t)+' '+y(q(t,.9))),dn=T.map(t=>x(known+t)+' '+y(q(t,.1))).reverse(),line=(a,o)=>a.map((m,i)=>(i?'L':'M')+x(i+o)+' '+y(m[0])).join(''),c='var(--chart-1,#257de0)',even=cost();
+ $('chart').innerHTML=`<svg role="img" aria-label="Cloth price so far, and how far it might move"><path d="M${x(known-1)} ${y(now())}L${up.join('L')}L${dn.join('L')}Z" fill="${c}" fill-opacity=".26"/><line x1="0" x2="${w}" y1="${y(even)}" y2="${y(even)}" stroke="var(--muted-foreground,#888)" stroke-dasharray="3 4"/><path d="${line(M.slice(0,known),0)}" fill="none" stroke="${c}" stroke-width="2"/>${shown?`<path d="${line(M.slice(known-1,37),known-1)}" fill="none" stroke="${c}" stroke-width="2" stroke-opacity=".7"/>`:''}<circle cx="${x(known-1)}" cy="${y(now())}" r="4" fill="${c}"/><text x="${x(known-1)-4}" y="${y(now())-9}" text-anchor="middle">${R(now())}</text><text x="${w}" y="${y(q(23,.9))+4}" text-anchor="end">${R(q(23,.9))}</text><text x="${w}" y="${y(q(23,.1))+4}" text-anchor="end">${R(q(23,.1))}</text><text x="0" y="131">Feb 1905</text><text x="${w-36}" y="131" text-anchor="end">${known===13?'Feb':'Mar'} 1908</text></svg>`;
+ $('read').textContent=`Dashed: the mill breaks even at ${R(even)}. Shaded: where cloth ends up four times in five.`}
+function all(){parts('give',GIVE,give);parts('ask',ASK,ask);sums()}
+function start(){round=0;known=13;give={weir:{v:5}};ask={keep:{v:126}};term=24;shown=0;done=0;best=null;his=null;F=futures();$('log').innerHTML='';$('endrow').hidden=true;$('after').hidden=true;$('next').hidden=false;for(const e of document.querySelectorAll('select,input,button'))e.disabled=false;$('until').value=24;top_();all();draw()}
+$('until').onchange=e=>{term=+e.target.value;sums()};$('send').onclick=()=>send();$('again').onclick=start;$('knows').onchange=()=>{$('asks').disabled=!!done;$('gsay').hidden=true};start();addEventListener('resize',draw);
+</script></body></html>

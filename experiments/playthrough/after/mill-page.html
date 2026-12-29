@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 var(--font-sans);color:var(--foreground)}
+h2{font-size:16px;margin:0 0 2px}p{margin:0 0 10px}.q{color:var(--muted-foreground)}section{margin-bottom:26px}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}th{font-weight:500;color:var(--muted-foreground);font-size:13px}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.t td{font-weight:600;border-bottom:0}.w{overflow-x:auto}
+.box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+input{width:100%;accent-color:var(--primary);margin:6px 0 12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.two{grid-template-columns:1fr}}
+</style></head><body>
+<section><h2>Pallister's mill, December 1913</h2><p class="q">582 hands. 56 tonnes of cloth.</p><div class="w"><table>
+<tr><th>Part</th><th class="n">Tonnes</th><th class="n">Price there</th><th class="n">Haul</th><th class="n">Month</th></tr>
+<tr><td>Cloth sold, half at the price agreed ahead</td><td class="n">56</td><td class="n">136 / 141</td><td class="n">0.83</td><td class="n">+7,731</td></tr>
+<tr><td>Fibre, from Outside</td><td class="n">63</td><td class="n">52.3</td><td class="n">0.83</td><td class="n">−3,365</td></tr>
+<tr><td>Coal, delivered</td><td class="n">120</td><td class="n">1.57</td><td class="n">0.39</td><td class="n">−238</td></tr>
+<tr><td>Wages</td><td></td><td></td><td></td><td class="n">−3,148</td></tr>
+<tr><td>Keeping up the works</td><td></td><td></td><td></td><td class="n">−533</td></tr>
+<tr class="t"><td>Left over</td><td></td><td></td><td></td><td class="n">447</td></tr></table></div></section>
+<section><h2>What the region buys and sells Outside</h2><p class="q">A month, roughly.</p><div class="w"><table>
+<tr><th>Comes in</th><th class="n">Worth</th><th>Could it come from here?</th></tr>
+<tr><td>Fibre, 63 t</td><td class="n">3,300</td><td>Flax or wool. Nobody grows either</td></tr>
+<tr><td>Coal, 1,770 t in winter</td><td class="n">2,800</td><td>Pit worked out. Wood at Cray and Holm Weir already helps</td></tr>
+<tr><td>Iron, 53 t</td><td class="n">270</td><td>No ore known</td></tr>
+<tr><th>Goes out</th><th class="n">Worth</th><th>What it could become first</th></tr>
+<tr><td>Cloth, 56 t</td><td class="n">7,600</td><td>Clothes. Stennet makes some</td></tr>
+<tr><td>Grain, about 200 t</td><td class="n">1,600</td><td>Flour, beer. Both are made here</td></tr>
+<tr><td>Tools, 48 t</td><td class="n">1,200</td><td>Machines. Nobody makes them</td></tr></table></div></section>
+<section class="box"><h2>What if the mill bought flax grown here?</h2><p class="q">It needs about 1,600 hectares. Drag the price the mill pays. Farmers could sell Outside for about 51.</p>
+<label for="p">Flax, a tonne: <strong id="v"></strong></label><input id="p" type="range" min="36" max="60" value="52">
+<div class="two"><div>A farmer clears, a hectare<b id="f"></b><span class="q">Grain clears 7, with less work</span></div><div>The mill clears, a month<b id="m"></b><span class="q">Now 447</span></div></div><p id="a" style="margin:14px 0 0"></p></section>
+<script>const $=i=>document.getElementById(i),go=()=>{const p=+$('p').value,f=.47*p-13,m=Math.round(447+(53.1-p)*63);$('v').textContent=p;$('f').textContent=f.toFixed(0);$('m').textContent=m.toLocaleString('en').replace('-','−');$('a').textContent=f<7?'Farmers stay with grain.':p<51?'Better than grain, but farmers would get more by selling Outside.':m>447?'Farmers would grow it. The mill gains only what it saves on the haul.':'Farmers would grow it, but the mill does better buying Outside.'};$('p').oninput=go;go()</script></body></html>

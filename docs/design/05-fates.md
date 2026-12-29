@@ -10,6 +10,8 @@
 
 ## Choosing the fate
 
+**Needs replacing.** This section is a scheduler: one per cycle, never the same twice, two candidates dealt by seed. That breaks [no evening out](02-structure-and-pacing.md#the-game-never-evens-things-out). A fate should start because its causes are present: a germ arrives with trade, a war starts Outside, a cold winter meets an empty coal yard. Two at once must be possible, and so must none.
+
 Each cycle has at most one full fate, never the same one twice running, and some cycles have none. The campaign seed picks two candidates that suit the era. Conditions in the region tilt the odds between them, at most 60 to 40. A crowded port is likelier to get the pandemic; a divided region is likelier to fracture. The chapter report explains the tilt.
 
 It doesn't target your weakest point. That would be the rubber-banding ruled out in [02](02-structure-and-pacing.md).

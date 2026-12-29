@@ -174,6 +174,8 @@ Hiding the shape must not hide the causes.
 4. **Every precursor has a useful response.** An isolation hospital built after a small outbreak is worth having whatever comes.
 5. **The hindsight test.** After a break, the chapter report shows the moments the evidence appeared. If you can't name one before reading it, the precursors are too faint.
 
+**Overruled** by [no evening out](#the-game-never-evens-things-out): the paragraph below asks for a scare on a timetable, and *Vary the shape* above deals out arcs. Both should be things to look for in test runs, never to arrange.
+
 Something should go wrong within about 90 minutes of starting: a bank panic, a bad fire or a mill closure that costs something permanent. It passes, which teaches that scares pass. I had fixed this between years 12 and 15, which is one more date to learn. It should come from ordinary bad luck, frequent enough that few games go without. Check that across many automatic runs.
 
 ## Slack
@@ -205,6 +207,18 @@ The [toy model](models/squeeze-toy.mjs) shows why all three are needed. Without 
 
 **Hard rule:** world pressure never reads the player's performance. If the game is harder for a rich region, it is because that region has more to lose, not because a multiplier noticed.
 
+### The game never evens things out
+
+**Settled, 29 December 2026.** After [ten years by hand](25-ten-years-by-hand.md#what-you-said-afterwards), a lucky find felt good because it wasn't a gift. Once you suspect the game of balancing things, you start waiting for the next rescue.
+
+1. **Nothing may read how you are doing**, or how long it is since something went wrong or right. That goes for luck as much as trouble.
+2. **Every surprise has a cause that was there before you needed it.** The heap at Stennet was coal the pit had dug for months and couldn't sell.
+3. **No shuffled deck.** "Never the same twice running" and "about one in the first 90 minutes" are balancing too, and players feel them.
+4. **No designed opening.** A struggling employer is one state a region may be in, at the start or in year 60.
+5. **Limits on reading are fine; limits on events aren't.** The Chief of Staff may sort what reaches your desk, but everything is there to find.
+
+*The cost:* some regions will be dull for a while, and some will be cruel. This breaks rules in our own docs, marked where they stand.
+
 **This needs replacing.** A fixed start date is exactly what a returning player would learn. The model starts pressure at year 60 of 120, with most budgets failing roughly 35 to 40 years later. That gap matches the length of Act II, but the first cycle here is shorter, so the curve must be re-fitted once the real simulation exists.
 
 ### Mid-game pressures
@@ -231,7 +245,7 @@ Responses: approve, redraw, bargain, refuse, or leave it to a director.
 
 **Rules**
 
-- At most one new petition every two to three minutes in Act I.
+- At most one new petition reaches your desk every two to three minutes in Act I. The rest wait where you can find them.
 - The catch is always visible to a player who looks. Directors mention it if they are competent and honest.
 - Every approved plan can be altered by the player before it is built.
 - Free building is always available, by brief, by area or by hand. Petitions suggest; they never restrict.

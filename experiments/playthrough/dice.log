@@ -228,3 +228,420 @@ September 1907  COMMITTED BEFORE THE PLAYER CHOSE
   Bread is dear (grain 8.1 in Holm Weir and Stennet against 7.5 two years ago). Selling a third of the flour at cost inside the region costs 20 a month and halves bread anger, trust +2 in Stennet, Holm and Cray. Thorley dislikes it.
   Pallister, clearing 400 a month on 515 hands, has not reopened the top shed. Asked: takes back 60 at .5, all at .15, else none. Nobody has asked yet.
   Land has fallen by more than a third from its peak. No action needed; two builders on T may give up leases if it goes under 35.
+September 1907  The player has Pallister asked to reopen the shed, saying it was part of the bargain over the weir, and asks after uncultivated arable land.
+  COMMITTED: the weir and the shed were allowed together in March 1904, but nothing was written about keeping it open. Reopens in full .25; else 60 hands .5; else no.
+  Land. F, 40 hectares of rough grazing north of Marrable by the brook, nobody's on paper, grazed by the Marrable farms by custom: clearing 1,800, five months of 12 crew. Worked by us: 18 tonnes a month from the second harvest, about 500 a year clear, 15 hands. Let to farmers: 160 a year. The farms object if it is taken (.6). G, 35 hectares west of the Cray road, good soil, thin wood: clearing 2,300, same yield, Cray's to use by custom: Cray trust -2 if taken without asking. H, the dry edge of Averill's Marsh, 60 hectares, best soil: he will not sell, and it needs draining, 6,000.
+September 1907  ODDS 0.25  Pallister reopens the whole shed
+              no
+September 1907  ODDS 0.5  Pallister takes back 60
+              yes
+September 1907  ORDER {"trust":{"iredale":3,"holm":3},"set":[{"set":"firms.0.size","to":50},{"set":"hoods.holm.anger.jobs.heat","to":11}],"why":"Pallister asked about the shed"}
+flour mill, month 3: 44 to us
+October 1907  The player clears F to farm it, telling the Marrable farms first. Borrowed: 1,800 over twenty years.
+  COMMITTED: told first, the farms object at .25 (else .6); they ask to keep a strip for their beasts at .5, which costs nothing but 5 hectares. Overrun .3 for 10 per cent. A farm manager is wanted by March.
+October 1907  ODDS 0.25  the Marrable farms object to F
+              no
+October 1907  ODDS 0.5  they ask to keep a grazing strip
+              no
+October 1907  ODDS 0.3  clearing F runs a tenth over
+              no
+October 1907  ORDER {"spend":-1800,"trust":{"garside":2,"cobb":2,"thrale":2},"set":[{"set":"debt","add":1800},{"set":"repay","add":7.5}],"project":{"name":"clearing F","cost":1800,"crew":60,"pace":12,"effects":[{"set":"flags.farmF","to":1}]},"why":"F cleared to farm ourselves, on a loan"}
+flour mill, month 4: 57 to us
+November 1907  coal yard opens: anger down a third in four towns; 25 a month until the end of February
+flour mill, month 5: 40 to us
+December 1907  ORDER {"anger":{"hood":"holm","cause":"damp","heat":12,"blame":"Pallister and the Administration"},"why":"winter damp in Holm Row"}
+flour mill, month 6: 66 to us
+flour mill, month 7: 42 to us
+flour mill, month 8: 41 to us
+March 1908  ORDER {"set":[{"set":"leases","add":-25}],"why":"coal yard empty for the season"}
+March 1908  COMMITTED BEFORE THE PLAYER CHOSE
+  Farm F: seed, beasts and tools 300 now. Two people could run it, sealed the same way as Thorley. First harvest half, then about 42 a month times (.6 + .8 x skill) and the harvest.
+  Rates: they came in for the line and the anger has not faded since 1905. Back to where they were costs 105 a month; half of it back 53. All back ends the rates anger, trust +4 everywhere; half back halves it, trust +2.
+March 1908  Fairlie runs F (300 for seed and tools); half the 1905 increase in the rates is given back.
+  COMMITTED: first harvest money in September at half. Fairlie's 7 a month is owed until then. If the weaving mill loses money in both March and April, Pallister closes the half shed again (size 45) in May; if it makes 200 or more three months running, he opens the rest.
+March 1908  ORDER {"spend":300,"trust":{"market":2,"tanyard":2,"overhill":2,"holm":2,"stennet":2,"gant":2,"cray":2,"lowmere":2,"garside":2,"cobb":1},"set":[{"set":"rate","to":1.05},{"set":"leases","add":-7},{"set":"jobs.marrable","add":15},{"set":"flags.farmer","to":"fairlie"}],"why":"Fairlie on F; rates down by half the increase"}
+flour mill, month 9: 49 to us
+flour mill, month 10: 60 to us
+flour mill, month 11: 62 to us
+June 1908  LETTER pit-thin
+flour mill, month 12: 58 to us
+flour mill, month 13: 47 to us
+flour mill, month 14: 55 to us
+September 1908  LATE: the June clue about the pit should have stopped the clock and did not; it is on the desk now, three months old.
+  COMMITTED BEFORE THE PLAYER CHOSE: an engineer from Outside costs 150 and a month, and gives the life left in the seam to within a year or so. Mrs Broome, asked straight, tells the truth at .4. If the seam thins, coal gets dearer to dig, and the pit shuts when it cannot sell.
+  Market plots are nearly gone. Two hectares north of T are now 900, laying out 1,485, 135 a year in leases. The pump runs at 91 in July and August: a new main feature is not due, but over 95 the top of Overhill goes dry.
+F, first harvest: 246 clear of wages other than the manager
+September 1908  The player leaves the pit alone for now. Nothing else ordered. The clock stops at the first real event.
+flour mill, month 15: 67 to us
+flour mill, month 16: 50 to us
+flour mill, month 17: 59 to us
+December 1908  ORDER {"anger":{"hood":"holm","cause":"damp","heat":12,"blame":"Pallister and the Administration"},"why":"winter damp in Holm Row"}
+December 1908  The seam has thinned. COMMITTED BEFORE THE PLAYER CHOSE
+  Coal from Outside lands at Marrable for about 1.75 against 1.17 now. As the seam thins the pit's coal climbs toward that; it does not shut at once.
+  Engineer 150, one month: how long is left, and whether to bore. Boring for a second seam under Stennet 900, four months, found at .35 (told after the engineer's visit); a new shaft after that about 6,000, owners or us.
+  Broome asked now: tells the truth, as it is known (.9).
+December 1908  ODDS 0.9  Broome tells the truth when asked
+              yes
+December 1908  The player asks Broome what has been done to look for a new seam, offers to pay part, and asks about dam sites. COMMITTED BEFORE ANY DICE
+  The main seam is worked out when half as much again has been dug as when it thinned: about 45,000 tonnes more, 25 months at this rate (early 1911), sooner if the pit grows. The pit shuts then unless there is a new seam.
+  Has anyone bored? .35 that the owners bored once, years ago, and stopped short. A past dry hole does not change the .35 below.
+  Our part, as no figure was given: half of engineer and boring (1,050), so 525 at most. The owners Outside: accept .45; if not, they agree with a condition .6 (we pay two thirds, 700); otherwise refuse. Answer by 1 January. If accepted, the work starts in January and ends in May; found at .35.
+  Dam sites, measured on the map's own ground: (a) river above Holm Weir, 12 m wall about 520 m long, 10 m fall, about 480 kW on an average flow and 120 in a dry August, about 35,000; it controls Pallister's water. (b) the brook east of Stennet, 5 m wall about 260 m long, 70 m fall over 1.6 km, about 140 kW average and 30 dry, about 13,500 with pipe, power house and 5 km of line. (c) near Marrable the valley is too flat: a 5 m wall is 700 m long and drowns farms.
+  Coal burnt in the region in a winter month: houses 1,640, companies 365, of which engines about 200. Power replaces engines and lamps, not hearths, forge or kiln. Pallister burns 180 a month, about 270 of money; might pay 170-200 for power. Flows are guesses until gauged for a year.
+  Pit workings may run under the brook. Said by Cobb (ground). Gauges 40 and a year; survey of the brook 200 and two months.
+December 1908  ODDS 0.35  the owners bored once before
+              yes
+December 1908  ODDS 0.45  the owners accept half
+              yes
+flour mill, month 18: 51 to us
+January 1909  The owners accept half of 1,050. Not spent yet: 525 goes out when the clock next moves unless the player stops it. Broome does not know how long the seam has; she says so. The owners bored once, before 1904, and stopped short.
+  If the brook is dammed before the boring is done: the ground question stays open (Cobb said so). Survey 200, two months; gauges 40, a year.
+January 1909  The player will not release the 525 until the owners guarantee a found seam is sunk and mined; asks about woods for firewood. COMMITTED BEFORE ANY DICE
+  The owners: guarantee outright .2; if not, .7 that they offer this instead: no promise to sink, but if a workable seam is found and no shaft is begun within a year, the right to it passes to the Administration for nothing; otherwise they withdraw. Nothing is spent until the player signs.
+  Woods, measured on the map: hectares within 2.5 km of each town. A cut wood regrows; 4 tonnes of dry wood a hectare a year, and 1.8 tonnes of wood heats like one of coal. Houses burn 1.08 tonnes of coal a head a year, 14,150 in all. Wood must dry a year: cut now, burn next winter.
+  Cost per coal-tonne of heat: cutting .53 plus carting .25 near the wood, about .80-.85; too heavy to cart to Marrable (about 1.45 there against 1.17). Sells at 1.10 at Cray (coal 1.50) and 1.20 at Holm Weir (coal 1.58).
+  Cray: 820 a year is every hearth in Cray, 410 ha, 8 hands, clears about 200 a year. Holm Weir: 1,000 a year, a bit over a third of its hearths, 500 ha, 10 hands, clears about 300. Carts, horses and tools 250 each. The 15 idle crew, already paid, could fell until April, enough for about 800, so one town. Later 8 or 10 hands' wages, 42 or 53 a month, until sales begin in November.
+  Rights: Cray's woods are common, and people there gather by custom. About half of Holm Weir's belong to Averill, who will not sell willingly. Effects: coal anger in that town down two thirds from the first winter; if Cray is not asked first, trust -4 there. Pit sales fall by the same tonnes, which stretches the seam a month or so.
+  Pallister made 200 or more three months running (238, 348, 362), so the rest of the shed opens as committed in March 1908: size 56.
+January 1909  ODDS 0.2  the owners guarantee outright
+              no
+January 1909  ODDS 0.7  the owners offer the lapse clause
+              yes
+January 1909  ORDER {"set":[{"set":"firms.0.size","to":56},{"set":"hoods.holm.anger.jobs.heat","to":4}],"trust":{"holm":2},"why":"three good months: Pallister opens the rest of the shed"}
+flour mill, month 19: 52 to us
+February 1909  The owners will not guarantee a shaft; they offer the lapse clause. Not signed.
+  CORRECTION before the player sees it: 15 idle crew from now to the end of April fell enough for about 450 coal-tonnes, not 800: a bit over half of Cray's year. Carts, horses, tools 250. If the crew does it, no wages until sales start in November; 7 or 8 hands after that.
+February 1909  The player takes the owners' terms, asks Cray first, then cuts. COMMITTED BEFORE ANY DICE
+  Staff fill: the engineer decides what is fit to work (Cobb asked for it); the owners agree .8, else they want their own man beside ours. The engineer comes in February, boring March to June, answer 1 July.
+  Cray, asked properly: .3 a plain yes; otherwise .8 yes on conditions (fallen wood stays free, Cray hands do the later cutting, no more than a tenth a year), which cost nothing and which Garside grants; otherwise no. Any yes: trust +4 Cray. Cutting starts mid February, about 375 coal-tonnes by the end of April. Holm Weir's woods are left alone.
+  The engineer gives the life of the seam from the books: 1.5 times the dug tonnage at thinning, to within a year. Workings under the brook at site 2: .3.
+February 1909  ODDS 0.8  owners agree the engineer decides
+              yes
+February 1909  ODDS 0.3  Cray says a plain yes
+              no
+February 1909  ODDS 0.8  Cray says yes on conditions
+              yes
+February 1909  ODDS 0.3  old workings under the brook
+              yes
+February 1909  ORDER {"spend":775,"trust":{"cray":4,"cobb":2,"garside":2,"stennet":1},"project":{"name":"felling at Cray","cost":0,"crew":37,"pace":15,"effects":[{"set":"flags.wood","to":375}]},"why":"half of the boring (525); carts, horses and tools for Cray (250); Cray asked first and agreed on conditions"}
+flour mill, month 20: 42 to us
+March 1909  Engineer: about 39,000 tonnes left, 22 months, worked out in the winter of 1910-11 give or take half a year. Workings run under the brook at site 2.
+  COMMITTED BEFORE THE PLAYER CHOSE: a shaft takes 12 months. Under the lapse clause the owners may wait until July 1910, so coal in July 1911, after the old seam ends. Asked now to begin at once if coal is found, in return for a loan of half the shaft (3,000), the owners agree .6; asked with nothing in return, .15. No other staff member raised anything about trade, people or ground: NOT SAID what 246 jobs lost does to Stennet, nor that the houses would need about 1,300 tonnes a month brought in by rail.
+  Default: boring goes on, answer 1 July.
+March 1909  The player offers the owners a loan of 3,000, half the shaft, if they begin this summer once a seam is proved. Odds as committed: .6.
+March 1909  ODDS 0.6  the owners take the loan offer and will begin at once
+              no
+flour mill, month 21: 53 to us
+flour mill, month 22: 63 to us
+flour mill, month 23: 54 to us
+flour mill, month 24: 65 to us
+July 1909  In April the owners refused the loan ("we do not borrow to dig a hole we have not seen"). COMMITTED BEFORE THE BORING IS DRAWN
+  Found (.35): shaft 6,000, 12 months, any size to 2,000 t a month for 20 years or more. Owners keep their year. Offers now: buy the right outright 1,500 (.5 accept, .85 at 2,500); loan of half again (.5, now there is something to see); wait: they begin by themselves within the year at .4, else it lapses to us July 1910.
+  Not found: the seam still ends winter 1910-11 (.35k tonnes left). A second, deeper hole 900, all ours, found at .15. Outside coal by rail lands at Marrable 1.75, houses need 1,300 a month in winter. 253 pit jobs go. Dam at site 1 as costed. Nothing done: coal prices walk to Outside's in the last six months.
+  Weaving mill fell from 369 to 44 to 27: cloth is cheap Outside. Under 100 three months running, Pallister puts 65 hands off (size 50) in August.
+July 1909  ODDS 0.35  the boring finds a workable second seam
+              no
+  BORING: nothing. Pit has about 31,800 tonnes left, 18 months, to December 1910 or so.
+  COMMITTED BEFORE THE PLAYER CHOOSES: a coal contract with the Company, a year or more ahead, lands coal at Marrable at 1.55 instead of 1.75, if we build a coal wharf at the station (1,800, 30 crew-months, two months with the idle crew) and promise to take 1,500 tonnes a month for five years; short of that we pay .30 a tonne on the difference. The wharf and carting give about 25 jobs. Region burns about 19,000 tonnes a year; at 1.75 that costs it about 9,500 a year more than now, at 1.55 about 5,900.
+  Holm Weir's wood: as costed in January, needs felling from November. Stennet: 253 hands of 970 people; no one has work there otherwise. A works needs about a year to set up. Doing nothing: people leave Stennet at about 25 a month from the closing.
+July 1909  BOOKKEEPING ERROR found: the .22 toll was still being added to every tonne between Marrable and Gants End after the line opened in August 1906, though nobody collected it. Too high since then: coal at Gants End by about .13; iron, fibre and cloth freight by .22, about 18 a month to the foundry and 27 to the weaving mill. The player had been told nobody paid a toll. Fixed now: toll 0; 35 months given back to the two firms; Gants End coal anger halved and trust +3. The 1.75 and 1.55 for Outside coal never had the toll in them and stand.
+  The player wants the coal contract; asks about carting from Gants End, and the dam above Holm Weir. Clock stands still. COMMITTED BEFORE THE PLAYER CHOOSES
+  Coal a year: Marrable 9,500, Holm Weir 5,300, Lowmere 1,570, Stennet 1,050, Cray 835, Gants End 815; 19,050. Rail Gants End to Marrable .15 a tonne, carts on the stone road .21; 16,700 tonnes cross, so carts cost 1,000 a year more, .06 a tonne, and make about 25 carters jobs. The wharf itself is 10 jobs in either place.
+  Contract at 1,500 a month is 18,000 a year. Cray wood -820, Holm wood -1,000, dam about -2,300. With wood only, 800 short: 240 a year. With wood and dam 3,100 short: 920 a year. At 1,200 a month the price is 1.57 (.8 accept).
+  Dam site 1: 35,000, 3,600 man-months: two years with 150 hands. Survey 400, three months. Earliest: survey to October, start spring 1910, done spring 1912; or start when the pit shuts, done end of 1912. Site is 6 km from Stennet by the track: people would lodge there or move. Pond about 60 ha.
+  Power used by day, about: weaving mill 240 kW, flour mill 35, foundry 25, kiln 15, brewery 15, town pump 15 = 345, plus the pit 80 until it shuts. Lamps in every house about 165, evenings. Supply 480 average round the clock, 120 in a dry August; held back at night, about 1,000 and 270 by day.
+  Income about 3,300 a year if the weaving mill and Marrable all buy; loan 3,250 the first year, upkeep 400. The bank will not lend past 60,000 in all; debt is 43,950. Pallister puts in 5,000 at .4 if asked; the railway Company nothing.
+July 1909  ODDS 0.8  the Company takes 1,200 a month at 1.57
+              yes
+July 1909  The Company takes 1,200 a month at 1.57, five years from January 1911. Wharf at Marrable. Staff fill: built April-May 1910 by the idle crew, paid from cash, no loan. The player gave no word on the dam survey: left alone.
+  Asked: would one coal plant with wires beat each works' own engine? COMMITTED: own engines, weaving mill 2.5 kg a kWh, small ones 4; 345 kW, 273 hours a month: 164 + 115 = 279 t a month. New plant 2.0 kg at the plant (the country's average then was about 2.3), a fifth lost in wires and motors: 236 t, or about 195 if the works throw out their line shafts too. The mill loses its exhaust heat: 25 t a month back. Net saving 20-60 t a month, 250-700 a year of 3,350. Plant at the wharf also saves carting 1,970 t a year to Holm Weir at .35: 680.
+  Cost 14,000 (plant 9,000, 5.5 km line 2,500, motors 2,500): loan 1,300, eight hands 500, repairs 300 = 2,100 a year. Saves 1,050-1,800. Lamps in half the houses about 800 a year more.
+July 1909  ORDER {"trust":{"pym":2},"set":[{"set":"flags.coalContract","to":1200}],"why":"coal contract, 1,200 a month at 1.57 from January 1911"}
+flour mill, month 25: 63 to us
+August 1909  The mill cleared 44, 27, 36. As committed in July, Pallister puts 65 hands off (size 50), on 28 August. COMMITTED BEFORE THE PLAYER CHOOSES: short time instead (all 610 at nine tenths hours): .5 if asked, .7 if the weir rent (120 a year) is dropped for a year with it. Nothing done: Holm Weir trust -2, jobs anger +10 on Pallister at .7, else on us. Cloth Outside is nobody's guess.
+August 1909  Asked: what market for bonds to build the dam? Clock stands still. COMMITTED
+  The bank counts anything secured on the rates against its 60,000, so the bonds must stand on the dam's own income. Raise 37,500 (35,000 and interest while building). In the region at 5 per cent: 12,000 + 8,000 x u; Outside at 6: 8,000 + 7,000 x u, half that unless the river has been gauged a year and an engineer has reported. The bank lends up to 16,000 on top. Local money is mostly the farms' (about 98,000 in hand between them) and the companies' (about 36,000).
+  A year: interest 2,025, put by to repay in 20 years 1,260, upkeep 400 = 3,685, against sales of 3,300. By bank loan at today's 3.7 per cent: 2,740 + 400 = 3,140. July's figure of 3,250 for the loan used the 1905 rate: owned up.
+  Whoever holds over a third asks for a say (.5). Survey now, gauge to autumn 1910, sell that winter, build from January 1911 to end of 1912.
+August 1909  The player orders survey and gauges (440), asks for short hours, keeps the weir rent.
+August 1909  ODDS 0.5  Pallister puts all on nine tenths hours instead
+              no
+August 1909  Pallister refuses short hours without the rent. 65 go on 28 August.
+August 1909  BOOKKEEPING ERROR 2 found while itemising: Pallister's tenth of the rents of sixty houses (bought March 1905 for 550) was never paid in. 58 houses stand; arrears 120, and 4.9 a month from now.
+  Mill: 65 off on the 28th: size 50; Holm Weir trust -2; jobs anger +10, blamed on Pallister at .7 (else the Administration, over the rent).
+  Survey answer 1 November. COMMITTED: smaller wall 7 m high, 390 m long, about 14,500, 280 kW average and 70 dry; by day about 580 and 155. Large wall as before. Bad ground on one side .3: adds a fifth to either. The pond drowns 60 ha (large) or 25 ha (small) of rough grazing; .5 that some of it is Averill's.
+August 1909  ODDS 0.7  Holm Weir blames Pallister for the 65
+              yes
+August 1909  ORDER {"spend":320,"trust":{"holm":-2},"anger":{"hood":"holm","cause":"jobs","heat":14,"blame":"Pallister"},"set":[{"set":"leases","add":4.9},{"set":"firms.0.size","to":50}],"why":"survey and gauges 440, less 120 of the tenth owed; 65 put off at the mill"}
+flour mill, month 26: 64 to us
+flour mill, month 27: 45 to us
+F, second harvest: 578 clear of wages other than the manager
+flour mill, month 28: 40 to us
+November 1909  ODDS 0.3  bad ground on one side of the dam site
+              no
+November 1909  ODDS 0.5  some of the pond is Averill's
+              yes
+November 1909  Survey: ground sound; the pond would take some of Averill's land under either wall. COMMITTED BEFORE THE PLAYER CHOOSES
+  Small wall 14,500 with the line to Holm Weir, 1,500 man-months: 100 hands for 15 months. Wire on to Marrable 2,500 more. Sells 2,100 a year to the weaving mill alone, 2,800 with Marrable. Loan at 4.3 per cent over 20 years: 14,500 costs 1,350 the first year, 17,000 costs 1,580; upkeep 250. Large wall 35,000 stays over the bank's limit.
+  Flow is still a guess: gauged by autumn 1910, true average 70 to 130 per cent of the guess, drawn then. Starting before is a gamble on that.
+  Averill's part, 9 hectares: 350 by order (they already count as hostile; case won .7), or sells at .15.
+  Pit: 24,600 t left at 1,930 a month: end of November 1910. Contract coal starts January 1911, so a gap of a month or more in winter. Asked, the Company starts it in November 1910 (.85) if the wharf is up. Every tonne from Outside before that is 1.75.
+  Cray wood on sale: 375 coal-tonnes at 1.10, carting .25: 64 a month to March, less 43 for eight Cray cutters.
+  Holm Weir wood: 250 and the idle crew could fell from now to April, about 900 coal-tonnes for winter 1910-11, on the common half only.
+November 1909  ORDER {"trust":{"holm":1,"cray":1,"gant":1,"lowmere":1},"set":[{"set":"leases","add":46}],"why":"coal yard open to the end of February (+25); Cray wood on sale, less cutters (+21) to the end of March"}
+November 1909  The player builds the small dam now, offers Averill free power for the nine hectares, asks the Company to start coal early. COMMITTED BEFORE ANY DICE
+  Averill: takes free power .35; if not, .6 names terms of their own (free power and the corner by the station's price made good: 400); otherwise refuses outright. A wire to Averill's house 300, giving away about 40 a year of power.
+  Company starts November 1910: .85, if the wharf stands by then.
+  Dam: borrow 14,500 over 20 years (60 a month off the loan, and interest); the 15 idle crew plus 85 hired at Holm Weir; December 1909 to February 1911. Pond land needed by the time the wall closes, autumn 1910.
+November 1909  ODDS 0.35  Averill takes free power for the land
+              yes
+November 1909  ODDS 0.85  the Company starts coal in November 1910
+              yes
+November 1909  ORDER {"spend":-14500,"trust":{"thrale":2,"holm":2,"pym":-1},"project":{"name":"the small dam","cost":14500,"crew":15,"pace":1,"effects":[{"set":"flags.dam","to":1},{"set":"jobs.holm","add":-85}]},"set":[{"set":"debt","add":14500},{"set":"repay","add":60.4},{"set":"crews","add":1},{"set":"jobs.holm","add":85},{"set":"hoods.holm.anger.jobs.heat","to":9}],"why":"small dam on a loan of 14,500; 85 hired at Holm Weir (crews show one higher to cover the builders)"}
+flour mill, month 29: 51 to us
+December 1909  Averill takes free power for the nine hectares; no case. Trust with Averill mends from hostile to cool. Coal from the Company from November 1910 if the wharf stands.
+December 1909  ORDER {"anger":{"hood":"holm","cause":"damp","heat":12,"blame":"Pallister and the Administration"},"why":"winter damp in Holm Row"}
+flour mill, month 30: 65 to us
+flour mill, month 31: 37 to us
+flour mill, month 32: 66 to us
+March 1910  COMMITTED BEFORE THE PLAYER CHOOSES. Free cash (dam money set aside) about 1,945; from April the books run 30 a month short until the dam earns in March 1911; the wharf takes 1,800 in April-May; about 85 left at 1 June, 0 or below by August, 550 from F in September.
+  Loan of 2,000 over 20 years: 15 a month; debt 58,500, under the limit. Dam overrun .3 for a tenth (1,450), rolled halfway (July).
+  Pit about 16,900 t left: late November 1910. Stennet still building houses and taking hands.
+March 1910  The player asks to push the wharf back to September, no loan. It works: about 1,790 on 1 September, 550 from F, 1,800 for the wharf over September and October. COMMITTED: finished 31 October with no slack; .25 that it is a month late, then coal starts 1 December just as the pit empties. Started 1 August it has a month in hand and cash still covers it. Idle crew stay on the dam meanwhile.
+April 1910  ORDER {"set":[{"set":"leases","add":-21}],"why":"Cray wood sold for the season"}
+flour mill, month 33: 59 to us
+flour mill, month 34: 51 to us
+flour mill, month 35: 61 to us
+flour mill, month 36: 41 to us
+July 1910  ODDS 0.3  the dam runs over by a tenth
+              yes
+July 1910  Dam runs over by a tenth: 1,450 more, spread to February. COMMITTED BEFORE THE PLAYER CHOOSES
+  Cash: 1,925 free, +550 F, -1,800 wharf, -1,450 dam, -300 wire, about level otherwise: about 1,075 short by February. Loan 2,000 costs 15 a month; loan 4,500 (with the wire to Marrable, 2,500, sells 700 a year more) 34 a month, debt 59,880, the bank's limit.
+  Water: 95.3 per cent. Two hot months left. Nothing done: top of Overhill dry in the afternoons, trust -3, water anger 12. Engines watered at Gants End until September: pump back to 92.5, costs 20 in lost water rent, Company agrees .9. A second summer needs a bigger pump or main anyway: 95 again by 1911.
+  Land: up a third since March while rents rose 1 to 2 per cent. Same shape as 1906. Not a tip: Cobb says it. Nobody mentions Stennet's land rising, with five months of coal left. Clue on paper only.
+July 1910  The player: wharf in September; sell 2,000 in bonds in the region, keep the bank's room (4,620, growing 275 a month) for emergencies. No word on the water: the top of Overhill goes dry on hot afternoons. COMMITTED BEFORE ANY DICE
+  Bonds stand on the dam's income, so the bank does not count them: 5 per cent, 20 years, 17 a month. All sold .9. Main buyer: the Marrable farms .5, else Tolley .6, else many small ones.
+July 1910  ODDS 0.9  2,000 in bonds sold here at 5 per cent
+              yes
+July 1910  ODDS 0.5  the Marrable farms are the main buyer
+              no
+July 1910  ODDS 0.6  Tolley is the main buyer
+              yes
+July 1910  ORDER {"trust":{"overhill":-3,"pym":2},"anger":{"hood":"overhill","cause":"water","heat":12,"blame":"the Administration"},"spend":-2000,"set":[{"set":"leases","add":-17},{"set":"projects.9.over","to":1.214}],"why":"2,000 of bonds on the dam income; dam overrun 1,450 spread; Overhill dry on hot afternoons"}
+flour mill, month 37: 65 to us
+flour mill, month 38: 43 to us
+September 1910  The overrun was put on the wrong line of the books (a finished job) in July; the 1,450 is now charged on what is left of the dam.
+September 1910  ORDER {"project":{"name":"the coal wharf","cost":1800,"crew":30,"pace":15,"effects":[{"set":"flags.wharf","to":1},{"set":"jobs.marrable","add":10}]},"set":[{"set":"projects.9.over","to":1},{"set":"projects.10.over","to":1.3}],"why":"wharf begins"}
+flour mill, month 39: 60 to us
+October 1910  ODDS 0.25  the wharf is a month late
+              no
+F, third harvest: 548 clear of wages other than the manager
+flour mill, month 40: 67 to us
+November 1910  ODDS 0.5  the river carries more than the guess
+              no
+November 1910  ODDS 0.5  by more than fifteen per cent
+              yes
+November 1910  Gauges: the river carries a quarter less than the guess: 435 kW by day on average, 115 in a dry August. The weaving mill would buy about 1,750 a year, 2,250 with Marrable. Dam costs a year: loan 1,320, bonds 200, upkeep 250.
+  The pit is empty by the end of this month. COMMITTED BEFORE THE PLAYER CHOOSES: 313 off on 30 November. Stennet work falls to about a third; people leave at 25 a month at first; Stennet trust -10, jobs anger 40, blamed on the owners .5, else on us. Its land falls back below 15.
+  Relief: half pay for 313 is 845 a month; for families only, 400. Holds people for as long as it is paid; trust +5, jobs anger halved while it runs.
+  Timber: sawmill and timber yard at Stennet, 1,500, three months, 30 hands, clears 200 plus or minus 150 a year; 400 ha of common woods.
+  Dam: Thrale can take 60 Stennet hands in place of the hired ones who want to go (.6 that Holm Weir minds: trust -2), to February only.
+  Selling the spare Market or T land now: we own no empty plots. Stennet: three plots are ours, 38 each now.
+  A free ride (rail or cart) to other work: Lowmere kiln, the foundry, the farms want 5 hands between them.
+November 1910  ORDER {"trust":{"holm":1,"cray":1,"gant":1,"lowmere":1},"set":[{"set":"leases","add":46},{"set":"flags.riverLess","to":1}],"why":"coal yard and Cray wood on sale for the winter"}
+November 1910  The player asks Pallister to open the whole shed again, gives dam jobs to the miners, starts the wire to Marrable (2,500) and the sawmill at Stennet (1,500), on bank loans of 4,000. COMMITTED BEFORE ANY DICE
+  Pallister (356, 241, 52, 194 in the last four months, not three good ones running): opens it all now .3; otherwise .7 that he promises to when the dam power comes, at a price fixed for five years (1,750 a year; no rise if coal goes up).
+  Dam: 60 Stennet hands in. If the shed opens now, Holm Weir does not mind; otherwise .6 that it does (trust -2, jobs +6 on the Administration).
+  Stennet blames the owners .5, else the Administration. Leaving: 25 a month less a share for 60 dam jobs (to February) and 30 at the yard (from February).
+  Contract coal: the books' charge for bringing coal in falls from .35 to .17 a tonne, which lands it at 1.57 at Marrable.
+  Loans 4,000: 31 a month in all; bank room left 1,720.
+November 1910  ODDS 0.3  Pallister opens the whole shed now
+              no
+November 1910  ODDS 0.7  Pallister will open it when the dam power comes, at a fixed price
+              yes
+November 1910  ODDS 0.6  Holm Weir minds losing the dam jobs
+              yes
+November 1910  ODDS 0.5  Stennet blames the owners
+              no
+November 1910  ORDER {"spend":-4000,"trust":{"stennet":3,"holm":-2,"thrale":2},"anger":{"hood":"holm","cause":"jobs","heat":15,"blame":"the Administration"},"project":{"name":"the wire to Marrable","cost":2500,"crew":24,"pace":8,"effects":[{"set":"flags.wire","to":1}]},"set":[{"set":"debt","add":4000},{"set":"repay","add":16.7}],"why":"loans of 4,000; dam jobs to 60 from Stennet"}
+November 1910  ORDER {"project":{"name":"the sawmill at Stennet","cost":1500,"crew":21,"pace":7,"effects":[{"set":"flags.sawmill","to":1},{"set":"jobs.stennet","add":30}]},"set":[{"set":"jobs.holm","add":-60},{"set":"jobs.stennet","add":60},{"set":"projects.10.effects","to":[{"set":"flags.dam","to":1},{"set":"jobs.holm","add":-25},{"set":"jobs.stennet","add":-60}]}],"why":"sawmill begun; hands moved"}
+flour mill, month 41: 43 to us
+December 1910  ORDER {"trust":{"stennet":-10},"anger":{"hood":"stennet","cause":"jobs","heat":40,"blame":"the Administration"},"set":[{"set":"firms.1.open","to":false},{"set":"firms.1.hands","to":0}],"why":"the pit shuts on 30 November; 313 off"}
+December 1910  ORDER {"anger":{"hood":"holm","cause":"damp","heat":12,"blame":"Pallister and the Administration"},"why":"winter damp in Holm Row"}
+flour mill, month 42: 66 to us
+flour mill, month 43: 64 to us
+February 1911  MODEL GAP found: 33,600 t of coal lie at Stennet. The script let the pit dig 1,930 a month whatever was sold, and stacked the rest. It should have slowed, and would then have lasted about a year and a half longer. RULING: the heap is real and belongs to the pit's owners; nothing already done is rewound. The Company's shortfall charge (.30 a tonne under 1,200) is not taken for November to January; it starts in February.
+  COMMITTED BEFORE THE PLAYER CHOOSES. The region burns about 1,330 t a month now (Cray wood and dam power off it). Heap at Stennet: .40 a tonne to the owners as it is taken (.8 accept), or 4,000 for all of it (.6). Loading .10, carting to Marrable .30: lands at .80, against 1.57. With .30 to the Company for coal not taken: 1.10. All 1,330 from the heap: 25 months, and a gain of about 640 a month, to be ours or the buyers'. 25 jobs loading at Stennet.
+  Company asked to put the contract off two years: .5 for 500.
+  Nothing done: the owners sell to dealers, contract coal is not wanted, 360 a month falls on us.
+  Stennet's land had gone on rising in the script with the pit shut; set to 18 as committed.
+  Dam and wire done, power on. Mill pays 146 a month fixed, Marrable 42, upkeep 21. Pallister opens the shed (size 56).
+February 1911  ORDER {"spend":300,"trust":{"holm":3},"set":[{"set":"leases","add":167},{"set":"firms.0.size","to":56},{"set":"firms.0.coalCut","to":0.43},{"set":"hoods.holm.anger.jobs.heat","to":8},{"set":"land.stennet.price","to":18},{"set":"land.stennet.mood","to":-0.4}],"why":"power on; Pallister opens the shed; Averill wire 300; Stennet land falls"}
+February 1911  The player offers .40 a tonne; keeps three quarters of the gain and gives a quarter as cheaper coal. COMMITTED: owners accept .8, else they want .55. Gain 640 a month: 480 to us, 160 off the price: 1.45 at Marrable, not 1.57. That is still more than the 1.29 people pay now. 25 loading jobs at Stennet. Heap lasts to about March 1913. Sawmill 17 a month. Stennet loses about 20 people a month while work there is under .9.
+February 1911  ODDS 0.8  the owners take .40 a tonne
+              yes
+February 1911  ORDER {"trust":{"stennet":2,"pym":2},"set":[{"set":"leases","add":497},{"set":"flags.heap","to":1.15},{"set":"jobs.stennet","add":25}],"why":"the heap at .40; 480 a month kept; sawmill 17"}
+flour mill, month 44: 62 to us
+March 1911  ORDER {"set":[{"set":"leases","add":-25}],"why":"coal yard closes for the season"}
+flour mill, month 45: 63 to us
+April 1911  ORDER {"set":[{"set":"leases","add":-21}],"why":"Cray wood sold for the season"}
+flour mill, month 46: 58 to us
+May 1911  ORDER {"set":[{"set":"crews","add":-1}],"why":"the dam builders are off the books"}
+May 1911  COMMITTED BEFORE THE PLAYER CHOOSES. Books about 640 a month ahead, 480 of it the heap, which ends about March 1913. Water: about 97 per cent in June if nothing changes. An electric pump on the dam's spare power: 2,400, +300 of supply, 30 crew-months, ready mid July with the idle crew, 5 a month to run. Engines at Gants End again covers this summer (.9). Unchanged: Overhill trust -4, water anger up to 20.
+  Debt paid early: each 1,000 saves about 3.6 a month interest and frees bank room. Price of coal cut to 1.30 at Marrable: costs 200 a month, coal anger down a third everywhere, trust +2.
+  Land: Market now above any earlier price. No date is set for a fall; the land rule in the books decides it.
+May 1911  Asked: industry for Stennet, and what the windfall does to the debt. Clock stands still. COMMITTED
+  Weaving shed at Stennet let to Pallister: shed 2,500, wire from Marrable 2,000, eight months, 90 hands, rent 300 a year. Pallister agrees .55, .75 with the first year free. Uses 35 kW of about 90 spare on an average day. In a bad year Pallister shuts it before Holm Weir.
+  Brickworks on the pit shale, fired with the heap: 2,200, five months, 40 hands, clears 450 a year plus or minus 200 while the heap lasts, 100 after. Lorrimer loses about 60 a month; turns against us .7, joins as partner for half .5 if asked first.
+  Joinery beside the sawmill: 1,200, four months, 25 hands, 150 plus or minus 150.
+  Debt: 1905 bank loan has 2,040 left, 48 a month all told, ends June 1915. The railway loan has 8,550 left, 78 a month, ends August 1925; 7,400 left by March 1913. Both cleared by then: 9,440, saves about 122 a month, 1,465 a year, of 477 a month now.
+May 1911  The player pays off the 1905 loan (2,040), starts the joinery, and will look at borrowing for a shed after it. Asks how to steady cloth, and whether sheep or flax near by would help.
+  COMMITTED: the mill uses about 750 t of fibre a year. Wool: about 10 kg a hectare, 75,000 ha; the whole region is 9,000. Flax: about half a tonne a hectare, 1,500 ha, worth about 24 a hectare against about 40 for grain; saves only carriage, under 1 a tonne of about 50. Prices are set Outside, so growing it here moves the swing to the farms and does not remove it.
+  Selling ahead: Pallister sells half the year's cloth and buys the fibre at fixed prices; swings halved, about 2 per cent of takings given up on that half. Pallister agrees .5 if asked, .8 if the shed is offered with it.
+  Clothing shed at Stennet in place of the weaving shed: same 4,500 and 90 hands, uses about 6 t of cloth a month; does better when cloth is cheap; rent 300; Pallister agrees .5; or Bridie Coll (tailor and shopkeeper?) not named to the player. Hazard: needs a year to learn.
+  Water: nobody raised it; Overhill dry June to August, trust -4, water anger to 20.
+May 1911  ORDER {"spend":2040,"trust":{"pym":2,"stennet":1},"project":{"name":"the joinery at Stennet","cost":1200,"crew":60,"pace":15,"effects":[{"set":"flags.joinery","to":1},{"set":"jobs.stennet","add":25},{"set":"leases","add":12.5}]},"set":[{"set":"debt","add":-2040},{"set":"repay","add":-41.7}],"why":"1905 loan paid off; joinery begun"}
+flour mill, month 47: 37 to us
+June 1911  ORDER {"trust":{"overhill":-4},"anger":{"hood":"overhill","cause":"water","heat":20,"blame":"the Administration"},"why":"Overhill dry again on hot afternoons"}
+flour mill, month 48: 37 to us
+flour mill, month 49: 39 to us
+flour mill, month 50: 40 to us
+September 1911  The script let a buyer reopen the worked-out pit in July: undone, and barred.
+F, fourth harvest (paid in now): 554
+September 1911  The player pitches Pallister on selling ahead (.8 with the shed offered) and the clothing shed (.5; .6 because it steadies the same business). If the shed is taken, it is built and 1,500 borrowed. Asks what Overhill's water costs.
+  COMMITTED: cheapest cure is an electric pump on the dam's spare power, 2,400, 30 crew-months, 5 a month: supply up by 300 in 922, summer load 98 to 74 per cent, good for about 4,000 more people in Marrable. In an August as dry as the gauges' worst the dam is short by day; the pump can fill the tank at night. Only the weir's low water and growth are the cause; no leak of note.
+  With shed and pump on the same 15 crew: pump by the end of February if 5 are put on it, shed July instead of May; 12 builders hired for four months at 65 keep both to May.
+September 1911  ODDS 0.8  Pallister sells half ahead
+              yes
+September 1911  ODDS 0.6  Pallister rents the clothing shed
+              yes
+September 1911  ORDER {"spend":-1500,"trust":{"stennet":3,"holm":1,"iredale":2},"project":{"name":"the clothing shed at Stennet","cost":4500,"crew":120,"pace":15,"effects":[{"set":"flags.clothing","to":1},{"set":"jobs.stennet","add":90},{"set":"leases","add":25}]},"set":[{"set":"debt","add":1500},{"set":"repay","add":6.3}],"why":"clothing shed let to Pallister; 1,500 borrowed; Pallister sells half ahead"}
+September 1911  Pallister takes both. Half the cloth sold at the September price less 2 per cent until September 1912. Shed due May 1912.
+September 1911  The player orders the pump and hires 12 builders from Stennet for four months.
+September 1911  ORDER {"trust":{"overhill":2,"stennet":2,"thrale":2},"project":{"name":"the electric pump","cost":2400,"crew":30,"pace":7.5,"effects":[{"set":"water.pump","add":300},{"set":"waterExtra","add":5}]},"set":[{"set":"crews","add":12},{"set":"staffExtra","add":65},{"set":"jobs.stennet","add":12}],"why":"second pump; 12 builders from Stennet to the end of December"}
+flour mill, month 51: 58 to us
+flour mill, month 52: 55 to us
+November 1911  ORDER {"trust":{"holm":1,"cray":1,"gant":1,"lowmere":1},"set":[{"set":"leases","add":46}],"why":"coal yard and Cray wood on sale"}
+flour mill, month 53: 39 to us
+December 1911  ORDER {"anger":{"hood":"holm","cause":"damp","heat":12,"blame":"Pallister and the Administration"},"why":"winter damp in Holm Row"}
+flour mill, month 54: 45 to us
+January 1912  ORDER {"trust":{"stennet":-1},"set":[{"set":"crews","add":-12},{"set":"staffExtra","add":-65},{"set":"jobs.stennet","add":-12}],"why":"the 12 builders finish"}
+January 1912  Clock stopped: Lorrimer writes. Bricks have fallen Outside for two years and Lorrimer built on twice into it; the kiln clears 7. NOT SAID by any of the staff: that Marrable has no plots, that this is why so few bricks are sold here, and that land is cheap again. COMMITTED: kiln puts a third off (14) in spring if nothing changes, .6. Two hectares north of T: 600 to buy now (900 in 1908), 1,485 to lay out (10 per cent less with bricks at 1.02), 45 plots, 135 a year in ground rents, crew 9 for a month; adds about 1.5 houses a month, 60 t of bricks. An order from us for public building takes 1 t of brick per 5 spent.
+January 1912  The player buys Lorrimer's bricks and lays out plots in Marrable. Staff fill: the two hectares north of T, 45 plots on the Market side; the 12 from Stennet come back for two months; 200 tonnes of brick bought at 1.02 (in the 1,335). COMMITTED: the farms sell at 600 .85, else 800. Kiln lay-offs in spring now .25, not .6.
+January 1912  ODDS 0.85  the Marrable farms sell at 600
+              yes
+January 1912  ODDS 0.25  the kiln puts hands off in spring
+              no
+January 1912  ORDER {"spend":600,"trust":{"lowmere":2,"stennet":1},"project":{"name":"45 plots north of T","cost":1335,"crew":24,"pace":12,"effects":[{"set":"hoods.market.plots","add":45},{"set":"leases","add":11.25}]},"set":[{"set":"crews","add":12},{"set":"staffExtra","add":65},{"set":"jobs.stennet","add":12}],"why":"land north of T, 45 plots, Lorrimer bricks, 12 builders back for two months"}
+flour mill, month 55: 60 to us
+flour mill, month 56: 66 to us
+March 1912  ORDER {"set":[{"set":"crews","add":-12},{"set":"staffExtra","add":-65},{"set":"jobs.stennet","add":-12},{"set":"leases","add":-25}],"why":"builders finish; coal yard closes"}
+flour mill, month 57: 54 to us
+April 1912  ORDER {"set":[{"set":"leases","add":-21}],"why":"Cray wood season ends"}
+flour mill, month 58: 49 to us
+May 1912  MY ADDITION, to test doc 11 (a town asking for a council), grounded in the books: Holm Weir has coal anger 30, rents 9, eight damp winters, 65 hands put off and taken back twice, and the dam decided over its head. 412 names. COMMITTED BEFORE THE PLAYER CHOOSES
+  Holm Weir pays 243 a month in rates; its schools, lanes and local pipes cost us about 200. A council on our terms: it keeps its rates and carries those costs, 43 a month worse for us; trust +8, blame for rents, lanes and damp moves to it. First election October. Its first project is the wet cellars; it finds the cause within six months at .7.
+  Advisory body only: trust +2, asks again within two years .6. Refused: trust -6; asks again on its own terms .5 within two years. Left unanswered: trust -3 by autumn.
+  Clothing shed open: jobs anger at Stennet to 20, trust +5, leaving stops.
+May 1912  ORDER {"trust":{"stennet":5},"set":[{"set":"hoods.stennet.anger.jobs.heat","to":20}],"why":"clothing shed opens with 90 hands"}
+May 1912  The player grants Holm Weir a council on Garside's terms. COMMITTED: charter signed in May; trust +8 now; election 1 October; from October their rates (243) go to them and about 200 of costs with them, 43 a month worse for us. Staff fill: seven seats, every grown person two years in the town votes, one-year terms at first (Garside). Candidates for the chair, picked by the seven: Wren Ackroyd, weaver who wrote the petition .5; Lyle Haddow, grocer, wants low rates .3; Marlow Finch, Pallister's cashier .2. Traits sealed.
+  Pallister (610 hands, sixty houses) objects to open-ended rates and rent caps before the election at .6; asks for a ceiling on rates in the charter.
+May 1912  ORDER {"trust":{"holm":8},"why":"Holm Weir council charter signed"}
+May 1912  ODDS 0.6  Pallister objects to the charter's open rates and rents
+              no
+flour mill, month 59: 63 to us
+flour mill, month 60: 38 to us
+flour mill, month 61: 60 to us
+flour mill, month 62: 39 to us
+F, fifth harvest (paid in now): 547. Same skill as before; farm share out .947 (554 at .959).
+September 1912  ORDER {"spend":-547,"why":"F fifth harvest"}
+flour mill, month 63: 66 to us
+October 1912  Holm Weir votes. Chair: first roll Ackroyd .5; if not, second roll Haddow .6 (the .3 of the .5 left), else Finch. Pallister renews selling ahead for a second year at .7, at today's price (about 140 against 136.5).
+October 1912  ODDS 0.5  Ackroyd takes the chair
+              yes
+October 1912  ODDS 0.6  if not Ackroyd, Haddow takes the chair
+              yes
+October 1912  ODDS 0.7  Pallister sells half ahead for a second year
+              yes
+October 1912  ORDER {"set":[{"set":"leases","add":-43}],"why":"Holm Weir keeps its rates (243) and carries its own schools, lanes and pipes (200)"}
+October 1912  COMMITTED BEFORE THE PLAYER CHOOSES. The council asks to borrow Iredale for a month to look at the wet cellars. Lent: cause found by the new year .85, trust Holm +2, Iredale's gauges wait. Refused: they hire their own, .7 within six months, trust -1. The railway loan can be cleared early at what is left on it.
+October 1912  The player lends Iredale (cause found by the new year .85, Holm +2 when the clock moves). Asks about brickworks at Stennet and keeping coal cheap. Clock stands still. COMMITTED BEFORE THE PLAYER CHOOSES
+  After the heap: coal 1.57 at Marrable (contract to November 1915), about 1.87 at Stennet with .30 carting, against 1.15 now. Kiln burns a fifth of a tonne per tonne of brick; 40 hands make about 360 t a month; so .14 a tonne, about 50 a month. Five months to build, so it opens as the heap ends.
+  Holding 1.45 for everyone: .12 on about 1,250 t, 150 a month. Bigger contract: 1,500 at 1.55, only .02. Burning less: about 1,250 burnt, 1,200 promised, .30 on anything under.
+  Keeping back 3,000 t for Stennet alone (about 90 t a month): owners agree .85 (paid .40 as taken); lasts nearly three years at 1.15; other towns' heap ends about February instead of April, about 960 of income lost by April, about 58 a month back after. Brickworks on it as well: 160 t a month, about 19 months; clears about 450 a year on it.
+October 1912  The player keeps 3,000 t of the heap for Stennet and puts 4,000 on the railway loan. If the owners refuse, the 480 runs to April as before.
+October 1912  ODDS 0.85  the owners let 3,000 tonnes lie for Stennet
+              yes
+October 1912  ODDS 0.85  Iredale finds why the cellars are wet by the new year
+              yes
+October 1912  ORDER {"spend":4000,"trust":{"holm":2,"stennet":2,"pym":2},"set":[{"set":"debt","add":-4000},{"set":"repay","add":-27}],"why":"4,000 on the railway loan; Iredale lent; heap kept for Stennet"}
+flour mill, month 64: 43 to us
+November 1912  ORDER {"trust":{"holm":1,"cray":1,"gant":1,"lowmere":1},"set":[{"set":"leases","add":46}],"why":"coal yard and Cray wood on sale"}
+flour mill, month 65: 58 to us
+December 1912  Clock stopped: Iredale's report on Holm Row. Cause: the weir raised two feet in May 1904, agreed by the player without the cellars being mentioned. COMMITTED BEFORE THE PLAYER CHOOSES
+  A drain below the Row to the river under the weir: 300, six crew-months, done by the new year with idle crews; ends the damp for good.
+  We pay all: Holm trust +4, damp anger gone. Ask Pallister for half: agrees .5 (owns the Row, gains by the weir); Holm +3, Pallister -2; if no, we pay or it waits. Ask the council to pay all: they do, slowly, Holm -4. Lower the weir: ends the damp free, loses its 120 a year, mill burns more coal, Pallister -10. Nothing: council publishes the report, Holm -6, damp each winter blamed on us.
+  Owning up openly that nobody warned of the cellars in 1904: Holm +2 on top.
+December 1912  ORDER {"anger":{"hood":"holm","cause":"damp","heat":12,"blame":"the Administration"},"why":"winter damp in Holm Row, now traced to the weir"}
+December 1912  The player asks Pallister for half the drain, says nothing on owning up. Correction: Pallister does not own the Row; the ground for asking is what the weir earns the mill. Odds stay .5. Asks again about firewood.
+December 1912  ODDS 0.5  Pallister pays half the drain
+              no
+December 1912  Clock stands still. COMMITTED BEFORE THE PLAYER CHOOSES. Wood at Holm Weir: 250 for carts and tools, idle crew from December to April less the drain, about 700 coal-tonnes for winter 1913-14 from the common half; about 550 a year after that without Averill's half, 1,000 with it. Cost .80; at 1.20 clears .40, less .30 on coal not taken: from March the contract sells about 1,160 a month (Stennet on its reserve) against 1,200 promised, so every tonne saved is charged. Net .10 to us, .61 to the buyer. The council: common wood is the town's; asked first, yes .85; not asked, Holm -3. Marrable: wood 1.45 landed, coal 1.57 from March, charge .30: loses .18 a tonne; and no wood to spare within reach.
+December 1912  The player offers the council half the drain and asks about the common. COMMITTED: council takes half .55 (Holm +1); otherwise it refuses, publishes, and the drain waits (Holm -3). Common .85 if the drain is agreed, .6 if not; conditions as at Cray (fallen wood stays free, a tenth a year, Holm Weir hands later).
+December 1912  ODDS 0.55  the council pays half the drain
+              yes
+December 1912  ODDS 0.85  the council agrees to cutting on the common
+              yes
+December 1912  ORDER {"spend":250,"trust":{"holm":2},"project":{"name":"felling at Holm Weir","cost":0,"crew":66,"pace":15,"effects":[{"set":"flags.woodHolm","to":700}]},"why":"carts and tools; common cut with the council agreeing"}
+December 1912  ORDER {"trust":{"holm":1},"project":{"name":"the drain for Holm Row","cost":150,"crew":6,"pace":6,"effects":[{"set":"hoods.holm.anger.damp.heat","to":0}]},"why":"half the drain, the council pays the other half"}
+flour mill, month 66: 57 to us
+flour mill, month 67: 65 to us
+flour mill, month 68: 65 to us
+March 1913  THREE SCRIPT/SUM MISTAKES FOUND, all to be told. (1) The script put the drain behind the felling; it was promised first. Put right: drain done in January, felling 6 crew-months behind. (2) The 3,000 t for Stennet was not fenced off and got burnt by everyone; put back, barred. The region burns about 1,800 t in a winter month, not 1,550, so the others' 6,400 was gone in early February, not the end: 170 less. (3) Average burn is about 1,500 a month outside Stennet and Cray's hearths, not 1,160, so the .30 charge does not bite: Holm Weir wood clears .40 a tonne, about 280 next winter, not 70.
+  Heap for the rest over: 480 a month and 25 jobs stop; Stennet's own coal 58 a month.
+March 1913  ORDER {"spend":320,"set":[{"set":"leases","add":-447},{"set":"jobs.stennet","add":-25}],"why":"150 drain, 170 heap ended early; heap income -480, Stennet coal +58, coal yard closed -25"}
+March 1913  Contract coal held at 1.57 in Marrable until November 1915 (the script let it follow the Outside price). The railway loan has about 3,580 left; clearing it saves about 37 a month.
+March 1913  The player clears the railway loan and wants more plots in Marrable. Staff fill: 45 more plots (two hectares next to the last), land bought now, streets from 1 May when the felling ends and the cash is there: 1,350 with Lorrimer's bricks, two crews' months as before (24 crew-months, 15 a month). COMMITTED: the farms sell at 600 .7, else 750. Building pace stays about four a month; the seven left last to May. More supply of plots does not by itself stop Overhill's land.
+March 1913  ODDS 0.7  the Marrable farms sell two more hectares at 600
+              yes
+March 1913  ORDER {"spend":4180,"trust":{"pym":2,"lowmere":1},"set":[{"set":"debt","add":-3580},{"set":"repay","add":-25}],"why":"railway loan cleared 3,580; two hectares beside the last plots 600"}
+flour mill, month 69: 40 to us
+April 1913  ORDER {"set":[{"set":"leases","add":-21}],"why":"Cray wood season ends"}
+flour mill, month 70: 48 to us
+May 1913  ORDER {"project":{"name":"45 plots north of U","cost":1350,"crew":24,"pace":15,"effects":[{"set":"hoods.market.plots","add":45},{"set":"leases","add":11.25}]},"why":"the second 45 plots"}
+flour mill, month 71: 41 to us
+May 1913  FILE LOCK: the order for the 45 plots failed to save, so May ran without it. Entered now as begun in May: 15 of 24 crew-months, 844 of 1,350 paid. No houses could have used the plots before July, so nothing else changes.
+June 1913  ORDER {"spend":844,"project":{"name":"45 plots north of U","cost":1350,"crew":24,"pace":15,"effects":[{"set":"hoods.market.plots","add":45},{"set":"leases","add":11.25}]},"why":"the second 45 plots, begun in May"}
+flour mill, month 72: 57 to us
+July 1913  Clock stopped: the new plots are pegged; Cobb raises Overhill's land. COMMITTED BEFORE THE PLAYER CHOOSES
+  45 plots at Overhill's edge: 900 for land, 1,485 for streets, about two months; sold (not let) over the four months after at the going price less a tenth: about 3,000 at 75, about 1,500 if the price has broken first (.35). Homes there ease; the buyers who paid 65 lose if it breaks: Overhill anger 10 blamed on us if we sold into it, Overhill trust -4. Announcing plots takes 10 off the price at once.
+  Rates set on land value in Overhill: takes about 60 a month, price down a fifth, trust Overhill -5. Doing nothing: breaks by the market's own dice; builders stop, no direct loss to us.
+July 1913  The player leaves Overhill alone and wants plots in Tanyard and Lowmere. Staff fill, no borrowing: Lowmere first, 20 plots, land 200, streets 580 with bricks from next door, 11 crew-months, July; then Tanyard, 45 plots east of the brook above the February flood line, land 500, streets 1,350, 24 crew-months, September and October, out of the harvest. COMMITTED: farms sell at those prices .8 in each place, else a quarter more.
+July 1913  ODDS 0.8  the Lowmere farms sell at 200
+              yes
+July 1913  ODDS 0.8  the Marrable farms sell east of the brook at 500
+              yes
+July 1913  ORDER {"spend":200,"trust":{"lowmere":2,"tanyard":1},"project":{"name":"20 plots at Lowmere","cost":580,"crew":11,"pace":15,"effects":[{"set":"hoods.lowmere.plots","add":20},{"set":"leases","add":4}]},"why":"20 plots at Lowmere"}
+flour mill, month 73: 51 to us
+flour mill, month 74: 59 to us
+September 1913  F, sixth harvest (paid in now): 531 (farm share out .919). COMMITTED for October: Holm Weir votes again; the drain is dug, wood is cut: Ackroyd keeps the chair .75, else Haddow. Pallister sells half ahead a third year .7, at October's price; else the deal lapses.
+September 1913  ORDER {"spend":-531,"why":"F sixth harvest"}
+September 1913  ORDER {"spend":500,"trust":{"tanyard":2},"project":{"name":"45 plots at Tanyard","cost":1350,"crew":24,"pace":15,"effects":[{"set":"hoods.tanyard.plots","add":45},{"set":"leases","add":11.25}]},"why":"45 plots east of the brook"}
+flour mill, month 75: 45 to us
+October 1913  ODDS 0.75  Ackroyd keeps the chair
+              no
+October 1913  ODDS 0.7  Pallister sells half ahead a third year
+              yes
+October 1913  Clock stopped: Ackroyd loses the chair to Haddow. Haddow cuts the town's rates by a tenth (24 a month) and asks for the money from the wood off the common. The wood: 700 t of coal's worth at 1.20, carting .25 still to pay (175), brings 840; 665 after carting, 280 after counting the idle crew's felling. COMMITTED BEFORE THE PLAYER CHOOSES
+  We sell it all, as agreed: Holm -3, Haddow remembers; +133 a month to March. Halve what is left after carting: Holm +2, 66 a month each. Give the council the lot to sell: Holm +4, Haddow sells at 1.45 not 1.20 (.6), so buyers gain less. Terms on giving any: price held at 1.20 (accepts .8 with half, .5 with all); money spent on the lanes and pipes (accepts .4).
+  A rate cut of a tenth leaves the council about 20 a month short of what its upkeep needs; seen in the lanes after a year or so. Speakers rolled below.
+October 1913  The player splits the wood money evenly, price held at 1.20.
+October 1913  ODDS 0.8  Haddow accepts half with the price held
+              yes
+October 1913  ORDER {"trust":{"holm":2},"why":"wood money split with the council"}
+flour mill, month 76: 44 to us
+November 1913  ORDER {"trust":{"holm":1,"cray":1,"gant":1,"lowmere":1},"set":[{"set":"leases","add":112}],"why":"coal yard, Cray wood, and half of the Holm Weir wood (66)"}
+flour mill, month 77: 61 to us
+flour mill, month 78: 41 to us
+January 1914  Ten years up. The player is asked whether to stop and open the sealed files or play on; the second winter's felling at Holm Weir is offered (idle crew, 550 t from the common, no new carts).
+January 1914  The player stops. Sealed files opened.

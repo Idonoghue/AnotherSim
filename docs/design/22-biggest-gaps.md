@@ -2,6 +2,8 @@
 
 You asked where the planning is weakest. This is my own audit, worst first, 28 December 2026. **Proposed** throughout.
 
+**After the [playthrough](25-ten-years-by-hand.md#what-it-found):** gap 1, the map and the paper, is still open. Gap 2 looks smaller, since there was always something you wanted next, though a thread can't test bustle. Gap 3 has a working sketch. Gap 4 wasn't reached. Gap 5 held at two scores, but their arithmetic needs work. One is new, and I now put it first: **the best part of the playthrough was that you could try anything, and the game as designed has no way to do that.** See [25](25-ten-years-by-hand.md#can-a-real-game-be-this-open).
+
 ## Where the words went
 
 | Part of the game | Words written |

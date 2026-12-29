@@ -2,6 +2,8 @@
 
 Draft 15, 28 December 2026. Everything here is a proposal. Numbers are starting values to tune unless a source is cited.
 
+**All of it is tentative, including what is marked "settled".** A real prototype can change anything, and wins over these docs when they disagree. Don't plan further ahead than the next thing to play.
+
 ## The game in one paragraph
 
 You are the Administration of a region: four desks in a rented house, to begin with. For the first few hours it plays like a relaxed, SimCity 4-flavoured region builder: companies ask for land and rail, your department heads run what you ignore, and money fixes every shortage. Every year your decisions touch more of what you decided before. Sooner or later, and never for quite the same reason, something gives: outside demand weakens, the pipes you laid in a boom come due, or the people you appointed for convenience start to matter. If it goes far enough, money stops fixing shortages at all, and you decide which neighborhoods the region can still afford to keep. Then you live with what is left, perhaps from a small office at the edge of a ruin, and it starts to grow again.
@@ -42,15 +44,17 @@ You are the Administration of a region: four desks in a rented house, to begin w
 | [22 The biggest gaps](22-biggest-gaps.md) | Where the planning is weakest, worst first |
 | [23 Money and land](23-money-and-land.md) | **Proposed.** Money going round the region, who decides at each corner, why businesses succeed, and why land is your lever |
 | [24 Trust and anger](24-trust-and-anger.md) | **Proposed.** Eleven social scores cut to two |
-| [25 Ten years by hand](25-ten-years-by-hand.md) | How we play it in the thread before any game code. **In progress** |
+| [25 Ten years by hand](25-ten-years-by-hand.md) | Ten years played in the thread before any game code, and [what it found](25-ten-years-by-hand.md#what-it-found) |
 | [26 Ground and walls](26-ground-and-walls.md) | **Proposed.** When a hill gets a bank, a wall or nothing, who owns the wall, and what the wall kits receive |
 | [27 Rendering a district](27-rendering-a-district.md) | City size, bake costs and timings for up to twelve simultaneous fires and collapses |
 | [28 Twelve collapses under a moving sun](28-orbit-disaster.md) | Continuous camera rotation, changing shadows, facade detail and frame budgets in a 14,087-building city |
 | [29 Retiring debris](29-retiring-debris.md) | Removing zero-size pieces from camera and shadow draws, paired image checks and the remaining cost of 60 fps |
 | [30 Baked against live](30-baked-against-live.md) | One planned town through both renderers: what live rendering loses, why, and what each costs |
+| [31 What can be made in 1900](31-goods-1900.md) | **Proposed.** 56 goods, 37 kinds of works, checked against the 1900 census and against the playthrough. Drawn as a web that changes with the years and with Outside |
+| [32 Shops, inns and savings](32-shops-and-savings.md) | **Proposed.** Shops that live on what people have to spend, and the local money pool. Three in four playthrough jobs had nobody paying them |
 | Stories | [2 Noted](stories/2-noted.md), [3 The receiver](stories/3-the-receiver.md), [4 Day nine](stories/4-day-nine.md), [5 One street's file](stories/5-one-streets-file.md) |
 
-Ten small scripts test the main arguments: [squeeze-toy.mjs](models/squeeze-toy.mjs) for budgets, [ramp-toy.mjs](models/ramp-toy.mjs) for complexity, [cycles-toy.mjs](models/cycles-toy.mjs) for the long cycle, [whipcount-toy.mjs](models/whipcount-toy.mjs) for council forecasts, [town-toy.mjs](models/town-toy.mjs) for elections and council make-up, [credit-toy.mjs](models/credit-toy.mjs) for sharing power, [money-toy.mjs](models/money-toy.mjs) for booms, [goods-toy.mjs](models/goods-toy.mjs) for why businesses succeed, [people-toy.mjs](models/people-toy.mjs) for how directors change, and [calendar-toy.mjs](models/calendar-toy.mjs) for whether memory beats attention. Run any of them with `node`.
+Thirteen small scripts test the main arguments: [shops-1900.mjs](models/shops-1900.mjs) for shops and savings, [offers-1904.mjs](models/offers-1904.mjs) for the offers, [goods-1900.mjs](models/goods-1900.mjs) for what can be made, [squeeze-toy.mjs](models/squeeze-toy.mjs) for budgets, [ramp-toy.mjs](models/ramp-toy.mjs) for complexity, [cycles-toy.mjs](models/cycles-toy.mjs) for the long cycle, [whipcount-toy.mjs](models/whipcount-toy.mjs) for council forecasts, [town-toy.mjs](models/town-toy.mjs) for elections and council make-up, [credit-toy.mjs](models/credit-toy.mjs) for sharing power, [money-toy.mjs](models/money-toy.mjs) for booms, [goods-toy.mjs](models/goods-toy.mjs) for why businesses succeed, [people-toy.mjs](models/people-toy.mjs) for how directors change, and [calendar-toy.mjs](models/calendar-toy.mjs) for whether memory beats attention. Run any of them with `node`.
 
 ## Decisions
 
@@ -81,6 +85,7 @@ Ten small scripts test the main arguments: [squeeze-toy.mjs](models/squeeze-toy.
 | 23 | What pulls you through the next five minutes? | **Your direction:** the bustle. Watching things get built and replaced, and numbers answering what you did. **Proposed:** [everything that moves is a real flow of money](23-money-and-land.md#watching-it) |
 | 24 | What does the player do with the economy? | **Settled:** tie it tightly to governing, and count goods in tonnes on each road and railway, with no single shipment tracked. **Proposed:** the rest of [23](23-money-and-land.md) |
 | 25 | How many social scores? | **Your direction:** far fewer. **Proposed:** two; see [24](24-trust-and-anger.md) |
+| 26 | How open can the game be without a person running it? | **Settled:** no language model, no designed opening, and [nothing evens things out](02-structure-and-pacing.md#the-game-never-evens-things-out). **Proposed:** [offers you compose](25-ten-years-by-hand.md#can-a-real-game-be-this-open), and a [goods list](31-goods-1900.md) you can work things out from |
 
 ## Terms
 
