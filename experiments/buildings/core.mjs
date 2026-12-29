@@ -12,7 +12,7 @@ export function rng(seed) {
 
 export class Scene {
   constructor() {
-    this.cap = 1 << 16; this.n = 0;
+    this.cap = 1 << 11; this.n = 0; // a separate scene for every lot, plant and shadow proxy
     this.pos = new Float32Array(this.cap * 9); this.mat = new Uint16Array(this.cap); this.seed = new Float32Array(this.cap);
     this.thin = 0; this.face = .3; this.leaves = 1; this.leaf = 0; // for far zooms. thin: leave out anything narrower than this many metres. leaves: keep one leaf in this many, larger
     this.mats = []; this.lamps = []; this.masses = []; this.stack = []; this.t = { r: 0, x: 0, y: 0, z: 0 };

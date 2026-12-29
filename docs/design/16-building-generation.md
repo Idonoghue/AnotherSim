@@ -467,6 +467,8 @@ The ground's maps add 17 MB for a 760 × 640 m town. At 240,000 test points, the
 
 ## Keeping frames smooth and memory small
 
+The measurements here describe the first implementation. [Rendering a district](27-rendering-a-district.md) covers the revised baker, city indexes, shader costs and current limits.
+
 **Proposed. Added 28 December 2026** (`store.mjs`, `town-gl.mjs`). The first version froze for up to a fifth of a second when a square of ground was baked, and its pictures were too big.
 
 ![Full HD at zoom 5, caught while scrolling](../../experiments/buildings/out/land-fullhd.png)
@@ -554,6 +556,8 @@ KB for each block, one camera angle, averaged over eight 2 × 2 patches:
 
 ## Fire and collapse
 
+For the later test with distinct buildings and a shared update, see [Rendering a district](27-rendering-a-district.md#fire-and-collapse).
+
 **Tested 28 December 2026 at zoom 5, full HD, on this laptop. It works, and the pictures don't need to store anything extra.** A 39 m loft burns, falls and is left as smoking rubble in the middle of a baked town. A 13 m walk-up and a 78 m tower went through the same rules without special handling.
 
 ![Burning, falling, dust, rubble](../../experiments/buildings/out/fire-day.png)
@@ -597,7 +601,7 @@ You are leaning towards WebGPU and agreed with the proposals below on 28 Decembe
 | Walk-up | 5.5 | 4.1 | 4.2 |
 | Deco tower | 6.2 | 4.8 | 4.9 |
 
-Putting all 64 shadow views in one big picture saves about 20 to 25% in either. It isn't in the main baker yet.
+Putting all 64 shadow views in one big picture saves about 20 to 25% in either. The stepped town baker now groups 16 views at a time and keeps the previous lighting for the other pieces of a split picture.
 
 **What WebGPU could add** is general computing on the graphics card, and a route to a native program through Dawn or wgpu. Building the models is now the main cost of a far zoom, and it could perhaps move to the graphics card. That is untested, and hard, because the rules are ordinary branching code.
 

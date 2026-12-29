@@ -2,9 +2,15 @@
 export const TYPES = ['plain', 'brick', 'stone', 'clap', 'shingle', 'corr', 'conc', 'tar', 'walk', 'road', 'grass', 'dirt', 'leaf', 'wood', 'sign', 'glass', 'lit', 'none', 'ground'];
 export const SHADE = `
 float h3(float x, float y, float z) { uint h = uint(int(x)) * 374761393u ^ uint(int(y)) * 668265263u ^ uint(int(z)) * ${((2147483647 ^ 0x5bd1e995) >>> 0)}u; h = (h ^ (h >> 13)) * 1274126177u; h = (h ^ (h >> 15)) * 0x85ebca6bu; return float(h ^ (h >> 16)) / 4294967296.0; }
+#ifdef CACHED_NOISE
+uniform sampler2D noiseTex;
+float fbm(float x, float y, float z) { return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).r; }
+float noise(float x, float y, float z) { return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).g; }
+#else
 float noise(float x, float y, float z) { vec3 p = vec3(x, y, z), f = floor(p), w = fract(p); w = w * w * (3. - 2. * w);
   return mix(mix(mix(h3(f.x, f.y, f.z), h3(f.x + 1., f.y, f.z), w.x), mix(h3(f.x, f.y + 1., f.z), h3(f.x + 1., f.y + 1., f.z), w.x), w.y), mix(mix(h3(f.x, f.y, f.z + 1.), h3(f.x + 1., f.y, f.z + 1.), w.x), mix(h3(f.x, f.y + 1., f.z + 1.), h3(f.x + 1., f.y + 1., f.z + 1.), w.x), w.y), w.z); }
 float fbm(float x, float y, float z) { return .5 * noise(x, y, z) + .3 * noise(x * 2.1, y * 2.1, z * 2.1) + .2 * noise(x * 4.3, y * 4.3, z * 4.3); }
+#endif
 #define sat(x) clamp(x, 0., 1.)
 float drip(float u, float z, float top, float wet) { float d = max(0., top + .25 - z), leak = sat((noise(u * .16 + 40., top * .7, 26.) - .66 + .34 * wet) * 11.); if (leak <= 0.) return 0.; float a = sat((.25 + 1.1 * noise(u * 1.4, top, 27.) - d) * 3.) * .8, x = u + (noise(u * .7, z * .55, 28.) - .5) * .4, T = floor(top);
   for (int i = 0; i < 2; i++) { float w = i > 0 ? .95 : 2.3, c = floor(x / w), h = h3(c, float(31 + i), T), L = (i > 0 ? 4. + 12. * h * h : 2.2 + 7. * h) * (.3 + .7 * wet) * (.45 + .55 * leak) * clamp(top / 13., .75, 2.2), q = 1. - d / L; if (q <= 0. || h3(c, float(41 + i), T) > .25 + .4 * wet) continue; a = max(a, sat(((i > 0 ? .34 : .85) * pow(q, .6) - abs(x - (c + .5) * w)) * 5.) * (.78 + .22 * q)); }
@@ -56,7 +62,12 @@ float sunN(int T, float nl) { return T == 12 ? abs(nl) * .5 + .32 : nl; }
 float grime(int T, float age, float open) { return T == 12 ? 1. : 1. - .38 * age * (1. - open); }
 `;
 // Fire damage. burn: where it started and how far it has reached, in the building's own coordinates. It climbs fast and creeps down slowly.
-export const SCORCH = `uniform vec4 burn;
+export const SCORCH = `
+#ifdef PER_BUILDING_BURN
+vec4 burn;
+#else
+uniform vec4 burn;
+#endif
 float charred(vec3 p) { if (burn.w <= 0.) return 0.; vec3 d = p - burn.xyz; d.z *= d.z > 0. ? .5 : 1.5; return sat((burn.w - length(d) + (fbm(p.x * .3 + p.y * .23, p.z * .22, 51.) - .5) * 9.) / 4.); }
 void scorch(inout vec3 a, inout float win, inout int T, vec3 p, vec3 n) { float k = charred(p); if (k <= 0.) return; float u = abs(n.x) > abs(n.y) ? p.y : p.x, up = abs(n.z) < .5 ? noise(u * 1.3, p.z * .13, 52.) : fbm(p.x * .5, p.y * .5, 53.), s = sat(k * 1.35 - 1.3 + up * 1.35), g = dot(a, vec3(.34));
   if (T == 15) { if (k > .25) { a = vec3(.012, .01, .009); win = 0.; T = 0; } return; } a = mix(a, vec3(.10, .062, .036) * (.4 + g * 1.4), min(.75, k)); a = mix(a, vec3(.017, .015, .014) + g * .07, s * .9); }

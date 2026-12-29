@@ -54,7 +54,7 @@ vec3 groundAt(vec3 P3, out vec3 n, out float refl) {
   float C = 1e9, W = 1e9, P = 1e9, cl_ = 0., ct = 0., wl = 0., wt = 0., pt = 0., pl = 0.; vec2 wo = vec2(0.); int ci = -1, wi = -1, pi = -1; ivec2 g = ivec2(floor((p - GX.xy) / GX.z)); bool on = g.x >= 0 && g.y >= 0 && g.x < GI[32] && g.y < GI[33]; int cell = g.y * GI[32] + g.x;
   if (on) { int a = gu(GI[27] + cell), b = gu(GI[27] + cell + 1); for (int q = a; q < b; q++) { int s = gu(GI[28] + q) * 14; vec2 s0 = vec2(SG(s), SG(s + 1)), d = vec2(SG(s + 2), SG(s + 3)) - s0; float L = length(d), t = clamp(dot(p - s0, d) / (L * L), 0., 1.); vec2 v = p - s0 - d * t; float r = length(v), sd = d.x * v.y - d.y * v.x > 0. ? r : -r, hw = SG(s + 4), al = SG(s + 7) + t * L;
     if (SG(s + 6) >= 3.5) { if (r - hw < P) { P = r - hw; pi = s; pt = al; pl = sd; } continue; } if (r - hw < C) { C = r - hw; ci = s; ct = al; cl_ = sd; } float w = r - hw - SG(s + 5); if (w < W) { W = w; wi = s; wt = al; wl = sd; wo = v / max(r, 1e-6); } } }
-  for (int i = 0; i < 10; i++) { vec4 q = OQ[i]; O[i] = noise(x * q.x + q.z, y * q.y + (i == 9 ? P3.z : 0.), q.w); }
+  for (int i = 0; i < 10; i++) { if (C < 0. && i != 4) { O[i] = 0.; continue; } vec4 q = OQ[i]; O[i] = noise(x * q.x + q.z, y * q.y + (i == 9 ? P3.z : 0.), q.w); }
   float fine = h2(floor(x * 9.), floor(y * 9.), 61) - .5, rag = fine * .5 + (O[0] - .5) * .9; if (C >= 0. && W < 0. && W > -.6 && W + rag * .55 > 0. && !HARD(uses(p + wo * (.7 - W)))) W = .01;
   int zn = 0; float bd = 1e9; bool stp = pi >= 0 && SG(pi + 6) < 4.5;
   if (C < 0.) { int surf = int(SG(ci + 11) + .5), cls = int(SG(ci + 6) + .5), so = GI[19] + int(SG(ci + 13) + .5) * 2, s0 = GI[20] + int(gf(so)) * 3, sn = int(gf(so + 1)), strip = -1; float d = abs(cl_), j0 = SG(ci + 9), j1 = SG(ci + 10), tot = SG(ci + 8), walk = SG(ci + 5), to = min(ct - j0, tot - ct - j1), sa = 0., sb = 0.; bool mid = false; for (int q = 0; q < sn; q++) { int kd = int(gf(s0 + q * 3) + .5); float a = gf(s0 + q * 3 + 1), b = gf(s0 + q * 3 + 2); if (cl_ >= a && cl_ < b) { strip = kd; sa = a; sb = b; } if (q > 0 && kd == 0 && int(gf(s0 + q * 3 - 3) + .5) == 0 && abs(cl_ - a) < .12) mid = true; }
@@ -70,7 +70,15 @@ vec3 groundAt(vec3 P3, out vec3 n, out float refl) {
     if (wob < 2.4) WANT(${T('dirt')}, ${v3(0x75674e)}, .2, p) else if (zn == 4) { WANT(${T('grass')}, ${v3(0x48663a)}, .2, p) for (int q = 0; q < GI[25]; q++) { int o = GI[22] + q * 5; vec2 d = p - vec2(gf(o), gf(o + 1)); float a = gf(o + 3), u = d.x * cos(a) + d.y * sin(a), v = d.y * cos(a) - d.x * sin(a), r = length(d); if (gf(o + 4) > .5) { WANT(${T('dirt')}, ${v3(0x8f8068)}, .2, p) break; } if (abs(u) < 1.3 || abs(v) < 1.3 || abs(r - 7.) < 1. || r < 3.4) WANT(${T('walk')}, ${v3(0xa39a88)}, .4, p) } } else wild = true; }
   int k = 0, part = 0; bool hard = false; float wd = 14., fa = 0., fb = 0., gv = 0., lean = 1.; vec2 j = vec2(0.), i9 = floor(p * 9.);
   if (wild) { fa = h2(i9.x, i9.y, 63) - .5; fb = h2(i9.x, i9.y, 64) - .5; j = (vec2(O[5], O[6]) - .5) * 1.3 + vec2(fa, fb) * .9; k = uses(p); int k1 = uses(p + j * .3); if (HARD(k1) != HARD(k)) k = k1; else if (!HARD(k)) { int k2 = uses(p + j); if (!HARD(k2)) k = k2; } hard = HARD(k); wd = wall(p); lean = n.z + fa * .12;
-    for (int i = 0; i < 21; i++) { N[i] = 0.; if (k == 0 ? i > 5 && i < 14 : i > 13 || i < 5) continue; vec4 q = NQ[i]; N[i] = fbm(x * q.x + q.z, y * q.y + (i == 20 ? P3.z * .4 : 0.), q.w); }
+    // Garden and paving rules read at most four of the 21 fields. Avoid
+    // generating noise for every other possible ground use at this pixel.
+    N[6] = 0.;
+    int field = lean < (hard ? .72 : .86) ? 7 : k >= 20 || k == 12 || k == 17 ? 6 :
+      k == 14 ? 8 : k == 18 ? 9 : k == 11 ? 10 : k == 13 || k == 15 ? 0 : 11;
+    int count = k == 0 ? 13 : field == 11 ? 4 : field == 0 ? 1 : 2;
+    for (int l = 0; l < count; l++) {
+      int i = k == 0 ? (l < 6 ? l : l + 8) : l == 0 ? 5 : field + l - 1;
+      vec4 q = NQ[i]; N[i] = fbm(x * q.x + q.z, y * q.y + (i == 20 ? P3.z * .4 : 0.), q.w); }
     gv = .55 * N[5] + .34 * (h2(floor(x * 5.), floor(y * 5.), 2) - .4);
     if (k != 0) { if (lean < .6) { WANT(${T('stone')}, ${v3(0x8d8272)}, .5, p) mN = vec3(n.xy / max(length(n.xy), 1e-6), 0.); mQ = P3; part = 1; } else if (lean < (hard ? .72 : .86)) part = 2; else if (k >= 20) { int q = GI[24] + (k - 20) * 4; WANT(int(gf(q + 3) + .5), vec3(gf(q), gf(q + 1), gf(q + 2)), .35, p) } else if (k == 12) WANT(${T('walk')}, ${v3(0x98908a)}, .5, p) else if (k == 14) WANT(${T('road')}, ${v3(0x5b5955)}, .2, p) else if (k == 17) WANT(${T('road')}, ${v3(0x6a6158)}, .2, p) else if (k == 18) WANT(${T('dirt')}, ${v3(0x968a74)}, .2, p) } }
   if (mT >= 0) { A = groundMat(mT, mC, mA, mQ.x > -1e8 ? mQ : vec3(mP, 0.), mN) * pre; A = mix(A, lc, la) * post; } if (!wild || part == 1) return A;
