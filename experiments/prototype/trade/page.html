@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trade · The region</title>
+<style>
+body {margin:0;height:100dvh;display:flex;flex-direction:column;background:#f6efdf;color:#29251d;font:16px Georgia,serif}
+nav {padding:8px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #b9a988}
+nav button {font:inherit;cursor:pointer;padding:4px 9px;background:none;border:1px solid #b9a988;border-radius:2px}
+main {flex:1;min-height:0} output {font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
+<nav><button id="goods">Goods</button><button id="talk">Offers</button><button id="step">Next month</button><output>Opening the books…</output></nav>
+<main id="web"></main><main id="offers"></main>
+<script type="module">
+import {mount as goods} from './web-panel.mjs';
+import {mount as talks} from './offer-panel.mjs';
+import {start,month} from '../sim/index.mjs';
+import {due,letters} from './offers.mjs';
+const $=s=>document.querySelector(s), params=new URLSearchParams(location.search);
+const w=start(await (await fetch(location.protocol==='file:'?'../out/world-1.json':'/world')).json());
+const jump=x=>$('output').textContent=w.places[x.place].name;
+const web=goods($('#web'),{world:w,onJump:jump,onOffer:id=>show('offers',id)});
+const offers=talks($('#offers'),{world:w,onJump:jump,onGood:id=>show('web',id),onChange:e=>{update();$('output').textContent=e.text;}});
+function show(which,id) {web.close();offers.close();(which==='web'?web:offers).open(id);}
+function update() {web.update(w);offers.update(w);const n=letters(w).length;$('output').textContent=n+(n===1?' letter':' letters');}
+function step() {month(w);due(w);update();}
+$('#goods').onclick=()=>show('web');$('#talk').onclick=()=>show('offers');$('#step').onclick=step;
+for(let i=0;i<Number(params.get('months')||0);i++) step();
+update();show(params.get('view')||'web',params.get('id')||undefined);
+window.tradeTest={w,web,offers,show,step};
+</script></html>

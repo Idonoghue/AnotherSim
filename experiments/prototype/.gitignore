@@ -1,0 +1,4 @@
+out/
+saves/
+# Old proof pictures, kept on disk only
+view/spike/*.png

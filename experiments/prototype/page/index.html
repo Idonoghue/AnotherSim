@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnotherSim</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="stage" tabindex="0" aria-label="The region">
+  <canvas id="map"></canvas>
+  <div id="three"></div>
+  <canvas id="over"></canvas>
+</div>
+<div id="tip" hidden></div>
+<header id="bar">
+  <button id="where" title="About this place"></button>
+  <div id="clock">
+    <button data-speed="0" title="Pause (space)" aria-label="Pause"><i class="i-pause"></i></button><button data-speed="1" title="Slow, day by day (1)" aria-label="Slow, day by day"><i class="i-play"></i></button><button data-speed="2" title="Play (2)" aria-label="Play"><i class="i-fast"></i></button><button data-speed="3" title="Fast (3)" aria-label="Fast"><i class="i-fastest"></i></button>
+    <span id="date"></span>
+  </div>
+  <button id="purse" title="Money and loans"></button>
+</header>
+<nav id="tools">
+  <button data-open="build">Build</button><button data-open="goods">Goods</button><button data-open="offers">Offers<b id="letters" hidden></b></button><button data-open="games">Games</button><button data-do="map" id="tomap">Map</button>
+</nav>
+<aside id="news"></aside>
+<aside id="side" hidden></aside>
+<section id="goods" class="big" hidden></section>
+<section id="offers" class="big" hidden></section>
+<button id="compass" title="Turn north to the top" hidden><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18.5"/><g><path class="n" d="M20 5 25 20H15Z"/><path class="s" d="M20 35 15 20H25Z"/></g></svg></button>
+<div id="notice" role="status" hidden></div>
+<div id="cover"><div><h1>The Marrable Country</h1><p id="covertext">Starting</p><div id="progress"><i></i></div></div></div>
+<script type="module" src="./main.mjs"></script>
+</body>
+</html>

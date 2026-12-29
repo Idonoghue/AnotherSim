@@ -1,0 +1,174 @@
+# The first playable region
+
+One question: **is the everyday economy fun when nobody is there making things up?** 1904, one market town, five smaller places, a mill, a pit, farms. It runs live, you can look at it, and you can act on it. No language model in the game, no designed opening, and it must never seem to balance itself.
+
+**To play it:** `node experiments/prototype/page/serve.mjs`, then open the address it prints. Nothing to install. The first run makes the region and draws up each place, about a minute and a half in all; Marrable comes first and can be played while the rest are made. `--keep` uses the drawings there are even if the code has changed since, which is what you want while kits are being edited. Tests that drive it in Chrome: `node experiments/prototype/gpu.mjs node experiments/prototype/page/test-play.mjs` (also `test-act`, `test-panels`, `test-hard`, `test-slow`); they leave pictures in `out/`.
+
+## Who holds the truth
+
+`record.mjs` holds it: places, plots, buildings, owners, firms. Nothing else keeps its own count or draws its own houses. `raise.mjs` turns one building in the record into a model, for the baker and the live view alike.
+
+| Folder | Job | Reads | Writes |
+|---|---|---|---|
+| `world/` | Region ground, rivers, roads; plans each place on that ground; surveys plots; the starting buildings; bakes a place for the renderer | the planner, `kits/` | places, plots, roads, fields, first buildings |
+| `sim/` | The month: jobs, wages, prices, people, building, money | record | buildings, people, firms, `world.econ` |
+| `trade/` | Goods web and offers: the reckoning and their panels | record, `world.econ` | offers and bargains |
+| `page/` | Local server, the page, camera, time, map, inspector, panels | everything | nothing except through `sim/acts.mjs` and `trade/` |
+| `view/` | Live 3D: draws a place, follows the change log, picks plots | record, bakes | nothing |
+| `kits/` | Period buildings, works, streets and land | `../buildings` | nothing |
+
+## Joins
+
+- **Coordinates**: region metres, x east, **y north**, z up. Places are moved, never turned. The old map drew y south; `world/region.mjs` flips it once and nobody else does.
+- `raise.mjs`: `raise(world, buildingId, lod) -> { s, kit, stand, height, at, a, W, D, Q }`, in the place's frame with z = 0 at the plot's floor. `fits(kit, poly, street)` says whether a kit fits a plot: ask it before giving a plot a use. An old kit stands in for any period kit that isn't there yet, and `stand` is true when it does. Same record, same triangles.
+- `world/region.mjs`: `height(x, y)`, `river`, `brook`, `ROADS`, `wet(x, y)`, `marsh(x, y)`, `woods(x, y)`, `fieldAt(x, y)`, `BOUNDS`. Pure and browser-safe. The river's level drops at the weir, along the river, not at one x: `level(x, below)`, or `water(x, y)`. Draw fields from `world.fields`, never from `fieldAt` or `fields()`: the record leaves out what is built on and quarters fields that a village cuts into.
+- `world/make.mjs`: `make(seed) -> world`, all six places. Slow parts run in Node and are cached in `out/`.
+  - `extend(world, { place, homes, near: [x, y] in region metres, owner, use })` -> `{ ok: true, homes, plots: [ids], streets: [ids], fields: [ids], rebake }` or `{ ok: false, why }`. More land in a running world, browser-safe, 0.1 to 1 s. It looks first for room along the streets there are, then draws streets off them. Nothing old moves or is renumbered, and a refusal changes nothing. `rebake` is true when a street was drawn: streets are part of the baked ground. Plots alone never need it. `fields` are those built over, taken out whole. `use: 'works'` cuts one plot instead, big enough for a kiln, a foundry or at least a creamery, and adds `size: [width, depth]`.
+  - `rowStyle(world, plotId)`: the style of the terrace this plot would join, or undefined. Pass it to `build` as `style`, so a row keeps one building line.
+  - Things on nobody's plot are in `world.things`: `weir` and `railway` (`pts`, through the station to the edge of the map).
+  - Tests: `node world/test.mjs [seed]`, `node world/test-extend.mjs [seed]`; `node world/people.mjs 1 2 3` for people, homes, jobs and hectares on the first day.
+- `world/bake.mjs`: `bake(world, place, opts) -> file` for the renderer. Every building mesh carries its building id. `node world/bake.mjs all [seed] [fresh]` does all six and leaves alone whatever has not changed, in the record or in any code it imports. `bake` does the same, and works on a game under way. Files are `out/bake-<seed>-<place>.bin` (`fileFor`), with `keyOf(world, place)` beside them. Pictures: `node gpu.mjs node world/look-live.mjs <place> [seed] [x,y,ppm,turn,name] ...`.
+  - Fields look as they do in June, whatever the month (`month` in `opts`).
+  - **Entries of `buildings` without an `id` are not in `world.buildings`**: river water, bridges, railway track and the weir, with `kind`, and `thing` for the weir's id in `world.things`. The weir has no `id` because `view/` leaves out any id it can't find among the buildings.
+  - The country runs on 304 m round each place. A place may be any size, and up to 61,000 plants, which `scape.mjs` keeps to.
+  - *What `view/` reads (world: write it otherwise if you must, and say so here):* one file per place, the same pack as `node odd.mjs pack` writes (`readPack` in `buildings/town-data.mjs`), in the place's own frame, holding the **whole place at once**, not just a view. From the head: `mid`, `ground` (`packGround`), `buildings: [{ id, F, n, lo, hi, buf, mats }]` and `plants: [{ n, lo, hi, buf, mats, at, low }]`. `id` is the record's, and `F` is the floor in metres, the same as `plot.floor`. `prism`, `test`, `ref`, `others` and `genMs` are not read, so leave them out. A building that goes up later is raised in the browser from the record and set down with `settle` from `buildings/land.mjs` at `plot.floor`.
+- `sim/index.mjs`: `start(world)`, `month(world)`. Browser-safe and seeded: the same seed and the same acts give the same region.
+  - `month(world, { due })` calls `due(world)` before the clock moves on. `start()` first runs the years before March 1904, so people there was never work for have already gone; `econ.opened` says how many. Runnable: `sim/check.mjs`, `sim/players.mjs`, `sim/look.mjs [seed] [months] [fake] [news]`.
+- `sim/acts.mjs`: `layOut`, `build`, `borrow`, `repay`, `demolish`, `buyLand`... each `(world, args) -> { ok, why }` and `quote(world, act, args)`.
+  - All of them: `build { plot, kit }` or `{ plot, way, size?, name? }` for a works of our own, `layOut { place, homes, near? }` or `{ place, use: 'works', near? }` for one big plot, `borrow { amount, from: 'outside' | 'pool', months }`, `repay { loan?, amount? }`, `demolish { building }`, `mend { building }`, `buyLand { plot } | { field }`, `offerLand { plot, price?, held? }`, `lend { firm, amount, rate, months }`, `give { firm | place, amount }`, `buyWorks { firm }`, `reopen { firm, money? }`, `closeWorks { firm }`, `relief { place, hands, months }`, `rates { rate }`, `spend { roads }`, `road { road, mode }`. `ACTS` lists them.
+  - A quote is `{ ok, why, cost, ... }`: other numbers are named as they should be read (`months`, `'a month'`), and `needs` is `[{ what, n }]`. An act returns the same `why` and `cost`, and ids for what it made (`site`, `loan`, `firm`, `plots`, `rebake`).
+- `world.econ`: `{ wage, bank, world: { good: price }, prices: { place: { good: price } }, stock, made, used, links, history, news }`. Firms: `world.firms[id] = { id, name, owner, way, place, building, cash, size, hands, out, books: [...], open }`, where `way` is a key of `WAYS`, `LAND` or `DIG` in `docs/design/models/goods-1900.mjs`.
+  - *What `trade/` reads, so the two sides agree (sim: write it otherwise if you must, and say so here):* `made`, `used`, `stock` are `{ place: { good: tonnes last month } }`, `used` counting people as well as works. `prices[place][good]` is what a buyer pays there. A row of `books` is `{ t, price, goods, wages, keep, profit, out, hands }`: `price`, `goods` (materials) and `wages` a tonne, `keep` (upkeep, rates, interest) and `profit` for the month. `history` is a list of `{ t, world: { good: price } }`, oldest first.
+  - *Also in `world.econ` (sim):* `rent[place]` a home a month; `rates` in the pound; `income`, ours in an ordinary month; `loans`; `sites`, building work under way; `flows`, last month's payments (`flows(world, who?)` reads them); `moved`, tonnes last month as `{ 'from>to>good': tonnes }`, with `outside` as a place; `brought` and `sent`, the same over the edge for the whole region. A plot's price is a fifth of a home's rent there over twenty years, times its size.
+  - *Also in a row of `books` (sim):* `sold` tonnes, and `sales`, `cost`, `rates`, `interest`, `cash` for the month. `goods` includes `firm.other`: duty, insurance and office costs a tonne, which the goods list leaves out.
+  - *News:* `{ t, text, place?, plot?, building?, firm?, road?, who?, plots?, buildings? }`. Several of the same thing in a month are one line, with every id in `plots` or `buildings`.
+  - *`building.state.shut`:* a shop shut while the family still lives over it, or a school whose teachers were not paid. `lit(building)` in `sim/index.mjs` says whether anybody is trading in a shop. No kit draws it yet.
+  - *`world.econ.crew`:* `{ staff, water, schools, roads }`, the part of each at work, 0 to 1. It falls when they aren't paid. `marks`: the months in the last five years when we left somebody unpaid, which lenders count. *Roads (sim):* `road.wear` moves every month, 0 sound to 1 mud, and streets with `road` set follow it, `.2` worse. That isn't logged, so a bake shows it only when made again.
+  - *What `trade/` leaves for `sim/`:* `firm.keep = hands` while an owner has promised to keep that many on, and `plot.lease = { to, until }` while a plot is let.
+- `trade/web.mjs`: `flows(world, where?)`: every good's price, made, used, brought in, sent out, who makes it, and what would be worth making and why not.
+- `trade/offers.mjs`: `parts`, `reckon(world, offer) -> { answer, worth, why: [...] }`, `make(world, offer)`, `due(world)` monthly. The answer comes from the other side's own books.
+  - `due(world)` goes once a month, after `month(world)` or as its `due` hook; either works, and a second call in the same month does nothing. It returns `[{ t, kind, text, to, bargain?, letter? }]`, ready to show as news.
+- **The two panels** (`page/` mounts them; plain DOM, no build step, styles scoped to `.tr`, colours from `--tr-*` variables you can set):
+
+```js
+import { mount as mountWeb } from '../trade/web-panel.mjs';
+import { mount as mountOffers } from '../trade/offer-panel.mjs';
+const web = mountWeb(el, { world, onJump, onOffer: party => offers.open(party) });
+const offers = mountOffers(el2, { world, onJump, onChange, onGood: good => web.open(good) });
+// both return { update(world), open(id), close(), get isOpen }
+```
+
+  - `el` is an empty box you size and place, anything from about 420 px wide to the whole screen. The panel fills it, scrolls inside it and sets `el.hidden`. Mounted panels start closed. The title bar and its close button are the panel's own; `onClose()` is called if you pass it.
+  - `web.open(good?)`: a goods id, or nothing for where the player left off. `offers.open(id?)`: a party id, a firm id, `shops:<place>`, a letter id (`l3`), a bargain id (`g2`), or nothing for the list of letters and bargains.
+  - `update(world)`: call it after every month and every act, open or not. It costs nothing while closed, and never moves the player's place, focus or a slider being dragged.
+  - `onJump({ place?, building?, firm? })`: move the camera there. `onChange({ kind, text, bargain? })`: money, land or a promise changed hands, so redraw what you show. `kind` is `signed`, `broken`, `refused` or `declined`.
+  - A badge for unanswered letters: `letters(world).length` from `trade/offers.mjs`.
+- `view/index.mjs`: `await open(canvas, world) -> { show(place), look({ x, y, ppm, turn }), frame(), follow(world), pick(px, py), stats }`.
+  - *Added by `page/`:* `look` and `about` also take `tilt` (degrees added to the baker's angle). `close()` lets go of everything. `open` takes `{ url, tell, baked, keep, can }`: `baked` is a Map of building id to `mark(building)` as it was when the drawings were made, so a long game raises only what has changed; `can(place)` says whether a drawing exists yet; `tell` hears `{ place, part, say }`, `{ problem }` and `{ moved: place }`.
+  - Streets and plots laid out after a place was drawn are painted flat, without kerbs, from the log. They need the bake's `read` in the head (the length of the log it was made from).
+- `page/serve.mjs`: `/state`, `/world`, `/bake/<place>`, `/want/<place>` (draw this one next), `/saves` and `/saves/<name>` (GET, PUT, DELETE). Anything but GET needs the header `x-anothersim: 1`.
+  - **One continuous region.** One place is drawn from its bake. All round it the country is drawn from the record: ground, roads, hedges, woods, and light versions of the buildings of the other places. `Country` in `view/town.mjs` makes that in a worker, once, and joins it to the place a second or two after the place shows. Within 800 m of the next place its bake is loaded in slices, takes over, and the old one is dropped.
+  - **The country follows the record.** A building raised, changed or cleared in any other place is redrawn from the log. Fields or roads that change are drawn again in the background after 2.5 quiet seconds. Road wear isn't logged, so it is looked at when the month turns and drawn in quarter steps.
+  - **Ground** (`Land` in `view/light.mjs`): one ring of tiles follows the camera, in region metres, shared by all places. `Light` holds sun and sky only. After `town.plough()` call `whole.reground(box)`; the tiles are painted again within a few frames.
+  - **Smoke** (`Stage.smoke`): from `item.smoke`, over the finished picture. A fifth value `1` in an entry means steam (white, short). Without it, the lesser outlets of a works that has a stack are drawn as steam. When nothing else moves, only the smoke is drawn again, about 30 times a second. `view.stage.pots` is how many chimneys show.
+  - `view.gpu.bytes` and `view.gpu.peakBytes`: all graphics memory we ask for, without the canvas and the driver's own. A hard cap at 1,536 MB throws.
+  - Shaders compile side by side, so `open()` returns at once and `show()` waits for them without holding up the page.
+- `kits/`: a kit is `make(s, r, W, D, st) -> height`, street along y = 0, inside 0..W by 0..D. Each file exports `ADD`; `kits/index.mjs` registers them.
+
+If a join has to change, change it here and tell the coordinator in your final report.
+
+## Asking for streets, yards and fields (`kits/land.mjs`)
+
+`import { SURFACES, dress } from '../kits/land.mjs'`. After `town(...)` returns and before `packGround(T.ground)` or `W.render(T, ...)`, call `dress` once. A town that is never dressed looks as it always did.
+
+```js
+dress(T.ground, {
+  street: e => ({ surface: 'setts', wear: .3, pave: 'flags', kerb: 'stone' }), // leave out for the 1904 default by class
+  month: 2,                                                       // 0 = January, as in record.mjs date()
+  fields: [{ poly: [[x, y], ...], crop: 'grain', dir: .4, seed: 7 }], // the place's own frame, any winding, may run past the place's edge
+});
+```
+
+- `e` is one street: `{ n, cls, w, walk, len, pts, turn }`, `cls` being `road main street lane steps path`. `n` counts as `groundData` does: `P.net.edges` without bridges, then `P.net.foot`, then turning circles (`turn: true`; they copy the nearest street, so you are not asked).
+- `surface`: `dirt gravel setts cobbles brick flags planks cinder earth track`. `pave`, the footway if the street has one: `flags brick planks gravel earth cinder setts cobbles verge`. `kerb`: `stone timber none`. `wear` 0 to 1. `SURFACES[name]` says what each one is. A road record's `surface` and `wear` can be passed straight in.
+- **Dressing a place removes every painted line and zebra crossing.** Parked cars are models placed by `town()`, so leaving them out is `land.mjs`'s job. `standing(...)` below says what to put there instead.
+- `crop`: `plough stubble grain hay pasture roots fallow`. `dir` is the direction of the rows in radians. The month decides how it looks: `grain` is bare drills, green, gold, then stubble.
+- **Yards** are palette entries, like the slabs that come with buildings: push `{ type, c }` from `SURFACES[name]` onto `pal` and write `20 + its number` into the uses map. Names: `cinder mud setts brick cobbles flags planks gravel earth soil bleach`. In a kit it is an ordinary material: `s.material({ ...yard('cinder') })`.
+- **For the slow tracer**, `planner()` in `buildings/land.mjs` patches the planner's painter and needs two more lines, just before `save('cover-copy.mjs', ...)`. The live renderer needs nothing.
+
+```js
+swap("    if (C < 0) { const surf", "    if (period(g, C, W, P, ci, wi, pi, cl_, ct, wl, wt, pl, pt, x, y, rag, n, O, A)) return;\n    if (C < 0) { const surf");
+swap("    wilds(x, y, pz, n, bd,", "    if (field(g, x, y, bd, A)) return;\n    wilds(x, y, pz, n, bd,"); c = `import { period, field } from '${here}shade.mjs';\n` + c;
+```
+
+## Workplaces (`kits/works*.mjs`)
+
+- **`state.work`, 0 to 1: how much of a works is at work.** `sim/` writes it for every works but the farms, and holds it until the hands are well past a quarter. A building without it counts as fully at work. `sim/`: `alter(w, firm.building, { work })` with hands over full hands, rounded to quarters so the picture isn't rebuilt every month, and 0 for a works that is open but idle. It thins out wagons, stock, carts, beasts, people, open doors and smoke. `empty`, `vac` and `ruin` always mean nobody is at work.
+- **Smoke isn't in the model.** After `raise()`, `s.info.smoke` is `[[x, y, z, amount], ...]` in the kit's own frame: x along the street, y into the plot, z above its floor. Move each with `at` and `a` as `turn()` does. `amount` is about 1 for a works chimney at full work and .25 for a kitchen. `view/` has to draw it: for the foundry and the brewery it is the main sign of life from far off. `s.info.work` and `s.info.busy` are there too.
+  - *How it gets to the screen (coordinator):* every building the view holds carries `smoke: [[x, y, z, amount], ...]`, already in the place's own frame, z above the building's floor `F`; empty or missing means none. `world/bake.mjs` writes it on each entry of `buildings` in the head of the bake. `view/work.mjs` returns the same for a building it raises. `view/town.mjs` keeps it on the item, and Speed's drawing reads it from there.
+- **The weir** (`kits/works-weir.mjs`) is a model on nobody's plot:
+  - `raiseWeir(world, thingId, lod) -> { s, height, at, a, z }`, like `raise()`: in the place's own frame, with z = 0 at `z`, the water **below** the weir in region metres. `world/`: bake it as a building with `id` = the thing's id and `F` = `z`, and don't `settle` it.
+  - `weir(s, seed, { W: 44, drop: 1.9, deep: 2.2, skew: 0, mill: 1, work: 1, flow: .85, style }) -> height` draws the bare model: x downstream, y to the left bank, z = 0 at the lower water.
+  - The water level in `region.mjs` steps along x = `WEIR_X`, which is 21 degrees off straight across the river, so `raiseWeir` slants the crest by `thing.a` to lie on that step. If the step ever follows the river instead, set `thing.skew = 0`. `thing.drop`, `thing.seed` and `thing.work` are read if present.
+  - It draws its own water from 1.7 m above the crest to about 13 m below, a few centimetres over the river's. Its walls reach 6 m into each bank.
+- **Damage** for these kits is `kits/works-ruin.mjs`, a lighter copy of `buildings/ruin.mjs`. The shared one made 841,000 triangles of an old pit; this makes about 80,000.
+- Triangles at full size, near and at `thin: .25`: mill 13,000 to 18,000 and 10,000, pit 25,000 to 26,500 and 18,000, kiln 8,000 to 9,000 and 5,000, foundry 9,700 and 6,300, brewery 15,000 and 8,000, market 9,000 and 6,500, farmyard 8,000 and 5,000, barn 2,100 and 1,100, weir 2,500 to 3,000.
+- `node kits/look-works.mjs check`, `region`, `look`, `states`, `sizes`, `far`, `weir`: pictures and tests without a browser.
+
+- Where streets of different kinds meet, the better paving runs through (setts, brick, cobbles, flags, planks, gravel, cinder, dirt, earth, in that order) and the other stops at its edge. Ruts run on where two pieces of the same class and surface meet end to end.
+- `month` also turns the open grass and its flowers: pale and bare in winter, flowers from April, burnt in August. **Country roads want `pave: 'verge', kerb: 'none'`**; the default for class `road` is a gravel footway, which suits the edge of a town.
+- `pave(ground, yard, pts, width?)`: lays a yard surface on ground that is already there, a polygon or a line of that width. Call it before `packGround`. **Railway track needs `pave(ground, 'cinder', pts, 6)` under it**, or the live renderer's grass grows over the ballast. `pave(ground, 'mud', ...)` suits gateways.
+
+## What stands on the land (`kits/land.mjs`)
+
+Browser-safe and repeatable. Heights come from the `h(x, y)` you pass. `lod: 0` is close to, `lod: 1` the light version for anything seen from zoom 4 or further out.
+
+- **Lines**: `line(s | null, kind, pts, { h, seed, lod, month, H, gaps: [[from, to]], trees, ... }) -> { s, length, tris, trees }`. Draws into `s`, in the frame `pts` are in, following the ground. `gaps` are metres along the line. `trees: 40` returns spots `[x, y, z]` for hedgerow trees about 40 m apart; plant your own there.
+
+| kind | what | triangles a metre, near / light |
+|---|---|---|
+| `hedge` | hawthorn; `wild` 0 laid to 1 let go; leaf, blossom and bare twigs by `month` | 36 / 0.9 |
+| `stone` | dry stone field wall | 15 / 0.9 |
+| `brick` | boundary wall with coping and piers | 8 / 0.9 |
+| `rails` | post and rail | 9 / 1.0 |
+| `pales` | sawn pales; `hex` paints them | 19 / 0.3 |
+| `iron` | railings on a stone kerb | 20 / 1.7 |
+| `wire` | posts and strained wire | 5 / 0.3 |
+| `track` | railway on ballast; `lines: 2`, `bed: 0` for a yard or bridge | 10 / 1.1 |
+
+  All 205 km of field edge in the region is 194,000 triangles in the light version, 11.7 MB packed, made in 0.6 s (`node kits/land-check.mjs`).
+- **Things**: `thing(name, variant, { lod, month }) -> Scene`, on z = 0 and **facing +x**, made to be placed many times at any angle. `THINGS[name]` is `[variants, , half-length, where]`. Names: `cart dray horsecart trap van waggon handcart horse cow sheep truck lamp pump trough milestone fingerpost gate gateopen stile buffers signal`. From 18 to 1,500 triangles, 4 to 920 light. **`gate`, `gateopen` and `stile` close a way running along x, so in a hedge running at angle `t` place them at `t + Math.PI / 2`**, in a gap of 3.4 m.
+- **What stands where**: `standing(streets, { seed, busy(x, y) 0..1, lamps(e), free(x, y, r) }) -> [{ thing, variant, x, y, a, on }]`; `streets` is what `dress()` returned. `grazing(poly, 'cow' | 'sheep' | 'horse', n, seed)` gives the same rows.
+- **Bridges**: `bridge({ kind, span, width, depth, water, bed, surface, walk, rail, seed, lod }) -> Scene`, along x, middle at 0, 0, road at z = 0; place it at the middle of the crossing at the deck's level. `kind`: `stone timber iron`, or left out for `bridgeKind`'s choice (iron for `rail`, timber for dirt tracks, else stone). `width` is over the parapets; `water` is how far below the road the river lies; `bed` is the ground's height relative to the road, `x => z`, or a depth. A street's `bridge` record can be passed as it is, plus `water` and `bed`. Stone wing walls run 7 m past the span each way. 114 to 2,300 triangles.
+- `stamp(s, model, x, y, z, angle)` puts one scene into another at any angle. `along(pts, s) -> [x, y, angle]`.
+
+## Working together
+
+- Edit only your own files. Need something elsewhere? Ask in your report, and work around it meanwhile.
+- The faster renderer (`origin/t3/live-renderer-speed`, `044f96d`) is in this checkout, changed since: see `view/gl.mjs` for the lines that are swapped as the shaders compile. Don't copy the branch's files in again. Its lists of visible triangles are left out: they save about 1 ms and take 3 s to make for each tilt.
+- This has to run on that laptop too (Windows, Chrome, a slow Qualcomm graphics chip), so use `import.meta.dirname` and `path.join`, and no Mac-only commands. This machine is a Mac mini: Apple M1, 16 GB, Chrome on Metal. Free memory matters with several of us running.
+- **`Gpu.sync()` does not wait on this Mac**: it reads back a target nothing drew to, so timings come out about ten times too good. Clear that 1 x 1 target first (`gl.clearBufferfv(gl.COLOR, 0, ...)` just before the `readPixels`), in a subclass of your own. Measured that way, one planned town of 144 buildings takes 11 to 20 ms a frame at 720p and 27 to 39 ms at 1080p.
+- **`packSnorm2x16` answers nonsense through Chrome's Metal path.** Pack signed normals by hand, as `visibility()` in `buildings/orbit-shaders.mjs` does. `unpackSnorm2x16` is fine. Checked on this Mac only; walls want a look on Windows.
+- Anything that opens Chrome or the graphics card: `node experiments/prototype/gpu.mjs node <script>`. One at a time, short. Never print a timing taken without it.
+- Don't commit, revert, tidy or delete other people's work.
+- **`saves/` holds the user's own games. Never write to it, clear it or delete from it.** Tests start the server with `--trial`, which keeps its saves in `out/saves-trial`.
+- **Any of us can be cut off without warning.** Work in this folder, never in `/tmp`. Keep the files importable as you go, and register a kit or export as soon as it works. Keep `out/state-<job>.md` current in a few plain lines: done, half done, next, known faults. Look there first when picking a job up.
+- `world/make.mjs` exists now and every one of its buildings raises, so test against it rather than `fake.mjs`.
+
+## Until the real parts arrive
+
+`fake.mjs` makes a stand-in region in the right shape: `fake(seed) -> world`. Test against it, and switch to `world/make.mjs` when that exists. Starting people are about half the old books, because the old region had far more people than paid work.
+
+## Kit names and rough plots (metres, street side first)
+
+| File | Kits |
+|---|---|
+| `kits/homes.mjs` | `cottage` 12 x 26, `villa` 18 x 30, `terrace` 24 x 25, `shop` 10 x 24, `inn` 18 x 28, `church` 32 x 46, `school` 36 x 40, `station` 60 x 24 |
+| `kits/works.mjs` | `mill` 80 x 55, `pit` 110 x 80, `kiln` 60 x 50, `foundry` 50 x 40, `brewery` 38 x 34, `farmyard` 50 x 50, `barn` 24 x 20, `market` 45 x 45; and `weir`, a model rather than a plot |
+| `kits/land.mjs` | Street and yard surfaces, kerbs, carts, horses, hedges, field walls, gates, bridges, railway track |
+
+`raise.mjs` gives every kit a plain rectangle, so none has to bend. Kits should stretch or shrink by about a quarter; set `stretch: [.6, 1.3]` in `ADD` if yours can do more. Terraces read `st.mid` and `st.first` for shared walls.
+
+## Old files somebody may edit
+
+Additions only; what the old pages draw must not change by default. `buildings/land.mjs`, `parcels.mjs`: `world/`'s owner. `buildings/glsl.mjs`, `ground-gl.mjs`, `shade.mjs`: `kits/land.mjs`'s owner. Every other old file: nobody.

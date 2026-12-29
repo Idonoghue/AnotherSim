@@ -1,5 +1,6 @@
 // shade.mjs ported to GLSL, line for line, plus the shared lighting model.
-export const TYPES = ['plain', 'brick', 'stone', 'clap', 'shingle', 'corr', 'conc', 'tar', 'walk', 'road', 'grass', 'dirt', 'leaf', 'wood', 'sign', 'glass', 'lit', 'none', 'ground'];
+import { PAVING, LOOSE } from './shade.mjs';
+export const TYPES = ['plain', 'brick', 'stone', 'clap', 'shingle', 'corr', 'conc', 'tar', 'walk', 'road', 'grass', 'dirt', 'leaf', 'wood', 'sign', 'glass', 'lit', 'none', 'ground', 'mud', 'macadam', 'setts', 'cobbles', 'paviour', 'flags', 'planks', 'cinder', 'earth', 'soil', 'bleach'];
 export const SHADE = `
 float h3(float x, float y, float z) { uint h = uint(int(x)) * 374761393u ^ uint(int(y)) * 668265263u ^ uint(int(z)) * ${((2147483647 ^ 0x5bd1e995) >>> 0)}u; h = (h ^ (h >> 13)) * 1274126177u; h = (h ^ (h >> 15)) * 0x85ebca6bu; return float(h ^ (h >> 16)) / 4294967296.0; }
 #ifdef CACHED_NOISE
@@ -15,6 +16,13 @@ float fbm(float x, float y, float z) { return .5 * noise(x, y, z) + .3 * noise(x
 float drip(float u, float z, float top, float wet) { float d = max(0., top + .25 - z), leak = sat((noise(u * .16 + 40., top * .7, 26.) - .66 + .34 * wet) * 11.); if (leak <= 0.) return 0.; float a = sat((.25 + 1.1 * noise(u * 1.4, top, 27.) - d) * 3.) * .8, x = u + (noise(u * .7, z * .55, 28.) - .5) * .4, T = floor(top);
   for (int i = 0; i < 2; i++) { float w = i > 0 ? .95 : 2.3, c = floor(x / w), h = h3(c, float(31 + i), T), L = (i > 0 ? 4. + 12. * h * h : 2.2 + 7. * h) * (.3 + .7 * wet) * (.45 + .55 * leak) * clamp(top / 13., .75, 2.2), q = 1. - d / L; if (q <= 0. || h3(c, float(41 + i), T) > .25 + .4 * wet) continue; a = max(a, sat(((i > 0 ? .34 : .85) * pow(q, .6) - abs(x - (c + .5) * w)) * 5.) * (.78 + .22 * q)); }
   return a * leak * min(1., .25 + wet * 1.5); }
+// Ground of about 1900: laid() in shade.mjs. PV: one stone across and along, its joint, how much stones differ. LS: loose ground.
+const vec4 PV[5] = vec4[5](${[21, 22, 23, 24, 25].map(i => `vec4(${[...PAVING[i].size, PAVING[i].joint, PAVING[i].tone].map(v => v.toFixed(4)).join(', ')})`).join(', ')}); const vec3 LS[11] = vec3[11](${Array.from({ length: 11 }, (_, i) => `vec3(${(LOOSE[19 + i] || [0, 0, 0]).map(v => v.toFixed(4)).join(', ')})`).join(', ')});
+float laid(int T, inout vec3 c, float a, float b, float f) { float s = h3(floor(a * 7.), floor(b * 7.), 73.) - .5;
+  if (T > 20 && T < 26) { vec4 P = PV[T - 21]; float row = floor(b / P.y), q = a / P.x + (T > 23 ? h3(row, 5., 74.) : mod(row, 2.) * .5), col = floor(q), t = h3(col, row, 75.), e = fract(q), d = fract(b / P.y), gap = T == 22 ? .2 - .05 * t - length((vec2(e, d) - .5) * P.xy) : min(min(e, 1. - e) * P.x, min(d, 1. - d) * P.y), j = sat(1.4 - gap / P.z), w = (h3(col, row, 76.) - .5) * .16; c.r *= 1. + w; c.b *= 1. - w; c = mix(c, vec3(.06, .05, .038), j * (T == 25 ? .85 : .62)); return 1. + P.w * (t - .5) + .5 * (f - .5) + .1 * s; }
+  if (T == 26 && s > .4) c = mix(c, vec3(.2, .085, .05), .6);
+  if (T == 29) { float q = b / 2.4, row = floor(q), p = a / 13. + h3(row, 3., 77.), x = abs(fract(q) - .5); if (x < .23 && fract(p) < .93 && h3(floor(p), row, 78.) < .62) { c = mix(c, vec3(.68, .66, .6), .9); return .9 + .16 * f + .05 * s - (x > .21 ? .2 : 0.); } }
+  vec3 L = LS[T - 19]; return L.x + L.y * f + L.z * s; }
 // m0 = colour, type; m1 = age, reflectivity, occupancy, base height; m2 = ivy, soot, dry (ruin for shingles), years
 vec3 shade(vec4 m0, vec4 m1, vec4 m2, vec3 p, vec3 n, float seed, out float win) {
   vec3 c = m0.rgb; int T = int(m0.w + .5); win = 0.; bool wall = abs(n.z) < .5, nx = abs(n.x) > .01; float u = wall && n.x * n.x > 1e-4 && n.y * n.y > 1e-4 ? p.y * n.x - p.x * n.y : abs(n.x) > abs(n.y) ? p.y : p.x, z = p.z - m1.w, k = 1.;
@@ -33,6 +41,7 @@ vec3 shade(vec4 m0, vec4 m1, vec4 m2, vec3 p, vec3 n, float seed, out float win)
   else if (T == 12) { k = .5 + seed; c.r *= .8 + .5 * h3(floor(seed * 999.), 1., 1.); }
   else if (T == 13) k = .75 + .4 * h3(floor(u / .22), floor(seed * 99.), 2.);
   else if (T == 14) { float w = fract(z / .9); if (wall && w > .3 && w < .72 && fract(u / 1.1) < .72 && h3(floor(u / .37), 3., floor(seed * 99.)) > .25) c = mix(c, vec3(.9, .86, .7), .85); }
+  else if (T > 18) { vec2 q = wall ? vec2(u, z) : p.xy; k = laid(T, c, q.x, q.y, fbm(q.x * .5, q.y * .5, 71.)); }
   else k = 1. + .16 * (fbm(p.x * .8, p.y * .8, p.z * .8) - .5);
   if (T == 4) { float gone = sat((m1.x - .4) / .6) * .5 + m2.z * .5; if (gone > 0.) { float v = n.z > .5 ? (abs(n.x) > abs(n.y) ? p.x : p.y) : z, row = floor(v / .32), q0 = floor(u / .45 + mod(row, 2.) * .5), q = .8 * fbm(q0 * .13 + (n.x > .1 ? 50. : 0.), row * .1 + (n.y > .1 ? 50. : 0.), 61.) + .2 * h3(q0, row, 62.), t = .2 + .48 * gone;
       if (q < t) { float bare = sat((t - q - .035) * 40.), b = h3(floor(v / .24), floor(u / 2.4), 63.), f = fract(v / .24) < .22 ? .45 : 1.; c = mix(vec3(.03, .027, .025), vec3(.3, .235, .165) * (.6 + .6 * b) * f, bare); k = 1.; } } }

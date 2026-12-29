@@ -44,7 +44,7 @@ export function shade(m, px, py, pz, nx, ny, nz, seed, opts, o) {
     case 'leaf': k = .5 + 1.0 * seed; r *= .8 + .5 * h3(Math.floor(seed * 999), 1, 1); break;
     case 'wood': k = .75 + .4 * h3(Math.floor(u / .22), Math.floor(seed * 99), 2); break;
     case 'sign': { const a = fr(u / 1.1), w = fr(z / .9); if (wall && w > .3 && w < .72 && a < .72 && h3(Math.floor(u / .37), 3, Math.floor(seed * 99)) > .25) { r = lerp(r, .9, .85); g = lerp(g, .86, .85); b = lerp(b, .7, .85); } break; }
-    default: k = 1 + .16 * (fbm(px * .8, py * .8, pz * .8) - .5);
+    default: if (LAID[m.type]) { LC[0] = r; LC[1] = g; LC[2] = b; k = laid(LAID[m.type], LC, wall ? u : px, wall ? z : py, fbm((wall ? u : px) * .5, (wall ? z : py) * .5, 71)); r = LC[0]; g = LC[1]; b = LC[2]; break; } k = 1 + .16 * (fbm(px * .8, py * .8, pz * .8) - .5);
   }
   if (m.type === 'shingle' && opts.age) { // shingles go one at a time from fixed weak spots: first dark felt shows, then bare boards
     const gone = clamp(((m.age ?? .35) - .4) / .6) * .5 + (m.dry || 0) * .5; if (gone > 0) { const v = nz > .5 ? (Math.abs(nx) > Math.abs(ny) ? px : py) : z, row = Math.floor(v / .32), c = Math.floor(u / .45 + (row & 1) * .5), q = .8 * fbm(c * .13 + (nx > .1 ? 50 : 0), row * .1 + (ny > .1 ? 50 : 0), 61) + .2 * h3(c, row, 62), t = .2 + .48 * gone; if (q < t) { const bare = clamp((t - q - .035) * 40), p = h3(Math.floor(v / .24), Math.floor(u / 2.4), 63), f = fr(v / .24) < .22 ? .45 : 1; r = lerp(.03, .3 * (.6 + .6 * p) * f, bare); g = lerp(.027, .235 * (.6 + .6 * p) * f, bare); b = lerp(.025, .165 * (.6 + .6 * p) * f, bare); k = 1; } } }
@@ -83,3 +83,78 @@ export function shade(m, px, py, pz, nx, ny, nz, seed, opts, o) {
   if (opts.snow && nz > .25) { const t = clamp(opts.snow * 2.2 * nz - .55 * fbm(px * .6, py * .6, 51) * (2 - opts.snow)) ; const w = (m.type === 'road' ? .3 + .35 * noise(px * .5, py * .5, 3) : .62) * (.9 + .15 * fbm(px * .3, py * .3, 7)); r = lerp(r, w, t); g = lerp(g, w * 1.03, t); b = lerp(b, w * 1.1, t); }
   o[0] = Math.min(.95, r); o[1] = Math.min(.95, g); o[2] = Math.min(.95, b);
 }
+
+// ---- Ground of about 1900: paving, loose surfaces, what traffic does to them, and fields. glsl.mjs and ground-gl.mjs hold the same formulas for the graphics card.
+// The numbers are places in TYPES in glsl.mjs.
+export const LAID = { mud: 19, macadam: 20, setts: 21, cobbles: 22, paviour: 23, flags: 24, planks: 25, cinder: 26, earth: 27, soil: 28, bleach: 29 };
+// size: one stone, across the street and along it. joint: its width. tone: how much one differs from the next.
+export const PAVING = { 21: { size: [.46, .3], joint: .05, tone: .5 }, 22: { size: [.36, .34], joint: .07, tone: .55 }, 23: { size: [.5, .25], joint: .035, tone: .42 }, 24: { size: [1.25, .95], joint: .05, tone: .26 }, 25: { size: [3.6, .34], joint: .045, tone: .4 } };
+// loose ground: darkest, how much broad patches matter, how much single stones and clods matter
+export const LOOSE = { 19: [.7, .52, .2], 20: [.8, .3, .34], 26: [.58, .6, .55], 27: [.8, .34, .12], 28: [.55, .6, .5], 29: [.6, .55, .32] };
+const LC = [0, 0, 0], tint = (c, r, g, b, t) => { c[0] += (r - c[0]) * t; c[1] += (g - c[1]) * t; c[2] += (b - c[2]) * t; };
+// c: colour, changed in place. (a, b): across and along the street for paving, plain x and y for the rest. f: broad noise at .5. Returns brightness.
+export function laid(T, c, a, b, f) {
+  const s = h3(Math.floor(a * 7), Math.floor(b * 7), 73) - .5, P = PAVING[T];
+  if (P) {
+    const [X, Y] = P.size, row = Math.floor(b / Y), q = a / X + (T > 23 ? h3(row, 5, 74) : (row & 1) * .5), col = Math.floor(q), t = h3(col, row, 75), e = fr(q), d = fr(b / Y);
+    const gap = T === 22 ? .2 - .05 * t - Math.hypot((e - .5) * X, (d - .5) * Y) : Math.min(Math.min(e, 1 - e) * X, Math.min(d, 1 - d) * Y), j = clamp(1.4 - gap / P.joint), w = (h3(col, row, 76) - .5) * .16;
+    c[0] *= 1 + w; c[2] *= 1 - w; tint(c, .06, .05, .038, j * (T === 25 ? .85 : .62)); return 1 + P.tone * (t - .5) + .5 * (f - .5) + .1 * s;
+  }
+  if (T === 26 && s > .4) tint(c, .2, .085, .05, .6); // burnt red clinker among the ash
+  if (T === 29) { const q = b / 2.4, row = Math.floor(q), p = a / 13 + h3(row, 3, 77), x = Math.abs(fr(q) - .5); if (x < .23 && fr(p) < .93 && h3(Math.floor(p), row, 78) < .62) { tint(c, .68, .66, .6, .9); return .9 + .16 * f + .05 * s - (x > .21 ? .2 : 0); } } // linen pegged out in long strips
+  const [lo, m, g] = LOOSE[T]; return lo + m * f + g * s;
+}
+// Streets by name. g.seg keeps one number for each: 16 + street + 16 * footway + 256 * kerb + 1024 * wear (0 to 31). Below 16 it means what it always did.
+const S = (type, hex, x) => ({ type, c: srgb(hex), age: .2, ...x });
+export const STREET = { dirt: S('mud', 0x786852, { rut: 1 }), gravel: S('macadam', 0x857b6a, { rut: .7 }), setts: S('setts', 0x73706a), cobbles: S('cobbles', 0x7d7565), brick: S('paviour', 0x74564a), flags: S('flags', 0x968f82), planks: S('planks', 0x7e6f5c), cinder: S('cinder', 0x4c4844, { rut: .5 }), earth: S('earth', 0x84745e, { rut: .3 }), track: S('mud', 0x75654f, { rut: 1 }), verge: S('grass', 0x545d3a) };
+export const STREETS = Object.keys(STREET), KERBS = ['none', 'stone', 'timber'];
+// Where streets cross, the better paving runs through and the other stops at its edge. A street only counts as crossing up to about a foot past its own end.
+export const RANK = STREETS.map(n => ({ setts: 9, brick: 8, cobbles: 7, flags: 6, planks: 5, gravel: 4, cinder: 3, dirt: 2, earth: 1 })[n] || 0);
+const ROW = Object.values(STREET), KERB = [null, srgb(0xa09a8e), srgb(0x66553f)], hash2 = (x, y, k) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(k + 7, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+// Ruts, puddles, the hoof-worn middle, gutters and grass creeping in. u: from the middle of the street, v: along it, to: how far the next junction is.
+export function trodden(A, i, u, v, half, wear, to, x, y, rag, kerb, turf, end = 99) {
+  const R = ROW[i].rut || 0, narrow = half < 1.3, wide = half > 2.6, away = clamp(to / 5), sway = (noise(v * .09, half, 76) - .5) * (narrow ? .25 : 1.1) * clamp(end / 12), d = Math.abs(wide ? Math.abs(u + sway) - half * .42 : u + sway), n1 = noise(u * .8, v * .3, 78), n2 = noise(x * 1.6, y * 1.6, 79), edge = half - Math.abs(u), mark = i === 9 ? 1 : narrow ? 0 : away;
+  const rut = clamp(1.25 - Math.abs(d - (narrow ? .55 : .74)) / (R ? .24 : .4)) * mark * (.45 + .8 * n1), hoof = clamp(1.3 - d / .5) * mark; let k = 1, pool = 0;
+  if (R) {
+    k -= rut * R * (.2 + .3 * wear); k += R * .22 * clamp(1 - Math.abs(d - 1.12) / .16) * mark * wear; k += hoof * R * (.1 + .5 * (n2 - .5));
+    pool = clamp((n1 + .3 * rut * R + .12 * n2 - (1.1 - .26 * wear)) * 7) * clamp(edge * 2) * clamp(end); tint(A, .085, .066, .046, clamp((n1 + .3 * rut * R - .74 + .3 * wear) * 3) * .45 * R);
+    if (i === 9) { const t = clamp((Math.max(.3 - d, Math.abs(u) - .86) + rag * .25) * 5 + .5); tint(A, turf[0] * (.6 + .7 * n2), turf[1] * (.6 + .7 * n2), turf[2] * (.6 + .7 * n2), t * (1 - .5 * wear)); }
+  } else { k += rut * (.1 + .1 * wear); tint(A, .13, .092, .05, (.25 + .4 * wear) * hoof * clamp((n2 - .5) * 4)); // wheel-polished stone, with dung and straw between
+    const sunk = clamp((n1 + .1 * n2 - (1.02 - .2 * wear)) * 6); k -= .3 * sunk; pool = clamp(sunk * 2 - 1.1) * clamp(end); }
+  if (kerb || !R) { const g = clamp(1 - Math.abs(edge - .22) / .2); k -= .26 * g; if (kerb && edge < .09) k *= .62; } // the gutter, and the kerb's own shade
+  else if (i !== 9) { const t = clamp((.42 - edge + rag * .8) * 5) * (1 - .45 * wear); tint(A, turf[0] * (.6 + .7 * n2), turf[1] * (.6 + .7 * n2), turf[2] * (.6 + .7 * n2), t); }
+  for (let q = 0; q < 3; q++) A[q] *= k; if (pool > 0) tint(A, .055, .046, .034, Math.min(1, pool * 1.6) * .8); return pool > .55 ? .035 : 0;
+}
+const SOD = { type: 'soil' };
+function through(g, ci, x, y, rag) { const { seg, grid } = g, i = Math.floor((x - grid.x0) / grid.c), j = Math.floor((y - grid.y0) / grid.c); if (i < 0 || j < 0 || i >= grid.nx || j >= grid.ny) return ci; let best = 0;
+  for (let q = g.start[j * grid.nx + i]; q < g.start[j * grid.nx + i + 1]; q++) { const s = g.items[q] * 14, c = seg[s + 11]; if (seg[s + 6] >= 3.5 || c < 15.5) continue; const dx = seg[s + 2] - seg[s], dy = seg[s + 3] - seg[s + 1], L = Math.hypot(dx, dy), a = ((x - seg[s]) * dx + (y - seg[s + 1]) * dy) / L, t = Math.max(0, Math.min(L, a)), D = Math.hypot(x - seg[s] - dx * t / L, y - seg[s + 1] - dy * t / L) - seg[s + 4]; if (D >= 0) continue; const k = .2 * D - 20 * RANK[c & 15] - 2 * (5 - seg[s + 6]) - (Math.abs(a - t) < .4 + .5 * rag ? 1000 : 0); if (k < best) { best = k; ci = s; } } return ci; }
+const base = { type: '', c: null, org: [0, 0, 0], age: .2 };
+// Added to the planner's painter by land.mjs: true if this spot is a street, footway or path that dress() has laid. O: the tracer's options.
+export function period(g, C, W, P, ci, wi, pi, cl_, ct, wl, wt, pl, pt, x, y, rag, n, O, A) {
+  const { seg } = g; if (C < 0 && seg[ci + 11] > 15.5) ci = through(g, ci, x, y, rag);
+  const step = pi >= 0 && seg[pi + 6] === 4, q = C < 0 ? ci : W < 0 ? wi : pi >= 0 && P + rag * (step ? .3 : 1) < 0 ? pi : -1; if (q < 0) return false; const L = seg[q + 11] - 16; if (L < 0) return false;
+  const dx = seg[q + 2] - seg[q], dy = seg[q + 3] - seg[q + 1], len_ = Math.hypot(dx, dy), ex = x - seg[q], ey = y - seg[q + 1], u = (dx * ey - dy * ex) / len_, v = seg[q + 7] + (dx * ex + dy * ey) / len_; // straight past the ends, so courses never bend into rings
+  const kerb = L >> 8 & 3, wear = (L >> 10 & 31) / 31, foot = q !== ci || C >= 0, on = C < 0 || W >= 0, i = on ? L & 15 : (L >> 4 & 15) - 1, to = Math.min(L >> 15 & 1 ? 99 : v - seg[q + 9], L >> 16 & 1 ? 99 : seg[q + 8] - v - seg[q + 10]), end = Math.min(v, seg[q + 8] - v), verge = !on && i === 10, m = verge ? SOD : i < 0 ? ROW[L & 15] : ROW[i], coursed = !!PAVING[LAID[m.type]];
+  base.type = m.type; base.c = verge ? g.turf : m.c; base.age = on ? .2 : verge ? .1 : .35; shade(base, coursed ? u : x, coursed ? v : y, 0, 0, 0, 1, 0, O, A); A[4] = 0;
+  if (on) { A[4] = trodden(A, L & 15, u, v, seg[q + 4], wear, C < 0 ? to : 9, x, y, rag, kerb, g.turf, C < 0 ? end : 9); if (A[4]) { n[0] = n[1] = 0; n[2] = 1; } if (step && fr(v / 1.1) < .3) for (let k = 0; k < 3; k++) A[k] *= .55; return true; }
+  if (verge && !kerb) tint(A, .13, .1, .066, .6 * clamp((.55 - C + rag * .9) * 2)); // splashed and trodden next to the road
+  const w = kerb === 1 ? .26 : .18, len = kerb === 1 ? 1.1 : 2.6; if (kerb && C < w) { const k = .84 + .26 * hash2(Math.floor(v / len), kerb, 80) - (fr(v / len) * len < .06 ? .3 : 0) - (C > w - .05 ? .2 : 0); for (let e = 0; e < 3; e++) A[e] = KERB[kerb][e] * k; }
+  return true;
+}
+// Fields. g.farm: { data, start, items } made by dress(); FIELD numbers each, then the corners. Same grid of cells as the streets.
+export const FIELD = 28;
+export function fieldAt(g, x, y) { // which field a point is in, how far from its edge, and which way that edge runs
+  const F = g.farm, { grid } = g; if (!F) return null; const i = Math.floor((x - grid.x0) / grid.c), j = Math.floor((y - grid.y0) / grid.c); if (i < 0 || j < 0 || i >= grid.nx || j >= grid.ny) return null;
+  for (let q = F.start[j * grid.nx + i]; q < F.start[j * grid.nx + i + 1]; q++) { const o = F.items[q] * FIELD, D = F.data, a = D[o + 14], m = D[o + 15]; let inside = false, best = 1e9, along = 0;
+    for (let k = 0; k < m; k++) { const ax = D[a + k * 2], ay = D[a + k * 2 + 1], e = k + 1 < m ? k + 1 : 0, dx = D[a + e * 2] - ax, dy = D[a + e * 2 + 1] - ay; if (ay > y !== ay + dy > y && x < ax + dx * (y - ay) / dy) inside = !inside; const L = dx * dx + dy * dy, t = clamp(((x - ax) * dx + (y - ay) * dy) / L), r = Math.hypot(x - ax - dx * t, y - ay - dy * t); if (r < best) { best = r; along = ((x - ax) * dx + (y - ay) * dy) / Math.sqrt(L); } }
+    if (inside) return [o, best, along]; } return null;
+}
+export function crop(D, o, x, y, fd, along, turf, A) {
+  const land = D[o + 7], head = fd < D[o + 17], a = head ? along : x * D[o] + y * D[o + 1], b = head ? fd : y * D[o] - x * D[o + 1], seed = D[o + 16], f = fbm(x * .5, y * .5, 71), big = fbm(x * .045 + seed, y * .045, 81), n = noise(x * 1.3, y * 1.3, 82), s = h3(Math.floor(x * 6), Math.floor(y * 6), 83) - .5;
+  const q = b / D[o + 2] + (n - .5) * .22, row = Math.floor(q), r = Math.abs(fr(q) - .5) * 2, share = D[o + 3], thin = clamp((big - .5) * 5) * D[o + 6], clump = h3(Math.floor(a * 1.7), row, 84), strip = land ? .9 + .2 * h3(Math.floor(b / land), seed, 85) : 1;
+  const on = clamp((share * 1.15 - r) * 4 + .5) * clamp((clump - thin * .9) * 8 + 1), ridge = 1 + D[o + 4] * (r - .5), ks = (.66 + .5 * f + .3 * s) * ridge * strip, kp = (.6 + .5 * f + .36 * s + .22 * (clump - .5)) * (.86 + .3 * big) * (share < 1 ? 1.1 - .25 * r : 1) * strip;
+  for (let k = 0; k < 3; k++) A[k] = D[o + 8 + k] * ks + (D[o + 11 + k] * kp - D[o + 8 + k] * ks) * on; if (h3(Math.floor(x * 2.1), Math.floor(y * 2.1), 86) < D[o + 22] * clamp((big - .3) * 3)) tint(A, D[o + 19], D[o + 20], D[o + 21], .6);
+  const g = clamp((D[o + 18] - fd + (n - .5) * 1.1) * 2.2 + .5), e = .62 + .5 * f + .3 * s; tint(A, turf[0] * e, turf[1] * e, turf[2] * e, g); // the unsown edge
+}
+// Added to the planner's painter by land.mjs, for open ground that is nobody's yard. bd: distance to the brook.
+export function field(g, x, y, bd, A) { if (!g.farm || bd < 4) return false; const U = g.bio.uses, i = Math.floor(x * U.q), j = Math.floor(y * U.q); if (i >= 0 && j >= 0 && i < U.nx && j < U.ny && U.a[j * U.nx + i]) return false; const q = fieldAt(g, x, y); if (!q) return false; crop(g.farm.data, q[0], x, y, q[1], q[2], g.turf, A); A[4] = 0; return true; }

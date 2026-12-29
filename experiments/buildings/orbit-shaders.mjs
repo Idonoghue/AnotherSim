@@ -9,6 +9,10 @@ const V = '#version 300 es\nprecision highp float; precision highp int;\n';
 const F = V + 'precision highp sampler2D; precision highp sampler2DShadow; precision highp usampler2D; precision highp sampler3D;\n';
 const SCREEN = V + 'void main(){ gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }';
 
+// The same at a chosen depth, to be tested against what SORT wrote.
+const LAYER = V + 'uniform float layer; void main(){ gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., layer * 2. - 1., 1.); }';
+export const LAYERS = { ground: .25, leaves: .5, solid: .75 };
+
 const BUILDING = V + `
 layout(location=0) in vec3 pos;
 layout(location=1) in float seed;
@@ -63,9 +67,33 @@ void main() {
   ${moving ? 'seed |= shard << 16; surface |= 0x80000000u;' : ''}
   ${planned ? 'seed |= object << 16;' : ''}
   ${fullSeed ? 'wholeSeed = floatBitsToUint(S);' : ''}
-  o = uvec4(floatBitsToUint(gl_FragCoord.z), packSnorm2x16(h), seed, surface);
+  // Chrome on Metal mispacks signed normals with packSnorm2x16. Preserve
+  // the same two signed 16-bit lanes that unpackSnorm2x16 expects on D3D.
+  uvec2 bits = uvec2(ivec2(round(clamp(h, -1., 1.) * 32767.))) & 65535u;
+  o = uvec4(floatBitsToUint(gl_FragCoord.z), bits.x | (bits.y << 16), seed, surface);
 }`;
 
+// Which of the three lighting shaders a pixel needs, as a depth, so the depth
+// test can skip the others. One shader for everything makes each pixel pay for
+// the size of the largest material on this graphics chip.
+const SORT = `
+uniform usampler2D ident;
+uniform sampler2D mats, groundN;
+layout(location=0) out float depth; // ident's first number, for passes that read many of them
+void main() {
+  uvec4 id = texelFetch(ident, ivec2(gl_FragCoord.xy), 0);
+  depth = uintBitsToFloat(id.x);
+  int i = int(id.w & 0xffffffu) * 3;
+#ifdef RELIEF
+  bool land = texelFetch(groundN, ivec2(gl_FragCoord.xy), 0).w > 0.;
+#else
+  bool land = i == 0xffffff * 3;
+#endif
+  gl_FragDepth = id.x == 0u ? 0. : land ? ${LAYERS.ground} : int(texelFetch(mats, ivec2(i % 1020, i / 1020), 0).w + .5) == 12 ? ${LAYERS.leaves} : ${LAYERS.solid};
+}`;
+
+// ONLY: 1 for ground, 2 for leaves, 3 for the rest, 0 for all in one.
+// QUIET: nothing here burns or falls.
 const LIGHTING = `
 uniform usampler2D ident;
 uniform sampler2D mats, ax, ay, az, centre;
@@ -84,6 +112,7 @@ uniform usampler2D seeds;
 #endif
 #ifdef NEARBY
 uniform float turn;
+uniform sampler2D depthT;
 // How much of the sky is hidden by things within a metre or so, judged from the
 // depths around a pixel. The sky map is too coarse to know this, and it is what
 // puts the dark inside a tree.
@@ -96,10 +125,10 @@ float nearby(float depth, vec3 n, bool leaf) {
     vec2 d = vec2(cos(a), sin(a)) * r * NEARBY;
     a += 2.399963;
     ivec2 to = ivec2(round(d * org.z));
-    uint z = texelFetch(ident, clamp(c + to, ivec2(0), last), 0).x;
-    if (z == 0u) continue;
+    float z = texelFetch(depthT, clamp(c + to, ivec2(0), last), 0).r;
+    if (z == 0.) continue;
     vec2 m = vec2(to) / org.z;
-    vec3 v = right * m.x + vup * m.y + fwd * ((uintBitsToFloat(z) - .5) * 8000. - depth);
+    vec3 v = right * m.x + vup * m.y + fwd * ((z - .5) * 8000. - depth);
     float l = length(v) + 1e-4;
     hidden += sat((dot(v, n) / l - .12) * 1.5) * sat(2.2 - l / NEARBY);
   }
@@ -126,8 +155,13 @@ float sunlight(vec3 p, vec3 n, int type) {
   p += n * .06;
   float a = compareDepth(sunT, sunM, p, sunBias);
   float b = compareDepth(sunT1, sunM1, p, sunBias);
+#ifdef QUIET
+  return nl * mix(a, b, blend);
+#else
   return nl * mix(a, b, blend) * compareDepth(liveT, liveM, p, liveBias);
+#endif
 }
+#ifndef QUIET
 // Keep windows, masonry and scorch marks attached to each rigid shard.
 vec3 originalPoint(vec3 p, uint shard, inout vec3 materialNormal) {
   ivec2 t = ivec2(shard & 255u, shard >> 8);
@@ -141,6 +175,7 @@ vec3 originalPoint(vec3 p, uint shard, inout vec3 materialNormal) {
   materialNormal = normalize(transpose(m) * materialNormal);
   return pivot + inverse(m) * u;
 }
+#endif
 void main() {
   uvec4 id = texelFetch(ident, ivec2(gl_FragCoord.xy), 0);
   if (id.x == 0u) { colour = vec4(0.); return; }
@@ -161,13 +196,24 @@ void main() {
   land = cover.w > 0.;
 #endif
 #endif
+#if ONLY
+  land = ONLY == 1;
+#endif
   int i = land ? 0 : int(id.w & 0xffffffu) * 3;
   int event = int((id.w >> 24) & 127u);
   bool moving = (id.w >> 31) != 0u;
   vec4 m0 = mt(i), m1 = mt(i + 1), m2 = mt(i + 2);
+#if ONLY == 2
+  m0.w = 12.;
+#endif
+#ifdef QUIET
+  event = 0; moving = false;
+#endif
   vec3 q = p - vec3(0., 0., event > 0 ? floorZ : 0.);
   vec3 materialNormal = n;
+#ifndef QUIET
   if (moving) q = originalPoint(q, id.z >> 16, materialNormal);
+#endif
   float win = 0., pool = 0., seed = unpackHalf2x16(id.z).x;
   vec3 a;
   int type = int(m0.w + .5);
@@ -197,7 +243,12 @@ void main() {
   }
 #endif
   if (!land) a = shade(m0, m1, m2, q, materialNormal, seed, win);
+#ifndef QUIET
   if (event > 0) { burn = burns[event - 1]; scorch(a, win, type, q, materialNormal); }
+#endif
+#if ONLY == 3
+  if (type == 12) type = 0; // never: lets the compiler drop what only leaves need
+#endif
   float up = (1. + n.z) * .5;
   float s = min(up, volSky(sk, ok, lo, sz, p + n * cell * .6, n));
 #ifdef PLANNED
@@ -218,7 +269,9 @@ void main() {
   vec3 c = a * (direct * Lsun + skyLight(s, n.z) * Lsky);
   if (type == 15) c += mirror(fwd, n, p, max(.1, m1.y), s / max(.01, up)) * Lx.x;
   if (pool > 0.) c += (pool + (1. - pool) * pow(1. - abs(dot(fwd, n)), 4.) * .6) * .8 * vec3(.5, .68, .92) * Lx.x;
+#ifndef QUIET
   c += (a + .01) * firelight(p, n);
+#endif
   colour = vec4(c, 1.);
 }`;
 
@@ -228,6 +281,12 @@ void main() {
 const RESOLVE = `
 uniform usampler2D ident;
 uniform sampler2D raw, history;
+#ifdef PLANNED
+uniform sampler2D depthT;
+float depthAt(ivec2 q) { return texelFetch(depthT, q, 0).r; }
+#else
+float depthAt(ivec2 q) { return uintBitsToFloat(texelFetch(ident, q, 0).x); }
+#endif
 uniform mat4 nowM, lastM;
 uniform vec3 eye, right, vup, fwd, org;
 uniform vec2 size;
@@ -265,9 +324,9 @@ void main() {
       ivec2 q = clamp(c + ivec2(i % 3, i / 3) - 1, ivec2(0), edge);
       vec3 v = texelFetch(raw, q, 0).rgb;
       sum += v; squares += v * v;
-      uint z = texelFetch(ident, q, 0).x;
-      if (z == 0u) continue;
-      float d = (uintBitsToFloat(z) - .5) * 8000.;
+      float z = depthAt(q); // exact: the depth buffer's rounded numbers make turning walls flicker
+      if (z == 0.) continue;
+      float d = (z - .5) * 8000.;
       if (d < near) { near = d; front = q; }
       far = max(far, d);
     }
@@ -340,23 +399,26 @@ void main() {
 // looking it up. fullSeed: 32-bit seeds. converge: average still frames.
 // relief: grass, brush and rock with height, see relief.mjs. nearby: how far in
 // metres to look for things that hide the sky from leaves and ground, 0 for none.
-export function programs(g, { planned = false, exactNoise = false, fullSeed = false, converge = false, relief = planned, nearby = planned ? 1.8 : 0, tune = {} } = {}) {
+// later: leave the noise and shape textures empty until finish() is called, so the shaders can compile side by side first.
+export function programs(g, { planned = false, exactNoise = false, fullSeed = false, converge = false, relief = planned, nearby = planned ? 1.8 : 0, quiet = false, later = false, tune = {} } = {}) {
   const gl = g.gl;
   const noiseTex = g.tex(1024, 1024, gl.RGBA8, 0, true);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-  const f = g.fbo([noiseTex]);
-  gl.disable(gl.DEPTH_TEST);
-  gl.viewport(0, 0, 1024, 1024);
   const paint = g.prog(SCREEN, F + SHADE + `
     out vec4 o;
     void main() {
       vec2 p = gl_FragCoord.xy * .125;
       o = vec4(fbm(p.x,p.y,1.), noise(p.x,p.y,0.), 0., 1.);
     }`);
-  g.quad(paint);
-  gl.deleteFramebuffer(f);
-  gl.deleteProgram(paint);
+  const draws = [() => {
+    const f = g.fbo([noiseTex]);
+    gl.disable(gl.DEPTH_TEST);
+    gl.viewport(0, 0, 1024, 1024);
+    g.quad(paint);
+    gl.deleteFramebuffer(f);
+    gl.deleteProgram(paint);
+  }];
   const lookup = exactNoise ? '' : '#define CACHED_NOISE\n';
   const defines = lookup + '#define PER_BUILDING_BURN\n' + (planned ? '#define PLANNED\n' : '') + (planned && relief ? '#define RELIEF\n' : '') +
     (nearby ? `#define NEARBY ${nearby.toFixed(3)}\n#define LEAF_DEPTH ${(tune.leaf ?? 3).toFixed(3)}\n` : '') +
@@ -369,25 +431,36 @@ export function programs(g, { planned = false, exactNoise = false, fullSeed = fa
     gl.bindTexture(gl.TEXTURE_2D, shapes.tex);
     gl.texStorage2D(gl.TEXTURE_2D, 10, gl.RGBA8, 512, 512); // repeats, and has smaller copies for far views
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    const f = g.fbo([shapes]), draw = g.prog(SCREEN, F + SHAPES);
-    gl.viewport(0, 0, 512, 512);
-    g.quad(draw);
-    gl.deleteFramebuffer(f);
-    gl.deleteProgram(draw);
-    gl.bindTexture(gl.TEXTURE_2D, shapes.tex);
-    gl.generateMipmap(gl.TEXTURE_2D);
+    const draw = g.prog(SCREEN, F + SHAPES);
+    draws.push(() => {
+      const f = g.fbo([shapes]);
+      gl.disable(gl.DEPTH_TEST);
+      gl.viewport(0, 0, 512, 512);
+      g.quad(draw);
+      gl.deleteFramebuffer(f);
+      gl.deleteProgram(draw);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, shapes.tex);
+      gl.generateMipmap(gl.TEXTURE_2D);
+    });
   }
   const ground = extra => g.prog(SCREEN, F + lookup + `#define RELIEF\n#define BLADES ${tune.blades ?? 1}\n` + (tune.lean === 0 ? '' : `#define LEAN ${(tune.lean ?? .6).toFixed(3)}\n`) + extra + SHADE + (exactNoise ? 'uniform sampler2D noiseTex;\n' : '') + GROUND + RELIEF + PAINT_RELIEF);
   const trace = relief && g.prog(SCREEN, F + `#define SUN_STEPS ${tune.sunSteps ?? 2}\n#define STEPS ${(tune.steps ?? .8).toFixed(3)}\n#define sat(x) clamp(x, 0., 1.)\nuniform sampler2D noiseTex;\n` + RELIEF + TRACE);
+  const lit = only => g.prog(only ? LAYER : SCREEN, F + defines + `#define ONLY ${only}\n` + (quiet ? '#define QUIET\n' : '') + SHADE + SCORCH + GLOW + g.VOL + LIGHTING);
+  const finish = () => { for (const draw of draws.splice(0)) draw(); };
+  if (!later) finish();
   return {
-    trace, shapes, strokes: relief && g.prog(SCREEN, F + `#define LONG ${(tune.long ?? 4).toFixed(2)}\nuniform sampler2D noiseTex;\n#define sat(x) clamp(x, 0., 1.)\n` + RELIEF + STROKES),
+    finish, trace, shapes, strokes: relief && g.prog(SCREEN, F + `#define LONG ${(tune.long ?? 4).toFixed(2)}\nuniform sampler2D noiseTex;\n#define sat(x) clamp(x, 0., 1.)\n` + RELIEF + STROKES),
     taper: relief && g.prog(SCREEN, F + TAPER), map: relief && ground('#define MAPPING\n'),
     noiseTex, fixed: planned ? g.prog(PLACED, visibility(false, true, fullSeed)) : g.prog(BUILDING, visibility(false)),
     moving: g.prog(FALL_VERTEX, visibility(true)),
-    resolve: g.prog(SCREEN, F + (converge ? '#define CONVERGE\n' : '') +
+    resolve: g.prog(SCREEN, F + (planned ? '#define PLANNED\n' : '') + (converge ? '#define CONVERGE\n' : '') +
       `#define STILL_LIMIT ${(tune.still ?? 2.5).toFixed(3)}\n#define TURN_LIMIT ${(tune.turn ?? 1.25).toFixed(3)}\n#define TURN_KEEP ${(tune.turnKeep ?? .7).toFixed(3)}\n` + RESOLVE),
     ground: relief ? ground('') : planned && g.prog(SCREEN, F + lookup + SHADE + GROUND + PAINT),
     kinds: planned && g.prog(SCREEN, F + KINDS),
-    shade: g.prog(SCREEN, F + defines + SHADE + SCORCH + GLOW + g.VOL + LIGHTING),
+    shade: planned ? null : lit(0),
+    // Ground, leaves and the rest apart, for towns.
+    sort: planned && g.prog(SCREEN, F + (relief ? '#define RELIEF\n' : '') + SORT),
+    litGround: planned && lit(1), litLeaves: planned && lit(2), litSolid: planned && lit(3),
   };
 }

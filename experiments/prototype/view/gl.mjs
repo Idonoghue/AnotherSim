@@ -1,0 +1,143 @@
+// The Gpu from buildings/gpu.mjs with a sync that really waits, and the shaders from buildings/orbit-shaders.mjs with a few lines swapped as they are compiled.
+// The planned, quiet shaders have no fire or moving debris. Fail loudly if their source changes.
+//
+// CHANGES TO MERGE (search for the same letter below)
+//  A  sync() clears its 1 x 1 target first. Without that it returns before the card has finished on this Mac.
+//  B  The falling-debris and outline-test programs are not compiled: nothing here uses them.
+//  C  relief.mjs RELIEF: base() and mapped() read the ring of ground tiles, and a rough map of the region where a tile isn't there yet.
+//  D  orbit-shaders.mjs LIGHTING: sunlight() blends a near shadow map into one of the whole place. The moving-sun pair and the map for burning buildings are gone.
+//  E  orbit-shaders.mjs LIGHTING: the sky light does the same with two volumes.
+//  F  PAINT does the same for stored colour and slope. Flowers have a map of their own, so slope takes four bytes, not eight.
+import { Gpu } from '../../buildings/gpu.mjs'; import { FALL_VERTEX } from '../../buildings/fx-gl.mjs';
+
+const swap = (t, a, b) => { const n = t.split(a).length - 1; if (n !== 1) throw Error(`view/gl.mjs: a shader line it changes was found ${n} times, not once: ${a.slice(0, 90)}`); return t.replace(a, () => b); };
+const between = (t, a, z, b) => { const i = t.indexOf(a), j = t.indexOf(z, i); if (i < 0 || j < 0) throw Error(`view/gl.mjs: a shader part it changes is gone: ${a.slice(0, 90)}`); return t.slice(0, i) + b + t.slice(j); };
+
+const relief = f => { // C
+  f = swap(f, 'uniform sampler2D coverT, heightT, shapesT;', `uniform sampler2D coverT, heightT, shapesT, readyT, coverFar, heightFar;
+uniform vec4 farAt, ringBox;
+uniform float ring; // 2: all of the view is in the ring. 1: ask tile by tile
+bool held(vec2 q) { return ring > 1.5 || (all(greaterThan(q, ringBox.xy)) && all(lessThan(q, ringBox.zw)) && textureLod(readyT, q, 0.).r > .5); }
+vec2 farOff(vec2 p) { return (p + farAt.xy) * farAt.zw; }`);
+  f = swap(f, 'float base(vec2 p) { return textureLod(heightT, (p - mapAt.xy) * mapAt.z, 0.).r; }', `float base(vec2 p) {
+  vec2 q = (p - mapAt.xy) * mapAt.z;
+  if (held(q)) return textureLod(heightT, q, 0.).r;
+  return textureLod(heightFar, farOff(p), 0.).r;
+}`);
+  if (f.includes('uniform sampler2D colourT, tiltT;')) { // F
+    f = swap(f, 'uniform sampler2D colourT, tiltT;', 'uniform sampler2D colourT, tiltT, bloomT, colourFar;\nuniform float crisp;');
+    f = swap(f, 'layout(location=3) out vec4 colour;', 'layout(location=4) out float bloom;\nlayout(location=3) out vec4 colour;');
+    f = swap(f, '  tilt = vec4(m.xy / m.z, flowering, 0.);', '  tilt = vec4(m.xy / m.z, 0., 0.);\n  bloom = flowering;');
+    f = between(f, '  vec4 kept = textureLod(colourT,', '  vec3 c = kept.rgb', `  vec2 uv = (q.xy - mapAt.xy) * mapAt.z;
+  vec4 kept, lie;
+  if (held(uv)) {
+    kept = textureLod(colourT, uv, 0.);
+    // Undo some of the tent filter's softening of brick joints and crop rows
+    // at the closest zoom. Leave water coverage and the grass tracer alone.
+    vec2 d = 1. / vec2(textureSize(colourT, 0));
+    float fine = crisp * smoothstep(.32, .72, org.z * d.x / mapAt.z);
+    if (fine > 0.) {
+      vec3 around = textureLod(colourT, uv + vec2(d.x, 0.), 0.).rgb + textureLod(colourT, uv - vec2(d.x, 0.), 0.).rgb
+                  + textureLod(colourT, uv + vec2(0., d.y), 0.).rgb + textureLod(colourT, uv - vec2(0., d.y), 0.).rgb;
+      kept.rgb = clamp(kept.rgb + (.33 * fine) * (kept.rgb - around * .25), 0., 1.);
+    }
+    lie = vec4(textureLod(tiltT, uv, 0.).xy, textureLod(bloomT, uv, 0.).r, 0.);
+  } else {
+    vec2 pos = farOff(q.xy), e = 8. * farAt.zw;
+    kept = textureLod(colourFar, pos, 0.);
+    float z = textureLod(heightFar, pos, 0.).r;
+    lie = vec4((z - textureLod(heightFar, pos + vec2(e.x, 0.), 0.).r) / 8.,
+               (z - textureLod(heightFar, pos + vec2(0., e.y), 0.).r) / 8., 0., 0.);
+  }
+`);
+  }
+  return swap(f, 'vec4 mapped(vec2 p) { return textureLod(coverT, (p - mapAt.xy) * mapAt.z, 0.) * vec4(2., 2., 1., 1.); }', `vec4 mapped(vec2 p) {
+  vec2 q = (p - mapAt.xy) * mapAt.z;
+  vec4 c;
+  if (held(q)) c = textureLod(coverT, q, 0.); else c = textureLod(coverFar, farOff(p), 0.);
+  return c * vec4(2., 2., 1., 1.);
+}`);
+};
+const lighting = f => {
+  f = swap(f, 'uniform sampler2DShadow sunT, sunT1, liveT;', 'uniform sampler2DShadow sunT, sunT2;\nuniform sampler3D sk2, ok2;');
+  f = swap(f, 'uniform mat4 sunM, sunM1, liveM;', 'uniform mat4 sunM, sunM2;');
+  f = swap(f, 'uniform float sunBias, liveBias, blend, cell, floorZ;', 'uniform float sunBias, sunBias2, cell, cell2, floorZ, close;');
+  f = swap(f, 'uniform vec3 sun, sun1, eye, right, vup, fwd, org, lo, sz, Lsun, Lsky;', 'uniform vec3 sun, eye, right, vup, fwd, org, lo, sz, lo2, sz2, Lsun, Lsky;');
+  f = between(f, 'float sunlight(vec3 p, vec3 n, int type) {', '#ifndef QUIET\n// Keep windows', `float sunlight(vec3 p, vec3 n, int type) { // D
+  float nl = sunN(type, dot(n, sun)), k = 0.;
+  if (nl <= 0.) return 0.;
+  if (close > 0.) { vec2 e = abs((sunM * vec4(p, 1.)).xy); k = 1. - smoothstep(.9, .97, max(e.x, e.y)); }
+  float a = k > 0. ? compareDepth(sunT, sunM, p + n * .06, sunBias) : 0.;
+  float b = k < 1. ? compareDepth(sunT2, sunM2, p + n * .3, sunBias2) : 0.;
+  return nl * mix(b, a, k);
+}
+float skyAt(vec3 p, vec3 n) { // E
+  float k = 0.;
+  if (close > 0.) { vec2 e = abs((p.xy - lo.xy) / sz.xy - .5); k = 1. - smoothstep(.43, .48, max(e.x, e.y)); }
+  float a = k > 0. ? volSky(sk, ok, lo, sz, p + n * cell * .6, n) : 0.;
+  vec2 edge = abs((p.xy - lo2.xy) / sz2.xy - .5);
+  float b = k < 1. ? mix(volSky(sk2, ok2, lo2, sz2, p + n * cell2 * .6, n), 1., smoothstep(.47, .5, max(edge.x, edge.y))) : 0.;
+  return mix(b, a, k);
+}
+`);
+  return swap(f, 'volSky(sk, ok, lo, sz, p + n * cell * .6, n));', 'skyAt(p, n));');
+};
+
+export class LiveGpu extends Gpu {
+  constructor(canvas) {
+    super(canvas);
+    this.gl.disable(this.gl.DITHER);
+    // Asking whether a framebuffer is complete makes this thread wait for the card, 30 to 60 ms in the middle of a change. These are always the same few kinds.
+    const whole = this.gl.FRAMEBUFFER_COMPLETE; this.gl.checkFramebufferStatus = () => whole;
+    const corner = this.gl.getExtension('WEBGL_provoking_vertex');
+    if (corner) corner.provokingVertexWEBGL(corner.FIRST_VERTEX_CONVENTION_WEBGL);
+  }
+  // Account for live WebGL storage, including overlapping sets during
+  // recentering and handoffs. This excludes driver padding and the canvas.
+  get bytes() { return (this.textureBytes || 0) + (this.geometryBytes || 0); }
+  get available() { return 1536 * 1024 * 1024 - this.bytes; }
+  reserve(bytes) {
+    if (bytes > this.available) throw Error('The live view would exceed its 1536 MiB graphics budget');
+    this.peakBytes = Math.max(this.peakBytes || 0, this.bytes + bytes);
+  }
+  tex(w, h, fmt, d = 0, linear) {
+    const gl = this.gl;
+    const stride = fmt === gl.RGBA32F || fmt === gl.RGBA32UI ? 16 : fmt === gl.RGBA16F ? 8 :
+      fmt === gl.R8 || fmt === gl.R8UI ? 1 : fmt === gl.DEPTH_COMPONENT16 ? 2 : 4;
+    const bytes = w * h * (d || 1) * stride;
+    this.reserve(bytes);
+    const t = super.tex(w, h, fmt, d, linear);
+    this.textureBytes = (this.textureBytes || 0) + bytes;
+    t.storage = bytes;
+    return t;
+  }
+  free(...items) {
+    for (const t of items.flat()) if (t?.storage) { this.textureBytes -= t.storage; t.storage = 0; }
+    super.free(...items);
+  }
+  geometry(bytes) {
+    if (bytes > 0) this.reserve(bytes);
+    this.geometryBytes = (this.geometryBytes || 0) + bytes;
+  }
+  prog(v, f) {
+    if (v === FALL_VERTEX || f.includes('edge, id.x == 0u ? 1. : 0., 1.)')) return null; // B
+    if (f.includes('float base(vec2 p)')) f = relief(f);
+    if (f.includes('float sunlight(vec3 p, vec3 n, int type)')) f = lighting(f);
+    return this.later(v, f);
+  }
+  // Compile and link without waiting. Asking how it went is what holds up the page, so that is left until the program is first used. pending(): how many the driver still has in hand.
+  later(v, f) {
+    const { gl } = this, p = gl.createProgram(), parts = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); return [h, s]; }); gl.linkProgram(p); this.making ||= new Set(); this.making.add(p);
+    const done = () => {
+      this.making.delete(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { for (const [h, s] of parts) if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h) + '\n' + s.split('\n').map((l, i) => i + 1 + ' ' + l.slice(0, 160)).slice(0, 60).join('\n')); throw Error(gl.getProgramInfoLog(p)); }
+      const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = { l: gl.getUniformLocation(p, a.name), t: a.type }; } const uniforms = Object.entries(u); for (const [h] of parts) gl.deleteShader(h);
+      Object.defineProperties(p, { u: { value: u, writable: true }, uniforms: { value: uniforms, writable: true } });
+    };
+    Object.defineProperties(p, { u: { configurable: true, get: () => (done(), p.u) }, uniforms: { configurable: true, get: () => (done(), p.uniforms) } }); return p;
+  }
+  pending() { const { gl } = this, ext = this.side ??= gl.getExtension('KHR_parallel_shader_compile') || false; if (!ext) { const p = this.making?.values().next().value; if (p) p.u; return this.making?.size || 0; } let n = 0; for (const p of this.making || []) if (!gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) n++; return n; }
+  sync() { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, this.target('sync', 1, 1).f); gl.clearBufferfv(gl.COLOR, 0, new Float32Array(4)); super.sync(); } // A
+  // Copy a rectangle from one texture (or layer) to another of the same kind.
+  blit(from, to, [x, y, w, h], [X, Y, W = w, H = h], z, Z, smooth) { const gl = this.gl, a = this.fbo([from], null, z), b = this.fbo([to], null, Z); gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, a); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, b); gl.blitFramebuffer(x, y, x + w, y + h, X, Y, X + W, Y + H, gl.COLOR_BUFFER_BIT, smooth ? gl.LINEAR : gl.NEAREST); gl.deleteFramebuffer(a); gl.deleteFramebuffer(b); }
+  forget(...keys) { for (const k of keys) { const v = this.cache.get(k); if (!v) continue; this.free(v.f, v.t, v.z); this.cache.delete(k); } }
+}

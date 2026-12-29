@@ -1,0 +1,1 @@
+Throwaway test, 29 December 2026: buildings added and removed while the live renderer runs, and a free camera inside one place. Copies of `../../../buildings` files at commit 37cf6c7 with changes; diff them against that commit. Paths inside are the old ones, so read them, don't run them. `patch*.mjs` made the changes. The pictures show the town, then six buildings gone.

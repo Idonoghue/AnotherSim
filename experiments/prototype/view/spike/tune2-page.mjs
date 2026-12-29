@@ -1,0 +1,8 @@
+import { Gpu } from './gpu.mjs'; import { district, reach } from './orbit-gl.mjs'; import { loadTown } from './orbit-town.mjs'; import { camera, sunDir } from './camera.mjs';
+const post = (u, b) => fetch(u, { method: 'POST', body: b }), r1 = v => +v.toFixed(1), med = a => r1(a.sort((x, y) => x - y)[a.length >> 1]);
+try { const g = new Gpu(document.createElement('canvas')), c = await (await fetch('/bounce')).json(); if (c.blk) { g.blk = c.blk; g.gnd = c.gnd; }
+  const bytes = await (await fetch('/land')).arrayBuffer(), light = sunDir(0), w = 1280, h = 720, out = {}, city = loadTown(g, bytes, 616);
+  // one set of light and ground maps for the whole place, then pan and zoom inside it
+  const sc = district(g, null, { w, h, zoom: 3, scale: 1, cell: 4, town: () => city, sunAt: () => light, turnAt: t => t * .02, stillSun: true }); sc.reset(); out.skyMB = sc.stats.skyMB; let n = 0; const save = async (k, o) => { const i = g.read(o); await post(`/save?name=free-${k}&w=${w}&h=${h}`, i.data); };
+  for (const [k, x0, x1, y, zoom] of [['pan5', -150, 150, 40, 5], ['pan4', -150, 150, 0, 4], ['pan3', -60, 60, 0, 3]]) { const a = []; let r; sc.free.ppm = camera(0, zoom).ppm; for (let i = 0; i < 75; i++) { sc.free.x = x0 + (x1 - x0) * i / 74; sc.free.y = y; const t = performance.now(); r = sc.draw(n++ / 30, false); g.sync(); if (i > 8) a.push(performance.now() - t); if (i === 50) await save(k + '-moving', r.output); } out[k] = { median: med(a), best10th: r1(a[6]) }; for (let i = 0; i < 6; i++) r = sc.draw(n / 30, false); await save(k, r.output); }
+  await post('/done', JSON.stringify({ gpu: g.name, r: out })); } catch (e) { await post('/done', JSON.stringify({ error: String(e.stack || e) })); }

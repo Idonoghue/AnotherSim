@@ -1,0 +1,36 @@
+// The one record of what stands where, and who owns it. The simulation, planner, map, page and renderer all read this and nothing else.
+// Plain data, so JSON.stringify(world) is a save. Browser-safe. Change it only through the functions below: each change is logged, and the picture follows the log.
+// Coordinates: region metres, x east, y NORTH, z up. A place's own frame is the region frame moved by place.at (never turned), so local = region - at.
+export const USES = ['home', 'shop', 'inn', 'works', 'farm', 'civic', 'open'];
+
+export const empty = seed => ({ seed, t: 0, next: 1, places: {}, plots: {}, buildings: {}, parties: { administration: { id: 'administration', name: 'The Administration', kind: 'administration', cash: 0, debt: 0 } }, firms: {}, roads: {}, streets: {}, fields: {}, things: {}, log: [], econ: {} });
+export const date = w => ({ year: 1904 + Math.floor((w.t + 2) / 12), month: (w.t + 2) % 12 }); // t = 0 is March 1904
+const mint = (w, k) => `${k}${w.next++}`, note = (w, type, id, why) => { w.log.push({ n: w.log.length, t: w.t, type, id, ...(why ? { why } : {}) }); }, need = (o, id, what) => { if (!o[id]) throw Error(`no ${what} called ${id}`); return o[id]; };
+
+// place: { id, name, at: [x, y], W, D }. (x, y) is the local origin, so the place covers at .. at + [W, D].
+export const addPlace = (w, p) => { w.places[p.id] = p; note(w, 'place', p.id); return p; };
+// party: { id, name, kind: 'person' | 'company' | 'farm' | 'town' | 'outside', cash, debt }
+export const addParty = (w, p) => { w.parties[p.id] = { cash: 0, debt: 0, ...p }; return w.parties[p.id]; };
+// road: { id: 'marrable-holm', a, b, km, mode, wear, surface, pts } joins two places. street: { place, cls: 'road' | 'main' | 'street' | 'lane', w, walk, surface, wear, pts: [[x, y, z], ...], road?: the road it is part of, bridge?: { span, width, depth, deck, over } } lies inside one. Both in region metres.
+// field: { id, place, poly, crop, ha, owner, surface }. thing: { place, kind: 'weir', x, y, a, ... }: what stands on nobody's plot. Streets, fields and things may be gone: t, like plots.
+export const addRoad = (w, r) => { w.roads[r.id] = r; note(w, 'road', r.id); return r; };
+export const addStreet = (w, s, why) => { w.streets ||= {}; const id = mint(w, 's'); w.streets[id] = { id, wear: .3, surface: 'gravel', ...s }; note(w, 'street', id, why); return w.streets[id]; };
+export const addField = (w, f) => { w.fields[f.id] = f; note(w, 'field', f.id); return f; };
+export const retireField = (w, id, why) => { const f = need(w.fields, id, 'field'); if (f.gone != null) return; f.gone = w.t; note(w, 'field-gone', id, why); };
+export const addThing = (w, q) => { w.things ||= {}; const id = mint(w, 'q'); w.things[id] = { id, ...q }; note(w, 'thing', id); return w.things[id]; };
+// plot: { place, poly: [[x, y], ...] in region metres counter-clockwise, street: [1, 0, ...] per edge, use: one of USES, owner: party id, floor?: z of its floor, on?: the street it faces, join?: [left, right] }. join: does a wall touch the neighbour's, as seen from the street.
+// Ids are minted once and never reused. Planning again adds plots or retires empty ones; it never renumbers.
+export const addPlot = (w, p) => { const id = mint(w, 'p'); w.plots[id] = { id, building: null, owner: 'administration', ...p }; note(w, 'plot', id); return w.plots[id]; };
+export const retirePlot = (w, id, why) => { const p = need(w.plots, id, 'plot'); if (p.building) throw Error(`${id} still has a building`); p.gone = w.t; note(w, 'plot-gone', id, why); };
+export const sell = (w, id, owner, why) => { const p = need(w.plots, id, 'plot'); need(w.parties, owner, 'party'); p.owner = owner; if (p.building) w.buildings[p.building].owner = owner; note(w, 'owner', id, why); };
+// building: { kit, style?, seed, built: year, use, homes, firm?, state: { empty: years it has stood empty, 0 if in use, vac: true for a neglected yard, ruin: 0..2, age?: 0..1, worked out from built if left out } }. kit + seed + state + plot is everything the picture needs; raise.mjs turns it into a model.
+export const build = (w, plot, b, why) => { const p = need(w.plots, plot, 'plot'); if (p.gone != null) throw Error(`${plot} has been retired`); if (p.building) throw Error(`${plot} already has ${p.building}`); const id = mint(w, 'b'); w.buildings[id] = { id, plot, place: p.place, owner: p.owner, use: p.use, homes: 0, people: 0, built: date(w).year, seed: w.next * 7919 % 99991, ...b, state: { empty: 0, ...b.state } }; p.building = id; note(w, 'built', id, why); return w.buildings[id]; };
+export const alter = (w, id, state, why) => { const b = need(w.buildings, id, 'building'); Object.assign(b.state, state); note(w, 'altered', id, why); };
+export const clear = (w, id, why) => { const b = need(w.buildings, id, 'building'); if (b.gone != null) return; b.gone = w.t; w.plots[b.plot].building = null; note(w, 'cleared', id, why); };
+
+// Reading. Totals are always counted from the record, never kept beside it.
+export const plotsIn = (w, place) => Object.values(w.plots).filter(p => p.gone == null && (!place || p.place === place));
+export const buildingsIn = (w, place) => Object.values(w.buildings).filter(b => b.gone == null && (!place || b.place === place));
+export const totals = (w, place) => { const o = { plots: 0, free: 0, buildings: 0, homes: 0, people: 0, empty: 0 }; for (const p of plotsIn(w, place)) { o.plots++; if (!p.building) o.free++; } for (const b of buildingsIn(w, place)) { o.buildings++; o.homes += b.homes; o.people += b.people; if (b.homes && !b.people) o.empty += b.homes; } return o; };
+export const since = (w, n) => w.log.slice(n); // keep n = w.log.length after reading
+export function check(w) { const bad = []; for (const p of Object.values(w.plots)) { if (!w.places[p.place]) bad.push(`${p.id}: no place ${p.place}`); if (!w.parties[p.owner]) bad.push(`${p.id}: no owner ${p.owner}`); if (p.poly.length < 3 || p.poly.length !== p.street?.length) bad.push(`${p.id}: edges and street flags differ`); if (p.building && w.buildings[p.building]?.plot !== p.id) bad.push(`${p.id}: its building disagrees`); } for (const s of Object.values(w.streets || {})) if (!w.places[s.place]) bad.push(`${s.id}: no place ${s.place}`); for (const f of Object.values(w.fields)) if (f.owner && !w.parties[f.owner]) bad.push(`${f.id}: no owner ${f.owner}`); for (const b of Object.values(w.buildings)) if (b.gone == null) { if (w.plots[b.plot]?.building !== b.id) bad.push(`${b.id}: its plot disagrees`); if (b.firm && !w.firms[b.firm]) bad.push(`${b.id}: no firm ${b.firm}`); } return bad; }
