@@ -1,0 +1,5 @@
+// node sheet.mjs <site> [out.png]   All fifteen paper plans of one site.
+import { site } from './ground.mjs'; import { plan, PATTERNS, HANDS } from './plan.mjs'; import { paper } from './paper.mjs'; import { shot } from './shot.mjs';
+const id = process.argv[2] || 'north', g = site(id), only = process.argv[4], pats = only ? only.split(',') : PATTERNS, cw = only ? 760 : 520; let cells = '';
+for (const h in HANDS) for (const p of pats) { let P; try { P = plan(g, h, p); } catch (e) { console.log(h, p, e.stack.split('\n').slice(0, 4).join(' | ')); } cells += `<figure>${paper(g, P, { id: h + p })}<figcaption>${HANDS[h].name}, ${p}${P ? ` · ${P.homes} homes` : ' FAILED'}</figcaption></figure>`; }
+shot(`<style>body{margin:8px;background:#2e2a26;font:15px Georgia;color:#eee;display:grid;grid-template-columns:repeat(${pats.length},${cw}px);gap:8px}figure{margin:0}figcaption{padding:3px 2px}svg{display:block}</style>${cells}`, process.argv[3] || `out/paper-${id}.png`, pats.length * (cw + 8) + 10, Math.round(3 * (cw * 516 / 660 + 34) + 10));

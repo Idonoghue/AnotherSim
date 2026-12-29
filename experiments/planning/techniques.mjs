@@ -1,0 +1,48 @@
+// Ways to hold ground up, and what earth and walls cost. Everything here is a
+// provisional ratio: one unit is the price of digging one cubic metre in 1900.
+// `max` is the retained height we allow in one lift, `base` the thickness at
+// the foot as a share of height, `unit` the cost per cubic metre of structure,
+// `upkeep` the share of the building cost spent each year, `life` in years.
+export const TECHNIQUES={
+  timber:    {name:'Timber crib',         from:1800,max:1.8,base:.50,top:.35,unit:7, face:1,upkeep:.030,life:25},
+  drystone:  {name:'Dry stone',           from:1800,max:2.4,base:.50,top:.50,unit:10,face:2,upkeep:.012,life:90},
+  masonry:   {name:'Mortared masonry',    from:1800,max:6.0,base:.45,top:.50,unit:15,face:3,upkeep:.008,life:100},
+  concrete:  {name:'Mass concrete',       from:1890,max:6.0,base:.45,top:.40,unit:20,face:1,upkeep:.006,life:80},
+  reinforced:{name:'Reinforced concrete', from:1910,max:8.0,base:.14,top:.30,unit:42,face:2,upkeep:.006,life:75},
+  earth:     {name:'Reinforced earth',    from:1970,max:9.0,base:.10,top:.25,unit:30,face:6,upkeep:.004,life:75}
+};
+export const RATES={cut:1,fill:.8,import:2.2,export:1.6,
+  // One cubic metre dug makes this much compacted fill.
+  compaction:.9,
+  plotLand:3,openLand:.4,bankUpkeep:.02,footing:3,years:40,
+  // Per metre of street for each unit of gradient above the preferred limit.
+  steepness:120};
+
+export function thickness(type,h) {
+  const t=TECHNIQUES[type];
+  return Math.max(t.top,t.base*h);
+}
+// Per running metre. A gravity wall gets thicker as it gets taller, so cost
+// rises roughly with the square of height.
+export function wallCost(type,h,R=RATES) {
+  const t=TECHNIQUES[type],volume=h*(t.top+thickness(type,h))/2;
+  const build=R.footing+volume*t.unit+h*t.face;
+  // Straight-line replacement, so a cheap short-lived wall pays for itself twice.
+  return {build,upkeep:build*(t.upkeep+1/t.life)};
+}
+const memo=new Map();
+export function choose(h,{year=1900,allowed,rates=RATES}={}) {
+  const key=[Math.ceil(h*10),year,allowed||''].join('|');
+  const known=rates===RATES && memo.get(key);
+  if(known) return known;
+  let best=null;
+  for(const [type,t] of Object.entries(TECHNIQUES)) {
+    if(year<t.from || allowed && !allowed.includes(type) || h>t.max) continue;
+    const c=wallCost(type,h,rates),whole=c.build+c.upkeep*rates.years;
+    if(!best || whole<best.whole) best={type,...c,whole};
+  }
+  if(rates===RATES) memo.set(key,best);
+  return best;
+}
+export const tallest=({year=1900,allowed}={})=>Object.entries(TECHNIQUES).reduce((m,[k,t])=>
+  year>=t.from && (!allowed || allowed.includes(k))?Math.max(m,t.max):m,0);

@@ -1,0 +1,2 @@
+import { site } from './ground.mjs'; import { plan, PATTERNS, HANDS } from './plan.mjs';
+const only = process.argv[2]; for (const s of only ? [only] : ['north', 'knoll', 'meadow']) { const g = site(s); for (const h in HANDS) for (const p of PATTERNS) { const t = performance.now(); try { const r = plan(g, h, p); console.log(s.padEnd(7), h.padEnd(10), p.padEnd(12), (performance.now() - t).toFixed(0).padStart(5) + 'ms', 'homes', r.homes, 'lots', r.lots.length, 'edges', r.net.edges.length); } catch (e) { console.log(s, h, p, e.stack.split('\n').slice(0, 3).join(' | ')); } } }

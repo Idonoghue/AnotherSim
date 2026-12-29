@@ -1,0 +1,230 @@
+Dice for the playthrough. Odds are written before the result.
+March 1904  OFFER tolley 33.5
+March 1904  COMMITTED BEFORE THE PLAYER CHOSE
+  Long Field, 6.3 hectares. Sold to Tolley: 2100 now, grazing rent of 45 a year ends, 45 plots open in Tanyard over two years, malthouse adds 12 hands. The land is his if a railway ever wants it.
+  Weir, two feet higher: the mill burns 28% less coal (coalCut .72), its new shed adds 20% (size 56) after five months, he pays 120 a year. The pump at Marrable gives 15% less in June, July and August (water.low .15). Cellars in Holm Row get damp each winter (anger at Holm, 12 heat).
+  Nobody on the staff mentioned the pump, the cellars or the pit's lost order. Garside: a public refusal will be remembered at Holm Weir.
+March 1904  LEASE {"rent":105,"years":42,"clause":1}  answer: COUNTERS: strike out the railway clause and he signs
+March 1904  ORDER {"trust":{"holm":3,"thrale":3,"cobb":1,"garside":1},"set":[{"set":"leases","add":10}],"why":"weir approved, 120 a year; Long Field to be let not sold, as Thrale advised"}
+  REWOUND to March and stopped at the end of April, because the main burst and the player had no chance to answer. Same dice.
+March 1904  ORDER {"trust":{"holm":3},"set":[{"set":"leases","add":10}],"why":"reapplied after the rewind"}
+May 1904  ORDER {"set":[{"set":"marks","to":[{"kind":"trench","p":[[5600,4350],[5600,4470]]},{"kind":"scaffold","x":2095,"y":1728,"a":0.25,"w":50,"h":34}]}],"why":"map: the hole in Bridge Street, Pallister has started his shed"}
+May 1904  COMMITTED BEFORE THE PLAYER CHOSE
+  Burst: a third of the water until mended. Patch 120, back in ten days, main no sounder. Relay Bridge Street 1900, five more weeks, main sounder (+.18). Same with a wider pipe 2600, and a later pump can use it. Whole main 9600 over five months, no more bursts, water back after Bridge Street is done.
+  Weir: filling costs a fortnight of low river at the end of May; every June to August 15% less at the pump, unless the player sets terms.
+  Lease drafted by staff where the player left blanks: 105 a year (Pym), 42 years (Thrale), a strip can be taken back for a railway (Cobb). Tolley signs only without the strip clause.
+  Nobody mentioned Tanyard going back to its wells, or how much of what is left the brewery draws.
+May 1904  COMMITTED: the player relays Bridge Street with the wide pipe, offers Tolley 95 a year with a strip marked in advance and nothing permanent built near it, and leaves the weir unanswered, so it goes ahead: gates shut 26 May (water.low .15 from June, coalCut .72), shed working in August (size 56). An unanswered warning costs Iredale 3 trust.
+  Bridge Street runs over budget: odds .5, by 15 per cent.
+May 1904  LEASE {"rent":95,"years":42,"clause":1,"fixed":1,"asked2":1}  answer: DECLINES the lease, offer to buy stands
+May 1904  ODDS 0.5  Bridge Street runs over by 15 per cent
+              yes
+May 1904  MEND relay
+May 1904  ORDER {"trust":{"iredale":-3,"cobb":3,"pym":2,"thrale":1},"set":[{"set":"water.wide","to":1},{"set":"water.low","to":0.15},{"set":"firms.0.coalCut","to":0.72}],"why":"wide pipe in Bridge Street; the weir warning was not answered"}
+June 1904  ORDER {"spend":2990,"why":"Bridge Street relaid wide, 2600 plus 390 over"}
+August 1904  ORDER {"set":[{"set":"firms.0.size","to":56},{"set":"marks","to":[{"kind":"shed","x":2095,"y":1728,"a":0.25,"w":50,"h":34}]}],"why":"Pallister opens the new shed, as committed in March"}
+August 1904  COMMITTED BEFORE THE PLAYER CHOSE
+  Fever in Tanyard since July, 4 dead. Nobody on the staff says outright that it is the wells. Cobb, Thrale, Garside and Pym each say one thing near it.
+  Close the wells: fever ends within a month and doesn't return; 1,300 more people on the pump, load about 125 per cent, Overhill runs dry. Carts: 130 a month and 4 crews carry the bare minimum to Tanyard, so the wells can shut without loading the pump; people grumble. Boil notice: 40, half obey, risk halved.
+  Bigger pump: 4,200, working by next May, 950 a day (the wide pipe can take it; without that it would have been 700).
+  Pallister asked to let water past at night: odds .6 he agrees. Ordered: he obeys, holm trust -4, coalCut back to .85.
+  Tolley refused a marked strip outright.
+August 1904  ORDER {"set":[{"set":"marks","to":[]}],"why":"map: the shed is drawn from the mill size"}
+August 1904  COMMITTED: pump 4,200, ready about May 1905 (pump 950, Tanyard goes onto the taps, carts end). Runs over by a tenth: odds .5. Letters and rumours are now drawn from the sealed file by dice.
+August 1904  ODDS 0.5  the new pump runs over by a tenth
+              yes
+August 1904  ORDER {"trust":{"tanyard":3,"overhill":1,"thrale":3,"cobb":2,"garside":1},"set":[{"set":"water.carted","to":["tanyard"]},{"set":"waterExtra","to":130},{"set":"sick.tanyard.left","to":1}],"project":{"name":"the new pump","cost":4200,"crew":36,"pace":4,"effects":[{"set":"water.pump","to":950},{"set":"water.wells.tanyard","to":0},{"set":"water.carted","to":[]},{"set":"waterExtra","to":25}]},"why":"wells closed, water carted to Tanyard, bigger pump ordered"}
+November 1904  ORDER {"set":[{"set":"marks","to":[{"kind":"cart","x":5985,"y":4262,"a":0},{"kind":"cart","x":6060,"y":4268,"a":0.02},{"kind":"cart","x":6128,"y":4392,"a":1.6},{"kind":"cart","x":6225,"y":4400,"a":1.65}]}],"why":"map: water carts in Tanyard"}
+November 1904  COMMITTED BEFORE THE PLAYER CHOSE
+  Tanyard rents. A rent cap holds rents and stops building and mending there. New plots anywhere near ease them: 45 plots cost 1,350 in streets, drains and a standpipe, and bring 135 a year let, or about 2,000 sold. Relief money goes to landlords (rents take two thirds of it). Nobody mentioned that Long Field is the Administration's own and next door.
+  Pallister's sixty houses: as asked, 1,100 from the Administration, built from May, the mill owns them. He pays half: odds .7 if asked. He pays all: .35. He agrees to houses the tenant doesn't lose with the job: .4.
+  Nobody mentioned that the raised weir is putting water in the cellars of Holm Row.
+November 1904  ODDS 0.35  Pallister pays for the whole drain
+              no
+November 1904  ODDS 0.7  Pallister offers to pay half
+              yes
+November 1904  ODDS 0.5  Holm Row blames the Administration as well as Pallister for the damp
+              yes
+November 1904  ODDS 0.4  the plots run over by a tenth
+              yes
+November 1904  The player lays out 45 plots to let, says Pallister must pay for his own drain, then sells Long Field.
+  COMMITTED: Tolley pays 2,100 outright, as offered in March; no strip is kept. The field is his. He opens 15 plots a year from March 1905 and a malthouse (12 hands) in the autumn. The 45 plots to let now have no land under them, and wait for a site.
+November 1904  OFFER averill 29
+November 1904  ORDER {"spend":-2100,"trust":{"holm":-1,"thrale":-2,"cobb":-3},"set":[{"set":"leases","add":-3.75},{"set":"flags.sold","to":1},{"set":"marks","to":[{"kind":"cart","x":5985,"y":4262,"a":0},{"kind":"cart","x":6128,"y":4392,"a":1.6},{"kind":"cart","x":6225,"y":4400,"a":1.65}]}],"why":"Long Field sold outright to Tolley, against Thrale and Cobb; Pallister told to pay for his own drain"}
+December 1904  ORDER {"anger":{"hood":"holm","cause":"damp","heat":12,"blame":"Pallister and the Administration"},"set":[{"set":"marks","to":[{"kind":"cart","x":5985,"y":4262,"a":0},{"kind":"cart","x":6128,"y":4392,"a":1.6},{"kind":"cart","x":6225,"y":4400,"a":1.65},{"kind":"site","x":6385,"y":4215,"a":0.17,"w":112,"h":120,"s":"A"},{"kind":"site","x":6090,"y":4110,"a":0.33,"w":150,"h":120,"s":"B"}]}],"why":"winter damp in Holm Row, as committed in March; map: two sites"}
+December 1904  COMMITTED BEFORE THE PLAYER CHOSE
+  Site A, two hectares of Averill's meadow by the brook. Pym offered 600; he refused and named no price. Taking it by order costs 780, and he and the farms remember (cray -4, Averill hostile). Site B, two hectares of the Marrable farms, for sale at 850. Both dry, both ready by March: 1,485 to lay out (a tenth over). Neither changes the rents until houses stand on it.
+  Pallister offers half: 550 each. Nobody has told the office about the cellars; one odd line is shown.
+December 1904  The player buys site B, offers Pallister 550 and asks for half the rents of the sixty houses (about 600 a year in all; building them costs him about 6,000).
+  COMMITTED: he accepts half .1; otherwise he counters with a tenth, 60 a year, .75; otherwise he drops the houses.
+December 1904  ODDS 0.1  Pallister gives up half the rents
+              no
+December 1904  ODDS 0.75  Pallister counters with a tenth of the rents
+              yes
+December 1904  ORDER {"spend":850,"trust":{"cobb":2,"pym":1},"project":{"name":"45 plots behind Tanyard","cost":1350,"over":1.1,"crew":9,"pace":3,"effects":[{"set":"hoods.tanyard.plots","add":45},{"set":"flags.siteB","to":1}]},"why":"site B bought, 45 plots to let"}
+March 1905  ORDER {"set":[{"set":"projects.0.over","to":1.45},{"set":"leases","add":11.25},{"set":"hoods.tanyard.plots","add":15},{"set":"estates","to":[{"id":"B","x":6090,"y":4110,"a":0.33,"w":150,"h":120,"plots":45},{"id":"LF","x":6626,"y":4148,"a":0.12,"w":260,"h":48,"plots":15}]},{"set":"marks","to":[{"kind":"cart","x":5985,"y":4262,"a":0},{"kind":"cart","x":6128,"y":4392,"a":1.6},{"kind":"cart","x":6225,"y":4400,"a":1.65}]}],"why":"the pump overrun rolled in August is charged on what is left; 45 plots let at 135 a year; Tolley pegs his first 15"}
+March 1905  COMMITTED BEFORE THE PLAYER CHOSE
+  Pallister's counter: a tenth of the rents, 60 a year, for 550. Pym: about what the money is worth. Refused, he drops the houses.
+  Coal at Gant's End. Stone on the marsh road: 6,900, and it sinks (wear .8 in two winters). A raised bank with stone: 11,000, lasts, and takes 4,000 off a railway later. The Administration's own toll is .12 on each tonne; dropping it costs about 500 a year and takes 7 per cent off Gant's End coal. Nobody mentioned the toll. It is in the year's accounts.
+  Building time, either way after the pump frees the crews in May: stone five months, raised bank ten.
+  Year one shown to the player: in 17,800, out 16,685, kept 1,115; one-offs 8,595 less 2,100 for Long Field; cash 14,500 to 9,120. The toll is a line in it.
+March 1905  The player takes Pallister's tenth, orders the raised bank, a ten-year toll increase to help pay for it (no figure), more crew (no number), and asks about land between Overhill and Marrable. First things started unprompted.
+  COMMITTED before any dice: the bank is 11,000 and 120 crew-months. Pace 12 with the gangs we have (ten months from May), 18 with one more gang (seven), 24 with two more (five, done before the wet). From November to February the marsh is wet and the gangs do half as much; a flood over an open bank takes a tenth of it. Overrun .35 for 15 per cent, rolled halfway.
+  Toll, tested on three throwaway regions for two years: at .22 it brings about 550 a year more and Gant's End coal still falls about .13; at .32 about 1,050 more and coal falls about .05; at .42 the carts go round by the Lowmere ferry and it brings less than half of what .32 does. No toll of any size is binding until signed, because it runs ten years.
+  A gang is 12 men at 65 a month. Thrale hires one on the standing order; a second would come back to the desk.
+  Land in the gap: C by the Holm Weir road (Marrable farms), D the two green meadows (Averill), E behind the Market's top streets (four small owners). Built on, Overhill loses its open view: trust -4, anger 15. Kept green: Overhill trust +3, rents there up a little.
+March 1905  ODDS 0.7  Thrale finds all twelve men by April
+              yes
+March 1905  ORDER {"spend":550,"trust":{"holm":2,"cobb":2,"thrale":2},"why":"half the Holm Weir drain, for a tenth of the rents of sixty houses"}
+April 1905  ORDER {"set":[{"set":"crews","add":6},{"set":"staffExtra","add":65},{"set":"jobs.marrable","add":12}],"trust":{"thrale":2},"why":"one more gang, twelve men, from April"}
+May 1905  OFFER averill 40
+May 1905  ODDS 0.4  one of the four owners behind the Market won't sell
+              yes
+May 1905  ORDER {"set":[{"set":"marks","to":[{"kind":"site","x":5306,"y":3900,"a":0.35,"w":150,"h":115,"s":"C"},{"kind":"site","x":5545,"y":3722,"a":0.32,"w":175,"h":215,"s":"D"},{"kind":"site","x":5480,"y":3900,"a":0.3,"w":145,"h":85,"s":"E"}]},{"set":"hoods.holm.plots","add":60},{"set":"estates.2","to":{"id":"HW","hood":"holm","x":2470,"y":1330,"a":0.15,"w":190,"h":140,"plots":60}}],"trust":{"tanyard":2},"why":"pump done, Tanyard on the taps, carts gone; sixty plots pegged at Holm Weir; map: three pieces of land in the gap"}
+May 1905  Spring: the damp in Holm Row dries out (it comes back each winter; the new drain serves only the new houses).
+May 1905  COMMITTED BEFORE THE PLAYER CHOSE
+  C: 1.4 hectares of the Marrable farms, 32 plots, asking 1,250; an offer of 900 is taken .5, else they hold at 1,100. D: 3.7 hectares, Averill, refuses 40 a plot (3,300 for the piece) and names no price. E: 0.9 hectares, 20 plots, four owners, 600 for the lot; one (a quarter of it) will not sell. Laying out: C 1,060, E 500 (streets already reach it).
+  Said: Garside (Overhill thinks of the gap as its own), Pym (Overhill prices are not worth paying: rents down, 33 empty), Cobb (the Market is full).
+  Bank: Cobb finds no bottom in the middle stretch and wants 1,500 kept back. Thrale: seven months runs into the wet; a second gang until the autumn costs 325. Pym: cash runs out in September; borrow 5,000 over ten years at the bank rate, about 710 the first year. She draws the toll at .32 and warns that .42 sends carts round by the ferry.
+  NOT SAID: at .32 the bank does almost nothing for the price of coal at Gants End. Clue on paper: the stationmaster asks what coal will cost next winter.
+  If nothing is signed: the bank goes on with one new gang, no loan, no change in the toll.
+May 1905  The player signs the toll at .32, the loan and a second gang until autumn. The land question is left unanswered, so nothing is bought.
+  COMMITTED: the toll starts when the bank opens. If Gants End coal is not .10 cheaper than the same month a year before, they turn their anger from the pit to the Administration at .6. Rumour about the gap: .5 that Overhill writes to ask, since no purpose was given.
+May 1905  ORDER {"spend":-5000,"trust":{"pym":3,"thrale":3,"cobb":1},"set":[{"set":"debt","add":5000},{"set":"repay","to":131.7},{"set":"crews","add":6},{"set":"staffExtra","add":65},{"set":"jobs.marrable","add":12},{"set":"projects.2.pace","to":24},{"set":"projects.2.effects","to":[{"link":"marrable-gant","mode":"metalled"},{"set":"toll","to":0.32}]},{"set":"marks","to":[{"kind":"trench","p":[[7000,4545],[7180,4650]]}]}],"why":"loan of 5,000 over ten years, second gang until the autumn, toll of .32 from the day the bank opens"}
+May 1905  ODDS 0.5  Overhill writes to ask what the land is for
+              no
+June 1905  LETTER rail
+June 1905  COMMITTED BEFORE THE PLAYER CHOSE. The railway's letter (it came by its own dice).
+  The line from Gants End to a station east of the Market: 26,000 in all, 22,000 on our bank. The company says what share it will carry only when asked for a figure (sealed). Ten months to build once the bank is done. The company owns and runs it.
+  Their route crosses Long Field north of Tolley's first row. He owns it, so he has to be bought out or the strip taken by order. The other way in, below Tanyard, floods and costs 3,500 more.
+  Bank two metres wider so rails and carts both fit: 1,000 if ordered now, 3,000 once it is finished.
+  With a line: the marsh toll brings nothing (the books take it to nil), coal at Gants End and freight for everyone fall, and about thirty of the carters' jobs at Gants End go. Cheaper goods from Outside also arrive for the foundry and the kiln to face.
+  SAID: Cobb and Thrale (ground, the wider bank), Pym (cost, the toll dies with the loan still owed), Garside (standing). NOT SAID: the Gants End carters; the foundry and the kiln; what the land by the station will be worth. Clue on paper: how many live by the carts at Gants End.
+  CORRECTED before it was sent: on the map the straight way in passes just below Long Field, across Averill’s meadow (site A of December), and that is dry too. So there are two ways: 1 across Long Field (Tolley), 2 across the meadow (Averill, who has refused 29 and 40 a plot). Same cost either way before the land.
+June 1905  The player widens the bank (1,000, spread over the rest of the work) and asks the Company to carry half. No word on Line 1 or 2, or on who to speak to first: committed, Garside speaks to neither and the staff only ask prices.
+June 1905  OFFER railway 0.5
+June 1905  ORDER {"trust":{"thrale":2,"cobb":2},"set":[{"set":"projects.2.cost","add":1250},{"set":"flags.wide","to":1}],"why":"bank two metres wider: 1,000 over the four fifths still to do"}
+June 1905  ODDS 0.35  the soft middle of the marsh costs 15 per cent more on what is left
+              no
+July 1905  COMMITTED BEFORE THE PLAYER CHOSE. The Company carries half: 11,000 each. Work starts in October when the bank is done, ten months. Loan over twenty years: about 1,020 the first year; over ten, about 1,570. Without the toll the books are about 1,550 a year short (twenty-year loan). A tenth on the rates brings about 1,100: trust -3 everywhere.
+  Tolley asks 700 for the strip (he paid 333 a hectare for the field). By order it costs 250, and Tolley remembers. Averill, asked for his corner: sells for 300 at .2, else refuses. By order 200, and he goes hostile. Unsigned, the Company holds its offer until October.
+  SAID: Pym (the hole in the accounts), Cobb (cheap goods come in on the same train), Cobb and Thrale (ground so far). NOT SAID: the carters' jobs at Gants End, and that nobody has a right to be paid for them. Clue: the carters ask if we are hiring.
+July 1905  ODDS 0.2  Averill sells the corner of his meadow for 300
+              no
+July 1905  The player takes Averill's corner by order (Line 2) and asks the Company for 500 now for land. The agreement and the loan are neither signed nor refused.
+  COMMITTED: the farms' land under the line and the station had not been priced; it is 300, so 500 covers it all. The Company pays 500 outright .3; else as an advance on its 11,000, paid the day the agreement is signed .8; else refuses. The order: 200, Averill hostile, farm districts (cray, lowmere) trust -2. He contests it .4: that adds 150 and two months. The farms sell their 300 at .8 after seeing an order used, else hold at 450.
+July 1905  ODDS 0.3  the Company gives 500 outright
+              no
+July 1905  ODDS 0.8  the Company offers it as an advance on signature
+              yes
+July 1905  ODDS 0.4  Averill contests the order
+              yes
+July 1905  ODDS 0.8  the farms sell for 300
+              yes
+July 1905  ORDER {"spend":200,"trust":{"cray":-2,"lowmere":-2,"cobb":1,"garside":-1},"set":[{"set":"flags.averillHostile","to":1},{"set":"flags.line","to":2}],"why":"the corner of Averills meadow taken by order"}
+August 1905  The player signs with the Company, borrows 12,000 over twenty years and raises the rates a tenth.
+  COMMITTED: the farm land (300) goes with the signature. Rates up from September: trust -3 everywhere, anger over rates 12 in each district, blamed on the Administration; Overhill 18, since it pays most. Averill's case .75 won; lost, he keeps the corner and wants 900 for it. The line: our 11,000 paid over ten months from October with the Company's own builders, then the marsh link goes by rail and the toll brings nothing.
+August 1905  ORDER {"spend":-12200,"trust":{"market":-3,"tanyard":-3,"overhill":-3,"holm":-3,"stennet":-3,"gant":-3,"cray":-3,"lowmere":-3,"pym":4,"cobb":2},"set":[{"set":"debt","add":12000},{"set":"repay","add":50},{"set":"rate","to":1.1},{"set":"flags.railSigned","to":17},{"set":"jobs.gant","add":0}],"why":"agreement signed: 12,000 borrowed, 500 advance in, 300 farm land out; rates up a tenth"}
+August 1905  ORDER {"anger":{"hood":"market","cause":"rates","heat":12,"blame":"the Administration"},"why":"rates"}
+August 1905  ORDER {"anger":{"hood":"tanyard","cause":"rates","heat":12,"blame":"the Administration"},"why":"rates"}
+August 1905  ORDER {"anger":{"hood":"overhill","cause":"rates","heat":18,"blame":"the Administration"},"why":"rates"}
+August 1905  ORDER {"anger":{"hood":"holm","cause":"rates","heat":12,"blame":"the Administration"},"why":"rates"}
+August 1905  ORDER {"anger":{"hood":"stennet","cause":"rates","heat":12,"blame":"the Administration"},"why":"rates"}
+August 1905  ORDER {"anger":{"hood":"gant","cause":"rates","heat":12,"blame":"the Administration"},"why":"rates"}
+August 1905  ORDER {"anger":{"hood":"cray","cause":"rates","heat":12,"blame":"the Administration"},"why":"rates"}
+August 1905  ORDER {"anger":{"hood":"lowmere","cause":"rates","heat":12,"blame":"the Administration"},"why":"rates"}
+October 1905  ODDS 0.75  the Administration wins against Averill
+              yes
+October 1905  COMMITTED BEFORE THE PLAYER CHOSE
+  Land beside the station: two hectares of the farms north-east of S (T), about 45 plots, 1,100 now. The price goes up with the line: about 1,600 by next summer. Laying out 1,485.
+  Overhill householders ask what their rates pay for, and to see the accounts. Shown: Overhill trust +3, rates anger there halved, and they will ask to be asked next time. Refused or ignored: anger +8.
+  SAID: Pym (cost), Garside (Overhill), Cobb (land by the station). NOT SAID: the carters at Gants End. Clue: two of them have gone to Stennet for work.
+October 1905  ORDER {"spend":150,"trust":{"cray":-1},"project":{"name":"the line to Marrable, our half","cost":11000,"crew":10,"pace":1,"effects":[{"link":"marrable-gant","mode":"rail"},{"set":"jobs.gant","add":-30}]},"set":[{"set":"crews","add":-5},{"set":"staffExtra","add":-65},{"set":"jobs.marrable","add":-12},{"set":"marks","to":[]}],"why":"case won, 150 in costs; second gang leaves; the Company starts the line with its own builders (crews show one higher to cover its one unit)"}
+October 1905  The player buys T, shows Overhill the accounts, and offers our crews to the Company against our half.
+  COMMITTED: three gangs (18 of our 21 free) for the ten months are worth 2,000 at what the Company pays its own men. It takes the offer in full .5; else at 1,500, as our men have never laid track .7; else declines. Either way the gangs are ours to pay, as now, and only one small job can run beside the line until August.
+October 1905  ODDS 0.5  the Company takes our gangs at 2,000
+              no
+October 1905  ODDS 0.7  the Company takes them at 1,500
+              yes
+October 1905  ORDER {"spend":1100,"trust":{"overhill":3,"cobb":2,"thrale":1,"garside":2},"set":[{"set":"projects.3.cost","to":9500},{"set":"crews","add":-18},{"set":"hoods.overhill.anger.rates.heat","to":9},{"set":"flags.siteT","to":1},{"set":"jobs.marrable","add":12}],"why":"T bought, accounts shown to Overhill, gangs lent to the line; Tolleys malthouse opens with 12 hands"}
+December 1905  ORDER {"anger":{"hood":"holm","cause":"damp","heat":12,"blame":"Pallister and the Administration"},"why":"winter damp in Holm Row"}
+January 1906  ODDS 0.6  Gants End turns its anger from the pit to the Administration over the toll
+              yes
+January 1906  COMMITTED BEFORE THE PLAYER CHOSE. Toll back to .12 until the trains run: costs about 65 a month, 450 by August; Gants End coal down about .20, its trust +4 and coal anger halved; Ockenden saves about 15 a month. Kept: he puts off 20 men in the spring if still losing money. Laying out T: 1,485, one small job, done by April.
+  SAID: Cobb (the foundry), Pym (cost). NOT SAID: Holm Row's damp again; cloth has fallen for months and the mill's profit with it. Clues: both are plain lines in Since.
+January 1906  ORDER {"set":[{"set":"hoods.gant.anger.coal.blame","to":"the Administration"}],"why":"as rolled: coal no cheaper than last winter, and the toll is the reason they see"}
+January 1906  The player cuts the toll to .22 until August and lays out T. COMMITTED: Gants End trust +2, coal anger cut by a third; a flood would halt the line a month at .5.
+January 1906  ORDER {"trust":{"gant":2,"pym":1,"cobb":2},"set":[{"set":"toll","to":0.22},{"set":"hoods.gant.anger.coal.heat","to":22}],"project":{"name":"45 plots on T","cost":1350,"over":1.1,"crew":9,"pace":3,"effects":[{"set":"hoods.market.plots","add":45}]},"why":"toll .22 until August; T laid out for the Market"}
+March 1906  COMMITTED BEFORE THE PLAYER CHOSE. The mill cleared 74. Pallister asks for the weir rent (120 a year) to be dropped for two years. If the mill clears under 100 in both March and April he puts 120 hands off in May (size 45), whatever is said about the rent; dropping it only buys trust (+3 Holm) and moves that to June.
+  Stone on the Stennet to Holm Weir track: 5,500, five months, no gangs before August. It keeps pit coal moving all winter and takes about .35 off coal at Holm in winter, about 70 a month to the mill.
+  Tolley pegs 15 more plots in Long Field.
+March 1906  ORDER {"set":[{"set":"hoods.tanyard.plots","add":15},{"set":"estates.1.plots","to":30},{"set":"estates.1.h","to":72}],"why":"Tolley pegs 15 more"}
+March 1906  The player offers half the weir rent (60 a year) if Pallister keeps every hand on.
+  COMMITTED: he binds himself for the two years .15; else he promises until the end of August .5; else refuses. If he signs, nobody is put off before then, but a mill losing money draws on his own savings, and he may answer with short hours.
+March 1906  ODDS 0.15  Pallister keeps every hand for two years
+              no
+March 1906  ODDS 0.5  Pallister promises until the end of August
+              no
+May 1906  Pallister refused the bargain. The mill cleared under 100 in March and April (-62, -156), so as committed in March he puts 126 off (size 45, 515 hands left).
+  COMMITTED BEFORE THE PLAYER CHOSE: nine of the 126 live in his new houses, with notice for the end of May. Asked plainly he lets them stay the summer .6; tied to dropping the weir rent (120) .9. If they are put out: Holm trust -5, anger over homes 20, blamed on Pallister and the Administration, which paid for the drain. A gang of 12 costs 65 a month, and Holm men would fill it.
+  SAID: Cobb (what coal costs the mill), Pym (cost). NOT SAID: land in Marrable has doubled in a year on flat rents. Clue: the prices, and who is buying.
+May 1906  ORDER {"set":[{"set":"firms.0.size","to":45},{"set":"leases","add":11.25}],"trust":{"holm":-2},"anger":{"hood":"holm","cause":"jobs","heat":22,"blame":"Pallister"},"why":"126 put off at the mill; T let at 135 a year"}
+May 1906  The player drops the weir rent for a year if the nine families stay, and lets the mill's goods over the marsh at .12.
+  COMMITTED: the toll favour is worth 9.5 a month to the mill (95 tonnes) and costs us that, until the trains run. Ockenden and Tolley ask for the same .6. The weir rent comes back in May 1907.
+May 1906  ODDS 0.9  Pallister lets the nine families stay
+              yes
+May 1906  ODDS 0.6  Ockenden and Tolley ask for the same toll
+              no
+May 1906  ORDER {"trust":{"holm":3,"iredale":4,"garside":1},"set":[{"set":"leases","add":-19.5}],"why":"weir rent dropped to May 1907; mill toll .12 until the line opens"}
+July 1906  LETTER tolley-line
+August 1906  The line opens. COMMITTED BEFORE THE PLAYER CHOSE: stone on the Stennet track 5,500, five months with the 21 free crew (done by January), borrowed over twenty years it costs about 470 the first year; Holm coal falls about .35 in winter. Letting one gang of twelve go saves 65 a month. Doing neither costs nothing more, but the books run 13 a month short.
+August 1906  ORDER {"trust":{"market":2,"tanyard":1,"cobb":2,"thrale":2},"set":[{"set":"crews","add":17},{"set":"leases","add":9.5},{"set":"flags.railOpen","to":28}],"anger":{"hood":"gant","cause":"jobs","heat":22,"blame":"the Administration"},"why":"line open; gangs back; mill toll favour ends with the toll; thirty carters out of work"}
+August 1906  ORDER {"trust":{"thrale":-3,"pym":2,"tanyard":-1},"set":[{"set":"crews","add":-6},{"set":"staffExtra","add":-65},{"set":"jobs.marrable","add":-12}],"why":"one gang of twelve let go"}
+September 1906  The player lets a gang go and asks the staff for projects that bring money in.
+  COMMITTED BEFORE THE PLAYER CHOSE
+  Water to the station (Thrale): 400, one month, 180 a year from the Company (it agrees at .85, else 120), plus 3 per cent on the pump.
+  Covered market hall (Garside): 2,400, four months, 240 a year in stall rents and dues; Market trust +3; overrun .4 for 15 per cent.
+  Selling the ground under the let plots (Pym): T 52 a plot, 2,340; behind Tanyard 44 a plot, 1,980. Gone for good: 135 a year each.
+  Another 45 plots (Cobb): two hectares north of T 2,100, laying out 1,485, 135 a year in leases and about 230 in rates once built, over five years or so.
+  Loans at about 1,000 borrowed = 85 the first year over twenty years.
+September 1906  ODDS 0.85  the Company pays 180 a year for water
+              no
+September 1906  ORDER {"trust":{"thrale":2},"project":{"name":"water pipe to the station","cost":400,"crew":6,"pace":6,"effects":[{"set":"leases","add":10},{"set":"water.pump","add":-28}]},"why":"water for the engines; nothing sold"}
+December 1906  ORDER {"anger":{"hood":"holm","cause":"damp","heat":12,"blame":"Pallister and the Administration"},"why":"winter damp in Holm Row"}
+December 1906  The Company would pay only 120 a year for the water.
+  COMMITTED BEFORE THE PLAYER CHOSE: Gants End asks for work or relief. Twelve of its men taken on cost 65 a month: its jobs anger halves, trust +4. Half its rates let off for a year costs 280: trust +5, but Cray and Stennet ask for the same at .5. Refused or ignored: trust -4, and it falls under 38 by spring.
+  A drain for Holm Row, if anyone thinks of it: 300, six crew-months from the idle gangs, ends the damp for good.
+December 1906  The player asks for ideas for Administration-owned businesses by the station. A question, so the clock stands still and Gants End's petition stays open.
+  COMMITTED BEFORE THE PLAYER CHOSE. Figures with idle gangs doing the groundwork.
+  Land: 30 of T's 45 plots have no house yet. The builders holding them give up twelve together for 240 (.8), else 400; 36 a year of lease lost.
+  Flour mill: 5,200, seven months, 25 hands. The farms grow about 535 tonnes of grain a month, the region eats about 275, the rest leaves by rail as grain. Clears 900 in an ordinary year; yearly result drawn as 900 plus or minus 500, less 600 in a slump. Overrun .4 for 15 per cent.
+  Grain store: 1,300, three months, 130 a year from the farms, steady.
+  Hotel, 14 rooms: 2,800, six months, 9 hands. Clears 180 plus or minus 200. Tolley, who has the inns, is against it, unless he is offered the bar (then he pays 80 a year at .7).
+  Theatre: 3,900, eight months. Loses about 120 a year; Market +5, Overhill +4, Tanyard +2.
+  Assembly rooms (the salon): 1,000, three months. Clears about 40; Overhill +2, Market +1.
+December 1906  The player builds the flour mill, wants the Gants End men hired for it, and asks for candidates to run it. That needs the loan: 5,600 over twenty years.
+  COMMITTED: a dozen of the carters work on the building from January, paid out of its cost; 25 jobs there once it opens. Gants End: jobs anger halved, trust +4. Three candidates by January. How good and how honest each is, is drawn by script into sealed/managers.txt and not shown. A good manager is worth up to 40 per cent more a year, a poor one as much less; a dishonest one takes a slice.
+December 1906  ODDS 0.8  the builders give up twelve plots for 240
+              yes
+December 1906  ORDER {"spend":-5360,"trust":{"gant":4,"garside":2,"thrale":3,"pym":1},"set":[{"set":"debt","add":5600},{"set":"repay","add":23.3},{"set":"leases","add":-3},{"set":"hoods.market.plots","add":-12},{"set":"estates.3.plots","to":33},{"set":"hoods.gant.anger.jobs.heat","to":11},{"set":"jobs.gant","add":12},{"set":"marks","to":[{"kind":"scaffold","x":6296,"y":4035,"a":0.2,"w":70,"h":30}]}],"project":{"name":"the flour mill","cost":5200,"crew":84,"pace":12,"effects":[{"set":"flags.flourMill","to":1}]},"why":"flour mill on the 12 plots by the station, borrowed; Gants End men on the site"}
+January 1907  The player offers Thorley 10 a month and a tenth, answering to Pym; the mill is there to make money.
+  COMMITTED: takes it .35; else asks 12 (.7); else withdraws. The answer to Pym's letter is right three times in four. Told to make money, the manager takes 25 hands but picks them for skill: about 15 from Gants End. Overrun .4 for 15 per cent, found in March.
+January 1907  ODDS 0.35  Thorley takes 10 and a tenth
+              yes
+January 1907  ODDS 0.4  the flour mill runs 15 per cent over on what is left in March
+              yes
+letter about Thorley: GOOD (right three times in four)
+March 1907  ORDER {"set":[{"set":"hoods.tanyard.plots","add":15},{"set":"estates.1.plots","to":45},{"set":"estates.1.h","to":96}],"why":"Tolley pegs his last 15"}
+April 1907  ORDER {"trust":{"pym":2,"garside":-1},"set":[{"set":"projects.6.over","to":1.15},{"set":"flags.manager","to":"thorley"}],"why":"Thorley manages the flour mill for 10 and a tenth, under Pym; 15 per cent over on what is left"}
+April 1907  COMMITTED BEFORE THE PLAYER CHOSE
+  Coal: dear everywhere but at the pit. The pit sells all it digs at 1,595 tonnes. Stone on the Stennet track 5,500 (Holm only). An Administration coal yard buying at the pit in summer and selling at cost in winter: 700 for the yard and a first stock, takes about .15 off in Holm, Cray, Gants End and Lowmere for one winter, coal anger halved, trust +2; needs three crews to cart.
+April 1907  Thorley keeps a free hand; the player borrows 700 for a coal yard and sells at a slight premium.
+  COMMITTED: .05 a tonne over cost. That brings about 100 a winter and takes .10 off instead of .15; coal anger in the four towns falls by a third instead of half when the yard opens in November, trust +1. The flour mill's month = 75 x (.6 + .8 x skill), less a tenth, less 10 pay, with 25 per cent noise either way; a dishonest manager keeps a fifth. The first two months run at half.
+April 1907  ORDER {"spend":-700,"trust":{"pym":1},"set":[{"set":"debt","add":700},{"set":"repay","add":2.9},{"set":"leases","add":10}],"project":{"name":"the coal yard","cost":700,"crew":9,"pace":3,"effects":[{"set":"flags.coalYard","to":1}]},"why":"coal yard on a loan of 700; weir rent back from May"}
+July 1907  ORDER {"set":[{"set":"jobs.gant","add":3},{"set":"jobs.marrable","add":10},{"set":"hoods.gant.anger.jobs.heat","to":6},{"set":"marks","to":[{"kind":"shed","x":6296,"y":4035,"a":0.2,"w":70,"h":30,"c":"#8d5a42"}]}],"trust":{"gant":1,"market":1},"why":"flour mill opens: 15 from Gants End, 10 from Marrable"}
+flour mill, month 1: 20 to us
+flour mill, month 2: 19 to us
+September 1907  COMMITTED BEFORE THE PLAYER CHOSE
+  Bread is dear (grain 8.1 in Holm Weir and Stennet against 7.5 two years ago). Selling a third of the flour at cost inside the region costs 20 a month and halves bread anger, trust +2 in Stennet, Holm and Cray. Thorley dislikes it.
+  Pallister, clearing 400 a month on 515 hands, has not reopened the top shed. Asked: takes back 60 at .5, all at .15, else none. Nobody has asked yet.
+  Land has fallen by more than a third from its peak. No action needed; two builders on T may give up leases if it goes under 35.

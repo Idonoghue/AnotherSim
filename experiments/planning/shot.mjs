@@ -1,0 +1,4 @@
+// Picture of an HTML page, using the installed browser.
+import { spawnSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { pathToFileURL } from 'node:url';
+export const chrome = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => p && fs.existsSync(p));
+export function shot(html, out, w, h) { const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-')), f = path.join(tmp, 'p.html'); fs.writeFileSync(f, html); spawnSync(chrome, ['--headless=new', '--no-first-run', '--hide-scrollbars', '--allow-file-access-from-files', `--user-data-dir=${path.join(tmp, 'u')}`, `--window-size=${w},${h}`, `--screenshot=${path.resolve(out)}`, pathToFileURL(f).href], { stdio: 'ignore', timeout: 60000 }); fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
