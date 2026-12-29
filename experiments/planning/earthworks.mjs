@@ -266,7 +266,9 @@ function corners(walls,near) {
     if(!clear) continue;
     for(const [e,id] of [[a,b],[b,a]]) {
       e.done=true;
-      if(dist(get(e)[0],m)>.05) push(e,m);else e.w.line[e.at?e.w.line.length-1:0]=m.slice();
+      // Ends that overlap are cut back to the meeting point, never folded over.
+      const behind=()=>{const [r,s]=get(e);return (m[0]-r[0])*(r[0]-s[0])+(m[1]-r[1])*(r[1]-s[1])<0;};
+      if(dist(get(e)[0],m)>.05 && !behind()) push(e,m);else e.w.line[e.at?e.w.line.length-1:0]=m.slice();
       (e.w.meets||={})[e.at?'end':'start']=id.w;
     }
   }

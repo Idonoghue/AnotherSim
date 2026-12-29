@@ -85,10 +85,18 @@ export function solve(S,{limit,follow,approach=.08}) {
     const a=hug[i]/n[i];
     z[i]=a*ground[i]+(1-a)*s/t;
   }
-  const w=(i,[j,l,e,flat])=>l*(flat?TABLE:Math.min(near[i],near[j])<REACH?Math.min(approach,limit[e]):limit[e]);
-  const top=envelope(z,links,w),low=envelope(z,links,w,-1);
+  const ease=E.map(()=>1),w=(i,[j,l,e,flat])=>ease[e]*l*(flat?TABLE:Math.min(near[i],near[j])<REACH?Math.min(approach,limit[e]):limit[e]);
   const fixed=s=>envelope(z.map((_,i)=>pins.has(i)?pins.get(i):s*Infinity),links,w,s);
-  const hi=fixed(1),lo=fixed(-1),out=z.map((_,i)=>{
+  // A deck and a road can stand too far apart for the slope wanted between them.
+  // Neither can move, so the street between them is steeper, and says so.
+  let hi=fixed(1),lo=fixed(-1);
+  for(let k=0;k<24;k++) {
+    const late=E.filter(q=>q.ids?.some(i=>lo[i]>hi[i]+1e-6)).map(q=>q.edge);
+    if(!late.length) break;
+    for(const e of late) ease[e]*=1.1;
+    hi=fixed(1);lo=fixed(-1);
+  }
+  const top=envelope(z,links,w),low=envelope(z,links,w,-1),out=z.map((_,i)=>{
     if(!links[i].length && !pins.has(i)) return ground[i];
     return lo[i]>hi[i]?(lo[i]+hi[i])/2:clamp((top[i]+low[i])/2,lo[i],hi[i]);
   });

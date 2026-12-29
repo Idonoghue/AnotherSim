@@ -8,6 +8,7 @@ import {retaining,contract,account} from './retaining.mjs';
 import {barriers,AROUND} from './flood.mjs';
 import {fine,untouchable} from './earthworks.mjs';
 import {drive} from './levels.mjs';
+import {thickness} from './techniques.mjs';
 import {cross,dist,inPoly,nearest,resample} from './geo.mjs';
 
 const args=process.argv.slice(2),full=args.includes('--full'),sites=args.filter(a=>a[0]!=='-');
@@ -26,6 +27,7 @@ function check(P,g) {
     for(const [i,r] of w.line.entries()) {
       no(['x','y','top','bottom','s'].every(k=>Number.isFinite(r[k])),'not a number '+w.id);
       no(r.top>r.bottom,'top under bottom '+w.id);
+      no(r.width>=.15 && r.width<=w.thickness.top+1e-6 && r.base>=r.width && r.base>=thickness(w.type,r.top-r.bottom)-1e-6,'thickness '+w.id);
       if(!i) continue;
       const q=w.line[i-1],d=dist([q.x,q.y],[r.x,r.y]);
       no(d>1e-4 && d<(w.purpose==='abutment'?14:9),'spacing '+d.toFixed(2)+' '+w.id);
@@ -94,7 +96,7 @@ function check(P,g) {
   for(const w of walls) for(const r of w.line) {
     const p=[r.x,r.y];
     if(w.owner.kind==='plot') {if(!inLot(lots.get(w.owner.id),p)) {bad.push('plot wall outside its plot '+w.id);break;}}
-    else if(w.owner.kind==='shared') {if(!w.owner.lots.some(id=>inLot(lots.get(id),p))) {bad.push('shared wall off its plots '+w.id);break;}}
+    else if(w.owner.kind==='shared') {if(!w.owner.lots.some(id=>{const l=lots.get(id);return inLot(l,p) || nearest([...l.poly,l.poly[0]],...p).d<.01;})) {bad.push('shared wall off its plots '+w.id);break;}}
     else {const i=P.lots.findIndex((l,i)=>p[0]>box[i][0]&&p[0]<box[i][1]&&p[1]>box[i][2]&&p[1]<box[i][3]&&inLot(l,p)&&nearest([...l.poly,l.poly[0]],...p).d>.05);if(i>=0) {bad.push('public wall in '+short(P.lots[i].id)+' '+w.id);break;}}
   }
   for(let k=0;k<Z.length;k++) {const j=W.lotAt[k];if(j<0 || Math.abs(Z[k]-S.Z[k])<.05) continue;const s=W.plots[W.who[W.from[k]]];if(s && W.from[k]>=0 && W.who[k]<0 && !inPoly(s.l.poly,k%nx,(k/nx)|0) && !W.terraces.some(r=>r.includes(s.l.id) && r.some(id=>inPoly(lots.get(id).poly,k%nx,(k/nx)|0)))) {bad.push('bank from '+s.l.id+' on other land');break;}}

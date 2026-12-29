@@ -3,7 +3,7 @@
 import {dist,cross,lerp,inPoly} from './geo.mjs';
 import {drive} from './levels.mjs';
 import {survey} from './earthworks.mjs';
-import {TECHNIQUES,thickness,wallCost,choose} from './techniques.mjs';
+import {TECHNIQUES,thickness,topWidth,wallCost,choose} from './techniques.mjs';
 
 // Which stretch of a shared wall stands on whose land.
 function shares(line,lots) {
@@ -37,17 +37,21 @@ export function retaining(P,which='all') {
     let s=0,area=0;
     part.forEach((r,i)=>{if(i) {const d=dist([part[i-1].x,part[i-1].y],[r.x,r.y]);area+=d*(tall(r)+tall(part[i-1]))/2;s+=d;}r.s=s;});
     const year={year:H.year,allowed:H.wallTypes||undefined},t=TECHNIQUES[w.type],type=peak<=t.max?w.type:choose(peak,year)?.type||w.type,base=thickness(type,peak);
+    // Each stretch is as thick as its own height needs, and never changes abruptly.
+    const ease=(need,rate)=>part.map(r=>Math.max(...part.map((q,j)=>need[j]-rate*Math.abs(q.s-r.s))));
+    const tops=ease(part.map(r=>topWidth(type,tall(r))),.04),feet=ease(part.map(r=>thickness(type,tall(r))),.25);
+    part.forEach((r,i)=>{r.width=tops[i];r.base=Math.max(tops[i],feet[i]);});
     const cost=part.reduce((c,r,i)=>{if(!i) return c;const l=r.s-part[i-1].s,v=wallCost(type,Math.max(.4,(tall(r)+tall(part[i-1]))/2));return {build:c.build+l*v.build,upkeep:c.upkeep+l*v.upkeep};},{build:0,upkeep:0});
     const id=[w.purpose,...[part[0],part.at(-1)].flatMap(r=>[r.x.toFixed(1),r.y.toFixed(1)]),w.tier||0].join(':');
     owner.set(w,id);
     const shared=w.lots?.length>1,lot=w.lot??w.lots?.[0],street=w.purpose==='street' || w.purpose==='abutment',cut=w.purpose==='abutment'?false:w.up;
     walls.push({id,purpose:w.purpose,reason:w.reason,side:cut?'cut':'fill',line:part,closed:!!w.closed && a===0 && b===rows.length-1,exposed:leftLow?'left':'right',
-      length:s,area,height:peak,type,thickness:{top:TECHNIQUES[type].top,base},depth:Math.max(.4,.15*peak),batter:cut?.1:.08,
+      length:s,area,height:peak,type,thickness:{top:topWidth(type,peak),base},depth:Math.max(.4,.15*peak),batter:cut?.1:.08,
       owner:street?{kind:'administration'}:shared?{kind:'shared',lots:w.lots.slice()}:{kind:'plot',id:lot},maintains:street?'administration':shared?'shared':lot,
       shares:shared?shares(part,w.lots.map(id=>P.lots.find(l=>l.id===id))):null,
       adjoins:w.purpose==='plot'?shared?{buildings:w.lots.slice()}:{building:lot}:{street:w.edge,...(w.node!=null?{bridge:w.edge}:{})},
       foundation:!!w.party,guard:!cut && street && peak>1,tier:w.tiers>1?{index:w.tier,of:w.tiers}:null,
-      ends:{start:w.meets?.start?w.meets.start:'taper',end:w.meets?.end?w.meets.end:'taper'},openings:[],clearance:{front:cut?.3:.5,behind:near(1.2*peak)},cost,saved:w.saved,over:peak>(street?H.wallMax:H.lotWallMax)*1.02,source:w});
+      ends:{start:w.meets?.start?w.meets.start:'taper',end:w.meets?.end?w.meets.end:'taper'},openings:[],clearance:{front:cut?.3:.5,behind:near(1.2*peak)},rear:!!w.rear,cost,saved:w.saved,over:peak>(street?H.wallMax:H.lotWallMax)*1.02,source:w});
   });
   for(const w of walls) for(const k of ['start','end']) if(typeof w.ends[k]==='object') w.ends[k]=owner.has(w.ends[k])?{meets:owner.get(w.ends[k])}:'taper';
   for(const l of P.lots||[]) if(l.door?.kind==='steps' && l.door.through!=null) {
@@ -67,7 +71,7 @@ export function retaining(P,which='all') {
 // Plain data, ready to send.
 export function contract(P) {
   return {version:1,units:'m',axes:'+x east, +y north, heights on the site datum',year:P.settings.values.year,
-    walls:retaining(P).map(({source,saved,over,...w})=>({...w,line:w.line.map(r=>({x:near(r.x,3),y:near(r.y,3),s:near(r.s),bottom:near(r.bottom),top:near(r.top)})),
+    walls:retaining(P).map(({source,saved,over,...w})=>({...w,line:w.line.map(r=>({x:near(r.x,3),y:near(r.y,3),s:near(r.s),bottom:near(r.bottom),top:near(r.top),width:near(r.width),base:near(r.base)})),
       length:near(w.length),area:near(w.area),height:near(w.height),overLimit:over,cost:{build:near(w.cost.build),upkeep:near(w.cost.upkeep)}}))};
 }
 

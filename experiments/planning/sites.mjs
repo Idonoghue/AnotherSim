@@ -1,7 +1,7 @@
 // Building ground. Each plot gets one floor level near its street. Buildings
 // take up a little fall in their own foundations, so ground is only moved
 // where the hill falls further than that across the building.
-import {Raster,dist,inPoly,nearest,clamp} from './geo.mjs';
+import {Raster,dist,inPoly,nearest,clamp,resample,chaikin} from './geo.mjs';
 import {section} from './sections.mjs';
 import {barriers,flood} from './flood.mjs';
 import {RATES,choose} from './techniques.mjs';
@@ -146,6 +146,102 @@ function terrace(row,live,G,H) {
   return {loop:false,sign:-1,row,stations:S};
 }
 
+// Gardens that meet back to back on a slope too short for two walls or a
+// comfortable bank. One wall near the common boundary holds the whole step.
+const padGap=(F,x,y,l)=>{const dx=x-l.x,dy=y-l.y,c=Math.cos(l.a),n=Math.sin(l.a),u=c*dx+n*dy,v=c*dy-n*dx;return Math.hypot(Math.max(F.u0-u,0,u-F.u1),Math.max(F.v0-v,0,v-F.v1));};
+const AROUND8=[[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,2],[2,-2],[-2,-2]];
+function rears(live,rowSides,P,H) {
+  if(!H.rearWalls) return [];
+  const at=new Map(live.map((s,j)=>[s.l.id,j])),role=new Map(),links=[];
+  // What each plot would otherwise spend across its back: walls, earth moved
+  // and the garden a bank takes.
+  const types={year:H.year,allowed:H.wallTypes||undefined},spend=live.map(()=>0),count=(k,list)=>{const b=list.filter(t=>(t.face??2)===2);spend[k]=0;for(const t of b) {const w=t.force && t.cut.kind==='bank' && choose(t.cut.full,types);spend[k]+=(w?.whole??t.cut.cost)*(live[k].F.u1-live[k].F.u0)/b.length;}};
+  live.forEach((s,k)=>count(k,s.stations));
+  for(const side of rowSides) for(const k of side.row) count(k,side.stations.filter(t=>t.plot===k));
+  live.forEach((s,j)=>{for(const id of s.l.neighbours) {
+    const k=at.get(id);if(k==null) continue;
+    const t=live[k];
+    // s is the lower plot.
+    if(t.z<=s.z || Math.cos(s.l.a-t.l.a)>-.7) continue;
+    const mid=q=>q.F.at((q.F.u0+q.F.u1)/2,q.F.v1),a=mid(s),b=mid(t),gap=Math.max(padGap(t.F,...a,t.l),padGap(s.F,...b,s.l));
+    if(gap<4 || gap>30) continue;
+    const step=t.z-t.F.tol-s.z-s.F.bury;
+    if(step<H.gardenGrade*gap+.6) continue;
+    const h=Math.min(H.lotWallMax,step-H.gardenGrade*gap);
+    if((step-h)/gap>.4) continue;
+    if((spend[j]+spend[k])*H.rearWalls<(choose(h,types)?.whole??Infinity)*Math.min(s.l.W,t.l.W)) continue;
+    links.push([j,k,gap]);
+  }});
+  links.sort((a,b)=>a[2]-b[2]);
+  const root=new Map(),find=k=>root.get(k)===k?k:(root.set(k,find(root.get(k))),root.get(k)),join=(a,b)=>root.set(find(a),find(b));
+  for(const [j,k] of links) {
+    if((role.get(j)??'low')!=='low' || (role.get(k)??'high')!=='high') continue;
+    for(const [q,r] of [[j,'low'],[k,'high']]) if(!role.has(q)) {role.set(q,r);root.set(q,q);}
+    join(j,k);
+  }
+  const groups=new Map();for(const k of role.keys()) {const r=find(k);if(!groups.has(r)) groups.set(r,{low:[],high:[]});groups.get(r)[role.get(k)].push(k);}
+  const {faces,edges,vertices}=P.map,out=[];
+  for(const q of groups.values()) {
+    // The surveyed line between the two sides, joined up and eased.
+    const low=new Set(q.low.map(k=>live[k].l.face)),high=new Set(q.high.map(k=>live[k].l.face)),seg=edges.filter(e=>low.has(e.left)&&high.has(e.right)||low.has(e.right)&&high.has(e.left)).map(e=>[e.a,e.b]);
+    let best=[];
+    while(seg.length) {
+      const line=seg.pop().slice();
+      for(let i=0;i<seg.length;i++) {
+        const [a,b]=seg[i],e=line.at(-1),s=line[0];
+        if(a===e) line.push(b);else if(b===e) line.push(a);else if(a===s) line.unshift(b);else if(b===s) line.unshift(a);else continue;
+        seg.splice(i,1);i=-1;
+      }
+      const pts=line.map(v=>vertices[v]);if(pts.reduce((s,p,i)=>i?s+dist(p,pts[i-1]):0,0)>best.reduce((s,p,i)=>i?s+dist(p,best[i-1]):0,0)) best=pts;
+    }
+    if(best.length<2 || dist(best[0],best.at(-1))<6) continue;
+    const lots=[...q.low,...q.high].map(k=>live[k]);
+    let line=resample(best,2);
+    // Stop short of the street and of strangers, so the ends can run out in a bank.
+    const room=p=>AROUND8.every(([a,b])=>lots.some(s=>inPoly(s.l.poly,p[0]+a,p[1]+b)));
+    let first=0,last=line.length-1;while(first<last && !room(line[first])) first++;while(last>first && !room(line[last])) last--;
+    if(last-first<3) continue;
+    line=relax(line.slice(first,last+1),lots,()=>null,0,80);
+    const c=live[q.low[0]],m=c.F.at((c.F.u0+c.F.u1)/2,c.F.v1);
+    out.push({...q,line,side:nearest(line,...m).side>0?1:-1});
+  }
+  return out;
+}
+// Ground of both gardens: a gentle rise to the foot, and a gentle fall to the top.
+function gardens(q,live,G,natural,form,who,lotAt,own,H) {
+  const {nx}=G,all=[...q.low,...q.high],mine=new Map(all.map(k=>[own[k],k]));
+  const level=(list,x,y)=>{let s=0,t=0,d=Infinity;for(const k of list) {const e=padGap(live[k].F,x,y,live[k].l),v=1/(e+.3)**3;s+=v*live[k].z;t+=v;d=Math.min(d,e);}return [s/t,d];};
+  const run=[0];for(let i=1;i<q.line.length;i++) run.push(run[i-1]+dist(q.line[i-1],q.line[i]));
+  for(const k of all) {
+    const {l,F}=live[k],X=l.poly.map(p=>p[0]),Y=l.poly.map(p=>p[1]),c=Math.cos(l.a),n=Math.sin(l.a);
+    for(let y=Math.ceil(Math.min(...Y));y<=Math.max(...Y);y++) for(let x=Math.ceil(Math.min(...X));x<=Math.max(...X);x++) {
+      const i=y*nx+x;if(lotAt[i]!==own[k] || form[i]===form[i] || c*(y-l.y)-n*(x-l.x)<F.v1) continue;
+      // Leave room at the ends for a bank down to ground that stays as it is.
+      if(!AROUND8.every(([a,b])=>mine.has(lotAt[i+a+b*nx]))) continue;
+      const on=nearest(q.line,x,y),s=run[on.i]+on.t*(run[on.i+1]-run[on.i]);if(Math.min(s,run.at(-1)-s)<2.5) continue;
+      const [za,da]=level(q.low,x,y),[zb,db]=level(q.high,x,y),bury=live[q.low[0]].F.bury,tol=live[q.high[0]].F.tol,step=Math.max(0,zb-tol-za-bury),gap=da+db;
+      const h=clamp(step-H.gardenGrade*gap,0,H.lotWallMax),f=da/(gap||1),low=on.side*q.side>0;
+      form[i]=low?Math.min(G.a[i],za+bury+f*(step-h)):Math.max(G.a[i],zb-tol-(1-f)*(step-h));who[i]=k;
+    }
+  }
+}
+// Draw a wall as a mason would, in one sweep: bent round the buildings, never
+// closer than half a metre, and never off the land of the people it serves.
+function relax(line,plots,out,bow,rounds=60) {
+  const from=line.map(p=>p.slice()),P=line.map(p=>p.slice());
+  const ok=p=>plots.every(s=>padGap(s.F,...p,s.l)>=.5) && [[0,0],[.4,0],[-.4,0],[0,.4],[0,-.4]].every(([a,b])=>plots.some(s=>inPoly(s.l.poly,p[0]+a,p[1]+b)));
+  for(let k=0;k<rounds;k++) for(let i=1;i<P.length-1;i++) {
+    const n=out(i),q=[0,1].map(d=>P[i][d]*.4+(P[i-1][d]+P[i+1][d])*.3+(n && k<rounds*.7?n[d]*.12:0));
+    if(dist(q,from[i])<Math.max(3,bow+1.2) && ok(q)) P[i]=q;
+  }
+  return P;
+}
+function curve(w,out,plots,H) {
+  if(w.line.length<4 || w.closed || w.tiers>1) return;
+  const line=relax(w.line,plots,out,H.bow),fine=chaikin(line,2),pick=fine.map(p=>{let b=0;line.forEach((q,i)=>{if(dist(q,p)<dist(line[b],p)) b=i;});return b;});
+  w.cap=pick.map(i=>w.cap[i]);w.ids=pick.map(i=>w.ids[i]);w.line=fine;
+}
+
 export function siteWorks(g,H,P) {
   const W=P.net.works,G=new Raster(g.W,g.D,1),{nx,ny}=G;G.a.set(W.Z);
   const natural=fine(g),shapes=describe(W.walls,W.Z,nx,ny).filter(w=>w.line.length>1),withheld=[],plots=[];
@@ -161,7 +257,7 @@ export function siteWorks(g,H,P) {
   const lotAt=new Int32Array(G.a.length).fill(-1);
   P.lots.forEach((l,i)=>{const X=l.poly.map(p=>p[0]),Y=l.poly.map(p=>p[1]);for(let y=Math.ceil(Math.min(...Y));y<=Math.max(...Y);y++) for(let x=Math.ceil(Math.min(...X));x<=Math.max(...X);x++) if(inPoly(l.poly,x,y) && !l.holes?.some(h=>inPoly(h,x,y))) lotAt[y*nx+x]=i;});
   const index=new Map(P.lots.map((l,i)=>[l,i]));
-  let form,who,result,walls,cuts,live=plots,terraces=[];
+  let form,who,result,walls,cuts,live=plots,terraces=[],backs=[];
   for(;;) {
     const joined=new Set(rows(live,P,H,G).flat()),out=live.filter((s,j)=>!s.ok && !joined.has(j));
     if(!out.length) break;
@@ -190,14 +286,29 @@ export function siteWorks(g,H,P) {
         form[k]=clamp(G.a[k],z-tol,z+s.F.bury);who[k]=side;
       }
     }
+    const own=live.map(s=>index.get(s.l));
+    const rowSides=terraces.map(row=>terrace(row,live,G,H));
+    backs=rears(live,rowSides,P,H);
+    const rear=new Set(backs.flatMap(q=>[...q.low,...q.high]));
+    for(const q of backs) gardens(q,live,G,natural,form,who,lotAt,own,H);
     const joined=new Map();for(const row of terraces) row.forEach((k,i)=>joined.set(k,{first:i===0,last:i===row.length-1}));
     const sides=[...live.map((s,k)=>{
       const r=joined.get(k);
-      return {loop:true,sign:-1,plots:[k],stations:r?s.stations.map(t=>t.face===0?t:as(t,{mouth:true})):s.stations};
-    }),...terraces.map(row=>({...terrace(row,live,G,H),plots:row}))];
-    const own=live.map(s=>index.get(s.l)),team=new Map();for(const row of terraces) {const set=new Set(row.map(k=>own[k]));row.forEach(k=>team.set(k,set));}
+      return {loop:true,sign:-1,plots:[k],stations:r?s.stations.map(t=>t.face===0?t:as(t,{mouth:true})):rear.has(k)?s.stations.map(t=>t.face===2?as(t,{mouth:true}):t):s.stations};
+    }),...rowSides.map(t=>{
+      // Where the gardens share a wall further back, this one stops.
+      return {...t,stations:t.stations.map(q=>(q.face??2)===2 && rear.has(q.plot)?as(q,{mouth:true}):q),plots:t.row};
+    })];
+    const team=new Map();for(const row of [...terraces,...backs.map(q=>[...q.low,...q.high])]) for(const k of row) {if(!team.has(k)) team.set(k,new Set());for(const j of row) team.get(k).add(own[j]);}
     walls=buildWalls(sides,H,side=>side.row?{purpose:'plot',lots:side.row.map(k=>live[k].l.id)}:{purpose:'plot',lot:live[side.plots[0]].l.id});
-    for(const w of walls) {const side=sides[w.side];if(side.row) straighten(w,side,side.row.map(k=>live[k].l));fit(w,i=>side.stations[i],i=>live[side.stations[i].plot??side.plots[0]],side.row?.map(k=>live[k].l));}
+    for(const w of walls) {const side=sides[w.side];if(side.row) straighten(w,side,side.row.map(k=>live[k].l));fit(w,i=>side.stations[i],i=>live[side.stations[i].plot??side.plots[0]],side.row?.map(k=>live[k].l));
+      curve(w,i=>{const s=side.stations[w.ids[i]];return (s.face??2)===2?s.n:null;},side.plots.map(k=>live[k]),H);}
+    const type=choose(H.lotWallMax*.8,{year:H.year,allowed:H.wallTypes||undefined})?.type||'masonry';
+    for(const q of backs) {
+      const line=chaikin(q.line,2);
+      walls.push({purpose:'plot',rear:true,lots:[...q.low,...q.high].map(k=>live[k].l.id),up:true,line,ids:[],cap:line.map(()=>Infinity),closed:false,side:-1,sign:1,
+        reason:'two gardens back onto each other with no room for a bank',type,tier:0,tiers:1,saved:0,over:false,guess:H.lotWallMax});
+    }
     cuts=barriers([...W.walls,...walls],nx,ny);
     result=flood({G:G.a,form,nx,ny,cuts,cutSlope:H.cutSlope,fillSlope:H.fillSlope,keep:W.keep,
       may:(src,q)=>who[src]<0 || lotAt[q]<0?who[src]<0:lotAt[q]===own[who[src]] || team.has(who[src]) && team.get(who[src]).has(lotAt[q])});
@@ -219,14 +330,15 @@ export function siteWorks(g,H,P) {
   for(const s of live) {s.l.z=s.z;s.l.floor=s.z;s.l.door={at:s.door.p,level:s.door.level,rise:s.z-s.door.level,width:Math.min(s.door.clear,s.door.total),
     kind:s.door.clear>=3?'level':'steps',through:s.door.clear>=3?null:s.door.by&&W.walls.indexOf(W.walls.find(w=>w.line===s.door.by.source))};}
   // Places where no bank or wall fits. Reported, never hidden.
-  const conflicts=[];
+  // Grouped round the first spot found, so a long ledge gets several markers.
+  const conflicts=[],first=[];
   for(const t of [...W.trouble,...result.trouble]) {
     if(t.gap<.35) continue;
-    const x=t.q%nx,y=(t.q/nx)|0,c=conflicts.find(c=>c.kind===t.kind && dist(c.at,[x,y])<20);
-    if(c) {c.nodes++;if(t.gap>c.step) {c.step=t.gap;c.at=[x,y];}} else conflicts.push({kind:t.kind,at:[x,y],step:t.gap,nodes:1});
+    const x=t.q%nx,y=(t.q/nx)|0,c=conflicts.find((c,i)=>c.kind===t.kind && dist(first[i],[x,y])<20);
+    if(c) {c.nodes++;if(t.gap>c.step) {c.step=t.gap;c.at=[x,y];}} else {conflicts.push({kind:t.kind,at:[x,y],step:t.gap,nodes:1});first.push([x,y]);}
   }
   for(const t of W.tight) conflicts.push({kind:t.under?'street under deck':'street grade',at:t.at.map(Math.round),step:t.grade,nodes:1});
-  return {public:W,...result,conflicts,terraces:terraces.map(r=>r.map(k=>live[k].l.id)),form,who,walls,plots:live,lotAt:lotAt,withheld:withheld.map(([l,reason])=>({id:l.id,poly:l.poly,area:plotSize(l),reason})),nx,ny,natural:natural.a};
+  return {public:W,...result,conflicts,terraces:[...terraces,...backs.map(q=>[...q.low,...q.high])].map(r=>r.map(k=>live[k].l.id)),rears:backs.length,form,who,walls,plots:live,lotAt:lotAt,withheld:withheld.map(([l,reason])=>({id:l.id,poly:l.poly,area:plotSize(l),reason})),nx,ny,natural:natural.a};
 }
 // Take the notches out of a shared wall by moving it outward, never in.
 function straighten(w,side,lots) {

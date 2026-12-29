@@ -8,13 +8,13 @@ The older grading blended every street and building pad into the hill over a fix
 
 | | North Slope, Amsel | Quarry Knoll, Falk |
 |---|---:|---:|
-| Plots | 524 → 493 | 306 → 263 |
-| Ground too steep for a bank, m² | 11,601 → 623 | 8,276 → 530 |
-| Earth dug, m³ | 61,189 → 10,941 | 55,439 → 9,547 |
-| Earth filled, m³ | 57,920 → 9,674 | 51,941 → 10,222 |
-| Walls | 111, 1,030 m long | 100, 1,612 m long |
+| Plots | 524 → 493 | 306 → 274 |
+| Ground too steep for a bank, m² | 11,601 → 616 | 8,276 → 546 |
+| Earth dug, m³ | 61,189 → 10,939 | 55,439 → 11,146 |
+| Earth filled, m³ | 57,920 → 9,691 | 51,941 → 11,678 |
+| Walls | 113, 1,015 m long | 68, 1,488 m long |
 | Tallest wall | 4.2 m | 3.1 m |
-| Plots left unbuilt as too costly | 21 | 26 |
+| Plots left unbuilt as too costly | 21 | 15 |
 
 What is still too steep is mostly the edge of a street, where the check allows a ledge of about 35 cm.
 
@@ -39,12 +39,15 @@ Published work also [optimises road heights exactly](https://arxiv.org/abs/1701.
 
 ## How a decision is made
 
-1. **Set the street's height.** Each director follows the ground more or less closely and accepts a different steepness. Junctions are nearly level and bridge decks stay put.
+1. **Set the street's height.** Each director follows the ground more or less closely and accepts a different steepness. Junctions are nearly level and bridge decks stay put. If a deck and a road are too far apart for the slope wanted, the street between them gets steeper.
 2. **Look sideways every 2 m.** Price a bank, a wall, a low wall with a bank behind it, and two steps. The price covers digging, land lost and 40 years of upkeep. Where a bank fits, a wall must cost less than three quarters as much.
 3. **If it is dear, change the street.** Let it hug the hill, slide it sideways, cut a dead end short, or drop it if everyone can still get out. The bridge site is chosen the same way, counting its approaches and the streets it reaches.
 4. **Give walls public land.** This happens before any plot is cut, so nobody finds the town's wall in their garden.
 5. **Settle each plot.** Find a floor level near the street. The building's own foundation takes up to 1.5 m of fall. Beyond that, use banks or walls inside the plot. If that costs too much, leave the plot unbuilt and say why.
-6. **Let the ground fill in.** Banks spread out from every levelled area until they meet the hill. A wall stops them. Its height is read from the finished ground on each side, so walls taper into the slope at their ends.
+6. **Join the row.** Neighbours on one street share a terrace: one wall behind them all, level side yards between the houses, and a return only at each end. A row that would lose more than 30% of any garden to a bank, or needs a wall at either end, gets the wall all the way along.
+7. **Share the back wall.** Where gardens back onto each other, one wall near the common boundary can hold the whole step, with both gardens sloping gently to it. The planner prices what each side would otherwise spend on walls, digging and lost garden, and shares if one wall costs less than 1.5 times that.
+8. **Draw plot walls in curves.** They follow the lie of the buildings rather than their corners, and stay on the owners' land.
+9. **Let the ground fill in.** Banks spread out from every levelled area until they meet the hill. A wall stops them. Its height is read from the finished ground on each side, so walls taper into the slope at their ends. Thickness follows height all the way along: a mortared wall is 23 cm thick at the top where it holds 60 cm, and 50 cm where it holds 2.2 m or more. Length makes no difference, because these walls stand by their own weight.
 
 A height map can't hold a vertical face. Each square crossed by a wall is split in two, and each half takes its height from its own side.
 
@@ -60,11 +63,14 @@ Your instruction beats the town's rule, which beats the director's preference, w
 | `wallMax`, `lotWallMax` | 3.6, 2.4 m | Preferred tallest street wall and plot wall |
 | `streetWorth`, `siteWorth` | 60 per m, .6 | When to give up a street or a plot |
 | `plinth`, `stairMax` | 1.5, 2.4 m | Fall taken by a foundation, and the tallest wall with steps |
+| `terraces`, `gardenShare` | on, .3 | Whether rows share a wall, and how much of a garden a shared bank may take |
+| `rearWalls`, `gardenGrade` | 1.5, .15 | How much extra to pay for a shared back wall (0 turns it off), and how steeply its gardens may slope |
+| `bow` | 2 m | How far a plot wall may bend out from its building |
 | `year`, `wallTypes` | 1900, any | Which methods exist and which are allowed |
 
 Timber, dry stone, masonry and mass concrete are available in 1900, reinforced concrete from 1910 and reinforced earth from 1970. Each has a height limit, thickness, cost, upkeep and life in [techniques](../../experiments/planning/techniques.mjs). Nothing here is tied to money or research yet.
 
-**It makes a real choice for the player.** On Quarry Knoll, letting banks reach 12 m instead of 4 m cuts wall length from 1,637 m to 749 m and takes more of people's gardens. Building every plot whatever it costs brings the unbuilt ones down from 25 to 1.
+**It makes a real choice for the player.** On Quarry Knoll, letting banks reach 12 m instead of 4 m cuts wall length from 1,488 m to 698 m and takes more of people's gardens. Building every plot whatever it costs brings the unbuilt ones down from 15 to 1.
 
 ## What a wall kit receives
 
@@ -72,11 +78,12 @@ Timber, dry stone, masonry and mass concrete are available in 1900, reinforced c
 
 | Field | Meaning |
 |---|---|
-| `line` | Points along the wall: position, distance along, bottom and top |
+| `line` | Points along the wall: position, distance along, bottom, top, and thickness at the top (`width`) and foot (`base`) |
 | `purpose`, `reason`, `side` | Street, plot or bridge abutment, why it exists, and whether it holds back a cut or holds up fill |
 | `exposed` | Which side shows its face, going along the line |
-| `type`, `thickness`, `depth`, `batter` | Method and suggested dimensions |
+| `type`, `thickness`, `depth`, `batter` | Method and suggested dimensions, at the tallest point |
 | `owner`, `maintains`, `adjoins` | Who owns it, who looks after it, and the street, bridge or building beside it |
+| `shares` | For a shared wall, which stretch stands on whose land |
 | `ends`, `tier`, `openings` | How it finishes or which wall it meets, its step, and any stairs through it |
 | `guard`, `clearance`, `foundation` | Needs a railing, space to keep clear, or really the building's own foundation |
 
@@ -84,12 +91,11 @@ Timber, dry stone, masonry and mass concrete are available in 1900, reinforced c
 
 ## What was checked
 
-Twelve sites, three directors, 126 plans and about 9,700 walls. [The checks](../../experiments/planning/works-check.mjs) cover wall shape, unsupported steps, street surfaces, access to every plot, ownership, protected land, bridge approaches, lot geometry, repeatability and a small edit.
+Twelve sites, three directors, 126 plans and about 9,300 walls. [The checks](../../experiments/planning/works-check.mjs) cover wall shape, unsupported steps, street surfaces, access to every plot, ownership, protected land, bridge approaches, lot geometry, repeatability and a small edit.
 
-- **122 plans passed.** All 45 on the three named sites did.
-- **Four random sites each have one plan that fails.** Three have a wall end just over a plot line. The fourth, on `r7`, has a bridge deck that misses its street by 2.3 m.
-- **A pass is not a clean bill.** The same plans report about 350 places where nothing fitted. Most are ledges under 60 cm. About two dozen are steps of up to 5 m at the edge of protected ground. The protected ground itself is untouched.
-- **Moving a corner of the site by 6 m** kept at least 68% of walls, and usually over 90%.
+- **All 126 plans passed.**
+- **A pass is not a clean bill.** The same plans report about 460 places where nothing fitted. Most are ledges under 60 cm. About two dozen are steps of up to 5 m at the edge of protected ground. The protected ground itself is untouched.
+- **Moving a corner of the site by 6 m** kept at least 60% of walls, and usually over 90%.
 - **Speed.** One to four seconds a plan on hills, up from about one. Fine on release, too slow while dragging.
 - **The older checks all still pass.** With the setting off, 60 plans came out identical to before.
 
@@ -99,8 +105,11 @@ Twelve sites, three directors, 126 plans and about 9,700 walls. [The checks](../
 - **Some streets end in walled stubs** beside the creek. Shortening helps but doesn't look ahead.
 - **Streets that double back beside a bridge** can lose their own ground under the deck. They are reported, not fixed.
 - **Plot walls look odd before the buildings arrive**, like ruins in a field. **Proposed:** draw them only with the building.
-- **Fewer plots.** 6% on North Slope and 14% on the Knoll. Those plots were standing on cliffs, but the player will feel it.
-- **No quays, culverts, drainage or shared plot walls.** Neighbours with matching walls should share one.
+- **Fewer plots.** 6% on North Slope and 10% on the Knoll. Those plots were standing on cliffs, but the player will feel it.
+- **Rows only join where the street is fairly level.** On Quarry Knoll nine shared walls serve 34 plots, the longest ten plots and 129 m. North Slope gets two, because Amsel's lanes climb and each floor sits 2 to 4 m from the next. Plots standing alone get a short curved wall.
+- **Shared walls need a rule for disputes.** The data says which stretch is whose. Nothing says who pays when it falls. **Proposed:** the owners it serves split it by length.
+- **Back walls are a choice, not a saving.** On cost alone, sharing across the back seldom wins, because a bank usually does the job. Paying 1.5 times as much gave 59 back walls for 182 plots over 36 plans on four sites. On `r2` that cut wall length by 8% but added 3% more wall face. On Quarry Knoll as drawn, six serve 17 plots.
+- **No quays, culverts or drainage.**
 
 ## Reproduce
 

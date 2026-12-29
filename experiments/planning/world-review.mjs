@@ -87,7 +87,7 @@ async function sheet(s) {
   for(const w of walls) if(w.line.some(r=>seen([r.x,r.y]))) {
     const top=w.line.map(r=>proj([r.x,r.y,r.top])),foot=w.line.map(r=>proj([r.x,r.y,r.bottom])),hue=HUE[w.purpose],i=data.length;
     faces+=`<g class="w ${w.purpose}" data-i="${i}" tabindex="0">`+path(line([...top,...foot.reverse()])+'Z','fill="'+hue+'" fill-opacity=".55"')+stroke(line(top),hue,2.6)+stroke(line(top),'transparent',13)+'</g>';
-    data.push([w.purpose==='abutment'?'Bridge abutment':w.purpose==='plot'?(w.foundation?'Building foundation':w.owner.kind==='shared'?'Shared terrace wall':'Plot wall'):'Street wall',w.side==='cut'?'holds back the hill':'holds up the ground',
+    data.push([w.purpose==='abutment'?'Bridge abutment':w.purpose==='plot'?(w.foundation?'Building foundation':w.source.rear?'Shared garden wall':w.owner.kind==='shared'?'Shared terrace wall':'Plot wall'):'Street wall',w.side==='cut'?'holds back the hill':'holds up the ground',
       w.height.toFixed(1),w.length.toFixed(0),TECHNIQUES[w.type].name||w.type,w.owner.kind==='shared'?w.owner.lots.length+' plots it serves':w.owner.kind==='plot'?'plot owner':'Administration',w.reason,w.over?1:0,w.tier?w.tier.index+1+' of '+w.tier.of:'',Math.round(w.cost.build)]);
     const peak=w.line.reduce((a,b)=>b.top-b.bottom>a.top-a.bottom?b:a),at=proj([peak.x,peak.y,peak.top]).split(' ').map(Number);
     if(w.height>1.6 && at[0]>20 && at[0]<W-50 && at[1]>24 && at[1]<H-10 && shown.every(q=>Math.hypot(q[0]-at[0],q[1]-at[1])>46)) {shown.push(at);labels+=`<text x="${at[0]+6}" y="${at[1]-7}">${w.height.toFixed(1)} m</text>`;}

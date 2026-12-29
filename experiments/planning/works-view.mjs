@@ -43,9 +43,9 @@ export function wallScene(walls) {
       const u=i?Math.hypot(r.x-w.line[i-1].x,r.y-w.line[i-1].y)||1:d,v=i<n-1?Math.hypot(w.line[i+1].x-r.x,w.line[i+1].y-r.y)||1:d;
       const A=i?[r.x-w.line[i-1].x,r.y-w.line[i-1].y].map(q=>q/u):null,B=i<n-1?[w.line[i+1].x-r.x,w.line[i+1].y-r.y].map(q=>q/v):null;
       const p=A||B,q=B||A,k=Math.max(.35,1+p[0]*q[0]+p[1]*q[1]);
-      const N=[-(p[1]+q[1])/k*sign,(p[0]+q[0])/k*sign],t=Math.max(.22,w.thickness.top/2),h=r.top-r.bottom;
+      const N=[-(p[1]+q[1])/k*sign,(p[0]+q[0])/k*sign],t=r.width/2,h=r.top-r.bottom,lip=Math.min(.07,t*.3),coping=Math.min(.16,r.width*.35);
       const top=r.top+(w.guard?.85:.16)*Math.min(1,h/.8),foot=r.bottom-.7,at=(o,z)=>[r.x+N[0]*o,r.y+N[1]*o,z];
-      return {face:[at(t+h*.07,foot),at(t,top)],back:[at(-t,foot),at(-t,top)],cap:[at(t+.07,top),at(-t-.07,top),at(t+.07,top+.16),at(-t-.07,top+.16)]};
+      return {face:[at(t+h*.07,foot),at(t,top)],back:[at(-t,foot),at(-t,top)],cap:[at(t+lip,top),at(-t-lip,top),at(t+lip,top+coping),at(-t-lip,top+coping)]};
     });
     for(let i=1;i<n;i++) {
       const a=rows[i-1],b=rows[i];

@@ -30,7 +30,7 @@ export function resolve(hand,pattern,opt={}) {
     bridgeClearance:2,deckGrade:.05,approachGrade:.08,reserves:[],
     // Ground and walls. See techniques.mjs for what each method costs.
     earthworks:false,year:1900,wallTypes:null,follow:.1,maxGrade:.12,steepest:.25,streetWorth:60,reprofile:6,realign:6,
-    flush:.35,cutSlope:.667,fillSlope:.5,bankReach:4,wallMax:3.6,lotWallMax:2.4,plinth:1.5,bury:.3,doorRise:3,siteWorth:.6,stairMax:2.4,terraces:true,gardenShare:.3};
+    flush:.35,cutSlope:.667,fillSlope:.5,bankReach:4,wallMax:3.6,lotWallMax:2.4,plinth:1.5,bury:.3,doorRise:3,siteWorth:.6,stairMax:2.4,terraces:true,gardenShare:.3,rearWalls:1.5,gardenGrade:.15,bow:2};
   const player={...opt.player};
   if(pattern!==undefined) player.pattern=pattern;
   if(opt.dense!==undefined) player.dense=opt.dense;
