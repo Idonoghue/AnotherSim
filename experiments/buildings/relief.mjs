@@ -1,0 +1,293 @@
+// Height on top of the ground for the live renderer: tussocks and tall grass,
+// brush, rock ledges, loose stones and gentle lumps. None of it is a model.
+// A map says how much of each there is and how high, from the same habitat
+// rules that colour the ground. For each pixel the view ray is then followed
+// down through that layer, and a second, shorter one towards the sun.
+export const MAP = .25;  // metres in one step of the map
+const TILE = 16;         // metres before the small shapes repeat
+
+// Small shapes, repeating. Red: tussocks. Green: domes of brush. Blue: broken
+// rock, flat blocks with cracks between. Alpha: how one clump differs from the next.
+export const SHAPES = `
+out vec4 o;
+uint mixed(uint h) { h ^= h >> 16; h *= 0x45d9f3bu; h ^= h >> 16; h *= 0x45d9f3bu; return h ^ (h >> 16); }
+vec3 spot(ivec2 c, int n, uint k) {
+  c = (c % n + n) % n;
+  uint h = mixed(uint(c.x) + uint(c.y) * 4099u + k * 16777259u);
+  return vec3(h & 1023u, (h >> 10) & 1023u, (h >> 20) & 1023u) / 1023.;
+}
+// Nearest and second nearest spot, and a number for the nearest.
+vec4 cells(vec2 p, int n, uint k) {
+  vec2 q = p * float(n);
+  ivec2 c = ivec2(floor(q));
+  vec4 r = vec4(9., 9., 0., 0.);
+  for (int j = -1; j < 2; j++) for (int i = -1; i < 2; i++) {
+    vec3 s = spot(c + ivec2(i, j), n, k);
+    vec2 v = vec2(c + ivec2(i, j)) + .5 + (s.xy - .5) * .9 - q;
+    float d = length(v);
+    if (d < r.x) r = vec4(d, r.x, s.z, fract(s.x * 7.3 + s.y * 3.1)); else r.y = min(r.y, d);
+  }
+  return r;
+}
+float wave(vec2 p, int n, uint k) {
+  vec2 q = p * float(n), f = fract(q);
+  ivec2 c = ivec2(floor(q));
+  f = f * f * (3. - 2. * f);
+  return mix(mix(spot(c, n, k).x, spot(c + ivec2(1, 0), n, k).x, f.x), mix(spot(c + ivec2(0, 1), n, k).x, spot(c + 1, n, k).x, f.x), f.y);
+}
+void main() {
+  vec2 p = gl_FragCoord.xy / 512.;
+  vec2 bent = p + (vec2(wave(p, 24, 1u), wave(p, 24, 2u)) - .5) * .03;
+  vec4 big = cells(bent, 19, 3u), small = cells(bent, 41, 4u);
+  float leaf = wave(p, 128, 5u) * .6 + wave(p, 64, 6u) * .4;
+  float tuft = max((1. - big.x * 1.15) * (.6 + .5 * big.z), (1. - small.x * 1.1) * (.35 + .45 * small.z));
+  vec4 bush = cells(bent, 9, 7u), twig = cells(bent, 31, 8u);
+  float dome = sqrt(max(0., 1. - bush.x * bush.x * 1.7)) * (.65 + .35 * bush.z);
+  vec4 block = cells(bent, 7, 9u), slab = cells(bent * vec2(1., 1.), 16, 11u), chip = cells(bent, 41, 10u);
+  float stone = (.15 + .85 * block.z) * smoothstep(.0, .12, block.y - block.x) * .5 + (.1 + .9 * slab.z) * smoothstep(.0, .16, slab.y - slab.x) * .32 + (.2 + .8 * chip.z) * smoothstep(.02, .3, chip.y - chip.x) * .18;
+  o = vec4(clamp(tuft * .85 + leaf * .22, 0., 1.), clamp(dome * .62 + (1. - twig.x) * .34 + leaf * .22 - .12, 0., 1.), stone, mix(big.w, bush.w, .5) * .7 + leaf * .3);
+}`;
+
+// Added to groundAt() in ground-gl.mjs. It knows the habitat and the distance to walls and roads there.
+// cover: height of grass, height of brush, share of rock, and height of the lumps in the ground itself.
+export const COVER = `
+  { float grade = length(n.xy) / n.z, road = min(C, min(W, P)), shore = sat((bd - 1.8) / 2.4), room = sat((wd - .3) / .9) * sat((road - .1) / .8) * shore;
+    float around = .25 * (hgt(p + vec2(3., 0.)) + hgt(p - vec2(3., 0.)) + hgt(p + vec2(0., 3.)) + hgt(p - vec2(0., 3.))) - hgt(p);
+    float foot = sat(around * 1.1 - .1), lip = sat(-around * 1.1 - .1), q0 = fbm(x * .07, y * .07, 98.), q1 = fbm(x * .045 + 30., y * .045, 71.), q2 = fbm(x * .16, y * .16, 72.), patchy = sat((q1 - .45) * 6. + (q2 - .5) * 3.);
+    float bare = smoothstep(.5, .95, grade + (q0 - .5) * .7 + (q2 - .5) * .5), stones = foot * sat((q2 - .5) * 6.) * .35, tall = 0., brush = 0., lumps = 0.;
+    if (k == 0) {
+      tall = (.16 + .7 * patchy) * (1. - .3 * drynessOf) + .5 * streamside;
+      tall = mix(tall, .22, woodland * .7) * (1. - .85 * trodden);
+      brush = 1.7 * sat(scrubland * 1.6 - .5) * sat((fbm(x * .3, y * .3, 28.) - .5) * 5.) + 1.4 * foot * sat((q2 - .5) * 5.);
+      bare *= 1. - .9 * sat(streamside * 1.6); stones *= 1. - streamside;
+      lumps = 1.;
+    } else if (part == 2) { tall = .3 + .4 * patchy; brush = 1.2 * sat((q2 - .53) * 5.); lumps = .6; }
+    else if (k == 16) { tall = .14 + .7 * patchy; brush = 1.1 * sat((q2 - .58) * 5.); lumps = .8; }
+    else if (k == 19) { tall = .25; brush = .9 * sat((q2 - .42) * 6.); lumps = .3; }
+    else if (k == 10) { tall = .07 + .16 * patchy; lumps = .55; }
+    else if (k == 11) { tall = .35 * sat((q2 - .5) * 5.); lumps = .3; }
+    else if (k == 13 || k == 15) { tall = .22 * sat((dot(A, vec3(-1., 2., -1.)) - .01) * 40.); lumps = .1; }
+    // Grass thins out on rock and hangs over the top of it.
+    tall *= 1. - .55 * bare * (1. - lip); brush *= 1. - .8 * bare;
+    lumps *= .95 * fbm(x * .15, y * .15, 73.) + .3 * fbm(x * .7, y * .7, 74.);
+    cover = hard && bare < .5 ? vec4(0.) : vec4(vec2(tall, brush) * room, max(bare, stones) * sat(wd / .5) * sat(road / .5) * shore, lumps * room); }
+`;
+
+// Tall grass beside a bare yard would end in a sheer, ragged wall. Let heights
+// climb only so fast from the lowest ground nearby: once across, once up.
+export const TAPER = `
+uniform sampler2D coverT;
+uniform ivec2 along;
+uniform float pace; // metres in one step of the map
+out vec4 o;
+void main() {
+  ivec2 c = ivec2(gl_FragCoord.xy), last = textureSize(coverT, 0) - 1;
+  o = texelFetch(coverT, c, 0);
+  for (int i = -7; i <= 7; i++) {
+    vec4 v = texelFetch(coverT, clamp(c + along * i, ivec2(0), last), 0);
+    // Grass, brush and lumps. The first two are stored at half height. Rock may be sheer.
+    o.rga = min(o.rga, v.rga + float(abs(i)) * pace * vec3(.35, .6, .4));
+  }
+}`;
+
+export const RELIEF = `
+uniform sampler2D coverT, heightT, shapesT;
+uniform vec4 mapAt;  // corner of the map, one over its size, steps across
+uniform float lod;
+const float TOP = 2.3;  // nothing reaches higher above the ground
+float base(vec2 p) { return textureLod(heightT, (p - mapAt.xy) * mapAt.z, 0.).r; }
+vec4 mapped(vec2 p) { return textureLod(coverT, (p - mapAt.xy) * mapAt.z, 0.) * vec4(2., 2., 1., 1.); }
+float strata(vec2 p, float z) { return z * (.8 + .5 * textureLod(noiseTex, p * .0007 + .6, 0.).r) + 5. * textureLod(noiseTex, p * .0011, 0.).r + 1.6 * textureLod(noiseTex, p * .0045, 0.).r; }
+// Beds of rock: a ledge, then a steep face. Never below the ground it stands on.
+float beds(vec2 p, float z) {
+  float s = strata(p, z), a = fract(s / 2.3), b = fract(s / .9 + .3);
+  return 1.9 * (smoothstep(.45, .8, a) - a) + .35 * (smoothstep(.4, .8, b) - b) + .95;
+}
+// Height above the ground of grass, brush and rock.
+vec3 parts(vec2 p, float z, vec4 m) {
+  vec4 s = textureLod(shapesT, p / ${TILE}., lod), t = textureLod(shapesT, vec2(p.y, -p.x) / ${TILE * 1.37}, lod);
+  float seat = m.b * .55;
+  return vec3(m.r * (.1 + .6 * s.r) + seat, m.g * t.g + (m.g > .02 ? seat : 0.), m.b > .01 ? m.b * (beds(p, z) * .6 + 1.05 * s.b) : 0.)
+    + m.a;
+}
+float top(vec3 h) { return max(h.x, max(h.y, h.z)); }
+float above(vec2 p, float z) { return top(parts(p, z, mapped(p))); }
+`;
+
+const POINT = `
+uniform usampler2D ident;
+uniform vec3 eye, right, vup, fwd, org;
+vec3 point(uint z) {
+  vec2 uv = org.xy + gl_FragCoord.xy / org.z;
+  return eye + right * uv.x + vup * uv.y + fwd * (uintBitsToFloat(z) - .5) * 8000.;
+}`;
+
+// First pass: where each view ray meets the layer, how the surface tilts there
+// and what light reaches it. The colour comes in a pass of its own, because this
+// graphics chip slows down far more from one big shader than from two.
+export const TRACE = POINT + `
+uniform vec3 sunward;
+uniform float still;
+out vec4 o; // tilt, distance back along the ray, open sky and sun in one number
+void main() {
+  uvec4 id = texelFetch(ident, ivec2(gl_FragCoord.xy), 0);
+  if (id.x == 0u) discard;
+  bool land = (id.w & 0xffffffu) == 0xffffffu;
+  vec3 p = point(id.x);
+  // The mesh and the map differ by a few centimetres on steep ground.
+  float ground = base(p.xy), fix = land ? p.z - ground : 0., low = max(0., p.z - fix - ground);
+  // Grass also hides the foot of a wall, fence or trunk behind it, but no more.
+  if (low > .4) discard;
+  float down = -fwd.z, far = (TOP - low) / down, most = 0.;
+  for (int i = 0; i < 5; i++) { vec4 m = mapped(p.xy - fwd.xy * far * float(i) * .25); most = max(most, max(max(m.r, m.g) + .55 * m.b, m.b * 1.95) + m.a); }
+  if (most <= .02) { if (!land) discard; o = vec4(0., 0., 0., 32.9); return; }
+  vec3 q = p;
+  float lift = 0.;
+  bool hit = land;
+  far = max(0., min(TOP, most * 1.1) - low) / down;
+  // Start each ray at a slightly different height and let the frames average out.
+  float spread = fract(52.9829189 * fract(dot(gl_FragCoord.xy + still * 5.588, vec2(.06711056, .00583715))));
+  // Steps about a pixel long: finer ones would not show.
+  int steps = int(clamp(far * min(8., org.z * STEPS), 3., 18.));
+  float dt = far / float(steps), t = far - dt * spread * .5, was = far;
+  for (int i = 0; i <= steps; i++, t -= dt) {
+    t = max(t, 0.);
+    q = p - fwd * t;
+    float z = base(q.xy) + fix;
+    if (q.z < z + above(q.xy, z)) {
+      float lo = t, hi = was;
+      for (int k = 0; k < 4; k++) { t = (lo + hi) * .5; q = p - fwd * t; z = base(q.xy) + fix; if (q.z < z + above(q.xy, z)) lo = t; else hi = t; }
+      lift = lo; hit = true; break;
+    }
+    was = t;
+    if (t == 0.) break;
+  }
+  if (!hit) discard;
+  q = p - fwd * lift;
+  // Two neighbours give the tilt.
+  float e = max(.14, .7 / org.z), z0 = base(q.xy) + fix, zx = base(q.xy + vec2(e, 0.)) + fix, zy = base(q.xy + vec2(0., e)) + fix, H = above(q.xy, z0);
+  float hx = above(q.xy + vec2(e, 0.), zx), hy = above(q.xy + vec2(0., e), zy), open = clamp(1. - .55 * ((hx + hy) * .5 - H) / e, .45, 1.), lit = 1.;
+  // Shade from the grass and rock around it. The shadow map only knows the smooth ground.
+  float run = max(0., most - H) / max(.2, sunward.z);
+  for (int i = 1; i <= SUN_STEPS && run > .05; i++) {
+    float t = min(run, 3.) * (float(i) - .5 * float(int(still) & 1)) / float(SUN_STEPS);
+    vec3 u = q + sunward * t;
+    float zu = base(u.xy) + fix;
+    lit = min(lit, 1. - sat((zu + above(u.xy, zu) - u.z) / (.16 * t + .08)));
+  }
+  o = vec4(vec2(hx - H, hy - H) / e, lift, 1. + floor(open * 31. + .5) + lit * .9);
+}`;
+
+// Second pass: the grass itself, stroke by stroke. A stroke has a root, a length
+// and a lean, and is drawn if the pixel falls on it. Too few pixels to a metre to
+// let them come out of the height layer: packed stems hide all but their tips.
+export const STROKES = POINT + `
+uniform sampler2D traced;
+uniform float spacing; // metres between roots
+out vec4 o; // how far up the stroke, its own shade, 1 where there is one, brush or grass
+void main() {
+  vec4 T = texelFetch(traced, ivec2(gl_FragCoord.xy), 0);
+  if (T.w == 0.) discard;
+  vec3 p = point(texelFetch(ident, ivec2(gl_FragCoord.xy), 0).x) - fwd * T.z;
+  float longest = spacing * LONG, e = .5, z = base(p.xy);
+  vec2 toward = -normalize(fwd.xy), middle = p.xy + toward * longest * .5, rise = vec2(base(p.xy + vec2(e, 0.)) - z, base(p.xy + vec2(0., e)) - z) / e;
+  vec4 here = mapped(p.xy), there = mapped(middle);
+  if (max(max(here.r, here.g), max(there.r, there.g)) < .1) discard;
+  // Neighbours bend the same way, and the way changes slowly across the ground.
+  float wind = 6.2832 * 2. * textureLod(noiseTex, p.xy * .0009, 0.).r;
+  vec2 bend = vec2(cos(wind), sin(wind)) * .45;
+  ivec2 c0 = ivec2(floor(middle / spacing));
+  float front = 1e9;
+  o = vec4(0.);
+  for (int k = 0; k < 25; k++) {
+    ivec2 c = c0 + ivec2(k % 5, k / 5) - 2;
+    uint h = uint(c.x) * 374761393u ^ uint(c.y) * 668265263u;
+    h = (h ^ (h >> 13)) * 1274126177u; h ^= h >> 16;
+    vec4 r = vec4(h & 255u, (h >> 8) & 255u, (h >> 16) & 255u, h >> 24) / 255.;
+    vec2 root = (vec2(c) + r.xy) * spacing, away = root - p.xy;
+    // Where the root is on screen, in pixels from this one.
+    vec3 v = vec3(away, dot(rise, away));
+    float x = dot(v, right) * org.z, y = dot(v, vup) * org.z;
+    if (y > .5 || y > front) continue;
+    vec2 lean = bend + (vec2(r.z, fract(r.w * 7.3 + r.x)) - .5) * .9;
+    float tall = longest * (.6 + .4 * r.w), tx = dot(vec3(lean, 1.), right) * tall * org.z, ty = dot(vec3(lean * .7, 1.), vup) * tall * org.z;
+    // As tall as a stroke gets. Then ask the map how tall it is here.
+    if (ty < 1. || -y > ty || abs(x) > abs(tx) + 1.) continue;
+    vec4 m = mapped(root);
+    float size = max(smoothstep(.08, .6, m.r), .7 * smoothstep(.15, .6, m.g)), up = max(0., -y) / max(.01, ty * size);
+    if (size < .12 || up > 1. || abs(x + tx * size * up * up) > mix(.75, .4, up)) continue;
+    front = y;
+    o = vec4(up, fract(r.z * 3.7 + r.y), 1., m.g > .3 ? 1. : 0.);
+  }
+}`;
+
+export const PAINT = POINT + `
+uniform sampler2D traced, strokes;
+layout(location=0) out vec4 a;
+layout(location=1) out vec4 b;
+void main() {
+#ifdef MAPPING
+  vec3 at = vec3(mapAt.xy + gl_FragCoord.xy * mapAt.w, 0.), m;
+  float w;
+  at.z = hgt(at.xy);
+  groundAt(at, m, w);
+  a = cover * vec4(.5, .5, 1., 1.);
+  b = vec4(at.z);
+#else
+  vec4 T = texelFetch(traced, ivec2(gl_FragCoord.xy), 0);
+  if (T.w == 0.) discard;
+  uvec4 id = texelFetch(ident, ivec2(gl_FragCoord.xy), 0);
+  vec3 p = point(id.x), q = p - fwd * T.z, n;
+  float pool, open = (floor(T.w) - 1.) / 31., z0 = base(q.xy) + ((id.w & 0xffffffu) == 0xffffffu ? p.z - base(p.xy) : 0.);
+  vec3 c = groundAt(vec3(q.xy, z0), n, pool);
+  vec2 slope = T.xy, incline = n.xy / n.z;
+#ifdef LEAN
+  // Slopes look flat at their true angle. Light them as if they leaned further.
+  n = normalize(vec3(n.xy * (1. + LEAN * sat((n.z - .7) * 5.)), n.z));
+#endif
+  vec4 m = mapped(q.xy);
+  if (max(max(m.r, m.g), max(m.b, m.a)) > .01) {
+    vec3 h = parts(q.xy, z0, m);
+    vec4 s = textureLod(shapesT, q.xy / ${TILE}., lod), s2 = textureLod(shapesT, vec2(q.y, -q.x) / ${TILE * 1.37}, lod);
+    float speck = h2(floor(q.x * 5.5), floor(q.y * 5.5 + (q.z - z0) * 5.), 12), grassy = sat(m.r * 2.5), kind = h.z > h.x && h.z > h.y ? 2. : h.y > h.x ? 1. : 0.;
+    if (kind == 2.) {
+      float bed = floor(strata(q.xy, z0) / .9 + .3);
+      vec3 r = ROCK * (.5 + .6 * s.b + .2 * (h3(bed, 3., 7.) - .5) + .3 * (s.a - .5) + .25 * speck);
+      r = mix(r, EARTH, .45 * sat((s2.a - .45) * 3.));
+      // Moss and turf settle where the rock is flat enough to hold them.
+      r = mix(r, mix(MOSS, MEADOW, s2.a) * (.7 + .4 * speck), sat(1.3 - length(incline - slope) * 1.1) * sat((s2.r - .25) * 4.) * .8);
+      c = mix(c, r, sat(m.b * 5.));
+      open *= .5 + .5 * sat(s.b * 1.8);
+      slope *= .9;
+    } else if (kind == 1.) {
+      float up = sat((h.y - m.b * .55) / max(.05, m.g));
+      c = mix(c, mix(SCRUB, mix(MOSS, LUSH, s.a), .2 + .7 * s2.a) * (.38 + .5 * up + .5 * speck), .85);
+      open *= mix(.25, 1., up);
+      slope *= .85;
+    } else {
+      // Dark between the stems, pale at the tips.
+      c *= mix(1., .5 + .45 * s.r + .15 * speck, grassy);
+      c = mix(c, c * vec3(1.3, 1.12, .85), grassy * sat((s.a - .45) * 2.5) * s.r);
+      open *= mix(1., .5 + .5 * sat(s.r * 1.4), grassy);
+      slope *= .5;
+      // Flower heads stand on the tips, a hand wide.
+      if (flowering > .05 && speck > 1. - .16 * flowering * sat(s.r * 1.6)) c = mix(c, GS[9 + (int(floor(fbm(q.x * .02, q.y * .02, 31.) * 3.99 + s.a * 1.2)) & 3)], .6);
+    }
+    slope *= min(1., 2.6 / max(.001, length(slope)));
+    if (pool < .01) n = normalize(vec3(n.xy / n.z - slope, 1.));
+  }
+#if BLADES
+  vec4 k = texelFetch(strokes, ivec2(gl_FragCoord.xy), 0);
+  if (k.b > .5 && pool < .01) {
+    // At the edge a stroke hangs over ground that is not grass.
+    vec3 g = mix(mix(LUSH, MEADOW, .5) * .8, c, sat(m.r * 6.));
+    if (k.a > .5) g = mix(SCRUB, mix(MOSS, LUSH, k.g), .65) * .8;
+    g *= mix(.62, 1.5, k.r) * (.75 + .5 * k.g);
+    c = mix(g, g * vec3(1.22, 1.08, .8), sat(k.r * 1.3 - .3) * sat(k.g * 1.6 - .5) * (1. - k.a));
+    open = mix(open * .7, 1., k.r);
+  }
+#endif
+  a = vec4(c, pool);
+  b = vec4(n.xy, T.z, 1. + floor(max(open, .22) * 31. + .5) + fract(T.w));
+#endif
+}`;

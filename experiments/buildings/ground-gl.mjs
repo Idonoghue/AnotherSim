@@ -1,6 +1,6 @@
 // The ground painter for the graphics card: out/cover-copy.mjs and biome.mjs ported line for line. node gpu-run.mjs land compares the two point by point.
 // All maps travel in three textures: numbers (GF), whole numbers (GU) and the 25 cm map of ground uses (GM).
-import { TYPES } from './glsl.mjs'; import { CLIMATES } from './biome.mjs'; import { srgb } from './shade.mjs';
+import { COVER } from './relief.mjs'; import { TYPES } from './glsl.mjs'; import { CLIMATES } from './biome.mjs'; import { srgb } from './shade.mjs';
 const T = n => TYPES.indexOf(n), v3 = hex => `vec3(${srgb(hex).map(v => v.toFixed(6)).join(', ')})`, KIND = { lane: 0, park: 1, trees: 2, green: 3 }, SOIL = ['lush', 'meadow', 'dry', 'scrub', 'floor', 'moss', 'mud', 'rock', 'earth'];
 export const GW = 2048;
 export function packGround(g) { // the tracer's ground record -> flat arrays, safe to send anywhere
@@ -48,7 +48,14 @@ const vec4 OQ[10] = vec4[10](vec4(.8, .8, 0., 62.), vec4(1., 1., 0., 3.), vec4(1
 #define SG(o) gf(GI[18] + o)
 #define WANT(t_, c_, a_, p_) { mT = t_; mC = c_; mA = a_; mP = p_; }
 #define G(c, lo) ((c) * ((lo) + gv))
+// RELIEF: the live renderer's ground with real height, see relief.mjs. The baker leaves it off.
+#ifdef RELIEF
+vec4 cover; float flowering;
+#endif
 vec3 groundAt(vec3 P3, out vec3 n, out float refl) {
+#ifdef RELIEF
+  float drynessOf = 0., streamside = 0., woodland = 0., trodden = 0., scrubland = 0.; cover = vec4(0.); flowering = 0.;
+#endif
   float x = P3.x, y = P3.y, O[10], N[21]; vec2 p = P3.xy; vec2 e = vec2(1.2, 0.); vec4 hh; for (int i = 0; i < 4; i++) hh[i] = hgt(p + (i < 2 ? e : e.yx) * ((i & 1) == 0 ? 1. : -1.)); n = normalize(vec3(-(hh.x - hh.y) / 2.4, -(hh.z - hh.w) / 2.4, 1.)); refl = 0.; vec3 A = vec3(0.);
   int mT = -1; vec3 mC = vec3(0.), mN = vec3(0., 0., 1.), lc = ${v3(0xa8a29a)}; vec3 mQ = vec3(-1e9); vec2 mP = p; float mA = .2, pre = 1., la = 0., post = 1.; bool wild = false;
   float C = 1e9, W = 1e9, P = 1e9, cl_ = 0., ct = 0., wl = 0., wt = 0., pt = 0., pl = 0.; vec2 wo = vec2(0.); int ci = -1, wi = -1, pi = -1; ivec2 g = ivec2(floor((p - GX.xy) / GX.z)); bool on = g.x >= 0 && g.y >= 0 && g.x < GI[32] && g.y < GI[33]; int cell = g.y * GI[32] + g.x;
@@ -80,8 +87,16 @@ vec3 groundAt(vec3 P3, out vec3 n, out float refl) {
       int i = k == 0 ? (l < 6 ? l : l + 8) : l == 0 ? 5 : field + l - 1;
       vec4 q = NQ[i]; N[i] = fbm(x * q.x + q.z, y * q.y + (i == 20 ? P3.z * .4 : 0.), q.w); }
     gv = .55 * N[5] + .34 * (h2(floor(x * 5.), floor(y * 5.), 2) - .4);
+#ifdef RELIEF
+    lean = max(lean, .6);
+#endif
     if (k != 0) { if (lean < .6) { WANT(${T('stone')}, ${v3(0x8d8272)}, .5, p) mN = vec3(n.xy / max(length(n.xy), 1e-6), 0.); mQ = P3; part = 1; } else if (lean < (hard ? .72 : .86)) part = 2; else if (k >= 20) { int q = GI[24] + (k - 20) * 4; WANT(int(gf(q + 3) + .5), vec3(gf(q), gf(q + 1), gf(q + 2)), .35, p) } else if (k == 12) WANT(${T('walk')}, ${v3(0x98908a)}, .5, p) else if (k == 14) WANT(${T('road')}, ${v3(0x5b5955)}, .2, p) else if (k == 17) WANT(${T('road')}, ${v3(0x6a6158)}, .2, p) else if (k == 18) WANT(${T('dirt')}, ${v3(0x968a74)}, .2, p) } }
-  if (mT >= 0) { A = groundMat(mT, mC, mA, mQ.x > -1e8 ? mQ : vec3(mP, 0.), mN) * pre; A = mix(A, lc, la) * post; } if (!wild || part == 1) return A;
+  if (mT >= 0) { A = groundMat(mT, mC, mA, mQ.x > -1e8 ? mQ : vec3(mP, 0.), mN) * pre; A = mix(A, lc, la) * post; }
+#ifdef MAPPING
+  // Mown grass in parks: short, on gently uneven ground.
+  if (!wild && zn == 4 && mT == ${T('grass')}) cover = vec4(.1 + .16 * sat((fbm(x * .045 + 30., y * .045, 71.) - .45) * 6.), 0., 0., .6 * fbm(x * .15, y * .15, 73.) + .15 * fbm(x * .7, y * .7, 74.)) * sat(min(C, min(W, P)) - .1);
+#endif
+  if (!wild || part == 1) return A;
   if (k != 0) { float grow = sat((N[6] - .62) * 8.);
     if (part == 2) { A = G(LUSH, .5); A = mix(A, SCRUB, sat((N[7] - .4) * 5.) * .8); A = mix(A, EARTH, sat((.74 - n.z) * 9.)); }
     else if (k >= 20 || k == 12 || k == 17) A = mix(A, G(MOSS, .55), (k >= 20 ? .6 : k == 12 ? .7 : .5) * grow); else if (k == 14) A = mix(A, EARTH, .5 * sat((N[8] - .6) * 6.)); else if (k == 18) A = mix(A, MEADOW, .75 * sat((N[9] - .53) * 6.));
@@ -92,10 +107,19 @@ vec3 groundAt(vec3 P3, out vec3 n, out float refl) {
   else { vec2 gr = -n.xy / n.z; float mid = N[1], steep = length(gr), wet = sat(rd(2, p) + (mid - .5) * .7 - GK.x), wood = sat((rd(3, p) * GK.y + (mid - .5) * .35 - .36) * 3.), dry = sat(.28 + GK.x + gr.y * 1.5 + (N[0] - .5) * 2.4 + (mid - .5) * .9 - wet * 1.1 + steep * .5), scrub = sat((N[2] - .5 + .16 * dry + .1 * steep) * 9.) * (1. - wet * .8) * (1. - wood * .7), rock = sat((steep - .42 + (N[3] - .5) * .7) * 3.), bank = sat(1. - (bd - 1.4) / (2.2 + 3.4 * mid)), tw = sat(1. - rd(4, p) / 9.), worn = tw * tw * (3. - 2. * tw) * sat(.2 + mid), flower = sat((N[4] - .56) * 9.) * (1. - wood) * (1. - scrub * .6), q;
     #define BLEND(c, a, lo) q = a; if (q > .01) A = mix(A, G(c, lo), q);
     A = G(MEADOW, .6) * (.78 + .5 * N[14]); float s1 = sat(wet * 1.25), s2 = sat(dry * 1.15); BLEND(LUSH, s1 * s1 * (3. - 2. * s1), .6) BLEND(DRY, s2 * s2 * (3. - 2. * s2), .68) BLEND(SCRUB, scrub * (.35 + .6 * sat((N[15] - .47) * 7.)), .45) BLEND(FLOOR, wood * .9, .55) BLEND(MOSS, wood * sat((N[16] - .52) * 6.) * .85, .55) BLEND(EARTH, .75 * sat((N[17] - .66 + .1 * dry) * 9.) * (1. - wet), .65)
+#ifdef RELIEF
+    flowering = wet < .8 ? flower : 0.; flower = 0.;
+#endif
     if (flower > .05 && wet < .8) { vec2 i = floor(p * 1.9); if (h2(i.x, i.y, 11) < flower * .2) A = mix(A, GS[9 + (int(floor(N[18] * 3.99 + h2(i.x, i.y, 12) * 1.2)) & 3)], .48); }
     if (wet > .72 && steep < .16) { float pool = sat((N[19] - .63) * 12.) * sat((wet - .72) * 6.); A = mix(A, MUD, pool * .8); if (pool > .7) refl = .05; }
+#ifdef RELIEF
+    drynessOf = dry; streamside = bank; woodland = wood; trodden = worn; scrubland = scrub; rock = 0.;
+#endif
     if (rock > .02) A = mix(A, ROCK * (.5 + .75 * N[20]) * (abs(O[9] - .5) < .03 ? .8 : 1.), sat(rock * 1.4 - .25 * h2(floor(x * 2.), floor(y * 2.), 35) + fa * .5));
     BLEND(MUD, bank * .9, .6) if (bank > .5 && h2(floor(x * 2.4), floor(y * 2.4), 36) > .72) A = mix(A, ROCK, .7); BLEND(EARTH, worn * .75, .65) }
+#ifdef MAPPING
+${COVER}
+#endif
   // where it meets walls, fences and pavements
   if (hard) { if (!HARD(uses(p + j * 1.1))) A = mix(A, G(MOSS, .55), .5); A *= 1. - .24 * sat(1. - wd / .7); } else { A = mix(A, EARTH, .72 * sat((1.05 - wd) * 1.3 + fa * .5) * sat(.35 + 1.1 * O[7])); A = mix(A, EARTH, .7 * sat(1. - min(C, min(W, P)) / (.35 + 1.1 * O[8]) + fb * .4)); }
   return A;
