@@ -4,7 +4,9 @@ For the follow-up on retiring settled debris and testing 60 Hz throughput, see [
 
 The [district experiment](27-rendering-a-district.md) held the view still. Here the camera turns continuously through 360° in 31 seconds while solar azimuth advances 26.35° and elevation rises 6.51°. At 17 seconds all twelve burning buildings begin falling together. The same laptop can render this sequence inside a 30 Hz budget at 1080p up close and at 900p farther out. The wider 1080p view exceeds the budget around impact. There is little margin for simulation work on the slowest frames.
 
-This is an opt-in WebGL 2 experiment. The timings come from headless Chrome on the Qualcomm Adreno X1-45 through ANGLE and D3D11. Each row is a single run. The [original baking path](../../experiments/buildings/town-gl.mjs) remains available.
+Live WebGL 2 is the default for the building GPU runner. From `experiments/buildings`, run `node gpu-run.mjs` to generate `out/orbit.bin` if missing and render the equivalent of `orbit stills 5 1920 1080`. This shortcut always uses the orbit pack, even if LAND is set. Run `node orbit-pack.mjs` to rebuild after changing the generator. Explicit `land` and `fire` commands retain the [original baking path](../../experiments/buildings/town-gl.mjs).
+
+The timings come from headless Chrome on the Qualcomm Adreno X1-45 through ANGLE and D3D11. Each row is a single run.
 
 ## What actually runs
 
@@ -76,6 +78,8 @@ The [isolated check](../../experiments/buildings/escape-check.mjs) uses the kit'
 Keep projecting landings, steps, balconies and deep reveals as geometry close up. At distance, try a coarser shadow-casting mesh and retain the silhouette where it is visible. Test the simpler shape from a grazing angle. Even the existing maps sample roughly 11 cm per texel on the affected sites and 20 cm in the wide surroundings. An 8 cm rail can soften or disappear while a landing still casts a clear moving shadow.
 
 ## Scope and next tests
+
+The baked town supports planned lots, sloping ground, plants and zooms 1–5. Live orbit currently supports zooms 4 and 5. It uses daytime lighting throughout, including for smoke and post-processing. The baked fire scene also supports night. For a visual comparison, render the same district with matching camera, sun and incident timing. Check fine railings, foliage and newly exposed edges in motion, since live temporal filtering and the baker's supersampling can resolve those differently. The debris retirement checks compare two versions of the same renderer.
 
 This proves a continuous yaw sweep at 45° pitch, with a predictable daytime sun path. This city uses repeated assets on flat streets. It has no moving traffic, agents, simulation tick, streaming across the map or interactive camera input. The twelve fracture meshes are prepared in advance. Sky occlusion switches between precomputed before and after fields 1.6 s after fracture, so ambient light can change abruptly. Direct shadows continue to follow the falling surfaces. Low sun near sunrise or sunset would require greater caster reach and a different shadow coverage test.
 
