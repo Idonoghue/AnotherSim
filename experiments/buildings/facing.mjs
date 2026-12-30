@@ -89,13 +89,13 @@ void bentIron(inout vec3 c, vec3 p, vec3 n, float bend, float dir, vec2 laps, fl
   vec3 T = vec3(cos(dir), sin(dir), 0.), V = cross(n, T); V = normalize(V.z < 0. ? -V : V); float side = dot(n.xy, vec2(-T.y, T.x)), down = bend * atan(abs(side), max(n.z, .02)), u = dot(p, T), v = -down, fu = span(T, n), fv = span(V, n);
   float sheet = floor(seed * 9973.), own = h3(ofWhom, 11., 71.), h = h3(sheet, floor(own * 97.), 73.), h2 = fract(h * 57.31), h4 = fract(h * 173.7), up = laps.y - mod(down - laps.x, laps.y); u += (up - 1.) * (h2 - .5) * .016;
   float near = sat(1.6 - fu / .16), a = u / .13 * 6.2832, rib = exp(-pow(fu / .13 * 1.75, 2.)), way = side < 0. ? 3. : 0.;
-  float wide = fbm(u * .8 + own * 9., v * .5 + way, 74.), run = noise(u * 6.5, v * .42 + h * 7. + way, 75.), spot = fbm(u * 3.2, v * 2.4 + own * 11. + way, 76.);
+  float wide = fbm(u * .8 + own * 9., v * .5 + way, 74.), run = noise(u * 5.5, v * 1.1 + h * 7. + way, 75.), spot = fbm(u * 3.2, v * 2.4 + own * 11. + way, 76.);
   float bad = sat(.1 + age * .75 + years * .35 + (h2 - .5) * .25); if (h4 < .1) bad *= .6; // the kit itself changes a sheet or two by age
   float y = dot(c, vec3(.3, .59, .11)), paint = sat((c.r / max(c.b, .001) - 1.35) * 3.);
   c = mix(vec3(y) * vec3(1.02, 1., .95) * 1.05, c, .35 + .65 * paint) * (.93 + .12 * (h - .5) + .22 * (wide - .5) + .16 * (run - .5));
-  float at_ = exp(-up / .22) + .6 * exp(-(laps.y - up) / .1), r = sat((.42 * wide + .3 * run + .22 * spot + .2 * at_ - (1.02 - .72 * bad)) * 4.2);
+  float at_ = exp(-up / .22) + .6 * exp(-(laps.y - up) / .1), r = sat((.46 * wide + .2 * run + .28 * spot + .2 * at_ - (1.02 - .72 * bad)) * 4.2);
   if (near > 0.) { float nr = up / .7, ny = fract(nr) * .7, nc = u / .195, nx = (fract(nc) - .5) * .195, nh = h3(floor(nc), floor(nr) + sheet * 5., 77.), drop = (.08 + .4 * nh * nh) * (.4 + bad); r = max(r, near * bad * .9 * sat(1. - (ny < .69 ? (.7 - ny) / drop : 0.)) * sat(1.3 - abs(nx) / (.018 + fu * .5)) * step(nh, .35 + bad)); }
-  c = mix(c, mix(vec3(.19, .082, .036), vec3(.105, .05, .03), spot * 1.3 - .2) * (.75 + .6 * run), r * .92) * (1. + .2 * sin(a) * rib);
+  c = mix(c, mix(vec3(.19, .082, .036), vec3(.105, .05, .03), spot * 1.3 - .2) * mix(vec3(1.), vec3(.56, .44, .62), paint) /* on red paint rust is the darker, browner of the two */ * (.75 + .6 * run), r * mix(.92, .7, paint)) * (1. + .2 * sin(a) * rib);
   stuffBump = T * cos(a) * .55 * rib + (T * (h2 - .5) + V * (h4 - .5)) * .07 + (T * (noise(u * 1.3 + 4., v * .9, 70.) - .5) + V * (noise(u * 1.1, v * 1.2 + 9., 70.) - .5)) * .14;
 }
 
@@ -110,7 +110,7 @@ void rendered(inout vec3 c, float u, float z, vec3 T, vec3 n, float fu, float fv
     float row = floor(z / .15), q = u / .3 + mod(row, 2.) * .5, fine = sat(1.6 - fv / .11); k *= 1. + ((h3(floor(q), row, 116.) - .5) * .2 - seam((fract(z / .15) - .5) * .15, .026, fv, .15) * .36 - seam((fract(q) - .5) * .3, .018, fu, .3) * .18) * fine; }
   if (near > 0.) { k *= 1. + (noise(u * 6., z * 6., 113.) - .5) * .13 * near; float w = abs(fract(u * .31 + own * 7. + (fbm(u * .3 + 5., z * .55 + own, 117.) - .5) * 1.5 + (noise(u * 2.2, z * 2.6, 118.) - .5) * .09) - .5) / .31; k *= 1. - near * (.22 + .24 * wear) * sat(1.3 - w / (.012 + fu * .5)) * smoothstep(.46, .6, fbm(u * .5 + 3., z * .45 + own * 9., 119.)); }
   float fresh = 1. - smoothstep(.01, .05, years); // still new: dark where it hasn't dried, the sweeps of the float, and the holes that held the scaffold, a lift apart
-  if (fresh > 0.) { float wetness = sat((fbm(u * .55 + own * 13., z * .8, 127.) + .22 * exp(-max(z, 0.) / .6) - .47) * 5.); k *= 1. - .24 * fresh * wetness; c = mix(c, c * vec3(.93, .97, 1.02), fresh * wetness); vec2 sw = vec2(u * 1.6, z * 1.2), ce = floor(sw) + .5; float ring = sin(length(sw - ce + (vec2(h3(ce.x, ce.y, 128.), h3(ce.y, ce.x, 129.)) - .5)) * 11.); k *= 1. + .05 * ring * fresh * near; stuffBump += T * ring * .07 * fresh * near; vec2 ho = vec2((fract(u / 1.9 + own) - .5) * 1.9, (fract((z - 1.5) / 1.5 + .5) - .5) * 1.5); k *= 1. - .72 * fresh * step(.9, z) * sat((.075 - max(abs(ho.x), abs(ho.y))) / max(fu, fv) + .5); }
+  if (fresh > 0.) { float wetness = sat((fbm(u * .55 + own * 13., z * .8, 127.) + .22 * exp(-max(z, 0.) / .6) - .47) * 5.); k *= 1. - fresh * (.08 + .3 * wetness); c = mix(c, c * vec3(.93, .97, 1.02), fresh * wetness); vec2 sw = vec2(u * 1.6, z * 1.2), ce = floor(sw) + .5; float ring = sin(length(sw - ce + (vec2(h3(ce.x, ce.y, 128.), h3(ce.y, ce.x, 129.)) - .5)) * 11.); k *= 1. + .05 * ring * fresh * near; stuffBump += T * ring * .07 * fresh * near; vec2 ho = vec2((fract(u / 1.9 + own) - .5) * 1.9, (fract((z - 1.5) / 1.5 + .5) - .5) * 1.5); k *= 1. - .72 * fresh * step(.9, z) * sat((.075 - max(abs(ho.x), abs(ho.y))) / max(fu, fv) + .5); }
   // Mended squares, a shade off the rest.
   vec2 g = vec2(u / 2.7 + own * 5., z / 1.9), id = floor(g), d = (abs(fract(g) - .5) - vec2(.16 + .2 * h3(id.x, id.y, 121.), .14 + .2 * h3(id.y, id.x, 122.))) * vec2(2.7, 1.9); if (h3(id.x, id.y, 123.) < .3 * years) k *= 1. + (h3(id.x, id.y, 124.) < .5 ? .1 : -.12) * sat(.5 - (max(d.x, d.y) + (b - .5) * .12) / .05);
   // Where it has let go of the wall.
@@ -155,40 +155,31 @@ void graded(inout vec3 c, float u, float z, vec3 n, float d, float own, float ag
   c *= 1. - w * (.27 * foot + .34 * exp(-max(z - .3, 0.) / .22)); c = mix(c, c * vec3(.74, .92, .56), foot * w * (.25 + .6 * north)); c *= 1. + .16 * w * exp(-pow((z - tide - .1) / .06, 2.)) * edge; // salts dry out above the damp
   if (d > 0.) { float rag = noise(u * 2.3, d * .5 + own * 9., 172.); c *= 1. - .3 * exp(-d / .16) - w * .3 * exp(-d / (.25 + 1.1 * rag * rag)) * (.4 + .6 * rag); }
 }
-// How far a point is from the strokes of a sign writer's capital, in a square of its own. Nine of them, put together by chance: they look like lettering and say nothing.
-float stroke(vec2 q, vec2 a, vec2 b) { b -= a; q -= a; return length(q - b * sat(dot(q, b) / dot(b, b))); }
-// The strokes of each letter, from and to: E L O N A T P R H. A letter with fewer than four has its first one again, so that every letter takes the same steps:
-// with a way out for each of them Direct3D needed ten seconds to get the shader ready.
-const vec4 STROKES[36] = vec4[36](vec4(.14, .08, .14, .92), vec4(.14, .5, .7, .5), vec4(.14, .08, .8, .08), vec4(.14, .92, .8, .92),
-  vec4(.14, .08, .14, .92), vec4(.14, .08, .8, .08), vec4(.14, .08, .14, .92), vec4(.14, .08, .14, .92),
-  vec4(.14, .08, .14, .92), vec4(.14, .08, .14, .92), vec4(.14, .08, .14, .92), vec4(.14, .08, .14, .92),
-  vec4(.14, .08, .14, .92), vec4(.86, .08, .86, .92), vec4(.14, .92, .86, .08), vec4(.14, .08, .14, .92),
-  vec4(.08, .08, .5, .94), vec4(.92, .08, .5, .94), vec4(.26, .36, .74, .36), vec4(.08, .08, .5, .94),
-  vec4(.08, .92, .92, .92), vec4(.5, .08, .5, .92), vec4(.08, .92, .92, .92), vec4(.08, .92, .92, .92),
-  vec4(.14, .08, .14, .92), vec4(.14, .08, .14, .92), vec4(.14, .08, .14, .92), vec4(.14, .08, .14, .92),
-  vec4(.14, .08, .14, .92), vec4(.42, .48, .88, .08), vec4(.14, .08, .14, .92), vec4(.14, .08, .14, .92),
-  vec4(.14, .08, .14, .92), vec4(.86, .08, .86, .92), vec4(.14, .5, .86, .5), vec4(.14, .08, .14, .92));
-float letter(vec2 q, int w) {
-  w = clamp(w, 0, 8); vec4 a = STROKES[w * 4], b = STROKES[w * 4 + 1], c = STROKES[w * 4 + 2], d = STROKES[w * 4 + 3];
-  float lines = min(min(stroke(q, a.xy, a.zw), stroke(q, b.xy, b.zw)), min(stroke(q, c.xy, c.zw), stroke(q, d.xy, d.zw)));
-  float bowl = q.x > .5 ? abs(length((q - vec2(.5, .7)) * vec2(.72, 1.)) - .22) : min(abs(q.y - .92), abs(q.y - .48)) + max(0., .14 - q.x);
-  return w == 2 ? abs(length((q - .5) * vec2(1., .9)) - .37) : w == 6 || w == 7 ? min(lines, bowl) : lines;
+// Painted lettering. The words and the shapes of the letters stand at the end of the place table, from texel 65536 on: letterRows() in kits/signs.mjs.
+#ifdef WALLS
+vec4 mt(int i);
+// How far a spot is from the edge of the brush stroke, in heights of a letter. x: along the line, counted in letters; y: up it, 0 to 1.
+float lettering(int sign, float line, float x, float y, float many) {
+  int i = clamp(int(floor(x)), 0, 11); vec4 row = mt(65536 + sign * 3 + int(line)); float four = i < 4 ? row.x : i < 8 ? row.y : row.z; int n = int(floor(four / exp2(5. * float(i & 3)) + .001)) & 31;
+  vec2 q = vec2(((fract(x) - .5) / .88 + .5) * 7., y * 10.), g = clamp(floor(q), vec2(0.), vec2(6., 9.)), f = clamp(q - g, vec2(-.4), vec2(1.4)); float d = 0.;
+  for (int k = 0; k < 4; k++) { ivec2 o = ivec2(k & 1, k >> 1); int a = (int(g.y) + o.y) * 8 + int(g.x) + o.x; vec4 t = mt(65536 + 147 + (max(n, 1) - 1) * 22 + (a >> 2)); d += dot(t, vec4(equal(ivec4(a & 3), ivec4(0, 1, 2, 3)))) * (o.x == 1 ? f.x : 1. - f.x) * (o.y == 1 ? f.y : 1. - f.y); }
+  return n == 0 || x < 0. || x >= many ? 1. : d;
 }
 // Marks laid over a wall in a rectangle of its own, which draws the wall again and then the mark. at: across from its left, up from its foot; S: its size.
 void marked(inout vec3 c, int what, vec2 at, vec2 S, float u, float z, vec3 T, vec3 n, float fu, float fv, float id) {
   vec3 V = vec3(0., 0., 1.); float h = fract(id * 57.31), h2 = fract(id * 173.7);
-  if (what == 8) { // a painted advertisement, long out of date: panel and lettering, both nearly gone
-    vec2 e = min(at, S - at); float worn = fbm(u * 1.1 + id * 30., z * 1.2, 181.), flake = noise(u * 3.6, z * 3.6 + id * 9., 182.), in_ = sat(min(e.x, e.y) / .04), keep = in_ * 1. - smoothstep(.42, .74, worn + (flake - .5) * .34 + .08 * h);
-    vec3 ground = h < .3 ? vec3(.55, .5, .38) : h < .55 ? vec3(.06, .1, .17) : h < .8 ? vec3(.07, .068, .062) : vec3(.33, .18, .06), ink = h < .3 ? vec3(.09, .08, .1) : h < .8 ? vec3(.62, .56, .42) : vec3(.1, .05, .03);
-    c = mix(c, ground, keep * .8); float rim = sat(1.5 - abs(min(e.x, e.y) - .13) / (.02 + fu * .5)) * in_; float lines = S.y > 2.3 ? 3. : 2., q = (at.y - .2) / (S.y - .4) * lines, ln = floor(q), y = (fract(q) - .16) / .68, tall = (S.y - .4) / lines * .68, wide = tall * (ln == 1. ? .72 : .58), count = floor((S.x - .5 - .6 * h3(ln, id * 99., 183.)) / wide), x = (at.x - S.x * .5) / wide + count * .5, i = floor(x); float ink_ = 0.;
-    if (ln >= 0. && ln < lines && i >= 0. && i < count && y > 0. && y < 1. && h3(i, ln + id * 77., 184.) > .1) { x = fract(x) * 1.25; float aa = max(fu / wide, fv / tall) * .8; ink_ = x < 1. ? sat((.095 - letter(vec2(x, y), int(h3(i, ln + id * 77., 185.) * 9.))) / aa + .5) : 0.; }
-    c = mix(c, ink, max(ink_, rim * .8) * in_ * (1. - smoothstep(.5, .82, worn + (flake - .5) * .34)) * .8);
+  if (what > 31) { // a painted sign, long out of date: panel and lettering, both going. Which one: what - 32
+    vec2 e = min(at, S - at); float worn = fbm(u * 1.1 + id * 30., z * 1.2, 181.), flake = noise(u * 3.6, z * 3.6 + id * 9., 182.), in_ = sat(min(e.x, e.y) / .04), keep = in_ * (1. - smoothstep(.42, .74, worn + (flake - .5) * .34 + .08 * h));
+    vec3 ground = h < .3 ? vec3(.55, .5, .38) : h < .55 ? vec3(.06, .1, .17) : h < .8 ? vec3(.07, .068, .062) : vec3(.04, .085, .05), ink = h < .3 ? vec3(.09, .08, .1) : vec3(.66, .6, .45);
+    c = mix(c, ground, keep * .8); float rim = sat(1.5 - abs(min(e.x, e.y) - .13) / (.02 + fu * .5)) * in_, lines = floor(mt(65536 + (what - 32) * 3).w / 32.), q = clamp((S.y - .2 - at.y) / (S.y - .4), 0., .999) * lines, line = floor(q), many = mod(mt(65536 + (what - 32) * 3 + int(line)).w, 32.), tall = (S.y - .4) / lines * .72, wide = min((S.x - .5) / many, tall * .86), y = (1. - fract(q) - .14) / .72;
+    float d = lettering(what - 32, line, (at.x - S.x * .5) / wide + many * .5, y, many), ink_ = sat(.5 - d * tall / max(max(fu, fv) * .8, .004)) * step(-.05, y) * step(y, 1.05);
+    c = mix(c, ink, max(ink_, rim * .8) * in_ * (1. - smoothstep(.6, .94, worn + (flake - .5) * .34)) * .88);
   } else if (what == 9) { // a window bricked up: other bricks, a hand's breadth back, its sill and flat arch left in the wall
-    vec2 o = at - vec2(.12, .16), Z = S - vec2(.24, .42); bool in_ = all(greaterThan(o, vec2(0.))) && all(lessThan(o, Z)); if (in_) { float row = floor(z / .15), t = h3(floor(u / .3 + mod(row, 2.) * .5), row, 186.); c *= mix(vec3(.9, .84, .8), vec3(1.08, 1.06, 1.), h) * (.88 + .24 * t); float su = dot(sunward, T); c *= 1. - .55 * sat(1. - (Z.y - o.y) / (.05 + .12 * sat(sunward.z))) - .4 * sat(1. - (su > 0. ? Z.x - o.x : o.x) / .07) ; }
+    vec2 o = at - vec2(.12, .16), Z = S - vec2(.24, .42); bool in_ = all(greaterThan(o, vec2(0.))) && all(lessThan(o, Z)); if (in_) { float row = floor(z / .15), t = h3(floor(u / .3 + mod(row, 2.) * .5), row, 186.); c *= (h < .5 ? vec3(.74, .7, .68) : vec3(1.24, 1.2, 1.1)) * (.86 + .28 * t); float su = dot(sunward, T); c *= 1. - .55 * sat(1. - (Z.y - o.y) / (.05 + .12 * sat(sunward.z))) - .4 * sat(1. - (su > 0. ? Z.x - o.x : o.x) / .07) ; }
     else if (at.y < .16) { c = mix(c, vec3(.36, .33, .27), .7); c *= 1. - .5 * sat(1. - at.y / .05); stuffBump += V * .3; } else if (o.y > Z.y && o.x > -.06 && o.x < Z.x + .06) { float f = abs(fract(u / .12) - .5) * .12; c *= vec3(1.1, .98, .92) * (.9 + .25 * h3(floor(u / .12), 4., 187.)) * (1. - .4 * seam(.06 - f, .014, fu, .12)); }
   } else if (what == 10) { // where another roof once met this wall: a line of cement, and the old room's plaster under it
     float x = h < .5 ? at.x : S.x - at.x, line = h2 < .55 ? S.y * (1. - x / S.x) : S.y * (1. - abs(at.x / S.x * 2. - 1.)), slope = S.y / S.x * (h2 < .55 ? 1. : 2.), d = (at.y - line) / sqrt(1. + slope * slope) + (noise(u * 3., z * 3., 188.) - .5) * .06, a = fbm(u * .9, z * 1.1 + id * 9., 189.);
-    c = mix(c, vec3(.33, .31, .27) * (.7 + .5 * a), sat(1.2 - abs(d) / .07) * .62 * smoothstep(.25, .45, a + .1)); if (d < 0.) { float left = smoothstep(.45, .62, a + .12 * exp(d)); c = mix(c * (.86 + .1 * a), vec3(.52, .47, .38) * (.7 + .5 * fbm(u * 3., z * 3., 190.)), left * .5); c *= 1. - .22 * exp(d / .3); }
+    c = mix(c, vec3(.33, .31, .27) * (.7 + .5 * a), sat(1.2 - abs(d) / .07) * .62 * smoothstep(.25, .45, a + .1)); if (d < 0.) { float left = smoothstep(.45, .62, a + .12 * exp(d)); c = mix(c * (.86 + .1 * a), vec3(.46, .41, .33) * (.7 + .5 * fbm(u * 3., z * 3., 190.)), left * .3 * exp(d / .8)); c *= 1. - .22 * exp(d / .3); }
   } else if (what == 11) { // soot blown against it from the chimney next door
     float up = at.y / S.y, spread = mix(.12, .5, pow(up, .7)) * S.x, m = sat(1. - abs(at.x - S.x * (.5 + .1 * sin(up * 4. + id * 9.))) / spread) * smoothstep(0., .12, up) * (1. - smoothstep(.45, 1., up)) * (.35 + 1.1 * fbm(u * 1.3, z * .8 + id * 7., 191.)); c = mix(c, vec3(.018, .017, .016), sat(m * .85) * .72);
   } else if (what == 12) { // a rainwater pipe, its brackets, and the green where it leaks
@@ -200,6 +191,7 @@ void marked(inout vec3 c, int what, vec2 at, vec2 S, float u, float z, vec3 T, v
     float H = .33, row = floor(z / H + .5), f = abs(fract(z / H + .5) - .5) * H, w = mod(row, 2.) < .5 ? S.x : S.x * .56, x = what == 14 ? at.x : S.x - at.x, t = h3(row, id * 99., 196.); if (x < w) { vec3 q = c * 0. + dot(c, vec3(.34)) * mix(vec3(1.12, 1.04, .9), vec3(1.2, 1.06, .82), t) * (.96 + .26 * t); q *= 1. + (fbm(u * 3., z * 3., 197.) - .5) * .3; float j = max(seam(.5 * H - f, .02, fv, H), seam(w - x, .024, fu, 2.)); c = mix(q, c * .72, j * .7); stuffBump = (T * (t - .5) + V * (fract(t * 7.) - .5)) * .12; }
   }
 }
+#endif
 // A door: four panels, six, or planks; its paint worn at the foot and by the hand.
 void doorway(inout vec3 c, vec2 at, vec2 S, vec3 T, float fu, float fv, float id, float age) {
   vec3 V = vec3(0., 0., 1.); float h = fract(id * 57.31), near = sat(1.8 - stuffPx * 12.), a = fbm(at.x * 2. + id * 40., at.y * 1.1, 201.), k = .92 + (a - .5) * .4; vec2 e = min(at, S - at); stuffBump = vec3(0.);

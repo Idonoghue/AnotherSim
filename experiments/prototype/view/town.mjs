@@ -8,6 +8,7 @@
 //  6  The trees and bushes of buildings/greenery.mjs come in four weights, by name; the country round about has the same ones, by the same rules.
 //  5  townData() isn't used, only readPack(): it uploads every plant a second time.
 import { readPack } from '../../buildings/town-data.mjs'; import { YARD } from '../../buildings/biome.mjs'; import { GW } from '../../buildings/ground-gl.mjs'; import { TYPES } from '../../buildings/glsl.mjs'; import { corners } from './fields.mjs';
+import { letterRows } from '../kits/signs.mjs';
 export const LAND = 0xffffff, TILE = 32, CELL = 64, MOST = 65535, TABLE = 65; // LAND: the material number that marks a pixel of ground. TABLE: rows for where things stand, 1020 to a row
 
 // Does a box show in part of a projection? rect: x0, y0, x1, y1, where the whole is -1 to 1.
@@ -41,7 +42,7 @@ export class Town {
     this.height = (x, y) => at(x > 2 && y > 2 && x < GI[0] - 2 && y < GI[1] - 2 ? 0 : 1, x, y); // as townData() does it
     this.inner = [0, 0, GI[0] - 1, GI[1] - 1]; this.outer = [GR[4], GR[5], GR[4] + (GI[3] - 1) * GR[6], GR[5] + (GI[4] - 1) * GR[6]]; // the planned land, and the land round it
 
-    const rows = D.buildings.concat(D.plants).reduce((n, m) => n + m.mats[1] / 16320, 0); this.next = TABLE; this.rows = TABLE + Math.ceil(rows * 1.3) + 160; this.mats = g.tex(1020, this.rows, G.RGBA32F); this.table = new Float32Array(TABLE * 4080); this.count = 0;
+    const rows = D.buildings.concat(D.plants).reduce((n, m) => n + m.mats[1] / 16320, 0); this.next = TABLE; this.rows = TABLE + Math.ceil(rows * 1.3) + 160; this.mats = g.tex(1020, this.rows, G.RGBA32F); this.table = new Float32Array(TABLE * 4080); { const L = letterRows(); if (65536 + L.length / 4 > TABLE * 1020) throw Error('no room for the letters of the signs'); this.table.set(L, 65536 * 4); } /* no object has a number that high */ this.count = 0;
     // Plants: every copy in one table, sorted by square, model by model.
     const squares = new Map(); this.squares = squares;
     for (const [m, p] of D.plants.entries()) {
