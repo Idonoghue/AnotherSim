@@ -55,16 +55,24 @@ void hooves(inout vec3 A, inout float refl, int i, float u, float v, float hw, f
 int farm(vec2 p, int cell, out float fd, out float along) { int a = gu(GI[42] + cell), b = gu(GI[42] + cell + 1); fd = 1e9; along = 0.;
   for (int q = a; q < b; q++) { int o = GI[41] + gu(GI[43] + q) * ${FIELD}, c = GI[41] + int(gf(o + 14) + .5), m = int(gf(o + 15) + .5); bool within = false; fd = 1e9; vec2 A = vec2(gf(c), gf(c + 1)), A0 = A; for (int k = 0; k < m; k++) { vec2 B = k + 1 < m ? vec2(gf(c + k * 2 + 2), gf(c + k * 2 + 3)) : A0, d = B - A, e = p - A; if ((A.y > p.y) != (B.y > p.y) && e.x < d.x * e.y / d.y) within = !within; float L = dot(d, d), r = length(e - d * sat(dot(e, d) / L)); if (r < fd) { fd = r; along = dot(e, d) / sqrt(L); } A = B; } if (within) return o; }
   return -1; }
+#ifdef REGION
+// Patches without edges. Whatever has no rows, grass above all, must not show the squares it was reckoned in.
+#define CLUMP(a, b, row) sat((D[3] < 1. ? noise((a) * 1.3, (row) * 5.7, 84.) : noise((a) * 1.1, (b) * 1.1, 84.)) * 1.7 - .35)
+#define TUFT(p, most) .6 * sat(((most) * 1.1 - sat(noise((p).x * 1.9, (p).y * 1.9, 86.) * 2. - .5)) * 5.)
+#else
+#define CLUMP(a, b, row) h3(floor((a) * 1.7), row, 84.)
+#define TUFT(p, most) (h3(floor((p).x * 2.1), floor((p).y * 2.1), 86.) < (most) ? .6 : 0.)
+#endif
 vec3 crop(int o, vec2 p, float fd, float along, out float tall) { float D[24]; for (int k = 0; k < 24; k++) D[k] = gf(o + k); bool head = fd < D[17]; float a = head ? along : p.x * D[0] + p.y * D[1], b = head ? fd : p.y * D[0] - p.x * D[1], seed = D[16], f = fbm(p.x * .5, p.y * .5, 71.), big = fbm(p.x * .045 + seed, p.y * .045, 81.), n = noise(p.x * 1.3, p.y * 1.3, 82.), s = h3(floor(p.x * 6.), floor(p.y * 6.), 83.) - .5;
 #ifdef REGION
-  f = mix(.5, f, .55); s *= .5; big = mix(.5, big, .8); // from above a field is one even colour
+  f = mix(.5, f, .55); s = (noise(p.x * 2.7, p.y * 2.7, 83.) - .5) * .55; big = mix(.5, big, .8); // from above a field is one even colour
 #endif
-  float q = b / D[2] + (n - .5) * .22, row = floor(q), r = abs(fract(q) - .5) * 2., thin = sat((big - .5) * 5.) * D[6], clump = h3(floor(a * 1.7), row, 84.), strip = D[7] > 0. ? .9 + .2 * h3(floor(b / D[7]), seed, 85.) : 1., on = sat((D[3] * 1.15 - r) * 4. + .5) * sat((clump - thin * .9) * 8. + 1.);
+  float q = b / D[2] + (n - .5) * .22, row = floor(q), r = abs(fract(q) - .5) * 2., thin = sat((big - .5) * 5.) * D[6], clump = CLUMP(a, b, row), strip = D[7] > 0. ? .9 + .2 * h3(floor(b / D[7]), seed, 85.) : 1., on = sat((D[3] * 1.15 - r) * 4. + .5) * sat((clump - thin * .9) * 8. + 1.);
 #ifdef REGION
   // Rows finer than the points of the map would turn into false stripes: from far off, only their mean is left.
   float far = smoothstep(.22, .5, fwidth(p.x) / D[2]); r = mix(r, .5, far); on = mix(on, min(1., D[3]) * (1. - .5 * thin), far); row = mix(row, seed, step(.5, far));
 #endif
-  float ks = (.66 + .5 * f + .3 * s) * (1. + D[4] * (r - .5)) * strip, kp = (.6 + .5 * f + .36 * s + .22 * (clump - .5)) * (.86 + .3 * big) * (D[3] < 1. ? 1.1 - .25 * r : 1.) * strip; vec3 A = mix(vec3(D[8], D[9], D[10]) * ks, vec3(D[11], D[12], D[13]) * kp, on); if (h3(floor(p.x * 2.1), floor(p.y * 2.1), 86.) < D[22] * sat((big - .3) * 3.)) A = mix(A, vec3(D[19], D[20], D[21]), .6);
+  float ks = (.66 + .5 * f + .3 * s) * (1. + D[4] * (r - .5)) * strip, kp = (.6 + .5 * f + .36 * s + .22 * (clump - .5)) * (.86 + .3 * big) * (D[3] < 1. ? 1.1 - .25 * r : 1.) * strip; vec3 A = mix(vec3(D[8], D[9], D[10]) * ks, vec3(D[11], D[12], D[13]) * kp, on); { float tuft = TUFT(p, D[22] * sat((big - .3) * 3.)); if (tuft > 0.) A = mix(A, vec3(D[19], D[20], D[21]), tuft); }
   float g = sat((D[18] - fd + (n - .5) * 1.1) * 2.2 + .5); tall = mix(D[5] * min(1., D[3]) * (1. - .8 * thin), .3, g); return mix(A, MEADOW * (.62 + .5 * f + .3 * s), g); }
 // Graphics drivers paste every function call in full, so noise and material formulas are each written out once: noise in one loop, material in one call at the end.
 // This laptop's driver gives slightly wrong noise when the three octaves are a second loop inside the first, so fbm is called whole.

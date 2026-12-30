@@ -1,6 +1,7 @@
 // The hour and the time of year: where the sun stands, and what colour its light and the sky's are. Pure, so anybody may ask.
 // skyAt(hour 0..24, month 0..12) -> { sun: direction towards the sun, or the moon at night; up: how high the true sun is, in degrees; L: the same numbers as LIGHT in buildings/light.mjs }
-// L.lamp: street lamps, L.win: how bright lit windows are, L.occ: what share of them is lit.
+// L.lamp: street lamps, L.win: how bright lit windows are. L.rooms: what share of the windows is lit, [downstairs, upstairs, in inns, in works].
+// It is 1904: an oil lamp on the kitchen table and a candle on the stairs. A house has one or two windows lit, more of them upstairs towards bedtime, and by eleven it is dark. The inns shut at ten.
 import { LIGHT } from '../../buildings/light.mjs';
 const D = Math.PI / 180, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const LAT = 54, SHOWN = 46, SWING = 12; // the days are as long as they are at 54 degrees north, but the sun stands as if a little further south, so that winter noon isn't all shadow
@@ -8,7 +9,7 @@ export const NOONISH = 14; // the hour a game opens at: the sun behind the left 
 
 // What the light looks like by the height of the sun, in degrees. Between two rows it is mixed.
 const N = LIGHT.day, ROWS = [
-  [-14, { sun: [.25, .335, .55], sky: [.17, .215, .375], lamp: 1.2, win: 1, refl: .1, sat: .98, sharp: .22 }],
+  [-14, { sun: [.31, .41, .66], sky: [.205, .255, .43], lamp: 1.2, win: 1, refl: .1, sat: .98, sharp: .22 }],
   [-7, { sun: [.12, .17, .32], sky: [.205, .25, .42], lamp: 1.15, win: 1, refl: .22, sat: 1, sharp: .2 }],
   [-3, { sun: [.0, .0, .0], sky: [.5, .55, .86], lamp: .9, win: .9, refl: .42, sat: 1.05, sharp: .2 }],
   [0, { sun: [5, 2.5, 1.15], sky: [.86, .86, 1.12], lamp: .5, win: .6, refl: .6, sat: 1.1, sharp: .18 }],
@@ -23,8 +24,14 @@ export function skyAt(hour, month) {
   let h = ((hour - 12.1 + 36) % 24) - 12; const sg = h < 0 ? -1 : 1, a = Math.abs(h), H = sg * (a < long ? a / long * half : half + (a - long) / (12 - long) * (Math.PI - half)); // long: hours from noon to sunset
   const place = H => { const s = Math.sin(SHOWN * D) * Math.sin(tilt) + Math.cos(SHOWN * D) * Math.cos(tilt) * Math.cos(H), up = Math.asin(s), east = -Math.cos(tilt) * Math.sin(H), north = (Math.sin(tilt) - Math.sin(SHOWN * D) * s) / Math.cos(SHOWN * D); return { up: up / D, az: Math.atan2(east, north) }; }, { up, az } = place(H), L = lightAt(up);
   // Early to bed: windows go out through the evening, and a few come on before dawn.
+  const row = L => { let i = 1; while (i < L.length - 1 && hour > L[i][0]) i++; const [a, A] = L[i - 1], [b, B] = L[i]; return A + (B - A) * cl((hour - a) / (b - a)); };
+  L.rooms = [
+    row([[0, .006], [4.6, .01], [5.4, .16], [6.5, .3], [8, .24], [9.5, .12], [15, .12], [16.5, .34], [18, .46], [20.5, .44], [21.4, .28], [22.2, .08], [23, .012], [24, .006]]),
+    row([[0, .008], [4.6, .02], [5.3, .14], [6.4, .16], [7.5, .06], [9, .02], [17, .05], [19.5, .11], [20.8, .22], [21.6, .3], [22.3, .15], [23, .025], [24, .008]]),
+    row([[0, .02], [6, .1], [11, .3], [16, .6], [18, .86], [21.7, .9], [22, .4], [22.3, .1], [23, .03], [24, .02]]),
+    row([[0, .02], [5.4, .02], [5.9, .8], [8, .9], [16, .9], [17.8, .85], [18.3, .12], [19, .04], [24, .02]])];
   const lit = [[0, .1], [1, .05], [4.5, .06], [5.5, .4], [7, .6], [9, .5], [15, .45], [17, .75], [20.5, .72], [22, .45], [23, .2], [24, .1]]; let i = 1; while (hour > lit[i][0]) i++; L.occ = lit[i - 1][1] + (lit[i][1] - lit[i - 1][1]) * (hour - lit[i - 1][0]) / (lit[i][0] - lit[i - 1][0]);
   // At night the moon, high and to one side, so shapes still read. The change comes while neither gives any light.
   // Mornings are cooler and clearer than evenings.
-  if (h < 0 && up < 24) { const k = cl((24 - up) / 16) * (up > -3 ? 1 : 0); L.sun = L.sun.map((v, i) => v * (1 + k * [-.12, .02, .34][i])); L.sky = L.sky.map((v, i) => v * (1 + k * [-.04, .02, .06][i])); } const day = up > -3, e = day ? Math.max(8.5, up) * D : 42 * D, z = day ? az : -118 * D; return { sun: [Math.sin(z) * Math.cos(e), Math.cos(z) * Math.cos(e), Math.sin(e)], up, day, L };
+  if (h < 0 && up < 24) { const k = cl((24 - up) / 16) * (up > -3 ? 1 : 0); L.sun = L.sun.map((v, i) => v * (1 + k * [-.12, .02, .34][i])); L.sky = L.sky.map((v, i) => v * (1 + k * [-.04, .02, .06][i])); } L.round = hour > 12 ? cl((3.5 - up) / 6.5) : cl((1.5 - up) / 4); const day = up > -3, e = day ? Math.max(8.5, up) * D : 42 * D, z = day ? az : -118 * D; return { sun: [Math.sin(z) * Math.cos(e), Math.cos(z) * Math.cos(e), Math.sin(e)], up, day, L };
 }

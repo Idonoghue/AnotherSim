@@ -45,6 +45,11 @@ One question: **is the everyday economy fun when nobody is there making things u
   - *`building.state.shut`:* a shop shut while the family still lives over it, or a school whose teachers were not paid. `lit(building)` in `sim/index.mjs` says whether anybody is trading in a shop. No kit draws it yet.
   - *`world.econ.crew`:* `{ staff, water, schools, roads }`, the part of each at work, 0 to 1. It falls when they aren't paid. `marks`: the months in the last five years when we left somebody unpaid, which lenders count. *Roads (sim):* `road.wear` moves every month, 0 sound to 1 mud, and streets with `road` set follow it, `.2` worse. That isn't logged, so a bake shows it only when made again.
   - *What `trade/` leaves for `sim/`:* `firm.keep = hands` while an owner has promised to keep that many on, and `plot.lease = { to, until }` while a plot is let.
+  - *Owners (`sim/owners.mjs`):* `temper(world, party) -> { careful, building, grasping, generous, restless, rooted, age, bent, also, says }`, settled by the seed; `says` is a sentence. `world.econ.owners[party] = { did: [{ t, k, text, why }], shares, ... }`: what each has done with money and why, oldest first, written to follow the name ("built a barn in Cray"). `econ.forSale`: `[{ building | field, from, price, t }]`, what somebody short of money is selling.
+  - *Also on a firm (sim):* `carts` (how many of its own, or none), `hours` (.8 while on a four-day week), `shift`, `fair`, `halfday`, `partners: { party: share }`, `seeking` (looking for a partner since), `larder` (materials bought ahead), `barns` on farms, `rust` on a works standing shut (its machines get cheaper, 1 to .35). A building with `own: true` is its owner's own villa and pays no rent; one named `Reading room` is that. A church given a window has `state.window`, the year.
+  - *Farms, one by one (`sim/farms.mjs`):* `farms(world, place) -> [{ id, name, place, building, ha, wet, high, field, km, fields }]`, from `world.farms` when it is there and otherwise from the farmyards; a `name` in `world.farms` is used. `farmName(world, farmOrBuildingId)`. `econ.farms[id] = { drained, parts: { wet | high | fair: { use: 'cows' | 'stock' | 'let' | 'fruit', ha, since } } }`. Land that changes is given again to `addField` under its own id, as `pasture`, or with `kind: 'orchard'`, so the log says `field`. The money is still the place's.
+  - *`ready(world)` (`sim/index.mjs`):* measures the free plots, a few tenths of a second. `start()` does it. **Call it after loading a saved game**, or the first month does.
+  - *Works can change hands:* the part `works` (`{ k: 'works', works: firmId }`, on our side only) makes over a works of ours. A letter is one of `short fall road idle rates plots works ahead`.
 - `trade/web.mjs`: `flows(world, where?)`: every good's price, made, used, brought in, sent out, who makes it, and what would be worth making and why not.
 - `trade/offers.mjs`: `parts`, `reckon(world, offer) -> { answer, worth, why: [...] }`, `make(world, offer)`, `due(world)` monthly. The answer comes from the other side's own books.
   - `due(world)` goes once a month, after `month(world)` or as its `due` hook; either works, and a second call in the same month does nothing. It returns `[{ t, kind, text, to, bargain?, letter? }]`, ready to show as news.
@@ -113,7 +118,7 @@ swap("    wilds(x, y, pz, n, bd,", "    if (field(g, x, y, bd, A)) return;\n    
   - The water level in `region.mjs` steps along x = `WEIR_X`, which is 21 degrees off straight across the river, so `raiseWeir` slants the crest by `thing.a` to lie on that step. If the step ever follows the river instead, set `thing.skew = 0`. `thing.drop`, `thing.seed` and `thing.work` are read if present.
   - It draws its own water from 1.7 m above the crest to about 13 m below, a few centimetres over the river's. Its walls reach 6 m into each bank.
 - **Damage** for these kits is `kits/works-ruin.mjs`, a lighter copy of `buildings/ruin.mjs`. The shared one made 841,000 triangles of an old pit; this makes about 80,000.
-- Triangles at full size, near and at `thin: .25`: mill 13,000 to 18,000 and 10,000, pit 25,000 to 26,500 and 18,000, kiln 8,000 to 9,000 and 5,000, foundry 9,700 and 6,300, brewery 15,000 and 8,000, market in Marrable 36,000 and 14,000 full, 8,000 and 5,000 at a tenth, farmyard 8,000 and 5,000, barn 2,100 and 1,100, weir 2,500 to 3,000.
+- Triangles at full size, near and at `thin: .25`: mill 13,000 to 18,000 and 10,000, pit 25,000 to 26,500 and 18,000, kiln 8,000 to 9,000 and 5,000, foundry 9,700 and 6,300, brewery 15,000 and 8,000, market in Marrable 40,000 and 15,000 full, 12,000 and 5,000 at a tenth, farmyard 8,000 and 5,000, barn 2,100 and 1,100, weir 2,500 to 3,000.
 - `node kits/look-works.mjs check`, `region`, `look`, `states`, `sizes`, `far`, `weir`: pictures and tests without a browser.
 
 - Where streets of different kinds meet, the better paving runs through (setts, brick, cobbles, flags, planks, gravel, cinder, dirt, earth, in that order) and the other stops at its edge. Ruts run on where two pieces of the same class and surface meet end to end.
@@ -147,7 +152,8 @@ Browser-safe and repeatable. Heights come from the `h(x, y)` you pass. `lod: 0` 
 
 - **Its plot is what is left of its block** when the plots round the edge are taken out: many-sided, with bends inwards. `plot.poly` and `plot.street` as for any plot, so test with `inPoly`, never with the middle of its corners, which may lie outside.
 - **`marketPlan(outline, streets, seed) -> plan`**: outline counter-clockwise in the place's frame, streets a flag per edge (`plot.street`), seed `building.seed`. Pure, repeatable, browser-safe, remembers the last few. Easier: **`planOf(world, buildingId)`**. Everything in it is in the place's own frame, metres:
-  - `lanes: [{ pts: [[x, y], ...], w, kind, main }]`: middle lines. `kind` is `row`, `cross`, `ring` (round the hall) or `way` (in from a gap). `main: true` on the wider way for carts. They join up: ends and crossings lie on each other within a metre.
+  - `lanes: [{ pts: [[x, y], ...], w, kind, main }]`: middle lines. `kind` is `row`, `cross`, `ring` (round the hall) or `worn`. Rows are straight and lie on the large open ground only. `worn` ways are older: smooth curves (many points) from every way in to the cross and the hall, and `ws`, one width per point, says how wide each is there; its `w` is the narrowest. `main: true` on the way for carts. Where two lanes meet they share a point.
+  - `isles: [{ x, y, r, kind: 'tree' | 'pump' }]`: what a worn way parts round.
   - `entrances: [{ x, y, a, w, main }]`: on the street edge; `a` points in.
   - `pitches: [{ x, y, a, w, d, trade, rank, corner }]`: `x, y` is the middle of the pitch, `w` its front, `d` its depth. `a` is the direction of its front, with the pitch on the left, as a building stands on its street. A customer stands at `[x + Math.sin(a) * (d / 2 + .5), y - Math.cos(a) * (d / 2 + .5)]` and the trader at `[x - Math.sin(a) * d * .3, y + Math.cos(a) * d * .3]`.
   - `rank` 0 is the best pitch. **Taken are those with `rank < takenOf(plan, building.state)`.** A change of `filled` adds or takes away single stalls and moves nothing.
@@ -158,6 +164,62 @@ Browser-safe and repeatable. Heights come from the `h(x, y)` you pass. `lod: 0` 
 - **The number behind it** (`sim/market.mjs`, one line in `sim/index.mjs`): farms, makers without a shop and hawkers weigh what a pitch brings against its due, the road there and their time. `world.econ.market = { due, at: { <place>: { building, pitches, taken, want, each, dues, from: [{ what: 'farms' | 'makers' | 'hawkers', place, who, n }] } } }`: `due` is pounds a month for a pitch, `each` what a stall takes in a month, `dues` what they paid us last month. `state.filled` follows `taken` in steps of two stalls or more.
 - **`dues { due }`** in `sim/acts.mjs`, quoted like the others: `'pitches taken now'`, `'would be taken'`, `'comes in now'`, `'would come in'`. Paper: it wants a slider beside Rates, 0 to 2 pounds in steps of .05 (a shilling), and the inspector can show `taken` of `pitches` and `from`.
 - Pictures and tests: `node kits/look-market.mjs check | flat | world [seed] [filled] | shape <name>`.
+
+## Third round (30 December): who owns what
+
+The user played the second round. The table here replaces the one below; the joins below still hold.
+
+| Job | Owns |
+|---|---|
+| **Look** | `../buildings/`, `view/` except `view/life*.mjs`, `world/scape.mjs`, `world/green.mjs`, `world/bake.mjs`, `kits/land.mjs`, `kits/land-ground.mjs`, `kits/land-lines.mjs`. The only job that draws the six places again for everybody |
+| **Country** | `world/region.mjs`, `roads.mjs`, `route.mjs`, `make.mjs`, `lay.mjs`, `extend.mjs`, `shape.mjs`, `kits/works-farm.mjs`, `raise.mjs`: fields, farms, and where everything stands |
+| **Market** | `kits/market.mjs`, `kits/market-plan.mjs`, `kits/look-market.mjs`, `sim/market.mjs` |
+| **Settling** | the other `kits/homes*.mjs` and `kits/works*.mjs`, `kits/years.mjs`, `sim/settling.mjs` |
+| **Life** | `life/`, `view/life*.mjs`, `kits/land-things.mjs`, `world/things.mjs` |
+| **Paper** | `page/`, `trade/*panel.mjs`: how it looks and works |
+| **Words** | every sentence the player reads, wherever it is written: `trade/mind.mjs`, `terms.mjs`, `offers.mjs`, the news and the `why` in `sim/`, `page/words.mjs`. Words only: no sums and no rules |
+
+| **Owners** | what people do with money, plenty or want: the sums and rules in `sim/` (but not `market.mjs`, `settling.mjs`) and in `trade/mind.mjs`, `terms.mjs`, `offers.mjs`. The words there are Words' |
+| **Surfaces** | how buildings look close to: the wall, roof, window, door and trim cases of `shade()` in `../buildings/glsl.mjs` and `shade.mjs`, what `overgrown()` does with them, corner and contact shade in `../buildings/orbit-shaders.mjs`, and `skin`, `light`, `door`, `ledge`, `gable`, `hip`, `chimney`, `attic`, `dormer` and `paints` in `kits/homes-parts.mjs` and their fellows in `kits/works-parts.mjs`. Look keeps the rest of those shader files, Settling the rest of those kits: both read the file again before saving |
+
+`record.mjs` belongs to nobody: ask the coordinator. Everybody else tests on the processor or with a private bake (`bake(world, place, { name })`), and never writes `out/bake-1-*.bin` or `out/world-1.json`.
+
+**Rules, not arrangements** (the user asked): nothing in the region should be typed in by hand if a rule could find it. A place's name, its size and what it lives by may be given; where a mill, a farm, a church or a field lies should be worked out from water, ground, roads and neighbours.
+
+## Nothing may look low-poly
+
+The user's words: the stalls are "veering toward the low-poly", "which is about the exact opposite style I'm going for". People, trees and above all winter trunks too. The brick and slate of the houses are the measure: a rich, textured, weathered, slightly painterly world.
+
+**Read the skill `not-low-poly` (`.claude/skills/not-low-poly/SKILL.md`) before making anything that is drawn, and run `node kits/flat-check.mjs [kit]` before calling it done.** The report shows the worst part enlarged, beside a brick house, and the lines of that check.
+
+- **No surface of one flat colour**, near or far. `plain` is for things under about 10 cm. Everything else has a material with grain, weave, wear, dirt and variation of its own. If the right one doesn't exist, ask Look for it.
+- **No visible facets.** Round things are lit round (smooth normals), however few triangles they have. Outlines are broken: sag, fray, lean, bulge, overhang.
+- **Nothing exactly straight, upright, level or repeated.** Cloth hangs, timber warps, posts lean, trunks bend and fork.
+- **Heaps are heaps**: vegetables, coal, straw, crockery read as many small things, not as a box or a cone with a colour.
+- **Texture before triangles.** Detail belongs in the shader or in cut-out cards; triangle limits stay.
+- Judge at 5, 9 and 15 pixels a metre in the live renderer, beside a brick house. If the thing looks like a toy next to it, it isn't done.
+
+**Finished, by the user's word: change nothing without asking the coordinator.** Roofs of slate, tile, shingle and corrugated iron as in `out/surfaces/roofs-*.png` ("exactly as is"); the look of brick; the market's stalls.
+
+**Materials** (Look's; installed 29 December, first version). `s.material({ type, c, c2, age, ...settings })`: `c` and `c2` linear colours (`srgb(0x...)`), `age` 0 new to 1 worn. What is left out has a sensible value. The shader is in `../buildings/stuff.mjs`, whose head says the same as this table; the slow tracer draws the colours without the bumps.
+
+| type | for | settings (and what they are if left out) |
+|---|---|---|
+| `canvas` | awnings, tilts, sacks | `stripe: 0` metres a stripe, in `c2`; 0 is plain. Seams, sagging light, rain stains |
+| `cloth` | clothes, hanging goods, blankets | `fold: .12` metres from fold to fold, `check: 0` metres of a check in `c2` |
+| `bark` | trunks, limbs, logs | `ridge: .8` from 0 smooth (beech) to 1 deep (oak), `moss: .35` in `c2`, on the north side and low down. Give the limb's `axis` |
+| `wicker` | baskets, hampers, hurdles | `row: .035` metres a row |
+| `hide` | horses, cattle, sheep | `patches: 0` share in `c2`, `wool: 0`; 1 for a fleece |
+| `heap` | vegetables, coal, fish, straw, crockery, brick | `size: .09` metres of one thing, `long: 0` round to 1 like a carrot or a fish, `leafy: 0` share that is green tops. Colours lie between `c` and `c2` |
+| `rough` | crates, barrels, posts, trestles, old boards | `board: .18` metres a board, 0 for one piece |
+| `pots` | glazed crocks and jars | `drip: .05` metres the glaze `c2` has run down from the rim, `rim: 0` how high the rim is in the frame the kit draws in when it makes the material |
+
+- **Which way it runs**: `dir`, an angle in the frame the kit is drawing in, along the front of the thing (stripes and seams cross it, boards follow it); or `axis: [x, y, z]` for anything standing at an angle, a pole, a barrel, a limb. Both turn with the kit, the plot and the bake.
+- **Round things**: `const n = s.n; ...draw...; s.smooth(n)` lights everything drawn since `n` smoothly over every edge blunter than 55 degrees; `s.smooth(n, 80)` for a dome of few faces. Or put `round: 1` (or the angle) in the material. Eight sides are enough for a barrel, seven for a trunk. Call it after drawing and before anything that copies the scene. The normals are worked out when the model is packed, so bending, turning, settling, far copies and bakes keep them. It costs no memory and no triangles.
+- **Leaves**: a triangle with a `leafSeed()` is now **a card, cut out in the shader to a disc of many small leaves**. Its corners are invisible, so it has to be bigger than the leaves you want: draw it with `card(s, r, p, n, e, mat, seed)` from `../buildings/greenery.mjs` (`p` the middle, `n` the way it faces, `e` the size). For a plain solid piece that only takes the season's colours, use `leafSeed(...) - SOLID` (`../buildings/leaf.mjs`). Whole plants: `garden()`, `shrub()`, `fir()`. Kinds for the autumn now include `creeper` (crimson from mid September, bare by November) and `wisteria` (pale yellow, bare in winter).
+- **Things that move** have a cheaper function of their own in `view/life-gl.mjs`, with two calls of noise at most.
+- To try something in the live picture beside a brick house, see `out/look/stuff-look.mjs`.
+- **Roofs** (Surfaces; `../buildings/facing.mjs`): `shingle` is slate, tile, stone slate or wooden shingle by its colour, `corr` corrugated iron, both in true sizes and with relief. The kit's colour is only a hint: slate is drawn a quiet grey. In the live view a building's patterns are counted from a spot near its middle, kept in its row of the place table (`make()` in `view/town.mjs`). A material marked `real` tells the slow tracer to draw the same roofs; `M()` in both `*-parts.mjs` files does it.
 
 ## Second round: Look, Life and Paper
 
@@ -180,6 +242,8 @@ The first round is committed on the branch `first-playable`. Five jobs follow. T
   - `settling(world, census)` is the only thing that writes them, once a month, at most three changes in a place. `building.lived` is its own running count, kept only while a plot has something to gain. For a works a year means a year at full output, so a pit's tip goes by the coal raised.
   - A kit always draws its whole plot with the same dice, then `years.mjs` takes out, cuts short or shrinks what isn't due. So nothing else moves. In the home kits every `Y.` piece does this by itself (`when: [from, to]` in years, `[0, 0]` if the builder left it); in a works kit call `c.grow()` after `start()`, then `const n = c.mark(); ...draw...; c.due('name', from, to, n)`. A works kit that doesn't call `c.grow()` stands complete from the first day, as the market does.
   - Money: what a builder would quote for stands from the first day. The rest is people's own work, or comes out of the repairs and upkeep already paid each month.
+  - `c.due(name, from, to, n, 0, eaves)`: with the height of its eaves, a building goes up in three stages. In the home kits `staged()` in `kits/years.mjs` does the same.
+  - **Walls that age** (`kits/weather.mjs`): `raise()` passes `setting(poly, a)` -> `{ turn, damp, town }` to the kits. A home kit lists its walls in `st.walls`, and `clothe()` then adds ivy, creeper, wisteria, vines and roses by material, side, damp and years, green on the north side, soot on the stacks and mended patches. Every leaf on a wall goes through `sprig()`. In a works kit: `onHouse(c, wall)` just before `neglect()`. None of it means neglect.
   - To take washing or hens out of the models: `LEAVE.washing = 1`, `LEAVE.hens = 1` in `kits/homes-yard.mjs`.
   - Look at it: `node kits/look-homes.mjs years|story|grow <kit>`, `fresh cottage 0,2,5,15`, `node kits/look-works.mjs years|grow <kit>`, `node sim/settling-check.mjs [seed] [years]`.
 - **One clock.** `view.run(on)` says whether the game's time runs, and `stage.now` counts seconds only while it does. Everything that moves by itself (carts, people, beasts, smoke, water, leaves, washing) reads `stage.now` and no other clock. **In a pause everything stands still** and the picture settles; play goes on from the same spot. The camera and the sliders still work in a pause. `page/test-days.mjs` checks it.

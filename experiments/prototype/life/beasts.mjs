@@ -31,6 +31,6 @@ export class Beasts {
         const face = q => mix(h, i, q + 900) * 6.283, turn = (p, q, e) => { let d = q - p; d -= Math.round(d / 6.28318) * 6.28318; return p + d * e; }, way = far > .5 ? Math.atan2(B[1] - A[1], B[0] - A[0]) : face(k - 1), a = far > .5 ? at < go ? turn(face(k - 1), way, ease(at, go - 4, go)) : turn(way, face(k), ease(at, go + dur + 1, go + dur + 7)) : turn(face(k - 1), face(k), ease(at, go, go + 7));
         // Lying down lasts through the quiet end of one stretch and the start of the next.
         const rest = q => mix(h, i, q + 40) < K.lie, end = go + dur + 12, lying = Math.max(rest(k - 1) ? 1 - ease(at, Math.max(0, go - 9), Math.max(3, go - 5)) : 0, rest(k) ? ease(at, end, end + 4) : 0), beat2 = Math.sin(t * .11 + mix(h, i, 6) * 40) + .5 * Math.sin(t * .043 + i), graze = moving || lying > .02 ? 0 : ease(beat2, -.75, -.35) * ease(Math.abs(at - go), 1, 4) * (at > go ? ease(at, go + dur, go + dur + 3) : 1);
-        life.put(m, H.kind, x, y, life.height(x, y), a, k * 7.3 + i + s, moving, 0, lying > .01 ? -lying : graze, b.coat, undefined, undefined, b.size * size); shown++; } } this.stats.shown = shown;
+        life.put(m, H.kind, x, y, life.height(x, y), a, k * 7.3 + i + s, moving, 0, lying > .01 ? -lying : graze, b.coat, 0xff000000 | (b.i + 1) * 2654435 & 0xffffff, undefined, b.size * size); shown++; } } this.stats.shown = shown;
   }
 }

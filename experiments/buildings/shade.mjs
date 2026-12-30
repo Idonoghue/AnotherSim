@@ -1,4 +1,5 @@
 // Procedural materials, evaluated at the hit point in metres. No image textures anywhere.
+import { STUFFS, stuffed } from './stuff.mjs'; import { faced } from './facing.mjs';
 const h3 = (x, y, z) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647 ^ 0x5bd1e995); h = Math.imul(h ^ (h >>> 13), 1274126177); h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const sm = t => t * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 export function noise(x, y, z) {
@@ -20,6 +21,8 @@ export function drip(u, z, top, wet) {
 export const WET = new Set(['brick', 'stone', 'clap', 'conc', 'corr', 'plain']); // on walls of these, a triangle's seed holds the height of the roof edge above it
 // opts.tex: patterns on; opts.age: weathering on. Writes linear albedo to o[0..2]; o[3] = window mask, o[4] = reflectivity.
 export function shade(m, px, py, pz, nx, ny, nz, seed, opts, o) {
+  if (STUFFS[m.type]) { o[3] = 0; o[4] = m.type === 'pots' ? .12 : 0; return stuffed(m, px, py, pz, nx, ny, nz, seed, noise, fbm, h3, o); }
+  if (opts.real && opts.tex && (m.type === 'shingle' || m.type === 'corr')) { o[3] = 0; o[4] = 0; return faced(m, px, py, pz, nx, ny, nz, noise, fbm, h3, o); }
   let r = m.c[0], g = m.c[1], b = m.c[2]; o[3] = 0; o[4] = m.refl || 0;
   const wall = Math.abs(nz) < .5, u = nx * nx > 1e-4 && ny * ny > 1e-4 && wall ? py * nx - px * ny : Math.abs(nx) > Math.abs(ny) ? py : px, z = pz - m.org[2];
   let k = 1;

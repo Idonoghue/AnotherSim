@@ -1,8 +1,8 @@
 // Offers and bargains between the Administration and any owner. This is the front door of the job: terms.mjs says what an offer can be, mind.mjs what they make of it, and here it is sent, signed, carried out month by month, broken, or brought to us in a letter.
-import { sell } from '../record.mjs'; import { low, many } from './goods.mjs';
-import { US, RANK, clamp, sum, last, nameOf, owners, firmsOf, lastRow, inputs, bank, move, lendOut, callIn, loan, loanReceipts, hold, ground, monthsDone, seen, price as costs } from './books.mjs';
-import { when, say, exact, plural, share, tidy, Cap, trade, kept, live, about, several, plain, options, sentence, lasts, able, blocks, OWN, roadName } from './terms.mjs';
-import { books, weigh, least, three, running, mix, picks, roadGain, reckon, whole } from './mind.mjs';
+import { sell } from '../record.mjs'; import { temper, wishes, given, handOver, worksWorth } from '../sim/owners.mjs'; import { low, many } from './goods.mjs';
+import { US, RANK, clamp, sum, last, nameOf, owners, firmsOf, lastRow, inputs, bank, move, lendOut, callIn, loan, loanReceipts, hold, ground, freePlots, monthsDone, seen, price as costs } from './books.mjs';
+import { when, say, exact, plural, share, tidy, Cap, trade, kept, live, about, several, plain, options, sentence, lasts, able, blocks, OWN, roadName, sure } from './terms.mjs';
+import { books, weigh, least, three, running, mix, picks, roadGain, reckon, whole } from './mind.mjs'; import { write, docket, brief } from './letters.mjs'; import { answer } from './replies.mjs'; import { print } from './gazette.mjs';
 export { when, parts, options, optionFor, sentence, habits, sure, plain, able, trade, roadName } from './terms.mjs'; export { reckon } from './mind.mjs'; export { owners } from './books.mjs';
 
 // ---- Talking ------------------------------------------------------------------------------------------------------------------
@@ -11,9 +11,9 @@ const TRIES = 3, REST = 3, key = o => o.firm ? `${o.to}|${o.firm}` : o.to, same 
 export function talk(w, to, firm) { const k = w.trade?.talks?.[key({ to, firm })]; return k && w.t - k.t < REST ? { ...k, left: TRIES - k.tries, until: k.t + REST } : { t: w.t, tries: 0, best: null, terms: null, left: TRIES, until: w.t }; }
 // Send it. Yes signs it there and then. Returns { ok, answer, bargain?, why?, left }.
 export function send(w, offer) {
-  const o = whole(structuredClone(offer)), a = able(w, o); if (!a.ok) return a; const T = trade(w), k = talk(w, o.to, o.firm), theirs = same(o, k.terms); if (k.left <= 0 && !theirs && !letter(w, o)) return { ok: false, why: `${nameOf(w, o.to)} won't hear any more about it before ${when(w, k.until - w.t)}.`, left: 0 };
-  const l = letter(w, o), r = reckon(w, o, theirs || l ? {} : k); if (r.answer === 'yes' || (l && r.why[0]?.part !== 'cannot')) { const m = sign(w, o, r); delete T.talks[key(o)]; return { ...m, answer: { ...r, answer: 'yes', says: r.answer === 'yes' ? r.says : 'Agreed, as I wrote.'.replace('I', plain(w, o.to).i) }, left: TRIES }; }
-  T.talks[key(o)] = { t: k.tries ? k.t : w.t, tries: k.tries + 1, best: Math.max(k.best ?? -Infinity, r.worth), terms: r.terms || null }; return { ok: false, answer: r, left: TRIES - k.tries - 1 };
+  const o = whole(structuredClone(offer)), a = able(w, o); if (!a.ok) return a; const T = trade(w), k = talk(w, o.to, o.firm), theirs = same(o, k.terms); if (k.left <= 0 && !theirs && !letter(w, o)) return { ok: false, why: `${nameOf(w, o.to)} will not hear any more about it before ${when(w, k.until - w.t)}.`, left: 0 };
+  const l = letter(w, o), r = reckon(w, o, theirs || l ? {} : k); if (r.answer === 'yes' || (l && r.why[0]?.part !== 'cannot')) { const m = sign(w, o, r); delete T.talks[key(o)]; return { ...m, answer: { ...r, answer: 'yes', ...answer(w, o, { ...r, answer: 'yes' }) }, left: TRIES }; }
+  T.talks[key(o)] = { t: k.tries ? k.t : w.t, tries: k.tries + 1, best: Math.max(k.best ?? -Infinity, r.worth), terms: r.terms || null }; return { ok: false, answer: { ...r, ...answer(w, o, r, { tries: k.tries, sure: sure(w, o.to) }) }, left: TRIES - k.tries - 1 };
 }
 const letter = (w, o) => { const l = o.from && trade(w).letters.find(l => l.id === o.from && l.state === 'open'); return l && same(o, whole(l.offer)) ? l : null; }; // their own words, unchanged: they stand by them
 export function decline(w, id) { const l = trade(w).letters.find(l => l.id === id); if (l?.state === 'open') { l.state = 'declined'; l.ended = w.t; } return l; }
@@ -34,9 +34,9 @@ function sign(w, o) {
   for (const [side, payer, taker] of sides) for (const p of b[side]) {
     if (p.k === 'lend') { const l = lendOut(w, payer, taker, p.amount, p.rate, o.months, f); p.loan = l?.id; p.borrower = l?.to; p.lender = l?.from; p.left = l?.left || 0; b.paid[payer === US ? 'us' : 'them'] += p.left; }
     if (p.k === 'plots' || p.k === 'let') { for (const i of p.ids) if (p.k === 'plots') sell(w, i, taker, `bargain ${b.id}`); else w.plots[i].lease = { to: taker, until: b.until, bargain: b.id }; }
-    if (p.k === 'road') p.due = w.t + p.by;
+    if (p.k === 'road') p.due = w.t + p.by; if (p.k === 'works') { p.worth = worksWorth(w.firms[p.works]); handOver(w, w.firms[p.works], b.to); }
   }
-  T.bargains.push(b); const l = o.from && T.letters.find(l => l.id === o.from); if (l?.state === 'open' && l.to === b.to) { l.state = 'taken'; l.bargain = b.id; } holds(w); note(w, b, `Signed. ${b.said}`, 'signed'); if (!lasts(b)) { b.state = 'kept'; b.ended = w.t; } return { ok: true, bargain: b };
+  T.bargains.push(b); const l = o.from && T.letters.find(l => l.id === o.from); if (l?.state === 'open' && l.to === b.to) { l.state = 'taken'; l.bargain = b.id; if (l.kind === 'plots') given(w, b.to); } holds(w); note(w, b, `Signed. ${b.said}`, 'signed'); if (!lasts(b)) { b.state = 'kept'; b.ended = w.t; } return { ok: true, bargain: b };
 }
 const undo = (w, b) => { for (const p of [...b.give, ...b.ask]) if (p.k === 'let') for (const i of p.ids) if (w.plots[i].lease?.bargain === b.id) delete w.plots[i].lease; };
 const owing = (w, b, side) => sum(b[side].filter(p => p.k === 'lend').map(p => loan(w, p.loan)?.left || 0));
@@ -63,7 +63,7 @@ function broke(w, b, who, why) {
 export function leave(w, id) { const b = kept(w).find(b => b.id === id && b.state === 'running'); if (!b) return { ok: false, why: 'That bargain is over.' }; return { ok: true, event: broke(w, b, 'us', `We broke our bargain with ${nameOf(w, b.to)}.`) }; }
 
 // Once a month, after sim's month() or from inside it: carry out what is due, see who has kept their word, and hear from owners with something to ask. Returns what happened, newest last.
-export function due(w, { mail = true } = {}) { const clock = w.t; w.t = monthsDone(w); try { return settle(w, mail); } finally { w.t = clock; } }
+export function due(w, { mail = true } = {}) { const clock = w.t; w.t = monthsDone(w); try { const ev = settle(w, mail); w.t = clock; print(w); return ev; } finally { w.t = clock; } }
 function settle(w, mail) {
   const T = trade(w), ev = []; if (T.done != null && T.done >= w.t) return ev; T.done = w.t; if (seen(w) === T.seen || !seen(w).length) { T.seen.push({ t: w.t - 1, world: { ...w.econ.world } }); if (T.seen.length > 240) T.seen.shift(); }
   const filled = new Map(), receipts = loanReceipts(w);
@@ -118,30 +118,45 @@ function settle(w, mail) {
     const f = l.offer.firm && w.firms[l.offer.firm];
     if (w.t >= l.until || (f && (!f.open || !firmsOf(w,l.to).includes(f))) ||
         (l.kind === 'road' && !able(w,l.offer).ok)) l.state = 'lapsed';
-  } if (mail) for (const l of hear(w)) { T.letters.push(l); ev.push({ t: w.t, kind: 'letter', letter: l.id, to: l.to, text: `A letter from ${nameOf(w, l.to)}: ${l.text}` }); } return ev;
+  } if (mail) for (const l of hear(w)) { T.letters.push(l); ev.push({ t: w.t, kind: 'letter', letter: l.id, to: l.to, text: l.brief }); delete l.brief; } return ev;
 }
 function over(w, b) { // the works is gone, or has changed hands: nobody broke their word, and there is nobody to claim from
   const f = firmOfB(w, b), n = f.name; undo(w, b); b.state = 'ended'; b.ended = w.t; holds(w); const d = b.paid.us - b.paid.them; return note(w, b, `${f.open === false ? `${n}'s works has shut` : `${n}'s works has changed hands`}, and our bargain has ended with it.${Math.abs(d) < 1 ? '' : ` We came out ${say(d)} ${d > 0 ? 'down' : 'up'}.`}`, 'broken'); }
 
 // ---- What owners bring to us ----------------------------------------------------------------------------------------------------
 export const letters = (w, id) => (w.trade?.letters || []).filter(l => l.state === 'open' && (!id || l.to === id)), bargains = (w, id) => kept(w).filter(b => !id || b.to === id);
-function hear(w) { // at most two a month, the ones with most at stake, and nobody twice in a year
-  const T = w.trade, out = []; for (const id of owners(w)) { if (T.letters.some(l => l.to === id && w.t - l.t < 12) || live(w, id).length) continue; const firms = firmsOf(w, id).filter(f => f.open !== false && f.books?.length); for (const f of firms.length ? firms : [null]) { const l = cause(w, id, f?.id); if (l) { out.push(l); break; } } }
+// Most months bring nothing. One letter a month, or two if somebody is in trouble, and nobody writes twice in a year. Whoever was refused or not answered waits longer before asking for the same thing: two years, then three
+// About a road they write once. They write again only if something has changed: we broke our word about it, a bridge or a stretch has gone, or four years on it has got a good deal worse
+const again = (w, T, l) => {
+  const L = T.letters.filter(x => x.to === l.to && x.kind === l.kind), t = w.t; if (l.kind === 'road') { const id = l.offer.give[0].road, was = last(L.filter(x => x.offer.give[0].road === id)), r = w.roads[id]; if (!was) return true; return kept(w).some(b => b.state === 'we broke' && b.ended > was.t && b.give.some(p => p.k === 'road' && p.road === id)) || (r.shut && !was.shut) || (t - was.t >= 48 && r.wear > (was.wear ?? .3) + .15); }
+  let n = 0; for (let i = L.length - 1; i >= 0 && L[i].state !== 'taken'; i--) n++; return !L.length || t - last(L).t >= 12 * (n + 1);
+};
+function hear(w) {
+  const T = w.trade, out = []; for (const id of owners(w)) { if (T.letters.some(l => l.to === id && w.t - l.t < 12) || live(w, id).length) continue; const firms = firmsOf(w, id).filter(f => f.open !== false && f.books?.length); for (const f of firms.length ? firms : [null]) { const l = causes(w, id, f?.id, f === (firms[0] ?? null)).filter(l => again(w, T, l)).sort((a, b) => b.stake - a.stake)[0]; if (l) { out.push(l); break; } } }
   // Several works can use the same road. Only the strongest proposal
   // belongs in the post while an improvement is still under discussion.
-  const roads = new Set(T.letters.filter(l => w.t - l.t < 12 && l.kind === 'road').map(l => l.offer.give[0].road));
+  const roads = new Set(T.letters.filter(l => w.t - l.t < 24 && l.kind === 'road').map(l => l.offer.give[0].road));
   return out.sort((a, b) => b.stake - a.stake).filter(l => {
     if (l.kind !== 'road') return true;
     const road = l.offer.give[0].road;
     if (roads.has(road)) return false;
     roads.add(road); return true;
-  }).slice(0, 2).map(l => { const id = `l${T.next++}`; return { id, t: w.t, until: w.t + 3, state: 'open', ...l, offer: { ...l.offer, from: id } }; });
+  }).filter((l, i) => !i || (i === 1 && ['short', 'fall'].includes(l.kind))).map(l => { const id = `l${T.next++}`, { say, ...L } = { id, t: w.t, until: w.t + 3, state: 'open', ...l, offer: { ...l.offer, from: id } }, { text, open, close, by, used } = write(w, { ...L, say }, several(w, l.to)); return { ...L, text, open, close, by, used, docket: docket(w, { ...L, say }, nameOf(w, l.to)), brief: brief(w, { ...L, say }, nameOf(w, l.to)) }; }); // the words are put together in letters.mjs
 }
-function cause(w, id, firm) {
-  const B = books(w, id, firm), v = plain(w, id), n = B.n, H = 24, base = three(B, H, running(w, id, firm)), good = n && low(n.good), P = base[0].price, falls = n && `${good} ${many(n.good) ? 'fall' : 'falls'} to ${exact(P < 10 ? P : Math.round(P))}`, letter = (kind, stake, text, offer) => { const o = whole({ to: id, ...(firm ? { firm } : {}), months: H, ...offer }), r = weigh(w, o, B, o.months === H ? base : undefined); return !blocks(w, o).length && r.worth >= least(w, o, B) ? { to: id, kind, stake, text, offer: o } : null; };
-  if (n && n.hands >= 3 && base[0].least < -.05 * B.credit) { const need = tidy(clamp(-base[0].least * 1.1, 0, 3 * B.sales)); if (need >= 20) for (const up of [2, 1, 0]) { const l = letter('short', -base[0].least + B.stand * .1, `${v.I} have ${say(B.cash)} in hand and lose money ${n.profit < 0 && base[1].own < 0 ? 'every month' : P < B.quote ? `if ${falls}` : 'in a bad month'}. Lend ${v.me} ${say(need)}, and nobody here goes.`, { give: [{ k: 'lend', amount: need, rate: Math.round((bank(w) * 100 + up) * 4) / 4 }], ask: [{ k: 'keep', hands: n.hands }] }); if (l) return l; } }
-  if (n && n.hands >= 8 && base[0].own < 0 && P < B.quote) { const cut = Math.round(base[0].cut); if (cut >= 3) for (const [s, g] of [[.5, .25], [.6, .25], [.75, .25], [.75, .1]]) { const l = letter('fall', cut * w.econ.wage * 12, `If ${falls}, ${v.i}'ll have to put off about ${plural(cut, 'hand')}. Bear ${share(s)} of what ${v.i} lose and they stay. You'd have ${share(g)} of the good months.`, { give: [{ k: 'bear', share: s }], ask: [{ k: 'keep', hands: n.hands }, { k: 'share', share: g }] }); if (l) return l; } }
-  if (n) { const R = options(w, id, 'give', firm).filter(o => o.part.k === 'road').map(o => ({ o, g: roadGain(w, B.f, n, o.part) })).sort((a, b) => b.g.month - a.g.month)[0]; if (R && R.g.month > .01 * B.sales && R.g.month * 60 > 200) { const amount = tidy(Math.min(R.g.month * 60 * .3, B.cash * .4)); if (amount >= 20) { const l = letter('road', R.g.month * 24, `A better road would save ${v.me} about ${say(R.g.month)} a month on haulage. Improve ${roadName(w, R.o.part.road)} within the year and ${v.i}'ll put ${say(amount)} towards it.`, { months: 18, give: [{ ...R.o.part, by: 12 }], ask: [{ k: 'now', amount }] }); if (l) return l; } } }
-  const idle = B.cash - (n ? 4 * (n.goods + n.wages) * n.size : 24 * B.rent) - 100; if (idle > 400 && B.owing <= 0) { const amount = tidy(Math.min(idle * .5, B.cash * .35, 6000)); for (let rate = Math.ceil(B.save * 400) / 4; rate <= bank(w) * 100 + 2; rate += .25) { const l = letter('idle', amount * .02, `${v.I} have ${say(B.cash)} and no use for all of it. ${v.I}'d lend you ${say(amount)} at ${exact(rate)} per cent.`, { months: 36, give: [], ask: [{ k: 'lend', amount, rate }] }); if (l) return l; } }
-  return null;
+// What they might write about today, all of it: trouble, a road, and whatever sim/owners.mjs says they can't have without us. Each is an offer they would themselves sign
+function causes(w, id, firm, first) {
+  const L = [], T = w.parties[id] && temper(w, id);
+  const B = books(w, id, firm), n = B.n, H = 24, base = three(B, H, running(w, id, firm)), good = n?.good, P = base[0].price, letter = (kind, stake, say, offer) => { const o = whole({ to: id, ...(firm ? { firm } : {}), months: H, ...offer }), r = weigh(w, o, B, o.months === H ? base : undefined); return !blocks(w, o).length && r.worth >= least(w, o, B) ? { to: id, kind, stake, say: { good, ...say }, offer: o } : null; };
+  if (n && n.hands >= 3 && base[0].least < -.05 * B.credit) { const need = tidy(clamp(-base[0].least * 1.1, 0, 3 * B.sales)); if (need >= 20) for (const up of [2, 1, 0]) { const l = letter('short', -base[0].least + B.stand * .1, { at: n.profit < 0 && base[1].own < 0 || P >= B.quote ? 0 : P }, { give: [{ k: 'lend', amount: need, rate: Math.round((bank(w) * 100 + up) * 4) / 4 }], ask: [{ k: 'keep', hands: n.hands }] }); if (l) { L.push({ ...l, stake: l.stake + 1e4 }); break; } } }
+  if (n && n.hands >= 8 && base[0].own < 0 && P < B.quote) { const cut = Math.round(base[0].cut); if (cut >= 3) for (const [s, g] of [[.5, .25], [.6, .25], [.75, .25], [.75, .1]]) { const l = letter('fall', cut * w.econ.wage * 12, { at: P, cut }, { give: [{ k: 'bear', share: s }], ask: [{ k: 'keep', hands: n.hands }, { k: 'share', share: g }] }); if (l) { L.push({ ...l, stake: l.stake + 2e3 }); break; } } }
+  if (n) { const R = options(w, id, 'give', firm).filter(o => o.part.k === 'road').map(o => ({ o, g: roadGain(w, B.f, n, o.part) })).sort((a, b) => b.g.month - a.g.month)[0]; if (R && R.g.month * 60 > 300 && R.g.month > (T && T.building + T.restless > 1 ? .012 : .025) * B.sales) { const amount = tidy(Math.min(R.g.month * 60 * .3, B.cash * .4)); if (amount >= 20) { const l = letter('road', R.g.month * 24, { save: R.g.month }, { months: 18, give: [{ ...R.o.part, by: 12 }], ask: [{ k: 'now', amount }] }); if (l) L.push({ ...l, wear: w.roads[R.o.part.road].wear, shut: !!w.roads[R.o.part.road].shut }); } } }
+  for (const q of first && !id.includes(':') ? wishes(w, id) : []) {
+    if (q.firm && q.firm !== firm) continue;
+    if (q.kind === 'idle' && B.owing <= 0) { const amount = tidy(Math.min(q.amount * .5, B.cash * .35, 6000)); if (amount >= 200) for (let rate = Math.ceil(B.save * 400) / 4; rate <= bank(w) * 100 + 2; rate += .25) { const l = letter('idle', amount * .02, {}, { months: 36, give: [], ask: [{ k: 'lend', amount, rate }] }); if (l) { L.push(l); break; } } }
+    if (q.kind === 'rates') for (const share of [.25, .5, 1]) { const l = letter('rates', n.rates * 48, { was: q.was, now: w.econ.rates }, { give: [{ k: 'rates', share }], ask: [{ k: 'keep', hands: n.hands }] }); if (l) { L.push({ ...l, say0: w.econ.rates, say1: q.was }); break; } }
+    if (q.kind === 'plots') { const P = freePlots(w, US, q.place).slice(0, 2), worth = sum(P.map(p => ground(w, p))); if (P.length && P.some(p => p.use === 'home')) { const amount = Math.max(5, tidy(worth * .35)), l = letter('plots', worth * 2, { worth }, { give: [{ k: 'plots', place: q.place, n: P.length }], ask: [{ k: 'now', amount }, { k: 'keep', hands: n.hands }] }); if (l) L.push(l); } }
+    if (q.kind === 'works') { const g = w.firms[q.works]; for (const part of [.75, .6, .45]) { const amount = tidy(Math.min(q.spare * .8, worksWorth(g) * part)); const l = amount >= 20 && letter('works', amount * .3, { works: g.name, open: g.open }, { months: 12, give: [{ k: 'works', works: g.id }], ask: [{ k: 'now', amount }] }); if (l) { L.push(l); break; } } }
+    if (q.kind === 'ahead') { const o = options(w, id, 'give', firm).find(o => o.part.k === 'buy'); if (o) for (const f of [.95, .97, .99, 1]) { const price = Math.round(n.p * f * 100) / 100, l = letter('ahead', n.sales * .15, { price }, { give: [{ ...o.part, price: n.p > 20 ? Math.round(price) : price }] }); if (l && l.offer.give[0].price) { L.push(l); break; } } }
+  }
+  return L;
 }

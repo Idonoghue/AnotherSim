@@ -39,6 +39,7 @@ export const parts = {
   keep: { group: 'Work', ask: 'Hands kept on', say: (p, v, o, w) => { const f = about(w, o), n = f ? now(w, f).hands : 0; return p.hands >= n && n ? (p.hands > n ? `have ${p.hands} hands at work, ${p.hands - n} more than now` : `keep all ${p.hands} hands on`) : `keep ${p.hands} of ${v.my} ${n} hands on`; } },
   road: { group: 'Something built', give: 'A better road', say: (p, v, o, w) => `make ${roadName(w, p.road)} ${ROADWORD[p.mode]} by ${when(w, p.by)}`, note: () => 'We still have to build it, and pay for it, in time. If it is late we owe them what it was worth.' },
   plots: { group: 'Land', give: 'Give them land', ask: 'Land of theirs', say: (p, v, o, w) => `make over ${plural(p.n, 'plot')} at ${w.places[p.place].name} to ${v.them}`, note: () => 'Any price for it goes in as money.' },
+  works: { group: 'Land', give: 'A works of ours', say: (p, v, o, w) => `make over ${w.firms[p.works]?.name || 'a works'} to ${v.them}`, note: () => 'The building, the machines and what is in its money box. Any price for it goes in as money.' },
   let: { group: 'Land', give: 'Let them land', ask: 'Use of their land', say: (p, v, o, w) => `let ${v.them} have the use of ${plural(p.n, 'plot')} at ${w.places[p.place].name}`, note: () => 'It goes back at the end. Any rent goes in as money.' },
 };
 export const taken = (w, id, k, side, f, firm) => sum(live(w, id).filter(b => !firm || b.firm === firm).flatMap(b => b[side]).filter(p => p.k === k).map(f)); // already promised in bargains still running
@@ -62,14 +63,15 @@ export function options(w, id, side, firm, proposing = false) {
     const left = .5 - taken(w, id, 'share', 'ask', p => p.share, f.id); if (left > .04) add('share', {}, [pc(+left.toFixed(2), Math.min(.25, left))]);
   }
   if (!id.includes(':')) {
+    if (side === 'give') for (const g of Object.values(w.firms)) if (g.owner === US && g.building && (g.open || g.closed != null)) O.push({ part: { k: 'works', works: g.id }, fields: [], group: parts.works.group, name: g.name });
     const plots=freePlots(w,side==='give'?US:id);
     for (const place of Object.keys(w.places)) { const c = plots.filter(p=>p.place===place).length; if (c) for (const k of ['plots', 'let']) add(k, { place }, [{ key: 'n', lo: 1, hi: Math.min(c, 40), step: 1, at: 1, show: v => plural(v, 'plot') }]); }
   }
   return O;
 }
-export const like = (a, b) => a.k === b.k && a.good === b.good && a.place === b.place && a.road === b.road, optionFor = (w, id, side, p, O = options(w, id, side)) => O.find(o => like(o.part, p));
+export const like = (a, b) => a.k === b.k && a.good === b.good && a.place === b.place && a.road === b.road && a.works === b.works, optionFor = (w, id, side, p, O = options(w, id, side)) => O.find(o => like(o.part, p));
 const W3 = { us: { them: 'them', they: 'they', their: 'their', my: 'their' }, them: { them: 'us', they: 'they', their: 'our', my: 'their' } }, W1 = v => ({ us: { them: v.me, they: v.i, their: v.my, my: v.my }, them: { them: 'you', they: v.i, their: 'your', my: v.my } });
-const LASTS = p => !['now', 'plots'].includes(p.k); export const lasts = o => [...o.give, ...o.ask].some(LASTS);
+const LASTS = p => !['now', 'plots', 'works'].includes(p.k); export const lasts = o => [...o.give, ...o.ask].some(LASTS);
 // The offer as one sentence. voice 'they' reads "We lend them ... They keep ...", voice 'I' is the owner reading it back: "you lend me ... I keep ..."
 export function sentence(w, o, voice = 'they') { const v = plain(w, o.to), S = voice === 'I' ? W1(v) : W3, a = o.give.map(p => parts[p.k].say(p, S.us, o, w)), b = o.ask.map(p => parts[p.k].say(p, S.them, o, w)), end = lasts(o) ? `, until ${when(w, o.months)}` : ''; return voice === 'I' ? `${a.length ? `you ${list(a)}` : 'you give nothing'}, and ${b.length ? `${v.i} ${list(b)}` : `${v.i} promise nothing`}${end}.` : `${a.length ? `We ${list(a)}` : 'We give nothing'}. ${b.length ? `They ${list(b)}` : 'They give nothing'}${end}.`; }
 
@@ -84,7 +86,7 @@ export function able(w, o) {
   for (const side of ['give', 'ask']) {
     const used = new Set();
     for (const p of o[side]) {
-      const key = [p.k === 'let' ? 'plots' : p.k, p.place, p.good, p.road].join('|');
+      const key = [p.k === 'let' ? 'plots' : p.k, p.place, p.good, p.road, p.works].join('|');
       if (!parts[p.k]?.[side] || used.has(key)) return no('Use one term for each promise.');
       used.add(key);
       if (['now', 'month', 'lend'].includes(p.k) && !(Number.isFinite(p.amount) && p.amount > 0)) return no('Choose a sum above zero.');
@@ -93,6 +95,7 @@ export function able(w, o) {
       if (p.k === 'keep' && !(Number.isInteger(p.hands) && p.hands > 0)) return no('Choose how many hands.');
       if (['bear', 'share', 'rates'].includes(p.k) && !(Number.isFinite(p.share) && p.share > 0 && p.share <= 1)) return no('Choose a share of up to 100 per cent.');
       if (['buy', 'supply'].includes(p.k) && !(Number.isFinite(p.price) && p.price > 0 && Number.isFinite(p.tonnes) && p.tonnes > 0)) return no('Choose a quantity and a price.');
+      if (p.k === 'works' && (w.firms[p.works]?.owner !== US || o.to.includes(':') || !(w.firms[p.works].open || w.firms[p.works].closed != null))) return no('That works is not ours to sell to them.');
       if (p.k === 'road' && (!Number.isInteger(p.by) || p.by < 1 || !w.roads[p.road] || nextRoad[w.roads[p.road].mode] !== p.mode || w.econ.sites.some(s => s.road === p.road) || live(w).some(b => b.give.some(q => q.road === p.road)))) return no('That improvement is no longer available.');
     }
   }
@@ -101,11 +104,11 @@ export function able(w, o) {
 }
 // What makes it impossible for them, whatever it is worth
 export function blocks(w, o, f = about(w, o)) {
-  const v = plain(w, o.to), out = [], c = cash(w, o.to), open = f && f.open !== false, n = open && now(w, f); if (handed(o.ask) > c) out.push(`${v.I} have only ${say(c)} in hand.`); if (!open && [...o.give, ...o.ask].some(p => OWN.has(p.k))) out.push(f ? `${v.My} works is shut.` : `${v.I} have no works.`);
-  for (const p of o.ask) { if ((p.k === 'plots' || p.k === 'let') && freePlots(w, o.to, p.place).length < p.n) out.push(`${v.I} haven't got ${plural(p.n, 'empty plot')} at ${w.places[p.place].name}.`); if (open && p.k === 'share' && p.share + taken(w, o.to, 'share', 'ask', p => p.share, f.id) > .5001) out.push(`${v.I}'d have nothing left to work for.`); if (open && p.k === 'keep' && p.hands > Math.max(n.hands, n.most) * 1.01 + 1) out.push(`${v.I} haven't room for ${p.hands} hands.`); }
+  const v = plain(w, o.to), out = [], c = cash(w, o.to), open = f && f.open !== false, n = open && now(w, f); if (handed(o.ask) > c) out.push(`${v.I} have only £${say(c)} in hand.`); if (!open && [...o.give, ...o.ask].some(p => OWN.has(p.k))) out.push(f ? `${v.My} works is shut.` : `${v.I} have no works.`);
+  for (const p of o.ask) { if ((p.k === 'plots' || p.k === 'let') && freePlots(w, o.to, p.place).length < p.n) out.push(`${v.I} have not got ${plural(p.n, 'empty plot')} at ${w.places[p.place].name}.`); if (open && p.k === 'share' && p.share + taken(w, o.to, 'share', 'ask', p => p.share, f.id) > .5001) out.push(`${v.I} should have nothing left to work for.`); if (open && p.k === 'keep' && p.hands > Math.max(n.hands, n.most) * 1.01 + 1) out.push(`${v.I} have not room for ${p.hands} hands.`); }
   if (open) for (const p of o.give) {
     if ((p.k === 'bear' || p.k === 'rates') && p.share + taken(w, o.to, p.k, 'give', q => q.share, f.id) > 1.0001) out.push('Part of that is covered already.');
-    if (p.k === 'supply' && (!n.use[p.good] || p.tonnes + taken(w, o.to, 'supply', 'give', q => q.good === p.good ? q.tonnes : 0, f.id) > n.use[p.good] * n.size + .01)) out.push(`${v.I} don't use that much.`);
-    if (p.k === 'buy' && p.good !== n.good) out.push(`${v.I} don't make that.`);
-    if (p.k === 'buy' && p.tonnes > n.size - taken(w, o.to, 'buy', 'give', p => p.tonnes, f.id) + .01) out.push(`${v.I} don't make that much.`); } return out;
+    if (p.k === 'supply' && (!n.use[p.good] || p.tonnes + taken(w, o.to, 'supply', 'give', q => q.good === p.good ? q.tonnes : 0, f.id) > n.use[p.good] * n.size + .01)) out.push(`${v.I} do not use so much.`);
+    if (p.k === 'buy' && p.good !== n.good) out.push(`${v.I} do not make that.`);
+    if (p.k === 'buy' && p.tonnes > n.size - taken(w, o.to, 'buy', 'give', p => p.tonnes, f.id) + .01) out.push(`${v.I} do not make so much.`); } return out;
 }

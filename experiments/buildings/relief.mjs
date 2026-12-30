@@ -270,8 +270,31 @@ void main() {
   vec3 c = kept.rgb * kept.rgb;
 #ifdef REGION
   c *= tint[sortAt];
+  float puddle = 0.;
+  { // The ground in winter. Nothing of it is painted beforehand.
+    bool grass = sortAt == 1 || sortAt == 2 || sortAt == 5, way = sortAt == 7, earth = sortAt == 6, field = sortAt >= 16, sward = field && ((sortAt - 16) / 12 == 3 || (sortAt - 16) / 12 == 4), paved = sortAt == 0;
+    float cold = winter.x, wet = winter.w, big = 0., mid = 0., fine = 0., l = dot(c, vec3(.3, .59, .11));
+    if (cold + wet + winter.y + winter.z > 0.) { big = textureLod(noiseTex, q.xy * .00061 + .13, 0.).r; mid = textureLod(noiseTex, q.xy * .0047 + .37, 0.).r; fine = textureLod(noiseTex, q.xy * .031, 0.).r; }
+    if (cold > 0. || wet > 0.) {
+      // Grass bleaches to straw, in drifts; what beasts keep short goes a dull olive.
+      if (grass || sward || sortAt == 3) c = mix(c, vec3(1.62, 1.38, .82) * (l * .82 + .018), cold * (sward ? .5 : sortAt == 5 ? .45 : .8) * sat(.45 + 1.1 * big));
+      // Mud where the turf has gone, more of it on tracks, in yards and on worked land.
+      float mud = wet * smoothstep(.60, .74, mid * .7 + big * .3) * (grass || sward ? .8 : earth || way ? 1. : 0.);
+      c = mix(c, vec3(.082, .06, .04) * (.7 + .6 * fine), mud);
+      if (way || earth || field && !sward) c *= 1. - .34 * wet;
+      if (paved) c *= 1. - .22 * wet;
+      // Water stands in the ruts and hollows.
+      float stand = wet * smoothstep(.64, .71, mid * .62 + fine * .38) * (way ? 1. : earth || sward ? .55 : grass ? .3 : 0.);
+      if (stand > 0. && lie.x * lie.x + lie.y * lie.y < .03) { c = mix(c, vec3(.05, .05, .045), stand * stand * .9); puddle = .05 * smoothstep(.35, .6, stand); }
+    }
+    if (winter.y > 0.) c = mix(c, vec3(.52, .57, .62) * (.8 + .4 * fine), winter.y * (way ? .22 : paved ? .25 : .5) * sat(.35 + fine));
+    if (winter.z > 0.) { float deep = winter.z * 1.75 - .62 * mid - .42 * big - .2 * fine - (way ? 1.18 : paved ? .95 : earth ? .12 : field && !sward ? .16 : 0.); c = mix(c, vec3(.68, .72, .78) * (.94 + .12 * fine), sat(deep * 2.6) * .95); if (deep > .2) puddle = -1.; }
+  }
 #endif
   pool = kept.a * .1;
+#ifdef REGION
+  pool = puddle < 0. ? 0. : max(pool, puddle);
+#endif
   flowering = lie.z;
 #ifdef REGION
   flowering *= bloomNow;

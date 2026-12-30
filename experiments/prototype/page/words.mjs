@@ -14,11 +14,11 @@ export const shillings = x => { const h = Math.round(x * 480), s = Math.floor(h 
 // A price: '£124 15s', '£7 11s 5d'. To the shilling from £20 up, to the penny below.
 export const sterling = x => { const d = x >= 20 ? Math.round(x * 20) * 12 : Math.round(x * 240), p = Math.floor(d / 240), s = Math.floor(d % 240 / 12), q = d % 12; return [p ? '£' + p.toLocaleString('en-GB') : '', s ? s + 's' : '', q ? q + 'd' : ''].filter(Boolean).join(' ') || 'nothing'; };
 // The same in a sentence that has decimal money in it. Any number with a decimal point is a price, unless it is a rate of interest or a weight.
-export const told = s => String(s).replace(/£?\b(\d[\d,]*\.\d+)(?!\d| ?(?:per cent|%|tonnes?\b))/g, (_, n) => sterling(+n.replace(/,/g, '')));
+export const told = s => String(s).replace(/\b(pay (?:us|them) )(\d[\d,]*)(?= now\b)/g, '$1£$2').replace(/£?\b(\d[\d,]*\.\d+)(?!\d| ?(?:per cent|%|tonnes?\b))/g, (_, n) => sterling(+n.replace(/,/g, '')));
 export const count = (n, one, many = one + 's') => `${num(n)} ${Math.round(n) === 1 ? one : many}`;
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
-const KIT = { cottage: 'Cottage', villa: 'Villa', shop: 'Shop', inn: 'Inn', church: 'Church', school: 'School', station: 'Railway station', market: 'Market place', barn: 'Barn', farmyard: 'Farmyard', mill: 'Mill', pit: 'Pit', kiln: 'Kiln', foundry: 'Foundry', brewery: 'Brewery' };
+const KIT = { cottage: 'Cottage', villa: 'Villa', shop: 'Shop', inn: 'Inn', church: 'Church', school: 'School', station: 'Railway station', market: 'Market place', barn: 'Barn', farmyard: 'Farmyard', common: 'Pump and sties', mill: 'Mill', pit: 'Pit', kiln: 'Kiln', foundry: 'Foundry', brewery: 'Brewery' };
 export const kitName = (kit, homes) => kit === 'terrace' ? (homes > 1 ? `Row of ${num(homes)} houses` : 'Terrace') : KIT[kit] || cap(kit);
 const WAY = { coal: 'colliery', ore: 'ore pit', clay: 'clay pit', stone: 'quarry', sand: 'sand pit', salt: 'salt works' };
 export const firmName = f => LAND[f.way] || f.name.toLowerCase().endsWith(f.way) ? f.name : `${f.name} ${WAY[f.way] || f.way}`;

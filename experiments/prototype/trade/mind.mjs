@@ -2,7 +2,7 @@
 // No dice. The same world and the same offer always get the same answer, and the worth is the sum of the reasons given for it.
 // A promise is weighed by their experience of past bargains. Only the signing check reads our purse.
 import { GOODS, name, low, many } from './goods.mjs';
-import { US, clamp, sum, now, plan, record, ahead, outside, route, price as costs, cash, debt, loansOf, bank, ground, rents, freePlots, nameOf } from './books.mjs';
+import { worksWorth } from '../sim/owners.mjs'; import { US, clamp, sum, now, plan, record, ahead, outside, route, price as costs, cash, debt, loansOf, bank, ground, rents, freePlots, nameOf } from './books.mjs';
 import { say, exact, plural, share, when, Cap, about, live, kept, plain, habits, sure, options, optionFor, like, sentence, lasts, able, blocks, first, interest, nextRoad } from './terms.mjs';
 const Z = [-1.4, 0, 1.4], YEAR = 12;
 
@@ -19,7 +19,7 @@ export function years(B, zi, H, deals) {
   const { w, n } = B, z = Z[zi], out = n && path(B, n.good, z, H), mats = n ? Object.entries(n.use).map(([g, u]) => [g, u, path(B, g, -z * .5, H), costs(w, g, B.f.place)]) : [], midOut = n && path(B, n.good, 0, H), got = new Map(), add = (p, x) => { got.set(p, (got.get(p) || 0) + x); return x; };
   const book = B.loans.map(l => ({ left: l.left, each: l.each, rate: l.rate, out: 1 })); let A = B.cash, least = A, extra = 0, own = 0, lose = 0, credit = B.credit, dry = 0, us = 0, low_ = 0, firstDry = 0, theirs = 0, pl = n ? n.plan : 0, plMin = pl; const short = a => clamp(-a / (1.5 * Math.max(credit, B.sales * .1)));
   for (const d of deals) if (d.fresh) {
-    for (const p of d.give) { if (p.k === 'now') { A += add(p, p.amount); us -= p.amount; } if (p.k === 'lend') { A += add(p, p.amount); us -= p.amount; book.push({ left: p.amount, each: p.amount / d.left, rate: p.rate, out: 1, p }); } if (p.k === 'plots') { extra += add(p, p.worth * .9); credit += p.worth * .7; } }
+    for (const p of d.give) { if (p.k === 'now') { A += add(p, p.amount); us -= p.amount; } if (p.k === 'lend') { A += add(p, p.amount); us -= p.amount; book.push({ left: p.amount, each: p.amount / d.left, rate: p.rate, out: 1, p }); } if (p.k === 'plots' || p.k === 'works') { extra += add(p, p.worth * .9); credit += p.worth * (p.k === 'plots' ? .7 : .4); } }
     for (const p of d.ask) { if (p.k === 'now') { A += add(p, -p.amount); us += p.amount; } if (p.k === 'lend') { A += add(p, -p.amount); us += p.amount; book.push({ left: p.amount, each: p.amount / d.left, rate: p.rate, out: 0, p, cut: p.doubt }); } if (p.k === 'plots') { extra += add(p, -p.worth * 1.15); credit -= p.worth * .8; } } }
   for (const d of deals) for (const p of d.give) if (p.k === 'road' && n && !p.done && (d.fresh || d.left > 0)) { const g = roadGain(w, B.f, n, p), by = d.fresh ? p.by : Math.max(0, p.due - w.t); extra += add(p, g.month * 60 * .85 * clamp(1 - by / 90) * B.sure); theirs += g.month * Math.max(0, d.left - by); }
   low_ = Math.min(0, us); least = Math.min(least, A);
@@ -53,7 +53,7 @@ export const picks = (w, id, side, p) => p.ids ? p.ids.map(i => w.plots[i]) : fr
 const doubt = B => (1 - B.sure) * .08;
 
 export function weigh(w, o, B, base) { // the sum, and the terms it is made of. The terms add up to the worth.
-  const land = (p, side) => p.k === 'plots' || p.k === 'let' ? { ...p, worth: sum(picks(w, o.to, side, p).map(x => ground(w, x))) } : { ...p }, O = { ...o, give: o.give.map(p => land(p, 'give')), ask: o.ask.map(p => p.k === 'lend' ? { ...p, doubt: doubt(B) } : land(p, 'ask')) };
+  const land = (p, side) => p.k === 'works' ? { ...p, worth: worksWorth(w.firms[p.works]) } : p.k === 'plots' || p.k === 'let' ? { ...p, worth: sum(picks(w, o.to, side, p).map(x => ground(w, x))) } : { ...p }, O = { ...o, give: o.give.map(p => land(p, 'give')), ask: o.ask.map(p => p.k === 'lend' ? { ...p, doubt: doubt(B) } : land(p, 'ask')) };
   const H = Math.max(6, o.months), old = running(w, o.to, B.f?.id); base ??= three(B, H, old); const got = three(B, H, [...old, { give: O.give, ask: O.ask, left: o.months, fresh: true }]), n = B.n, at = (p, i) => got[i].got.get(p) || 0, terms = []; for (const side of ['give', 'ask']) for (const p of O[side]) terms.push({ side, p, k: p.k, worth: mix(B, i => at(p, i)) });
   const pain = mix(B, i => got[i].pain - base[i].pain), lost = -mix(B, i => got[i].lose - base[i].lose); if (Math.abs(pain) > .5) terms.push({ k: 'pain', worth: pain }); if (lost < -.5) terms.push({ k: 'doubt', worth: lost });
   const whole = mix(B, i => got[i].v - base[i].v), rest = whole - sum(terms.map(t => t.worth)), into = terms.find(t => t.k === 'lend') || terms.find(t => t.k === 'now') || terms.slice().sort((a, b) => Math.abs(b.worth) - Math.abs(a.worth))[0]; if (into) into.worth += rest; // the rest is what money is worth to them over time
@@ -80,6 +80,7 @@ function reason(w, o, X, t) { // one term of the sum in the owner's own words. E
     case 'rates': return `Lower rates would leave ${v.me} ${say(p.share * n.rates)} a month better off.`;
     case 'road': { const r = roadGain(w, B.f, n, p); return r.month < 1 ? `Hardly anything of ${v.mine} goes that way.` : `A better road would save ${v.me} ${exact(r.tonne)} a tonne, about ${say(r.month)} a month.`; }
     case 'plots': return t.side === 'give' ? `The land is worth about ${say(p.worth * .9)} to ${v.me}.` : `${v.I} wouldn't part with that land for less than ${say(p.worth * 1.15)}.`;
+    case 'works': return `${w.firms[p.works].name} is worth about ${say(p.worth * .9)} to ${v.me} as it stands.`;
     case 'let': return t.side === 'give' ? `${v.I} could use the land.` : `${v.I}'d want a rent for that land.`;
     case 'pain': return a > 0 ? base[0].least < 0 ? `${base[1].least < 0 ? 'As things are' : Cap(risk)}, ${v.i} run out of money ${base[0].firstDry < 2 ? 'at once' : `by ${when(w, base[0].firstDry)}`}. This would help ${v.me} through.` : `It would keep ${v.me} further from trouble.` : `${Cap(risk)}, it would leave ${v.me} with nothing in hand.`;
     case 'doubt': { const d = B.doubts.find(d => d.mine) || B.doubts[0]; return d ? `You broke your word to ${d.mine ? v.me : nameOf(w, d.b.to)} in ${when(w, d.b.ended - w.t)}, so ${v.i} count on only ${share(Math.round(B.sure * 20) / 20)} of it.` : `It is a promise and not money, so ${v.i} count a little less on it.`; }

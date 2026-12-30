@@ -9,7 +9,7 @@
 //  E  orbit-shaders.mjs LIGHTING: the sky light does the same with two volumes.
 //  G  The depth-only program knows how big a plant is and which of its leaves are out, as the picture does. show: see SORTS in orbit-shaders.mjs.
 //  F  PAINT does the same for stored colour and slope. Flowers have a map of their own, so slope takes four bytes, not eight.
-import { Gpu } from '../../buildings/gpu.mjs'; import { FALL_VERTEX } from '../../buildings/fx-gl.mjs'; import { GROWN_DEPTH } from '../../buildings/orbit-shaders.mjs';
+import { STREET } from './night.mjs'; import { Gpu } from '../../buildings/gpu.mjs'; import { FALL_VERTEX } from '../../buildings/fx-gl.mjs'; import { GROWN_DEPTH, CUT_DEPTH } from '../../buildings/orbit-shaders.mjs';
 
 const swap = (t, a, b) => { const n = t.split(a).length - 1; if (n !== 1) throw Error(`view/gl.mjs: a shader line it changes was found ${n} times, not once: ${a.slice(0, 90)}`); return t.replace(a, () => b); };
 const between = (t, a, z, b) => { const i = t.indexOf(a), j = t.indexOf(z, i); if (i < 0 || j < 0) throw Error(`view/gl.mjs: a shader part it changes is gone: ${a.slice(0, 90)}`); return t.slice(0, i) + b + t.slice(j); };
@@ -26,7 +26,7 @@ vec2 farOff(vec2 p) { return (p + farAt.xy) * farAt.zw; }`);
   return textureLod(heightFar, farOff(p), 0.).r;
 }`);
   if (f.includes('uniform sampler2D colourT, tiltT;')) { // F
-    f = swap(f, 'uniform sampler2D colourT, tiltT;', 'uniform sampler2D colourT, tiltT, bloomT, colourFar, sortT, sortFar;\nuniform float crisp, bloomNow;\nuniform vec3 tint[112];\nint sortAt = 0;');
+    f = swap(f, 'uniform sampler2D colourT, tiltT;', 'uniform sampler2D colourT, tiltT, bloomT, colourFar, sortT, sortFar;\nuniform float crisp, bloomNow;\nuniform vec4 winter;\nuniform float stir;\nuniform vec3 tint[112];\nint sortAt = 0;');
     f = swap(f, 'layout(location=3) out vec4 colour;', 'layout(location=4) out float bloom;\nlayout(location=3) out vec4 colour;');
     f = swap(f, '  tilt = vec4(m.xy / m.z, flowering, 0.);', '  tilt = vec4(m.xy / m.z, 0., 0.);\n  bloom = flowering;');
     f = between(f, '  vec4 kept = textureLod(colourT,', '  vec3 c = kept.rgb', `  vec2 uv = (q.xy - mapAt.xy) * mapAt.z;
@@ -43,8 +43,10 @@ vec2 farOff(vec2 p) { return (p + farAt.xy) * farAt.zw; }`);
       kept.rgb = clamp(kept.rgb + (.33 * fine) * (kept.rgb - around * .25), 0., 1.);
     }
     lie = vec4(textureLod(tiltT, uv, 0.).xy, textureLod(bloomT, uv, 0.).r, 0.);
+    // The sort of ground has cells, and where dark meets pale they'd show as teeth. Read a little to one side, another in every frame, they average to a soft edge.
     ivec2 whole = textureSize(sortT, 0);
-    sortAt = min(111, int(texelFetch(sortT, ivec2(mod(floor(uv * vec2(whole)), vec2(whole))), 0).r * 255. + .5));
+    float a = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))) + stir * .618034), b = fract(a * 57.31 + stir * .7548777);
+    sortAt = min(111, int(texelFetch(sortT, ivec2(mod(floor(uv * vec2(whole) + (vec2(a, b) - .5) * 1.3), vec2(whole))), 0).r * 255. + .5));
   } else {
     vec2 pos = farOff(q.xy), e = 8. * farAt.zw;
     kept = textureLod(colourFar, pos, 0.);
@@ -127,14 +129,14 @@ export class LiveGpu extends Gpu {
   fences = []; mark() { const { gl } = this; this.fences.push(gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)); gl.flush(); if (this.fences.length > 12) gl.deleteSync(this.fences.shift()); }
   get behind() { const { gl, fences } = this; while (fences.length && gl.getSyncParameter(fences[0], gl.SYNC_STATUS) === gl.SIGNALED) gl.deleteSync(fences.shift()); return fences.length > 2; }
   show = new Float32Array(12).fill(1); leafy = 0; bare = false; // leafy: which leaves are out, in steps, so that shadows know when to change
-  light(L) { return { Lsun: L.sun, Lsky: L.sky, Lx: [L.refl, L.lamp || 0, L.win || 0, L.occ || 0] }; }
+  light(L) { return { Lsun: L.sun, Lsky: L.sky, Lx: [L.refl, L.lamp || 0, L.win || 0, L.occ || 0], rooms: L.rooms || [0, 0, 0, 0], lampHue: STREET.hue }; }
   geometry(bytes) {
     if (bytes > 0) this.reserve(bytes);
     this.geometryBytes = (this.geometryBytes || 0) + bytes;
   }
   prog(v, f) {
     if (v === FALL_VERTEX || f.includes('edge, id.x == 0u ? 1. : 0., 1.)')) return null; // B
-    if (f.endsWith('void main() {}')) v = GROWN_DEPTH; // G
+    if (f.endsWith('void main() {}')) { v = GROWN_DEPTH; f = CUT_DEPTH; } // G
     if (f.includes('float base(vec2 p)')) f = relief(f);
     if (f.includes('float sunlight(vec3 p, vec3 n, int type)')) f = lighting(f);
     return this.later(v, f);

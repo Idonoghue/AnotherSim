@@ -1,7 +1,7 @@
 // From the record to a model. The baker and the live view both call this, so a building looks the same however it got there.
 // Browser-safe and repeatable: the same record gives the same triangles.
 import { Scene } from '../buildings/core.mjs'; import { read, turn } from '../buildings/lots.mjs'; import { make } from '../buildings/kits.mjs'; import { KITS, ADDED } from './kits/index.mjs'; import { date } from './record.mjs';
-import { sub, add, unit, left, mixp, dist, inPoly, toSeg } from '../buildings/parcels.mjs'; import { facing } from './kits/market-plan.mjs';
+import { sub, add, unit, left, mixp, dist, inPoly, toSeg } from '../buildings/parcels.mjs'; import { facing } from './kits/market-plan.mjs'; import { setting } from './kits/weather.mjs';
 
 // Old kits that stand in until the period one exists. raise() says so in `stand`, so nobody mistakes one for the real thing.
 export const STAND = { cottage: 'house', villa: 'house', terrace: 'rowhouses', shop: 'shops', inn: 'walkup', church: 'walkup', school: 'walkup', station: 'factory', mill: 'factory', pit: 'factory', kiln: 'factory', foundry: 'factory', brewery: 'factory', farmyard: 'house', barn: 'factory', market: 'park' };
@@ -30,5 +30,5 @@ export function raise(w, id, lod) {
   const b = w.buildings[id]; if (!b) throw Error(`no building called ${id}`); const p = w.plots[b.plot], [ox, oy] = w.places[b.place].at, kit = kitFor(b.kit); if (!kit) throw Error(`no kit called ${b.kit}`);
   const poly = p.poly.map(([x, y]) => [x - ox, y - oy]), f = fits(b.kit, poly, p.street); if (!f) throw Error(`${b.kit} does not fit ${b.plot}`);
   const own = ADDED[kit]?.poly && { site: { poly, street: p.street, at: f.at, a: f.a, seed: b.seed }, outline: poly.map(([x, y]) => { const c = Math.cos(f.a), n = Math.sin(f.a), u = x - f.at[0], v = y - f.at[1]; return [u * c + v * n, v * c - u * n]; }) }, s = Object.assign(new Scene(), lod); s.info = {}; const year = date(w).year, [l, r] = p.join || [false, false]; // p.join: does a wall touch the neighbour's, left and right as seen from the street
-  const height = make(s, kit, b.seed, { age: Math.min(.9, Math.max(.05, (year - b.built) / 80)), ...b.state, year, built: b.built, style: b.style, mid: l && r, first: !l, ...own }, f.W, f.D); turn(s, f.at, f.a); return { s, kit, stand: kit !== b.kit, height, ...f };
+  const height = make(s, kit, b.seed, { age: Math.min(.9, Math.max(.05, (year - b.built) / 80)), ...b.state, year, built: b.built, style: b.style, mid: l && r, first: !l, ...setting(p.poly, f.a) /* which way it faces, how damp and sooty the spot is: kits/weather.mjs */, ...own }, f.W, f.D); turn(s, f.at, f.a); return { s, kit, stand: kit !== b.kit, height, ...f };
 }

@@ -1,12 +1,12 @@
 // Life: everything that moves by itself, all of it read from the record and nothing written to it. Asked once for each drawn frame, through stage.movers.
 // One clock: stage.now, which stands still in a pause. Carts and people go in steps of STEP seconds and are drawn between the last two, so the picture is smooth at any rate; beasts follow from the clock alone.
 // Nobody is added or taken away in sight, except through a door. When the player moves the hour, or goes to another place, the whole crowd is set out afresh.
-import { Movers, tint, tone } from '../view/life-gl.mjs'; import { Net, hashOf } from './roads.mjs'; import { Carts } from './carts.mjs'; import { People } from './people.mjs'; import { Beasts } from './beasts.mjs'; import { Sites } from './sites.mjs'; import { Works } from './works.mjs'; import { Gangs } from './gangs.mjs'; import { Fields } from './fields.mjs'; import { Small } from './small.mjs'; import { Bench } from './bench.mjs'; import { way } from './doors.mjs'; import { rng } from '../../buildings/core.mjs';
+import { someone } from './folk.mjs'; import { Movers, tint, tone } from '../view/life-gl.mjs'; import { Net, hashOf } from './roads.mjs'; import { Carts } from './carts.mjs'; import { People } from './people.mjs'; import { Beasts } from './beasts.mjs'; import { Sites } from './sites.mjs'; import { Works } from './works.mjs'; import { Gangs } from './gangs.mjs'; import { Fields } from './fields.mjs'; import { Small } from './small.mjs'; import { skyAt } from '../view/sky.mjs'; import { Bench } from './bench.mjs'; import { way } from './doors.mjs'; import { rng } from '../../buildings/core.mjs';
 export const STEP = .2, MORNING = 9;
 
 export class Life {
   constructor(view, worldOf, { samples } = {}) {
-    this.view = view; this.worldOf = worldOf; this.tint = tint; this.tone = tone; this.bench = new Bench(); this.now = 0; this.done = 0; this.hour = MORNING; this.season = 5; this.stats = { step: 0, slow: 0 }; this.doors = new Map(); this.spots = new Map(); this.box = null; this.begin(worldOf()); this.boot = 0; this.sites.watch(view);
+    this.view = view; this.worldOf = worldOf; this.tint = tint; this.tone = tone; this.bench = new Bench(); this.now = 0; this.done = 0; this.hour = MORNING; this.season = 5; this.dusk = 18; this.dawn = 6; this.dark = 0; this.stats = { step: 0, slow: 0 }; this.doors = new Map(); this.spots = new Map(); this.box = null; this.begin(worldOf()); this.boot = 0; this.sites.watch(view);
     this.movers = new Movers(view.gpu, seen => this.fill(seen), { samples }); this.movers.onfault = () => this.works.giveBack(view.sites.get(view.here)); this.movers.lights = () => view.sites.get(view.here); view.stage.movers = this.movers;
   }
   begin(world) { this.world = world; this.month = null; this.place = null; this.net = new Net(world); this.logged = world.log.length; this.r = rng(world.seed * 3 + 1); this.doors.clear(); this.spots.clear(); this.yards = new Map(); this.carts = new Carts(this); this.people = new People(this); this.beasts = new Beasts(this); this.gangs = new Gangs(this); this.fields = new Fields(this); this.small = new Small(this); if (this.sites) { this.sites.life = this; this.sites.at.clear(); this.sites.falls.clear(); this.sites.read = world.log.length; } else { this.sites = new Sites(this); this.works = new Works(this); } this.works.reset(); this.fresh = true; }
@@ -14,7 +14,14 @@ export class Life {
 
   // ---- What the others ask
   height(x, y) { return this.town.height(x - this.ox, y - this.oy); }
-  put(m, kind, x, y, z, a, dist, walk, slope, pose, A, B, C, size) { m.add(kind, x - this.ox, y - this.oy, z, a, dist, walk, slope, pose, A, B, C, size); }
+  // load: what is on a cart, a model of its own in the same spot.
+  put(m, kind, x, y, z, a, dist, walk, slope, pose, A, B, C, size, load) { x -= this.ox; y -= this.oy; m.add(kind, x, y, z, a, dist, walk, slope, pose, A, B, C, size); if (load) m.add(kind + ':' + load, x, y, z, a, dist, walk, slope, pose, A, B, C, size); }
+  // Somebody without a name: n says who. The same n is always the same person.
+  man(m, who, n, x, y, z, a, dist, walk, slope, pose, size = 1) { const p = someone(this, who, n); this.put(m, p.kind, x, y, z, a, dist, walk, slope, pose, p.A, p.B, p.C, p.size * size + p.broad); }
+  // A lantern carried or hung somewhere on a cart: a flame at so many metres ahead, to the left and up, and a little light on the ground.
+  light(m, x, y, z, a, u, v, h) { const X = x + Math.cos(a) * u - Math.sin(a) * v, Y = y + Math.sin(a) * u + Math.cos(a) * v; this.put(m, 'lantern', X, Y, z + h - .1, a, 0, 0, 0, 0); this.put(m, 'pool', X, Y, this.height(X, Y), a, 0, 0, 0, 0, undefined, undefined, undefined, 3); }
+  // Sunset and sunrise at this time of year, and how dark it is now, 0 to 1. Everybody's evening follows from it.
+  sun() { const k = Math.round(this.season * 4); if (this.sunOf !== k) { this.sunOf = k; const at = (a, b) => { for (let i = 0; i < 14; i++) { const m = (a + b) / 2; (skyAt(m, this.season).up > 0) === (skyAt(a, this.season).up > 0) ? a = m : b = m; } return a; }; this.dusk = at(12, 23.5); this.dawn = at(12, .5); } this.dark = Math.max(0, Math.min(1, .5 - skyAt(this.hour, this.season).up / 10)); }
   // Is a point of land in the picture, or within pad metres of it? Region metres.
   sees(x, y, pad = 0) { const c = this.eye; if (!c) return false; const dx = x - c.x, dy = y - c.y, u = dx * c.rx + dy * c.ry; if (u > c.w + pad || u < -c.w - pad) return false; const v = dx * c.ux + dy * c.uy; if (v > c.h + pad + c.rise || v < -c.h - pad - c.rise) return false; if (Math.abs(v) < c.h - c.rise) return true; const q = v + (this.height(x, y) - c.z) * c.uz; return q < c.h + pad * .8 + 2 && q > -c.h - pad * .8 - 2; }
   // The street in front of a plot.
@@ -34,7 +41,7 @@ export class Life {
     this.eye = { x: mid[0] + this.ox, y: mid[1] + this.oy, z: mid[2], rx: R[0], ry: R[1], ux: U[0], uy: U[1], uz: U[2], w: stage.w / 2 / ppm + 1, h: stage.h / 2 / ppm + 1, rise: 60 * Math.abs(U[2]) };
     const sky = view.sky?.(), hour = sky?.hour ?? MORNING, m = this.movers; if (Math.abs(hour - this.hour) > .3) { this.hour = hour; this.fresh = true; this.month = null; } else this.hour = hour;
     const season = sky?.month ?? (world.t + 2) % 12 + .5; if (Math.floor(season) !== Math.floor(this.season)) { this.season = season; this.fields.plan(); } else this.season = season;
-    if (this.logged !== world.log.length) { for (let i = this.logged; i < world.log.length; i++) if (/^street/.test(world.log[i].type)) this.stale = true; this.logged = world.log.length; }
+    this.sun(); if (this.logged !== world.log.length) { for (let i = this.logged; i < world.log.length; i++) if (/^street/.test(world.log[i].type)) this.stale = true; this.logged = world.log.length; }
     // The very first frames, when nobody is out yet: one part of the setting out in each, so that none is held up.
     if (this.boot !== null) { const k = this.boot++; if (k === 0) { this.month = world.t; this.carts.plan(); } else if (k === 1) { this.beasts.plan(); this.place = here; this.people.enter(here); } else { this.gangs.plan(); this.fields.plan(); this.small.enter(); this.works.reset(); this.carts.settle(true); this.fresh = false; this.early = 90; this.boot = null; } return; }
     if (this.month !== world.t || !this.carts.want.size) { this.month = world.t; if (this.stale) { this.stale = false; this.net = new Net(world); this.spots.clear(); this.doors.clear(); } this.carts.plan(); this.beasts.plan(); if (this.place) { this.people.plan(); this.gangs.plan(); this.fields.plan(); this.small.plan(); } this.carts.settle(this.fresh); }

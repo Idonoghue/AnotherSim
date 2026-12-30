@@ -39,7 +39,7 @@ export * from './camera.mjs'; import { sunDir } from './camera.mjs';
 export const LAYERS = 26; // 0-2 sun, 3-5 sky+bounce, 6-8 lamps, 9-12 lit-window bands, 13 alpha, 14-16 albedo, 17-19 normal, 20 depth, 21 sky visibility, 22-24 glass reflection, 25 sun visibility
 export const THREADS = +process.env.THREADS || Math.max(1, Math.min(6, os.cpus().length - 2));
 export async function render(scene, view, cam, opts = {}) {
-  const o = { ss: 3, sky: 2, tex: true, age: true, snow: 0, ao: true, sun: true, lamps: false, wild: 0, ...opts };
+  const o = { ss: 3, sky: 2, tex: true, age: true, snow: 0, ao: true, sun: true, lamps: false, wild: 0, real: scene.mats.some(m => m.real), ...opts };
   const t0 = performance.now(), bvh = scene.bvh ||= buildBVH(scene), t1 = performance.now();
   const out = share(Float32Array, view.w * view.h * LAYERS), row = share(Int32Array, 1);
   const data = { bvh, mats: scene.mats, lamps: o.lamps ? scene.lamps : [], view, cam, sun: sunDir(cam.rot), o, out, row };

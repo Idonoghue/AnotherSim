@@ -1,6 +1,6 @@
 // shade.mjs ported to GLSL, line for line, plus the shared lighting model.
-import { PAVING, LOOSE } from './shade.mjs';
-export const TYPES = ['plain', 'brick', 'stone', 'clap', 'shingle', 'corr', 'conc', 'tar', 'walk', 'road', 'grass', 'dirt', 'leaf', 'wood', 'sign', 'glass', 'lit', 'none', 'ground', 'mud', 'macadam', 'setts', 'cobbles', 'paviour', 'flags', 'planks', 'cinder', 'earth', 'soil', 'bleach', 'water'];
+import { PAVING, LOOSE } from './shade.mjs'; import { STUFF, UNPACK } from './stuff.mjs'; import { FACING } from './facing.mjs';
+export const TYPES = ['plain', 'brick', 'stone', 'clap', 'shingle', 'corr', 'conc', 'tar', 'walk', 'road', 'grass', 'dirt', 'leaf', 'wood', 'sign', 'glass', 'lit', 'none', 'ground', 'mud', 'macadam', 'setts', 'cobbles', 'paviour', 'flags', 'planks', 'cinder', 'earth', 'soil', 'bleach', 'water', 'canvas', 'cloth', 'bark', 'wicker', 'hide', 'heap', 'rough', 'pots'];
 export const SHADE = `
 float h3(float x, float y, float z) { uint h = uint(int(x)) * 374761393u ^ uint(int(y)) * 668265263u ^ uint(int(z)) * ${((2147483647 ^ 0x5bd1e995) >>> 0)}u; h = (h ^ (h >> 13)) * 1274126177u; h = (h ^ (h >> 15)) * 0x85ebca6bu; return float(h ^ (h >> 16)) / 4294967296.0; }
 #ifdef CACHED_NOISE
@@ -23,26 +23,27 @@ float laid(int T, inout vec3 c, float a, float b, float f) { float s = h3(floor(
   if (T == 26 && s > .4) c = mix(c, vec3(.2, .085, .05), .6);
   if (T == 29) { float q = b / 2.4, row = floor(q), p = a / 13. + h3(row, 3., 77.), x = abs(fract(q) - .5); if (x < .23 && fract(p) < .93 && h3(floor(p), row, 78.) < .62) { c = mix(c, vec3(.68, .66, .6), .9); return .9 + .16 * f + .05 * s - (x > .21 ? .2 : 0.); } }
   vec3 L = LS[T - 19]; return L.x + L.y * f + L.z * s; }
+${STUFF}
+${UNPACK}
+float stuffPx = .05; // metres to a pixel
 // m0 = colour, type; m1 = age, reflectivity, occupancy, base height; m2 = ivy, soot, dry (ruin for shingles), years
 #ifdef REGION
-uniform vec4 turnTo[16]; // by kind of plant: what its leaves turn to, and how far they have: see view/season.mjs
+uniform vec4 turnTo[20]; // by kind of plant: what its leaves turn to, and how far they have: see view/season.mjs
 uniform vec3 green;      // fresh in spring, tired by August
 float ofTree = .5;       // whole trees turn sooner or later than their neighbours
 float ofWhom = 0.; // the number of the building a piece belongs to, so that no two roofs age alike
-// What grows on slates and tiles. Yellow lichen likes old tiles in the sun, moss the north side and the eaves; some roofs have been relaid or scraped, and stay clean.
-void overgrown(inout vec3 c, float years, vec3 n, float u, float z) {
-  years = sat((years - .1) * 1.7);
-  if (years <= 0.) return;
-  float a = h3(ofWhom, 3., 91.), b = h3(ofWhom, 5., 92.), side = h3(ofWhom, floor(n.x * 2.5) * 7. + floor(n.y * 2.5), 93.), clay = sat((c.r - c.b * 1.45) * 14.), north = sat(.5 + .75 * n.y - .2 * n.x);
-  float gold = years * smoothstep(.42, .8, a) * mix(.5, 1., clay) * mix(1., .55, north) * (.6 + .6 * side), moss = years * smoothstep(.4, .85, b) * (.35 + .85 * north) * (.55 + .7 * (1. - side));
-  float row = floor(z / .3), t = h3(floor(u / .45 + mod(row, 2.) * .5), row, 95.), wide = fbm(u * .42 + ofWhom * 3.1, z * .75, 96.), near = fbm(u * 2.3 + ofWhom, z * 3.4, 97.), run = fbm(u * 1.7 + 20., z * .22 + ofWhom, 98.);
-  float g = sat((.5 * wide + .22 * near + .2 * t + .16 * run - (1.04 - .66 * gold)) * 4.6 + .5) * step(.02, gold), m = sat((.42 * wide + .3 * near + .1 * t + .3 * run - (.99 - .7 * moss)) * 5. + .5) * step(.02, moss);
-  c = mix(c, vec3(.3, .18, .038) * (.62 + .6 * t + .3 * near), g * (.52 + .3 * near));
-  c = mix(c, vec3(.082, .112, .024) * (.6 + .8 * near), m * .88);
-}
 #endif
+${FACING}
 vec3 shade(vec4 m0, vec4 m1, vec4 m2, vec3 p, vec3 n, float seed, out float win) {
   vec3 c = m0.rgb; int T = int(m0.w + .5); win = 0.; bool wall = abs(n.z) < .5, nx = abs(n.x) > .01; float u = wall && n.x * n.x > 1e-4 && n.y * n.y > 1e-4 ? p.y * n.x - p.x * n.y : abs(n.x) > abs(n.y) ? p.y : p.x, z = p.z - m1.w, k = 1.;
+  stuffBump = vec3(0.); stuffGloss = 0.; if (T > 30) return min(stuff(T, c, m2.x > 0. ? unpacked(m2.x) : c, m2.y, m2.z, m1.y, m2.w > 0. ? vec3(cos(m2.w - 1.) * cos(m1.z), sin(m2.w - 1.) * cos(m1.z), sin(m1.z)) : vec3(0.), seed, m1.x, p - vec3(0., 0., m1.w * float(T == 38)), n, stuffPx), .95);
+#ifdef FACING
+  if (T == 4 || T == 5) { // roofs, and walls hung with the same: facing.mjs
+    if (T == 4) slates(c, p, n, m1.x, m2.w, m2.z); else iron(c, p, n, m1.x, m2.w);
+    if (wall) { c *= 1. - .4 * m1.x * exp(-max(0., z) / 1.2); if (seed > 1.) { float wet = sat((m1.x - .32) * 1.5 + .14 * m2.w); if (wet > 0.) c = mix(c, vec3(.007, .0065, .006), min(.97, 1.15 * drip(u, p.z, seed, wet))); } if (m2.y > 0.) c *= 1. - vec3(.88, .9, .9) * sat((fbm(u * .5, p.z * .3, 41.) + m2.y * .6 - .72) * 5.); }
+    return min(c, .95);
+  }
+#endif
   if (T == 15) { float v = h3(floor(seed * 9973.), 7., 3.); if (v > .72) c = mix(c, vec3(.42, .38, .3), .5); else k = .55 + v * .9; win = 1.; return c * k; }
   if (T == 1) { float row = floor(z / .24), q = floor(u / .5 + mod(row, 2.) * .5); k = .78 + .44 * h3(q, row, 1.); if (h3(q, row, 9.) > .93) k *= .62; if (fract(z / .24) < .2 && wall) c = mix(c, vec3(.4, .37, .33), .22); }
   else if (T == 2) { float row = floor(z / .75), f = u / 1.5 + mod(row, 2.) * .5; k = .88 + .24 * h3(floor(f), row, 2.); if (wall && (fract(z / .75) < .13 || fract(f) < .07)) k *= .7; }
@@ -55,12 +56,17 @@ vec3 shade(vec4 m0, vec4 m1, vec4 m2, vec3 p, vec3 n, float seed, out float win)
   else if (T == 9) k = .82 + .5 * (fbm(p.x * .4, p.y * .4, 1.) - .35) + .3 * (h3(floor(p.x * 6.), floor(p.y * 6.), 1.) - .5);
   else if (T == 10) { k = .45 + .8 * fbm(p.x * .3, p.y * .3, 3.) + .55 * (h3(floor(p.x * 5.), floor(p.y * 5.), 2.) - .4); float dry = sat((fbm(p.x * .16, p.y * .16, 9.) - .5) * 4. + m2.z); c.r = mix(c.r, c.r * 2.3, dry * .5); c.g = mix(c.g, c.g * 1.25, dry * .5); }
   else if (T == 11) k = .7 + .6 * fbm(p.x * .7, p.y * .7, 4.) + .25 * (h3(floor(p.x * 5.), floor(p.y * 5.), 5.) - .5);
-  else if (T == 12) { k = .5 + seed; c.r *= .8 + .5 * h3(floor(seed * 999.), 1., 1.);
-#ifdef REGION
+  else if (T == 12) { k = .5 + seed;
+#ifndef REGION
+    c.r *= .8 + .5 * h3(floor(seed * 999.), 1., 1.);
+#else
+    // Colour changes from bough to bough and not from leaf to leaf.
+    float bough = fbm(p.x * .42 + ofWhom * .37, p.y * .42 + p.z * .5, 12.);
+    k = .3 + 1.35 * seed; c *= vec3(.86 + .34 * bough, .92 + .16 * bough, .95);
     int kin = int(m2.z + .5);
     vec4 to = turnTo[kin];
     if (kin != 12 && c.g > c.r * .92) c *= green;
-    if (to.w > 0. && (kin > 0 || c.g > c.r)) { float own = h3(floor(seed * 731.), 2., 7.); c = mix(c, to.rgb * (.7 + .6 * own), sat(to.w * 2.1 - .45 * own - .8 * sat(ofTree * 2. - .5)) * (kin == 0 ? .6 : 1.)); }
+    if (to.w > 0. && (kin > 0 || c.g > c.r)) { float own = sat(bough * 1.5 - .25); c = mix(c, to.rgb * (.7 + .6 * own), sat(to.w * 2.1 - .45 * own - .8 * sat(ofTree * 2. - .5)) * (kin == 0 ? .6 : 1.)); }
 #endif
   }
   else if (T == 13) k = .75 + .4 * h3(floor(u / .22), floor(seed * 99.), 2.);
@@ -76,9 +82,6 @@ vec3 shade(vec4 m0, vec4 m1, vec4 m2, vec3 p, vec3 n, float seed, out float win)
     else if (T == 4) { float q = h3(floor(u / .9), floor(floor(z / .3) / 2.), 16.); if (q > 1. - .14 * old) k *= 1.4; else if (q < .14 * old) k *= .68; c = mix(c, vec3(.1, .12, .05), sat((fbm(p.x * .5, p.y * .5, 17.) - .5) * 5.) * .5 * old); }
     if (T == 0 || T == 2) { float w = 1. - pow(1. - old, 5.); if (n.z > .4) { float f = sat((fbm(p.x * .8, p.y * .8, 23.) - .4) * 3.2), q = h3(floor(p.x / 1.3), floor(p.y / 1.3), 24.); k *= 1. - .4 * w + w * .3 * (q - .5); c = mix(c, vec3(.15, .14, .11), w * (.24 + .5 * f)); }
       else if (T == 0) { c.g *= 1. - .03 * old; c.b *= 1. - .14 * old; k *= 1. - .34 * w + w * .4 * (fbm(p.x * .5 + p.y * .5, p.z * .4, 18.) - .5); k *= 1. - .45 * w * sat((noise(u * 1.9, p.z * .16, 25.) - .5) * 3.); } } }
-#ifdef REGION
-  if (T == 4 && n.z > .2) overgrown(c, m2.w, n, u, z);
-#endif
   float age = m1.x; if (age > .5 && T != 10 && T != 12) { float y = (c.r + c.g + c.b) / 3.; c = mix(c, y * vec3(1.02, .98, .9), (age - .5) * .7); k *= 1. - (age - .5) * .24; }
   if (age > 0. && T != 12 && T != 10 && T != 9) {
     if (wall) { float st = noise(u * 2.6, p.z * .11, nx ? 8. : 3.) * noise(u * .5 + 9., p.z * .06, 1.); k *= 1. - sat((st - .3 + age * .22) * 3.) * (seed > 1. ? .42 : .8) * age; k *= 1. - .5 * age * exp(-max(0., z) / 1.4);

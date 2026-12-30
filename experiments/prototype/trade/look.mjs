@@ -91,6 +91,6 @@ try {
     return {no,counter,yes,state:w.trade.bargains.at(-1).state};
   });
   console.log(replies);
-  assert.ok(replies.no.includes('No.') && replies.counter.includes('Counteroffer') && replies.yes.includes('Agreed.') && replies.state==='we broke');
+  assert.ok(replies.no.includes('Reply') && replies.counter.includes('Counteroffer') && /agree|accept|objection/.test(replies.yes) && replies.state==='we broke');
   assert.ok(!browser.log.some(x=>/^uncaught/.test(x)));
 } finally { await browser.close(); }

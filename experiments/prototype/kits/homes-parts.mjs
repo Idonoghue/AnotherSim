@@ -23,8 +23,8 @@ export function pick(r, T, st, W) {
   if (!N.length) { const far = n => Math.max(T[n].built[0] - y, y - T[n].built[1]); N = Object.keys(T).filter(fit).sort((a, b) => far(a) - far(b)).slice(0, 1); } let t = roll * N.reduce((a, n) => a + (T[n].odds ?? 1), 0); for (const n of N) if ((t -= T[n].odds ?? 1) <= 0) return n; return N.at(-1);
 }
 export function paints(s, r, st, o = {}) {
-  const age = st.age, M = (type, hex, x = {}) => s.material({ type, c: srgb(hex), age, old: st.old, ...x });
-  const m = { M, wall: M(o.wall || 'brick', o.hex ?? r.pick(HEX.brick)), roof: M('shingle', o.roof ?? r.pick(HEX.slate), { dry: Math.min(1, st.ruin || 0) }), trim: M('plain', o.trim ?? r.pick(HEX.trim)), door: M('plain', o.door ?? r.pick(HEX.door)), stone: M('stone', o.stone ?? 0xa49c8a), plinth: M(o.plinth || 'brick', o.plinthHex ?? 0x74503f),
+  const age = st.age, M = (type, hex, x = {}) => s.material({ type, c: srgb(hex), age, old: st.old, real: 1, ...x });
+  const m = { M, wall: M(o.wall || 'brick', o.hex ?? r.pick(HEX.brick), { part: 'wall' }), roof: M('shingle', o.roof ?? r.pick(HEX.slate), { dry: Math.min(1, st.ruin || 0) }), trim: M('plain', o.trim ?? r.pick(HEX.trim)), door: M('plain', o.door ?? r.pick(HEX.door), { hole: 1 }), stone: M('stone', o.stone ?? 0xa49c8a), plinth: M(o.plinth || 'brick', o.plinthHex ?? 0x74503f),
     glass: M('glass', 0x2a3036, { refl: .1, occ: st.occ ?? 1 }), dark: M('plain', 0x1c1a1a, { core: 1 }), iron: M('plain', 0x34332f), wood: M('wood', 0x75624c), board: M('wood', 0x8d7558), stack: M('brick', o.stack ?? r.pick([0x87503e, 0x7a4a3a, 0x91604a])), pot: M('plain', r.pick([0xa8644a, 0xb59a70, 0x9a5a44])), ridge: M('plain', o.ridge ?? 0x6a4a3e) };
   m.sash = m.trim; m.step = m.stone; return m;
 }
@@ -92,7 +92,7 @@ export function lean(s, m, r, st, x0, y0, x1, y1, z, rise, side, o = {}) {
   slab(s, P(a0 - e, lo + k * e, z - sl * e), P(a1 + e, lo + k * e, z - sl * e), P(a1 + e, hi, z + rise), P(a0 - e, hi, z + rise), roof, o.edge ?? m.trim, .1); for (const a of [a0, a1]) s.tri(P(a, lo, z), P(a, hi, z), P(a, hi, z + rise), wall); return F;
 }
 export function chimney(s, m, r, x, y, z0, z1, n = 2, along = 'x', o = {}) {
-  const L = .34 + n * .24, w = .27, [dx, dy] = along === 'x' ? [L / 2 + .04, w] : [w, L / 2 + .04], b = o.mat ?? m.stack; s.box(x - dx, y - dy, z0, x + dx, y + dy, z1, b); s.box(x - dx - .07, y - dy - .07, z1 - .28, x + dx + .07, y + dy + .07, z1 - .1, b); const h = o.pot ?? .42;
+  const L = .34 + n * .24, w = .27, [dx, dy] = along === 'x' ? [L / 2 + .04, w] : [w, L / 2 + .04], b = o.mat ?? m.stack; if (b !== m.wall) s.mats[b].part = 'stack'; (s.stacks ||= []).push([x, y, z0, z1, along]); s.box(x - dx, y - dy, z0, x + dx, y + dy, z1, b); s.box(x - dx - .07, y - dy - .07, z1 - .28, x + dx + .07, y + dy + .07, z1 - .1, b); const h = o.pot ?? .42;
   for (let i = 0; i < n; i++) { const t = (i - (n - 1) / 2) * .3, tall = h * (1 + .25 * ((i * 7 + n) % 3 - 1) * (o.odd ?? 1)); s.cyl(x + (along === 'x' ? t : 0), y + (along === 'x' ? 0 : t), z1, .13, z1 + tall, .1, 6, m.pot, 0, m.dark); }
 }
 // Attic window on a gable, set in front of the wall because gable ends are one triangle.

@@ -16,7 +16,9 @@ export const owners = w => [...Object.values(w.parties).filter(p => !['administr
 
 // ---- Roads and the way Outside ---------------------------------------------------------------------------------------------
 export const RANK = { track: 0, marsh: 0, road: 1, metalled: 2, tram: 2, rail: 3 }, gate = w => w.econ.gate ?? Object.keys(w.places)[0];
-export function route(w, from, to = gate(w), swap = {}) { let W = w; const ids = Object.keys(swap); if (ids.length) { W = { ...w, roads: { ...w.roads } }; for (const id of ids) W.roads[id] = { ...w.roads[id], ...swap[id] }; } const d = S.ways(W)[from][to]; return { cost: d.c, km: d.km, roads: d.via.map(id => w.roads[id]) }; }
+// What has been worked out since this month's payments began, or since the record last changed. Only a memory. The sim makes a new list of payments each month, and by the time anybody here is asked, the month's moving, building and prices are done
+const memo = new WeakMap(); function once(w, k, make) { let m = memo.get(w); if (!m || m.flows !== w.econ.flows || m.n !== w.log.length || m.sites !== w.econ.sites.length) memo.set(w, m = { flows: w.econ.flows, n: w.log.length, sites: w.econ.sites.length, at: {} }); return m.at[k] ??= make(); }
+export function route(w, from, to = gate(w), swap = {}) { let W = w; const ids = Object.keys(swap); if (ids.length) { W = { ...w, roads: { ...w.roads } }; for (const id of ids) W.roads[id] = { ...w.roads[id], ...swap[id] }; } const d = once(w, 'ways ' + w.t + (ids.length ? JSON.stringify(swap) : ''), () => S.ways(W))[from][to]; return { cost: d.c, km: d.km, roads: d.via.map(id => w.roads[id]) }; }
 const HAND = .35; export const haul = (w, place) => HAND + route(w, place).cost; // place to Outside, a tonne
 
 // ---- Goods ------------------------------------------------------------------------------------------------------------------
@@ -71,8 +73,8 @@ export function hold(w, f, hands) { if (hands) f.keep = hands; else delete f.kee
 export const area = p => Math.abs(sum(p.poly.map(([x, y], i) => { const [a, b] = p.poly[(i + 1) % p.poly.length]; return x * b - a * y; }))) / 2;
 export const ground = (w, p) => S.plotPrice?.(w, p) ?? area(p) * .08;
 const rent = (w, place) => w.econ.at?.[place]?.rent ?? w.econ.rent?.[place] ?? 1;
-export const rents = (w, id) => id.startsWith('shops:') ? .05 * (w.econ.at[id.slice(6)]?.shops?.takings || 0) : sum(Object.values(w.buildings).filter(b => b.gone == null && b.owner === id && b.homes && b.people).map(b => S.letIn(b) * rent(w, b.place) * .87)); // what comes in each month without a works: rents less repairs, or a shopkeeper's own living
-export const freePlots = (w, id, place) => Object.values(w.plots).filter(p => p.gone == null && !p.building && !p.rough && !p.held && p.owner === id && (!place || p.place === place) && !(p.lease && p.lease.until > w.t) && !w.econ.sites?.some(s => s.plot === p.id || s.plots?.includes?.(p.id)));
+export const rents = (w, id) => id.startsWith('shops:') ? .05 * (w.econ.at[id.slice(6)]?.shops?.takings || 0) : once(w, 'rents', () => { const o = {}; for (const i in w.buildings) { const b = w.buildings[i]; if (b.gone == null && b.homes && b.people) o[b.owner] = (o[b.owner] || 0) + S.letIn(b) * rent(w, b.place) * .87; } return o; })[id] || 0; // what comes in each month without a works: rents less repairs, or a shopkeeper's own living
+export const freePlots = (w, id, place) => S.bare(w).filter(p => p.gone == null && !p.building && !p.rough && !p.held && p.owner === id && (!place || p.place === place) && !(p.lease && p.lease.until > w.t) && !w.econ.sites?.some(s => s.plot === p.id || s.plots?.includes?.(p.id)));
 
 // ---- The calendar -----------------------------------------------------------------------------------------------------------
 export const monthsDone = w => Math.max(w.t, ...Object.values(w.firms).map(f => (lastRow(f)?.t ?? -1) + 1)); // sim may call due() inside month(), before the clock moves on

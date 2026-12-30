@@ -1,9 +1,9 @@
 // What the larger homes and town buildings share beyond homes-parts.mjs: paved yards, copings, quoins, louvres, pointed windows, and the rule that nothing leaves the plot.
-import * as P from './homes-parts.mjs'; import { yard as laid } from './land-ground.mjs'; const { flat, ledge, clamp } = P;
+import * as P from './homes-parts.mjs'; import { yard as laid } from './land-ground.mjs'; import { clothe } from './weather.mjs'; const { flat, ledge, clamp } = P;
 
 // Wraps a kit. After the damage pass, rubble that rolled over the boundary stops at the boundary. st.raw leaves it alone, so the check can still see a kit that builds too wide.
 export const within = make => (s, r, W, D, st) => {
-  const T = s.t, h = make(s, r, W, D, st); if (st.chart || st.raw) return h; const f = T.r; st.chart = 1;
+  const T = s.t, n0 = s.n, m0 = s.masses.length, h = make(s, r, W, D, st); clothe(s, n0, st, m0); if (st.chart || st.raw) return h; const f = T.r; st.chart = 1;
   st.bend = (q, n) => { for (let i = n; i < q.n; i++) { const t = q.mats[q.mat[i]]; if (t.type === 'leaf' || t.plant) continue; for (let k = i * 9; k < i * 9 + 9; k += 3) { const dx = q.pos[k] - T.x, dy = q.pos[k + 1] - T.y; let x = f === 0 ? dx : f === 1 ? dy : f === 2 ? -dx : -dy, y = f === 0 ? dy : f === 1 ? -dx : f === 2 ? -dy : dx; if (x >= 0 && x <= W && y >= 0 && y <= D) continue; x = clamp(x, 0, W); y = clamp(y, 0, D); q.pos[k] = (f === 0 ? x : f === 1 ? -y : f === 2 ? -x : y) + T.x; q.pos[k + 1] = (f === 0 ? y : f === 1 ? x : f === 2 ? -y : -x) + T.y; } } };
   return h;
 };

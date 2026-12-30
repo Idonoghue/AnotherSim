@@ -3,6 +3,8 @@
 import { mix, hashOf } from './roads.mjs'; import { DRESS, LOADS } from './models.mjs';
 const STONE = 0x8e887c, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 
+// How far a gang's things reach along the road, from its first trestle to its last.
+const yard = g => ({ from: -9 - 2.3 * (g.making ? 4 : 2), to: 3 + g.men * 1.75 });
 export class Gangs {
   constructor(life) { this.life = life; this.list = []; this.stats = { gangs: 0, men: 0 }; }
   plan() {
@@ -25,14 +27,14 @@ export class Gangs {
     const e = n.e, k = Math.max(1, e.S.findIndex(v => v >= n.s)), a = Math.atan2(e.pts[k][1] - e.pts[k - 1][1], e.pts[k][0] - e.pts[k - 1][0]) + (mix(h, t, 2) < .5 ? Math.PI : 0), side = e.w / 2 - .7; return { ...q, h, x: n.x, y: n.y, a, w: e.w, ox: n.x - Math.sin(a) * side, oy: n.y + Math.cos(a) * side };
   }
   // For the carts: something that stands at the side of the road.
-  blocks() { return this.list.map(g => ({ x: g.ox + Math.cos(g.a) * 5, y: g.oy + Math.sin(g.a) * 5, a: g.a, tail: 10, nose: 2, v: 0, wait: 1, rank: -1, gang: true })); }
+  blocks() { return this.list.map(g => ({ x: g.ox, y: g.oy, a: g.a, tail: 1 - yard(g).from, nose: yard(g).to + 1, v: 0, wait: 1, rank: -1, gang: true })); }
   draw(m, size) {
     const { life } = this, t = life.now, h = life.hour; let men = 0; if (this.later && this.month !== life.world.t) { this.month = life.world.t; } if (this.list.some(g => g.last && !life.sees(g.x, g.y, 25))) this.list = this.list.filter(g => !g.last || life.sees(g.x, g.y, 25)); const day = h > 6.2 && h < 18.2;
-    for (const g of this.list) { if (!life.sees(g.x, g.y, 24)) continue; const c = Math.cos(g.a), s = Math.sin(g.a), at = (u, v) => [g.ox + c * u - s * v, g.oy + s * u + c * v], put = (k, u, v, a, o = {}) => { const [x, y] = at(u, v); life.put(m, k, x, y, life.height(x, y) + (o.up || 0), g.a + a, o.dist || 0, o.walk || 0, 0, o.pose || 0, o.A, o.B, o.C, o.size ?? 1); }, r = k => mix(g.h, k), stone = life.tint(STONE);
-      for (let i = 0; i < (g.making ? 4 : 2); i++) put('stones', -6.5 - i * 2.3, .75 + .2 * r(i), r(i + 4) * 6, { A: stone, size: .8 + .35 * r(i + 8) }); if (!day) { put('barrow', -4.4, .4, .3, { C: stone }); continue; }
-      for (let i = 0; i < g.men; i++) { const wheel = i === g.men - 1 && g.men > 2, A = life.tint(DRESS.coat[(i * 5 + (g.h & 7)) % 9]), B = life.tint(DRESS.trousers[(i * 3 + (g.h & 3)) % 6]); men++;
-        if (wheel) { const d = 6.5 + g.men * .9, T = d / 1.1, beat = 2 * T + 14, u = (t + r(20) * 60) % beat, full = u < T, q = u < T ? u * 1.1 : u < T + 6 ? d : u < 2 * T + 6 ? d - (u - T - 6) * 1.1 : 0, go = u < T || u > T + 6 && u < 2 * T + 6, x = -5.6 + q, a = u < T + 5 || u > 2 * T + 7 ? 0 : Math.PI; put('barrow', x + (a ? -.95 : .95), -1.15, a, { C: full ? stone : undefined }); put('man', x + (a ? .35 : -.35), -1.15, a, { dist: u * 1.1, walk: go ? 1 : 0, pose: .7, A, B, size }); continue; }
-        const x = -1.5 + i * 1.75 + .5 * r(i + 30), v = -.3 - (i % 2) * 1.05, beat = 17 + 9 * r(i + 40), u = (t / beat + r(i + 50)) % 1, busy = u < .78, a = (i % 2 ? 1.9 : -1.2) + (r(i + 60) - .5), k = t * (.4 + .14 * r(i + 70)) + r(i); put('man', x, v, a, { dist: busy ? k : 0, pose: busy ? 1 : 0, A, B, size: size * (.96 + .08 * r(i + 80)) }); if (busy) put(i % 3 === 2 ? 'rake' : 'shovel', x, v, a, { dist: k, pose: 1, size }); }
+    for (const g of this.list) { if (!life.sees(g.x, g.y, 24)) continue; const c = Math.cos(g.a), s = Math.sin(g.a), at = (u, v) => [g.ox + c * u - s * v, g.oy + s * u + c * v], put = (k, u, v, a, o = {}) => { const [x, y] = at(u, v); life.put(m, k, x, y, life.height(x, y) + (o.up || 0), g.a + a, o.dist || 0, o.walk || 0, 0, o.pose || 0, o.A, o.B, o.C, o.size ?? 1); }, man = (i, u, v, a, o) => { const [x, y] = at(u, v); life.man(m, 'navvy', g.h + i * 7, x, y, life.height(x, y), g.a + a, o.dist, o.walk || 0, 0, o.pose, size); }, r = k => mix(g.h, k), stone = life.tint(STONE);
+      for (let i = 0; i < (g.making ? 4 : 2); i++) put('stones', -6.5 - i * 2.3, .75 + .2 * r(i), r(i + 4) * 6, { A: stone, size: .8 + .35 * r(i + 8) }); { const dark = life.dark > .3; const Y = yard(g); for (const [u, e] of [[Y.from, 0], [Y.to, 1]]) { put('trestle', u, -.5, 0); if (dark) put('redlamp', u, .6, 0, { up: .98 }); } put('hut', Y.from + 1.7, .95, -1.57); if (dark || life.season < 3 || life.season > 10) { put('brazier', Y.from + .7, .1, 0); if (dark) put('pool', Y.from + .7, .1, 0, { size: 3.4 }); } if (!day) man(9, Y.from + 1.6, .3, 3.6, {}); } if (!day) { put('barrow', -4.4, .4, .3, { C: stone }); continue; }
+      for (let i = 0; i < g.men; i++) { const wheel = i === g.men - 1 && g.men > 2; men++;
+        if (wheel) { const d = 6.5 + g.men * .9, T = d / 1.1, beat = 2 * T + 14, u = (t + r(20) * 60) % beat, full = u < T, q = u < T ? u * 1.1 : u < T + 6 ? d : u < 2 * T + 6 ? d - (u - T - 6) * 1.1 : 0, go = u < T || u > T + 6 && u < 2 * T + 6, x = -5.6 + q, a = u < T + 5 || u > 2 * T + 7 ? 0 : Math.PI; put('barrow', x + (a ? -.95 : .95), -1.15, a, { C: full ? stone : undefined }); man(i, x + (a ? .35 : -.35), -1.15, a, { dist: u * 1.1, walk: go ? 1 : 0, pose: .7 }); continue; }
+        const x = -1.5 + i * 1.75 + .5 * r(i + 30), v = -.3 - (i % 2) * 1.05, beat = 17 + 9 * r(i + 40), u = (t / beat + r(i + 50)) % 1, busy = u < .78, a = (i % 2 ? 1.9 : -1.2) + (r(i + 60) - .5), k = t * (.4 + .14 * r(i + 70)) + r(i); man(i, x, v, a, { dist: busy ? k : 0, pose: busy ? 1 : 0 }); if (busy) put(['shovel', 'pick', 'rake'][(i + (g.h & 1)) % 3], x, v, a, { dist: k, pose: 1, size }); }
       // The roller goes to and fro over what has been laid.
       if (g.roller) { const run = 34, v = .7, beat = 2 * run / v + 8, u = t % beat, T = run / v, back = u > T + 4, q = back ? run - Math.min(run, (u - T - 4) * v) : Math.min(run, u * v); put('roller', 14 + q, -g.w / 2 + .2, 0, { dist: q }); }
     } this.stats.men = men;

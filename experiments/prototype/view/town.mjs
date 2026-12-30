@@ -22,10 +22,13 @@ export const ALL = [-1, -1, 1, 1], DRIFT = [85, 145]; // DRIFT: how far a full p
 const segs = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t); };
 export const within = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 
+const round = L => { const left = L.sort((a, b) => a[0] - b[0]), out = left.splice(0, 1); while (left.length) { const p = out.at(-1); let b = 0, d = 1e9; left.forEach((l, i) => { const e = (l[0] - p[0]) ** 2 + (l[1] - p[1]) ** 2; if (e < d) { d = e; b = i; } }); out.push(left.splice(b, 1)[0]); } return out; };
+// Who lives behind a pane of glass, in the place of the material's `occ` where that isn't 0: see the lit windows in buildings/orbit-shaders.mjs. 1 a house, 2 a villa, 3 a shop, 4 an inn, 5 a works, 6 dark at night.
+const WHO = { cottage: 1, terrace: 1, villa: 2, shop: 3, inn: 4, church: 6, school: 6, station: 6, market: 6 }, peopled = (mats, kit) => { const who = kit ? WHO[kit] ?? 5 : 1; for (let i = 0; i + 11 < mats.length; i += 12) if (mats[i + 3] === 15 && mats[i + 6] > 0) mats[i + 6] = who; };
 export class Town {
   // made: what the worker's load() gave back. gone: is this building of the bake no longer in the record?
   // slowly: leave the work in this.filling, a generator that yields the bytes it has just sent, so a journey isn't held up.
-  constructor(g, made, gone = () => false, slowly = false) { this.g = g; this.cells = []; this.plants = []; this.order = []; this.items = new Map(); this.geometryBytes = 0; const it = this.fill(made, gone); if (slowly) this.filling = it; else for (const _ of it); }
+  constructor(g, made, gone = () => false, slowly = false, kitOf = () => null) { this.g = g; this.kitOf = kitOf; this.cells = []; this.plants = []; this.order = []; this.items = new Map(); this.geometryBytes = 0; const it = this.fill(made, gone); if (slowly) this.filling = it; else for (const _ of it); }
   *fill(made, gone) {
     const g = this.g, G = g.gl, { D, raw } = readPack(made.pack); Object.assign(this, { D, paving: made.paving, mid: D.mid, free: [], freeRows: [], version: 0 });
     const F = raw(D.ground.F, Float32Array), U = raw(D.ground.U, Uint32Array), M = raw(D.ground.M); this.ground = { ...D.ground, F, U, M }; this.maps = yield* g.groundMapsSlowly(this.ground);
@@ -110,10 +113,13 @@ export class Town {
 
   // Outside the bake use 128 m patches. The cap is independent of distance
   // travelled. The light only needs terrain near its own volume.
-  countryside(M, rect, p, around, ppm, kind) {
+  // The ground, with the simple program.
+  onBare(b, p, M, look) { const G = this.g.gl; G.useProgram(b); if (b !== p) { G.uniform3fv(b.u.midst.l, this.midst); G.uniformMatrix4fv(b.u.M.l, false, M); G.uniform1fv(b.u.show.l, this.g.show); G.uniform3fv(b.u.look.l, look); } G.uniform1i(b.u.first.l, LAND); }
+  countryside(M, rect, p, around, ppm, kind, bare, look) {
     const { g, countryBox: box, bounds, tiles } = this, gl = g.gl;
     let tris = 0;
     const [x, y, r] = around;
+    if (p) this.onBare(bare || p, p, M, look);
     for (let X = Math.floor(Math.max(x - r, bounds[0]) / PATCH) * PATCH; X < Math.min(x + r, bounds[2]); X += PATCH)
       for (let Y = Math.floor(Math.max(y - r, bounds[1]) / PATCH) * PATCH; Y < Math.min(y + r, bounds[3]); Y += PATCH) {
         if (X >= box[0] && Y >= box[1] && X < box[2] && Y < box[3]) continue;
@@ -130,6 +136,7 @@ export class Town {
         }
         tiles.set(key, m); g.draw(m); tris += m.n / 3;
       }
+    if (p) gl.useProgram(p);
     for (const b of this.distant) if (b.hi[0] >= x - r && b.lo[0] <= x + r && b.hi[1] >= y - r && b.lo[1] <= y + r && meets(b, M, rect)) {
       if (p) gl.uniform1i(p.u.first.l, b.first); const c = b.mesh || this.hang(b, !p); if (!c) continue;
       if (!b.runs) { g.draw(c); tris += c.n / 3; } else { gl.bindVertexArray(c.vao); for (const [first, n] of b.runs) { gl.drawArraysInstanced(gl.TRIANGLES, first, n, 1); tris += n / 3; } }
@@ -165,14 +172,14 @@ export class Town {
   stretch() { const g = this.g, old = this.mats, was = this.rows; this.rows = Math.ceil(this.next * 1.4) + 100; this.mats = g.tex(1020, this.rows, g.gl.RGBA32F); g.blit(old, this.mats, [0, 0, 1020, was], [0, 0]); g.free(old); }
   // A mesh drawn many times at once: positions and numbers are filled in for each drawing.
   // Of a plant's three parts, leaves, wood and bare twigs, send only what the season shows. sorts: of its leaves.
-  parts(buf) { const f = buf instanceof Float32Array ? buf : new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength >> 2), n = f.length / 15, sort = i => f[i * 15 + 3] >= 0 ? -1 : Math.floor(-f[i * 15 + 3]) >> 12; let a = 0, b = n, all = 0; while (a < n && sort(a) >= 0 && sort(a) !== 2) all |= 1 << sort(a++); while (b > a && sort(b - 1) === 2) b--; return { leaves: a * 3, twigs: b * 3, all: n * 3, sorts: all }; }
+  parts(buf) { const f = buf instanceof Float32Array ? buf : new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength >> 2), n = f.length / 15, sort = i => f[i * 15 + 3] >= 0 ? -1 : Math.floor(-f[i * 15 + 3]) >> 12 & 15, limb = i => { const q = sort(i); return q === 11 ? -1 : q; }; let a = 0, b = n, all = 0; while (a < n && limb(a) >= 0 && sort(a) !== 2) all |= 1 << sort(a++); while (b > a && sort(b - 1) === 2) b--; return { leaves: a * 3, twigs: b * 3, all: n * 3, sorts: all }; }
   part(m) { const c = m.cut; if (!c) return; const { show } = this.g; let out = 0; for (let k = 0; k < 12; k++) if (c.sorts >> k & 1 && show[k] > 0) out = 1; m.first = out ? 0 : c.leaves; m.n = (show[2] > 0 ? c.all : c.twigs) - m.first; }
   herd(m, n, shared) { const G = this.g.gl, c = this.g.copies(m, new Float32Array(4)); if (!shared) G.deleteVertexArray(m.vao); c.n = n; c.ids = G.createBuffer(); G.bindBuffer(G.ARRAY_BUFFER, c.ids); G.enableVertexAttribArray(4); G.vertexAttribIPointer(4, 1, G.UNSIGNED_INT, 4, 0); G.vertexAttribDivisor(4, 1); G.bindVertexArray(null); return c; }
   one(buf, item) { this.allocate(buf.byteLength); const n = buf.byteLength / 20, c = this.herd(this.g.uploadPacked({ buf, n, mats: null, lo: item.lo, hi: item.hi }), n), G = this.g.gl; G.bindBuffer(G.ARRAY_BUFFER, c.at); G.bufferData(G.ARRAY_BUFFER, new Float32Array(item.pos || [0, 0, item.F, 0]), G.STATIC_DRAW); G.bindBuffer(G.ARRAY_BUFFER, c.ids); G.bufferData(G.ARRAY_BUFFER, new Uint32Array([item.no]), G.STATIC_DRAW); c.count = 1; c.bytes = buf.byteLength; return c; }
   scrap(m) { const G = this.g.gl; G.deleteBuffer(m.vbo); G.deleteBuffer(m.at); G.deleteBuffer(m.ids); G.deleteVertexArray(m.vao); this.allocate(-(m.bytes || 0)); }
 
   // A building: made ready first, and only then put in or taken out, which costs nothing.
-  make(id, m) { const no = this.free.pop() ?? this.count++; if (no >= MOST) throw Error('more buildings in this place than the renderer can number'); const b = { id, no, F: m.F, lo: [m.lo[0], m.lo[1], m.lo[2] + m.F], hi: [m.hi[0], m.hi[1], m.hi[2] + m.F], full: m.buf, tris: m.n / 3, shape: m.block, smoke: m.smoke || [], wet: watery(m.mats), foot: m.foot, slabs: m.slabs, stand: m.stand, near: null, used: 0 }, p = [0, 0, m.F, 0], G = this.g.gl;
+  make(id, m) { peopled(m.mats, this.kitOf(id)); const no = this.free.pop() ?? this.count++; if (no >= MOST) throw Error('more buildings in this place than the renderer can number'); const b = { id, no, F: m.F, lo: [m.lo[0], m.lo[1], m.lo[2] + m.F], hi: [m.hi[0], m.hi[1], m.hi[2] + m.F], full: m.buf, tris: m.n / 3, shape: m.block, smoke: m.smoke || [], wet: watery(m.mats), foot: m.foot, slabs: m.slabs, stand: m.stand, near: null, used: 0 }, p = [...[0, 1].map(k => Math.round((m.lo[k] + m.hi[k]) / 16) * 8), m.F, 0] /* the table says where its patterns are counted from: a spot near its middle, not the place's corner, or courses of brick would blur. The mesh itself stands at 0, 0, F */, G = this.g.gl;
     b.first = this.paint(m.mats); b.rows = m.mats.length / 4080; this.table.set(p, no * 4); G.bindTexture(G.TEXTURE_2D, this.mats.tex); G.texSubImage2D(G.TEXTURE_2D, 0, no % 1020, no / 1020 | 0, 1, 1, G.RGBA, G.FLOAT, new Float32Array(p)); b.far = this.one(m.far, b); b.block = this.one(m.block, b); return b; }
   add(b) { this.items.set(b.id, b); this.order.push(b); this.version++; }
   remove(b) { this.items.delete(b.id); this.order.splice(this.order.indexOf(b), 1); this.version++; }
@@ -224,10 +231,10 @@ export class Town {
   // From far off nobody needs the full buildings: hand back the room they take, a few a frame, for the wide rings of ground want it.
   unwant(most = 10) { for (const b of this.order) if (b.near) { this.scrap(b.near); b.near = null; if (--most <= 0) return; } }
   // Draw all that shows in part of a projection. kind: near, far or block. p: a program that wants material numbers, or none for depth alone. swap: { out, put }, buildings to leave out or add, for light worked out before a change is made.
-  draw(M, rect, kind, { p, swap, least = 0, only, around, look } = {}) {
-    const g = this.g, G = g.gl, prog = p || g.depthP; G.useProgram(prog); G.uniformMatrix4fv(prog.u.M.l, false, M); G.uniform1fv(prog.u.show.l, g.show); if (look) G.uniform3fv(prog.u.look.l, look); let tris = 0, buildings = 0; const house = b => { const m = b[kind] || b.far; if (p) G.uniform1i(p.u.first.l, b.first); g.draw(m); tris += m.n / 3; buildings++; };
-    if (only !== 'plants') { for (const b of this.order) if (!swap?.out?.includes(b) && meets(b, M, rect)) house(b); for (const b of swap?.put || []) if (meets(b, M, rect)) house(b); if (p) G.uniform1i(p.u.first.l, LAND); for (const c of this.cells) if (meets(c, M, rect)) { const m = kind === 'near' && c.near || c.far; g.draw(m); tris += m.n / 3; } }
-    if (this.country && around && only !== 'plants') tris += this.countryside(M, rect, p, around, least ? 1.1 / least : 0, kind);
+  draw(M, rect, kind, { p, swap, least = 0, only, around, look, still = 0, bare, mid = [0, 0, 0] } = {}) {
+    const g = this.g, G = g.gl, prog = p || g.depthP; G.useProgram(prog); G.uniformMatrix4fv(prog.u.M.l, false, M); G.uniform1fv(prog.u.show.l, g.show); if (look) { G.uniform3fv(prog.u.midst.l, this.midst = mid); G.uniform3fv(prog.u.look.l, look); G.uniform1f(prog.u.still.l, still); } G.activeTexture(G.TEXTURE15); G.bindTexture(G.TEXTURE_2D, g.cluster.tex); G.uniform1i(prog.u.clusterT.l, 15); G.activeTexture(G.TEXTURE0); let tris = 0, buildings = 0; const house = b => { const m = b[kind] || b.far; if (p) G.uniform1i(p.u.first.l, b.first); g.draw(m); tris += m.n / 3; buildings++; };
+    if (only !== 'plants') { for (const b of this.order) if (!swap?.out?.includes(b) && meets(b, M, rect)) house(b); for (const b of swap?.put || []) if (meets(b, M, rect)) house(b); if (p) this.onBare(bare || p, prog, M, look); for (const c of this.cells) if (meets(c, M, rect)) { const m = kind === 'near' && c.near || c.far; g.draw(m); tris += m.n / 3; } if (p) G.useProgram(prog); }
+    if (this.country && around && only !== 'plants') tris += this.countryside(M, rect, p, around, least ? 1.1 / least : 0, kind, bare, look);
     const ppm = least ? 1.1 / least : 0, seen = []; for (const s of this.squares.values()) if (meets(s, M, rect)) seen.push(s); if (look) { const near = s => (s.lo[0] + s.hi[0]) * look[0] + (s.lo[1] + s.hi[1]) * look[1]; seen.sort((a, b) => near(a) - near(b)); } // nearest first, so that what is behind is left out early
     this.plants.forEach((q, i) => { if (q.size < least || q.weights && kind === 'block' && !p && q.size <= 3) return; let n = 0; for (const s of seen) n += s.runs.get(i)?.[1] || 0; if (!n) return; const at = scratch(n * 4), ids = p && scratchIds(n), sp = q.spots; n = 0; for (const s of seen) { const r = s.runs.get(i); if (!r) continue; for (let a = r[0] * 4, z = a + r[1] * 4, o = n * 4; a < z;) at[o++] = sp[a++]; if (p) for (let k = 0; k < r[1]; k++) ids[n + k] = q.base + r[0] + k; n += r[1]; }
       const m = q.weights ? weigh(q, kind, p, ppm) : kind !== 'near' && q.crown || q[kind]; G.bindBuffer(G.ARRAY_BUFFER, m.at); G.bufferData(G.ARRAY_BUFFER, at.subarray(0, n * 4), G.STREAM_DRAW); G.bindBuffer(G.ARRAY_BUFFER, m.ids); G.bufferData(G.ARRAY_BUFFER, ids ? ids.subarray(0, n) : n * 4, G.STREAM_DRAW); m.count = n; if (p) G.uniform1i(p.u.first.l, q.first); this.part(m); g.draw(m); tris += m.n / 3 * n; });
@@ -235,7 +242,8 @@ export class Town {
   }
 
   // Street lamps, as x, y, the ground they stand on and how bright.
-  lamps() { return this.lit ||= this.plants.filter(q => q.kind === 'lamp').flatMap(q => Array.from({ length: q.n }, (_, i) => [q.spots[i * 4], q.spots[i * 4 + 1], q.spots[i * 4 + 2], 1])).filter(l => l[2] > -5000); }
+  // In the order the lamplighter comes to them: from the westernmost always on to the nearest one still dark.
+  lamps() { return this.lit ||= round(this.plants.filter(q => q.kind === 'lamp').flatMap(q => Array.from({ length: q.n }, (_, i) => [q.spots[i * 4], q.spots[i * 4 + 1], q.spots[i * 4 + 2], 1])).filter(l => l[2] > -5000)); }
   // Is any water in sight?
   wet(M) { for (const b of this.order) if (b.wet && meets(b, M, ALL)) return true; for (const b of this.distant || []) if (b.m.wet && meets(b, M, ALL)) return true; return false; }
   // Every chimney with smoke that shows in a projection, as x, y, z and how much, in this place's frame; less than nothing means steam. Far places keep theirs too.

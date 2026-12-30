@@ -2,7 +2,7 @@
 // Without it (old saves, tests, the region on its first day) it is worked out from the year the building went up.
 // How it stays steady: every kit still draws its whole plot, with the same dice in the same order. A piece whose time hasn't come is taken out again, or cut short, or shrunk where it stands, so nothing else moves by a hair.
 // Each piece has its own year, drawn from the building's seed, what it is and where it stands. Once everything has come, the plot is triangle for triangle what the kit drew before this file existed, plus the few late things marked NEW in the kits.
-export const LAST = { cottage: 30, terrace: 16, shop: 13, villa: 44, inn: 18, church: 46, school: 26, station: 20, mill: 30, pit: 80, kiln: 30, foundry: 24, brewery: 24, farmyard: 30, barn: 12, market: 0 }; // after so many years nothing more changes
+export const LAST = { cottage: 40, terrace: 16, shop: 13, villa: 44, inn: 18, church: 46, school: 26, station: 20, mill: 30, pit: 80, kiln: 30, foundry: 24, brewery: 24, farmyard: 30, barn: 12, market: 0 }; // after so many years nothing more changes
 export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 // A number from 0 to 1 for anything you can name.
 export function odds(...k) { let h = 2166136261; for (const x of k) { const q = typeof x === 'number' ? String(Math.round(x * 100)) : String(x); for (let i = 0; i < q.length; i++) h = Math.imul(h ^ q.charCodeAt(i), 16777619); h = Math.imul(h ^ 59, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; h = Math.imul(h, 3266489917); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
@@ -36,6 +36,12 @@ export function shrink(s, [n], x, y, kx, ky, kz, keep = 1, skip = -1, stem = 0) 
     else for (let v = 0; v < 9; v += 3) { p[o + v] = X + (p[o + v] - X) * as; p[o + v + 1] = Y + (p[o + v + 1] - Y) * bs; p[o + v + 2] = Z + (p[o + v + 2] - Z) * kz; }
     move(s, i, j++); } s.n = j;
 }
+// Nothing in a yard is quite straight or upright. Everything drawn since n is moved by fn(x, y, z) -> [dx, dy, dz], in the kit's own frame.
+export function warp(s, [n], fn) { const T = s.t; for (let i = n * 9; i < s.n * 9; i += 3) { const p = s.pos, X = p[i] - T.x, Y = p[i + 1] - T.y, r = T.r, x = r === 0 ? X : r === 1 ? Y : r === 2 ? -X : -Y, y = r === 0 ? Y : r === 1 ? -X : r === 2 ? -Y : X, d = fn(x, y, p[i + 2] - T.z), q = s.xf(x + d[0], y + d[1], 0); p[i] = q[0]; p[i + 1] = q[1]; p[i + 2] += d[2] || 0; } }
+// Half built: only what stands below z metres. A thing that comes in year t is three stages: a third up, all but the roof, done. How long that takes grows with t, as the steps of sim/ do, so that the picture as a rule catches it once on the way.
+export function risen(s, [n, m], z) { const top = s.t.z + z; let j = n; for (let i = n; i < s.n; i++) { const o = i * 9 + 2; if (s.pos[o] >= top - .001 && s.pos[o + 3] >= top - .001 && s.pos[o + 6] >= top - .001) continue; for (let v = 0; v < 9; v += 3) if (s.pos[o + v] > top) s.pos[o + v] = top; move(s, i, j++); } s.n = j; for (let i = s.masses.length; i-- > m;) { const q = s.masses[i]; if (q[2] >= top - .1) s.masses.splice(i, 1); else q[5] = Math.min(q[5], top); } }
+export const building = (T, t) => { const g = T.part(t, .35 * Math.max(0, t) + .35); return g <= 0 ? 0 : g < .5 ? 1 : g < 1 ? 2 : 3; }; // 0 not begun, 1 and 2 on the way, 3 done
+export function staged(s, T, t, from, low, high) { const k = building(T, t); if (!k) drop(s, from); else if (k < 3) risen(s, from, k === 1 ? low : high); return k; }
 // Run fn, and keep what it drew only if the time has come. Whatever dice it threw, it threw.
 export function later(s, there, fn) { const m = note(s), v = fn(); if (!there) drop(s, m); return v; }
 

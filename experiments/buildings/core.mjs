@@ -17,7 +17,10 @@ export class Scene {
     this.thin = 0; this.face = .3; this.leaves = 1; this.leaf = 0; // for far zooms. thin: leave out anything narrower than this many metres. leaves: keep one leaf in this many, larger
     this.mats = []; this.lamps = []; this.masses = []; this.stack = []; this.t = { r: 0, x: 0, y: 0, z: 0 };
   }
-  material(m) { this.mats.push({ org: [this.t.x, this.t.y, this.t.z], ...m }); return this.mats.length - 1; }
+  // dir and axis are given in the frame being drawn in, so quarter turns apply to them as to everything else.
+  material(m) { const r = this.t.r; if (r && (m.dir != null || m.axis)) { m = { ...m }; if (m.dir != null) m.dir += r * Math.PI / 2; if (m.axis) { const [x, y, z] = m.axis; m.axis = r === 1 ? [-y, x, z] : r === 2 ? [-x, -y, z] : [y, -x, z]; } } this.mats.push({ ...m, org: m.org ?? [this.t.x, this.t.y, this.t.z] }); return this.mats.length - 1; }
+  // Everything drawn since triangle number `from` (s.n before you began) is round: lit smoothly over every edge blunter than `angle` degrees. See round.mjs.
+  smooth(from = 0, angle = 55) { this.twins ||= new Map(); for (let i = from; i < this.n; i++) { const k = this.mat[i]; if (this.mats[k].round) continue; const key = k + '/' + angle; let v = this.twins.get(key); if (v === undefined) { this.mats.push({ ...this.mats[k], round: angle }); this.twins.set(key, v = this.mats.length - 1); } this.mat[i] = v; } return this; }
   // Transform: quarter turns about z, then translate. Quarter turns keep boxes axis-aligned.
   push(x, y, z = 0, r = 0) { this.stack.push(this.t); const [X, Y, Z] = this.xf(x, y, z); this.t = { r: (this.t.r + r) & 3, x: X, y: Y, z: Z }; }
   pop() { this.t = this.stack.pop(); }
