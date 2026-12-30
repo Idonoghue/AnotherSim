@@ -7,7 +7,7 @@ const INK = '#33291d', FACE = '"Old Standard", Georgia, serif', ROOT = Math.SQRT
 
 export const survey = Base => class extends Base {
   constructor(canvas, cam, stir) {
-    super(canvas, cam, stir, true); this.art = {}; this.drawn = new Map(); this.asked = new Map(); this.uses = this.edition = 0; const w = new Worker(new URL('./survey-work.mjs', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { if (data.tile) { const q = this.asked.get(data.tile); this.asked.delete(data.tile); if (q) this.drawn.set(data.tile, { ...q, cv: data.cv, edition: data.edition }); } else this.art.under = data.under; stir(); }; this.staff = w; w.onerror = e => { e.preventDefault?.(); console.warn('Survey: ' + e.message); this.failed = true; stir(); }; // then the plain map serves
+    super(canvas, cam, stir, true); this.art = {}; this.drawn = new Map(); this.asked = new Map(); this.uses = this.edition = 0; const w = new Worker(new URL('./survey-work.mjs', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { if (data.tile) { const q = this.asked.get(data.tile); this.asked.delete(data.tile); if (q) this.drawn.set(data.tile, { ...q, cv: data.cv, edition: data.edition }); } else this.art.under = data.under; stir(); }; this.staff = w; w.onerror = e => { e.preventDefault?.(); console.warn('Survey: ' + e.message); if (this.failed) return; this.failed = true; w.terminate(); this.survey(); stir(); }; // then the plain map serves
   }
   // What the draughtsman in the worker has to know, again whenever something was laid out, built, pulled down or mended
   tell(w) {

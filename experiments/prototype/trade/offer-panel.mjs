@@ -77,7 +77,7 @@ function estimate(w, o, B, price) {
 export function mount(el, opts) {
   const {box,scroll,date,close:hide}=panel(el,opts,'Letters',css);
   box.classList.add('talks');
-  const FIELD={hands:'Hands',amount:'Pounds',price:'Price',rate:'Interest',share:'Share',tonnes:'Quantity',by:'Due',n:'Plots'}, partKey=p=>['k','good','place','road','works'].map(q=>p[q]??'').join('~'); let adding=false, struck={give:[],ask:[]}, own=null; // on paper, terms struck out stay to be read
+  const FIELD={hands:'Hands',amount:'Pounds',price:'Price',rate:'Interest',share:'Share',tonnes:'Quantity',by:'Due',n:'Plots'}, partKey=p=>['k','good','place','road','works'].map(q=>p[q]??'').join('~'); let adding=false, showBefore=false, struck={give:[],ask:[]}, own=null; // on paper, terms struck out stay to be read
   let w=opts.world, draft, bargain, reply, earlier=[], advice, confirm, menus, ledger, dragging=false, pending=false;
   const get=s=>box.querySelector(s), who=id=>esc(nameOf(w,id)), when=t=>O.when(w,t-w.t);
   const tell=(kind,text,b)=>opts.onChange?.({kind,text,...(b?{bargain:b.id}:{})});
@@ -97,7 +97,7 @@ export function mount(el, opts) {
   const stands=l=>({...structuredClone(reply?.terms||l?.offer||own.base),...(l?{from:l.id}:{})});
   function open(id) {
     el.hidden=false;dragging=pending=false;
-    draft=bargain=reply=advice=confirm=null;earlier=[];adding=false;struck={give:[],ask:[]};own=null;if(!opts.quiet)opts.paper?.forget();if(d0!==id)drafting=false;d0=id;
+    draft=bargain=reply=advice=confirm=null;earlier=[];adding=showBefore=false;struck={give:[],ask:[]};own=null;if(!opts.quiet)opts.paper?.forget();if(d0!==id)drafting=false;d0=id;
     const l=w.trade?.letters?.find(x=>x.id===id);
     bargain=O.bargains(w).find(x=>x.id===id);
     if (l && l.state==='taken') bargain=O.bargains(w).find(b=>b.id===l.bargain);
@@ -157,6 +157,8 @@ export function mount(el, opts) {
     menus[k].forEach((m,i)=>{if(used(m))return;const s=m.name.slice(kind(m.part).length).replace(/^[, ]+/,'');if(!kinds.has(m.part.k))kinds.set(m.part.k,{k:m.part.k,name:kind(m.part),which:[]});kinds.get(m.part.k).which.push({i,name:s&&s[0].toUpperCase()+s.slice(1)});});
     return [...kinds.values()];
   };
+  // The answers in this haggle but the last, which lies on the letter; then the letters they sent before, the latest first
+  const before=(id,l)=>[...(l?.desk?.rounds||own?.rounds||[]).slice(0,-1).filter(r=>r.says).reverse().map(r=>({when:when(r.t)+':',says:r.says})),...(w.trade?.letters||[]).filter(x=>x.to===id&&x!==l&&x.state!=='open').reverse().map(x=>({id:x.id,when:when(x.t),state:{taken:'agreed',declined:'declined',lapsed:'not answered'}[x.state]||x.state}))].slice(0,7);
   const contract=(l,b)=>{const base=l?.offer||b?.desk?.base||(!b&&own&&(own.sent?own.base:draft))||b, to=(l||b||draft).to, name=nameOf(w,to);return {id:l?.id||b?.id||'own-'+to,to,firm:base.firm,name,by:l?.by||name,ours:!l,base,rounds:l?.desk?.rounds||b?.desk?.rounds||own?.rounds||[],draft:b?null:draft,edit:!b&&(!l||l.state==='open'),
     fields:b?{}:{...limits('give'),...limits('ask')},months:{key:'months',lo:6,hi:60,step:6},asked:b?{}:asked(),signed:b?{t:b.t}:null,marks:(l?.desk?.marks||b?.desk?.marks||[]).filter(m=>m.on),close:!b&&l?.state==='open'?'data-undraft=""':b?'':'data-shut=""'};};
   function editor() {
@@ -165,14 +167,14 @@ export function mount(el, opts) {
     menus={give:O.options(w,id,'give',o.firm),ask:O.options(w,id,'ask',o.firm)};
     const r=f && lastRow(f);
     const duration=`<label class="row"><b>For</b><select data-duration aria-label="How long">${[6,12,18,24,36,48,60].map(m=>option(m,m+' months · '+O.when(w,m),o.months)).join('')}</select></label>`;
-    const meta=`${f?`${esc(f.way.replace(/^./,c=>c.toUpperCase()))}, ${opts.onJump?button('jump',f.id,w.places[f.place].name):esc(w.places[f.place].name)}. ${f.open?`${ledger.n.hands} hands.${r&&Math.round(r.profit)?` ${r.profit<0?'Lost':'Cleared'} ${pounds(Math.abs(r.profit))} last month.`:''}`:'Shut.'}`:ledger.rent?`About ${pounds(ledger.rent)} a month in income.`:'Private owner.'} ${pounds(ledger.cash)} in hand.`;
+    const meta=`${f?`${esc((f.way==='grain'?'corn':f.way).replace(/^./,c=>c.toUpperCase()))}, ${opts.onJump?button('jump',f.id,w.places[f.place].name):esc(w.places[f.place].name)}. ${f.open?`${ledger.n.hands} hands.${r&&Math.round(r.profit)?` ${r.profit<0?'Lost':'Cleared'} ${pounds(Math.abs(r.profit))} last month.`:''}`:'Shut.'}`:ledger.rent?`About ${pounds(ledger.rent)} a month in income.`:'Private owner.'} ${pounds(ledger.cash)} in hand.`;
     const left=`${t.left?`${t.left} ${t.left===1?'try':'tries'} left.`:`Only their terms until ${when(t.until)}.`} We have ${pounds(cash(w,US))}.`;
     const paper=lying();
     if (opts.paper) return opts.paper.talks(w,{ letter:paper, name:nameOf(w,id), open:!!l, reply, meta, left, talk:t, purse:pounds(cash(w,US)),
       contract:contract(paper), slip:!paper||l?opts.paper.slip({give:could('give'),ask:could('ask')},!!adding,adding):'', until:paper?when(paper.until):'', docket:paper?O.sentence(w,paper.offer):'', to:id,
       works:fs.length>1?`<select aria-label="Works" data-works>${fs.map(x=>option(x.id,x.name,o.firm)).join('')}</select>`:'',
       trace:ledger.n && opts.onGood?button('good',ledger.n.good,'Trace '+low(ledger.n.good)):'',
-      earlier, advice, live:live(w,id).map(b=>button('open',b.id,'Bargain of '+when(b.t))), inbox:O.letters(w).length });
+      before:before(id,paper), showBefore, advice, live:live(w,id).map(b=>button('open',b.id,'Bargain of '+when(b.t))), inbox:O.letters(w).length });
     return `<div class="row spread"><h2>${who(id)}</h2>
       ${fs.length>1?`<select aria-label="Works" data-works>${fs.map(x=>option(x.id,x.name,o.firm)).join('')}</select>`:''}</div>
       <p class="muted">${meta}</p>
@@ -260,7 +262,7 @@ export function mount(el, opts) {
     const act=e.detail.act, to=draft?.to, l=lying();
     if (!l) { // our own letter, written first
       if (act==='agree'&&reply?.terms) draft=structuredClone(reply.terms);if (!own.sent) {own.sent=true;own.base=structuredClone(draft);}
-      const ours=structuredClone(draft), result=O.send(w,draft);if (reply?.says) earlier.push(reply.says+' '+(reply.would||''));reply=result.answer||{says:result.why};reply.n=earlier.length+1;if (terms(ours)!==terms(own.base)||reply.terms||own.rounds.length) own.rounds.push({ours,theirs:reply.terms||null,t:w.t});
+      const ours=structuredClone(draft), result=O.send(w,draft);if (reply?.says) earlier.push(reply.says+' '+(reply.would||''));reply=result.answer||{says:result.why};reply.n=earlier.length+1;if (terms(ours)!==terms(own.base)||reply.terms||own.rounds.length) own.rounds.push({ours,theirs:reply.terms||null,says:[reply.says,reply.would].filter(Boolean).join(' '),t:w.t});
       if (result.ok) {const b=result.bargain;b.desk={base:own.base,rounds:own.rounds,marks:own.marks||[]};await opts.paper.away(box);close();tell('signed','Signed with '+nameOf(w,b.to)+'.',b);return;}
       if (reply.terms) draft=structuredClone(reply.terms);paint();scroll.scrollTop=0;tell('refused',reply.brief||reply.says);return;
     }
@@ -269,7 +271,7 @@ export function mount(el, opts) {
     const ours=structuredClone(draft), sent=O.sentence(w,draft), result=O.send(w,draft);
     if (reply?.says) earlier.push(reply.says+' '+(reply.would||''));
     earlier.push(sent);reply=result.answer||{says:result.why};
-    if (act!=='agree') (desk(l).rounds??=[]).push({ours,theirs:result.ok?structuredClone(ours):reply.terms||null,t:w.t});
+    if (act!=='agree') (desk(l).rounds??=[]).push({ours,theirs:result.ok?structuredClone(ours):reply.terms||null,says:[reply.says,reply.would].filter(Boolean).join(' '),t:w.t});
     if (result.ok) {delete desk(l).reply;await opts.paper.away(box);const b=result.bargain;close();tell('signed','Signed with '+nameOf(w,b.to)+'.',b);return;}
     desk(l).reply={says:reply.says,would:reply.would,docket:reply.docket,terms:reply.terms,n:(desk(l).reply?.n||0)+1,t:w.t};reply=desk(l).reply;if (reply.terms) draft=stands(l);
     paint();scroll.scrollTop=0;tell('refused',reply.brief||reply.says);
@@ -297,6 +299,7 @@ export function mount(el, opts) {
     if (d.rub!=null) {struck={give:[],ask:[]};draft=stands(lying());adding=false;paint();return;}
     if (d.kind) {adding=adding===d.kind?true:d.kind;paint();return;}
     if (d.more) {adding=!adding;paint();return;}
+    if (d.before!=null) {showBefore=!showBefore;paint();return;}
     if (d.tick) {const [k,i]=d.tick.split('-'), part={...menus[k][+i].part}, o=draft;b.classList.add('on');setTimeout(()=>{if (draft!==o || o[k].some(p=>like(p,part))) return;o[k].push(part);adding=false;paint();},matchMedia('(prefers-reduced-motion: reduce)').matches?0:220);}
     if (d.take) {draft=structuredClone(reply.terms);paint();}
     if (d.advice) {

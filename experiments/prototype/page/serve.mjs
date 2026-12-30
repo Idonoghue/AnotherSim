@@ -56,7 +56,7 @@ async function answer(q, r) {
   // Only this machine, and only our own page: another site open in the browser can't reach in.
   const host = (q.headers.host || '').replace(/:\d+$/, ''); if (!['127.0.0.1', 'localhost'].includes(host)) return say(r, 403, 'not here');
   if (q.method !== 'GET' && q.headers['x-anothersim'] !== '1') return say(r, 403, 'not from here');
-  if (p === '/') { r.writeHead(302, { location: '/experiments/prototype/page/index.html' }); return r.end(); }
+  if (p === '/') { r.writeHead(302, { location: '/experiments/prototype/page/index.html' + (q.url.match(/\?.*/)?.[0] || '') }); return r.end(); }
   if (p === '/state') return say(r, 200, JSON.stringify({ ...state, seed: SEED }), TYPES['.json']);
   if (p === '/world') return worldText ? say(r, 200, worldText, TYPES['.json']) : say(r, 503, state.failed || 'The region is still being made');
   if (p.startsWith('/want/')) { const id = p.slice(6); if (state.places[id] === 'waiting') { wanted.unshift(id); drawUp(); } return say(r, 200, state.places[id] || 'no such place'); } // draw this one next

@@ -1,7 +1,7 @@
 // The goods web and the offers, mounted in the page; and new streets.   node ../gpu.mjs node test-panels.mjs
 import { spawn } from 'node:child_process'; import path from 'node:path'; import { drive, nap } from './drive.mjs';
 const PORT = 1995, srv = spawn(process.execPath, [path.join(import.meta.dirname, 'serve.mjs'), '--trial', '--port', String(PORT), '--keep'], { stdio: 'ignore' }); process.on('exit', () => srv.kill()); await nap(900);
-const d = await drive(`http://127.0.0.1:${PORT}/experiments/prototype/page/index.html?at=holm${process.argv.includes('paper') ? '&paper=1' : ''}`, { limit: 200, quiet: true });
+const d = await drive(`http://127.0.0.1:${PORT}/experiments/prototype/page/index.html?at=holm${process.argv.includes('old') ? '&paper=0' : ''}`, { limit: 200, quiet: true });
 try { await d.until(() => window.game?.ready && game.cam.mode === '3d', 90000); await d.key('3', { code: 'Digit3' }); await nap(7000); await d.key('0', { code: 'Digit0' });
   await d.run(() => document.querySelector('[data-open=goods]').click()); await nap(900); await d.shot('panel-1-goods'); await d.key('Escape'); await nap(200); console.log('goods shut by Esc', await d.run(() => document.querySelector('#goods').hidden));
   await d.run(() => document.querySelector('[data-open=offers]').click()); await nap(900); await d.shot('panel-2-offers'); await d.key('Escape');

@@ -7,7 +7,7 @@
 //  4  The ground is cut into 64 m squares at two steps, 1 m and 4 m. The Town class from town-gl.mjs isn't used.
 //  6  The trees and bushes of buildings/greenery.mjs come in four weights, by name; the country round about has the same ones, by the same rules.
 //  5  townData() isn't used, only readPack(): it uploads every plant a second time.
-import { readPack } from '../../buildings/town-data.mjs'; import { YARD } from '../../buildings/biome.mjs'; import { GW } from '../../buildings/ground-gl.mjs'; import { TYPES } from '../../buildings/glsl.mjs';
+import { readPack } from '../../buildings/town-data.mjs'; import { YARD } from '../../buildings/biome.mjs'; import { GW } from '../../buildings/ground-gl.mjs'; import { TYPES } from '../../buildings/glsl.mjs'; import { corners } from './fields.mjs';
 export const LAND = 0xffffff, TILE = 32, CELL = 64, MOST = 65535, TABLE = 65; // LAND: the material number that marks a pixel of ground. TABLE: rows for where things stand, 1020 to a row
 
 // Does a box show in part of a projection? rect: x0, y0, x1, y1, where the whole is -1 to 1.
@@ -36,7 +36,7 @@ export class Town {
   constructor(g, made, gone = () => false, slowly = false, kitOf = () => null) { this.g = g; this.kitOf = kitOf; this.cells = []; this.plants = []; this.order = []; this.items = new Map(); this.geometryBytes = 0; const it = this.fill(made, gone); if (slowly) this.filling = it; else for (const _ of it); }
   *fill(made, gone) {
     const g = this.g, G = g.gl, { D, raw } = readPack(made.pack); Object.assign(this, { D, paving: made.paving, mid: D.mid, free: [], freeRows: [], version: 0 });
-    const F = raw(D.ground.F, Float32Array), U = raw(D.ground.U, Uint32Array), M = raw(D.ground.M); this.ground = { ...D.ground, F, U, M }; this.maps = yield* g.groundMapsSlowly(this.ground);
+    const F = raw(D.ground.F, Float32Array), U = raw(D.ground.U, Uint32Array), M = raw(D.ground.M); this.ground = { ...D.ground, F, U, M }; this.maps = corners(yield* g.groundMapsSlowly(this.ground), F);
     const { GI, GR } = D.ground, at = (r, x, y) => { const nx = GI[r * 3], ny = GI[r * 3 + 1], c = GR[r * 4 + 2], u = Math.max(0, Math.min(nx - 1.001, (x - GR[r * 4]) / c)), v = Math.max(0, Math.min(ny - 1.001, (y - GR[r * 4 + 1]) / c)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = GI[r * 3 + 2] + j * nx + i; return (F[k] * (1 - a) + F[k + 1] * a) * (1 - b) + (F[k + nx] * (1 - a) + F[k + nx + 1] * a) * b; };
     this.height = (x, y) => at(x > 2 && y > 2 && x < GI[0] - 2 && y < GI[1] - 2 ? 0 : 1, x, y); // as townData() does it
     this.inner = [0, 0, GI[0] - 1, GI[1] - 1]; this.outer = [GR[4], GR[5], GR[4] + (GI[3] - 1) * GR[6], GR[5] + (GI[4] - 1) * GR[6]]; // the planned land, and the land round it
@@ -47,11 +47,11 @@ export class Town {
     for (const [m, p] of D.plants.entries()) {
       const full = raw(p.at, Float32Array), n = full.length / 4, key = i => Math.floor(full[i * 4] / TILE) * 4096 + Math.floor(full[i * 4 + 1] / TILE), ids = Array.from({ length: n }, (_, i) => i).sort((a, b) => key(a) - key(b) || a - b), spots = new Float32Array(n * 4), base = this.count, R = Math.max(...[0, 1].map(k => Math.max(Math.abs(p.lo[k]), Math.abs(p.hi[k])))) * 1.42 * (p.mid ? BIGGEST : 1), tall = p.hi[2] * (p.mid ? BIGGEST : 1); if (base + n > MOST - 4096) throw Error('more plants in this place than the renderer can number');
       ids.forEach((q, i) => { spots.set(full.subarray(q * 4, q * 4 + 4), i * 4); const k = key(q), s = squares.get(k) || { lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9], runs: new Map() }, x = spots[i * 4], y = spots[i * 4 + 1], z = spots[i * 4 + 2]; squares.set(k, s); const run = s.runs.get(m); run ? run[1]++ : s.runs.set(m, [i, 1]); s.lo = [Math.min(s.lo[0], x - R), Math.min(s.lo[1], y - R), Math.min(s.lo[2], z + p.lo[2])]; s.hi = [Math.max(s.hi[0], x + R), Math.max(s.hi[1], y + R), Math.max(s.hi[2], z + tall)]; });
-      this.count += n; this.table.set(spots, base * 4); const first = this.paint(raw(p.mats, Float32Array)), mesh = (buf, n) => { this.allocate(buf.byteLength); if (p.mid) buf = this.fallFirst(buf); const c = this.herd(g.uploadPacked({ ...p, buf, n, mats: null }), n); if (p.mid) c.cut = this.parts(buf); return c; };
+      this.count += n; this.table.set(spots, base * 4); const first = this.paint(raw(p.mats, Float32Array)), mesh = (buf, n) => { this.allocate(buf.byteLength); const s = p.mid ? this.sorted(buf) : { buf }, c = this.herd(g.uploadPacked({ ...p, buf: s.buf, n, mats: null }), n); c.cut = s.cut; return c; };
       const { crown, canopy, far } = made.plants[m], before = this.geometryBytes; // both light copies were made by the worker
       this.plants.push({ kind: p.kind, weights: !!p.mid, crown: crown && mesh(crown, crown.length / 5), canopy: canopy && mesh(canopy, canopy.length / 5), paint: p.mid && raw(p.mats, Float32Array), spots, base, first, n, size: Math.max(p.hi[2] - p.lo[2], R), near: mesh(raw(p.buf), p.n), far: mesh(far, far.length / 5), block: mesh(raw(p.low.buf), p.low.n) }); yield this.geometryBytes - before + n * 40;
     }
-    this.plain = this.count; // building numbers start here
+    this.runsOf(); this.plain = this.count; // building numbers start here
     for (const [i, b] of D.buildings.entries()) { if (!gone(b.id ?? 'bake' + i)) this.add(this.make(b.id ?? 'bake' + i, { buf: raw(b.buf), n: b.n, mats: raw(b.mats, Float32Array), lo: b.lo, hi: b.hi, F: b.F, ...made.buildings[i], smoke: b.smoke })); yield made.buildings[i].far.byteLength + made.buildings[i].block.byteLength; }
     G.bindTexture(G.TEXTURE_2D, this.mats.tex); this.g.send(0, 0, 1020, TABLE, G.RGBA, G.FLOAT, this.table);
     // The ground, in squares.
@@ -59,6 +59,8 @@ export class Town {
     this.low = Math.min(...this.cells.map(c => c.lo[2])); this.top = () => Math.max(...this.cells.map(c => c.hi[2]), ...[...this.items.values()].map(b => b.hi[2]), ...[...squares.values()].map(s => s.hi[2]));
     G.vertexAttribI4ui(4, 0, 0, 0, 0); // the ground has no numbers of its own
   }
+  // What stands in each square, once more as one flat list: which model, the first of them and how many. Asking every square about every model took 5 ms a drawing.
+  runsOf() { const L = []; for (const s of this.squares.values()) { s.from = L.length; for (const [m, [a, n]] of s.runs) L.push(m, a, n); s.to = L.length; } this.flat = new Uint32Array(L); this.many = new Uint32Array(this.plants.length); this.where = new Uint32Array(this.plants.length); }
   allocate(n) { this.g.geometry(n); this.geometryBytes += n; }
   get bytes() {
     return this.geometryBytes + (this.country?.bytes || 0) + this.rows * 16320 +
@@ -146,14 +148,14 @@ export class Town {
       if (p) gl.uniform1i(p.u.first.l, b.first); const c = b.mesh || this.hang(b, !p); if (!c) continue;
       if (!b.runs) { g.draw(c); tris += c.n / 3; } else { gl.bindVertexArray(c.vao); for (const [first, n] of b.runs) { gl.drawArraysInstanced(gl.TRIANGLES, first, n, 1); tris += n / 3; } }
     }
-    return tris + this.woods(M, rect, p, around, ppm, kind);
+    return tris + this.woods(M, rect, p, around, ppm, kind, bare, look);
   }
   // What grows beyond the place's own drawing: the country says what stands where, and this place's models of the same names stand there. They need no numbers of their own, for nothing about a leaf depends on which tree it is on.
-  woods(M, rect, p, [x, y, r], ppm, kind) {
+  woods(M, rect, p, [x, y, r], ppm, kind, bare, look) {
     const { g, country, origin, countryBox: box } = this, gl = g.gl; const wild = country.woods; if (!wild?.squares.length) return 0;
     const kinds = this.kinds ||= new Map(this.plants.filter(q => q.weights).map(q => [q.kind, q])); if (!kinds.size) return 0; if (this.still === undefined) { this.still = this.free.pop() ?? this.count++; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.mats.tex); this.g.send(this.still % 1020, this.still / 1020 | 0, 1, 1, gl.RGBA, gl.FLOAT, new Float32Array(4)); this.table.fill(0, this.still * 4, this.still * 4 + 4); }
     // The lists stay in region metres and the matrix is moved instead, so nothing is copied but what goes to the card, and that into one array that is used again and again.
-    const { squares, cells, runs, spots, names } = wild, [ox, oy] = origin, [x0, y0, x1, y1] = [box[0] + ox, box[1] + oy, box[2] + ox, box[3] + oy], N = names.length, many = new Uint32Array(N), found = this.found ||= []; let tris = 0, F = 0;
+    const { squares, cells, runs, spots, names } = wild, [ox, oy] = origin, [x0, y0, x1, y1] = [box[0] + ox, box[1] + oy, box[2] + ox, box[3] + oy], N = names.length, many = new Uint32Array(N), found = this.found ||= [], list = []; let F = 0;
     const seen = (X, Y, z0, z1, size) => !(X > x + r || Y > y + r || X + size < x - r || Y + size < y - r) && meets({ lo: [X - 10, Y - 10, z0], hi: [X + size + 10, Y + size + 10, z1 + 27] }, M, rect);
     for (let a = 0; a < squares.length; a += 6) if (seen(squares[a] - ox, squares[a + 1] - oy, squares[a + 2], squares[a + 3], HEDGE)) for (let c = squares[a + 4] * 6, end = c + squares[a + 5] * 6; c < end; c += 6) {
       const X = cells[c], Y = cells[c + 1]; if (X >= x0 && Y >= y0 && X + GROVE <= x1 && Y + GROVE <= y1 || !seen(X - ox, Y - oy, cells[c + 2], cells[c + 3], GROVE)) continue; found[F++] = c; for (let q = cells[c + 4] * 3, last = q + cells[c + 5] * 3; q < last; q += 3) many[runs[q]] += runs[q + 2];
@@ -162,8 +164,8 @@ export class Town {
     for (let f = 0; f < F; f++) { const c = found[f], X = cells[c], Y = cells[c + 1], part = !(X > x1 || Y > y1 || X + GROVE < x0 || Y + GROVE < y0); for (let q = cells[c + 4] * 3, last = q + cells[c + 5] * 3; q < last; q += 3) { let o = end[runs[q]]; for (let i = runs[q + 1], z = i + runs[q + 2]; i < z; i += 4) { const u = spots[i], v = spots[i + 1]; if (part && u > x0 && u < x1 && v > y0 && v < y1) continue; S[o] = u; S[o + 1] = v; S[o + 2] = spots[i + 2]; S[o + 3] = spots[i + 3]; o += 4; } end[runs[q]] = o; } }
     const moved = [...M]; for (let i = 0; i < 4; i++) moved[12 + i] -= M[i] * ox + M[4 + i] * oy; const prog = p || g.depthP; gl.uniformMatrix4fv(prog.u.M.l, false, moved);
     for (let k = 0; k < N; k++) { const n = (end[k] - from[k]) / 4, q = n && kinds.get(names[k]); if (!q || ppm && q.size < 1.1 / ppm) continue; const m = weigh(q, kind, p, ppm); if (!m) continue;
-      gl.bindBuffer(gl.ARRAY_BUFFER, m.at); gl.bufferData(gl.ARRAY_BUFFER, S.subarray(from[k], end[k]), gl.STREAM_DRAW); if (p) { gl.bindBuffer(gl.ARRAY_BUFFER, m.ids); gl.bufferData(gl.ARRAY_BUFFER, scratchIds(n).fill(this.still, 0, n).subarray(0, n), gl.STREAM_DRAW); } else { gl.bindBuffer(gl.ARRAY_BUFFER, m.ids); gl.bufferData(gl.ARRAY_BUFFER, n * 4, gl.STREAM_DRAW); } m.count = n; if (p) gl.uniform1i(p.u.first.l, ppm < 1.7 ? q.dim ??= this.dimmed(q) : q.first); this.part(m); g.draw(m); tris += m.n / 3 * n; }
-    gl.uniformMatrix4fv(prog.u.M.l, false, M);
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.at); gl.bufferData(gl.ARRAY_BUFFER, S.subarray(from[k], end[k]), gl.STREAM_DRAW); if (p) { gl.bindBuffer(gl.ARRAY_BUFFER, m.ids); gl.bufferData(gl.ARRAY_BUFFER, scratchIds(n).fill(this.still, 0, n).subarray(0, n), gl.STREAM_DRAW); } else { gl.bindBuffer(gl.ARRAY_BUFFER, m.ids); gl.bufferData(gl.ARRAY_BUFFER, n * 4, gl.STREAM_DRAW); } m.count = n; this.part(m); list.push(m, p && ppm < 1.7 ? q.dim ??= this.dimmed(q) : q.first); }
+    const tris = this.grown(list, p, bare, moved, look); gl.uniformMatrix4fv(prog.u.M.l, false, M);
     return tris;
   }
 
@@ -177,11 +179,23 @@ export class Town {
   // This may come in the middle of a picture, when something new is hung up or darkened: the copy lets go of what is being drawn into, so it is taken up again.
   stretch() { const g = this.g, into = g.gl.getParameter(g.gl.FRAMEBUFFER_BINDING), old = this.mats, was = this.rows;  this.rows = Math.ceil(this.next * 1.4) + 100; this.mats = g.tex(1020, this.rows, g.gl.RGBA32F); g.blit(old, this.mats, [0, 0, 1020, was], [0, 0]); g.free(old); g.gl.bindFramebuffer(g.gl.FRAMEBUFFER, into); }
   // A mesh drawn many times at once: positions and numbers are filled in for each drawing.
-  // Of a plant's three parts, leaves, wood and bare twigs, send only what the season shows. sorts: of its leaves.
-  parts(buf) { const f = buf instanceof Float32Array ? buf : new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength >> 2), n = f.length / 15, sort = i => f[i * 15 + 3] >= 0 ? -1 : Math.floor(-f[i * 15 + 3]) >> 12 & 15, limb = i => { const q = sort(i); return q === 11 ? -1 : q; }; let a = 0, b = n, all = 0, fall = 0; while (a < n && limb(a) >= 0 && sort(a) !== 2) { if (falls(sort(a)) && fall === a) fall++; else all |= 1 << sort(a); a++; } while (b > a && sort(b - 1) === 2) b--; let gone = 0; for (let i = 0; i < fall; i++) gone |= 1 << sort(i); return { fall: fall * 3, falls: gone, leaves: a * 3, twigs: b * 3, all: n * 3, sorts: all }; }
-  // The same shape with the leaves that fall in front of those that stay (ivy, berries, needles). Else a few of ivy have the card go through every leaf of an elm all winter.
-  fallFirst(buf) { const f = new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength >> 2), n = f.length / 15, A = [], B = []; for (let i = 0; i < n; i++) { const s = f[i * 15 + 3], q = s >= 0 ? -1 : Math.floor(-s) >> 12 & 15; if (q < 0 || q === 2 || q === 11) break; (falls(q) ? A : B).push(i); } if (!A.length || !B.length) return buf; const from = new Uint32Array(buf.buffer, buf.byteOffset, f.length), to = from.slice(); [...A, ...B].forEach((i, k) => to.set(from.subarray(i * 15, i * 15 + 15), k * 15)); return new Float32Array(to.buffer); }
-  part(m) { const c = m.cut; if (!c) return; const { show } = this.g, any = sorts => { for (let k = 0; k < 12; k++) if (sorts >> k & 1 && show[k] > 0) return true; return false; }; m.first = any(c.falls) ? 0 : any(c.sorts) ? c.fall : c.leaves; m.n = (show[2] > 0 ? c.all : c.twigs) - m.first; }
+  // A plant's triangles, sorted so that a season sends only what it shows, and so that what is solid lies apart from the cards with holes in them:
+  // bare twigs, leaves that stay (ivy, berries, needles), leaves that fall; then the dark insides of the falling and of the staying ones, and the wood.
+  sorted(buf) {
+    const f = new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength >> 2), from = new Uint32Array(buf.buffer, buf.byteOffset, f.length), to = new Uint32Array(f.length), n = f.length / 15, of = new Uint8Array(n), many = [0, 0, 0, 0, 0, 0], has = [0, 0]; // has: the sorts of leaf among the staying and the falling
+    for (let i = 0; i < n; i++) { const c = f[i * 15 + 3] >= 0 ? -1 : Math.floor(-f[i * 15 + 3]), sort = c >> 12 & 15, solid = c < 0 || sort === 11 || c & 65536; let k = c < 0 || sort === 11 ? 5 : sort === 2 ? solid ? 5 : 0 : falls(sort) ? solid ? 3 : 2 : solid ? 4 : 1; if (k > 0 && k < 5) has[+falls(sort)] |= 1 << sort; of[i] = k; many[k]++; }
+    const at = []; let sum = 0; for (const k of many) { at.push(sum); sum += k; } const cut = at.map(a => a * 3).concat(n * 3); for (let i = 0; i < n; i++) to.set(from.subarray(i * 15, i * 15 + 15), at[of[i]]++ * 15);
+    return { buf: new Float32Array(to.buffer), cut: { at: cut, has } };
+  }
+  // What of it to send now. cards and solid: each a first corner and how many.
+  part(m) { const c = m.cut; if (!c) return; const { show } = this.g, a = c.at, any = sorts => { for (let k = 0; k < 12; k++) if (sorts >> k & 1 && show[k] > 0) return true; return false; }, stay = any(c.has[0]), fall = any(c.has[1]), first = show[2] > 0 ? 0 : stay ? a[1] : a[2], end = fall ? a[3] : stay ? a[2] : a[1], wood = fall ? a[3] : stay ? a[4] : a[5]; m.cards = [first, Math.max(0, end - first)]; m.solid = [wood, a[6] - wood]; }
+  // Draw the plants on the list, as mesh and materials in turn. For the camera, bare: the solid parts of them all first, with the shader that has no holes to cut: then the card can skip the leaves behind them, as it can't behind other leaves.
+  grown(list, p, bare, M, look) {
+    const { g } = this, gl = g.gl; let tris = 0; const piece = (m, [first, n]) => { if (!n) return; gl.bindVertexArray(m.vao); gl.drawArraysInstanced(gl.TRIANGLES, first, n, m.count); tris += n / 3 * m.count; };
+    if (p && bare) { this.onBare(bare, p, M, look); for (let i = 0; i < list.length; i += 2) if (list[i].cut) { gl.uniform1i(bare.u.first.l, list[i + 1]); piece(list[i], list[i].solid); } gl.useProgram(p); }
+    for (let i = 0; i < list.length; i += 2) { const m = list[i]; if (p) gl.uniform1i(p.u.first.l, list[i + 1]); if (!m.cut) { g.draw(m); tris += m.n / 3 * m.count; } else if (p && bare) piece(m, m.cards); else if (m.cards[0] + m.cards[1] === m.solid[0]) piece(m, [m.cards[0], m.cards[1] + m.solid[1]]); else { piece(m, m.cards); piece(m, m.solid); } }
+    return tris;
+  }
   herd(m, n, shared) { const G = this.g.gl, c = this.g.copies(m, new Float32Array(4)); if (!shared) G.deleteVertexArray(m.vao); c.n = n; c.ids = G.createBuffer(); G.bindBuffer(G.ARRAY_BUFFER, c.ids); G.enableVertexAttribArray(4); G.vertexAttribIPointer(4, 1, G.UNSIGNED_INT, 4, 0); G.vertexAttribDivisor(4, 1); G.bindVertexArray(null); return c; }
   one(buf, item) { this.allocate(buf.byteLength); const n = buf.byteLength / 20, c = this.herd(this.g.uploadPacked({ buf, n, mats: null, lo: item.lo, hi: item.hi }), n), G = this.g.gl; G.bindBuffer(G.ARRAY_BUFFER, c.at); G.bufferData(G.ARRAY_BUFFER, new Float32Array(item.pos || [0, 0, item.F, 0]), G.STATIC_DRAW); G.bindBuffer(G.ARRAY_BUFFER, c.ids); G.bufferData(G.ARRAY_BUFFER, new Uint32Array([item.no]), G.STATIC_DRAW); c.count = 1; c.bytes = buf.byteLength; return c; }
   scrap(m) { const G = this.g.gl; G.deleteBuffer(m.vbo); G.deleteBuffer(m.at); G.deleteBuffer(m.ids); G.deleteVertexArray(m.vao); this.allocate(-(m.bytes || 0)); }
@@ -243,10 +257,14 @@ export class Town {
     const g = this.g, G = g.gl, prog = p || g.depthP; G.useProgram(prog); G.uniformMatrix4fv(prog.u.M.l, false, M); G.uniform1fv(prog.u.show.l, g.show); if (look) { G.uniform3fv(prog.u.midst.l, this.midst = mid); G.uniform3fv(prog.u.look.l, look); G.uniform1f(prog.u.still.l, still); } G.activeTexture(G.TEXTURE15); G.bindTexture(G.TEXTURE_2D, g.cluster.tex); G.uniform1i(prog.u.clusterT.l, 15); G.activeTexture(G.TEXTURE0); let tris = 0, buildings = 0; const house = b => { const m = b[kind] || b.far; if (p) G.uniform1i(p.u.first.l, b.first); g.draw(m); tris += m.n / 3; buildings++; };
     if (only !== 'plants') { for (const b of this.order) if (!swap?.out?.includes(b) && meets(b, M, rect)) house(b); for (const b of swap?.put || []) if (meets(b, M, rect)) house(b); if (p) this.onBare(bare || p, prog, M, look); for (const c of this.cells) if (meets(c, M, rect)) { const m = kind === 'near' && c.near || c.far; g.draw(m); tris += m.n / 3; } if (p) G.useProgram(prog); }
     if (this.country && around && only !== 'plants') tris += this.countryside(M, rect, p, around, least ? 1.1 / least : 0, kind, bare, look);
-    const ppm = least ? 1.1 / least : 0, seen = []; for (const s of this.squares.values()) if (meets(s, M, rect)) seen.push(s); if (look) { const near = s => (s.lo[0] + s.hi[0]) * look[0] + (s.lo[1] + s.hi[1]) * look[1]; seen.sort((a, b) => near(a) - near(b)); } // nearest first, so that what is behind is left out early
-    this.plants.forEach((q, i) => { if (q.size < least || q.weights && kind === 'block' && !p && q.size <= 3) return; let n = 0; for (const s of seen) n += s.runs.get(i)?.[1] || 0; if (!n) return; const at = scratch(n * 4), ids = p && scratchIds(n), sp = q.spots; n = 0; for (const s of seen) { const r = s.runs.get(i); if (!r) continue; for (let a = r[0] * 4, z = a + r[1] * 4, o = n * 4; a < z;) at[o++] = sp[a++]; if (p) for (let k = 0; k < r[1]; k++) ids[n + k] = q.base + r[0] + k; n += r[1]; }
-      const m = q.weights ? weigh(q, kind, p, ppm) : kind !== 'near' && q.crown || q[kind]; G.bindBuffer(G.ARRAY_BUFFER, m.at); G.bufferData(G.ARRAY_BUFFER, at.subarray(0, n * 4), G.STREAM_DRAW); G.bindBuffer(G.ARRAY_BUFFER, m.ids); G.bufferData(G.ARRAY_BUFFER, ids ? ids.subarray(0, n) : n * 4, G.STREAM_DRAW); m.count = n; if (p) G.uniform1i(p.u.first.l, q.first); this.part(m); g.draw(m); tris += m.n / 3 * n; });
-    return { tris, buildings };
+    const ppm = least ? 1.1 / least : 0, seen = [], list = []; for (const s of this.squares.values()) if (meets(s, M, rect)) seen.push(s); if (look) { const near = s => (s.lo[0] + s.hi[0]) * look[0] + (s.lo[1] + s.hi[1]) * look[1]; seen.sort((a, b) => near(a) - near(b)); } // nearest first, so that what is behind is left out early
+    // Counted first, then all set out in one array, model by model, each in the order of the squares.
+    const { plants, flat, many, where } = this, N = plants.length; many.fill(0); for (const s of seen) for (let k = s.from; k < s.to; k += 3) many[flat[k]] += flat[k + 2]; let all = 0;
+    for (let i = 0; i < N; i++) { const q = plants[i]; if (q.size < least || q.weights && kind === 'block' && !p && q.size <= 3) many[i] = 0; where[i] = all; all += many[i]; } const at = scratch(all * 4), ids = p && scratchIds(all);
+    for (const s of seen) for (let k = s.from; k < s.to; k += 3) { const i = flat[k]; if (!many[i]) continue; const { spots: sp, base } = plants[i], r = flat[k + 1], c = flat[k + 2], w = where[i]; for (let a = r * 4, z = a + c * 4, o = w * 4; a < z;) at[o++] = sp[a++]; if (p) for (let j = 0; j < c; j++) ids[w + j] = base + r + j; where[i] = w + c; }
+    for (let i = 0; i < N; i++) { const n = many[i], q = plants[i], w = where[i] - n; if (!n) continue;
+      const m = q.weights ? weigh(q, kind, p, ppm) : kind !== 'near' && q.crown || q[kind]; G.bindBuffer(G.ARRAY_BUFFER, m.at); G.bufferData(G.ARRAY_BUFFER, at.subarray(w * 4, (w + n) * 4), G.STREAM_DRAW); G.bindBuffer(G.ARRAY_BUFFER, m.ids); G.bufferData(G.ARRAY_BUFFER, ids ? ids.subarray(w, w + n) : n * 4, G.STREAM_DRAW); m.count = n; this.part(m); list.push(m, q.first); }
+    return { tris: tris + this.grown(list, p, bare, M, look), buildings };
   }
 
   // Street lamps, as x, y, the ground they stand on and how bright.
@@ -430,7 +448,7 @@ class Country {
     const { places, fields, streets, roads, buildings, plots, t } = this.world; w.postMessage(job.ids ? { near: job.near, ids: job.ids.filter(id => buildings[id] && buildings[id].gone == null), world: { t, places, plots, buildings } } : { roadsOnly: job.roadsOnly, world: { places, fields, streets, roads, t, plots, buildings: Object.fromEntries(Object.values(buildings).filter(b => b.gone == null).map(b => [b.id, { id: b.id, kit: b.kit, plot: b.plot, style: b.style, seed: b.seed }])) } });
   }
   // Its maps go to the card a piece a frame: all at once they hold up the next picture by a tenth of a second.
-  land(d) { const at = this; this.coming = { d, it: (function* () { const maps = yield* at.g.groundMapsSlowly(d.pack), old = at.data, dress = { mats: old?.mats || new Float32Array(4080), count: old?.count || 0 }; let n = 0; for (const m of d.meshes || []) { m.wet = watery(m.mats); at.recolour(m, dress); if ((n += m.buf.byteLength) > 6e5) { n = 0; yield; } } d.dress = dress; return maps; })() }; const tick = () => { if (!this.coming) return; if (performance.now() - (this.brought || 0) > 120) this.bring(); setTimeout(tick, 20); }; tick(); } // by itself if no frames are being drawn
+  land(d) { const at = this; this.coming = { d, it: (function* () { const maps = corners(yield* at.g.groundMapsSlowly(d.pack), d.pack.F), old = at.data, dress = { mats: old?.mats || new Float32Array(4080), count: old?.count || 0 }; let n = 0; for (const m of d.meshes || []) { m.wet = watery(m.mats); at.recolour(m, dress); if ((n += m.buf.byteLength) > 6e5) { n = 0; yield; } } d.dress = dress; return maps; })() }; const tick = () => { if (!this.coming) return; if (performance.now() - (this.brought || 0) > 120) this.bring(); setTimeout(tick, 20); }; tick(); } // by itself if no frames are being drawn
   bring() { this.brought = performance.now(); const c = this.coming, r = c?.it.next(); if (r?.done) { this.coming = null; this.landMade(c.d, r.value); for (const m of c.later || []) this.stand(m); } }
   landMade({ pack, meshes, bounds, woods, dress }, maps) {
     const { F, GI } = pack, nx = GI[3], ny = GI[4], heights = F.slice(GI[5], GI[5] + nx * ny), height = (x, y) => {
