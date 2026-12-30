@@ -70,19 +70,20 @@ export const CORNER = `
 const vec2 CORNERS[3] = vec2[3](vec2(0., 2.), vec2(-1.7320508, -1.), vec2(1.7320508, -1.));
 vec3 cardOf(float s) { int c = int(-s), sort = c >> 12 & 15; float pick = floor(fract(-s * 57.31 + float(c & 4095) * .37) * 4.); return vec3(CORNERS[gl_VertexID % 3], (c & 65536) != 0 || sort == 11 ? -1. : pick + 4. * (sort == 2 ? 1. : sort == 10 ? 2. : sort == 9 || sort == 1 || sort == 3 || sort == 4 || sort == 5 ? 3. : 0.)); }
 `;
-// For fragments. card: from CORNER. chance: another number from 0 to 1 for every pixel and frame.
+// For fragments. card: from CORNER. chance: another number from 0 to 1 for every pixel and frame. Where there is no leaf the answer's last
+// number is below 0, and the caller has to stop there: Direct3D works out the whole shader for a pixel that was thrown away, unless it
+// returns. All that compares with the pixels next door (the picture, the slopes) stands before the first way out, or none is a way out.
 export const CUT = `
 uniform sampler2D clusterT;
 vec4 cluster(vec3 card, float chance) {
-  if (dot(card.xy, card.xy) > 1.) discard;
   vec2 cell = vec2(mod(card.z, 4.), floor(card.z / 4.)), wide = fwidth(card.xy);
   vec4 t = texture(clusterT, (cell + clamp(card.xy / 2.08 + .5, .01, .99)) * .25);
-  float far = clamp(log2(max(wide.x, wide.y) * ${CELL / 2}.) * .4, 0., 1.);
   // A card seen from its side is a straight line. How far it is turned away shows in how the disc is squeezed on the screen; it thins out before it gets that narrow.
   vec2 dx = dFdx(card.xy), dy = dFdy(card.xy);
   float facing = 2. * abs(dx.x * dy.y - dx.y * dy.x) / max(dot(dx, dx) + dot(dy, dy), 1e-12);
-  if (smoothstep(.22, .62, facing) <= fract(chance * 7.13 + .31)) discard;
-  if (clamp((t.a * mix(1., card.z > 3.5 && card.z < 7.5 ? 2.15 : card.z > 7.5 && card.z < 11.5 ? 1.45 : 1.16, far) - .5) * mix(4., 1., far) + .5, 0., 1.) <= chance) discard;
+  if (dot(card.xy, card.xy) > 1. || smoothstep(.22, .62, facing) <= fract(chance * 7.13 + .31)) { discard; return vec4(-1.); }
+  float far = clamp(log2(max(wide.x, wide.y) * ${CELL / 2}.) * .4, 0., 1.);
+  if (clamp((t.a * mix(1., card.z > 3.5 && card.z < 7.5 ? 2.15 : card.z > 7.5 && card.z < 11.5 ? 1.45 : 1.16, far) - .5) * mix(4., 1., far) + .5, 0., 1.) <= chance) { discard; return vec4(-1.); }
   return t;
 }
 `;

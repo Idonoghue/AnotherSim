@@ -117,9 +117,10 @@ void main() {
     if (whole > 1.5) { vec3 m = normalize(curve + vec3(0., 0., 1e-6)); n = dot(m, look) > .35 ? -m : m; } else if (whole > .5) n = lobe.xyz;
 #ifndef PLAIN
     else {
-      vec4 t = cluster(card, fract(fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) + still * .618034));
-      // The card's own two directions, so that its leaves can tip and the light roll on across it.
       vec3 px = dFdx(P), py = dFdy(P); vec2 ux = dFdx(card.xy), uy = dFdy(card.xy);
+      vec4 t = cluster(card, fract(fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) + still * .618034));
+      if (t.a < 0.) { o = uvec4(0u); return; }
+      // The card's own two directions, so that its leaves can tip and the light roll on across it.
       vec3 T = normalize(px * uy.y - py * ux.y + 1e-9), B = normalize(py * ux.x - px * uy.x + 1e-9);
       vec2 tip = (t.xy - .5) * 1.5 + card.xy * .4;
       n = lobe.xyz + (T * tip.x + B * tip.y) * sign(ux.x * uy.y - ux.y * uy.x) * .55;
