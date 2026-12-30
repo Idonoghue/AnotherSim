@@ -12,11 +12,11 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; c
 const OPEN = [path.join(ROOT, 'experiments'), path.join(ROOT, 'docs', 'design', 'models')]; // the only folders the page may read
 
 // ---- Making what is missing --------------------------------------------------------------------------------------------------
-// Each job runs in a process of its own, one at a time, so the page is served meanwhile. The page asks /state and shows `say`.
+// Each job runs in a process of its own, so the page is served meanwhile; two at a time where there are processors and memory for it, for one can't use more than one. The page asks /state and shows `say`.
 const state = { world: 'waiting', places: {}, say: '', failed: null };
-const run = (args, label) => new Promise((yes, no) => {
+const run = (args, label, tell = t => { state.say = t; }) => new Promise((yes, no) => {
   const p = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'pipe'] }); let err = ''; try { os.setPriority(p.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* it only runs less politely */ }
-  p.stdout.on('data', d => { for (const l of String(d).split('\n')) if (l.startsWith('say ')) state.say = l.slice(4); });
+  p.stdout.on('data', d => { for (const l of String(d).split('\n')) if (l.startsWith('say ')) tell(l.slice(4)); });
   p.stderr.on('data', d => { err = (err + d).slice(-4000); }); p.on('error', no);
   p.on('exit', code => code ? no(Error(`${label} failed. ${err.trim().split('\n').filter(l => /Error|error/.test(l))[0] || err.trim().split('\n').at(-1) || 'exit ' + code}`)) : yes());
 });
@@ -29,21 +29,27 @@ const first = ['marrable', 'holm', 'stennet', 'gant', 'cray', 'lowmere'];
 
 const makeWorld = () => making ||= (async () => {
   if (!fs.existsSync(files.world) || (!KEEP && read(files.code) !== stamp())) { state.world = 'making'; state.say = 'Surveying the region: roads, plots and the first buildings'; console.log(state.say); await run([path.join(HERE, 'prepare.mjs'), 'world', String(SEED)], 'Making the region'); }
-  worldText = fs.readFileSync(files.world, 'utf8'); world = JSON.parse(worldText); baker = await import('../world/bake.mjs'); state.world = 'ready'; for (const id of places()) state.places[id] = 'waiting';
+  worldText = fs.readFileSync(files.world, 'utf8'); world = JSON.parse(worldText); baker = { ...await import('../world/bake.mjs'), ...await import('../world/far.mjs') }; state.world = 'ready'; for (const id of places()) state.places[id] = 'waiting';
   drawUp();
 })().catch(e => { state.world = 'failed'; state.failed = e.message; console.error(e.message); });
 
 // Baked places. A place somebody is waiting for goes first.
-const wanted = []; let drawing = null;
+const wanted = [], busy = []; const MANY = os.availableParallelism() >= 6 && os.totalmem() > 7e9 ? 2 : 1; // busy: [place, what it is doing], the one begun first in front. A drawing takes up to 400 MB
 let baker = null; // world/bake.mjs says which file a place is in, and whether it is still right for this region and these kits
 const known = id => { try { const f = baker.fileFor(SEED, id); return fs.existsSync(f) && (KEEP || JSON.parse(fs.readFileSync(f + '.json', 'utf8')).key === baker.keyOf(world, id)) ? f : null; } catch { return null; } };
 function drawUp() {
-  if (drawing || state.world !== 'ready') return;
-  const left = [...wanted, ...first.filter(p => p in state.places)].find(id => state.places[id] === 'waiting');
-  for (const id in state.places) if (state.places[id] === 'waiting' && known(id)) state.places[id] = 'ready';
-  if (!left) return; if (state.places[left] === 'ready') return drawUp();
-  const name = world.places[left].name; state.places[left] = 'making'; state.say = `Drawing up ${name}`; console.log(state.say); const t = Date.now();
-  drawing = run([path.join(HERE, 'prepare.mjs'), 'place', String(SEED), left], `Drawing up ${name}`).then(() => { state.places[left] = fs.existsSync(baker.fileFor(SEED, left)) ? 'ready' : 'failed: nothing was written'; console.log(`  ${name} is ready (${((Date.now() - t) / 1000).toFixed(0)} s)`); }, e => { state.places[left] = 'failed: ' + e.message; console.error('  ' + e.message); }).then(() => { drawing = null; drawUp(); });
+  if (state.world !== 'ready') return; for (const id in state.places) if (state.places[id] === 'waiting' && known(id)) state.places[id] = 'ready';
+  while (busy.length < MANY) {
+    const left = [...wanted, ...first.filter(p => p in state.places)].find(id => state.places[id] === 'waiting'); if (!left) break;
+    const name = world.places[left].name, job = [left, `Drawing up ${name}`], t = Date.now(), tell = s => { job[1] = s; state.say = (busy.find(j => j[0] === wanted[0]) || busy[0] || job)[1]; }; state.places[left] = 'making'; busy.push(job); tell(job[1]); console.log(job[1]);
+    run([path.join(HERE, 'prepare.mjs'), 'place', String(SEED), left], job[1], tell).then(() => { state.places[left] = fs.existsSync(baker.fileFor(SEED, left)) ? 'ready' : 'failed: nothing was written'; console.log(`  ${name} is ready (${((Date.now() - t) / 1000).toFixed(0)} s)`); }, e => { state.places[left] = 'failed: ' + e.message; console.error('  ' + e.message); }).then(() => { busy.splice(busy.indexOf(job), 1); drawUp(); });
+  }
+  if (!busy.length) farModels();
+}
+// The light models of all that is seen from afar, when nothing else is left to draw. The page does without them, only its worker is busy for ten seconds more at every start.
+let far = null; function farModels() {
+  if (far) return; far = 'looking'; const f = baker.farFile(SEED); try { if (fs.existsSync(f) && (KEEP || baker.farKeyIn(f) === baker.farKey(world))) { far = 'ready'; return; } } catch {} if (KEEP) { far = 'none'; return; }
+  run([path.join(HERE, 'prepare.mjs'), 'far', String(SEED)], 'Drawing up what is seen from afar', () => {}).then(() => { far = 'ready'; }, e => { far = 'none'; console.error('  ' + e.message); });
 }
 
 // ---- Answers -----------------------------------------------------------------------------------------------------------------
@@ -67,6 +73,7 @@ async function answer(q, r) {
     const f = baker.fileFor(SEED, id);
     r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': fs.statSync(f).size, 'cache-control': 'no-store' }); return fs.createReadStream(f).on('error', () => r.destroy()).pipe(r);
   }
+  if (p === '/far') { const f = far === 'ready' && baker.farFile(SEED); if (!f || !fs.existsSync(f)) return say(r, 404, 'not made'); r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': fs.statSync(f).size, 'cache-control': 'no-store' }); return fs.createReadStream(f).on('error', () => r.destroy()).pipe(r); }
   // Saved games: the world as plain JSON, one file each in saves/.
   if (p === '/saves') { fs.mkdirSync(SAVES, { recursive: true }); return say(r, 200, JSON.stringify(fs.readdirSync(SAVES).filter(f => f.endsWith('.json')).map(f => ({ name: f.slice(0, -5), at: fs.statSync(path.join(SAVES, f)).mtimeMs, t: month(path.join(SAVES, f)) })).sort((a, b) => b.at - a.at)), TYPES['.json']); }
   if (p.startsWith('/saves/')) {

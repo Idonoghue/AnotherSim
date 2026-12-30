@@ -8,9 +8,9 @@ const OUT = path.join(import.meta.dirname, '..', 'out'), HERE = path.join(import
 export const fileFor = (seed, place) => path.join(OUT, `bake-${seed}-${place}.bin`);
 
 // Every file of code a bake depends on: found by following the imports, so nothing has to be listed by hand.
-let codeKey; export function code() {
-  if (codeKey) return codeKey; const seen = new Map(), go = f => { if (seen.has(f) || !fs.existsSync(f)) return; const t = fs.readFileSync(f, 'utf8'); seen.set(f, t); for (const m of t.matchAll(/(?:from\s*|import\s*\(?\s*)['"](\.[^'"]+\.mjs)['"]/g)) { const g = path.resolve(path.dirname(f), m[1]); if (path.relative(HERE, g).startsWith('buildings' + path.sep) || path.relative(HERE, g).startsWith('prototype' + path.sep) || path.relative(HERE, g).startsWith('planning' + path.sep)) go(g); } };
-  go(path.join(import.meta.dirname, 'scape.mjs')); go(import.meta.filename); const h = crypto.createHash('sha1'); for (const f of [...seen.keys()].sort()) h.update(path.relative(HERE, f).replaceAll('\\', '/')).update(seen.get(f).replaceAll('\r\n', '\n')); return codeKey = h.digest('hex');
+const codeKeys = new Map(); export function code(from = [path.join(import.meta.dirname, 'scape.mjs'), import.meta.filename]) {
+  const name = from.join(); if (codeKeys.has(name)) return codeKeys.get(name); const seen = new Map(), go = f => { if (seen.has(f) || !fs.existsSync(f)) return; const t = fs.readFileSync(f, 'utf8'); seen.set(f, t); for (const m of t.matchAll(/(?:from\s*|import\s*\(?\s*)['"](\.[^'"]+\.mjs)['"]/g)) { const g = path.resolve(path.dirname(f), m[1]); if (path.relative(HERE, g).startsWith('buildings' + path.sep) || path.relative(HERE, g).startsWith('prototype' + path.sep) || path.relative(HERE, g).startsWith('planning' + path.sep)) go(g); } };
+  for (const f of from) go(f); const h = crypto.createHash('sha1'); for (const f of [...seen.keys()].sort()) h.update(path.relative(HERE, f).replaceAll('\\', '/')).update(seen.get(f).replaceAll('\r\n', '\n')); const key = h.digest('hex'); codeKeys.set(name, key); return key;
 }
 // What the picture of a place depends on in the record. People, money and owners are left out.
 export function keyOf(w, id, month = MONTH) {

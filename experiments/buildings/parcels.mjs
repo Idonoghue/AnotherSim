@@ -4,7 +4,7 @@ import { rng } from './core.mjs';
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k], len = a => Math.hypot(a[0], a[1]), unit = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l]; }, dist = (a, b) => len(sub(a, b)), crs = (a, b) => a[0] * b[1] - a[1] * b[0], dt = (a, b) => a[0] * b[0] + a[1] * b[1], mixp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], left = d => [-d[1], d[0]];
 export const area = p => p.reduce((s, a, i) => s + crs(a, p[(i + 1) % p.length]), 0) / 2, mean = p => p.reduce((a, q) => [a[0] + q[0] / p.length, a[1] + q[1] / p.length], [0, 0]);
 export const inPoly = (p, [x, y]) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-export const toSeg = (q, a, b) => { const d = sub(b, a), t = Math.max(0, Math.min(1, dt(sub(q, a), d) / (dt(d, d) || 1))); return dist(q, add(a, d, t)); };
+export const toSeg = (q, a, b) => { const x = b[0] - a[0], y = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * x + (q[1] - a[1]) * y) / (x * x + y * y || 1))); return Math.hypot(q[0] - (a[0] + x * t), q[1] - (a[1] + y * t)); }; // asked millions of times: no lists on the way
 export const meet = (a, d, b, e) => { const k = crs(d, e); if (Math.abs(k) < 1e-6) return null; const t = crs(sub(b, a), e) / k, u = crs(sub(b, a), d) / k; return [t, u, add(a, d, t)]; };
 const D2 = 180 / Math.PI;
 

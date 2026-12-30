@@ -1,5 +1,5 @@
 // Everything heavy that isn't drawing, off the main thread: reading a place's bake, making the lighter copies of each model, and raising new buildings from the record.
-import { readPack } from '../../buildings/town-data.mjs'; import { packMesh } from '../../buildings/gpu-worker.mjs'; import { TYPES } from '../../buildings/glsl.mjs';
+import { readPack } from '../../buildings/town-data.mjs'; import { packMesh } from '../../buildings/gpu-worker.mjs'; import { TYPES } from '../../buildings/glsl.mjs'; import { pairs } from './pairs.mjs';
 const LEAF = TYPES.indexOf('leaf'), ground = new Map(); // place -> height(x, y)
 
 // A copy of a packed model without slivers thinner than w metres and with one leaf in `keep`, enlarged to cover for the rest.
@@ -22,14 +22,14 @@ const field = ({ GI, GR, F }) => { const at = (r, x, y) => { const nx = GI[r * 3
 async function load({ place, url }, say) {
   const r = await fetch(url); if (!r.ok) throw Error(`${await r.text() || r.statusText}`); const whole = +r.headers.get('content-length'), A = new Uint8Array(whole || 0), rd = r.body.getReader(); let at = 0, B = A, told = 0;
   for (let c; !(c = await rd.read()).done;) { if (at + c.value.length > B.length) { const q = new Uint8Array(Math.max(B.length * 2, at + c.value.length)); q.set(B); B = q; } B.set(c.value, at); at += c.value.length; if (whole && at / whole > told + .05) say(told = at / whole); }
-  const pack = B.length === at ? B.buffer : B.slice(0, at).buffer, { D, raw } = readPack(pack), G = D.ground, F = raw(G.F, Float32Array), end = G.GI[3] * G.GI[4] + G.GI[5]; ground.set(place, field({ GI: G.GI, GR: G.GR, F: F.slice(0, end) }));
+  const pack = B.length === at ? B.buffer : B.slice(0, at).buffer, { D, raw } = readPack(pack), G = D.ground, F = raw(G.F, Float32Array), end = G.GI[3] * G.GI[4] + G.GI[5]; const lie = { GI: G.GI, GR: G.GR, F: F.slice(0, end) }; ground.set(place, field(lie)); say(1, { lie, ids: D.buildings.map(b => b.id) });
   const light = m => { const f = raw(m.buf, Float32Array), a = raw(m.mats, Float32Array); return { far: slim(f, a, FAR), block: slim(f, a, BLOCK) }; };
   const buildings = D.buildings.map(light), plants = D.plants.map(m => {
-    if (m.mid) return { far: raw(m.mid.buf, Float32Array).slice(), crown: raw(m.tiny.buf, Float32Array).slice(), canopy: raw(m.small.buf, Float32Array).slice() }; // the trees and bushes of greenery.mjs bring their own light versions
+    if (m.mid) return { far: raw(m.mid.buf, Float32Array).slice(), crown: raw(m.tiny.buf, Float32Array).slice(), canopy: raw(m.small.buf, Float32Array).slice(), few: /^(hedge|bracken)/.test(m.kind) ? null : pairs(raw(m.tiny.buf, Float32Array)) }; // the trees and bushes of greenery.mjs bring their own light versions; few is for the eye alone, their shadows keep the crown
     const a = raw(m.mats, Float32Array), low = raw(m.low.buf, Float32Array), some = v => v.length ? v : null, tree = m.hi[2] > 6 && m.n > 7500; // corners, not triangles
     return { far: light(m).far, crown: D.place && m.n > 750 && m.at[1] > 1600 ? some(slim(low, a, CROWN)) : null, canopy: tree ? some(slim(low, a, CANOPY)) : null }; }); // crown: for the wide view of a wooded place. canopy: for woods beyond it
  const uses = raw(G.M); let paving = 0; for (let i = 0; i < uses.length; i++) if (uses[i] >= 20 + paving) paving = uses[i] - 19; // how many kinds of paving the place knows
- return [{ pack, buildings, plants, paving }, [pack, ...buildings.flatMap(b => [b.far.buffer, b.block.buffer]), ...plants.flatMap(p => [p.far, p.crown, p.canopy].filter(Boolean).map(v => v.buffer))]];
+ return [{ pack, buildings, plants, paving }, [pack, ...buildings.flatMap(b => [b.far.buffer, b.block.buffer]), ...plants.flatMap(p => [p.far, p.crown, p.canopy, p.few].filter(Boolean).map(v => v.buffer))]];
 }
 let kit; const tools = () => kit ||= Promise.all([import('../raise.mjs'), import('../../buildings/land.mjs')]); // land.mjs opens files in Node only; the page's server leaves that import out
 async function raise({ place, world, id }) {
@@ -49,11 +49,23 @@ async function wild({ place, poly, seed, stage }) {
   if (!s.n) return [null, []]; const { packMesh: pack } = await import('../../buildings/gpu-worker.mjs'), m = pack(s), f = new Float32Array(m.buf), far = slim(f, m.mats, FAR), block = slim(f, m.mats, BLOCK); return [{ buf: m.buf, n: m.n, mats: m.mats, lo: m.lo, hi: m.hi, F, far, block, foot: [], slabs: [], smoke: [] }, [m.buf, m.mats.buffer, far.buffer, block.buffer]];
 }
 if (typeof WorkerGlobalScope !== 'undefined') onmessage = async ({ data: q }) => {
-  try { const [r, move] = await (q.k === 'load' ? load(q, part => postMessage({ n: q.n, part })) : q.k === 'wild' ? wild(q) : raise(q)); postMessage({ n: q.n, r }, move); } catch (e) { postMessage({ n: q.n, error: e.message, stack: e.stack }); }
+  if (q.k === 'ground') { ground.set(q.place, field(q.lie)); return; } if (q.k === 'tools') { tools(); return; }
+  try { const [r, move] = await (q.k === 'load' ? load(q, (part, more) => postMessage({ n: q.n, part, ...more })) : q.k === 'wild' ? wild(q) : raise(q)); postMessage({ n: q.n, r }, move); } catch (e) { postMessage({ n: q.n, error: e.message, stack: e.stack }); }
 };
-// The page's side of it.
+// The page's side of it. One worker reads the drawings; it and up to two helpers raise buildings, for a new game changes forty of Marrable's before it has begun. The helpers go home when there has been nothing to do for a while.
+// work('load', { place, url }, part => ..., ids => ...): the second is called as soon as the ground is known, with the buildings that are in the drawing, and raising can begin.
 export function crew() {
-  const w = new Worker(new URL('./work.mjs', import.meta.url), { type: 'module' }), wait = new Map(); let n = 0; w.onerror = e => { for (const q of wait.values()) q.no(Error('the building worker stopped: ' + (e.message || 'could not load'))); wait.clear(); };
-  w.onmessage = ({ data: d }) => { const q = wait.get(d.n); if (!q) return; if (d.part !== undefined) return q.part?.(d.part); wait.delete(d.n); d.error ? q.no(Object.assign(Error(d.error), { stack: d.stack })) : q.yes(d.r); };
-  return Object.assign((k, o, part) => new Promise((yes, no) => { wait.set(++n, { yes, no, part }); w.postMessage({ k, n, ...o }); }), { stop: () => w.terminate() });
+  const HELP = Math.max(0, Math.min(2, (globalThis.navigator?.hardwareConcurrency || 4) / 4 | 0)); let n = 0, leave = 0, helpers = [], over = false;
+  const hire = () => {
+    const c = { w: new Worker(new URL('./work.mjs', import.meta.url), { type: 'module' }), wait: new Map(), knows: new Set() };
+    c.w.onerror = e => { const left = [...c.wait.values()]; c.wait.clear(); if (c !== first) { helpers = helpers.filter(h => h !== c); c.w.terminate(); for (const q of left) send(first, q); } else for (const q of left) q.no(Error('the building worker stopped: ' + (e.message || 'could not load'))); };
+    c.w.onmessage = ({ data: d }) => { const q = c.wait.get(d.n); if (!q) return; if (d.lie) { for (const h of helpers) { h.w.postMessage({ k: 'ground', place: q.o.place, lie: d.lie }); h.knows.add(q.o.place); } return q.begin?.(d.ids); } if (d.part !== undefined) return q.part?.(d.part); c.wait.delete(d.n); d.error ? q.no(Object.assign(Error(d.error), { stack: d.stack })) : q.yes(d.r); rest(); };
+    c.w.postMessage({ k: 'tools' }); return c;
+  };
+  const send = (c, q) => { c.wait.set(++n, q); c.w.postMessage({ k: q.k, n, ...q.o }); }, rest = () => { clearTimeout(leave); if (helpers.length && ![first, ...helpers].some(c => c.wait.size)) leave = setTimeout(() => { for (const h of helpers) h.w.terminate(); helpers = []; }, 15000); };
+  const first = hire(), busy = c => [...c.wait.values()].reduce((s, q) => s + (q.k === 'load' ? 20 : 1), 0);
+  return Object.assign((k, o, part, begin) => new Promise((yes, no) => {
+    if (over) return; clearTimeout(leave); if (k === 'load') while (helpers.length < HELP) helpers.push(hire());
+    const c = k === 'load' ? first : helpers.reduce((a, h) => h.knows.has(o.place) && busy(h) < busy(a) ? h : a, first); send(c, { k, o, yes, no, part, begin });
+  }), { stop: () => { over = true; clearTimeout(leave); for (const c of [first, ...helpers]) c.w.terminate(); } });
 }

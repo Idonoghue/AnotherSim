@@ -7,7 +7,7 @@
 //  4  The ground is cut into 64 m squares at two steps, 1 m and 4 m. The Town class from town-gl.mjs isn't used.
 //  6  The trees and bushes of buildings/greenery.mjs come in four weights, by name; the country round about has the same ones, by the same rules.
 //  5  townData() isn't used, only readPack(): it uploads every plant a second time.
-import { readPack } from '../../buildings/town-data.mjs'; import { YARD } from '../../buildings/biome.mjs'; import { GW } from '../../buildings/ground-gl.mjs'; import { TYPES } from '../../buildings/glsl.mjs'; import { corners } from './fields.mjs';
+import { readPack } from '../../buildings/town-data.mjs'; import { YARD } from '../../buildings/biome.mjs'; import { GW } from '../../buildings/ground-gl.mjs'; import { TYPES } from '../../buildings/glsl.mjs'; import { corners } from './fields.mjs'; import { distantBuildings, marked, thin, REG_STEP } from './distant.mjs';
 import { letterRows } from '../kits/signs.mjs';
 export const LAND = 0xffffff, TILE = 32, CELL = 64, MOST = 65535, TABLE = 65; // LAND: the material number that marks a pixel of ground. TABLE: rows for where things stand, 1020 to a row
 
@@ -18,7 +18,7 @@ export const spanOf = (boxes, M) => { const r = [1e9, 1e9, -1e9, -1e9]; for (con
 let pad = new Float32Array(4096), padIds = new Uint32Array(1024); const scratch = n => n <= pad.length ? pad : pad = new Float32Array(Math.ceil(n * 1.4)), scratchIds = n => n <= padIds.length ? padIds : padIds = new Uint32Array(Math.ceil(n * 1.4));
 // How much of a tree to draw. For the eye it goes by the zoom; the sun does with less, and the sky with least.
 const falls = sort => sort === 0 || sort === 6 || sort === 7; // SORTS in leaf.mjs: leaf, early, late
-const BIGGEST = 1.42, weigh = (q, kind, eye, ppm) => eye ? ppm > 5 ? q.near : ppm > 3 ? q.far : ppm > 1.3 ? q.canopy : q.crown : kind === 'near' ? q.canopy : kind === 'far' ? q.crown : q.size > 3 ? q.block : null;
+const BIGGEST = 1.42, weigh = (q, kind, eye, ppm) => eye ? ppm > 5 ? q.near : ppm > 3 ? q.far : ppm > 1.3 ? q.canopy : q.few || q.crown : kind === 'near' ? q.canopy : kind === 'far' ? q.crown : q.size > 3 ? q.block : null;
 const WATER = TYPES.indexOf('water'), watery = a => { for (let i = 3; i < a.length; i += 12) if (a[i] === WATER) return true; return false; };
 // Windows and marks on walls know their own corner in the place's frame; the shader counts from the spot in the building's row.
 const GLASS = TYPES.indexOf('glass'), IRON = TYPES.indexOf('corr'), centred = (a, [x, y]) => { a = a.slice(); for (let i = 0; i < a.length; i += 12) if (a[i + 3] === GLASS ? a[i + 5] >= 1 : a[i + 3] < 14 && a[i + 3] !== IRON && (a[i + 6] >= 8 || a[i + 6] >= 5 && a[i + 6] < 6)) { a[i + 8] -= x; a[i + 9] -= y; } return a; };
@@ -49,8 +49,8 @@ export class Town {
       const full = raw(p.at, Float32Array), n = full.length / 4, key = i => Math.floor(full[i * 4] / TILE) * 4096 + Math.floor(full[i * 4 + 1] / TILE), ids = Array.from({ length: n }, (_, i) => i).sort((a, b) => key(a) - key(b) || a - b), spots = new Float32Array(n * 4), base = this.count, R = Math.max(...[0, 1].map(k => Math.max(Math.abs(p.lo[k]), Math.abs(p.hi[k])))) * 1.42 * (p.mid ? BIGGEST : 1), tall = p.hi[2] * (p.mid ? BIGGEST : 1); if (base + n > MOST - 4096) throw Error('more plants in this place than the renderer can number');
       ids.forEach((q, i) => { spots.set(full.subarray(q * 4, q * 4 + 4), i * 4); const k = key(q), s = squares.get(k) || { lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9], runs: new Map() }, x = spots[i * 4], y = spots[i * 4 + 1], z = spots[i * 4 + 2]; squares.set(k, s); const run = s.runs.get(m); run ? run[1]++ : s.runs.set(m, [i, 1]); s.lo = [Math.min(s.lo[0], x - R), Math.min(s.lo[1], y - R), Math.min(s.lo[2], z + p.lo[2])]; s.hi = [Math.max(s.hi[0], x + R), Math.max(s.hi[1], y + R), Math.max(s.hi[2], z + tall)]; });
       this.count += n; this.table.set(spots, base * 4); const first = this.paint(raw(p.mats, Float32Array)), mesh = (buf, n) => { this.allocate(buf.byteLength); const s = p.mid ? this.sorted(buf) : { buf }, c = this.herd(g.uploadPacked({ ...p, buf: s.buf, n, mats: null }), n); c.cut = s.cut; return c; };
-      const { crown, canopy, far } = made.plants[m], before = this.geometryBytes; // both light copies were made by the worker
-      this.plants.push({ kind: p.kind, weights: !!p.mid, crown: crown && mesh(crown, crown.length / 5), canopy: canopy && mesh(canopy, canopy.length / 5), paint: p.mid && raw(p.mats, Float32Array), spots, base, first, n, size: Math.max(p.hi[2] - p.lo[2], R), near: mesh(raw(p.buf), p.n), far: mesh(far, far.length / 5), block: mesh(raw(p.low.buf), p.low.n) }); yield this.geometryBytes - before + n * 40;
+      const { crown, canopy, few, far } = made.plants[m], before = this.geometryBytes; // both light copies were made by the worker
+      this.plants.push({ kind: p.kind, weights: !!p.mid, crown: crown && mesh(crown, crown.length / 5), canopy: canopy && mesh(canopy, canopy.length / 5), few: few && mesh(few, few.length / 5), paint: p.mid && raw(p.mats, Float32Array), spots, base, first, n, size: Math.max(p.hi[2] - p.lo[2], R), near: mesh(raw(p.buf), p.n), far: mesh(far, far.length / 5), block: mesh(raw(p.low.buf), p.low.n) }); yield this.geometryBytes - before + n * 40;
     }
     this.runsOf(); this.plain = this.count; // building numbers start here
     for (const [i, b] of D.buildings.entries()) { if (!gone(b.id ?? 'bake' + i)) this.add(this.make(b.id ?? 'bake' + i, { buf: raw(b.buf), n: b.n, mats: raw(b.mats, Float32Array), lo: b.lo, hi: b.hi, F: b.F, ...made.buildings[i], smoke: b.smoke })); yield made.buildings[i].far.byteLength + made.buildings[i].block.byteLength; }
@@ -312,7 +312,7 @@ export class Town {
     for (const b of this.distant || []) this.unhang(b);
     this.tiles?.clear(); this.distant = null; this.country = null;
     for (const b of this.order) for (const k of ['near', 'far', 'block']) if (b[k]) this.scrap(b[k]);
-    for (const q of this.plants) for (const k of ['near', 'far', 'block', 'crown', 'canopy']) if (q[k]) this.scrap(q[k]);
+    for (const q of this.plants) for (const k of ['near', 'far', 'block', 'crown', 'canopy', 'few']) if (q[k]) this.scrap(q[k]);
     for (const c of this.cells) for (const m of [c.near, c.far]) if (m) { G.deleteBuffer(m.vbo); G.deleteVertexArray(m.vao); }
     this.g.free(this.mats, this.maps?.GF, this.maps?.GU, this.maps?.GM); this.allocate(-this.geometryBytes); this.order = []; this.items.clear();
   }
@@ -322,7 +322,7 @@ export class Town {
 // in a worker. Only the current place needs a full bake. Coordinates in this
 // pack are region metres, so changing active places doesn't move a road or field.
 // The land and its hedges come first. Buildings, seen only from afar, follow in batches, and again when the record changes them.
-const REG_STEP = 16, PATCH = 128, HEDGE = 256, GROVE = 64; // GROVE: trees are kept by squares of this size, and those by squares of HEDGE
+const PATCH = 128, HEDGE = 256, GROVE = 64; // GROVE: trees are kept by squares of this size, and those by squares of HEDGE
 async function countryData(world, roadsOnly) {
   const [G, { dress, line, SURFACES }, { packGround }, { h2 }, { packMesh }, things, { raise }] = await Promise.all([
     import('../world/region.mjs'), import('../kits/land.mjs'), import('../../buildings/ground-gl.mjs'),
@@ -394,48 +394,20 @@ function packed(parts) {
     for (const p of L) { cells.push(p.x, p.y, p.z0, p.z1, runs.length / 3, p.of.size); for (const [name, a] of p.of) { if (!no.has(name)) no.set(name, names.push(name) - 1); runs.push(no.get(name), at, a.length); spots.set(a, at); at += a.length; } } }
   return { names, squares: new Float32Array(squares), cells: new Float32Array(cells), runs: new Uint32Array(runs), spots };
 }
-// Materials as far as they are used: packMesh() fills whole rows of a texture.
-function thin({ buf, mats, lo, hi }) { const u = new Uint32Array(buf); let n = 0; for (let i = 4; i < u.length; i += 5) if (u[i] >= n) n = u[i] + 1; return { buf, mats: mats.slice(0, n * 12), lo, hi }; }
-
-// A farm out in the country: set on the ground like a house in a place, and its yard, which there would go into the ground's own map, laid over the ground in pieces small enough to follow it.
-function outside(s, F, H, seed, settle, footing) {
-  s.foot = footing(s); s.slabs = []; settle(s, F, H, seed); const L = s.slabs.sort((a, b) => a.z - b.z), mats = new Map(); let k = 0; for (const q of L) { const key = q.type + q.c.join(); let m = mats.get(key); if (m === undefined) mats.set(key, m = s.material({ type: q.type, c: q.c, age: .25 })); const up = .05 + Math.min(.1, q.z) * 1.1, put = (a, b, c, deep) => { const l = [[a, b], [b, c], [c, a]].map(([p, q]) => Math.hypot(p[0] - q[0], p[1] - q[1])), most = Math.max(...l); if (most > 4 && deep < 9) { const i = l.indexOf(most), [p, q, o] = i === 0 ? [a, b, c] : i === 1 ? [b, c, a] : [c, a, b], h = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; put(p, h, o, deep + 1); put(h, q, o, deep + 1); return; } s.tri([...a, H(...a) - F + up], [...b, H(...b) - F + up], [...c, H(...c) - F + up], m); k++; }; put(...q.p, 0); } return k;
-}
-// The same kits as close by, with their own distant settings, and without the very small
-// faces from details a kit always adds, even in its lightest version.
-async function distantBuildings(world, ids, say, near) {
-  const [{ raise }, { packMesh }, G] = await Promise.all([import('../raise.mjs'), import('../../buildings/gpu-worker.mjs'), import('../world/region.mjs')]); let out = []; const { landOf } = await import('../world/level.mjs'), { settle, footing } = await import('../../buildings/land.mjs'), { lighter } = await import('./lighter.mjs'), lie = landOf(world), kept = new Map(), post = (i, j) => { const k = i * 4096 + j; let v = kept.get(k); if (v === undefined) kept.set(k, v = lie(i * REG_STEP, j * REG_STEP)); return v; }, drawn = (x, y) => { x /= REG_STEP; y /= REG_STEP; const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j; return (post(i, j) * (1 - u) + post(i + 1, j) * u) * (1 - v) + (post(i, j + 1) * (1 - u) + post(i + 1, j + 1) * u) * v; }; // the country's ground as it is drawn: straight between points 16 m apart
-  for (const id of ids) {
-    const b = world.buildings[id], p = world.plots[b.plot], at = world.places[b.place].at; let s, got;
-    const full = p.far && near; try { got = raise(world, id, p.far ? {} : { thin: 1.25, leaves: 64 }); s = got.s; if (p.far) outside(s, p.floor, (x, y) => drawn(x + at[0], y + at[1]), b.seed, settle, footing); if (p.far && !full) lighter(s, { px: .55, leaves: 6 }); } catch (error) { console.warn('Distant building', id, error.message); continue; }
-    // Its smoke, moved as work.mjs does it.
-    const cs = Math.cos(got.a), sn = Math.sin(got.a), smoke = (s.info?.smoke || []).map(([u, v, z, much]) => [got.at[0] + cs * u - sn * v, got.at[1] + sn * u + cs * v, z, much]);
-    let n = 0;
-    for (let i = 0; i < s.n; i++) {
-      const f = s.pos, j = i * 9, a = f[j+3]-f[j], c = f[j+4]-f[j+1], e = f[j+5]-f[j+2], u = f[j+6]-f[j], v = f[j+7]-f[j+1], w = f[j+8]-f[j+2];
-      if (!p.far && Math.hypot(c*w-e*v, e*u-a*w, a*v-c*u) < .8) continue;
-      f.copyWithin(n * 9, j, j + 9); s.mat[n] = s.mat[i]; s.seed[n++] = s.seed[i];
-    }
-    s.n = n; if (!n) continue;
-    out.push({ ...thin(packMesh(s)), offset: [...at, p.floor ?? G.height(...p.poly[0])], place: b.place, id, far: !!p.far, full, mark: marked(b), smoke: smoke.length ? smoke : null });
-    if (out.length >= 40) { say(out); out = []; }
-  }
-  say(out);
-}
-
 if (typeof WorkerGlobalScope !== 'undefined' && new URL(import.meta.url).searchParams.has('country')) {
   const move = meshes => meshes.flatMap(m => [m.buf, m.mats.buffer]);
+  // The light models as they were drawn up with the places, if this server has them: raising them all takes ten seconds.
+  const fetchKept = async () => { try { const r = await fetch('/far'); return r.ok ? await r.arrayBuffer() : null; } catch { return null; } };
   // gpu-worker.mjs sets its own onmessage when it is imported, so this one listens beside it and takes that off again.
   addEventListener('message', async ({ data: { world, ids, roadsOnly, near } }) => {
     try {
       await import('../../buildings/gpu-worker.mjs'); onmessage = null;
-      if (ids) { await distantBuildings(world, ids, meshes => postMessage({ meshes }, move(meshes)), near); return postMessage({ done: true }); }
+      if (ids) { await distantBuildings(world, ids, meshes => postMessage({ meshes }, move(meshes)), { near, kept: near || ids.length < 40 ? null : await fetchKept() }); return postMessage({ done: true }); }
       const r = await countryData(world, roadsOnly);
       postMessage({ data: r }, [r.pack.F.buffer, r.pack.M.buffer, r.pack.U.buffer, ...move(r.meshes || []), ...(r.woods ? [r.woods.squares, r.woods.cells, r.woods.runs, r.woods.spots].map(a => a.buffer) : [])]); postMessage({ done: true });
     } catch (e) { postMessage({ error: e.stack || String(e) }); }
   });
 }
-const marked = b => JSON.stringify([b.kit, b.style, b.seed, b.built, b.state]);
 
 class Country {
   constructor(g) { Object.assign(this, { g, world: null, read: 0, data: null, version: 0, jobs: [], worker: null, have: new Map(), asked: new Map(), kinds: new Map(), stale: 0, trouble: null }); g.landscape = new Promise(yes => this.landed = yes); }
