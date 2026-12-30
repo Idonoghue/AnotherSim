@@ -4,7 +4,7 @@ import { SHADE, SCORCH } from './glsl.mjs';
 import { FALL_VERTEX, GLOW } from './fx-gl.mjs';
 import { GROUND } from './ground-gl.mjs';
 import { SIZES } from './leaf.mjs'; import { WATER } from './water.mjs'; import { CLUSTERS, CORNER, CUT, CELL } from './cluster.mjs'; export { SIZES, SORTS, leafSeed } from './leaf.mjs';
-import { PAINT as PAINT_RELIEF, RELIEF, SHAPES, STROKES, TAPER, TRACE } from './relief.mjs';
+import { PAINT as PAINT_RELIEF, RELIEF, SHAPES, SPLIT, STROKES, TAPER, TRACE } from './relief.mjs';
 
 const V = '#version 300 es\nprecision highp float; precision highp int;\n';
 const F = V + 'precision highp sampler2D; precision highp sampler2DShadow; precision highp usampler2D; precision highp sampler3D;\n';
@@ -612,6 +612,7 @@ export function programs(g, { planned = false, exactNoise = false, fullSeed = fa
       o = vec4(fbm(p.x,p.y,1.), noise(p.x,p.y,0.), 0., 1.);
       ${region ? 'o1 = o.gggg;' : ''}
     }`);
+  const firsts = [paint]; // the programs finish() needs
   const draws = [() => {
     const f = g.fbo(grain ? [noiseTex, grain] : [noiseTex]);
     gl.disable(gl.DEPTH_TEST);
@@ -636,7 +637,7 @@ export function programs(g, { planned = false, exactNoise = false, fullSeed = fa
     gl.bindTexture(gl.TEXTURE_2D, shapes.tex);
     gl.texStorage2D(gl.TEXTURE_2D, 10, gl.RGBA8, 512, 512); // repeats, and has smaller copies for far views
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    const draw = g.prog(SCREEN, F + SHAPES);
+    const draw = g.prog(SCREEN, F + SHAPES); firsts.push(draw);
     draws.push(() => {
       const f = g.fbo([shapes]);
       gl.disable(gl.DEPTH_TEST);
@@ -653,7 +654,7 @@ export function programs(g, { planned = false, exactNoise = false, fullSeed = fa
     const T = g.cluster = { tex: gl.createTexture(), target: gl.TEXTURE_2D }, S = CELL * 4;
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.texStorage2D(gl.TEXTURE_2D, 7, gl.RGBA8, S, S); // the smallest copy still has four texels to a disc
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    const draw = g.prog(SCREEN, F + CLUSTERS); draws.push(() => { const f = g.fbo([T]); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, S, S); gl.enable(gl.SCISSOR_TEST); for (let i = 0; i < 16; i++) { gl.scissor(i % 4 * CELL, (i >> 2) * CELL, CELL, CELL); g.quad(draw); gl.flush(); } /* a disc at a time: one long drawing could be taken for a hung card */ gl.disable(gl.SCISSOR_TEST); gl.deleteFramebuffer(f); gl.deleteProgram(draw); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.generateMipmap(gl.TEXTURE_2D); });
+    const draw = g.prog(SCREEN, F + CLUSTERS); firsts.push(draw); draws.push(() => { const f = g.fbo([T]); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, S, S); gl.enable(gl.SCISSOR_TEST); for (let i = 0; i < 16; i++) { gl.scissor(i % 4 * CELL, (i >> 2) * CELL, CELL, CELL); g.quad(draw); gl.flush(); } /* a disc at a time: one long drawing could be taken for a hung card */ gl.disable(gl.SCISSOR_TEST); gl.deleteFramebuffer(f); gl.deleteProgram(draw); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.generateMipmap(gl.TEXTURE_2D); });
   }
   const ground = extra => g.prog(SCREEN, F + lookup + (region ? '#define REGION\n' : '') + `#define RELIEF\n#define BLADES ${tune.blades ?? 1}\n` + (tune.lean === 0 ? '' : `#define LEAN ${(tune.lean ?? .6).toFixed(3)}\n`) + extra + SHADE + (exactNoise ? 'uniform sampler2D noiseTex;\n' : '') + GROUND + RELIEF + PAINT_RELIEF);
   const trace = relief && g.prog(SCREEN, F + `#define SUN_STEPS ${tune.sunSteps ?? 2}\n#define STEPS ${(tune.steps ?? .8).toFixed(3)}\n#define sat(x) clamp(x, 0., 1.)\nuniform sampler2D noiseTex;\n` + RELIEF + TRACE);
@@ -661,8 +662,9 @@ export function programs(g, { planned = false, exactNoise = false, fullSeed = fa
   const finish = () => { for (const draw of draws.splice(0)) draw(); };
   if (!later) finish();
   return {
-    finish, trace, shapes, strokes: relief && g.prog(SCREEN, F + `#define LONG ${(tune.long ?? 4).toFixed(2)}\nuniform sampler2D noiseTex;\n#define sat(x) clamp(x, 0., 1.)\n` + RELIEF + STROKES),
-    taper: relief && g.prog(SCREEN, F + TAPER), map: relief && ground('#define MAPPING\n'),
+    finish, firsts, trace, shapes, strokes: relief && g.prog(SCREEN, F + `#define LONG ${(tune.long ?? 4).toFixed(2)}\nuniform sampler2D noiseTex;\n#define sat(x) clamp(x, 0., 1.)\n` + RELIEF + STROKES),
+    taper: relief && g.prog(SCREEN, F + TAPER), map: relief && ground('#define MAPPING\n' + (region ? '#define WHOLE\n' : '')),
+    ...(region ? { mapHeight: ground('#define MAPPING\n#define HEIGHT\n'), mapColour: ground('#define MAPPING\n#define COLOUR\n'), split: g.prog(SCREEN, F + SPLIT) } : {}),
     noiseTex, fixed: planned ? g.prog(PLACED(region), visibility(false, true, fullSeed, region)) : g.prog(BUILDING, visibility(false)),
     bare: region && g.prog(PLACED(true), visibility(false, true, fullSeed, true, true)),
     moving: g.prog(FALL_VERTEX, visibility(true)),

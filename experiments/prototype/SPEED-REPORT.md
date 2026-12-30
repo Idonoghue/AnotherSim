@@ -2,7 +2,7 @@
 
 Kept up to date by the performance thread on the ASUS, on the branch `speed-asus`. The brief is `SPEED-WINDOWS.md`.
 
-**Where it stands (30 December 2026):** the game runs on Windows as it is. Nothing in it had to be mended. First improvement in: the ground's colour in winter costs a third of what it did, with the same picture.
+**Where it stands (30 December 2026):** the game runs on Windows as it is. Nothing in it had to be mended. Two improvements are in, both with the same picture: the ground's colour in winter costs a third of what it did, and Marrable is on show 7 to 9 s after the page opens where it took 20 to 29.
 
 ## Improvements
 
@@ -25,6 +25,27 @@ Milliseconds at 1920 x 1080, before and after:
 - **The same picture:** 18 views (three places, three zooms, June and December, 11:30) before and after: not one pixel differs. With frost and snow at 08:00 in January and February, Stennet's middle view has no pixel different either. The far view differs by at most 7 steps of 255, where two runs of the old code differ by up to 5.
 - The two pictures take 2.3 MB where the old one took 4.
 - **Tried and left:** an averaged copy of the finest noise saves another 0.8 ms but changes the picture a little.
+
+### 2. The first start
+
+| | before | after |
+|---|---|---|
+| Page open to Marrable on show, new browser | 20.3, 25.3, 29.2 s | 7.3, 8.7 s |
+| The same, browser that has been here before | 18.3 s | 6.2 s |
+| Longest freeze at the first picture | 3.1 to 3.3 s | 0.1 to 0.2 s |
+| Longest freeze before it, a notice on show | 7.4 and 8 s | 0.3 to 0.45 s |
+
+It was the shaders. Chrome's own trace names them:
+
+- **One that is never used.** `gbufP` belongs to the baker. The game compiled it at every start and waited for it: 12 s of Direct3D's time, some 7 of them with nothing else left to wait for. Now it's compiled when a baker first asks for it.
+- **The ground painter was compiled again and again.** Direct3D gets a shader ready to one side only for its *first* output. A shader with more is compiled again from nothing at its first drawing, in the one thread that also puts every picture on the screen. The painter has six outputs: 7 to 12 s. Then once more for its colour alone: the freeze at the first picture. Chrome doesn't store these versions, so a browser that had been here before froze just as long. Now there are three shaders with one output each: everything but the height packed into one whole-number picture, the height, and the colour alone. A fourth, tiny one unpacks.
+- **The place waited for all shaders.** Now it's set out and lit while the two big ones compile.
+- **Each shader's first drawing** takes the driver 10 to 300 ms, and they all fell into the first picture. Now each is drawn with once beforehand, one at a time, without working out a pixel (`view/warm.mjs`).
+- **The same picture:** of 746,496 ground texels painted both ways, 62 differ in one of their values, by one step of 255. Height, slope and sort of ground are equal to the bit. In 18 views (three places, three zooms, June and December, without smoke) the average difference is at most .001 of a step. Single pixels differ by up to 27, on edges where one step tips a blade of grass over. One view, whichever comes first after the start, differs by .026 because the light round it was made for another spot. Taken second it's the same.
+- Smoke was left out of the comparison: which works smoke depends on when their month was worked out, and that comes at another moment now.
+- After both changes `test-play`, `test-act`, `test-days`, `test-panels`, `test-hard`, `test-works`, `test-travel`, `test-news`, `life/test-build` and `world/test` pass. A row of four houses baked with `gpu-run.mjs row` is the same byte for byte.
+- Painting a tile of ground got a little quicker by the way: 0.84 to 0.62 ms close up, 0.35 to 0.30 further out.
+- **What is left:** the ground painter still compiles for 5 s, but the place itself is ready at about the same moment. To gain more, both would have to get quicker.
 
 ## The machine
 
@@ -106,7 +127,7 @@ Fastest speed, 20 to 25 s, as a player sees it.
 
 Working out a month takes 9 to 11 ms, 23 at worst.
 
-## Starting and travelling
+## Starting and travelling, before any change
 
 | | |
 |---|---|
@@ -120,13 +141,15 @@ Working out a month takes 9 to 11 ms, 23 at worst.
 
 ## What comes next, worst first
 
-1. The first start: 20 to 29 s with a freeze of 3 s or more. The shaders are the suspect, not proved.
-2. Shapes in the woods, near half the frame in Stennet.
-3. Traced ground, strokes, and light on walls: by better code only, the same picture.
+1. Traced ground, strokes, and light on walls: by better code only, the same picture.
+2. Graphics memory: 1,750 MB by Windows' count, 400 to 600 by ours.
+3. Shapes in the woods, near half the frame in Stennet: a proposal only.
 4. Gaps while months pass at 1080p.
 
 ## For the coordinator
 
 - Files touched so far: `page/drive.mjs` (three new options, nothing else changed: `headed`, `plain`, `profile`), the new `page/measure.mjs`, and for the ground `buildings/orbit-shaders.mjs`, `relief.mjs`, `gpu.mjs` and `view/gl.mjs`.
 - **Sixteen pictures is the most one shader can read here, and the ground's shader is full.** One more picture there and it won't compile on this card. That holds for most Windows machines.
+- **A shader with several outputs costs a second compile on Windows, at its first drawing.** Small ones take 40 to 200 ms and are now drawn with beforehand. A big one should have a single output. A new program in `stage.mjs` belongs in the list in `warm()`, or its first drawing holds up the picture.
+- For the start: `buildings/gpu.mjs`, `relief.mjs`, `orbit-shaders.mjs`, and in `view/` the new `warm.mjs`, `stage.mjs`, `light.mjs`, `index.mjs`, `gl.mjs` and one line of `town.mjs`. While it waits for the big shaders the notice says "Preparing to draw Marrable". Change the words as you like: `load()` in `view/index.mjs`.
 - Windows gives the browser three times the graphics memory we count ourselves. The cap of 1,536 MB in `view/gl.mjs` doesn't see that.

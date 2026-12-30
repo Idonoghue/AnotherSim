@@ -231,8 +231,39 @@ void main() {
   }
 }`;
 
+export const SPLIT = `
+uniform highp usampler2D whole;
+layout(location=0) out vec4 a;
+layout(location=2) out vec4 tilt;
+layout(location=3) out vec4 colour;
+layout(location=4) out float bloom;
+layout(location=5) out float sorted;
+void main() {
+  uvec4 w = texelFetch(whole, ivec2(gl_FragCoord.xy), 0);
+  a = vec4(w.x & 255u, w.x >> 8 & 255u, w.x >> 16 & 255u, w.x >> 24) / 255.;
+  colour = vec4(w.y & 255u, w.y >> 8 & 255u, w.y >> 16 & 255u, w.y >> 24) / 255.;
+  tilt = vec4(unpackHalf2x16(w.z), 0., 0.);
+  bloom = float(w.w & 255u) / 255.;
+  sorted = float(w.w >> 8) / 255.;
+}`;
+
 export const PAINT = POINT + `
 uniform sampler2D traced, strokes;
+// For a region the stored ground comes from three programs with one output each: WHOLE has everything but the height, packed, and SPLIT takes it apart again;
+// HEIGHT and COLOUR have the one thing. Direct3D prepares a program for its first output only. With more it compiles the whole of it again at its first drawing,
+// with everything else in the browser waiting, and for this one, the biggest there is, that takes 7 to 12 s.
+#if defined(HEIGHT)
+layout(location=0) out float height;
+#elif defined(COLOUR)
+layout(location=0) out vec4 colour;
+vec4 a, b, tilt;
+float sorted, bloom;
+#elif defined(WHOLE)
+layout(location=0) out uvec4 whole;
+vec4 a, b, tilt, colour;
+float sorted, bloom;
+uint bytes(vec4 v) { uvec4 q = uvec4(clamp(v, 0., 1.) * 255. + .5); return q.x | q.y << 8 | q.z << 16 | q.w << 24; }
+#else
 layout(location=0) out vec4 a;
 layout(location=1) out vec4 b;
 #ifdef MAPPING
@@ -246,8 +277,11 @@ uniform sampler2D colourT, tiltT;
 uniform vec2 colourAt; // corner and size of the stored colours
 uniform float colourSize;
 #endif
+#endif
 void main() {
-#ifdef MAPPING
+#if defined(HEIGHT)
+  height = hgt(mapAt.xy + gl_FragCoord.xy * mapAt.w);
+#elif defined(MAPPING)
   vec3 at = vec3(mapAt.xy + gl_FragCoord.xy * mapAt.w, 0.), m;
   float w;
   at.z = hgt(at.xy);
@@ -258,6 +292,9 @@ void main() {
   a = cover * vec4(.5, .5, 1., 1.);
   b = vec4(at.z);
   tilt = vec4(m.xy / m.z, flowering, 0.);
+#ifdef WHOLE
+  whole = uvec4(bytes(a), bytes(colour), packHalf2x16(tilt.xy), uint(clamp(bloom, 0., 1.) * 255. + .5) | uint(sortOf) << 8);
+#endif
 #else
   vec4 T = texelFetch(traced, ivec2(gl_FragCoord.xy), 0);
   if (T.w == 0.) discard;

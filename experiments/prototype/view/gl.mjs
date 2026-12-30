@@ -144,7 +144,7 @@ export class LiveGpu extends Gpu {
     if (f.includes('uniform sampler2D noiseTex;') && f.includes('return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).g; }')) f = swap(swap(swap(f, 'return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).r; }', 'return textureLod(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128., 0.).r; }'), 'return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).g; }', 'return textureLod(grainT, (vec2(x, y) + vec2(17., 39.) * z) / 128., 0.).r; }'), 'uniform sampler2D noiseTex;', 'uniform sampler2D noiseTex, grainT;'); // H
     return this.later(v, f);
   }
-  // Compile and link without waiting. Asking how it went is what holds up the page, so that is left until the program is first used. pending(): how many the driver still has in hand.
+  // Compile and link without waiting. Asking how it went is what holds up the page, so that is left until the program is first used. pending(): how many of them, or of a list, the driver still has in hand.
   later(v, f) {
     const { gl } = this, p = gl.createProgram(), parts = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); return [h, s]; }); gl.linkProgram(p); this.making ||= new Set(); this.making.add(p);
     const done = () => {
@@ -154,7 +154,7 @@ export class LiveGpu extends Gpu {
     };
     Object.defineProperties(p, { u: { configurable: true, get: () => (done(), p.u) }, uniforms: { configurable: true, get: () => (done(), p.uniforms) } }); return p;
   }
-  pending() { const { gl } = this, ext = this.side ??= gl.getExtension('KHR_parallel_shader_compile') || false; if (!ext) { const p = this.making?.values().next().value; if (p) p.u; return this.making?.size || 0; } let n = 0; for (const p of this.making || []) if (!gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) n++; return n; }
+  pending(list = [...this.making || []]) { this.making ||= new Set(); const { gl } = this, ext = this.side ??= gl.getExtension('KHR_parallel_shader_compile') || false; if (!ext) { const wait = list.filter(p => this.making.has(p)); wait[0]?.u; return Math.max(0, wait.length - 1); } let n = 0; for (const p of list) if (this.making.has(p) && !gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) n++; return n; }
   sync() { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, this.target('sync', 1, 1).f); gl.clearBufferfv(gl.COLOR, 0, new Float32Array(4)); super.sync(); } // A
   // Copy a rectangle from one texture (or layer) to another of the same kind.
   blit(from, to, [x, y, w, h], [X, Y, W = w, H = h], z, Z, smooth) { const gl = this.gl, a = this.fbo([from], null, z), b = this.fbo([to], null, Z); gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, a); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, b); gl.blitFramebuffer(x, y, x + w, y + h, X, Y, X + W, Y + H, gl.COLOR_BUFFER_BIT, smooth ? gl.LINEAR : gl.NEAREST); gl.deleteFramebuffer(a); gl.deleteFramebuffer(b); }

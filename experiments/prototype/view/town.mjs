@@ -435,7 +435,7 @@ class Country {
       return (heights[k] * (1 - a) + heights[k + 1] * a) * (1 - b) + (heights[k + nx] * (1 - a) + heights[k + nx + 1] * a) * b; };
     // The list of materials only grows, because meshes on the card hold numbers into it.
     const old = this.data, d = this.data = { bounds, woods: woods || old?.woods, height, meshes: old?.meshes || [], ...dress, maps, bytes: pack.F.byteLength + pack.U.byteLength + pack.M.byteLength };
-    if (old) { const { g } = this; g.free(old.maps.GF, old.maps.GU, old.maps.GM, ...Object.values(old.far || {}), old.rough?.f); if (meshes) { for (const m of old.meshes) if (!m.id) this.discard(m); d.meshes = old.meshes.filter(m => m.id); } }
+    if (old) { const { g } = this; g.free(old.maps.GF, old.maps.GU, old.maps.GM, ...Object.values(old.far || {}), old.rough?.f, old.rough?.fw, old.rough?.fh, old.rough?.spare); if (meshes) { for (const m of old.meshes) if (!m.id) this.discard(m); d.meshes = old.meshes.filter(m => m.id); } }
     this.put(meshes || [], true); this.landed(d);
   }
   // Every distant mesh shares one list of materials. Few differ, so it stays a few rows long.

@@ -142,7 +142,7 @@ export class Land {
     const tex = (n, fmt) => { const t = g.tex(n, n, fmt, 0, true); for (const q of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, q, gl.REPEAT); return t; };
     const r = { k, R, step, N, f, side, span: T * step, slots: Array(N * N).fill(null), old: new Set(), cover: tex(side, gl.RGBA8), height: tex(side, gl.R32F), tilt: tex(side, gl.RG16F), bloom: tex(side, gl.R8), sort: tex(side, gl.R8), colour: tex(side * f, gl.RGBA8), ready: tex(N, gl.R8) };
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    r.fine = f > 1 ? g.fbo([null, null, null, r.colour]) : null; return r;
+    r.fine = f > 1 ? g.fbo([r.colour]) : null; return r;
   }
   drop(r) { if (r) this.g.free(r.cover, r.height, r.tilt, r.bloom, r.sort, r.colour, r.ready, r.fine); }
   dispose() { this.drop(this.ring); this.drop(this.next); this.drop(this.far); this.ring = this.next = this.far = this.town = null; if (this.g.land === this) this.g.land = null; }
@@ -170,8 +170,8 @@ export class Land {
   }
 
   // Paint relief, slope and colour for a piece of land into whatever is bound. mapAt: the corner in the shared frame, and metres a texel.
-  paint(x0, y0, pace, [x, y, w, h]) {
-    const { g, p, town, at, country } = this, gl = g.gl, run = (maps, X, Y) => g.quad(p.map, { ...maps, sown: maps.sown ?? 5, noiseTex: p.noiseTex, mapAt: [X, Y, 1, pace] });
+  paint(prog, x0, y0, pace, [x, y, w, h]) {
+    const { g, p, town, at, country } = this, gl = g.gl, run = (maps, X, Y) => g.quad(prog, { ...maps, sown: maps.sown ?? 5, noiseTex: p.noiseTex, mapAt: [X, Y, 1, pace] });
     if (!country) return run(town.maps, x0 - at[0], y0 - at[1]);
     // The part beyond the place's own drawing first, then the drawing over it. Both have the same texel centres.
     const [a, b, c, d] = this.box.map((v, i) => { const k = i % 2, q = Math.ceil((v - (k ? y0 : x0)) / pace - .5); return k ? Math.max(y, Math.min(y + h, q)) : Math.max(x, Math.min(x + w, q)); });
@@ -185,14 +185,14 @@ export class Land {
   }
   tile(r, i, j) {
     const { g, p } = this, gl = g.gl, W = T + 2 * RIM, X = mod(i, r.N) * T, Y = mod(j, r.N) * T, slot = mod(j, r.N) * r.N + mod(i, r.N);
-    const s = g.scratch('relief block', () => { const tex = f => g.tex(W, W, f, 0, true), c = tex(gl.RGBA8), h = tex(gl.R32F), tilt = tex(gl.RG16F), colour = tex(gl.RGBA8), bloom = tex(gl.R8), sort = tex(gl.R8), t = tex(gl.RGBA8); return { c, h, tilt, colour, bloom, sort, t, f: g.fbo([c, h, tilt, colour, bloom, sort]), fc: g.fbo([c]), ft: g.fbo([t]) }; });
+    const s = g.scratch('relief block', () => { const tex = f => g.tex(W, W, f, 0, true), c = tex(gl.RGBA8), h = tex(gl.R32F), tilt = tex(gl.RG16F), colour = tex(gl.RGBA8), bloom = tex(gl.R8), sort = tex(gl.R8), t = tex(gl.RGBA8); const whole = g.tex(W, W, gl.RGBA32UI); return { c, h, tilt, colour, bloom, sort, t, whole, f: g.fbo([c, h, tilt, colour, bloom, sort]), fw: g.fbo([whole]), fh: g.fbo([h]), fs: g.fbo([c, null, tilt, colour, bloom, sort]), fc: g.fbo([c]), ft: g.fbo([t]) }; });
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); gl.viewport(0, 0, W, W); gl.scissor(0, 0, W, W);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, s.f); this.paint(i * r.span - RIM * r.step, j * r.span - RIM * r.step, r.step, [0, 0, W, W]);
+    for (const [prog, f] of [[p.map, s.fw], [p.mapHeight, s.fh]]) { gl.bindFramebuffer(gl.FRAMEBUFFER, f); this.paint(prog, i * r.span - RIM * r.step, j * r.span - RIM * r.step, r.step, [0, 0, W, W]); } gl.bindFramebuffer(gl.FRAMEBUFFER, s.fs); g.quad(p.split, { whole: s.whole });
     gl.bindFramebuffer(gl.FRAMEBUFFER, s.ft); g.quad(p.taper, { coverT: s.c, along: [1, 0], pace: r.step });
     gl.bindFramebuffer(gl.FRAMEBUFFER, s.fc); g.quad(p.taper, { coverT: s.t, along: [0, 1], pace: r.step });
     gl.bindFramebuffer(gl.FRAMEBUFFER, s.f); gl.activeTexture(gl.TEXTURE0);
     [r.cover, r.height, r.tilt, r.f === 1 && r.colour, r.bloom, r.sort].forEach((t, k) => { if (!t) return; gl.readBuffer(gl.COLOR_ATTACHMENT0 + k); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, X, Y, RIM, RIM, T, T); });
-    if (r.fine) { const n = T * r.f, pace = r.step / r.f, x = X * r.f, y = Y * r.f; gl.bindFramebuffer(gl.FRAMEBUFFER, r.fine); gl.viewport(x, y, n, n); gl.scissor(x, y, n, n); this.paint(i * r.span - x * pace, j * r.span - y * pace, pace, [x, y, n, n]); }
+    if (r.fine) { const n = T * r.f, pace = r.step / r.f, x = X * r.f, y = Y * r.f; gl.bindFramebuffer(gl.FRAMEBUFFER, r.fine); gl.viewport(x, y, n, n); gl.scissor(x, y, n, n); this.paint(p.mapColour, i * r.span - x * pace, j * r.span - y * pace, pace, [x, y, n, n]); }
     gl.disable(gl.SCISSOR_TEST); r.slots[slot] = [i, j]; r.old.delete(slot); this.rested = 0;
   }
   // Paint the tiles missing from lo to hi, nearest first, until the allowance of texels is spent. Says how many are still missing.
@@ -205,9 +205,9 @@ export class Land {
   // The rough map of the region, once, in strips. A town by itself has none, and paints all its view at once instead.
   rough() {
     const { g, p, country } = this, gl = g.gl; if (!country) return false; if (country.rough === true) return true;
-    if (!country.rough) { const [w, h] = [2, 3].map(i => Math.ceil(country.bounds[i] / FAR)), tex = f => g.tex(w, h, f, 0, true), t = { coverFar: tex(gl.RGBA8), heightFar: tex(gl.R32F), colourFar: tex(gl.RGBA8), sortFar: tex(gl.R8) }; country.far = t; /* the same six targets as a tile's, two of them thrown away: for any other set the card makes itself a new version of the biggest shader there is, a tenth of a second in the middle of play */ const spare = [tex(gl.RG16F), tex(gl.R8)]; country.rough = { y: 0, w, h, spare, f: g.fbo([t.coverFar, t.heightFar, spare[0], t.colourFar, spare[1], t.sortFar]) }; country.bytes += w * h * 13; }
-    const q = country.rough; gl.bindFramebuffer(gl.FRAMEBUFFER, q.f); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, q.w, q.h); gl.enable(gl.SCISSOR_TEST); const rows = this.ring ? 72 : q.h; gl.scissor(0, q.y, q.w, rows); g.quad(p.map, { ...country.maps, sown: country.maps.sown ?? 5, noiseTex: p.noiseTex, mapAt: [0, 0, 1, FAR] }); gl.disable(gl.SCISSOR_TEST);
-    if ((q.y += rows) >= q.h) { g.free(q.f, q.spare); country.rough = true; } this.rested = 0; return country.rough === true;
+    if (!country.rough) { const [w, h] = [2, 3].map(i => Math.ceil(country.bounds[i] / FAR)), tex = f => g.tex(w, h, f, 0, true), t = { coverFar: tex(gl.RGBA8), heightFar: tex(gl.R32F), colourFar: tex(gl.RGBA8), sortFar: tex(gl.R8) }; country.far = t; /* the same targets as a tile's, two of them thrown away: for any other set the card makes itself a new version of the shader */ const spare = [tex(gl.RG16F), tex(gl.R8), g.tex(w, h, gl.RGBA32UI)]; country.rough = { y: 0, w, h, spare, fw: g.fbo([spare[2]]), fh: g.fbo([t.heightFar]), f: g.fbo([t.coverFar, null, spare[0], t.colourFar, spare[1], t.sortFar]) }; country.bytes += w * h * 13; }
+    const q = country.rough; gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, q.w, q.h); gl.enable(gl.SCISSOR_TEST); const rows = this.ring ? 72 : q.h; gl.scissor(0, q.y, q.w, rows); for (const [prog, f] of [[p.map, q.fw], [p.mapHeight, q.fh]]) { gl.bindFramebuffer(gl.FRAMEBUFFER, f); g.quad(prog, { ...country.maps, sown: country.maps.sown ?? 5, noiseTex: p.noiseTex, mapAt: [0, 0, 1, FAR] }); } gl.bindFramebuffer(gl.FRAMEBUFFER, q.f); g.quad(p.split, { whole: q.spare[2] }); gl.disable(gl.SCISSOR_TEST);
+    if ((q.y += rows) >= q.h) { g.free(q.f, q.fw, q.fh, q.spare); country.rough = true; } this.rested = 0; return country.rough === true;
   }
 
   // Once a frame, before anything is drawn: what the camera needs, and the uniforms that find it.
