@@ -2,7 +2,7 @@
 
 Kept up to date by the performance thread on the ASUS, on the branch `speed-asus`. The brief is `SPEED-WINDOWS.md`.
 
-**Where it stands (30 December 2026):** the game runs on Windows as it is. Nothing in it had to be mended. First-playable's farms, hedges and worn walls and engraved map (bb4599d) are merged and run on Windows. Ten improvements are in, all with the same picture: the ground's colour in winter costs a third of what it did, the traced ground less than half, Marrable is on show 7 to 9 s after the page opens where it took 20 to 29, and the browser holds half the graphics memory.
+**Where it stands (30 December 2026):** the game runs on Windows as it is. Nothing in it had to be mended. First-playable's farms, hedges and worn walls and engraved map (bb4599d) are merged and run on Windows. Eleven improvements are in, all with the same picture: the ground's colour in winter costs a third of what it did, the traced ground less than half, Marrable is on show 7 to 9 s after the page opens where it took 20 to 29, and the browser holds half the graphics memory.
 
 ## Improvements
 
@@ -151,6 +151,23 @@ After visiting three places, Windows counted 1,712 to 1,754 MB for the whole bro
 - For these few frames, shadows outside the place are up to a sixth coarser than before. The finished map is the same, and so are all still pictures.
 - In play the gaps on the way out are now mostly 40 to 90 ms, in one run 108. What is left is the frame itself: at the outer edge it costs 55 ms, 25 of them shapes.
 
+### 11. Trees: less handed on from each corner
+
+| June, 1920 x 1080, ms | shapes, before | now | whole still frame, before | now |
+|---|---|---|---|---|
+| Marrable, outermost zoom (0.87) | 24.7 | 20.6 | 51.6 | 48.2 |
+| Stennet, outermost zoom | 25.8 | 21.3 | 48.9 | 44.8 |
+| Stennet, far (1.4) | 17.2 | 14.8 | 41.2 | 39.3 |
+| Stennet, middle (5) | 12.7 | 11.8 | 37.1 | 36.3 |
+
+December gains less, 0 to 1 ms.
+
+- **Cause, proved on a bench of its own:** at the outermost zoom the card gets 7 million triangles, nearly all of them trees. How many it can do a second depends on how many numbers each corner hands on to the pixels, and on nothing else in the shader: 900 million with none, 600 with four, 340 with sixteen, 190 with thirty-two. The trees' shader handed on nineteen.
+- **The change:** a corner hands on ten. What a leaf's pixel needs besides, it works out from the leaf's own seed (`tilt` in `orbit-shaders.mjs`).
+- **The same picture:** 18 views, June and December: not one pixel differs.
+- **Tried, and no use:** going down to seven numbers with a shader of its own for leaf cards (nothing more); passing over triangles that face down (4 to 9 % at most).
+- **For new shaders with many small triangles:** hand on as few values as possible. Sums cost next to nothing.
+
 ## The machine
 
 | | |
@@ -268,7 +285,7 @@ Working out a month takes 9 to 11 ms, 23 at worst.
 
 ## What comes next, worst first
 
-1. Shapes in the woods, still a third to near half of the card's time in Stennet, and at the outermost zoom everywhere.
+1. Shapes in the woods (a tree at the outermost zoom is 180 to 270 triangles on some 60 pixels; fewer would be the next big step, but it changes the look a little, so it is the user's to decide), still a third to near half of the card's time in Stennet, and at the outermost zoom everywhere.
 2. Gaps while months pass at 1080p.
 
 ## For the coordinator

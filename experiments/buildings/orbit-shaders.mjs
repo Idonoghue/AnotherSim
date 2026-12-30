@@ -41,11 +41,21 @@ const float SIZES[8] = float[8](${SIZES.map(v => v.toFixed(3)).join(', ')});
 bool gone(float s) { if (s >= 0.) return false; float c = floor(-s); return fract(c * .61803 + fract(-s) * 91.7) >= show[int(c) >> 12 & 15]; }
 float sized(float a) { return SIZES[clamp(int(a * .15915494 + .0002), 0, 7)]; }
 `;
+// What a leaf's pixels work out for themselves from its seed: which way its bit of crown or bush faces, turned with the plant.
+// A corner should hand on as little as it can. On an Adreno the number of values decides how many triangles a second it draws: 900 million with none, 600 with four, 230 with twenty-four. The game's trees are millions of small triangles, few of which cover a pixel.
+const TILT = `
+vec3 tilt(int c, float turn) {
+  vec2 r = turn == 0. ? vec2(1., 0.) : vec2(cos(turn), sin(turn)), h = vec2(c >> 6 & 63, c & 63) / 63. * 2. - 1.;
+  vec3 n = vec3(h, 1. - abs(h.x) - abs(h.y));
+  if (n.z < 0.) n.xy = (1. - abs(h.yx)) * (step(vec2(0.), h) * 2. - 1.);
+  return normalize(vec3(r.x * n.x - r.y * n.y, r.y * n.x + r.x * n.y, n.z));
+}
+`;
 export const CUT_DEPTH = F + CUT + 'flat in float whole; in vec3 card; void main() { if (whole < .5) cluster(card, .12 + .7 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))); }';
 export const GROWN_DEPTH = V + GROWN + CORNER + `flat out float whole; out vec3 card; layout(location=0) in vec3 pos; layout(location=1) in float seed; layout(location=3) in vec4 at; uniform mat4 M;
 // The dark inside of a crown or hedge (SOLID, bit 16 of the seed) throws no shadow of its own: it is a plain polygon, and showed as squares in the shade. The cards on it do. The lump that stands for a whole tree in the rough map and for the sky is solid too, but lighter (lump() in greenery.mjs: .3 and up, cores below .2), and must stay.
 void main() { whole = 1.; card = vec3(0.); if (gone(seed) || seed < 0. && (int(-seed) & 65536) != 0 && (int(-seed) >> 12 & 15) != 2 && fract(-seed) < .24) { gl_Position = vec4(2., 2., 2., 1.); return; } if (seed < 0.) { card = cardOf(seed); whole = card.z < 0. ? 1. : 0.; } vec2 r = at.w == 0. ? vec2(1., 0.) : vec2(cos(at.w), sin(at.w)); vec3 q = pos * sized(at.w); gl_Position = M * vec4(vec3(r.x * q.x - r.y * q.y, r.y * q.x + r.x * q.y, q.z) + at.xyz, 1.); }`;
-const PLACED = region => V + (region ? '#define REGION\n' + GROWN + CORNER : '') + `
+const PLACED = region => V + (region ? '#define REGION\n' + GROWN + CORNER + TILT : '') + `
 layout(location=0) in vec3 pos;
 layout(location=1) in float seed;
 layout(location=2) in uint mat;
@@ -53,12 +63,12 @@ layout(location=3) in vec4 at;
 layout(location=4) in uint id;
 uniform mat4 M;
 out vec3 P;
+#ifndef REGION
 flat out float S;
 flat out uint I, object;
-#ifdef REGION
-flat out vec4 lobe;
-flat out float whole;
-out vec3 card, curve;
+#else
+flat out uvec4 leaf; // seed, material, whose, turn
+out vec3 card; // where on a card of leaves; for a round piece, the way it faces there
 uniform vec3 look; // the way the eye looks
 uniform vec3 midst; // the middle of the view: P is counted from there, for the normals are worked out from its steps from pixel to pixel, and far from 0 those are too coarse for brickwork
 #endif
@@ -66,19 +76,14 @@ void main() {
   vec2 r = at.w == 0. ? vec2(1., 0.) : vec2(cos(at.w), sin(at.w));
 #ifdef REGION
   vec3 q = pos * sized(at.w);
-  lobe = vec4(0.); whole = 1.; card = curve = vec3(0.);
-  S = seed; I = mat; object = id;
+  card = vec3(0.);
+  leaf = uvec4(floatBitsToUint(seed), mat, id, floatBitsToUint(at.w));
   if (seed < 0.) {
     if (gone(seed)) { P = vec3(0.); gl_Position = vec4(2., 2., 2., 1.); return; }
     int c = int(-seed);
-    card = cardOf(seed); whole = card.z < 0. ? 1. : 0.;
-    vec2 h = vec2(c >> 6 & 63, c & 63) / 63. * 2. - 1.;
-    vec3 n = vec3(h, 1. - abs(h.x) - abs(h.y));
-    if (n.z < 0.) n.xy = (1. - abs(h.yx)) * (step(vec2(0.), h) * 2. - 1.);
-    lobe = vec4(normalize(vec3(r.x * n.x - r.y * n.y, r.y * n.x + r.x * n.y, n.z)), 1.);
+    card = cardOf(seed);
     // The far side of a crown is behind its near side: half the leaves need never reach the picture.
-    if ((c >> 12 & 15) == 11) { curve = lobe.xyz; whole = 2.; } else if ((c >> 12 & 15) != 2 && dot(lobe.xyz, look) > .08) { P = vec3(0.); gl_Position = vec4(2., 2., 2., 1.); return; }
-    S = fract(-seed);
+    if ((c >> 12 & 15) != 2) { vec3 n = tilt(c, at.w); if ((c >> 12 & 15) == 11) card = n; else if (dot(n, look) > .08) { P = vec3(0.); gl_Position = vec4(2., 2., 2., 1.); return; } }
   }
   P = vec3(r.x * q.x - r.y * q.y, r.y * q.x + r.x * q.y, q.z);
   gl_Position = M * vec4(P + at.xyz, 1.);
@@ -93,17 +98,18 @@ void main() {
 // Bits 24..30 identify a fire. Bit 31 marks flying pieces and tells the
 // resolve pass which pixels can't use history from a static surface.
 // plain: for ground, which has no leaves to cut out. A shader that may throw pixels away keeps the card from skipping what lies behind.
-const visibility = (moving, planned, fullSeed, region, plain) => F + (region ? '#define REGION\n' + (plain ? '#define PLAIN\n' : CUT) : '') + `
+const visibility = (moving, planned, fullSeed, region, plain) => F + (region ? '#define REGION\n' + TILT + (plain ? '#define PLAIN\n' : CUT) : '') + `
 in vec3 P;
+#ifndef REGION
 flat in float S;
 flat in uint I;
+#endif
 uniform int first;
 ${moving ? 'flat in uint shard;' : ''}
-${planned ? 'flat in uint object;' : ''}
+${planned && !region ? 'flat in uint object;' : ''}
 #ifdef REGION
-flat in vec4 lobe;
-flat in float whole;
-in vec3 card, curve;
+flat in uvec4 leaf;
+in vec3 card;
 uniform float still;
 uniform vec3 look;
 #endif
@@ -113,9 +119,12 @@ void main() {
   vec3 n = cross(dFdx(P), dFdy(P));
 #ifdef REGION
   // Mostly the tilt of the crown, with a little of the leaf's own.
+  float S = uintBitsToFloat(leaf.x); uint I = leaf.y, object = leaf.z;
+  bool grown = S < 0., round_ = false; int c = int(-S);
+  if (grown) S = fract(-S);
   float light = S;
-  if (lobe.w > 0.) {
-    if (whole > 1.5) { vec3 m = normalize(curve + vec3(0., 0., 1e-6)); n = dot(m, look) > .35 ? -m : m; } else if (whole > .5) n = lobe.xyz;
+  if (grown) {
+    if ((c >> 12 & 15) == 11) { round_ = true; vec3 m = normalize(card + vec3(0., 0., 1e-6)); n = dot(m, look) > .35 ? -m : m; } else if ((c & 65536) != 0) n = tilt(c, uintBitsToFloat(leaf.w));
 #ifndef PLAIN
     else {
       vec3 px = dFdx(P), py = dFdy(P); vec2 ux = dFdx(card.xy), uy = dFdy(card.xy);
@@ -124,7 +133,7 @@ void main() {
       // The card's own two directions, so that its leaves can tip and the light roll on across it.
       vec3 T = normalize(px * uy.y - py * ux.y + 1e-9), B = normalize(py * ux.x - px * uy.x + 1e-9);
       vec2 tip = (t.xy - .5) * 1.5 + card.xy * .4;
-      n = lobe.xyz + (T * tip.x + B * tip.y) * sign(ux.x * uy.y - ux.y * uy.x) * .55;
+      n = tilt(c, uintBitsToFloat(leaf.w)) + (T * tip.x + B * tip.y) * sign(ux.x * uy.y - ux.y * uy.x) * .55;
       light = clamp(S * mix(.42, 1.42, t.b), 0., .99);
     }
 #endif
@@ -139,7 +148,7 @@ void main() {
 #endif
   uint surface = uint(first) + I;
 #ifdef REGION
-  if (lobe.w > 0. && whole < 1.5) surface |= 0x1000000u;
+  if (grown && !round_) surface |= 0x1000000u;
 #endif
   ${moving ? 'seed |= shard << 16; surface |= 0x80000000u;' : ''}
   ${planned ? 'seed |= object << 16;' : ''}
