@@ -601,22 +601,28 @@ void main() {
 // later: leave the noise and shape textures empty until finish() is called, so the shaders can compile side by side first.
 export function programs(g, { planned = false, exactNoise = false, fullSeed = false, converge = false, relief = planned, nearby = planned ? 1.8 : 0, quiet = false, later = false, region = false, tune = {} } = {}) {
   const gl = g.gl;
-  const noiseTex = g.tex(1024, 1024, gl.RGBA8, 0, true);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  // region: fbm and noise in a picture each, a byte a texel. Many passes read them far apart from pixel to pixel, and what counts then is how much
+  // of the picture fits in the card's cache: on an Adreno X1 the winter ground alone took 7 ms longer with four bytes. view/gl.mjs passes the second.
+  const smooth = (fmt, levels) => { const t = g.tex(1024, 1024, fmt, 0, true, levels); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.REPEAT); return t; };
+  const noiseTex = region ? smooth(gl.R8, 6) : smooth(gl.RGBA8), grain = region ? g.grain = smooth(gl.R8) : null;
   const paint = g.prog(SCREEN, F + SHADE + `
-    out vec4 o;
+    layout(location=0) out vec4 o; ${region ? 'layout(location=1) out vec4 o1;' : ''}
     void main() {
       vec2 p = gl_FragCoord.xy * .125;
       o = vec4(fbm(p.x,p.y,1.), noise(p.x,p.y,0.), 0., 1.);
+      ${region ? 'o1 = o.gggg;' : ''}
     }`);
   const draws = [() => {
-    const f = g.fbo([noiseTex]);
+    const f = g.fbo(grain ? [noiseTex, grain] : [noiseTex]);
     gl.disable(gl.DEPTH_TEST);
     gl.viewport(0, 0, 1024, 1024);
     g.quad(paint);
     gl.deleteFramebuffer(f);
     gl.deleteProgram(paint);
+    if (region) { // smaller copies. Every reader asks for the full size (H in view/gl.mjs), but the Adreno driver reads that twice as fast when these exist
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, noiseTex.tex);
+      gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST);
+    }
   }];
   const lookup = exactNoise ? '' : '#define CACHED_NOISE\n';
   const defines = lookup + (region ? '#define REGION\n' : '') + '#define PER_BUILDING_BURN\n' + (planned ? '#define PLANNED\n' : '') + (planned && relief ? '#define RELIEF\n' : '') +

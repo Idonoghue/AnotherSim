@@ -274,7 +274,12 @@ void main() {
   { // The ground in winter. Nothing of it is painted beforehand.
     bool grass = sortAt == 1 || sortAt == 2 || sortAt == 5, way = sortAt == 7, earth = sortAt == 6, field = sortAt >= 16, sward = field && ((sortAt - 16) / 12 == 3 || (sortAt - 16) / 12 == 4), paved = sortAt == 0;
     float cold = winter.x, wet = winter.w, big = 0., mid = 0., fine = 0., l = dot(c, vec3(.3, .59, .11));
-    if (cold + wet + winter.y + winter.z > 0.) { big = textureLod(noiseTex, q.xy * .00061 + .13, 0.).r; mid = textureLod(noiseTex, q.xy * .0047 + .37, 0.).r; fine = textureLod(noiseTex, q.xy * .031, 0.).r; }
+    // Read only what is used below. The finest is the dear one: its texels lie far apart from pixel to pixel, so the card's cache is no help. Without frost or snow
+    // it counts only where there is mud, or where water could stand if it were at its highest, .95.
+    bool lies = winter.y + winter.z > 0., soft = wet > 0. && (grass || sward || way || earth);
+    if (lies || soft || cold > 0. && sortAt == 3) big = textureLod(noiseTex, q.xy * .00061 + .13, 0.).r;
+    if (lies || soft) mid = textureLod(noiseTex, q.xy * .0047 + .37, 0.).r;
+    if (lies || soft && (mid * .7 + big * .3 > .6 || mid * .62 + .95 * .38 > .64)) fine = textureLod(noiseTex, q.xy * .031, 0.).r;
     if (cold > 0. || wet > 0.) {
       // Grass bleaches to straw, in drifts; what beasts keep short goes a dull olive.
       if (grass || sward || sortAt == 3) c = mix(c, vec3(1.62, 1.38, .82) * (l * .82 + .018), cold * (sward ? .5 : sortAt == 5 ? .45 : .8) * sat(.45 + 1.1 * big));

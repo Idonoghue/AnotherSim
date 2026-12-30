@@ -2,7 +2,29 @@
 
 Kept up to date by the performance thread on the ASUS, on the branch `speed-asus`. The brief is `SPEED-WINDOWS.md`.
 
-**Where it stands (30 December 2026):** the game runs on Windows as it is. Nothing in it had to be mended. All numbers below are from before any improvement.
+**Where it stands (30 December 2026):** the game runs on Windows as it is. Nothing in it had to be mended. First improvement in: the ground's colour in winter costs a third of what it did, with the same picture.
+
+## Improvements
+
+### 1. The ground's colour in winter
+
+Milliseconds at 1920 x 1080, before and after:
+
+| | December: ground's colour | December: a whole still frame |
+|---|---|---|
+| Marrable, middle | 6.3 to 3.2 | 42.4 to 38.8 |
+| Marrable, far | 8.5 to 3.8 | 45.0 to 39.6 |
+| Holm Weir, middle | 5.5, after not measured | 40.6 to 36.3 |
+| Holm Weir, far | 8.9, after not measured | 55.8 to 46.6 |
+| Stennet, middle | 10.1 to 3.3 | 67.4 to 56.3 |
+| Stennet, far | 9.7 to 3.5 | 65.6 to 54.2 |
+
+- **Cause, proved:** nearly all of it was one read of the noise picture, the finest one, for the small unevenness in frost, snow and wet. From one pixel to the next it lands 6 to 22 texels further on, so the card fetched fresh memory every time. Taking out that one read took away 6.7 of the 8 ms.
+- **Mended:** the two noises have a picture of their own with one byte a texel instead of four, the noise has smaller copies stored with it, and winter reads each noise only where it can change the answer. The smaller copies are never shown. The driver reads the full one faster when they exist, about twice as fast. Why, I don't know.
+- Light on leaves and walls reads the same noise, and got 1 to 3 ms quicker in Stennet too. June gains 1 to 3 ms in Stennet and at most 1 in the other two.
+- **The same picture:** 18 views (three places, three zooms, June and December, 11:30) before and after: not one pixel differs. With frost and snow at 08:00 in January and February, Stennet's middle view has no pixel different either. The far view differs by at most 7 steps of 255, where two runs of the old code differ by up to 5.
+- The two pictures take 2.3 MB where the old one took 4.
+- **Tried and left:** an averaged copy of the finest noise saves another 0.8 ms but changes the picture a little.
 
 ## The machine
 
@@ -22,7 +44,7 @@ Kept up to date by the performance thread on the ASUS, on the branch `speed-asus
 - `serve.mjs`, the baker and the tests' way of finding Chrome all work unchanged.
 - The region takes 10 s and the six places 47 s together (Marrable 12 s), once.
 - Tests that pass: `test-play`, `test-act`, `test-days`, `test-panels`, `test-hard`, `test-works`, `test-travel`, `test-news`, `world/test`, `world/test-extend`, `sim/check`, `life/test-build`, `life/test-works`.
-- Two don't, and neither looks like Windows. I haven't mended them, and can't tell from here whether they pass on the Mac:
+- Two don't. The coordinator knows both, neither is Windows, and they are being mended on the Mac:
   - `test-paper` stops after four long letters, because the page has no letter where the test looks for one.
   - `life/test-life` finds two carts too close to each other ("carts keep clear of each other"). Everything else in it passes.
 - Not run: `test-film`, `test-slow`, `test-years`.
@@ -100,11 +122,11 @@ Working out a month takes 9 to 11 ms, 23 at worst.
 
 1. The first start: 20 to 29 s with a freeze of 3 s or more. The shaders are the suspect, not proved.
 2. Shapes in the woods, near half the frame in Stennet.
-3. The ground's colour in winter: 2 ms in June, 10 in December.
-4. Traced ground, strokes, and light on walls: by better code only, the same picture.
-5. Gaps while months pass at 1080p.
+3. Traced ground, strokes, and light on walls: by better code only, the same picture.
+4. Gaps while months pass at 1080p.
 
 ## For the coordinator
 
-- Files touched so far: `page/drive.mjs` (three new options, nothing else changed: `headed`, `plain`, `profile`) and the new `page/measure.mjs`.
+- Files touched so far: `page/drive.mjs` (three new options, nothing else changed: `headed`, `plain`, `profile`), the new `page/measure.mjs`, and for the ground `buildings/orbit-shaders.mjs`, `relief.mjs`, `gpu.mjs` and `view/gl.mjs`.
+- **Sixteen pictures is the most one shader can read here, and the ground's shader is full.** One more picture there and it won't compile on this card. That holds for most Windows machines.
 - Windows gives the browser three times the graphics memory we count ourselves. The cap of 1,536 MB in `view/gl.mjs` doesn't see that.
