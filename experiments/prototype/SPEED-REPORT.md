@@ -47,9 +47,9 @@ It was the shaders. Chrome's own trace names them:
 - Painting a tile of ground got a little quicker by the way: 0.84 to 0.62 ms close up, 0.35 to 0.30 further out.
 - **What is left:** the ground painter still compiles for 5 s, but the place itself is ready at about the same moment. To gain more, both would have to get quicker.
 
-### 3. The ground, traced
+### 3. The ground, traced, and grass strokes
 
-Milliseconds of this pass at 1920 x 1080, before and after:
+Milliseconds for tracing at 1920 x 1080, before and after:
 
 | | |
 |---|---|
@@ -61,6 +61,10 @@ Milliseconds of this pass at 1920 x 1080, before and after:
 - **Cause, proved:** each ray asks for the height of the grass up to 30 times, and each time it read the picture of small shapes twice, from two sizes, four bytes a texel.
 - **Mended:** the second read was for brush. A region has none, since its bushes are plants, and its share is stored as 0 (counted: 0 of all texels in Marrable, Stennet and the country). It isn't read any more. The first needs only the tufts, so they have a picture of their own with one byte a texel. And the height where the ray ends is kept instead of worked out again.
 - **The same picture:** 18 views, June and December: not one pixel differs.
+- **Grass strokes** cost a sixth to a fifth less, for example 6.2 to 5.2 ms in Stennet's middle view in December and 4.8 to 3.9 in Marrable's. First all 25 strokes that stand near a pixel are checked in one go, then only the few that could touch it are looked at closely. In the 18 views one value differs, by one step of 255.
+- **Light on walls stays as it is.** Four fifths of it is the look of slates, bricks and boards: roofs alone are 2 of 6.9 ms close up in Marrable. I found nothing there that is worked out for nothing, and the look is finished.
+- **Tried, and no use:** asking only one of the two shadow maps and sky volumes (no difference at all), throwing strokes out one by one (a sixth *slower*: on this card a branch costs more than the sums it saves). Neither the ground's colour nor the averaging of frames has a single thing that stands out.
+- The card's whole frame now, all passes added up: Stennet in December 27.3, 46.6 and 39.2 ms (near, middle, far; 59.3 and 54.8 at the start for the last two), Marrable 20.7, 26.6 and 23.5 (36.0 and 35.1 at the start).
 - If brush ever comes back to the ground of a region, `parts()` in `relief.mjs` must read it again: look for `#ifdef REGION`.
 
 ## The machine
@@ -157,10 +161,9 @@ Working out a month takes 9 to 11 ms, 23 at worst.
 
 ## What comes next, worst first
 
-1. Traced ground, strokes, and light on walls: by better code only, the same picture.
-2. Graphics memory: 1,750 MB by Windows' count, 400 to 600 by ours.
-3. Shapes in the woods, near half the frame in Stennet: a proposal only.
-4. Gaps while months pass at 1080p.
+1. Graphics memory: 1,750 MB by Windows' count, 400 to 600 by ours.
+2. Shapes in the woods, near half the frame in Stennet: a proposal only.
+3. Gaps while months pass at 1080p.
 
 ## For the coordinator
 

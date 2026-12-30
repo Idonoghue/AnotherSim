@@ -227,22 +227,31 @@ void main() {
   // Ground and height to pixels, worked out once for all the strokes.
   vec2 toX = (right.xy + rise * right.z) * org.z, toY = (vup.xy + rise * vup.z) * org.z, leanX = right.xy * org.z, leanY = vup.xy * .7 * org.z;
   float upX = right.z * org.z, upY = vup.z * org.z;
-  for (int k = 0; k < 25; k++) {
+  // Twice over the strokes that stand near enough. First note which could touch this pixel, all in one go: here a branch costs more than the sums it saves.
+  // Then only those few are looked at closely, and the map is asked how tall they are.
+#define STROKE(H) uint h = H; h = (h ^ (h >> 13)) * 1274126177u; h ^= h >> 16; \
+    vec4 r = vec4(h & 255u, (h >> 8) & 255u, (h >> 16) & 255u, h >> 24) / 255.; \
+    vec2 root = (vec2(c) + r.xy) * spacing, away = root - p.xy; \
+    float x = dot(away, toX), y = dot(away, toY); /* where the root is on screen, in pixels from this one */ \
+    vec2 lean = bend + (vec2(r.z, fract(r.w * 7.3 + r.x)) - .5) * .9; \
+    float tall = longest * (.6 + .4 * r.w), tx = (dot(lean, leanX) + upX) * tall, ty = (dot(lean, leanY) + upY) * tall; /* as tall as a stroke gets */
+  int may = 0;
+  uint hy = uint(c0.y - 2) * 668265263u, hx0 = uint(c0.x - 2) * 374761393u;
+  for (int j = 0; j < 5; j++, hy += 668265263u) {
+    uint hx = hx0;
+    for (int i = 0; i < 5; i++, hx += 374761393u) {
+      ivec2 c = c0 + ivec2(i, j) - 2;
+      STROKE(hx ^ hy)
+      // Wherever its height ends up, it crosses this row between these two places.
+      float part = max(0., -y) / ty, a = x + tx * part * part, b = x + tx * part;
+      if (!(y > .5 || ty < 1. || -y > ty || abs(x) > abs(tx) + 1. || a * b > 0. && min(abs(a), abs(b)) > .76)) may |= 1 << (j * 5 + i);
+    }
+  }
+  for (; may != 0; may &= may - 1) {
+    int k = int(log2(float(may & -may)) + .5); // the lowest one noted
     ivec2 c = c0 + ivec2(k % 5, k / 5) - 2;
-    uint h = uint(c.x) * 374761393u ^ uint(c.y) * 668265263u;
-    h = (h ^ (h >> 13)) * 1274126177u; h ^= h >> 16;
-    vec4 r = vec4(h & 255u, (h >> 8) & 255u, (h >> 16) & 255u, h >> 24) / 255.;
-    vec2 root = (vec2(c) + r.xy) * spacing, away = root - p.xy;
-    // Where the root is on screen, in pixels from this one.
-    float x = dot(away, toX), y = dot(away, toY);
-    if (y > .5 || y > front) continue;
-    vec2 lean = bend + (vec2(r.z, fract(r.w * 7.3 + r.x)) - .5) * .9;
-    float tall = longest * (.6 + .4 * r.w), tx = (dot(lean, leanX) + upX) * tall, ty = (dot(lean, leanY) + upY) * tall;
-    // As tall as a stroke gets. Then ask the map how tall it is here.
-    if (ty < 1. || -y > ty || abs(x) > abs(tx) + 1.) continue;
-    // Wherever its height ends up, it crosses this row between these two places.
-    float part = max(0., -y) / ty, a = x + tx * part * part, b = x + tx * part;
-    if (a * b > 0. && min(abs(a), abs(b)) > .76) continue;
+    STROKE(uint(c.x) * 374761393u ^ uint(c.y) * 668265263u)
+    if (y > front) continue;
     vec4 m = mapped(root);
     float size = max(smoothstep(.08, .6, m.r), .7 * smoothstep(.15, .6, m.g)), up = max(0., -y) / max(.01, ty * size);
     if (size < .12 || up > 1. || abs(x + tx * size * up * up) > mix(.75, .4, up)) continue;
