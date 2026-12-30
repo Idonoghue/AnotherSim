@@ -1,9 +1,10 @@
 // LIFE_TREE: another copy of experiments/prototype to run, while this one is being changed.
+// desk: with the desk along the foot of the window, as it is played; without it the whole window is the picture.
 // For Life's own tests and pictures: opens the real game in headless Chrome, and takes strips of frames a fraction of a second apart.
 import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { drive, nap, OUT } from '../page/drive.mjs';
-export async function rig({ port = 1961, at = 'marrable', limit = 240, w = 1280, h = 720 } = {}) {
+export async function rig({ port = 1961, at = 'marrable', limit = 240, w = 1280, h = 720, desk = false } = {}) {
   const srv = spawn(process.execPath, [path.join(process.env.LIFE_TREE || path.join(import.meta.dirname, '..'), 'page', 'serve.mjs'), '--trial', '--keep', '--port', String(port)], { stdio: 'ignore' }); await nap(900);
-  const d = await drive(`http://127.0.0.1:${port}/experiments/prototype/page/index.html?at=${at}`, { quiet: true, limit, w, h }), end = async code => { await d.close(); srv.kill(); process.exit(code); };
+  const d = await drive(`http://127.0.0.1:${port}/experiments/prototype/page/index.html?at=${at}${desk ? '' : '&paper=0'}`, { quiet: true, limit, w, h }), end = async code => { await d.close(); srv.kill(); process.exit(code); };
   try { await d.until(() => window.game?.ready && game.cam.mode === '3d', 150000); } catch (e) { console.error(e.message, d.log.slice(-5)); await end(1); }
   await d.run(() => { document.querySelector('#notice').hidden = true;
     const S = () => game.view.stage; window.rig = {

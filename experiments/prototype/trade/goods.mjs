@@ -2,7 +2,7 @@
 import './shim.mjs'; import { GOODS, OUTSIDE, LAND, DIG, WAYS, CENSUS, GUESS, EATS, WAGE } from '../../../docs/design/models/goods-1900.mjs';
 if (globalThis.process?.lent) delete globalThis.process;
 export { GOODS, OUTSIDE, LAND, DIG, WAYS, EATS, WAGE };
-const NAME = { power: 'Electricity', cycles: 'Bicycles', print: 'Newspapers', joinery: 'Doors, windows', ore: 'Iron ore', electrical: 'Wire, lamps', implements: 'Farm tools', beet: 'Sugar beet' };
+const NAME = { grain: 'Corn', power: 'Electricity', cycles: 'Bicycles', print: 'Newspapers', joinery: 'Doors, windows', ore: 'Iron ore', electrical: 'Wire, lamps', implements: 'Farm tools', beet: 'Sugar beet' };
 export const cap = s => s[0].toUpperCase() + s.slice(1), name = g => NAME[g] || cap(g), low = g => name(g).toLowerCase().replace(', ', ' and '), hands = n => n <= 1 ? 'one pair of hands' : `${Math.round(n)} hands`;
 export const many = g => ['animals', 'logs', 'planks', 'boots', 'clothes', 'hides', 'castings', 'machines', 'carts', 'chemicals', 'cycles', 'implements', 'print', 'joinery', 'electrical'].includes(g); // "clothes are", "coal is"
 export { unit, units } from '../page/units.mjs'; // how much of a good is spoken of at a time

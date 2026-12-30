@@ -8,7 +8,7 @@
 //  2  Light matrices are snapped as above. Sky directions are drawn four at a time, not sixteen, with a 16-bit depth map: 8 MB of working space in place of 64.
 //  3  Each can redo part of itself. Sky patches are made to one side and copied in together with the change that caused them.
 //  4  One still sun. The moving pair and the burning buildings' own map are gone.
-import { ALL, meets, spanOf } from './town.mjs'; import { sowRows, boxesOf } from './fields.mjs'; import { dot } from '../../buildings/camera.mjs';
+import { ALL, meets, spanOf } from './town.mjs'; import { sowRows, changed, reaches } from './fields.mjs'; import { dot } from '../../buildings/camera.mjs';
 const V = '#version 300 es\nprecision highp float; precision highp int;\n', FS = V + 'void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }', F = V + 'precision highp sampler2DArrayShadow; precision highp sampler3D;\n';
 const DIRS = 64, BATCH = 4, DIR = Array.from({ length: DIRS }, (_, i) => { const z = (i + .5) / DIRS, q = Math.sqrt(1 - z * z), a = i * 2.399963; return [Math.cos(a) * q, Math.sin(a) * q, z]; }); // as HEMI in gpu.mjs
 const unit = a => { const l = Math.hypot(...a); return a.map(v => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -154,7 +154,12 @@ export class Land {
   }
   // Another month's work in the fields: their rows and stubble are painted again, tile by tile, over the ones that are there. Colours have already changed.
   sow(month) {
-    let n = 0; for (const [maps, at] of [[this.town?.maps, this.at], [this.country?.maps, [0, 0]]]) { if (!maps?.fields || (maps.sown ?? 5) === month) continue; maps.sown = month; sowRows(this.g, maps, month); n++; for (const b of maps.boxes ||= boxesOf(maps)) this.forget(b.map((v, i) => v + at[i % 2]), true); } if (n) this.rested = 0; return n > 0;
+    let n = 0; for (const [maps, at] of [[this.town?.maps, this.at], [this.country?.maps, [0, 0]]]) { const was = maps?.sown ?? 5; if (!maps?.fields || was === month) continue; maps.sown = month; sowRows(this.g, maps, month); n++; for (const f of changed(maps, was, month)) this.resow(maps, f, at); } if (n) this.rested = 0; return n > 0;
+  }
+  // Only the tiles a field lies on, with the rim a tile is painted with.
+  resow(maps, f, at) {
+    for (const r of [this.ring, this.next]) if (r) { const m = 9 * r.step, [a, b, c, d] = f.box.map((v, i) => Math.floor((v + at[i % 2] + (i < 2 ? -m : m)) / r.span)); if (c - a > 4 * r.N || d - b > 4 * r.N) continue;
+      for (let j = b; j <= d; j++) for (let i = a; i <= c; i++) { const slot = mod(j, r.N) * r.N + mod(i, r.N), q = r.slots[slot]; if (!q || q[0] !== i || q[1] !== j || r.old.has(slot)) continue; const x = i * r.span - at[0], y = j * r.span - at[1]; if (reaches(maps, f, x - m, y - m, x + r.span + m, y + r.span + m)) r.old.add(slot); } }
   }
   touch(town, box) { if (town === this.town) this.forget(box.map((v, i) => v + this.at[i % 2]), true); }
   // Another place, or the country has arrived: only land drawn from another source changes.
@@ -193,12 +198,12 @@ export class Land {
     gl.bindFramebuffer(gl.FRAMEBUFFER, s.f); gl.activeTexture(gl.TEXTURE0);
     [r.cover, r.height, r.tilt, r.f === 1 && r.colour, r.bloom, r.sort].forEach((t, k) => { if (!t) return; gl.readBuffer(gl.COLOR_ATTACHMENT0 + k); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, X, Y, RIM, RIM, T, T); });
     if (r.fine) { const n = T * r.f, pace = r.step / r.f, x = X * r.f, y = Y * r.f; gl.bindFramebuffer(gl.FRAMEBUFFER, r.fine); gl.viewport(x, y, n, n); gl.scissor(x, y, n, n); this.paint(p.mapColour, i * r.span - x * pace, j * r.span - y * pace, pace, [x, y, n, n]); }
-    gl.disable(gl.SCISSOR_TEST); r.slots[slot] = [i, j]; r.old.delete(slot); this.rested = 0;
+    gl.disable(gl.SCISSOR_TEST); r.slots[slot] = [i, j]; r.old.delete(slot); this.rested = 0; this.did++;
   }
   // Paint the tiles missing from lo to hi, nearest first, until the allowance of texels is spent. Says how many are still missing.
   fill(r, [x0, y0, x1, y1], [mx, my], most) {
-    const want = []; for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const slot = mod(j, r.N) * r.N + mod(i, r.N), q = r.slots[slot], here = q && q[0] === i && q[1] === j; if (!here || r.old.has(slot)) want.push([(here ? -1e6 : 0) + Math.hypot(i + .5 - mx, j + .5 - my), i, j, here]); }
-    want.sort((a, b) => a[0] - b[0]); const cost = (T + 2 * RIM) ** 2 + (r.f > 1 ? (T * r.f) ** 2 : 0); let n = 0; for (; n < want.length && (this.left > 0) && most > 0; n++) { this.tile(r, want[n][1], want[n][2]); this.left -= cost; most -= cost; }
+    const want = []; for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const slot = mod(j, r.N) * r.N + mod(i, r.N), q = r.slots[slot], here = q && q[0] === i && q[1] === j; if (!here || r.old.has(slot)) want.push([(here ? 1e6 : 0) + Math.hypot(i + .5 - mx, j + .5 - my), i, j, here]); } // what is missing first; what only wants painting again after it, and evenly
+    want.sort((a, b) => a[0] - b[0]); const cost = (T + 2 * RIM) ** 2 + (r.f > 1 ? (T * r.f) ** 2 : 0); let n = 0; for (; n < want.length && (this.left > 0) && most > 0 && (!want[n][3] || this.again-- > 0); n++) { this.tile(r, want[n][1], want[n][2]); this.left -= cost; most -= cost; }
     return want.slice(n).filter(q => !q[3]).length;
   }
 
@@ -213,7 +218,7 @@ export class Land {
   // Once a frame, before anything is drawn: what the camera needs, and the uniforms that find it.
   // opening: nobody is watching yet, so more at a time; index.mjs asks again until nothing is missing.
   update(town, { right, up, fwd, ppm, mid }, w, h, opening) {
-    const { g } = this, gl = g.gl, now = performance.now(); if (now - this.last < 300) this.slow += (now - this.last - this.slow) * .1; this.last = now; this.rested++;
+    const { g } = this, gl = g.gl, now = performance.now(); if (now - this.last < 300) this.slow += (now - this.last - this.slow) * .1; this.last = now; this.rested++; this.did = 0;
     if (town !== this.town || (town.country || null) !== this.country) this.enter(town);
     // The land in view: the picture's corners run down the line of sight to the ground, and a little more for hills.
     const lean = [0, 1].map(k => up[k] - fwd[k] * up[2] / fwd[2]), across = Math.hypot(w, h / fwd[2]) / 2, r = across / ppm, pad = 5 + r * .06, half = [0, 1].map(k => (Math.abs(right[k]) * w + Math.abs(lean[k]) * h) / 2 / ppm + pad), m = [mid[0] + this.at[0], mid[1] + this.at[1]];
@@ -221,7 +226,7 @@ export class Land {
     const pick = () => { const k = RINGS.findIndex(q => q[0] >= need * 1.02); return k < 0 ? last : k; }, fits = q => q && (q.R >= need || q.k === last) && (q.k === 0 || need > RINGS[q.k - 1][0] * .8);
     // An allowance of texels: more when something shows without its tile, less when the card is falling behind.
     const rough = this.rough(), ease = Math.max(.35, Math.min(1, 24 / this.slow)), alone = !town.origin; /* not: the country hasn't come yet. That painted a whole new ring in one frame. */ this.left = alone ? 1e9 : (g.late ? 3e4 : 4.2e5) * ease;
-    let q = this.ring, gaps = 0; if (!q) { q = this.ring = this.make(pick(), across); this.left = opening ? 1.6e6 : 1e9; } else if (opening) this.left = 1.6e6;
+    this.again = this.even ? this.hush ? 0 : g.late ? 1 : Math.max(1, Math.round(3 / (.6 + .15 * (this.next || this.ring || { f: 1 }).f ** 2))) : 1e9; /* tiles to paint over in this frame: 3 ms of them */ let q = this.ring, gaps = 0; if (!q) { q = this.ring = this.make(pick(), across); this.left = opening ? 1.6e6 : 1e9; } else if (opening) this.left = 1.6e6;
     if (fits(q)) { if (this.next) { this.drop(this.next); this.next = null; } }
     else { if (!fits(this.next)) { this.drop(this.next); this.next = this.make(pick(), across); } const n = this.next, step = n.begun = (n.begun || 0) + 1; /* the card wipes a new texture when it is first used: one or two of them a frame */ const wipe = L => { for (const t of L) { const f = g.fbo([t]); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.disable(gl.SCISSOR_TEST); gl.clearBufferfv(gl.COLOR, 0, new Float32Array(4)); gl.deleteFramebuffer(f); } }; if (!opening && step < 4) { gaps = 1; if (step === 2) wipe([n.colour]); if (step === 3) wipe([n.cover, n.height, n.tilt, n.bloom, n.sort]); } else if (!this.fill(n, seen(n), m.map(v => v / n.span), 1e9)) { this.drop(q); q = this.ring = n; this.next = null; } }
     let box = seen(q); gaps = 0; const whole = box[2] - box[0] < q.N && box[3] - box[1] < q.N, mids = m.map(v => v / q.span);

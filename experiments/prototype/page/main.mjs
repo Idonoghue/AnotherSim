@@ -6,8 +6,10 @@ const $ = s => document.querySelector(s), stage = $('#stage'), over = $('#over')
 const game = window.game = { world: null, view: null, speed: 0, played: 2, part: 0, place: null, sel: null, baked: null, bare: new Set(), problems: [] };
 const SPEED = [0, 45000, 5200, 1300]; // milliseconds a month. The first is slow enough to watch the days go by.
 const optional = async f => { try { return await import(f); } catch (e) { if (!/fetch|404|dynamically/.test(e.message)) problem(`${f}: ${e.message}`); return null; } };
-const paper = new URLSearchParams(location.search).has('paper') ? await optional('./paper/index.mjs').then(async p => { await p?.start(); return p; }).catch(e => { problem('Paper: ' + e.stack); return null; }) : null; // screens as things on a desk (page/paper/), for now only with ?paper=1
-paper?.desk(game);
+// The desk (page/paper/) is the page. ?paper=0 is the plain one, for tests; it also serves if the desk can't be laid out, and then says so. Opened afresh, so that nothing is left half built
+const address = new URLSearchParams(location.search), plain = why => { console.warn('The desk: ' + (why?.stack || why)); address.set('paper', '0'); address.set('desk', 'failed'); location.replace('?' + address); return new Promise(() => {}); };
+const paper = address.get('paper') === '0' ? null : await import('./paper/index.mjs').then(async p => { await p.start(); p.desk(game); return p; }).catch(plain);
+if (address.get('desk') === 'failed') { const p = document.createElement('p'); p.id = 'nodesk'; p.setAttribute('role', 'status'); p.textContent = 'The desk could not be laid out in this browser. This is the plain page.'; p.onclick = () => p.remove(); document.body.append(p); }
 function problem(m) { game.problems.push(m); if (game.problems.length > 60) game.problems.shift(); console.warn(m); }
 
 // ---- Short messages along the top ----
