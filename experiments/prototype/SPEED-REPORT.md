@@ -179,6 +179,8 @@ December gains less, 0 to 1 ms.
 
 At 1280 x 720 it makes no difference: the picture is at full size and smooth anyway. Pictures: out/ease (there the scale was 0.72, so it can get softer than shown).
 
+Six gaps over 50 ms of 1604 in the version just before the last small step. The finished one was only measured while other programs had the processor at 100 % (a month took 17 ms to work out instead of 9): 13 and 14 of about 1550. Better measured once more on a quiet laptop.
+
 When time stops, or is set to a slower speed, the picture is full size again after 0.01 to 0.08 s (1920 x 1080, plain page and desk). It stays so through a minute at the slowest speed, with a change of month in it, and through four months at the middle speed. The middle speed is as it was before: sharp, 33 ms a frame while a new month settles. No letter stops the clock in the code I have; what does stop it goes through the same setting. The main loop now tells the view the speed itself instead of yes or no (one word in page/main.mjs).
 
 **Simpler trees in the widest view.** Every two cards of leaves become one bigger card, and the dark cores likewise: view/pairs.mjs, made by the worker from the lightest trees, 38 ms for all 60 models. Three in one was tried too. It asks nothing about a tree's shape; hedges, bracken and shadows stay as they are.
@@ -322,7 +324,7 @@ Again on 7a4c576, with the Mac thread's `share()` (plain page):
 - Start until the notice is gone: 9 to 11 s with the desk, 8.6 to 9.5 s mostly with `?paper=0`; a returning browser 5.6 to 6.8 s. For ten minutes some starts took 13 to 15 s, with stops of 2.2 and 1.5 s inside the browser; not seen again in 16 later ones, cause not found.
 - test-play, test-ways, test-travel and test-paper (74 checks, 5 and a half minutes) pass. 18 fixed views are the same to the last pixel before and after the merge.
 - page/measure.mjs opens `?paper=0`, so that its numbers can be set beside the earlier ones.
-- After the merge of 312ebbf (the signs) and with both changes of section 12: test-play, test-ways, test-travel and test-paper pass. test-play stopped once at 420 s, stuck between the map and Cray, while the laptop was in use; four other runs with the same code went through in 90 to 100 s. Cause not found.
+- After the merge of 312ebbf (the signs) and with both changes of section 12: test-play, test-ways, test-travel and test-paper pass. test-play stopped once at 420 s, stuck between the map and Cray, while the laptop was in use; three other runs with the same code went through in 88 to 101 s. Cause not found.
 - Not run after the merge: test-film, test-slow, test-years, test-hard, test-news, test-works.
 
 ## Starting and travelling, before any change
