@@ -168,18 +168,20 @@ December gains less, 0 to 1 ms.
 - **Tried, and no use:** going down to seven numbers with a shader of its own for leaf cards (nothing more); passing over triangles that face down (4 to 9 % at most).
 - **For new shaders with many small triangles:** hand on as few values as possible. Sums cost next to nothing.
 
-### 12. For the user to decide (nothing of this is switched on)
+### 12. Two changes to the picture, chosen by the user on 30 December
 
-**Sharp or smooth while months fly.** A picture that stands still is drawn once more at full size, up to 70 ms a frame, and only a movement of the camera ends that. Whoever starts time without touching the camera keeps that size. `EASE` in view/index.mjs (off) goes back to the working size after 60 slow frames.
+**Sharp or smooth while months fly.** A picture that stands still is drawn once more at full size, up to 70 ms a frame, and only a movement of the camera ends that. Whoever starts time without touching the camera keeps that size. `EASE` in view/index.mjs (now on) goes back to the working size after 60 slow frames, at the fastest speed only, and stays there while months fly.
 
 | Marrable, months flying for 30 s, 1920 x 1080 | frames | median | 95 in 100 | gaps over 50 ms | render scale |
 |---|---|---|---|---|---|
-| sharp, as now (4 runs) | 903 to 930 | 33.3 | 50.1 | 48 to 67 | 1 |
+| sharp, as it was (4 runs) | 903 to 930 | 33.3 | 50.1 | 48 to 67 | 1 |
 | eased (2 runs) | 1534 and 1632 | 16.7 | 33.3 and 33.4 | 11 and 6 | 0.6 and 0.5 at the end |
 
 At 1280 x 720 it makes no difference: the picture is at full size and smooth anyway. Pictures: out/ease (there the scale was 0.72, so it can get softer than shown).
 
-**Simpler trees in the widest view.** Tried in the page only, not in the code: every two (or three) cards of leaves become one bigger card, and the dark cores likewise. It asks nothing about a tree's shape; hedges, bracken and shadows stay as they are.
+When time stops, or is set to a slower speed, the picture is full size again after 0.01 to 0.08 s (1920 x 1080, plain page and desk). It stays so through a minute at the slowest speed, with a change of month in it, and through four months at the middle speed. The middle speed is as it was before: sharp, 33 ms a frame while a new month settles. No letter stops the clock in the code I have; what does stop it goes through the same setting. The main loop now tells the view the speed itself instead of yes or no (one word in page/main.mjs).
+
+**Simpler trees in the widest view.** Every two cards of leaves become one bigger card, and the dark cores likewise: view/pairs.mjs, made by the worker from the lightest trees, 38 ms for all 60 models. Three in one was tried too. It asks nothing about a tree's shape; hedges, bracken and shadows stay as they are.
 
 | 1920 x 1080, ms | shapes now | two in one | three in one | frame now | two in one | three in one |
 |---|---|---|---|---|---|---|
@@ -188,7 +190,16 @@ At 1280 x 720 it makes no difference: the picture is at full size and smooth any
 | Stennet, 1.4, June | 14.1 | 9.3 | 8.0 | 35.1 | 30.0 | 29.0 |
 | Stennet, 0.87, December | 13.9 | 12.2 | 11.5 | 36.1 | 34.1 | 33.7 |
 
-Pictures: out/trees. At 0.87 the woods are a little coarser and spruces stand a little closer; the brightness stays (0.3 of 90). At 1.4 the bigger leaves show, and Stennet's woods get lighter (1.5 of 75). If at all, then two in one, and only below 1.3 px a metre, where the game changes to its lightest trees anyway.
+Pictures: out/trees. At 0.87 the woods are a little coarser and spruces stand a little closer; the brightness stays (0.3 of 90). At 1.4 the bigger leaves show, and Stennet's woods get lighter (1.5 of 75). So two in one, and only below 1.3 px a metre, where the game changes to its lightest trees anyway. (Pixels drawn, not pixels of the screen: with a softer picture the change comes a little nearer in, as it always has.)
+
+In the code, the same shapes to the last byte as in the pictures. The step at the change itself, two pictures at 1.29 with either tree: 3.2 instead of 2.7 levels of 255 a pixel at Marrable in June, 9.3 instead of 7.6 at Stennet, 5.2 instead of 4.6 in December. By eye it is the same step as before (out/jump/change.png).
+
+| 1920 x 1080, 0.87 px a metre, ms | shapes, before | now | whole still frame, before | now |
+|---|---|---|---|---|
+| Marrable, June | 19.7 | 13.3 | 39.7 | 33.3 |
+| Stennet, June | 20.5 | 13.3 | 37.9 | 30.4 |
+| Marrable, December | 12.2 | 11.5 | 36.3 | 35.5 |
+| Stennet, December | 13.9 | 12.2 | 36.8 | 33.3 |
 
 ### 13. Tried and left out: not fetching the far side of a crown
 
@@ -311,6 +322,7 @@ Again on 7a4c576, with the Mac thread's `share()` (plain page):
 - Start until the notice is gone: 9 to 11 s with the desk, 8.6 to 9.5 s mostly with `?paper=0`; a returning browser 5.6 to 6.8 s. For ten minutes some starts took 13 to 15 s, with stops of 2.2 and 1.5 s inside the browser; not seen again in 16 later ones, cause not found.
 - test-play, test-ways, test-travel and test-paper (74 checks, 5 and a half minutes) pass. 18 fixed views are the same to the last pixel before and after the merge.
 - page/measure.mjs opens `?paper=0`, so that its numbers can be set beside the earlier ones.
+- After the merge of 312ebbf (the signs) and with both changes of section 12: test-play, test-ways, test-travel and test-paper pass. test-play stopped once at 420 s, stuck between the map and Cray, while the laptop was in use; four other runs with the same code went through in 90 to 100 s. Cause not found.
 - Not run after the merge: test-film, test-slow, test-years, test-hard, test-news, test-works.
 
 ## Starting and travelling, before any change
@@ -327,8 +339,8 @@ Again on 7a4c576, with the Mac thread's `share()` (plain page):
 
 ## What comes next, worst first
 
-1. Shapes in the woods (a tree at the outermost zoom is 180 to 270 triangles on some 60 pixels; fewer would be the next big step, but it changes the look a little, so it is the user's to decide), still a third to near half of the card's time in Stennet, and at the outermost zoom everywhere.
-2. Gaps while months pass at 1080p.
+1. Shapes in the woods, still a third to near half of the card's time in Stennet, and at the outermost zoom everywhere.
+2. Gaps at the middle speed at 1080p, where the picture stays sharp.
 
 ## For the coordinator
 
