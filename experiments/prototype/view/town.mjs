@@ -18,7 +18,7 @@ export const spanOf = (boxes, M) => { const r = [1e9, 1e9, -1e9, -1e9]; for (con
 let pad = new Float32Array(4096), padIds = new Uint32Array(1024); const scratch = n => n <= pad.length ? pad : pad = new Float32Array(Math.ceil(n * 1.4)), scratchIds = n => n <= padIds.length ? padIds : padIds = new Uint32Array(Math.ceil(n * 1.4));
 // How much of a tree to draw. For the eye it goes by the zoom; the sun does with less, and the sky with least.
 const falls = sort => sort === 0 || sort === 6 || sort === 7; // SORTS in leaf.mjs: leaf, early, late
-const BIGGEST = 1.42, weigh = (q, kind, eye, ppm) => eye ? ppm > 5 ? q.near : ppm > 3 ? q.far : ppm > 1.3 ? q.canopy : q.few || q.crown : kind === 'near' ? q.canopy : kind === 'far' ? q.crown : q.size > 3 ? q.block : null;
+const BIGGEST = 1.42, weigh = (q, kind, eye, ppm) => eye ? ppm > 6.2 /* before that its tufts are three pixels large, and glitter */ ? q.near : ppm > 3 ? q.far : ppm > 1.3 ? q.canopy : q.few || q.crown : kind === 'near' ? q.canopy : kind === 'far' ? q.crown : q.size > 3 ? q.block : null;
 const WATER = TYPES.indexOf('water'), watery = a => { for (let i = 3; i < a.length; i += 12) if (a[i] === WATER) return true; return false; };
 // Windows and marks on walls know their own corner in the place's frame; the shader counts from the spot in the building's row.
 const GLASS = TYPES.indexOf('glass'), IRON = TYPES.indexOf('corr'), centred = (a, [x, y]) => { a = a.slice(); for (let i = 0; i < a.length; i += 12) if (a[i + 3] === GLASS ? a[i + 5] >= 1 : a[i + 3] < 14 && a[i + 3] !== IRON && (a[i + 6] >= 8 || a[i + 6] >= 5 && a[i + 6] < 6)) { a[i + 8] -= x; a[i + 9] -= y; } return a; };

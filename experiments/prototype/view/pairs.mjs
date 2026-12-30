@@ -14,7 +14,7 @@ export function pairs(f) {
     if (!cards.has(sort)) cards.set(sort, []); cards.get(sort).push({ t, p: AXES.map(q => (f[t * 15 + q] + f[t * 15 + 5 + q] + f[t * 15 + 10 + q]) / 3) });
   }
   // Two cards of one sort: the way the upper one lies and its colour, in the middle between them, with the area of both.
-  for (const L of cards.values()) for (const g of paired(L)) { const [{ t, p }] = g, k = Math.sqrt(g.length); for (let o = t * 15; o < t * 15 + 15; o += 5) out.push([...AXES.map(q => middle(g, q) + (f[o + q] - p[q]) * k), f[t * 15 + 3], u[t * 15 + 4]]); }
+  for (const L of cards.values()) for (const g of paired(L)) { const [{ t, p }] = g, k = Math.sqrt(g.length), W = Math.floor(-f[t * 15 + 3]), seed = -(W + g.reduce((n, o) => n - f[o.t * 15 + 3] - Math.floor(-f[o.t * 15 + 3]), 0) / g.length) /* as bright as the two were on average: the upper one alone would be too bright */; for (let o = t * 15; o < t * 15 + 15; o += 5) out.push([...AXES.map(q => middle(g, q) + (f[o + q] - p[q]) * k), seed, u[t * 15 + 4]]); }
   // Cores: what hangs together by its corners is one. Two of them become one with eight sides and their bulk, each side in the colour of the old one that faced most nearly that way.
   const at = new Map(), up = solid.map((_, i) => i), root = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, lumps = new Map();
   solid.forEach((t, i) => { for (let o = t * 15; o < t * 15 + 15; o += 5) { const key = AXES.map(q => f[o + q].toFixed(2)).join(); at.has(key) ? up[root(i)] = root(at.get(key)) : at.set(key, i); } }); solid.forEach((t, i) => { const r = root(i); if (!lumps.has(r)) lumps.set(r, []); lumps.get(r).push(t); });

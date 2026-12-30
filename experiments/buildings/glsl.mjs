@@ -82,7 +82,7 @@ vec3 shade(vec4 m0, vec4 m1, vec4 m2, vec3 p, vec3 n, float seed, out float win)
     int kin = int(m2.z + .5);
     vec4 to = turnTo[kin];
     if (kin != 12 && c.g > c.r * .92) c *= green;
-    if (to.w > 0. && (kin > 0 || c.g > c.r)) { float own = sat(bough * 1.5 - .25); c = mix(c, to.rgb * (.7 + .6 * own), sat(to.w * 2.1 - .45 * own - .8 * sat(ofTree * 2. - .5)) * (kin == 0 ? .6 : 1.)); }
+    if (to.w > 0. && (kin > 0 || c.g > c.r)) { float own = sat(bough * 1.5 - .25); if (kin > 0 && kin < 10) { float spray = noise(p.x * 1.9 + ofWhom, p.y * 1.9 + p.z * 1.3, 14.); to.rgb *= mix(vec3(.62, .48, .5), vec3(1.12, 1.16, 1.), smoothstep(.25, .72, spray)); own = sat(own * .6 + .7 * spray - .1); } /* on one tree some sprays are still green, others ochre, others brown */ c = mix(c, to.rgb * (.7 + .6 * own) * (kin > 0 && kin < 10 ? .72 : 1.) /* the light falls fuller on a tree's leaves than on a bush's */, sat(to.w * 2.1 - .45 * own - .8 * sat(ofTree * 2. - .5)) * (kin == 0 ? .6 : 1.)); }
 #endif
   }
   else if (T == 13) k = .75 + .4 * h3(floor(u / .22), floor(seed * 99.), 2.);

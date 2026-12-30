@@ -38,7 +38,14 @@ const GROWN = `
 uniform float show[12];
 const float SIZES[8] = float[8](${SIZES.map(v => v.toFixed(3)).join(', ')});
 // Is this leaf off the tree just now?
-bool gone(float s) { if (s >= 0.) return false; float c = floor(-s); return fract(c * .61803 + fract(-s) * 91.7) >= show[int(c) >> 12 & 15]; }
+bool gone(float s) {
+  if (s >= 0.) return false;
+  float c = floor(-s), f = fract(-s); int sort = int(c) >> 12 & 15; float out_ = show[sort];
+  if (out_ >= 1.) return false; if (out_ <= 0.) return true; // most of the year it is one or the other
+  // Broad leaves thin out within their tufts first (thinned in cluster.mjs), and the dark inside goes before them, piece by piece.
+  if (sort == 0 || sort == 6 || sort == 7) out_ = (int(c) & 65536) != 0 && f < .24 ? clamp((out_ - .62) * 2.9, 0., 1.) : min(1., 1.25 * sqrt(out_));
+  return fract(c * .61803 + f * 91.7) >= out_;
+}
 float sized(float a) { return SIZES[clamp(int(a * .15915494 + .0002), 0, 7)]; }
 `;
 // What a leaf's pixels work out for themselves from its seed: which way its bit of crown or bush faces, turned with the plant.
@@ -50,6 +57,10 @@ vec3 tilt(int c, float turn) {
   if (n.z < 0.) n.xy = (1. - abs(h.yx)) * (step(vec2(0.), h) * 2. - 1.);
   return normalize(vec3(r.x * n.x - r.y * n.y, r.y * n.x + r.x * n.y, n.z));
 }
+`;
+// Each tree a shade of its own. Which one lies in the last digits of its leaves' brightness, where nobody sees it: 64 steps of light, and what is left over says whose they are. It comes from the way the tree is turned, so it costs nothing to know.
+const SHADED = `
+float shaded(float light, float turn) { return (floor(light * 63.) + (turn == 0. ? .5 : .06 + .88 * fract(turn * 41.7))) / 64.; }
 `;
 export const CUT_DEPTH = F + CUT + 'flat in float whole; in vec3 card; void main() { if (whole < .5) cluster(card, .12 + .7 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))); }';
 export const GROWN_DEPTH = V + GROWN + CORNER + `flat out float whole; out vec3 card; layout(location=0) in vec3 pos; layout(location=1) in float seed; layout(location=3) in vec4 at; uniform mat4 M;
@@ -98,7 +109,7 @@ void main() {
 // Bits 24..30 identify a fire. Bit 31 marks flying pieces and tells the
 // resolve pass which pixels can't use history from a static surface.
 // plain: for ground, which has no leaves to cut out. A shader that may throw pixels away keeps the card from skipping what lies behind.
-const visibility = (moving, planned, fullSeed, region, plain) => F + (region ? '#define REGION\n' + TILT + (plain ? '#define PLAIN\n' : CUT) : '') + `
+const visibility = (moving, planned, fullSeed, region, plain) => F + (region ? '#define REGION\n' + TILT + SHADED + (plain ? '#define PLAIN\n' : CUT) : '') + `
 in vec3 P;
 #ifndef REGION
 flat in float S;
@@ -124,7 +135,7 @@ void main() {
   if (grown) S = fract(-S);
   float light = S;
   if (grown) {
-    if ((c >> 12 & 15) == 11) { round_ = true; vec3 m = normalize(card + vec3(0., 0., 1e-6)); n = dot(m, look) > .35 ? -m : m; } else if ((c & 65536) != 0) n = tilt(c, uintBitsToFloat(leaf.w));
+    if ((c >> 12 & 15) == 11) { round_ = true; vec3 m = normalize(card + vec3(0., 0., 1e-6)); n = dot(m, look) > .35 ? -m : m; } else if ((c & 65536) != 0) { n = tilt(c, uintBitsToFloat(leaf.w)); int sort = c >> 12 & 15; if (sort == 0 || sort == 6 || sort == 7) light = shaded(light, uintBitsToFloat(leaf.w)); }
 #ifndef PLAIN
     else {
       vec3 px = dFdx(P), py = dFdy(P); vec2 ux = dFdx(card.xy), uy = dFdy(card.xy);
@@ -132,9 +143,9 @@ void main() {
       if (t.a < 0.) { o = uvec4(0u); return; }
       // The card's own two directions, so that its leaves can tip and the light roll on across it.
       vec3 T = normalize(px * uy.y - py * ux.y + 1e-9), B = normalize(py * ux.x - px * uy.x + 1e-9);
-      vec2 tip = (t.xy - .5) * 1.5 + card.xy * .4;
+      vec2 tip; bool broad = card.z < 4.; if (broad) tip = (t.xy - .5) * mix(1.25, .4, smoothstep(9., 3.2, 1. / max(max(abs(ux.x) + abs(uy.x), abs(ux.y) + abs(uy.y)), 1e-6))) + card.xy * .07; else tip = (t.xy - .5) * 1.5 + card.xy * .4; // broad leaves have hardly any roundness of their own, or every card is a ball, and in a tuft of a few pixels hardly any tilt: with it they would hop in and out of a shadow's edge, and glitter. Twigs, needles and small sprays keep it
       n = tilt(c, uintBitsToFloat(leaf.w)) + (T * tip.x + B * tip.y) * sign(ux.x * uy.y - ux.y * uy.x) * .55;
-      light = clamp(S * mix(.42, 1.42, t.b), 0., .99);
+      light = clamp(S * mix(.42, 1.42, t.b), 0., .99); if (broad) light = shaded(light, uintBitsToFloat(leaf.w));
     }
 #endif
   }
@@ -423,9 +434,14 @@ void main() {
 #ifdef REGION
   // A lobed leaf has the tilt of its crown, so the light fades round it instead of flickering from leaf to leaf.
   float direct, through = 0.;
+  // The broad-leaved trees, oak to lime in KIN (leaf.mjs). Bare twigs, blossom, hedges, bushes and conifers keep the light they had.
+  bool leafy = lobed && m2.z > .5 && m2.z < 9.5;
   if (lobed) {
-    float full = sunlight(p, sun, 0), side = dot(n, sun);
-    direct = full * sat(side * .86 + .2);
+    // The crown's own form says where it is dark. So for leaves the shade is asked for a stride outside the skin, past the tree's own nearest ones, which would only strew spots over it. Outside the skin, not only towards the sun: where two crowns touch, that lies within the other, and their flanks darken each other.
+    vec3 from = p; if (leafy) from += n * 2.2 + sun * 2.;
+    float full = sunlight(from, sun, 0), side = dot(n, sun);
+    if (leafy) { direct = full * smoothstep(-.18, 1., side) * mix(1.4, 1.1, smoothstep(.25, .75, sun.z)) * mix(.26, 1., smoothstep(.2, .62, s)); float whose = fract(seed * 64.); a *= mix(.68, 1.26, whose) * mix(vec3(1.05, 1.01, .84), vec3(.95, .985, 1.02), fract(whose * 7.3 + .37)); } // each tree lighter or darker, yellower or bluer
+    else direct = full * sat(side * .86 + .2);
     // Against the light the sun comes through the leaves: edges glow.
     through = full * sat(dot(fwd, sun) + .1) * sat(.9 - side);
   } else { direct = sunlight(p, n, type); if ((type == 31 || type == 32) && dot(n, sun) < 0.) direct = .32 * sunlight(p - n * .05, -n, 0); } // cloth lets a little sun through
@@ -444,6 +460,8 @@ void main() {
   vec3 c = a * (direct * Lsun + skyLight(s, n.z) * Lsky);
 #ifdef REGION
 #if ONLY == 2
+  // Leaves in the sun are warm; the shaded side takes the blue of the sky.
+  if (leafy) c *= mix(vec3(.86, .97, 1.08), vec3(1.02, 1.02, .92), sat(direct * 1.9));
   c += a * vec3(.62, .54, .16) * through * Lsun;
 #endif
 #if ONLY == 3
