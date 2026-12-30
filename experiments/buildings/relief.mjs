@@ -336,6 +336,9 @@ void main() {
   vec3 c = kept.rgb * kept.rgb;
 #ifdef REGION
   c *= tint[sortAt];
+  // Close to, turf and hay have a grain of blades and small tufts, lying this way and that; from further off they are one even colour, as the map has them.
+  { bool turf = sortAt == 1 || sortAt == 2 || sortAt == 3 || sortAt == 5 || sortAt >= 16 && (sortAt - 16) / 12 >= 3 && (sortAt - 16) / 12 <= 4; float near = turf ? smoothstep(6.5, 13., org.z) : 0.;
+    if (near > 0.) { vec2 bent = vec2(textureLod(noiseTex, q.xy * .011 + .21, 0.).r, textureLod(noiseTex, q.yx * .011 + .67, 0.).r) * .09; float u = textureLod(noiseTex, vec2(q.x * 4.6, q.y * 2.7) / 128. + bent, 0.).r - .5, v = textureLod(noiseTex, vec2(q.x * 1.7 + 40., q.y * 1.3) / 128. + bent.yx, 0.).r - .5; c *= max(.5, 1. + near * (.62 * u + .42 * v)); c = mix(c, c * vec3(1.16, 1.05, .74), near * sat(v * 3. + u) * .45); } }
   float puddle = 0.;
   { // The ground in winter. Nothing of it is painted beforehand.
     bool grass = sortAt == 1 || sortAt == 2 || sortAt == 5, way = sortAt == 7, earth = sortAt == 6, field = sortAt >= 16, sward = field && ((sortAt - 16) / 12 == 3 || (sortAt - 16) / 12 == 4), paved = sortAt == 0;

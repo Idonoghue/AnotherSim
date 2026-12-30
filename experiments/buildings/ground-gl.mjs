@@ -58,7 +58,7 @@ int farm(vec2 p, int cell, out float fd, out float along) { int a = gu(GI[42] + 
 #ifdef REGION
 // Patches without edges. Whatever has no rows, grass above all, must not show the squares it was reckoned in.
 #define CLUMP(a, b, row) sat((D[3] < 1. ? noise((a) * 1.3, (row) * 5.7, 84.) : noise((a) * 1.1, (b) * 1.1, 84.)) * 1.7 - .35)
-#define TUFT(p, most) .6 * sat(((most) * 1.1 - sat(noise((p).x * 1.9, (p).y * 1.9, 86.) * 2. - .5)) * 5.)
+#define TUFT(p, most) .6 * smoothstep(-.34, .42, (most) * 1.1 - sat(noise((p).x * 1.9, (p).y * 1.9, 86.) * 1.5 + noise((p).x * 4.7, (p).y * 4.7, 87.) * .5 - .5))
 #else
 #define CLUMP(a, b, row) h3(floor((a) * 1.7), row, 84.)
 #define TUFT(p, most) (h3(floor((p).x * 2.1), floor((p).y * 2.1), 86.) < (most) ? .6 : 0.)
@@ -69,6 +69,7 @@ vec3 crop(int o, vec2 p, float fd, float along, out float tall) { float D[24]; f
 #endif
   float q = b / D[2] + (n - .5) * .22, row = floor(q), r = abs(fract(q) - .5) * 2., thin = sat((big - .5) * 5.) * D[6], clump = CLUMP(a, b, row), strip = D[7] > 0. ? .9 + .2 * h3(floor(b / D[7]), seed, 85.) : 1., on = sat((D[3] * 1.15 - r) * 4. + .5) * sat((clump - thin * .9) * 8. + 1.);
 #ifdef REGION
+  if (D[3] >= 1.) on = smoothstep(-.42, .3, clump - thin * .9); // turf thins out, it has no edge: hard ones made a camouflage of it
   // Rows finer than the points of the map would turn into false stripes: from far off, only their mean is left.
   float far = smoothstep(.22, .5, fwidth(p.x) / D[2]); r = mix(r, .5, far); on = mix(on, min(1., D[3]) * (1. - .5 * thin), far); row = mix(row, seed, step(.5, far));
 #endif

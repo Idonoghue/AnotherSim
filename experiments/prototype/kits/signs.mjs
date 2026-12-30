@@ -11,6 +11,7 @@ export const SIGNS = [
   S('ironmonger', 'FURNISHING / IRONMONGER'), S('ironmonger', 'LAMPS / OIL & PAINT'), S('ironmonger', 'TOOLS / & CUTLERY'), S('ironmonger', 'CYCLES / REPAIRED'), S('ironmonger', 'OCKENDEN / STOVES / & GRATES', 'ockenden'),
   S('chemist', 'CHEMIST / & DRUGGIST'), S('chemist', 'DISPENSING / CHEMIST'), S('chemist', 'HORSE / & CATTLE / MEDICINES'), S('boots', 'BOOT & SHOE / MAKER'), S('boots', 'BOOTS / REPAIRED'), S('boots', 'LEATHER / & GRINDERY'),
   S('general', 'GENERAL / STORES'), S('general', 'COAL & COKE'), S('general', 'TOBACCO / & SNUFF'), S('general', 'CROCKERY / & GLASS'), S('general', 'CORN / & SEEDS'), S('general', 'BROOME / COLLIERY / HOUSE COAL', 'broome'),
+  // The works' own, from number 38 on: the shader keeps these fresher, so whatever is added goes before them, and the 69 in marked() in ../../buildings/facing.mjs goes up by as many.
   S('brewery', 'TOLLEY / BREWER', 'tolley'), S('foundry', 'OCKENDEN / IRONFOUNDER', 'ockenden'), S('mill', 'PALLISTER / LINEN MILL', 'pallister'), S('pit', 'BROOME / COLLIERY', 'broome'), S('kiln', 'LORRIMER / BRICKMAKER', 'lorrimer'),
 ];
 const kindOf = b => b.kit === 'shop' ? tradeOf(b.seed) : b.kit;
