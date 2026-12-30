@@ -1,5 +1,5 @@
 // Everything heavy that isn't drawing, off the main thread: reading a place's bake, making the lighter copies of each model, and raising new buildings from the record.
-import { readPack } from '../../buildings/town-data.mjs'; import { packMesh } from '../../buildings/gpu-worker.mjs'; import { TYPES } from '../../buildings/glsl.mjs';
+import { readPack } from '../../buildings/town-data.mjs'; import { packMesh } from '../../buildings/gpu-worker.mjs'; import { TYPES } from '../../buildings/glsl.mjs'; import { pairs } from './pairs.mjs';
 const LEAF = TYPES.indexOf('leaf'), ground = new Map(); // place -> height(x, y)
 
 // A copy of a packed model without slivers thinner than w metres and with one leaf in `keep`, enlarged to cover for the rest.
@@ -25,11 +25,11 @@ async function load({ place, url }, say) {
   const pack = B.length === at ? B.buffer : B.slice(0, at).buffer, { D, raw } = readPack(pack), G = D.ground, F = raw(G.F, Float32Array), end = G.GI[3] * G.GI[4] + G.GI[5]; ground.set(place, field({ GI: G.GI, GR: G.GR, F: F.slice(0, end) }));
   const light = m => { const f = raw(m.buf, Float32Array), a = raw(m.mats, Float32Array); return { far: slim(f, a, FAR), block: slim(f, a, BLOCK) }; };
   const buildings = D.buildings.map(light), plants = D.plants.map(m => {
-    if (m.mid) return { far: raw(m.mid.buf, Float32Array).slice(), crown: raw(m.tiny.buf, Float32Array).slice(), canopy: raw(m.small.buf, Float32Array).slice() }; // the trees and bushes of greenery.mjs bring their own light versions
+    if (m.mid) return { far: raw(m.mid.buf, Float32Array).slice(), crown: raw(m.tiny.buf, Float32Array).slice(), canopy: raw(m.small.buf, Float32Array).slice(), few: /^(hedge|bracken)/.test(m.kind) ? null : pairs(raw(m.tiny.buf, Float32Array)) }; // the trees and bushes of greenery.mjs bring their own light versions; few is for the eye alone, their shadows keep the crown
     const a = raw(m.mats, Float32Array), low = raw(m.low.buf, Float32Array), some = v => v.length ? v : null, tree = m.hi[2] > 6 && m.n > 7500; // corners, not triangles
     return { far: light(m).far, crown: D.place && m.n > 750 && m.at[1] > 1600 ? some(slim(low, a, CROWN)) : null, canopy: tree ? some(slim(low, a, CANOPY)) : null }; }); // crown: for the wide view of a wooded place. canopy: for woods beyond it
  const uses = raw(G.M); let paving = 0; for (let i = 0; i < uses.length; i++) if (uses[i] >= 20 + paving) paving = uses[i] - 19; // how many kinds of paving the place knows
- return [{ pack, buildings, plants, paving }, [pack, ...buildings.flatMap(b => [b.far.buffer, b.block.buffer]), ...plants.flatMap(p => [p.far, p.crown, p.canopy].filter(Boolean).map(v => v.buffer))]];
+ return [{ pack, buildings, plants, paving }, [pack, ...buildings.flatMap(b => [b.far.buffer, b.block.buffer]), ...plants.flatMap(p => [p.far, p.crown, p.canopy, p.few].filter(Boolean).map(v => v.buffer))]];
 }
 let kit; const tools = () => kit ||= Promise.all([import('../raise.mjs'), import('../../buildings/land.mjs')]); // land.mjs opens files in Node only; the page's server leaves that import out
 async function raise({ place, world, id }) {

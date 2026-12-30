@@ -18,7 +18,7 @@ export const spanOf = (boxes, M) => { const r = [1e9, 1e9, -1e9, -1e9]; for (con
 let pad = new Float32Array(4096), padIds = new Uint32Array(1024); const scratch = n => n <= pad.length ? pad : pad = new Float32Array(Math.ceil(n * 1.4)), scratchIds = n => n <= padIds.length ? padIds : padIds = new Uint32Array(Math.ceil(n * 1.4));
 // How much of a tree to draw. For the eye it goes by the zoom; the sun does with less, and the sky with least.
 const falls = sort => sort === 0 || sort === 6 || sort === 7; // SORTS in leaf.mjs: leaf, early, late
-const BIGGEST = 1.42, weigh = (q, kind, eye, ppm) => eye ? ppm > 5 ? q.near : ppm > 3 ? q.far : ppm > 1.3 ? q.canopy : q.crown : kind === 'near' ? q.canopy : kind === 'far' ? q.crown : q.size > 3 ? q.block : null;
+const BIGGEST = 1.42, weigh = (q, kind, eye, ppm) => eye ? ppm > 5 ? q.near : ppm > 3 ? q.far : ppm > 1.3 ? q.canopy : q.few || q.crown : kind === 'near' ? q.canopy : kind === 'far' ? q.crown : q.size > 3 ? q.block : null;
 const WATER = TYPES.indexOf('water'), watery = a => { for (let i = 3; i < a.length; i += 12) if (a[i] === WATER) return true; return false; };
 // Windows and marks on walls know their own corner in the place's frame; the shader counts from the spot in the building's row.
 const GLASS = TYPES.indexOf('glass'), IRON = TYPES.indexOf('corr'), centred = (a, [x, y]) => { a = a.slice(); for (let i = 0; i < a.length; i += 12) if (a[i + 3] === GLASS ? a[i + 5] >= 1 : a[i + 3] < 14 && a[i + 3] !== IRON && (a[i + 6] >= 8 || a[i + 6] >= 5 && a[i + 6] < 6)) { a[i + 8] -= x; a[i + 9] -= y; } return a; };
@@ -49,8 +49,8 @@ export class Town {
       const full = raw(p.at, Float32Array), n = full.length / 4, key = i => Math.floor(full[i * 4] / TILE) * 4096 + Math.floor(full[i * 4 + 1] / TILE), ids = Array.from({ length: n }, (_, i) => i).sort((a, b) => key(a) - key(b) || a - b), spots = new Float32Array(n * 4), base = this.count, R = Math.max(...[0, 1].map(k => Math.max(Math.abs(p.lo[k]), Math.abs(p.hi[k])))) * 1.42 * (p.mid ? BIGGEST : 1), tall = p.hi[2] * (p.mid ? BIGGEST : 1); if (base + n > MOST - 4096) throw Error('more plants in this place than the renderer can number');
       ids.forEach((q, i) => { spots.set(full.subarray(q * 4, q * 4 + 4), i * 4); const k = key(q), s = squares.get(k) || { lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9], runs: new Map() }, x = spots[i * 4], y = spots[i * 4 + 1], z = spots[i * 4 + 2]; squares.set(k, s); const run = s.runs.get(m); run ? run[1]++ : s.runs.set(m, [i, 1]); s.lo = [Math.min(s.lo[0], x - R), Math.min(s.lo[1], y - R), Math.min(s.lo[2], z + p.lo[2])]; s.hi = [Math.max(s.hi[0], x + R), Math.max(s.hi[1], y + R), Math.max(s.hi[2], z + tall)]; });
       this.count += n; this.table.set(spots, base * 4); const first = this.paint(raw(p.mats, Float32Array)), mesh = (buf, n) => { this.allocate(buf.byteLength); const s = p.mid ? this.sorted(buf) : { buf }, c = this.herd(g.uploadPacked({ ...p, buf: s.buf, n, mats: null }), n); c.cut = s.cut; return c; };
-      const { crown, canopy, far } = made.plants[m], before = this.geometryBytes; // both light copies were made by the worker
-      this.plants.push({ kind: p.kind, weights: !!p.mid, crown: crown && mesh(crown, crown.length / 5), canopy: canopy && mesh(canopy, canopy.length / 5), paint: p.mid && raw(p.mats, Float32Array), spots, base, first, n, size: Math.max(p.hi[2] - p.lo[2], R), near: mesh(raw(p.buf), p.n), far: mesh(far, far.length / 5), block: mesh(raw(p.low.buf), p.low.n) }); yield this.geometryBytes - before + n * 40;
+      const { crown, canopy, few, far } = made.plants[m], before = this.geometryBytes; // both light copies were made by the worker
+      this.plants.push({ kind: p.kind, weights: !!p.mid, crown: crown && mesh(crown, crown.length / 5), canopy: canopy && mesh(canopy, canopy.length / 5), few: few && mesh(few, few.length / 5), paint: p.mid && raw(p.mats, Float32Array), spots, base, first, n, size: Math.max(p.hi[2] - p.lo[2], R), near: mesh(raw(p.buf), p.n), far: mesh(far, far.length / 5), block: mesh(raw(p.low.buf), p.low.n) }); yield this.geometryBytes - before + n * 40;
     }
     this.runsOf(); this.plain = this.count; // building numbers start here
     for (const [i, b] of D.buildings.entries()) { if (!gone(b.id ?? 'bake' + i)) this.add(this.make(b.id ?? 'bake' + i, { buf: raw(b.buf), n: b.n, mats: raw(b.mats, Float32Array), lo: b.lo, hi: b.hi, F: b.F, ...made.buildings[i], smoke: b.smoke })); yield made.buildings[i].far.byteLength + made.buildings[i].block.byteLength; }
@@ -312,7 +312,7 @@ export class Town {
     for (const b of this.distant || []) this.unhang(b);
     this.tiles?.clear(); this.distant = null; this.country = null;
     for (const b of this.order) for (const k of ['near', 'far', 'block']) if (b[k]) this.scrap(b[k]);
-    for (const q of this.plants) for (const k of ['near', 'far', 'block', 'crown', 'canopy']) if (q[k]) this.scrap(q[k]);
+    for (const q of this.plants) for (const k of ['near', 'far', 'block', 'crown', 'canopy', 'few']) if (q[k]) this.scrap(q[k]);
     for (const c of this.cells) for (const m of [c.near, c.far]) if (m) { G.deleteBuffer(m.vbo); G.deleteVertexArray(m.vao); }
     this.g.free(this.mats, this.maps?.GF, this.maps?.GU, this.maps?.GM); this.allocate(-this.geometryBytes); this.order = []; this.items.clear();
   }
