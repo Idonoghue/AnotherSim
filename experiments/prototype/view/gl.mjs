@@ -135,7 +135,7 @@ export class LiveGpu extends Gpu {
     if (bytes > 0) this.reserve(bytes);
     this.geometryBytes = (this.geometryBytes || 0) + bytes;
   }
-  use(p, U) { super.use(p, { grainT: this.grain, ...U }); } // H
+  use(p, U) { super.use(p, { grainT: this.grain, tuftT: this.tufts, ...U }); } // H
   prog(v, f) {
     if (v === FALL_VERTEX || f.includes('edge, id.x == 0u ? 1. : 0., 1.)')) return null; // B
     if (f.endsWith('void main() {}')) { v = GROWN_DEPTH; f = CUT_DEPTH; } // G

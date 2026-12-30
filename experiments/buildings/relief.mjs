@@ -106,14 +106,32 @@ float beds(vec2 p, float z) {
   float s = strata(p, z), a = fract(s / 2.3), b = fract(s / .9 + .3);
   return 1.9 * (smoothstep(.45, .8, a) - a) + .35 * (smoothstep(.4, .8, b) - b) + .95;
 }
-// Height above the ground of grass, brush and rock.
+// Height above the ground of grass, brush and rock. The tracer asks up to 30 times a pixel, so it reads no more than it must:
+// TUFTS: red alone, from a picture with one byte a texel, which is quicker than one of four. REGION: there is no brush (see COVER), so its shape is never read.
+#ifdef TUFTS
+uniform sampler2D tuftT;
+#endif
 vec3 parts(vec2 p, float z, vec4 m) {
-  vec4 s = textureLod(shapesT, p / ${TILE}., lod), t = textureLod(shapesT, vec2(p.y, -p.x) / ${TILE * 1.37}, lod);
+#ifdef TUFTS
+  vec2 s = vec2(textureLod(tuftT, p / ${TILE}., lod).r, 0.);
+#else
+  vec2 s = textureLod(shapesT, p / ${TILE}., lod).rb;
+#endif
   float seat = m.b * .55;
   float rock = 0.;
   // A real branch: both sides of ?: are worked out on this chip, and most ground has no rock.
-  if (m.b > .01) rock = m.b * (beds(p, z) * .6 + 1.05 * s.b);
-  return vec3(m.r * (.1 + .6 * s.r) + seat, m.g * t.g + (m.g > .02 ? seat : 0.), rock) + m.a;
+  if (m.b > .01) {
+#ifdef TUFTS
+    s.y = textureLod(shapesT, p / ${TILE}., lod).b;
+#endif
+    rock = m.b * (beds(p, z) * .6 + 1.05 * s.y);
+  }
+#ifdef REGION
+  float brush = 0.;
+#else
+  float brush = m.g * textureLod(shapesT, vec2(p.y, -p.x) / ${TILE * 1.37}, lod).g + (m.g > .02 ? seat : 0.);
+#endif
+  return vec3(m.r * (.1 + .6 * s.x) + seat, brush, rock) + m.a;
 }
 float top(vec3 h) { return max(h.x, max(h.y, h.z)); }
 float above(vec2 p, float z) { return top(parts(p, z, mapped(p))); }
@@ -147,8 +165,8 @@ void main() {
   for (int i = 0; i < 5; i++) { vec4 m = mapped(p.xy - fwd.xy * far * float(i) * .25); most = max(most, max(max(m.r, m.g) + .55 * m.b, m.b * 1.95) + m.a); }
   if (most <= .02) { if (!land) discard; o = vec4(0., 0., 0., 32.9); return; }
   vec3 q = p;
-  float lift = 0.;
-  bool hit = land;
+  float lift = 0., zHit = 0., high = 0.;
+  bool hit = land, known = false; // known: the ground and the height above it, where the ray ended
   far = max(0., min(TOP, most * 1.1) - low) / down;
   // Start each ray at a slightly different height and let the frames average out.
   float spread = fract(52.9829189 * fract(dot(gl_FragCoord.xy + still * 5.588, vec2(.06711056, .00583715))));
@@ -159,9 +177,11 @@ void main() {
     t = max(t, 0.);
     q = p - fwd * t;
     float z = base(q.xy) + fix;
-    if (q.z < z + above(q.xy, z)) {
+    float h = above(q.xy, z);
+    if (q.z < z + h) {
       float lo = t, hi = was;
-      for (int k = 0; k < 4; k++) { t = (lo + hi) * .5; q = p - fwd * t; z = base(q.xy) + fix; if (q.z < z + above(q.xy, z)) lo = t; else hi = t; }
+      zHit = z; high = h; known = true;
+      for (int k = 0; k < 4; k++) { t = (lo + hi) * .5; q = p - fwd * t; z = base(q.xy) + fix; h = above(q.xy, z); if (q.z < z + h) { lo = t; zHit = z; high = h; } else hi = t; }
       lift = lo; hit = true; break;
     }
     was = t;
@@ -170,7 +190,7 @@ void main() {
   if (!hit) discard;
   q = p - fwd * lift;
   // Two neighbours give the tilt.
-  float e = max(.14, .7 / org.z), z0 = base(q.xy) + fix, zx = base(q.xy + vec2(e, 0.)) + fix, zy = base(q.xy + vec2(0., e)) + fix, H = above(q.xy, z0);
+  float e = max(.14, .7 / org.z), z0 = known ? zHit : base(q.xy) + fix, zx = base(q.xy + vec2(e, 0.)) + fix, zy = base(q.xy + vec2(0., e)) + fix, H = known ? high : above(q.xy, z0);
   float hx = above(q.xy + vec2(e, 0.), zx), hy = above(q.xy + vec2(0., e), zy), open = clamp(1. - .55 * ((hx + hy) * .5 - H) / e, .45, 1.), lit = 1.;
   // Shade from the grass and rock around it. The shadow map only knows the smooth ground.
   float run = max(0., most - H) / max(.2, sunward.z);
@@ -350,9 +370,11 @@ void main() {
   vec4 m = mapped(q.xy);
   if (max(max(m.r, m.g), max(m.b, m.a)) > .01) {
     vec3 h = parts(q.xy, z0, m);
-    vec4 s = textureLod(shapesT, q.xy / ${TILE}., lod), s2 = textureLod(shapesT, vec2(q.y, -q.x) / ${TILE * 1.37}, lod);
+    vec4 s = textureLod(shapesT, q.xy / ${TILE}., lod);
+#define ROUGH textureLod(shapesT, vec2(q.y, -q.x) / ${TILE * 1.37}, lod) // read only where it shows
     float speck = h2(floor(q.x * 5.5), floor(q.y * 5.5 + (q.z - z0) * 5.), 12), grassy = sat(m.r * 2.5), kind = h.z > h.x && h.z > h.y ? 2. : h.y > h.x ? 1. : 0.;
     if (kind == 2.) {
+      vec4 s2 = ROUGH;
       float bed = floor(strata(q.xy, z0) / .9 + .3);
       vec3 r = ROCK * (.5 + .6 * s.b + .2 * (h3(bed, 3., 7.) - .5) + .3 * (s.a - .5) + .25 * speck);
       r = mix(r, EARTH, .45 * sat((s2.a - .45) * 3.));
@@ -361,11 +383,14 @@ void main() {
       c = mix(c, r, sat(m.b * 5.));
       open *= .5 + .5 * sat(s.b * 1.8);
       slope *= .9;
+#ifndef REGION
     } else if (kind == 1.) {
+      vec4 s2 = ROUGH;
       float up = sat((h.y - m.b * .55) / max(.05, m.g));
       c = mix(c, mix(SCRUB, mix(MOSS, LUSH, s.a), .2 + .7 * s2.a) * (.38 + .5 * up + .5 * speck), .85);
       open *= mix(.25, 1., up);
       slope *= .85;
+#endif
     } else {
       // Dark between the stems, pale at the tips.
       c *= mix(1., .5 + .45 * s.r + .15 * speck, grassy);

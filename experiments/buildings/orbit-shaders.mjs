@@ -630,22 +630,24 @@ export function programs(g, { planned = false, exactNoise = false, fullSeed = fa
     (nearby ? `#define NEARBY ${nearby.toFixed(3)}\n#define LEAF_DEPTH ${(tune.leaf ?? 3).toFixed(3)}\n` : '') +
     (fullSeed ? '#define FULL_SEED\n' : '') + `#define SHADOW_STEP ${(tune.shadow ?? .5).toFixed(3)}\n`;
   relief &&= planned;
-  let shapes;
+  let shapes, tufts;
   if (relief) {
     shapes = { tex: gl.createTexture(), target: gl.TEXTURE_2D };
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, shapes.tex);
     gl.texStorage2D(gl.TEXTURE_2D, 10, gl.RGBA8, 512, 512); // repeats, and has smaller copies for far views
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    if (region) { tufts = g.tufts = { tex: gl.createTexture(), target: gl.TEXTURE_2D }; gl.bindTexture(gl.TEXTURE_2D, tufts.tex); gl.texStorage2D(gl.TEXTURE_2D, 10, gl.R8, 512, 512); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } // its red, for TUFTS in relief.mjs
     const draw = g.prog(SCREEN, F + SHAPES); firsts.push(draw);
     draws.push(() => {
       const f = g.fbo([shapes]);
       gl.disable(gl.DEPTH_TEST);
       gl.viewport(0, 0, 512, 512);
       g.quad(draw);
+      gl.activeTexture(gl.TEXTURE0);
+      if (tufts) { gl.bindTexture(gl.TEXTURE_2D, tufts.tex); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, 512, 512); gl.generateMipmap(gl.TEXTURE_2D); }
       gl.deleteFramebuffer(f);
       gl.deleteProgram(draw);
-      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, shapes.tex);
       gl.generateMipmap(gl.TEXTURE_2D);
     });
@@ -657,12 +659,13 @@ export function programs(g, { planned = false, exactNoise = false, fullSeed = fa
     const draw = g.prog(SCREEN, F + CLUSTERS); firsts.push(draw); draws.push(() => { const f = g.fbo([T]); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, S, S); gl.enable(gl.SCISSOR_TEST); for (let i = 0; i < 16; i++) { gl.scissor(i % 4 * CELL, (i >> 2) * CELL, CELL, CELL); g.quad(draw); gl.flush(); } /* a disc at a time: one long drawing could be taken for a hung card */ gl.disable(gl.SCISSOR_TEST); gl.deleteFramebuffer(f); gl.deleteProgram(draw); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.generateMipmap(gl.TEXTURE_2D); });
   }
   const ground = extra => g.prog(SCREEN, F + lookup + (region ? '#define REGION\n' : '') + `#define RELIEF\n#define BLADES ${tune.blades ?? 1}\n` + (tune.lean === 0 ? '' : `#define LEAN ${(tune.lean ?? .6).toFixed(3)}\n`) + extra + SHADE + (exactNoise ? 'uniform sampler2D noiseTex;\n' : '') + GROUND + RELIEF + PAINT_RELIEF);
-  const trace = relief && g.prog(SCREEN, F + `#define SUN_STEPS ${tune.sunSteps ?? 2}\n#define STEPS ${(tune.steps ?? .8).toFixed(3)}\n#define sat(x) clamp(x, 0., 1.)\nuniform sampler2D noiseTex;\n` + RELIEF + TRACE);
+  const place = region ? '#define REGION\n' : '';
+  const trace = relief && g.prog(SCREEN, F + place + (region ? '#define TUFTS\n' : '') + `#define SUN_STEPS ${tune.sunSteps ?? 2}\n#define STEPS ${(tune.steps ?? .8).toFixed(3)}\n#define sat(x) clamp(x, 0., 1.)\nuniform sampler2D noiseTex;\n` + RELIEF + TRACE);
   const lit = only => g.prog(only ? LAYER : SCREEN, F + defines + `#define ONLY ${only}\n` + (quiet ? '#define QUIET\n' : '') + (region && only === 3 ? '#define FACING\n' : '') + SHADE + SCORCH + GLOW + g.VOL + (only === 4 ? RELIEF : '') + LIGHTING);
   const finish = () => { for (const draw of draws.splice(0)) draw(); };
   if (!later) finish();
   return {
-    finish, firsts, trace, shapes, strokes: relief && g.prog(SCREEN, F + `#define LONG ${(tune.long ?? 4).toFixed(2)}\nuniform sampler2D noiseTex;\n#define sat(x) clamp(x, 0., 1.)\n` + RELIEF + STROKES),
+    finish, firsts, trace, shapes, strokes: relief && g.prog(SCREEN, F + place + `#define LONG ${(tune.long ?? 4).toFixed(2)}\nuniform sampler2D noiseTex;\n#define sat(x) clamp(x, 0., 1.)\n` + RELIEF + STROKES),
     taper: relief && g.prog(SCREEN, F + TAPER), map: relief && ground('#define MAPPING\n' + (region ? '#define WHOLE\n' : '')),
     ...(region ? { mapHeight: ground('#define MAPPING\n#define HEIGHT\n'), mapColour: ground('#define MAPPING\n#define COLOUR\n'), split: g.prog(SCREEN, F + SPLIT) } : {}),
     noiseTex, fixed: planned ? g.prog(PLACED(region), visibility(false, true, fullSeed, region)) : g.prog(BUILDING, visibility(false)),

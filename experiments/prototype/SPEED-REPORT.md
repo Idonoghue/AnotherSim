@@ -47,6 +47,22 @@ It was the shaders. Chrome's own trace names them:
 - Painting a tile of ground got a little quicker by the way: 0.84 to 0.62 ms close up, 0.35 to 0.30 further out.
 - **What is left:** the ground painter still compiles for 5 s, but the place itself is ready at about the same moment. To gain more, both would have to get quicker.
 
+### 3. The ground, traced
+
+Milliseconds of this pass at 1920 x 1080, before and after:
+
+| | |
+|---|---|
+| Marrable, middle, December | 6.3 to 2.9 |
+| Marrable, far, December | 9.1 to 3.6 |
+| Stennet, near, December | 5.2 to 2.5 |
+| Stennet, far, June | 6.0 to 3.1 |
+
+- **Cause, proved:** each ray asks for the height of the grass up to 30 times, and each time it read the picture of small shapes twice, from two sizes, four bytes a texel.
+- **Mended:** the second read was for brush. A region has none, since its bushes are plants, and its share is stored as 0 (counted: 0 of all texels in Marrable, Stennet and the country). It isn't read any more. The first needs only the tufts, so they have a picture of their own with one byte a texel. And the height where the ray ends is kept instead of worked out again.
+- **The same picture:** 18 views, June and December: not one pixel differs.
+- If brush ever comes back to the ground of a region, `parts()` in `relief.mjs` must read it again: look for `#ifdef REGION`.
+
 ## The machine
 
 | | |
