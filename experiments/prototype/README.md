@@ -1,6 +1,6 @@
 # The first playable region
 
-One question: **is the everyday economy fun when nobody is there making things up?** 1904, one market town, five smaller places, a mill, a pit, farms. It runs live, you can look at it, and you can act on it. No language model in the game, no designed opening, and it must never seem to balance itself.
+**Where things stand and what is still wrong: `HANDOVER.md`.** One question: **is the everyday economy fun when nobody is there making things up?** 1904, one market town, five smaller places, a mill, a pit, farms. It runs live, you can look at it, and you can act on it. No language model in the game, no designed opening, and it must never seem to balance itself.
 
 **To play it:** `node experiments/prototype/page/serve.mjs`, then open the address it prints. Nothing to install. The first run makes the region and draws up each place, about a minute and a half in all; Marrable comes first and can be played while the rest are made. `--keep` uses the drawings there are even if the code has changed since, which is what you want while kits are being edited. Tests that drive it in Chrome: `node experiments/prototype/gpu.mjs node experiments/prototype/page/test-play.mjs` (also `test-act`, `test-panels`, `test-hard`, `test-slow`); they leave pictures in `out/`. The screens are things on a desk (`page/paper/`). `?paper=0` after the address gives the old plain page, for tests; it also comes by itself, and says so, if a browser can't lay the desk out.
 
