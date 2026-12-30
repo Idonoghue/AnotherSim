@@ -2,7 +2,7 @@
 
 Kept up to date by the performance thread on the ASUS, on the branch `speed-asus`. The brief is `SPEED-WINDOWS.md`.
 
-**Where it stands (30 December 2026):** the game runs on Windows as it is. Nothing in it had to be mended. First-playable's farms, hedges and worn walls (9d33f59) are merged and run on Windows. Six improvements are in, all with the same picture: the ground's colour in winter costs a third of what it did, the traced ground less than half, Marrable is on show 7 to 9 s after the page opens where it took 20 to 29, and the browser holds half the graphics memory.
+**Where it stands (30 December 2026):** the game runs on Windows as it is. Nothing in it had to be mended. First-playable's farms, hedges and worn walls and engraved map (bb4599d) are merged and run on Windows. Seven improvements are in, all with the same picture: the ground's colour in winter costs a third of what it did, the traced ground less than half, Marrable is on show 7 to 9 s after the page opens where it took 20 to 29, and the browser holds half the graphics memory.
 
 ## Improvements
 
@@ -102,6 +102,21 @@ After visiting three places, Windows counted 1,712 to 1,754 MB for the whole bro
 - **Cause:** the shader for light on walls and roofs had grown from 50,000 to 85,000 characters and took Direct3D 13 s alone. It was the many cases in one shader, most of all the painted signs.
 - **The change:** walls, and everything else that is solid, are two shaders now, got ready side by side (`litWalls` and `litSolid`; which pixel goes where is in `SORT`). The marks on walls stand in the code once instead of twice, and the letters of the signs come from a table. 24 views, near and far, day and night: not one pixel differs, but for Marrable's far view, where two runs of the same code differ as much.
 - **Everything made anew** (the first start after an update): the region 14.5 s, Marrable ready after 22 s, all six places after 41 s.
+
+### 7. The engraved map, and the start from nothing (bb4599d)
+
+| the engraved map (`?paper=1`), 1920 x 1080 | gaps over 34 ms, before | now | worst gap, before | now |
+|---|---|---|---|---|
+| zooming out from a place's edge | 14 of 27 frames | 0 of 77 | 127 ms | 18 |
+| dragging over new ground | 5 of 305 | 0 of 305 | 77 | 19 |
+| zooming in | 4 of 66 | 0 of 65 | 58 | 18 |
+| zooming out again | 11 of 72 | 0 of 87 | 152 | 18 |
+
+- **Cause:** the worker drew the map's tiles on the graphics card, and the picture had to wait for each. Now it draws them itself, as the other sheets do (`soft` in `stock.mjs`). Lines are smoothed a trace differently, 1.7 steps of 255 on average; enlarged side by side it is the same sheet. The way out of 3D to the map still has some gaps, up to 120 ms, and the plain map has them too.
+- **From nothing, page opened at once:** the region 0.5 s (14.5 before), Marrable drawn up after 13.9 s and on show after 17.6, all six places after 34.
+- **Second start:** Marrable on show after 9.2 s.
+- **Farms:** they stand 1 s after Marrable is on show on a first start, and come in over 4 s on a later one. Meanwhile 7 or 8 gaps over 50 ms. Those in the first second (up to 250 ms) are Marrable's own first pictures; later the longest is 71.
+- **Left:** while the notice says "Raising buildings in Marrable" the page stands still once for 0.7 to 0.9 s, waiting for the driver at the first use of the shadow shader (`g.depthP`).
 
 ## The machine
 
@@ -203,7 +218,7 @@ Working out a month takes 9 to 11 ms, 23 at worst.
 ## For the coordinator
 
 - **Long shaders cost start time on Windows, and faster than they grow.** Before adding a big case to `facing.mjs` or `glsl.mjs`: call a function in one place only, and use a table instead of many ways out. Code for walls goes inside `#ifdef WALLS`, for roofs, windows and goods inside `#ifdef OTHERS`.
-- Outside my own files I changed `buildings/glsl.mjs`, `facing.mjs` and `cluster.mjs`, because Windows needed it.
+- Outside my own files I changed `buildings/glsl.mjs`, `facing.mjs` and `cluster.mjs`, and `page/paper/survey-work.mjs`, because Windows needed it.
 - Files touched so far: `page/drive.mjs` (three new options, nothing else changed: `headed`, `plain`, `profile`), the new `page/measure.mjs`, and for the ground `buildings/orbit-shaders.mjs`, `relief.mjs`, `gpu.mjs` and `view/gl.mjs`.
 - **Sixteen pictures is the most one shader can read here, and two are full: the ground (`ground`) and the water (`litWater`).** One more picture in either and it won't compile on this card. The view now stops with a message that names the pictures when a program reads more than sixteen, on any machine, so every test that opens the 3D view finds it.
 - **A shader with several outputs costs a second compile on Windows, at its first drawing.** Small ones take 40 to 200 ms and are now drawn with beforehand. A big one should have a single output. A new program in `stage.mjs` belongs in the list in `warm()`, or its first drawing holds up the picture.
