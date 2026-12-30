@@ -15,7 +15,7 @@ const OPEN = [path.join(ROOT, 'experiments'), path.join(ROOT, 'docs', 'design', 
 // Each job runs in a process of its own, so the page is served meanwhile; two at a time where there are processors and memory for it, for one can't use more than one. The page asks /state and shows `say`.
 const state = { world: 'waiting', places: {}, say: '', failed: null };
 const run = (args, label, tell = t => { state.say = t; }) => new Promise((yes, no) => {
-  const p = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'pipe'] }); let err = ''; try { os.setPriority(p.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* it only runs less politely */ }
+  const p = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'pipe'] }); let err = ''; if (process.platform !== 'win32') try { os.setPriority(p.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* it only runs less politely */ } // Windows gives a lower one next to nothing while other programs keep every processor busy: a place took minutes for seconds
   p.stdout.on('data', d => { for (const l of String(d).split('\n')) if (l.startsWith('say ')) tell(l.slice(4)); });
   p.stderr.on('data', d => { err = (err + d).slice(-4000); }); p.on('error', no);
   p.on('exit', code => code ? no(Error(`${label} failed. ${err.trim().split('\n').filter(l => /Error|error/.test(l))[0] || err.trim().split('\n').at(-1) || 'exit ' + code}`)) : yes());
