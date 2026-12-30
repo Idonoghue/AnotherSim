@@ -115,7 +115,7 @@ function frame(now) {
   try {
     timed('camera', () => cam.update(dt)); const moving = cam.dirty; if (cam.dirty) { mapDirty = overDirty = true; cam.dirty = false; }
     if (hoverAt && !cam.grab && now - lastHover > 90 && (game.hoverWas !== hoverAt || moving)) { lastHover = now; game.hoverWas = hoverAt; timed('hover', () => setHover(under(...hoverAt))); }
-    if (cam.mode === '3d') { if (game.view) { game.view.run(game.speed > 0); timed('picture', () => game.view.frame(now)); } if (wasTurn !== cam.view?.cam.turn) { wasTurn = cam.view?.cam.turn; const { right, up } = game.view.basis(); $('#compass :is(g, .rose)').style.transform = `rotate(${Math.atan2(right[1], up[1])}rad)`; } } else if (mapDirty) { mapDirty = false; timed('map', () => map.draw(game.world)); }
+    if (cam.mode === '3d') { if (game.view) { game.view.run(game.speed); timed('picture', () => game.view.frame(now)); } if (wasTurn !== cam.view?.cam.turn) { wasTurn = cam.view?.cam.turn; const { right, up } = game.view.basis(); $('#compass :is(g, .rose)').style.transform = `rotate(${Math.atan2(right[1], up[1])}rad)`; } } else if (mapDirty) { mapDirty = false; timed('map', () => map.draw(game.world)); }
     if (overDirty) { overDirty = false; drawOver(); }
     if (game.speed && !document.hidden) { game.part += Math.min(dt, 200) / SPEED[game.speed]; if (game.part >= 1) { game.part = 0; timed('month', month); } else today(); }
   } catch (e) { if (game.problems.at(-1) !== e.stack) problem(e.stack); }
