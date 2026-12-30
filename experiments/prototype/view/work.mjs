@@ -25,9 +25,11 @@ async function load({ place, url }, say) {
   const pack = B.length === at ? B.buffer : B.slice(0, at).buffer, { D, raw } = readPack(pack), G = D.ground, F = raw(G.F, Float32Array), end = G.GI[3] * G.GI[4] + G.GI[5]; ground.set(place, field({ GI: G.GI, GR: G.GR, F: F.slice(0, end) }));
   const light = m => { const f = raw(m.buf, Float32Array), a = raw(m.mats, Float32Array); return { far: slim(f, a, FAR), block: slim(f, a, BLOCK) }; };
   const buildings = D.buildings.map(light), plants = D.plants.map(m => {
+    if (m.mid) return { far: raw(m.mid.buf, Float32Array).slice(), crown: raw(m.tiny.buf, Float32Array).slice(), canopy: raw(m.small.buf, Float32Array).slice() }; // the trees and bushes of greenery.mjs bring their own light versions
     const a = raw(m.mats, Float32Array), low = raw(m.low.buf, Float32Array), some = v => v.length ? v : null, tree = m.hi[2] > 6 && m.n > 7500; // corners, not triangles
     return { far: light(m).far, crown: D.place && m.n > 750 && m.at[1] > 1600 ? some(slim(low, a, CROWN)) : null, canopy: tree ? some(slim(low, a, CANOPY)) : null }; }); // crown: for the wide view of a wooded place. canopy: for woods beyond it
- return [{ pack, buildings, plants }, [pack, ...buildings.flatMap(b => [b.far.buffer, b.block.buffer]), ...plants.flatMap(p => [p.far, p.crown, p.canopy].filter(Boolean).map(v => v.buffer))]];
+ const uses = raw(G.M); let paving = 0; for (let i = 0; i < uses.length; i++) if (uses[i] >= 20 + paving) paving = uses[i] - 19; // how many kinds of paving the place knows
+ return [{ pack, buildings, plants, paving }, [pack, ...buildings.flatMap(b => [b.far.buffer, b.block.buffer]), ...plants.flatMap(p => [p.far, p.crown, p.canopy].filter(Boolean).map(v => v.buffer))]];
 }
 let kit; const tools = () => kit ||= Promise.all([import('../raise.mjs'), import('../../buildings/land.mjs')]); // land.mjs opens files in Node only; the page's server leaves that import out
 async function raise({ place, world, id }) {
@@ -39,8 +41,15 @@ async function raise({ place, world, id }) {
   const m = packMesh(s), f = new Float32Array(m.buf), far = slim(f, m.mats, FAR), block = slim(f, m.mats, BLOCK);
   return [{ buf: m.buf, n: m.n, mats: m.mats, lo: m.lo, hi: m.hi, F, far, block, foot: s.foot, slabs: (s.slabs || []).sort((a, b) => a.z - b.z), stand: r.stand, smoke }, [m.buf, m.mats.buffer, far.buffer, block.buffer]];
 }
+// A plot nobody has built on for years: brambles first, then elder and thorn. stage 1 to 3. Every bush stays where it was as more come.
+async function wild({ place, poly, seed, stage }) {
+  const [{ plant, KINDS }, { turnSeed }, { Scene, rng }] = await Promise.all([import('../../buildings/greenery.mjs'), import('../../buildings/leaf.mjs'), import('../../buildings/core.mjs')]), H = ground.get(place), s = new Scene(), r = rng(seed * 17 + 5), X = poly.map(p => p[0]), Y = poly.map(p => p[1]), [x0, x1, y0, y1] = [Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)], within = (x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if ((poly[i][1] > y) !== (poly[j][1] > y) && x < (poly[j][0] - poly[i][0]) * (y - poly[i][1]) / (poly[j][1] - poly[i][1]) + poly[i][0]) c = !c; return c; }, F = H((x0 + x1) / 2, (y0 + y1) / 2), mats = new Map(), n = Math.min(46, (x1 - x0) * (y1 - y0) / 8);
+  for (let i = 0; i < n; i++) { const x = r.range(x0 + 1.4, x1 - 1.4), y = r.range(y0 + 1.4, y1 - 1.4), t = r(), when = r() * 2.7, k = t < .55 ? 'bramble' : t < .72 ? 'elder' : t < .9 ? 'hawthorn' : 'bracken', a = r() * 6.283, grow = stage - when; if (grow <= 0 || ![[-1, 0], [1, 0], [0, -1], [0, 1]].every(([u, v]) => within(x + u, y + v))) continue;
+    const m = plant(k + i % KINDS[k].n)[1], q = Math.min(1.15, .62 + .32 * grow), c = Math.cos(a), d = Math.sin(a), z = H(x, y) - F - .05, at = o => [x + (c * m.pos[o] - d * m.pos[o + 1]) * q, y + (d * m.pos[o] + c * m.pos[o + 1]) * q, z + m.pos[o + 2] * q]; for (let j = 0; j < m.n; j++) { const M = m.mats[m.mat[j]], key = k + m.mat[j]; if (!mats.has(key)) mats.set(key, s.material({ ...M })); s.tri(at(j * 9), at(j * 9 + 3), at(j * 9 + 6), mats.get(key), m.seed[j] < 0 ? turnSeed(m.seed[j], c, d) : m.seed[j]); } }
+  if (!s.n) return [null, []]; const { packMesh: pack } = await import('../../buildings/gpu-worker.mjs'), m = pack(s), f = new Float32Array(m.buf), far = slim(f, m.mats, FAR), block = slim(f, m.mats, BLOCK); return [{ buf: m.buf, n: m.n, mats: m.mats, lo: m.lo, hi: m.hi, F, far, block, foot: [], slabs: [], smoke: [] }, [m.buf, m.mats.buffer, far.buffer, block.buffer]];
+}
 if (typeof WorkerGlobalScope !== 'undefined') onmessage = async ({ data: q }) => {
-  try { const [r, move] = await (q.k === 'load' ? load(q, part => postMessage({ n: q.n, part })) : raise(q)); postMessage({ n: q.n, r }, move); } catch (e) { postMessage({ n: q.n, error: e.message, stack: e.stack }); }
+  try { const [r, move] = await (q.k === 'load' ? load(q, part => postMessage({ n: q.n, part })) : q.k === 'wild' ? wild(q) : raise(q)); postMessage({ n: q.n, r }, move); } catch (e) { postMessage({ n: q.n, error: e.message, stack: e.stack }); }
 };
 // The page's side of it.
 export function crew() {

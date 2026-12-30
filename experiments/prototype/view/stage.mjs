@@ -6,7 +6,7 @@
 //  4  Light and ground come from two sets, near and whole (light.mjs), through the shader changes in gl.mjs.
 //  5  Grass strokes stop when a stroke would have to be taller than a man to show, below about 2.6 pixels a metre.
 //  6  A last pass puts the picture on the page's canvas, enlarged with a sharp filter, over a plain colour where there is no land.
-import { viewMat } from '../../buildings/gpu.mjs'; import { dot } from '../../buildings/camera.mjs'; import { LIGHT } from '../../buildings/light.mjs'; import { programs, LAYERS } from '../../buildings/orbit-shaders.mjs'; import { Fx } from '../../buildings/fx-gl.mjs'; import { ALL } from './town.mjs'; import { Land, programs as lightPrograms, warmLight } from './light.mjs';
+import { viewMat } from '../../buildings/gpu.mjs'; import { dot } from '../../buildings/camera.mjs'; import { LIGHT } from '../../buildings/light.mjs'; import { programs, LAYERS, LAYER } from '../../buildings/orbit-shaders.mjs'; import { SHADE } from '../../buildings/glsl.mjs'; import { WAVES } from '../../buildings/water.mjs'; import { Fx } from '../../buildings/fx-gl.mjs'; import { ALL } from './town.mjs'; import { Night } from './night.mjs'; import { dressOf } from './season.mjs'; import { Land, programs as lightPrograms, warmLight } from './light.mjs';
 const DAY = LIGHT.day, ZERO = new Uint32Array(4), ONE = new Float32Array([1]), NONE = new Float32Array(4), JITTER = Array.from({ length: 16 }, (_, i) => [.7548776662, .5698402910].map(v => ((i * v + .5) % 1 - .5) * .75)); // as orbit-gl.mjs
 const V = '#version 300 es\nprecision highp float; precision highp int;\n', SCREEN = V + 'void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }';
 export const STROKES = 2.6;
@@ -44,10 +44,11 @@ const PUFF = F + `in vec2 T; in vec4 K; flat in vec2 spin; flat in float pick; i
 
 export class Stage {
   constructor(g) {
-    this.g = g; this.p = programs(g, { planned: true, quiet: true, later: true }); lightPrograms(g); g.gradeP; g.sharpP; g.depthP;
+    this.g = g; this.p = programs(g, { planned: true, quiet: true, later: true, region: true }); lightPrograms(g); g.gradeP; g.sharpP; g.depthP;
     this.plumeP = g.prog(PLUME, PUFF); this.overP = g.prog(SCREEN, F + 'uniform sampler2D t; uniform vec2 px; out vec4 o; void main() { o = texture(t, gl_FragCoord.xy * px); }');
+    this.wavesP = g.prog(LAYER, V + 'precision highp sampler2D; precision highp usampler2D;\n#define CACHED_NOISE\n' + SHADE + WAVES);
     this.againP = g.prog(SCREEN, F + 'uniform sampler2D t; out vec4 o; void main() { vec4 h = texelFetch(t, ivec2(gl_FragCoord.xy), 0); o = vec4(h.rgb, h == vec4(0.) ? 0. : 1.); }');
-    this.pots = 0; this.potsAt = g.gl.createBuffer(); this.potsV = g.gl.createVertexArray(); g.gl.bindVertexArray(this.potsV); g.gl.bindBuffer(g.gl.ARRAY_BUFFER, this.potsAt); g.gl.enableVertexAttribArray(0); g.gl.vertexAttribPointer(0, 4, g.gl.FLOAT, false, 16, 0); g.gl.vertexAttribDivisor(0, 1); g.gl.bindVertexArray(null); this.land = new Land(g, this.p); this.frames = 0; this.last = null; this.w = this.h = 0; const gl = g.gl;
+    this.night = new Night(g); this.pots = 0; this.potsAt = g.gl.createBuffer(); this.potsV = g.gl.createVertexArray(); g.gl.bindVertexArray(this.potsV); g.gl.bindBuffer(g.gl.ARRAY_BUFFER, this.potsAt); g.gl.enableVertexAttribArray(0); g.gl.vertexAttribPointer(0, 4, g.gl.FLOAT, false, 16, 0); g.gl.vertexAttribDivisor(0, 1); g.gl.bindVertexArray(null); this.land = new Land(g, this.p); this.frames = 0; this.last = null; this.w = this.h = 0; const gl = g.gl;
     this.show = g.prog(SCREEN, V + `precision highp sampler2D; uniform sampler2D t; uniform vec2 size, onto; uniform vec3 bare; out vec4 o;
       vec4 at(vec2 p) { vec2 c = floor(p - .5) + .5, f = p - c, w0 = f * (-.5 + f * (1. - .5 * f)), w1 = 1. + f * f * (-2.5 + 1.5 * f), w2 = f * (.5 + f * (2. - 1.5 * f)), w3 = f * f * (-.5 + .5 * f), w = w1 + w2, a = (c - 1.) / size, b = (c + w2 / w) / size, d = (c + 2.) / size;
         vec4 s = texture(t, b) * w.x * w.y + texture(t, vec2(b.x, a.y)) * w.x * w0.y + texture(t, vec2(a.x, b.y)) * w0.x * w.y + texture(t, vec2(d.x, b.y)) * w3.x * w.y + texture(t, vec2(b.x, d.y)) * w.x * w3.y; return clamp(s / (w.x * w.y + w.x * w0.y + w0.x * w.y + w3.x * w.y + w.x * w3.y), 0., 1.); }
@@ -63,35 +64,51 @@ export class Stage {
     // Keep exact geometry depth for nearby shading and reprojection. The second
     // depth attachment contains only the three lighting classes.
     this.depthT = T(gl.R32F); this.sorted = this.z; // SORT writes its classes over the depths, which are in ident by then
-    this.F = { vis: g.fbo([this.ident], this.z), paint: g.fbo(this.paint), traced: g.fbo([this.traced]), strokes: g.fbo([this.strokes]), sort: g.fbo([this.depthT], this.sorted), raw: g.fbo([this.raw], this.sorted), rgb: g.fbo([this.rgb]) };
+    this.F = { vis: g.fbo([this.ident], this.z), paint: g.fbo(this.paint), traced: g.fbo([this.traced]), strokes: g.fbo([this.strokes]), sort: g.fbo([this.depthT], this.sorted), raw: g.fbo([this.raw], this.sorted), rgb: g.fbo([this.rgb]), wet: g.fbo([this.rgb], this.sorted) };
     if (old && this.last) { g.blit(old.t, this.hist[1 - this.frames % 2].t, [0, 0, ...from], [0, 0, w, h], undefined, undefined, true); this.steps = Math.min(this.steps, 3); } this.owned = [this.depthT, this.ident, this.z, this.paint, this.strokes, this.rgb, this.raw, this.hist.map(q => [q.t, q.f]), Object.values(this.F)].flat(3); g.free(was);
   }
   reset() { this.last = null; this.steps = 0; }
+  // now: seconds, going on only while the game's time runs (view.run). Everything that moves by itself reads this and no other clock, so a pause stops it all and play goes on from there.
+  now = 0;
+  wear = dressOf(5.5); // what the land wears just now: view.sky() sets it
+  L = DAY; // the light of the hour: view.sky() sets it
+  // Whatever moves goes over the finished picture, never into the frames that are averaged. movers: { active, draw({ stage, town, curr, cam, sun, light, maps }) }, drawn into F.rgb before the smoke, and responsible for its own depth test against depthT.
+  // light: { Lsun, Lsky, Lx } of the picture under them, Lx being mirror, lamps, windows and how many of those are lit. maps: the uniforms of both light sets and the ground, as the lighting shaders read them.
+  movers = null;
+  over() { this.waves(this.seen); this.movers?.draw({ stage: this, ...this.seen }); if (this.L.lamp > .02) this.night.glow(this, this.seen); this.smoke(this.seen); }
+  // Water moves over the finished picture too: SORT has marked its pixels, so nothing else is touched. wet: is there any in sight?
+  waves({ town, curr, cam, org }) {
+    this.wet = town.wet(curr); if (!this.wet || !this.last) return; const { g, w, h, F } = this, gl = g.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, F.wet); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.depthFunc(gl.EQUAL);
+    g.quad(this.wavesP, { layer: LAYERS.water, ident: this.ident, t: this.hist[1 - this.frames % 2].t, mats: town.mats, noiseTex: this.p.noiseTex, eye: cam.mid, right: cam.right, vup: cam.up, fwd: cam.fwd, org, size: [w, h], time: this.now % 7200 }); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
+  }
+  // The street lamps near the camera: see night.mjs.
+  lamps(town, cam, w, h) { return this.night.update(town, cam, Math.hypot(w, h / cam.fwd[2]) / 2 / cam.ppm, this.L.lamp); }
   // The ground is still being painted, so the whole picture must be drawn again.
   get painting() { return this.land.busy; }
   // Smoke over the finished picture: it never enters the frames that are averaged, or it would smear. Half size, tested against the depth of what stands in front.
-  smoke({ town, curr, cam, sun }) {
+  smoke({ town, curr, cam, sun, light }) {
     const { g, w, h, F } = this, gl = g.gl, list = this.puff ? town.chimneys(curr) : [], key = `smoke${w}x${h}`; this.pots = list.length / 4; if (!this.pots) return;
     const W = Math.ceil(w / 2), H = Math.ceil(h / 2); if (this.halfKey !== key) { if (this.halfKey) g.forget(this.halfKey); this.halfKey = key; } const Q = g.scratch(key, () => { const t = g.tex(W, H, gl.RGBA16F, 0, true); return { t, f: g.fbo([t]) }; });
     gl.bindBuffer(gl.ARRAY_BUFFER, this.potsAt); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.STREAM_DRAW);
     gl.bindFramebuffer(gl.FRAMEBUFFER, Q.f); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.clearBufferfv(gl.COLOR, 0, NONE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    g.use(this.plumeP, { M: curr, fwd: cam.fwd, right: cam.right, vup: cam.up, eye: cam.mid, time: performance.now() / 1000 % 4096, ppm: cam.ppm, view: [w, h], puff: this.puff, depthT: this.depthT, scale: [w / W, h / H], sun, ...g.light(DAY) }); gl.bindVertexArray(this.potsV); gl.drawArraysInstanced(gl.TRIANGLES, 0, PUFFS * 6, this.pots);
+    g.use(this.plumeP, { M: curr, fwd: cam.fwd, right: cam.right, vup: cam.up, eye: cam.mid, time: this.now % 4096, ppm: cam.ppm, view: [w, h], puff: this.puff, depthT: this.depthT, scale: [w / W, h / H], sun, ...light }); gl.bindVertexArray(this.potsV); gl.drawArraysInstanced(gl.TRIANGLES, 0, PUFFS * 6, this.pots);
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.rgb); gl.viewport(0, 0, w, h); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); g.quad(this.overP, { t: Q.t, px: [1 / w, 1 / h] }); gl.disable(gl.BLEND);
   }
-  // Nothing moves but the smoke: put it over the settled picture again, without drawing the scene.
-  breathe() { const { g, w, h, F } = this, gl = g.gl; if (!this.seen || !this.last) return false; gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, F.rgb); gl.viewport(0, 0, w, h); g.quad(this.againP, { t: this.hist[1 - this.frames % 2].t }); this.smoke(this.seen); this.out = g.post(this.rgb, w, h, 1, DAY); return true; }
+  // The camera is still: put what moves over the settled picture again, without drawing the scene.
+  breathe() { const { g, w, h, F } = this, gl = g.gl; if (!this.seen || !this.last) return false; gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, F.rgb); gl.viewport(0, 0, w, h); g.quad(this.againP, { t: this.hist[1 - this.frames % 2].t }); this.over(); this.out = g.post(this.rgb, w, h, 1, this.L); return true; }
   // cam: { right, up, fwd, ppm, mid } with ppm in pixels of this picture and mid in the place's frame. near: a Light round the camera or null. whole: the Light of the whole place.
-  draw(town, cam, near, whole, sun, detail) {
+  // over: uniforms that stand in for some of the light sets' own.
+  draw(town, cam, near, whole, sun, detail, over_) {
     town.settle(); this.p.finish(); // nothing to do after warm()
-    const { g, p, w, h, F } = this, gl = g.gl, { right, up: vup, fwd, ppm, mid } = cam, view = { u0: dot(right, mid) - w / 2 / ppm, v1: dot(vup, mid) + h / 2 / ppm, w, h }, curr = viewMat(cam, view, mid, 4000), [jx, jy] = JITTER[this.frames % 16]; view.u0 += jx / ppm; view.v1 += jy / ppm; const M = viewMat(cam, view, mid, 4000), org = [(jx - w / 2) / ppm, (jy - h / 2) / ppm, ppm], close = near ? 1 : 0, L = near || whole, maps = { ...L.uniforms(), ...whole.uniforms('2'), ...this.land.update(town, cam, w, h), close };
-    gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, F.vis); gl.viewport(0, 0, w, h); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clearBufferuiv(gl.COLOR, 0, ZERO); gl.clearBufferfv(gl.DEPTH, 0, ONE); const work = town.draw(M, ALL, detail, { p: p.fixed, least: 1.1 / ppm, around: [mid[0], mid[1], Math.hypot(w, h / fwd[2]) / (2 * ppm) + 450] });
+    const { g, p, w, h, F } = this, gl = g.gl, { right, up: vup, fwd, ppm, mid } = cam, view = { u0: dot(right, mid) - w / 2 / ppm, v1: dot(vup, mid) + h / 2 / ppm, w, h }, curr = viewMat(cam, view, mid, 4000), [jx, jy] = JITTER[this.frames % 16]; view.u0 += jx / ppm; view.v1 += jy / ppm; const M = viewMat(cam, view, mid, 4000), org = [(jx - w / 2) / ppm, (jy - h / 2) / ppm, ppm], close = near ? 1 : 0, L = near || whole, maps = { ...L.uniforms(), ...whole.uniforms('2'), ...over_, ...this.lamps(town, cam, w, h), ...this.land.update(town, cam, w, h), close };
+    gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, F.vis); gl.viewport(0, 0, w, h); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clearBufferuiv(gl.COLOR, 0, ZERO); gl.clearBufferfv(gl.DEPTH, 0, ONE); const work = town.draw(M, ALL, detail, { p: p.fixed, look: fwd, least: 1.1 / ppm, around: [mid[0], mid[1], Math.hypot(w, h / fwd[2]) / (2 * ppm) + 450] });
     gl.disable(gl.DEPTH_TEST); const strokes = ppm > STROKES, over = { ident: this.ident, eye: mid, org, right, vup, fwd, noiseTex: p.noiseTex, lod: Math.max(0, Math.log2(32 / ppm) - .7), spacing: Math.max(.2, 2.6 / ppm), shapesT: p.shapes, ...maps };
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.traced); gl.clearBufferfv(gl.COLOR, 0, NONE); g.quad(p.trace, { ...over, sunward: sun, still: this.frames % 16 });
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.strokes); gl.clearBufferfv(gl.COLOR, 0, NONE); if (strokes) g.quad(p.strokes, { ...over, traced: this.traced });
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.paint); gl.clearBufferfv(gl.COLOR, 1, NONE);
-    g.quad(p.ground, { ...over, ...town.maps, traced: this.traced, strokes: this.strokes });
+    g.quad(p.ground, { ...over, ...town.maps, tint: this.wear.tint, bloomNow: this.wear.bloomNow, traced: this.traced, strokes: this.strokes });
     const next = this.hist[this.frames % 2], prev = this.hist[1 - this.frames % 2];
-    const light = { ...maps, ...g.light(DAY), sun, ident: this.ident, depthT: this.depthT, noiseTex: p.noiseTex, mats: town.mats, floorZ: 0, eye: mid, org, right, vup, fwd, objects: 0, groundA: this.paint[0], groundN: this.paint[1], turn: this.frames % 16 * .618034 % 1 };
+    const shine = g.light(this.L), light = { ...maps, ...shine, sun, turnTo: this.wear.turnTo, green: this.wear.green, ident: this.ident, depthT: this.depthT, noiseTex: p.noiseTex, mats: town.mats, floorZ: 0, eye: mid, org, right, vup, fwd, objects: 0, groundA: this.paint[0], groundN: this.paint[1], turn: this.frames % 16 * .618034 % 1 };
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.ALWAYS);
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.sort); g.quad(p.sort, light);
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.raw); gl.clearBufferfv(gl.COLOR, 0, NONE);
@@ -99,9 +116,10 @@ export class Stage {
     g.quad(p.litGround, { ...light, layer: LAYERS.ground });
     g.quad(p.litLeaves, { ...light, layer: LAYERS.leaves });
     g.quad(p.litSolid, { ...light, layer: LAYERS.solid });
+    if (town.wet(curr)) g.quad(p.litWater, { ...light, layer: LAYERS.water, past: prev.t, lastM: this.last || curr, hasPast: this.last ? 1 : 0 });
     gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
     this.steps = this.last ? (this.steps || 0) + 1 : 0; gl.bindFramebuffer(gl.FRAMEBUFFER, next.f); g.quad(p.resolve, { depthT: this.depthT, ident: this.ident, raw: this.raw, history: prev.t, nowM: curr, lastM: this.last || curr, eye: mid, org, right, vup, fwd, size: [w, h], weight: this.last ? Math.min(.92, this.steps / (this.steps + 1)) : 0 });
-    this.last = curr; this.frames++; this.seen = { town, curr, cam: { ...cam, mid: [...mid] }, sun }; this.smoke(this.seen); this.out = g.post(this.rgb, w, h, 1, DAY); return work;
+    this.last = curr; this.frames++; this.seen = { town, curr, org, cam: { ...cam, mid: [...mid] }, sun, light: shine, maps }; this.over(); this.out = g.post(this.rgb, w, h, 1, this.L); return work;
   }
   present(W, H, bare = [.71, .72, .66]) { const g = this.g, gl = g.gl; this.out.t.smooth ||= (gl.bindTexture(gl.TEXTURE_2D, this.out.t.tex), gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR), gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR), true); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.viewport(0, 0, W, H); g.quad(this.show, { t: this.out.t, size: [this.w, this.h], onto: [W, H], bare }); }
 }

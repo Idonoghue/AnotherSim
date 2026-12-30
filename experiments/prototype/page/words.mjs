@@ -9,6 +9,12 @@ export const dayOf = (t, part = 0) => { const m = (t + 2) % 12, y = 1904 + Math.
 export const num = x => Math.round(x).toLocaleString('en-GB');
 export const pounds = x => (x < -.5 ? '−' : '') + '£' + Math.round(Math.abs(x)).toLocaleString('en-GB');
 export const exact = x => (x < 0 ? '−' : '') + '£' + Math.abs(x).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Before 1971: 12 pence to the shilling, 20 shillings to the pound. shillings(.56) is '11s 2½d', a rate in the pound to the nearest halfpenny.
+export const shillings = x => { const h = Math.round(x * 480), s = Math.floor(h / 24), d = Math.floor(h % 24 / 2), half = h % 2 ? '½' : ''; return !h ? 'Nothing' : [s ? s + 's' : '', d || half ? (d || '') + half + 'd' : ''].filter(Boolean).join(' '); };
+// A price: '£124 15s', '£7 11s 5d'. To the shilling from £20 up, to the penny below.
+export const sterling = x => { const d = x >= 20 ? Math.round(x * 20) * 12 : Math.round(x * 240), p = Math.floor(d / 240), s = Math.floor(d % 240 / 12), q = d % 12; return [p ? '£' + p.toLocaleString('en-GB') : '', s ? s + 's' : '', q ? q + 'd' : ''].filter(Boolean).join(' ') || 'nothing'; };
+// The same in a sentence that has decimal money in it. Any number with a decimal point is a price, unless it is a rate of interest or a weight.
+export const told = s => String(s).replace(/£?\b(\d[\d,]*\.\d+)(?!\d| ?(?:per cent|%|tonnes?\b))/g, (_, n) => sterling(+n.replace(/,/g, '')));
 export const count = (n, one, many = one + 's') => `${num(n)} ${Math.round(n) === 1 ? one : many}`;
 const cap = s => s[0].toUpperCase() + s.slice(1);
 

@@ -1,0 +1,4 @@
+// Draws sheets away from the page, so the picture never waits for them. One job in, one pair of bitmaps out.
+import { draw } from './draw.mjs'; import { tiles } from './stock.mjs';
+const face = new FontFace('Old Standard', `url(${new URL('../fonts/OldStandard-Bold.ttf', import.meta.url)})`, { weight: '700' }), ready = face.load().then(f => { self.fonts.add(f); }, () => {}).then(tiles);
+onmessage = async ({ data: { n, kind, id, w, h, d, facts } }) => { try { await ready; const t = performance.now(), s = draw(kind, id, w, h, d, facts), under = s.under.transferToImageBitmap(), over = s.over?.transferToImageBitmap(); postMessage({ n, under, over, chart: s.chart, rows: s.rows, ms: performance.now() - t }, over ? [under, over] : [under]); } catch (e) { postMessage({ n, error: e.stack || String(e) }); } };

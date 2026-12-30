@@ -7,7 +7,7 @@ import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'
 const HERE = import.meta.dirname, PROTO = path.join(HERE, '..'), ROOT = path.join(PROTO, '..', '..'), OUT = path.join(PROTO, 'out'), SAVES = process.argv.includes('--trial') ? path.join(OUT, 'saves-trial') : path.join(PROTO, 'saves'); // real games stay out of out/, which is scratch. Tests start the server with --trial, so they can't touch anybody's games
 const flag = (name, or) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : or; };
 const SEED = +flag('seed', 1), PORT = +flag('port', 1904), KEEP = process.argv.includes('--keep');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
 const OPEN = [path.join(ROOT, 'experiments'), path.join(ROOT, 'docs', 'design', 'models')]; // the only folders the page may read
 
 // ---- Making what is missing --------------------------------------------------------------------------------------------------

@@ -9,7 +9,7 @@ export function packGround(g) { // the tracer's ground record -> flat arrays, sa
   I.push(F(g.seg), F(secs), F(strips), F(brook), F(g.squares.flatMap(q => [q[0], q[1], q[2], q[3], q[4] === 'place' ? 1 : 0])), F(B.turn), F(B.pal.flatMap(m => [...m.c, T(m.type)])), g.squares.length, g.culvert ? 1 : 0, U(g.start), U(g.items), U(g.zone.a), U(B.block), U(range), grid.nx, grid.ny, g.zone.nx, g.zone.ny, B.nx, B.ny, B.uses.nx, B.uses.ny); // 18..39
   if (g.farm) I.push(g.farm.n, F(g.farm.data), U(g.farm.start), U(g.farm.items)); // 40..43, only when dress() has put fields there
   const join = (L, n, C) => { const H = Math.ceil(n / GW), o = new C(GW * H); let at = 0; for (const a of L) { o.set(a, at); at += a.length; } return o; };
-  return { F: join(f, nf, Float32Array), U: join(u, nu, Uint32Array), M: new Uint8Array(B.uses.a), mw: B.uses.nx, mh: B.uses.ny, GI: I, GR: R.flatMap(r => [r.x0, r.y0, r.c, 0]), GX: [grid.x0, grid.y0, grid.c, B.uses.q], GS: [...SOIL.map(k => (g.soil || K.soil)[k]), ...(g.soil || K.soil).flower].flat(), dry: K.dry, woodK: K.wood };
+  return { F: join(f, nf, Float32Array), U: join(u, nu, Uint32Array), M: new Uint8Array(B.uses.a), mw: B.uses.nx, mh: B.uses.ny, GI: I, GR: R.flatMap(r => [r.x0, r.y0, r.c, 0]), GX: [grid.x0, grid.y0, grid.c, B.uses.q], GS: [...SOIL.map(k => (g.soil || K.soil)[k]), ...(g.soil || K.soil).flower].flat(), dry: K.dry, woodK: K.wood, ...(g.farm?.list ? { fields: g.farm.list } : {}) };
 }
 export const GROUND = `
 precision highp usampler2D; uniform sampler2D GF; uniform usampler2D GU, GM; uniform int GI[44]; uniform vec4 GR[6], GX; uniform vec3 GS[13]; uniform vec2 GK;
@@ -56,7 +56,14 @@ int farm(vec2 p, int cell, out float fd, out float along) { int a = gu(GI[42] + 
   for (int q = a; q < b; q++) { int o = GI[41] + gu(GI[43] + q) * ${FIELD}, c = GI[41] + int(gf(o + 14) + .5), m = int(gf(o + 15) + .5); bool within = false; fd = 1e9; vec2 A = vec2(gf(c), gf(c + 1)), A0 = A; for (int k = 0; k < m; k++) { vec2 B = k + 1 < m ? vec2(gf(c + k * 2 + 2), gf(c + k * 2 + 3)) : A0, d = B - A, e = p - A; if ((A.y > p.y) != (B.y > p.y) && e.x < d.x * e.y / d.y) within = !within; float L = dot(d, d), r = length(e - d * sat(dot(e, d) / L)); if (r < fd) { fd = r; along = dot(e, d) / sqrt(L); } A = B; } if (within) return o; }
   return -1; }
 vec3 crop(int o, vec2 p, float fd, float along, out float tall) { float D[24]; for (int k = 0; k < 24; k++) D[k] = gf(o + k); bool head = fd < D[17]; float a = head ? along : p.x * D[0] + p.y * D[1], b = head ? fd : p.y * D[0] - p.x * D[1], seed = D[16], f = fbm(p.x * .5, p.y * .5, 71.), big = fbm(p.x * .045 + seed, p.y * .045, 81.), n = noise(p.x * 1.3, p.y * 1.3, 82.), s = h3(floor(p.x * 6.), floor(p.y * 6.), 83.) - .5;
+#ifdef REGION
+  f = mix(.5, f, .55); s *= .5; big = mix(.5, big, .8); // from above a field is one even colour
+#endif
   float q = b / D[2] + (n - .5) * .22, row = floor(q), r = abs(fract(q) - .5) * 2., thin = sat((big - .5) * 5.) * D[6], clump = h3(floor(a * 1.7), row, 84.), strip = D[7] > 0. ? .9 + .2 * h3(floor(b / D[7]), seed, 85.) : 1., on = sat((D[3] * 1.15 - r) * 4. + .5) * sat((clump - thin * .9) * 8. + 1.);
+#ifdef REGION
+  // Rows finer than the points of the map would turn into false stripes: from far off, only their mean is left.
+  float far = smoothstep(.22, .5, fwidth(p.x) / D[2]); r = mix(r, .5, far); on = mix(on, min(1., D[3]) * (1. - .5 * thin), far); row = mix(row, seed, step(.5, far));
+#endif
   float ks = (.66 + .5 * f + .3 * s) * (1. + D[4] * (r - .5)) * strip, kp = (.6 + .5 * f + .36 * s + .22 * (clump - .5)) * (.86 + .3 * big) * (D[3] < 1. ? 1.1 - .25 * r : 1.) * strip; vec3 A = mix(vec3(D[8], D[9], D[10]) * ks, vec3(D[11], D[12], D[13]) * kp, on); if (h3(floor(p.x * 2.1), floor(p.y * 2.1), 86.) < D[22] * sat((big - .3) * 3.)) A = mix(A, vec3(D[19], D[20], D[21]), .6);
   float g = sat((D[18] - fd + (n - .5) * 1.1) * 2.2 + .5); tall = mix(D[5] * min(1., D[3]) * (1. - .8 * thin), .3, g); return mix(A, MEADOW * (.62 + .5 * f + .3 * s), g); }
 // Graphics drivers paste every function call in full, so noise and material formulas are each written out once: noise in one loop, material in one call at the end.
@@ -69,12 +76,19 @@ const vec4 OQ[10] = vec4[10](vec4(.8, .8, 0., 62.), vec4(1., 1., 0., 3.), vec4(1
 // RELIEF: the live renderer's ground with real height, see relief.mjs. The baker leaves it off.
 #ifdef RELIEF
 vec4 cover; float flowering;
+#ifdef REGION
+uniform int sown; // the month the fields are painted for
+int sortOf = 0;   // what sort of ground this is: see view/season.mjs
+#endif
 #endif
 vec3 groundAt(vec3 P3, out vec3 n, out float refl) {
 #ifdef RELIEF
   float drynessOf = 0., streamside = 0., woodland = 0., trodden = 0., scrubland = 0.; cover = vec4(0.); flowering = 0.;
 #endif
   float x = P3.x, y = P3.y, O[10], N[21]; vec2 p = P3.xy; vec2 e = vec2(1.2, 0.); vec4 hh; for (int i = 0; i < 4; i++) hh[i] = hgt(p + (i < 2 ? e : e.yx) * ((i & 1) == 0 ? 1. : -1.)); n = normalize(vec3(-(hh.x - hh.y) / 2.4, -(hh.z - hh.w) / 2.4, 1.)); refl = 0.; vec3 A = vec3(0.);
+#ifdef REGION
+  sortOf = 0;
+#endif
   int mT = -1; vec3 mC = vec3(0.), mN = vec3(0., 0., 1.), lc = ${v3(0xa8a29a)}; vec3 mQ = vec3(-1e9); vec2 mP = p; float mA = .2, pre = 1., la = 0., post = 1.; bool wild = false;
   float C = 1e9, W = 1e9, P = 1e9, cl_ = 0., ct = 0., wl = 0., wt = 0., pt = 0., pl = 0.; vec2 wo = vec2(0.); int ci = -1, wi = -1, pi = -1; ivec2 g = ivec2(floor((p - GX.xy) / GX.z)); bool on = g.x >= 0 && g.y >= 0 && g.x < GI[32] && g.y < GI[33]; int cell = g.y * GI[32] + g.x; float ragg = 9.;
   if (on) { int a = gu(GI[27] + cell), b = gu(GI[27] + cell + 1); for (int q = a; q < b; q++) { int s = gu(GI[28] + q) * 14; vec2 s0 = vec2(SG(s), SG(s + 1)), d = vec2(SG(s + 2), SG(s + 3)) - s0; float L = length(d), t = clamp(dot(p - s0, d) / (L * L), 0., 1.); vec2 v = p - s0 - d * t; float r = length(v), sd = d.x * v.y - d.y * v.x > 0. ? r : -r, hw = SG(s + 4), al = SG(s + 7) + t * L;
@@ -97,6 +111,9 @@ vec3 groundAt(vec3 P3, out vec3 n, out float refl) {
     float wob = bd + (O[3] - .5) * 1.6 + fine * .5; if (wob < 1.5) { A = vec3(.035, .055, .06); float r = noise(x * 1.1, y * 1.1, 2.); if (r > .66) A = mix(A, vec3(.2, .22, .22), (r - .66) * 1.4); refl = .07; n = vec3(0., 0., 1.); return A; }
     if (wob < 2.4) WANT(${T('dirt')}, ${v3(0x75674e)}, .2, p) else if (zn == 4) { WANT(${T('grass')}, ${v3(0x48663a)}, .2, p) for (int q = 0; q < GI[25]; q++) { int o = GI[22] + q * 5; vec2 d = p - vec2(gf(o), gf(o + 1)); float a = gf(o + 3), u = d.x * cos(a) + d.y * sin(a), v = d.y * cos(a) - d.x * sin(a), r = length(d); if (gf(o + 4) > .5) { WANT(${T('dirt')}, ${v3(0x8f8068)}, .2, p) break; } if (abs(u) < 1.3 || abs(v) < 1.3 || abs(r - 7.) < 1. || r < 3.4) WANT(${T('walk')}, ${v3(0xa39a88)}, .4, p) } } else wild = true; }
   if (wild && GI[40] > 0 && bd >= 4. && on && uses(p) == 0) { float fd, along, tall; int o = farm(p, cell, fd, along); if (o >= 0) { A = crop(o, p, fd, along, tall);
+#ifdef REGION
+      sortOf = 16 + int(gf(o + 23) + .5) * 12 + sown;
+#endif
 #ifdef RELIEF
       cover = vec4(tall, 0., 0., .12) * sat(min(C, min(W, P)) - .1);
 #endif
@@ -128,6 +145,10 @@ vec3 groundAt(vec3 P3, out vec3 n, out float refl) {
   // Mown grass in parks: short, on gently uneven ground.
   if (!wild && zn == 4 && mT == ${T('grass')}) cover = vec4(.1 + .16 * sat((fbm(x * .045 + 30., y * .045, 71.) - .45) * 6.), 0., 0., .6 * fbm(x * .15, y * .15, 73.) + .15 * fbm(x * .7, y * .7, 74.)) * sat(min(C, min(W, P)) - .1);
 #endif
+#ifdef REGION
+  if (lk >= 0) sortOf = sod ? 1 : (C < 0. || W >= 0.) && SR[lk & 15] > 0. ? 7 : 0; else if (!wild && zn == 4) sortOf = 5;
+  else if (wild && k != 0) sortOf = part == 2 ? 1 : k == 10 || k == 19 ? 5 : k == 16 ? 2 : k == 13 || k == 15 || k == 11 ? 6 : 0;
+#endif
   if (!wild || part == 1) return A;
   if (k != 0) { float grow = sat((N[6] - .62) * 8.);
     if (part == 2) { A = G(LUSH, .5); A = mix(A, SCRUB, sat((N[7] - .4) * 5.) * .8); A = mix(A, EARTH, sat((.74 - n.z) * 9.)); }
@@ -137,8 +158,23 @@ vec3 groundAt(vec3 P3, out vec3 n, out float refl) {
     else if (k == 11) A = mix(G(EARTH, .6), MEADOW, .8 * sat((N[10] - .5) * 5.));
     else { A = mix(G(LUSH, .6), MEADOW, max(0., (k == 10 ? .25 : .5) + .6 * (N[11] - .5) + GK.x * .8)); if (k == 16) A = mix(A, G(DRY, .7), .55 * sat((N[12] - .42) * 4.)); if (k == 19) A = G(MOSS, .5); A = mix(A, EARTH, .55 * sat((N[13] - .64) * 9.)); } }
   else { vec2 gr = -n.xy / n.z; float mid = N[1], steep = length(gr), wet = sat(rd(2, p) + (mid - .5) * .7 - GK.x), wood = sat((rd(3, p) * GK.y + (mid - .5) * .35 - .36) * 3.), dry = sat(.28 + GK.x + gr.y * 1.5 + (N[0] - .5) * 2.4 + (mid - .5) * .9 - wet * 1.1 + steep * .5), scrub = sat((N[2] - .5 + .16 * dry + .1 * steep) * 9.) * (1. - wet * .8) * (1. - wood * .7), rock = sat((steep - .42 + (N[3] - .5) * .7) * 3.), bank = sat(1. - (bd - 1.4) / (2.2 + 3.4 * mid)), tw = sat(1. - rd(4, p) / 9.), worn = tw * tw * (3. - 2. * tw) * sat(.2 + mid), flower = sat((N[4] - .56) * 9.) * (1. - wood) * (1. - scrub * .6), q;
+#ifdef REGION
+    // The country of 1904. How far the ground has been let go comes with the map of the woods, as numbers below nothing, in the same shape as the thickets
+    // of green.mjs: close, even turf where beasts graze, long pale grass where nobody does, heather and bent on the hills. All of it changes over hundreds of metres.
+    float left = sat(-rd(3, p) + (mid - .5) * .35), broad = N[0], up = sat((P3.z - 66.) / 50. + (broad - .5) * .9 + (mid - .5) * .3) * (1. - wood), rough = smoothstep(.12, .8, left);
+    dry *= .62; scrub = rough * .5 * (1. - wet) * (1. - wood); flower *= .35 + .5 * rough;
+    #define BLEND(c, a, lo) q = a; if (q > .01) A = mix(A, G(c, lo), q);
+    sortOf = up > .5 ? 3 : wood > .5 ? 4 : rough > .5 ? 2 : 1;
+    vec3 turf = mix(MEADOW, LUSH, .3 + .5 * (broad - .5));
+    A = G(mix(turf, mix(MEADOW, DRY, .5), rough * .75), .66) * (.86 + .28 * N[14]); float s1 = sat(wet * 1.1), s2 = sat((dry - .2) * .8);
+    BLEND(LUSH, s1 * s1 * (3. - 2. * s1) * .8, .56) BLEND(DRY, s2 * s2 * (3. - 2. * s2) * .6, .68) BLEND(SCRUB, scrub * .5, .55)
+    BLEND(mix(SCRUB, vec3(.115, .078, .055), .4 + .5 * sat((N[2] - .42) * 4.)), up * .8, .66)
+    BLEND(MUD * .8, smoothstep(.945, 1., rd(2, p) + (N[15] - .5) * .1) * .85, .5) // where the river laps
+    BLEND(FLOOR, wood * .9, .55) BLEND(MOSS, wood * sat((N[16] - .52) * 6.) * .85, .55) BLEND(EARTH, .3 * sat((N[17] - .72) * 9.) * rough * (1. - wet), .65)
+#else
     #define BLEND(c, a, lo) q = a; if (q > .01) A = mix(A, G(c, lo), q);
     A = G(MEADOW, .6) * (.78 + .5 * N[14]); float s1 = sat(wet * 1.25), s2 = sat(dry * 1.15); BLEND(LUSH, s1 * s1 * (3. - 2. * s1), .6) BLEND(DRY, s2 * s2 * (3. - 2. * s2), .68) BLEND(SCRUB, scrub * (.35 + .6 * sat((N[15] - .47) * 7.)), .45) BLEND(FLOOR, wood * .9, .55) BLEND(MOSS, wood * sat((N[16] - .52) * 6.) * .85, .55) BLEND(EARTH, .75 * sat((N[17] - .66 + .1 * dry) * 9.) * (1. - wet), .65)
+#endif
 #ifdef RELIEF
     flowering = wet < .8 ? flower : 0.; flower = 0.;
 #endif

@@ -67,6 +67,9 @@ export const COVER = `
     else if (k == 10) { tall = .07 + .16 * patchy; lumps = .55; }
     else if (k == 11) { tall = .35 * sat((q2 - .5) * 5.); lumps = .3; }
     else if (k == 13 || k == 15) { tall = .22 * sat((dot(A, vec3(-1., 2., -1.)) - .01) * 40.); lumps = .1; }
+#ifdef REGION
+    brush = 0.; // bushes are plants here, set out one by one: see green.mjs
+#endif
     // Grass thins out on rock and hangs over the top of it.
     tall *= 1. - .55 * bare * (1. - lip); brush *= 1. - .8 * bare;
     lumps *= .95 * fbm(x * .15, y * .15, 73.) + .3 * fbm(x * .7, y * .7, 74.);
@@ -234,6 +237,9 @@ layout(location=0) out vec4 a;
 layout(location=1) out vec4 b;
 #ifdef MAPPING
 layout(location=2) out vec4 tilt;   // of the smooth ground, and how many flowers
+#ifdef REGION
+layout(location=5) out float sorted;
+#endif
 layout(location=3) out vec4 colour; // stored as its square root, which keeps dark soil smooth in 8 bits
 #else
 uniform sampler2D colourT, tiltT;
@@ -246,6 +252,9 @@ void main() {
   float w;
   at.z = hgt(at.xy);
   colour = vec4(sqrt(groundAt(at, m, w)), w * 10.);
+#ifdef REGION
+  sorted = float(sortOf) / 255.;
+#endif
   a = cover * vec4(.5, .5, 1., 1.);
   b = vec4(at.z);
   tilt = vec4(m.xy / m.z, flowering, 0.);
@@ -259,8 +268,14 @@ void main() {
   // view and looked up here. Working it out for every pixel was the dearest pass.
   vec4 kept = textureLod(colourT, (q.xy - colourAt) * colourSize, 0.), lie = textureLod(tiltT, (q.xy - mapAt.xy) * mapAt.z, 0.);
   vec3 c = kept.rgb * kept.rgb;
+#ifdef REGION
+  c *= tint[sortAt];
+#endif
   pool = kept.a * .1;
   flowering = lie.z;
+#ifdef REGION
+  flowering *= bloomNow;
+#endif
   n = pool > .06 ? vec3(0., 0., 1.) : normalize(vec3(lie.xy, 1.));
   vec2 slope = T.xy, incline = n.xy / n.z;
 #ifdef LEAN

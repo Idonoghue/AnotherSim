@@ -38,7 +38,7 @@ const css = `
 }
 `;
 
-function chart(w, B, months) {
+function chart(w, B, months, price) {
   const n=B.n, g=n.good, quote=outside(w,g), past=record(w,g).line.slice(-30);
   if (!past.length) past.push(quote);
   const paths=[-1.4,0,1.4].map(z=>ahead(w,g,z,months).map(x=>x*quote));
@@ -54,17 +54,17 @@ function chart(w, B, months) {
     <polyline points="${through(paths[1])}" stroke="currentColor" stroke-dasharray="3 3" fill="none"/>
     <polyline points="${line(past,0)}" stroke="currentColor" stroke-width="2" fill="none"/>
     <circle cx="${x(at)}" cy="${y(quote)}" r="3" fill="currentColor"/>
-    ${paths.map(p=>`<text x="350" y="${y(p.at(-1))+4}">${exact(p.at(-1))}</text>`).join('')}
+    ${paths.map(p=>`<text x="350" y="${y(p.at(-1))+4}">${price?price(p.at(-1)):exact(p.at(-1))}</text>`).join('')}
     <text x="5" y="129">${O.when(w,w.t ? -past.length : 0)}</text><text text-anchor="end" x="344" y="129">${O.when(w,months)}</text>
-  </svg><p class="muted">£${exact(quote)} now. ${past.length>1?'The solid line shows prices so far. ':''}Shading shows the range in these estimates.${n.out>.01?` At present output the works needs about £${exact(even)} Outside to cover costs.`:''}</p>`;
+  </svg><p class="muted">${price?price(quote):'£'+exact(quote)} now. ${past.length>1?'The solid line shows prices so far. ':''}Shading shows the range in these estimates.${n.out>.01?` At present output the works needs about ${price?price(even):'£'+exact(even)} Outside to cover costs.`:''}</p>`;
 }
-function estimate(w, o, B) {
+function estimate(w, o, B, price) {
   // Show outcomes, never the weights, acceptance threshold or a counter.
   const X=weigh(w,o,B), row=(s,read,fmt=signed,cls='')=>`<tr class="${cls}"><td>${s}</td>${X.got.map((r,i)=>`<td>${fmt(read(r,X.base[i]))}</td>`).join('')}</tr>`;
   const g=B.n?.good, land=[...o.give,...o.ask].some(p=>['road','plots','let'].includes(p.k));
   return `<h3>By ${O.when(w,o.months)}</h3>
     <table><thead><tr><th>${g?name(g):'Trade'}</th><th>Bad</th><th>Middling</th><th>Good</th></tr></thead><tbody>
-    ${g?row('Average price',r=>r.price,p=>'£'+exact(p)):''}
+    ${g?row('Average price',r=>r.price,price||(p=>'£'+exact(p))):''}
     ${row('Without us',(_,b)=>b.own+b.theirs)}
     ${row('Our part',(r,b)=>r.theirs-b.theirs)}
     ${row('For them',r=>r.own+r.theirs,signed,'sum')}
@@ -72,7 +72,7 @@ function estimate(w, o, B) {
     </tbody></table>
     <p class="muted">Three estimates at today’s wages. ${g?'Prices follow their recorded swings, with a usual year standing in where records are short.':'Income varies with trade.'} ${land?'Land and the cost of building roads are outside the cash totals.':''}</p>
     ${X.got.some(r=>-r.usLow>cash(w,US))?'<p class="hint">A bad spell could take more than we have in hand.</p>':''}
-    ${g?`<h3>${name(g)}, a tonne Outside</h3>${chart(w,B,o.months)}`:''}`;
+    ${g?`<h3>${name(g)}, a tonne Outside</h3>${chart(w,B,o.months,price)}`:''}`;
 }
 export function mount(el, opts) {
   const {box,scroll,date,close:hide}=panel(el,opts,'Offers & letters',css);
@@ -112,16 +112,20 @@ export function mount(el, opts) {
       </div><div><h2>Our bargains</h2>${list(all.filter(b=>b.state==='running'))||'<p class="muted">No promises outstanding.</p>'}
       ${all.some(b=>b.state!=='running')?`<details data-key="past"><summary>Past bargains</summary>${list(all.filter(b=>b.state!=='running'))}</details>`:''}</div></div>`;
   }
+  // opts.paper lays a letter, our answer and the estimates out as sheets of paper (page/paper/). Without it, or without a letter, everything is one panel.
+  const lying=()=>opts.paper && (w.trade?.letters||[]).find(l=>bargain?l.bargain===bargain.id:draft?.from===l.id);
+  // On paper, prices are in pounds, shillings and pence
+  const told=s=>opts.paper?opts.paper.told(s):s, shown=(f,x)=>opts.paper && f.key==='price'?opts.paper.price(x):f.show(x);
   function agreement(b) {
     const cost=b.state==='running'?O.toBreak(w,b):0;
     const loans=[...b.give,...b.ask].filter(p=>p.k==='lend' && p.left>.01);
     return `<h2>${who(b.to)}</h2><p class="muted">Signed ${when(b.t)} · ${esc(b.state)}</p>
-      ${reply?`<div class="reply" role="status">${esc(reply.says)}</div>`:''}
-      <p class="sentence">${esc(b.said)}</p>
+      ${reply?`<div class="reply" role="status">${esc(told(reply.says))}</div>`:''}
+      <p class="sentence">${esc(told(b.said))}</p>
       <div class="row spread total"><span>We paid ${pounds(b.paid.us)}</span><span>They paid ${pounds(b.paid.them)}</span><b>${signed(b.paid.them-b.paid.us)}</b></div>
       ${loans.map(p=>`<p>${b.give.includes(p)?'They still owe us':'We still owe them'} ${pounds(p.left)} on the loan.</p>`).join('')}
       ${b.owed.us || b.owed.them?`<p>Still owed by us ${pounds(b.owed.us)}, by them ${pounds(b.owed.them)}.</p>`:''}
-      ${b.log.slice(1).reverse().map(e=>`<p><small>${when(e.t)}</small> ${esc(e.text)}</p>`).join('')}
+      ${b.log.slice(1).reverse().map(e=>`<p><small>${when(e.t)}</small> ${esc(told(e.text))}</p>`).join('')}
       <div class="row actions">${button('write',b.to,'Write again','')}
       ${b.state==='running'?confirm?`${button('break',b.id,'Break it for '+pounds(cost),'bad')}${button('cancel',b.id,'Keep it')}` : button('leave',b.id,'Break this bargain…'):''}</div>`;
   }
@@ -131,7 +135,7 @@ export function mount(el, opts) {
       const item=menu.find(m=>like(m.part,p)), label=item?.name||O.parts[p.k][k];
       const fields=item?.fields.map(f=>{
         const x=p[f.key], id=[k,i,f.key].join('-');
-        return `<label class="field"><span class="row spread"><span>${({hands:'Hands',amount:'Pounds',price:'Price',rate:'Interest',share:'Share',tonnes:'Quantity',by:'Due',n:'Plots'})[f.key]}</span><b data-value="${id}">${esc(f.show(x))}</b></span>
+        return `<label class="field"><span class="row spread"><span>${({hands:'Hands',amount:'Pounds',price:'Price',rate:'Interest',share:'Share',tonnes:'Quantity',by:'Due',n:'Plots'})[f.key]}</span><b data-value="${id}">${esc(shown(f,x))}</b></span>
           <input type="range" aria-label="${title}, ${esc(label)}, ${f.key}" data-slider="${id}" min="${Math.min(f.lo,x)}" max="${Math.max(f.hi,x)}" step="${f.step}" value="${x}"></label>`;
       }).join('') ?? '<p class="bad">No longer available. Remove this term.</p>';
       return `<div class="terms"><div class="row spread"><b>${esc(label)}</b>${button('remove',k+'-'+i,'Remove')}</div>${fields}<small data-note="${k}-${i}"></small></div>`;
@@ -144,25 +148,34 @@ export function mount(el, opts) {
     ledger=books(w,id,o.firm);
     menus={give:O.options(w,id,'give',o.firm),ask:O.options(w,id,'ask',o.firm)};
     const r=f && lastRow(f);
+    const duration=`<label class="row"><b>For</b><select data-duration aria-label="How long">${[6,12,18,24,36,48,60].map(m=>option(m,m+' months · '+O.when(w,m),o.months)).join('')}</select></label>`;
+    const meta=`${f?`${esc(f.way)} · ${opts.onJump?button('jump',f.id,w.places[f.place].name):esc(w.places[f.place].name)} · ${f.open?`${ledger.n.hands} hands${r?' · '+signed(r.profit)+' last month':''}`:'Shut'}`:ledger.rent?`About ${pounds(ledger.rent)} a month in income`:'Private owner'} · ${pounds(ledger.cash)} in hand`;
+    const left=`${t.left?`${t.left} ${t.left===1?'try':'tries'} left.`:`Only their terms until ${when(t.until)}.`} We have ${pounds(cash(w,US))} in hand.`;
+    const paper=lying();
+    if (paper) return opts.paper.talks(w,{ letter:paper, name:nameOf(w,id), open:!!l, reply, meta, duration, left,
+      give:side('give'), ask:side('ask'), until:when(paper.until),
+      works:fs.length>1?`<select aria-label="Works" data-works>${fs.map(x=>option(x.id,x.name,o.firm)).join('')}</select>`:'',
+      trace:ledger.n && opts.onGood?button('good',ledger.n.good,'Trace '+low(ledger.n.good)):'',
+      earlier, advice, live:live(w,id).map(b=>button('open',b.id,'Bargain of '+when(b.t))), inbox:O.letters(w).length });
     return `<div class="row spread"><h2>Talks with ${who(id)}</h2>
       ${fs.length>1?`<select aria-label="Works" data-works>${fs.map(x=>option(x.id,x.name,o.firm)).join('')}</select>`:''}</div>
-      <p class="muted">${f?`${esc(f.way)} · ${opts.onJump?button('jump',f.id,w.places[f.place].name):esc(w.places[f.place].name)} · ${f.open?`${ledger.n.hands} hands${r?' · '+signed(r.profit)+' last month':''}`:'Shut'}`:ledger.rent?`About ${pounds(ledger.rent)} a month in income`:'Private owner'} · ${pounds(ledger.cash)} in hand</p>
+      <p class="muted">${meta}</p>
       ${ledger.n && opts.onGood?button('good',ledger.n.good,'Trace '+low(ledger.n.good)):''}
       ${l?`<div class="reply"><p class="quote">“${esc(l.text)}”</p><div class="row">${button('original',l.id,'Restore their terms')}${button('decline',l.id,'Decline')}<small>By ${when(l.until)}</small></div></div>`:o.from?'<p class="bad">That letter is closed. These would be fresh terms.</p>':''}
       ${earlier.length?`<details data-key="earlier"><summary>Earlier letters</summary>${earlier.map(s=>`<p>${esc(s)}</p>`).join('')}</details>`:''}
       ${reply?`<div role="status" class="reply"><b>${reply.answer==='terms'?'Counteroffer':'Reply'}</b><p>${esc(reply.says)}</p>${reply.would?`<p>${esc(reply.would)}</p>`:''}${reply.terms?`<div class="row">${button('take',id,'Use their terms','')}</div>`:''}</div>`:''}
       <p class="sentence"></p><div class="sides"><div>
       ${side('give')}${side('ask')}
-      <label class="row"><b>For</b><select data-duration aria-label="How long">${[6,12,18,24,36,48,60].map(m=>option(m,m+' months · '+O.when(w,m),o.months)).join('')}</select></label>
+      ${duration}
       </div><div class="estimates"></div></div>
       <div class="row actions">${button('send',id,'Send & sign if agreed','primary')}${button('advice',id,'Ask Garside first','')}</div>
-      <p class="muted">${t.left?`${t.left} ${t.left===1?'try':'tries'} left.`:`Only their terms until ${when(t.until)}.`} We have ${pounds(cash(w,US))} in hand.</p>
+      <p class="muted">${left}</p>
       <p class="hint" role="status"></p><div class="advice">${advice?esc(advice):''}</div>
       ${live(w,id).map(b=>`<p>${button('open',b.id,'Bargain of '+when(b.t))}</p>`).join('')}`;
   }
   function sums() {
     const o=draft;
-    get('.sentence').textContent=o.give.length || o.ask.length ? O.sentence(w,o) : 'Choose what we offer and what we ask in return.';
+    get('.sentence').textContent=o.give.length || o.ask.length ? told(O.sentence(w,o)) : 'Choose what we offer and what we ask in return.';
     for (const k of ['give','ask']) o[k].forEach((p,i)=>{
       get(`[data-note="${k}-${i}"]`).textContent=O.parts[p.k].note?.(p,o)||'';
     });
@@ -170,7 +183,7 @@ export function mount(el, opts) {
     get('[data-send]').disabled=!valid.ok || stale;
     get('.hint').textContent=stale?'Remove terms that are no longer available.':valid.why||'';
     get('[data-duration]').disabled=!lasts(o);
-    get('.estimates').innerHTML=stale?'':estimate(w,o,ledger);
+    get('.estimates').innerHTML=stale?'':estimate(w,o,ledger,opts.paper?.price);
     get('[data-advice]').disabled=!!advice;
   }
   function paint() {
@@ -178,8 +191,11 @@ export function mount(el, opts) {
     date(w);
     const nav=`<div class="row nav">${button('inbox','','Letters ('+O.letters(w).length+') & bargains','')}
       <select data-owner aria-label="Choose an owner"><option value="">Write to an owner…</option>${O.owners(w).map(id=>option(id,nameOf(w,id),draft?.to)).join('')}</select></div>`;
-    passage(box,nav+(bargain?agreement(bargain):draft?editor():inbox()));
+    const paper=lying();
+    el.classList.toggle('lying',!!paper);
+    passage(box,paper?bargain?opts.paper.bargain(w,{letter:paper,name:nameOf(w,bargain.to),html:agreement(bargain)}):editor():nav+(bargain?agreement(bargain):draft?editor():inbox()));
     if (draft) sums();
+    if (paper) opts.paper.dress(box,w);
     scroll.scrollTop=y;
   }
   function update(world) {
@@ -205,7 +221,7 @@ export function mount(el, opts) {
     const id=e.target.dataset.slider,[k,i,key]=id.split('-'), p=draft[k][i];
     p[key]=+e.target.value;
     const field=menus[k].find(m=>like(m.part,p)).fields.find(x=>x.key===key);
-    get(`[data-value="${id}"]`).textContent=field.show(p[key]);sums();
+    get(`[data-value="${id}"]`).textContent=shown(field,p[key]);sums();
   };
   box.onchange=e=>{
     const d=e.target.dataset,v=e.target.value;
@@ -217,6 +233,7 @@ export function mount(el, opts) {
   box.onclick=e=>{
     const b=e.target.closest('button');if (!b) return;
     const d=b.dataset;
+    if (d.shut!=null) return close();
     if (d.inbox!=null) return open();
     if (d.open || d.original) return open(d.open||d.original);
     if (d.write) {open();compose(d.write);paint();return;}
@@ -241,5 +258,6 @@ export function mount(el, opts) {
     if (d.leave || d.cancel) {confirm=!!d.leave;paint();}
     if (d.break) {const r=O.leave(w,d.break);confirm=reply=null;paint();tell('broken',r.event?.text||r.why,bargain);}
   };
-  return {update,open,close(){dragging=pending=false;hide();},get isOpen(){return !el.hidden;}};
+  const close=()=>{dragging=pending=false;hide();};
+  return {update,open,close,get isOpen(){return !el.hidden;}};
 }

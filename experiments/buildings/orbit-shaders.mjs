@@ -3,6 +3,7 @@
 import { SHADE, SCORCH } from './glsl.mjs';
 import { FALL_VERTEX, GLOW } from './fx-gl.mjs';
 import { GROUND } from './ground-gl.mjs';
+import { SIZES } from './leaf.mjs'; import { WATER } from './water.mjs'; export { SIZES, SORTS, leafSeed } from './leaf.mjs';
 import { PAINT as PAINT_RELIEF, RELIEF, SHAPES, STROKES, TAPER, TRACE } from './relief.mjs';
 
 const V = '#version 300 es\nprecision highp float; precision highp int;\n';
@@ -10,8 +11,8 @@ const F = V + 'precision highp sampler2D; precision highp sampler2DShadow; preci
 const SCREEN = V + 'void main(){ gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }';
 
 // The same at a chosen depth, to be tested against what SORT wrote.
-const LAYER = V + 'uniform float layer; void main(){ gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., layer * 2. - 1., 1.); }';
-export const LAYERS = { ground: .25, leaves: .5, solid: .75 };
+export const LAYER = V + 'uniform float layer; void main(){ gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., layer * 2. - 1., 1.); }';
+export const LAYERS = { ground: .25, leaves: .5, solid: .75, water: .9 };
 
 const BUILDING = V + `
 layout(location=0) in vec3 pos;
@@ -30,7 +31,19 @@ void main() {
 
 // PLANNED: turned plants, buildings at their own floor height and painted
 // ground. Every static object has a number, kept where shards have theirs.
-const PLACED = V + `
+// REGION: the game of 1904. A plant's turn counts whole circles as well, and those say how big it is: see SIZES. A seed below nothing belongs
+// to a leaf with a tilt of its own, that of the crown or bush it is part of, so a tree has a lit side and a shaded one: see leafSeed(). It also
+// says what sort of leaf it is, and show[] how many of each sort are out at this time of year.
+const GROWN = `
+uniform float show[12];
+const float SIZES[8] = float[8](${SIZES.map(v => v.toFixed(3)).join(', ')});
+// Is this leaf off the tree just now?
+bool gone(float s) { if (s >= 0.) return false; float c = floor(-s); return fract(c * .61803 + fract(-s) * 91.7) >= show[int(c) >> 12]; }
+float sized(float a) { return SIZES[clamp(int(a * .15915494 + .0002), 0, 7)]; }
+`;
+export const GROWN_DEPTH = V + GROWN + `layout(location=0) in vec3 pos; layout(location=1) in float seed; layout(location=3) in vec4 at; uniform mat4 M;
+void main() { if (gone(seed)) { gl_Position = vec4(2., 2., 2., 1.); return; } vec2 r = at.w == 0. ? vec2(1., 0.) : vec2(cos(at.w), sin(at.w)); vec3 q = pos * sized(at.w); gl_Position = M * vec4(vec3(r.x * q.x - r.y * q.y, r.y * q.x + r.x * q.y, q.z) + at.xyz, 1.); }`;
+const PLACED = region => V + (region ? '#define REGION\n' + GROWN : '') + `
 layout(location=0) in vec3 pos;
 layout(location=1) in float seed;
 layout(location=2) in uint mat;
@@ -40,30 +53,62 @@ uniform mat4 M;
 out vec3 P;
 flat out float S;
 flat out uint I, object;
+#ifdef REGION
+flat out vec4 lobe;
+uniform vec3 look; // the way the eye looks
+#endif
 void main() {
   vec2 r = at.w == 0. ? vec2(1., 0.) : vec2(cos(at.w), sin(at.w));
+#ifdef REGION
+  vec3 q = pos * sized(at.w);
+  lobe = vec4(0.);
+  S = seed; I = mat; object = id;
+  if (seed < 0.) {
+    if (gone(seed)) { P = vec3(0.); gl_Position = vec4(2., 2., 2., 1.); return; }
+    int c = int(-seed);
+    vec2 h = vec2(c >> 6 & 63, c & 63) / 63. * 2. - 1.;
+    vec3 n = vec3(h, 1. - abs(h.x) - abs(h.y));
+    if (n.z < 0.) n.xy = (1. - abs(h.yx)) * (step(vec2(0.), h) * 2. - 1.);
+    lobe = vec4(normalize(vec3(r.x * n.x - r.y * n.y, r.y * n.x + r.x * n.y, n.z)), 1.);
+    // The far side of a crown is behind its near side: half the leaves need never reach the picture.
+    if (dot(lobe.xyz, look) > .22) { P = vec3(0.); gl_Position = vec4(2., 2., 2., 1.); return; }
+    S = fract(-seed);
+  }
+  P = vec3(r.x * q.x - r.y * q.y, r.y * q.x + r.x * q.y, q.z) + at.xyz;
+#else
   P = vec3(r.x * pos.x - r.y * pos.y, r.y * pos.x + r.x * pos.y, pos.z) + at.xyz;
   S = seed; I = mat; object = id;
+#endif
   gl_Position = M * vec4(P, 1.);
 }`;
 
 // Bits 24..30 identify a fire. Bit 31 marks flying pieces and tells the
 // resolve pass which pixels can't use history from a static surface.
-const visibility = (moving, planned, fullSeed) => F + `
+const visibility = (moving, planned, fullSeed, region) => F + (region ? '#define REGION\n' : '') + `
 in vec3 P;
 flat in float S;
 flat in uint I;
 uniform int first;
 ${moving ? 'flat in uint shard;' : ''}
 ${planned ? 'flat in uint object;' : ''}
+#ifdef REGION
+flat in vec4 lobe;
+#endif
 ${fullSeed ? 'layout(location=1) out uint wholeSeed;' : ''}
 layout(location=0) out uvec4 o;
 void main() {
   vec3 n = cross(dFdx(P), dFdy(P));
+#ifdef REGION
+  // Mostly the tilt of the crown, with a little of the leaf's own.
+  if (lobe.w > 0.) n = lobe.xyz + normalize(n + vec3(0., 0., 1e-9)) * .3;
+#endif
   n /= max(dot(abs(n), vec3(1.)), 1e-12);
   vec2 h = n.z < 0. ? (1. - abs(n.yx)) * (step(vec2(0.), n.xy) * 2. - 1.) : n.xy;
   uint seed = packHalf2x16(vec2(S, 0.));
   uint surface = uint(first) + I;
+#ifdef REGION
+  if (lobe.w > 0.) surface |= 0x1000000u;
+#endif
   ${moving ? 'seed |= shard << 16; surface |= 0x80000000u;' : ''}
   ${planned ? 'seed |= object << 16;' : ''}
   ${fullSeed ? 'wholeSeed = floatBitsToUint(S);' : ''}
@@ -80,6 +125,11 @@ const SORT = `
 uniform usampler2D ident;
 uniform sampler2D mats, groundN;
 layout(location=0) out float depth; // ident's first number, for passes that read many of them
+#ifdef REGION
+float kind(int t) { return t == 12 ? ${LAYERS.leaves} : t == 30 ? ${LAYERS.water} : ${LAYERS.solid}; }
+#else
+float kind(int t) { return t == 12 ? ${LAYERS.leaves} : ${LAYERS.solid}; }
+#endif
 void main() {
   uvec4 id = texelFetch(ident, ivec2(gl_FragCoord.xy), 0);
   depth = uintBitsToFloat(id.x);
@@ -89,7 +139,7 @@ void main() {
 #else
   bool land = i == 0xffffff * 3;
 #endif
-  gl_FragDepth = id.x == 0u ? 0. : land ? ${LAYERS.ground} : int(texelFetch(mats, ivec2(i % 1020, i / 1020), 0).w + .5) == 12 ? ${LAYERS.leaves} : ${LAYERS.solid};
+  gl_FragDepth = id.x == 0u ? 0. : land ? ${LAYERS.ground} : kind(int(texelFetch(mats, ivec2(i % 1020, i / 1020), 0).w + .5));
 }`;
 
 // ONLY: 1 for ground, 2 for leaves, 3 for the rest, 0 for all in one.
@@ -143,6 +193,11 @@ float compareDepth(sampler2DShadow t, mat4 m, vec3 p, float bias) {
   // A texel is finer than a pixel. A wider filter only blurs the shadow.
   float stepSize = SHADOW_STEP / float(textureSize(t, 0).x);
   float v = 0.;
+#ifdef REGION
+  // Low light throws soft-edged shadows. Four looks a frame, somewhere else each time, average to a wide one.
+  float low = smoothstep(.5, .16, sun.z), wa = 6.2832 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))) + turn);
+  q.xy += vec2(cos(wa), sin(wa)) * low * .32 * length(vec2(m[0][0], m[1][0])) * .5 * fract(turn * 7.3 + .1);
+#endif
   for (int i = 0; i < 4; i++)
     v += texture(t, vec3(q.xy + (vec2(i & 1, i >> 1) - .5) * stepSize, q.z - bias));
   return v * .25;
@@ -176,6 +231,22 @@ vec3 originalPoint(vec3 p, uint shard, inout vec3 materialNormal) {
   return pivot + inverse(m) * u;
 }
 #endif
+#ifdef REGION
+// The lamps of the streets round about, in one picture seen from above: how much light, and its middle, so walls know which side it comes from. See night.mjs.
+uniform sampler2D lampT;
+uniform vec4 lampAt; // corner, one over the width
+vec3 lamplight(vec3 p, vec3 n) {
+  vec2 q = (p.xy - lampAt.xy) * lampAt.z;
+  if (any(lessThan(q, vec2(0.))) || any(greaterThan(q, vec2(1.)))) return vec3(0.);
+  vec4 l = textureLod(lampT, q, 0.);
+  if (l.x < .002) return vec3(0.);
+  vec3 to = vec3(l.yz / l.x + lampAt.xy, l.w / l.x) - p;
+  return Lx.y * l.x * vec3(1.9, 1.12, .5) * (.22 + .78 * max(0., dot(n, normalize(to)))) * smoothstep(-5., 1., to.z);
+}
+#endif
+#if ONLY == 4
+${WATER}
+#endif
 void main() {
   uvec4 id = texelFetch(ident, ivec2(gl_FragCoord.xy), 0);
   if (id.x == 0u) { colour = vec4(0.); return; }
@@ -199,6 +270,10 @@ void main() {
 #if ONLY
   land = ONLY == 1;
 #endif
+#if ONLY == 4
+  colour = vec4(water(p, id), 1.);
+  return;
+#endif
   int i = land ? 0 : int(id.w & 0xffffffu) * 3;
   int event = int((id.w >> 24) & 127u);
   bool moving = (id.w >> 31) != 0u;
@@ -209,10 +284,16 @@ void main() {
 #ifdef QUIET
   event = 0; moving = false;
 #endif
+#ifdef REGION
+  bool lobed = !land && (id.w & 0x1000000u) != 0u;
+#endif
   vec3 q = p - vec3(0., 0., event > 0 ? floorZ : 0.);
   vec3 materialNormal = n;
 #ifndef QUIET
   if (moving) q = originalPoint(q, id.z >> 16, materialNormal);
+#endif
+#ifdef REGION
+  bool unlived = false;
 #endif
   float win = 0., pool = 0., seed = unpackHalf2x16(id.z).x;
   vec3 a;
@@ -236,11 +317,18 @@ void main() {
   } else if (!moving) {
     // Materials are laid out in the object's own coordinates.
     vec4 at = mt(objects + int(id.z >> 16));
+#ifdef REGION
+    unlived = at.w > 6.28 && at.w < 6.29;
+#endif
     vec2 r = at.w == 0. ? vec2(1., 0.) : vec2(cos(at.w), sin(at.w));
     q -= at.xyz;
     q.xy = vec2(r.x * q.x + r.y * q.y, r.x * q.y - r.y * q.x);
     materialNormal.xy = vec2(r.x * n.x + r.y * n.y, r.x * n.y - r.y * n.x);
   }
+#endif
+#ifdef REGION
+  ofWhom = float(id.z >> 16);
+  ofTree = fbm(p.x * .16, p.y * .16, 9.);
 #endif
   if (!land) a = shade(m0, m1, m2, q, materialNormal, seed, win);
 #ifndef QUIET
@@ -259,7 +347,18 @@ void main() {
   s *= 1. - min(.9, hidden * (type == 12 ? LEAF_DEPTH : 1.));
 #endif
   a *= grime(type, type == 15 ? 0. : m1.x + .9 * m2.w, clamp(s + (up - s) * .35 + (1. - up) * .6, 0., 1.));
+#ifdef REGION
+  // A lobed leaf has the tilt of its crown, so the light fades round it instead of flickering from leaf to leaf.
+  float direct, through = 0.;
+  if (lobed) {
+    float full = sunlight(p, sun, 0), side = dot(n, sun);
+    direct = full * sat(side * .86 + .2);
+    // Against the light the sun comes through the leaves: edges glow.
+    through = full * sat(dot(fwd, sun) + .1) * sat(.9 - side);
+  } else direct = sunlight(p, n, type);
+#else
   float direct = sunlight(p, n, type);
+#endif
 #ifdef PLANNED
   direct *= lit;
 #endif
@@ -267,10 +366,34 @@ void main() {
   if (type == 12) direct *= 1. - min(.6, hidden * .5 * LEAF_DEPTH);
 #endif
   vec3 c = a * (direct * Lsun + skyLight(s, n.z) * Lsky);
+#ifdef REGION
+#if ONLY == 2
+  c += a * vec3(.62, .54, .16) * through * Lsun;
+#endif
+#if ONLY == 3
+  // Slates, wet setts and iron shine against the light.
+  if (type != 15 && direct > 0.) { float h = max(0., dot(n, normalize(sun - fwd))), k = type == 4 || type == 7 || type == 5 ? 1. : .25; c += k * sat(dot(fwd, sun) * 1.6 + .2) * (.045 + .5 * pow(1. - max(0., -dot(fwd, n)), 5.)) * pow(h, 13.) * 5.5 * direct * Lsun; }
+  // Lit windows. A pane's number says how late its people stay up; a house nobody lives in stays dark.
+  if (type == 15 && Lx.z > 0. && m1.z > 0. && !unlived) {
+    float when = h3(floor(seed * 997.), floor(float(id.z >> 16)), 5.), warm = h3(floor(seed * 499.), 3., 9.);
+    c += Lx.z * smoothstep(0., .08, Lx.w - when) * mix(vec3(1., .47, .13), vec3(1., .66, .3), warm) * (.75 + 1.1 * warm * warm) * 1.15;
+  }
+  if (type == 16) c += a * vec3(1., .8, .5) * Lx.y * 4.;
+#endif
+  if (Lx.y > 0.) c += a * lamplight(p, n);
+#endif
   if (type == 15) c += mirror(fwd, n, p, max(.1, m1.y), s / max(.01, up)) * Lx.x;
+#ifdef REGION
+  if (pool > 0.) c = c * .55 + (pool + (1. - pool) * pow(1. - abs(dot(fwd, n)), 4.) * .6) * vec3(.2, .3, .46) * Lx.x;
+#else
   if (pool > 0.) c += (pool + (1. - pool) * pow(1. - abs(dot(fwd, n)), 4.) * .6) * .8 * vec3(.5, .68, .92) * Lx.x;
+#endif
 #ifndef QUIET
   c += (a + .01) * firelight(p, n);
+#endif
+#ifdef REGION
+  // A little warm haze, further off.
+  { float low = smoothstep(.5, .16, sun.z); if (low > 0.) c = mix(c, (Lsun * .16 + Lsky * vec3(.2, .22, .26)), low * .26 * smoothstep(0., 900., dot(p.xy - eye.xy, normalize(fwd.xy)) + 60.)); }
 #endif
   colour = vec4(c, 1.);
 }`;
@@ -400,7 +523,7 @@ void main() {
 // relief: grass, brush and rock with height, see relief.mjs. nearby: how far in
 // metres to look for things that hide the sky from leaves and ground, 0 for none.
 // later: leave the noise and shape textures empty until finish() is called, so the shaders can compile side by side first.
-export function programs(g, { planned = false, exactNoise = false, fullSeed = false, converge = false, relief = planned, nearby = planned ? 1.8 : 0, quiet = false, later = false, tune = {} } = {}) {
+export function programs(g, { planned = false, exactNoise = false, fullSeed = false, converge = false, relief = planned, nearby = planned ? 1.8 : 0, quiet = false, later = false, region = false, tune = {} } = {}) {
   const gl = g.gl;
   const noiseTex = g.tex(1024, 1024, gl.RGBA8, 0, true);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
@@ -420,7 +543,7 @@ export function programs(g, { planned = false, exactNoise = false, fullSeed = fa
     gl.deleteProgram(paint);
   }];
   const lookup = exactNoise ? '' : '#define CACHED_NOISE\n';
-  const defines = lookup + '#define PER_BUILDING_BURN\n' + (planned ? '#define PLANNED\n' : '') + (planned && relief ? '#define RELIEF\n' : '') +
+  const defines = lookup + (region ? '#define REGION\n' : '') + '#define PER_BUILDING_BURN\n' + (planned ? '#define PLANNED\n' : '') + (planned && relief ? '#define RELIEF\n' : '') +
     (nearby ? `#define NEARBY ${nearby.toFixed(3)}\n#define LEAF_DEPTH ${(tune.leaf ?? 3).toFixed(3)}\n` : '') +
     (fullSeed ? '#define FULL_SEED\n' : '') + `#define SHADOW_STEP ${(tune.shadow ?? .5).toFixed(3)}\n`;
   relief &&= planned;
@@ -444,15 +567,15 @@ export function programs(g, { planned = false, exactNoise = false, fullSeed = fa
       gl.generateMipmap(gl.TEXTURE_2D);
     });
   }
-  const ground = extra => g.prog(SCREEN, F + lookup + `#define RELIEF\n#define BLADES ${tune.blades ?? 1}\n` + (tune.lean === 0 ? '' : `#define LEAN ${(tune.lean ?? .6).toFixed(3)}\n`) + extra + SHADE + (exactNoise ? 'uniform sampler2D noiseTex;\n' : '') + GROUND + RELIEF + PAINT_RELIEF);
+  const ground = extra => g.prog(SCREEN, F + lookup + (region ? '#define REGION\n' : '') + `#define RELIEF\n#define BLADES ${tune.blades ?? 1}\n` + (tune.lean === 0 ? '' : `#define LEAN ${(tune.lean ?? .6).toFixed(3)}\n`) + extra + SHADE + (exactNoise ? 'uniform sampler2D noiseTex;\n' : '') + GROUND + RELIEF + PAINT_RELIEF);
   const trace = relief && g.prog(SCREEN, F + `#define SUN_STEPS ${tune.sunSteps ?? 2}\n#define STEPS ${(tune.steps ?? .8).toFixed(3)}\n#define sat(x) clamp(x, 0., 1.)\nuniform sampler2D noiseTex;\n` + RELIEF + TRACE);
-  const lit = only => g.prog(only ? LAYER : SCREEN, F + defines + `#define ONLY ${only}\n` + (quiet ? '#define QUIET\n' : '') + SHADE + SCORCH + GLOW + g.VOL + LIGHTING);
+  const lit = only => g.prog(only ? LAYER : SCREEN, F + defines + `#define ONLY ${only}\n` + (quiet ? '#define QUIET\n' : '') + SHADE + SCORCH + GLOW + g.VOL + (only === 4 ? RELIEF : '') + LIGHTING);
   const finish = () => { for (const draw of draws.splice(0)) draw(); };
   if (!later) finish();
   return {
     finish, trace, shapes, strokes: relief && g.prog(SCREEN, F + `#define LONG ${(tune.long ?? 4).toFixed(2)}\nuniform sampler2D noiseTex;\n#define sat(x) clamp(x, 0., 1.)\n` + RELIEF + STROKES),
     taper: relief && g.prog(SCREEN, F + TAPER), map: relief && ground('#define MAPPING\n'),
-    noiseTex, fixed: planned ? g.prog(PLACED, visibility(false, true, fullSeed)) : g.prog(BUILDING, visibility(false)),
+    noiseTex, fixed: planned ? g.prog(PLACED(region), visibility(false, true, fullSeed, region)) : g.prog(BUILDING, visibility(false)),
     moving: g.prog(FALL_VERTEX, visibility(true)),
     resolve: g.prog(SCREEN, F + (planned ? '#define PLANNED\n' : '') + (converge ? '#define CONVERGE\n' : '') +
       `#define STILL_LIMIT ${(tune.still ?? 2.5).toFixed(3)}\n#define TURN_LIMIT ${(tune.turn ?? 1.25).toFixed(3)}\n#define TURN_KEEP ${(tune.turnKeep ?? .7).toFixed(3)}\n` + RESOLVE),
@@ -460,7 +583,7 @@ export function programs(g, { planned = false, exactNoise = false, fullSeed = fa
     kinds: planned && g.prog(SCREEN, F + KINDS),
     shade: planned ? null : lit(0),
     // Ground, leaves and the rest apart, for towns.
-    sort: planned && g.prog(SCREEN, F + (relief ? '#define RELIEF\n' : '') + SORT),
-    litGround: planned && lit(1), litLeaves: planned && lit(2), litSolid: planned && lit(3),
+    sort: planned && g.prog(SCREEN, F + (relief ? '#define RELIEF\n' : '') + (region ? '#define REGION\n' : '') + SORT),
+    litGround: planned && lit(1), litLeaves: planned && lit(2), litSolid: planned && lit(3), litWater: region && lit(4),
   };
 }

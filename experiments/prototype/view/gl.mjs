@@ -7,8 +7,9 @@
 //  C  relief.mjs RELIEF: base() and mapped() read the ring of ground tiles, and a rough map of the region where a tile isn't there yet.
 //  D  orbit-shaders.mjs LIGHTING: sunlight() blends a near shadow map into one of the whole place. The moving-sun pair and the map for burning buildings are gone.
 //  E  orbit-shaders.mjs LIGHTING: the sky light does the same with two volumes.
+//  G  The depth-only program knows how big a plant is and which of its leaves are out, as the picture does. show: see SORTS in orbit-shaders.mjs.
 //  F  PAINT does the same for stored colour and slope. Flowers have a map of their own, so slope takes four bytes, not eight.
-import { Gpu } from '../../buildings/gpu.mjs'; import { FALL_VERTEX } from '../../buildings/fx-gl.mjs';
+import { Gpu } from '../../buildings/gpu.mjs'; import { FALL_VERTEX } from '../../buildings/fx-gl.mjs'; import { GROWN_DEPTH } from '../../buildings/orbit-shaders.mjs';
 
 const swap = (t, a, b) => { const n = t.split(a).length - 1; if (n !== 1) throw Error(`view/gl.mjs: a shader line it changes was found ${n} times, not once: ${a.slice(0, 90)}`); return t.replace(a, () => b); };
 const between = (t, a, z, b) => { const i = t.indexOf(a), j = t.indexOf(z, i); if (i < 0 || j < 0) throw Error(`view/gl.mjs: a shader part it changes is gone: ${a.slice(0, 90)}`); return t.slice(0, i) + b + t.slice(j); };
@@ -25,7 +26,7 @@ vec2 farOff(vec2 p) { return (p + farAt.xy) * farAt.zw; }`);
   return textureLod(heightFar, farOff(p), 0.).r;
 }`);
   if (f.includes('uniform sampler2D colourT, tiltT;')) { // F
-    f = swap(f, 'uniform sampler2D colourT, tiltT;', 'uniform sampler2D colourT, tiltT, bloomT, colourFar;\nuniform float crisp;');
+    f = swap(f, 'uniform sampler2D colourT, tiltT;', 'uniform sampler2D colourT, tiltT, bloomT, colourFar, sortT, sortFar;\nuniform float crisp, bloomNow;\nuniform vec3 tint[112];\nint sortAt = 0;');
     f = swap(f, 'layout(location=3) out vec4 colour;', 'layout(location=4) out float bloom;\nlayout(location=3) out vec4 colour;');
     f = swap(f, '  tilt = vec4(m.xy / m.z, flowering, 0.);', '  tilt = vec4(m.xy / m.z, 0., 0.);\n  bloom = flowering;');
     f = between(f, '  vec4 kept = textureLod(colourT,', '  vec3 c = kept.rgb', `  vec2 uv = (q.xy - mapAt.xy) * mapAt.z;
@@ -42,9 +43,13 @@ vec2 farOff(vec2 p) { return (p + farAt.xy) * farAt.zw; }`);
       kept.rgb = clamp(kept.rgb + (.33 * fine) * (kept.rgb - around * .25), 0., 1.);
     }
     lie = vec4(textureLod(tiltT, uv, 0.).xy, textureLod(bloomT, uv, 0.).r, 0.);
+    ivec2 whole = textureSize(sortT, 0);
+    sortAt = min(111, int(texelFetch(sortT, ivec2(mod(floor(uv * vec2(whole)), vec2(whole))), 0).r * 255. + .5));
   } else {
     vec2 pos = farOff(q.xy), e = 8. * farAt.zw;
     kept = textureLod(colourFar, pos, 0.);
+    ivec2 whole = textureSize(sortFar, 0);
+    sortAt = min(111, int(texelFetch(sortFar, clamp(ivec2(pos * vec2(whole)), ivec2(0), whole - 1), 0).r * 255. + .5));
     float z = textureLod(heightFar, pos, 0.).r;
     lie = vec4((z - textureLod(heightFar, pos + vec2(e.x, 0.), 0.).r) / 8.,
                (z - textureLod(heightFar, pos + vec2(0., e.y), 0.).r) / 8., 0., 0.);
@@ -63,8 +68,10 @@ const lighting = f => {
   f = swap(f, 'uniform mat4 sunM, sunM1, liveM;', 'uniform mat4 sunM, sunM2;');
   f = swap(f, 'uniform float sunBias, liveBias, blend, cell, floorZ;', 'uniform float sunBias, sunBias2, cell, cell2, floorZ, close;');
   f = swap(f, 'uniform vec3 sun, sun1, eye, right, vup, fwd, org, lo, sz, Lsun, Lsky;', 'uniform vec3 sun, eye, right, vup, fwd, org, lo, sz, lo2, sz2, Lsun, Lsky;');
-  f = between(f, 'float sunlight(vec3 p, vec3 n, int type) {', '#ifndef QUIET\n// Keep windows', `float sunlight(vec3 p, vec3 n, int type) { // D
-  float nl = sunN(type, dot(n, sun)), k = 0.;
+  f = between(f, 'float sunlight(vec3 p, vec3 n, int type) {', '#ifndef QUIET\n// Keep windows', `// Under a low sun the eye opens to what is lit: level ground, which the light only grazes, looks as bright as at noon beside the long blue shade.
+float bright(float nl) { return nl <= 0. ? 0. : pow(nl, mix(1., .46, smoothstep(.5, .16, sun.z))); }
+float sunlight(vec3 p, vec3 n, int type) { // D
+  float nl = bright(sunN(type, dot(n, sun))), k = 0.;
   if (nl <= 0.) return 0.;
   if (close > 0.) { vec2 e = abs((sunM * vec4(p, 1.)).xy); k = 1. - smoothstep(.9, .97, max(e.x, e.y)); }
   float a = k > 0. ? compareDepth(sunT, sunM, p + n * .06, sunBias) : 0.;
@@ -115,12 +122,19 @@ export class LiveGpu extends Gpu {
     for (const t of items.flat()) if (t?.storage) { this.textureBytes -= t.storage; t.storage = 0; }
     super.free(...items);
   }
+  // How many pictures the card still has in hand. Frames that each take a little too long pile up unseen, until the browser stops for a tenth of a second to
+  // let the card catch up; so extra work (new ground, new light) waits while more than two are outstanding.
+  fences = []; mark() { const { gl } = this; this.fences.push(gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)); gl.flush(); if (this.fences.length > 12) gl.deleteSync(this.fences.shift()); }
+  get behind() { const { gl, fences } = this; while (fences.length && gl.getSyncParameter(fences[0], gl.SYNC_STATUS) === gl.SIGNALED) gl.deleteSync(fences.shift()); return fences.length > 2; }
+  show = new Float32Array(12).fill(1); leafy = 0; bare = false; // leafy: which leaves are out, in steps, so that shadows know when to change
+  light(L) { return { Lsun: L.sun, Lsky: L.sky, Lx: [L.refl, L.lamp || 0, L.win || 0, L.occ || 0] }; }
   geometry(bytes) {
     if (bytes > 0) this.reserve(bytes);
     this.geometryBytes = (this.geometryBytes || 0) + bytes;
   }
   prog(v, f) {
     if (v === FALL_VERTEX || f.includes('edge, id.x == 0u ? 1. : 0., 1.)')) return null; // B
+    if (f.endsWith('void main() {}')) v = GROWN_DEPTH; // G
     if (f.includes('float base(vec2 p)')) f = relief(f);
     if (f.includes('float sunlight(vec3 p, vec3 n, int type)')) f = lighting(f);
     return this.later(v, f);
@@ -139,5 +153,6 @@ export class LiveGpu extends Gpu {
   sync() { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, this.target('sync', 1, 1).f); gl.clearBufferfv(gl.COLOR, 0, new Float32Array(4)); super.sync(); } // A
   // Copy a rectangle from one texture (or layer) to another of the same kind.
   blit(from, to, [x, y, w, h], [X, Y, W = w, H = h], z, Z, smooth) { const gl = this.gl, a = this.fbo([from], null, z), b = this.fbo([to], null, Z); gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, a); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, b); gl.blitFramebuffer(x, y, x + w, y + h, X, Y, X + W, Y + H, gl.COLOR_BUFFER_BIT, smooth ? gl.LINEAR : gl.NEAREST); gl.deleteFramebuffer(a); gl.deleteFramebuffer(b); }
+  draw(m) { if (!m.first || !m.count) return super.draw(m); const { gl } = this; gl.bindVertexArray(m.vao); gl.drawArraysInstanced(gl.TRIANGLES, m.first, m.n, m.count); }
   forget(...keys) { for (const k of keys) { const v = this.cache.get(k); if (!v) continue; this.free(v.f, v.t, v.z); this.cache.delete(k); } }
 }

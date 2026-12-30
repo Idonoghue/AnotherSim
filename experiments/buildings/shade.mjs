@@ -41,7 +41,7 @@ export function shade(m, px, py, pz, nx, ny, nz, seed, opts, o) {
     case 'road': k = .82 + .5 * (fbm(px * .4, py * .4, 1) - .35) + .3 * (h3(Math.floor(px * 6), Math.floor(py * 6), 1) - .5); break;
     case 'grass': { const f = fbm(px * .3, py * .3, 3); k = .45 + .8 * f + .55 * (h3(Math.floor(px * 5), Math.floor(py * 5), 2) - .4); const dry = clamp((fbm(px * .16, py * .16, 9) - .5) * 4 + opts.wild * 0 + (m.dry || 0)); r = lerp(r, r * 2.3, dry * .5); g = lerp(g, g * 1.25, dry * .5); break; }
     case 'dirt': k = .7 + .6 * fbm(px * .7, py * .7, 4) + .25 * (h3(Math.floor(px * 5), Math.floor(py * 5), 5) - .5); break;
-    case 'leaf': k = .5 + 1.0 * seed; r *= .8 + .5 * h3(Math.floor(seed * 999), 1, 1); break;
+    case 'leaf': if (seed < 0) seed = -seed % 1; k = .5 + 1.0 * seed; r *= .8 + .5 * h3(Math.floor(seed * 999), 1, 1); break;
     case 'wood': k = .75 + .4 * h3(Math.floor(u / .22), Math.floor(seed * 99), 2); break;
     case 'sign': { const a = fr(u / 1.1), w = fr(z / .9); if (wall && w > .3 && w < .72 && a < .72 && h3(Math.floor(u / .37), 3, Math.floor(seed * 99)) > .25) { r = lerp(r, .9, .85); g = lerp(g, .86, .85); b = lerp(b, .7, .85); } break; }
     default: if (LAID[m.type]) { LC[0] = r; LC[1] = g; LC[2] = b; k = laid(LAID[m.type], LC, wall ? u : px, wall ? z : py, fbm((wall ? u : px) * .5, (wall ? z : py) * .5, 71)); r = LC[0]; g = LC[1]; b = LC[2]; break; } k = 1 + .16 * (fbm(px * .8, py * .8, pz * .8) - .5);

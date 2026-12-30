@@ -9,7 +9,7 @@ export function patch(i, j, k, thin = 0, leaves = 1) {
 export function packMesh(s) {
   const buf = new ArrayBuffer(s.n * 60), f = new Float32Array(buf), u = new Uint32Array(buf), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], p = s.pos, n = s.n;
   for (let i = 0; i < n * 3; i++) { const o = i * 5, q = i * 3, t = i / 3 | 0; f[o + 3] = s.seed[t]; u[o + 4] = s.mat[t]; for (let a = 0; a < 3; a++) { const v = f[o + a] = p[q + a]; if (v < lo[a]) lo[a] = v; if (v > hi[a]) hi[a] = v; } }
-  const W = 1020, H = Math.ceil(s.mats.length * 3 / W), mats = new Float32Array(W * H * 4); s.mats.forEach((q, i) => mats.set([...q.c, TYPES.indexOf(q.type), q.age ?? .35, q.refl || 0, q.occ || 1, q.org[2], q.ivy || 0, q.soot || 0, q.dry || 0, q.old || 0], i * 12));
+  const W = 1020, H = Math.ceil(s.mats.length * 3 / W), mats = new Float32Array(W * H * 4); s.mats.forEach((q, i) => mats.set([...q.c, TYPES.indexOf(q.type), q.age ?? .35, q.refl || 0, q.occ ?? 1, q.org[2], q.ivy || 0, q.soot || 0, q.dry || 0, q.old || 0], i * 12));
   return { buf, n: n * 3, mats, lo, hi, masses: new Float32Array(s.masses.flat()) };
 }
 if (typeof WorkerGlobalScope !== 'undefined') onmessage = ({ data: { id, i, j, k, thin, leaves } }) => { const t = performance.now(), m = packMesh(patch(i, j, k, thin, leaves)); postMessage({ id, i, j, ...m, ms: performance.now() - t }, [m.buf, m.mats.buffer, m.masses.buffer]); };

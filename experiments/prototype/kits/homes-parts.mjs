@@ -1,7 +1,7 @@
 // Building parts for the 1904 homes and town buildings: walls with real openings, roofs, chimneys, doors, porches, signs.
 // Walls are single skins with reveals, not boxes, so a cottage stays cheap. Anything thin is one quad, so the scene's `thin` setting drops it.
 // Rule from the old kits: decay rolls use st.roll, never the form's own stream, or a building changes shape as it ages.
-import { faces } from '../../buildings/core.mjs'; import { srgb } from '../../buildings/shade.mjs'; import { emptied } from '../../buildings/ruin.mjs';
+import { faces } from '../../buildings/core.mjs'; import { srgb } from '../../buildings/shade.mjs'; import { emptied } from '../../buildings/ruin.mjs'; import { Years } from './years.mjs';
 export { faces, srgb };
 export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t;
 
@@ -12,7 +12,7 @@ export const HEX = {
 };
 // Years and neglect are different things. raise.mjs gives an age worked out from the date alone; a lived-in house is kept up, so only part of it counts as wear.
 export function settle(st, tough = 1, care = .5) {
-  st.trash = 0; st.tags = 0; st.buff = 0; const yrs = st.built != null && st.year != null ? Math.max(0, st.year - st.built) : 30, up = st.hist(); // no plastic bags, sofas or paint
+  st.trash = 0; st.tags = 0; st.buff = 0; const yrs = st.built != null && st.year != null ? Math.max(0, st.year - st.built) : 30, up = st.hist(); st.years = new Years(st, Math.floor(up * 1e9)); // no plastic bags, sofas or paint
   if (st.empty > 0) Object.assign(st, emptied(st.empty, tough));
   else { const given = Math.min(.9, Math.max(.05, yrs / 80)); if (st.age == null || (st.built != null && Math.abs(st.age - given) < 1e-6)) st.age = clamp(.1 + (.06 + .3 * (1 - care)) * up + yrs * .0016, .06, .48); if (st.ruin > .05) { st.age = Math.max(st.age, .8); st.wild = 1; st.vac = 1; st.boarded ??= .4; st.occ ??= 0; } }
   st.old = clamp(yrs / 75); if (st.vac && !st.wild) st.wild = .5; st.wild ||= 0; st.boarded ||= 0; return st;
@@ -99,8 +99,8 @@ export function chimney(s, m, r, x, y, z0, z1, n = 2, along = 'x', o = {}) {
 export function attic(f, m, r, u, v, w, h, o = {}) { flat(f, u - w / 2 - .1, u + w / 2 + .1, v - .1, v + h + .1, .025, o.frame ?? m.trim); flat(f, u - w / 2, u + w / 2, v, v + h, .04, m.glass, r()); flat(f, u - .035, u + .035, v, v + h, .05, m.sash); flat(f, u - w / 2, u + w / 2, v + h * .5 - .035, v + h * .5 + .035, .05, m.sash); }
 // Dormer through an eave or on a slope. side as in lean().
 export function dormer(s, m, r, st, x, y, z, w, h, dp, side, o = {}) {
-  s.push(x, y, 0, side); const q = o.wall ?? m.wall, F = faces(s, -w / 2, 0, w / 2, dp), H = { u0: .2, u1: w - .2, v0: z + .2, v1: z + h - .1 }; skin(F[0], z, z + h, q, [H]); light(F[0], m, r, st, H, { sill: 0, ...o.o, t: .06 }); flat(F[1], 0, dp, z, z + h, 0, q); flat(F[3], 0, dp, z, z + h, 0, q);
-  if (o.kind === 'shed') slab(s, [-w / 2 - .15, -.2, z + h], [w / 2 + .15, -.2, z + h], [w / 2 + .15, dp, z + h + dp * .25], [-w / 2 - .15, dp, z + h + dp * .25], o.roof ?? m.roof, m.trim, .1); else gable(s, m, -w / 2, 0, w / 2, dp, z + h, w * (o.pitch ?? .42), 'y', { ends: [.2, 0], eave: .16, gables: [1, 0], wall: o.gw ?? q, roof: o.roof, bare: [1], edge: o.edge, barge: .06 }); s.pop();
+  s.push(x, y, 0, side); const q = o.wall ?? m.wall, F = faces(s, -w / 2, 0, w / 2, dp), H = { u0: .2, u1: w - .2, v0: z + .2, v1: z + h - .1 }; skin(F[0], z, z + h, q, [H]); light(F[0], m, r, st, H, { sill: 0, ...o.o, t: .06 }); { const c = o.cheek ?? q; flat(F[1], 0, dp, z, z + h, 0, c); flat(F[3], 0, dp, z, z + h, 0, c); } // cheek: the sides, slate-hung on a slate roof
+  if (o.kind === 'shed') slab(s, [-w / 2 - .15, -.2, z + h], [w / 2 + .15, -.2, z + h], [w / 2 + .15, dp, z + h + dp * .25], [-w / 2 - .15, dp, z + h + dp * .25], o.roof ?? m.roof, m.trim, .1); else gable(s, m, -w / 2, 0, w / 2, dp, z + h, w * (o.pitch ?? .42), 'y', { ends: [.2, 0], eave: .16, gables: [1, 1], walls: [undefined, o.roof ?? m.roof], wall: o.gw ?? q, roof: o.roof, bare: [1], edge: o.edge, barge: .06 }); s.pop(); // closed behind with roof, or where the ridge stops short of the slope its pale underside shows
 }
 // Porches: hood (two brackets), post (open on posts), box (closed in), veranda along a wall.
 export function porch(s, m, r, st, kind, x, y, g, o = {}) {

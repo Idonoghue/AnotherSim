@@ -4,11 +4,12 @@
 import * as R from '../record.mjs'; import { fits, homesIn } from '../raise.mjs';
 import { GOODS, WAYS, LAND, DIG, recipe, sum, r2, clamp, pay, account, news, nameOf, lend as lendTo, repayLoan, owed, free, copyDebts } from './money.mjs';
 import { HOUSE, KIT, houseCost, sizeOf, row, localPoly, plotPrice, landRent, letIn, site, suited, begin, shut, shutPrice, shopLet } from './index.mjs';
+import { stalls } from './market.mjs';
 let extend = null; try { ({ extend = null } = await import('../world/extend.mjs')); } catch { /* no surveyor: layOut says so */ }
 
 const US = 'administration', pounds = x => '£' + Math.round(x).toLocaleString('en-GB'), no = why => ({ why, no: true }), cash = w => w.parties[US].cash, num = x => typeof x === 'number' && Number.isFinite(x);
 const USE = { cottage: 'home', villa: 'home', terrace: 'home', shop: 'shop', inn: 'inn', church: 'civic', school: 'civic' }, A = s => /^[aeiou]/.test(s) ? 'an ' + s : 'a ' + s;
-const busy = (w, plot) => w.econ.sites.some(s => s.plot === plot), at = (w, p) => w.places[p.place].name;
+const busy = (w, plot) => w.econ.sites.some(s => s.plot === plot), at = (w, p) => w.places[p.place].name, at_ = (w, id) => w.places[id].name;
 // A plot we may put something on
 function ground(w, id) {
   const p = w.plots[id]; if (!p || p.gone != null) return no('There is no such plot'); if (p.building) return no('Something already stands there'); if (busy(w, id)) return no('Somebody is already building there');
@@ -114,6 +115,11 @@ const plans = {
     if (!(rate >= 0 && rate <= 2)) return no('Rates are set between nothing and two pounds in the pound'); const E = w.econ, f = sum(Object.entries(E.flows).filter(([k]) => k.endsWith('>administration>rates')).map(([, x]) => x)), would = E.rates ? f / E.rates * rate : 0;
     return { cost: 0, rate, 'comes in now': r2(f), 'would come in': r2(would), why: `Everybody pays ${Math.round(rate * 100)}p on each pound of rent, and it was ${Math.round(E.rates * 100)}p. It comes out of what homes spend, what shopkeepers live on and what works clear. Where a home comes to cost too much, families share or move, and then rents fall and landlords stop mending`, do: () => { const was = E.rates; E.rates = rate; if (Math.abs(was - rate) > .004) news(w, `Rates go ${rate > was ? 'up' : 'down'} from ${Math.round(was * 100)}p to ${Math.round(rate * 100)}p in the pound`); return {}; } };
   },
+  // { due } pounds a month for a pitch in the market
+  dues(w, { due } = {}) {
+    const M = w.econ.market, at = M && Object.entries(M.at)[0]; if (!at) return no('There is no market to charge for'); if (!(due >= 0 && due <= 5)) return no('A pitch lets for something between nothing and five pounds a month'); const [place, q] = at, s = stalls(w, place, { due, pitches: q.pitches }), money = x => { const d = Math.round(x * 240), s = Math.floor(d / 12); return s >= 20 ? `£${Math.floor(s / 20)}${s % 20 ? ` ${s % 20}s` : ''}` : d % 12 ? `${s ? s + 's ' : ''}${d % 12}d` : `${s}s`; };
+    return { cost: 0, due: r2(due), 'pitches taken now': q.taken, 'would be taken': s.taken, 'comes in now': r2(q.dues || 0), 'would come in': r2(s.taken * due), why: `Everybody with a pitch in ${at_(w, place)} market pays ${money(due)} a month, and it was ${money(M.due)}. ${due > M.due + .001 ? 'Those who clear least stay at home, and the rest have more custom each' : due < M.due - .001 ? 'More of those who could only just make it pay will come, and share the same custom' : 'Nothing changes'}`, do: () => { const was = M.due; M.due = r2(due); if (Math.abs(was - due) > .004) news(w, `A pitch in ${at_(w, place)} market goes ${due > was ? 'up' : 'down'} from ${money(was)} to ${money(due)} a month`, { place, building: q.building }); return {}; } };
+  },
   // { roads } pounds a month on keeping roads up. Clerks, water men and teachers can't be cut by choice here, only lost by not paying them
   spend(w, { roads } = {}) { const E = w.econ; if (!(roads >= 0)) return no('Say how much a month'); return { cost: 0, 'a month': r2(roads), 'needed to hold them': E.roadsNeed, why: roads < E.roadsNeed * .8 ? 'The roads will wear, and every load will cost more to move' : roads > E.roadsNeed * 1.2 ? 'The roads will get better, slowly' : 'The roads will stay about as they are', do: () => { E.budget.roads = roads; return {}; } }; },
   // { road, mode: 'metalled' or 'road' }
@@ -136,4 +142,4 @@ export const ACTS = Object.keys(plans);
 export function quote(w, act, args = {}) { if (!plans[act]) return { ok: false, why: `Nobody here knows how to ${act}` }; const { no: refused, do: go, ...q } = plans[act](w, args); return { ok: !refused, ...q }; }
 function carryOut(w, act, args = {}) { const q = plans[act](w, args); if (q.no) return { ok: false, why: q.why }; const done = q.do() || {}; copyDebts(w); return done.ok === false ? done : { ok: true, why: q.why, cost: q.cost, ...done }; }
 const act = k => (w, args) => carryOut(w, k, args);
-export const build = act('build'), layOut = act('layOut'), borrow = act('borrow'), repay = act('repay'), demolish = act('demolish'), buyLand = act('buyLand'), offerLand = act('offerLand'), lend = act('lend'), give = act('give'), buyWorks = act('buyWorks'), reopen = act('reopen'), closeWorks = act('closeWorks'), relief = act('relief'), rates = act('rates'), spend = act('spend'), road = act('road'), mend = act('mend');
+export const build = act('build'), layOut = act('layOut'), borrow = act('borrow'), repay = act('repay'), demolish = act('demolish'), buyLand = act('buyLand'), offerLand = act('offerLand'), lend = act('lend'), give = act('give'), buyWorks = act('buyWorks'), reopen = act('reopen'), closeWorks = act('closeWorks'), relief = act('relief'), rates = act('rates'), dues = act('dues'), spend = act('spend'), road = act('road'), mend = act('mend');
