@@ -319,6 +319,22 @@ Again on 7a4c576, with the Mac thread's `share()` (plain page):
 
 `share()` does what it should on this card. At 720p it settles at 7, its most. At 1080p, with the picture at full size, it stands at its floor of 3 all the time; with a softer picture between 3.5 and 7. A floor of 1.5, tried twice each at full size over 24 s: gaps over 34 ms 123 and 125 instead of 160 and 164, over 50 ms 13 and 23 instead of 21 and 33, but up to 46 pieces of light waiting instead of 28. A small gain for light that comes later, so I left it. About three in four of those gaps come in frames without any slice of light: what holds 1080p up is the size of the picture, see 12.
 
+## New windows, roof tints and pasture (817fb87), on Windows
+
+Before is 5647ba9. Old and new took turns, with another project's tests on the processor, so the starts scatter by up to 4 s.
+
+| | before | now |
+|---|---|---|
+| `litSolid` compiled by Direct3D, alone, s (4 each) | 3.8 (3.7 to 3.9) | 4.2 (3.8 to 4.3) |
+| `litWalls`, s (2 each) | 2.8 | 2.9 |
+| Marrable on show, new browser, everything drawn, s (5 each) | 12.1 (10.0 to 13.4) | 12.9 (10.1 to 13.8) |
+| Marrable near (12 px a metre), June, 1080p: `litSolid`, ms | 4.0 | 4.8 |
+| the same, all passes, ms | 19.3 and 19.5 | 20.2 and 20.6 |
+| middle (5 px a metre): `litSolid`, ms | 3.3 | 4.2 |
+| the same, all passes, ms | 23.3 | 23.9 and 24.3 |
+
+The other lit passes cost what they did. The ground's own pass costs 0.15 ms more near. The start hasn't grown by more than a second, so nothing was changed. test-play and test-ways pass.
+
 ## Two places drawn at once, the farms kept in a file, helper workers (88cc24b), on Windows
 
 Seconds from `node page/serve.mjs --trial` with nothing there: no region, no drawings, a new browser, 1280 x 720. Two runs.

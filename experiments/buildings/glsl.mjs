@@ -124,7 +124,8 @@ const vec3 SKY = vec3(.62, .72, 1.);
 vec3 skyLight(float S, float nz) { float up = (1. + nz) * .5; S = clamp(S, 0., up); return S * SKY + (up - S) * BLK + (1. - up) * GND; }
 vec3 mirror(vec3 f, vec3 n, vec3 p, float refl, float open) { float d = 2. * dot(f, n), F = refl + (1. - refl) * pow(1. - abs(d * .5), 4.) * .6, q = mix(.3, .42 + p.z * .012 + fbm((p.x + p.y) * .05, p.z * .045, 3.) * .9, open); return F * q * vec3(.5, .68, .92); }
 float sunN(int T, float nl) { return T == 12 ? abs(nl) * .5 + .32 : nl; }
-float grime(int T, float age, float open) { return T == 12 ? 1. : 1. - .38 * age * (1. - open); }
+// The newer materials (stuff.mjs) keep the way their grain runs where walls keep their years, so what comes in as age may be anything up to 7: without a limit boards lying at some angles turned black.
+float grime(int T, float age, float open) { if (T > 30) age = min(age, 1.3); return T == 12 ? 1. : 1. - .38 * age * (1. - open); }
 `;
 // Fire damage. burn: where it started and how far it has reached, in the building's own coordinates. It climbs fast and creeps down slowly.
 export const SCORCH = `

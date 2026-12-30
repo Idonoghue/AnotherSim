@@ -83,7 +83,7 @@ export function northlight(c, b, k, rise, axis = 'x', face = 1, o = {}) {
   for (let i = 0; i < n; i++) { const e = face > 0 ? b0 + (i + 1) * d : b0 + i * d, l = face > 0 ? e - d : e + d, t = face > 0 ? e - g : e + g, top = h + rise; // l low edge, t ridge, e foot of the glass
     s.quad(Q(a0, l, h), Q(a1, l, h), Q(a1, t, top), Q(a0, t, top), mat); s.quad(Q(a0, e, h), Q(a1, e, h), Q(a1, t, top), Q(a0, t, top), m.white);
     for (let j = 0; j < N; j++) { const u = a0 + (a1 - a0) * (j + .06) / N, v = a0 + (a1 - a0) * (j + .94) / N, p = (a, q) => Q(a, e + (t - e) * q + face * .05, h + rise * q + .02); s.quad(p(u, .16), p(v, .16), p(v, .9), p(u, .9), m.glass, r()); }
-    strut(s, Q(a0, t, top + .04), Q(a1, t, top + .04), .26, .16, m.ridge); strut(s, Q(a0, e, h + .08), Q(a1, e, h + .08), .3, .16, m.iron); // ridge and valley gutter
+    strut(s, Q(a0, t, top + .04), Q(a1, t, top + .04), .26, .16, m.crest ??= m.M('plain', 0x5b5854, { skin: SKIN.stone, age: .45 })); /* a crest of short grey pieces, jointed and weathered like the slates */ strut(s, Q(a0, e, h + .08), Q(a1, e, h + .08), .3, .16, m.iron); // ridge and valley gutter
     for (const a of [a0, a1]) { s.tri(Q(a, l, h), Q(a, e, h), Q(a, t, top), wall); strut(s, Q(a, l, h + .06), Q(a, t, top + .06), .34, .16, m.trim); } }
   s.mass(b.x0 + 1, b.y0 + 1, h - .2, b.x1 - 1, b.y0 + (b.y1 - b.y0) * .38, h + rise * .5);
 }
