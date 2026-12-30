@@ -1,0 +1,174 @@
+# Speed on Windows: report
+
+Kept up to date by the performance thread on the ASUS, on the branch `speed-asus`. The brief is `SPEED-WINDOWS.md`.
+
+**Where it stands (30 December 2026):** the game runs on Windows as it is. Nothing in it had to be mended. Two improvements are in, both with the same picture: the ground's colour in winter costs a third of what it did, and Marrable is on show 7 to 9 s after the page opens where it took 20 to 29.
+
+## Improvements
+
+### 1. The ground's colour in winter
+
+Milliseconds at 1920 x 1080, before and after:
+
+| | December: ground's colour | December: a whole still frame |
+|---|---|---|
+| Marrable, middle | 6.3 to 3.2 | 42.4 to 38.8 |
+| Marrable, far | 8.5 to 3.8 | 45.0 to 39.6 |
+| Holm Weir, middle | 5.5, after not measured | 40.6 to 36.3 |
+| Holm Weir, far | 8.9, after not measured | 55.8 to 46.6 |
+| Stennet, middle | 10.1 to 3.3 | 67.4 to 56.3 |
+| Stennet, far | 9.7 to 3.5 | 65.6 to 54.2 |
+
+- **Cause, proved:** nearly all of it was one read of the noise picture, the finest one, for the small unevenness in frost, snow and wet. From one pixel to the next it lands 6 to 22 texels further on, so the card fetched fresh memory every time. Taking out that one read took away 6.7 of the 8 ms.
+- **Mended:** the two noises have a picture of their own with one byte a texel instead of four, the noise has smaller copies stored with it, and winter reads each noise only where it can change the answer. The smaller copies are never shown. The driver reads the full one faster when they exist, about twice as fast. Why, I don't know.
+- Light on leaves and walls reads the same noise, and got 1 to 3 ms quicker in Stennet too. June gains 1 to 3 ms in Stennet and at most 2 in the other two.
+- **The same picture:** 18 views (three places, three zooms, June and December, 11:30) before and after: not one pixel differs. With frost and snow at 08:00 in January and February, Stennet's middle view has no pixel different either. The far view differs by at most 7 steps of 255, where two runs of the old code differ by up to 5.
+- The two pictures take 2.3 MB where the old one took 4.
+- **Tried and left:** an averaged copy of the finest noise saves another 0.8 ms but changes the picture a little.
+
+### 2. The first start
+
+| | before | after |
+|---|---|---|
+| Page open to Marrable on show, new browser | 20.3, 25.3, 29.2 s | 7.3, 8.7 s |
+| The same, browser that has been here before | 18.3 s | 6.2 s |
+| Longest freeze at the first picture | 3.1 to 3.3 s | 0.1 to 0.2 s |
+| Longest freeze before it, a notice on show | 7.4 and 8 s | 0.3 to 0.45 s |
+
+It was the shaders. Chrome's own trace names them:
+
+- **One that is never used.** `gbufP` belongs to the baker. The game compiled it at every start and waited for it: 12 s of Direct3D's time, some 7 of them with nothing else left to wait for. Now it's compiled when a baker first asks for it.
+- **The ground painter was compiled again and again.** Direct3D gets a shader ready to one side only for its *first* output. A shader with more is compiled again from nothing at its first drawing, in the one thread that also puts every picture on the screen. The painter has six outputs: 7 to 12 s. Then once more for its colour alone: the freeze at the first picture. Chrome doesn't store these versions, so a browser that had been here before froze just as long. Now there are three shaders with one output each: everything but the height packed into one whole-number picture, the height, and the colour alone. A fourth, tiny one unpacks.
+- **The place waited for all shaders.** Now it's set out and lit while the two big ones compile.
+- **Each shader's first drawing** takes the driver 10 to 300 ms, and they all fell into the first picture. Now each is drawn with once beforehand, one at a time, without working out a pixel (`view/warm.mjs`).
+- **The same picture:** of 746,496 ground texels painted both ways, 62 differ in one of their values, by one step of 255. Height, slope and sort of ground are equal to the bit. In 18 views (three places, three zooms, June and December, without smoke) the average difference is at most .001 of a step. Single pixels differ by up to 27, on edges where one step tips a blade of grass over. One view, whichever comes first after the start, differs by .026 because the light round it was made for another spot. Taken second it's the same.
+- Smoke was left out of the comparison: which works smoke depends on when their month was worked out, and that comes at another moment now.
+- After both changes `test-play`, `test-act`, `test-days`, `test-panels`, `test-hard`, `test-works`, `test-travel`, `test-news`, `life/test-build` and `world/test` pass. A row of four houses baked with `gpu-run.mjs row` is the same byte for byte.
+- Painting a tile of ground got a little quicker by the way: 0.84 to 0.62 ms close up, 0.35 to 0.30 further out.
+- **What is left:** the ground painter still compiles for 5 s, but the place itself is ready at about the same moment. To gain more, both would have to get quicker.
+
+### 3. The ground, traced, and grass strokes
+
+Milliseconds for tracing at 1920 x 1080, before and after:
+
+| | |
+|---|---|
+| Marrable, middle, December | 6.3 to 2.9 |
+| Marrable, far, December | 9.1 to 3.6 |
+| Stennet, near, December | 5.2 to 2.5 |
+| Stennet, far, June | 6.0 to 3.1 |
+
+- **Cause, proved:** each ray asks for the height of the grass up to 30 times, and each time it read the picture of small shapes twice, from two sizes, four bytes a texel.
+- **Mended:** the second read was for brush. A region has none, since its bushes are plants, and its share is stored as 0 (counted: 0 of all texels in Marrable, Stennet and the country). It isn't read any more. The first needs only the tufts, so they have a picture of their own with one byte a texel. And the height where the ray ends is kept instead of worked out again.
+- **The same picture:** 18 views, June and December: not one pixel differs.
+- **Grass strokes** cost a sixth to a fifth less, for example 6.2 to 5.2 ms in Stennet's middle view in December and 4.8 to 3.9 in Marrable's. First all 25 strokes that stand near a pixel are checked in one go, then only the few that could touch it are looked at closely. In the 18 views one value differs, by one step of 255.
+- **Light on walls stays as it is.** Four fifths of it is the look of slates, bricks and boards: roofs alone are 2 of 6.9 ms close up in Marrable. I found nothing there that is worked out for nothing, and the look is finished.
+- **Tried, and no use:** asking only one of the two shadow maps and sky volumes (no difference at all), throwing strokes out one by one (a sixth *slower*: on this card a branch costs more than the sums it saves). Neither the ground's colour nor the averaging of frames has a single thing that stands out.
+- The card's whole frame now, all passes added up: Stennet in December 27.3, 46.6 and 39.2 ms (near, middle, far; 59.3 and 54.8 at the start for the last two), Marrable 20.7, 26.6 and 23.5 (36.0 and 35.1 at the start).
+- If brush ever comes back to the ground of a region, `parts()` in `relief.mjs` must read it again: look for `#ifdef REGION`.
+
+## The machine
+
+| | |
+|---|---|
+| Laptop | ASUS Zenbook A14 (UX3407QA), Windows 11 Home |
+| Processor | Snapdragon X Plus X1P42100, 8 cores (ARM) |
+| Graphics | Adreno X1-45, built into the processor. There is no second card |
+| What the browser uses | That card, through Direct3D 11. The same with and without a window, and without the test-only flag `--ignore-gpu-blocklist` |
+| Memory | 16.8 GB, 4.5 to 5.5 GB free, shared with the graphics |
+| Screen | 1920 x 1200, 60 Hz |
+| Browser, Node | Chrome 159 and Node 22.17, both for ARM |
+| Power | On mains all the time, plan "Balanced". **On battery: not measured**, it can't be unplugged from here |
+
+## Making it run
+
+- `serve.mjs`, the baker and the tests' way of finding Chrome all work unchanged.
+- The region takes 10 s and the six places 47 s together (Marrable 12 s), once.
+- Tests that pass: `test-play`, `test-act`, `test-days`, `test-panels`, `test-hard`, `test-works`, `test-travel`, `test-news`, `world/test`, `world/test-extend`, `sim/check`, `life/test-build`, `life/test-works`.
+- Two don't. The coordinator knows both, neither is Windows, and they are being mended on the Mac:
+  - `test-paper` stops after four long letters, because the page has no letter where the test looks for one.
+  - `life/test-life` finds two carts too close to each other ("carts keep clear of each other"). Everything else in it passes.
+- Not run: `test-film`, `test-slow`, `test-years`.
+
+## How it was measured
+
+`page/measure.mjs` is new and does all of it: `node gpu.mjs node page/measure.mjs frames | passes | months | start | card | shots`. Its first lines say what each does.
+
+- **Still**: a frame that waits until the card has finished, at full render scale. **Moving**: the same while the picture slides 9 pixels a frame.
+- Seen from the middle of each place at 11:30: near 12, middle 5 and far 1.4 pixels a metre.
+- The picture is a strip lower than the window, because of the bar: 1280 x 668 and 1920 x 1028.
+- Three rounds, in turn, median given. Rounds differ by 2 to 5 per cent here, now and then by 10.
+- These frames wait for the card. In play the processor and the card work side by side, so real frames come a little sooner than the table says. 16.7 ms is 60 frames a second, 33 ms is 30.
+- The time for each pass comes from the card's own timer, and is without the processor's share.
+
+## A frame, in milliseconds, before any change
+
+| place | zoom | June 720p still / moving | December 720p still / moving | June 1080p still / moving | December 1080p still / moving |
+|---|---|---|---|---|---|
+| Marrable | near | 14.5 / 14.1 | 14.2 / 14.8 | 30.4 / 30.6 | 31.8 / 31.3 |
+| | middle | 17.9 / 18.2 | 21.0 / 21.1 | 36.1 / 35.9 | 42.4 / 42.5 |
+| | far | 17.8 / 17.7 | 21.1 / 21.3 | 36.6 / 37.1 | 45.0 / 49.1 |
+| Holm Weir | near | 15.1 / 14.9 | 16.0 / 16.3 | 31.4 / 32.7 | 35.2 / 34.9 |
+| | middle | 17.0 / 17.5 | 19.8 / 20.2 | 35.9 / 35.2 | 40.6 / 40.4 |
+| | far | 19.1 / 18.8 | 23.8 / 23.3 | 42.3 / 42.1 | 55.8 / 54.7 |
+| Stennet | near | 15.1 / 14.8 | 16.5 / 16.2 | 34.6 / 34.2 | 39.4 / 39.6 |
+| | middle | 20.7 / 20.9 | 28.7 / 28.9 | 44.5 / 44.5 | **67.4 / 66.9** |
+| | far | 23.3 / 23.4 | 33.0 / 33.6 | 46.2 / 46.0 | **65.6 / 66.4** |
+
+The processor's share is 1 to 4 ms at 720p, and up to 7 ms in the far view at 1080p. The card is what holds it up. The game lowers its render scale by itself when frames are slow, so in play the worst of these show as a softer picture rather than as 15 frames a second.
+
+## Where the card's time goes, 1920 x 1080
+
+| view | sum | shapes | ground colour | grass and ground, traced | grass strokes | light on walls and roofs | light on leaves | averaging | the rest |
+|---|---|---|---|---|---|---|---|---|---|
+| Marrable near, June | 23.3 | 2.6 | 1.6 | 3.1 | 1.9 | 8.2 | 0.2 | 2.3 | 3.4 |
+| Marrable middle, December | 36.0 | 5.2 | 6.3 | 6.3 | 4.8 | 6.1 | 0.8 | 2.3 | 4.2 |
+| Marrable far, December | 35.1 | 6.2 | 8.5 | 9.1 | 0 | 2.1 | 1.7 | 2.3 | 5.2 |
+| Holm middle, December | 34.2 | 5.1 | 5.5 | 5.8 | 4.4 | 5.6 | 0.7 | 2.4 | 4.7 |
+| Holm far, December | 44.2 | 12.8 | 8.9 | 8.8 | 0 | 2.1 | 3.8 | 2.4 | 5.4 |
+| Stennet middle, June | 37.9 | 17.6 | 2.0 | 3.7 | 4.4 | 2.4 | 2.4 | 2.4 | 3.0 |
+| Stennet middle, December | 59.3 | 21.8 | 10.1 | 5.4 | 6.2 | 5.7 | 3.7 | 2.4 | 4.0 |
+| Stennet far, December | 54.8 | 20.1 | 9.7 | 8.4 | 0 | 3.0 | 6.5 | 2.4 | 4.7 |
+
+- **Woods are dear in every season** because of their shapes: 18 to 22 ms of the frame at 1080p.
+- **Winter's extra is mostly not the twigs.** Of the 21 ms that December adds in Stennet at middle zoom, the ground's colour takes 8, the shapes 4, light on walls and roofs 3, strokes 2, traced ground 2, leaves 1.
+- **The twigs' shadows cost nothing in a still picture.** The shadow maps are stored and aren't drawn again each frame. So that suspect is cleared, at least here.
+
+## While months fly past
+
+Fastest speed, 20 to 25 s, as a player sees it.
+
+| | typical gap | slowest 1 in 20 | worst | over 50 ms | render scale |
+|---|---|---|---|---|---|
+| Marrable, 720p | 16.7 | 33.3 | 67 | 3 of 1341 | 0.85 |
+| Holm, 720p | 16.7 | 33.3 | 34 | 0 of 1097 | 1 |
+| Stennet, 720p | 16.7 | 33.4 | 83 | 4 of 958 | 1 |
+| Marrable, 1080p | 33.4 | 50.1 | 100 | 52 of 526 | 1 |
+
+Working out a month takes 9 to 11 ms, 23 at worst.
+
+## Starting and travelling, before any change
+
+| | |
+|---|---|
+| Page open to Marrable on show, new browser | 20 to 29 s (25.3, 29.2, 20.3) |
+| The same, browser that has been here before | 18.3 s (one run) |
+| Longest freeze on the way | 3.1 to 3.3 s at the first picture, every time. A new browser had another of 8 s in one run |
+| Jump to another place | Holm 2.7 to 6.2 s, Stennet 2.1 to 2.5 s, Marrable 3.7 s |
+| Walk from Holm to Marrable | 17 ms typical, 27 slowest 1 in 20, 172 worst, 5 gaps over 50 ms |
+| Graphics memory, by our own count | 316 to 646 MB, 598 at most during the start |
+| Graphics memory, by Windows' count | 1,770 MB for the whole browser after visiting three places |
+
+## What comes next, worst first
+
+1. Graphics memory: 1,750 MB by Windows' count, 400 to 600 by ours.
+2. Shapes in the woods, near half the frame in Stennet: a proposal only.
+3. Gaps while months pass at 1080p.
+
+## For the coordinator
+
+- Files touched so far: `page/drive.mjs` (three new options, nothing else changed: `headed`, `plain`, `profile`), the new `page/measure.mjs`, and for the ground `buildings/orbit-shaders.mjs`, `relief.mjs`, `gpu.mjs` and `view/gl.mjs`.
+- **Sixteen pictures is the most one shader can read here, and two are full: the ground (`ground`) and the water (`litWater`).** One more picture in either and it won't compile on this card. The view now stops with a message that names the pictures when a program reads more than sixteen, on any machine, so every test that opens the 3D view finds it.
+- **A shader with several outputs costs a second compile on Windows, at its first drawing.** Small ones take 40 to 200 ms and are now drawn with beforehand. A big one should have a single output. A new program in `stage.mjs` belongs in the list in `warm()`, or its first drawing holds up the picture.
+- For the start: `buildings/gpu.mjs`, `relief.mjs`, `orbit-shaders.mjs`, and in `view/` the new `warm.mjs`, `stage.mjs`, `light.mjs`, `index.mjs`, `gl.mjs` and one line of `town.mjs`. While it waits for the big shaders the notice says "Preparing to draw Marrable". Change the words as you like: `load()` in `view/index.mjs`.
+- Windows gives the browser three times the graphics memory we count ourselves. The cap of 1,536 MB in `view/gl.mjs` doesn't see that.

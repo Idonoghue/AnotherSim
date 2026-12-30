@@ -4,7 +4,7 @@ import { SHADE, SCORCH } from './glsl.mjs';
 import { FALL_VERTEX, GLOW } from './fx-gl.mjs';
 import { GROUND } from './ground-gl.mjs';
 import { SIZES } from './leaf.mjs'; import { WATER } from './water.mjs'; import { CLUSTERS, CORNER, CUT, CELL } from './cluster.mjs'; export { SIZES, SORTS, leafSeed } from './leaf.mjs';
-import { PAINT as PAINT_RELIEF, RELIEF, SHAPES, STROKES, TAPER, TRACE } from './relief.mjs';
+import { PAINT as PAINT_RELIEF, RELIEF, SHAPES, SPLIT, STROKES, TAPER, TRACE } from './relief.mjs';
 
 const V = '#version 300 es\nprecision highp float; precision highp int;\n';
 const F = V + 'precision highp sampler2D; precision highp sampler2DShadow; precision highp usampler2D; precision highp sampler3D;\n';
@@ -43,7 +43,8 @@ float sized(float a) { return SIZES[clamp(int(a * .15915494 + .0002), 0, 7)]; }
 `;
 export const CUT_DEPTH = F + CUT + 'flat in float whole; in vec3 card; void main() { if (whole < .5) cluster(card, .12 + .7 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))); }';
 export const GROWN_DEPTH = V + GROWN + CORNER + `flat out float whole; out vec3 card; layout(location=0) in vec3 pos; layout(location=1) in float seed; layout(location=3) in vec4 at; uniform mat4 M;
-void main() { whole = 1.; card = vec3(0.); if (gone(seed)) { gl_Position = vec4(2., 2., 2., 1.); return; } if (seed < 0.) { card = cardOf(seed); whole = card.z < 0. ? 1. : 0.; } vec2 r = at.w == 0. ? vec2(1., 0.) : vec2(cos(at.w), sin(at.w)); vec3 q = pos * sized(at.w); gl_Position = M * vec4(vec3(r.x * q.x - r.y * q.y, r.y * q.x + r.x * q.y, q.z) + at.xyz, 1.); }`;
+// The dark inside of a crown or hedge (SOLID, bit 16 of the seed) throws no shadow of its own: it is a plain polygon, and showed as squares in the shade. The cards on it do. The lump that stands for a whole tree in the rough map and for the sky is solid too, but lighter (lump() in greenery.mjs: .3 and up, cores below .2), and must stay.
+void main() { whole = 1.; card = vec3(0.); if (gone(seed) || seed < 0. && (int(-seed) & 65536) != 0 && (int(-seed) >> 12 & 15) != 2 && fract(-seed) < .24) { gl_Position = vec4(2., 2., 2., 1.); return; } if (seed < 0.) { card = cardOf(seed); whole = card.z < 0. ? 1. : 0.; } vec2 r = at.w == 0. ? vec2(1., 0.) : vec2(cos(at.w), sin(at.w)); vec3 q = pos * sized(at.w); gl_Position = M * vec4(vec3(r.x * q.x - r.y * q.y, r.y * q.x + r.x * q.y, q.z) + at.xyz, 1.); }`;
 const PLACED = region => V + (region ? '#define REGION\n' + GROWN + CORNER : '') + `
 layout(location=0) in vec3 pos;
 layout(location=1) in float seed;
@@ -175,6 +176,11 @@ void main() {
 // ONLY: 1 for ground, 2 for leaves, 3 for the rest, 0 for all in one.
 // QUIET: nothing here burns or falls.
 const LIGHTING = `
+#ifdef FACING
+#define GLOWS paneGlow
+#else
+#define GLOWS 1.
+#endif
 uniform usampler2D ident;
 uniform sampler2D mats, ax, ay, az, centre;
 uniform sampler2DShadow sunT, sunT1, liveT;
@@ -418,6 +424,9 @@ void main() {
 #ifdef PLANNED
   direct *= lit;
 #endif
+#ifdef FACING
+  if (type == 15) direct *= sunIn;
+#endif
 #ifdef NEARBY
   if (type == 12) direct *= 1. - min(.6, hidden * .5 * LEAF_DEPTH);
 #endif
@@ -437,6 +446,9 @@ void main() {
   if (type == 15 && Lx.z > 0. && m1.z > .5 && m1.z < 5.5 && !unlived) {
     float one = floor(seed * 997.), house = floor(float(id.z >> 16)), warm = h3(floor(seed * 499.), 3., 9.), when = h3(one, house, 5.), share, strength;
     bool upper = q.z > 2.9, works = m1.z > 4.5, inn = m1.z > 3.5 && !works, shop = m1.z > 2.5 && m1.z < 3.5, cloth = h3(one, house, 8.) < (inn ? .4 : .6);
+#ifdef FACING
+    if (veiled >= 0.) cloth = veiled > .5; // the curtain that is drawn there: window() in facing.mjs
+#endif
     if (works) { share = rooms.w; when = h3(floor(q.z / 3.4), house, 5.) * .9 + .1 * when; } // a mill lights a whole floor or none
     else if (inn) share = upper ? max(rooms.y, rooms.z * .3) : rooms.z;
     else share = (shop ? upper ? rooms.y * 1.2 : 0. : upper ? rooms.y : rooms.x) * (m1.z > 1.5 && m1.z < 2.5 ? 1.35 : .55 + .9 * h3(house, 2., 6.));
@@ -445,18 +457,22 @@ void main() {
       strength = cloth ? .30 + .22 * warm : .62 + .6 * warm; if (upper && !inn && warm < .5) strength *= .62; // a candle
       if (inn) strength *= 1.35; if (works) { flame = vec3(1., .84, .48); strength = .62; }
       vec3 glowing = flame * strength * (.45 + 1.1 * noise(q.x * 2.1 + one, q.z * 1.6 + q.y * 2.1, 4.)); if (cloth && !works) glowing *= vec3(1., .8, .66);
-      c += Lx.z * smoothstep(0., .02, share - when) * glowing;
+      glowing *= GLOWS;
+      c += Lx.z * smoothstep(0., .02, share - when) * glowing * mix(2.6, 1., smoothstep(1.5, 8., org.z)); // from far off a window is less than a pixel: the eye still finds it, so it is drawn brighter
     }
   }
 #else
   if (type == 15 && Lx.z > 0. && m1.z > 0. && !unlived) {
     float when = h3(floor(seed * 997.), floor(float(id.z >> 16)), 5.), warm = h3(floor(seed * 499.), 3., 9.);
-    c += Lx.z * smoothstep(0., .08, Lx.w - when) * mix(vec3(1., .47, .13), vec3(1., .66, .3), warm) * (.75 + 1.1 * warm * warm) * 1.15;
+    c += Lx.z * smoothstep(0., .08, Lx.w - when) * mix(vec3(1., .47, .13), vec3(1., .66, .3), warm) * (.75 + 1.1 * warm * warm) * 1.15 * GLOWS;
   }
 #endif
   if (type == 16) c += a * vec3(1., .8, .5) * Lx.y * 4.;
 #endif
   if (Lx.y > 0.) c += a * lamplight(p, n);
+#endif
+#ifdef FACING
+  if (type == 15 && m1.y >= 1.) c += pane * gleam * vec3(.42, .54, .7) * Lx.x * (.35 + .65 * s / max(.01, up)); else // glass that knows its size; the rest as ever
 #endif
   if (type == 15) c += mirror(fwd, n, p, max(.1, m1.y), s / max(.01, up)) * Lx.x;
 #ifdef REGION
@@ -601,44 +617,53 @@ void main() {
 // later: leave the noise and shape textures empty until finish() is called, so the shaders can compile side by side first.
 export function programs(g, { planned = false, exactNoise = false, fullSeed = false, converge = false, relief = planned, nearby = planned ? 1.8 : 0, quiet = false, later = false, region = false, tune = {} } = {}) {
   const gl = g.gl;
-  const noiseTex = g.tex(1024, 1024, gl.RGBA8, 0, true);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  // region: fbm and noise in a picture each, a byte a texel. Many passes read them far apart from pixel to pixel, and what counts then is how much
+  // of the picture fits in the card's cache: on an Adreno X1 the winter ground alone took 7 ms longer with four bytes. view/gl.mjs passes the second.
+  const smooth = (fmt, levels) => { const t = g.tex(1024, 1024, fmt, 0, true, levels); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.REPEAT); return t; };
+  const noiseTex = region ? smooth(gl.R8, 6) : smooth(gl.RGBA8), grain = region ? g.grain = smooth(gl.R8) : null;
   const paint = g.prog(SCREEN, F + SHADE + `
-    out vec4 o;
+    layout(location=0) out vec4 o; ${region ? 'layout(location=1) out vec4 o1;' : ''}
     void main() {
       vec2 p = gl_FragCoord.xy * .125;
       o = vec4(fbm(p.x,p.y,1.), noise(p.x,p.y,0.), 0., 1.);
+      ${region ? 'o1 = o.gggg;' : ''}
     }`);
+  const firsts = [paint]; // the programs finish() needs
   const draws = [() => {
-    const f = g.fbo([noiseTex]);
+    const f = g.fbo(grain ? [noiseTex, grain] : [noiseTex]);
     gl.disable(gl.DEPTH_TEST);
     gl.viewport(0, 0, 1024, 1024);
     g.quad(paint);
     gl.deleteFramebuffer(f);
     gl.deleteProgram(paint);
+    if (region) { // smaller copies. Every reader asks for the full size (H in view/gl.mjs), but the Adreno driver reads that twice as fast when these exist
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, noiseTex.tex);
+      gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST);
+    }
   }];
   const lookup = exactNoise ? '' : '#define CACHED_NOISE\n';
   const defines = lookup + (region ? '#define REGION\n' : '') + '#define PER_BUILDING_BURN\n' + (planned ? '#define PLANNED\n' : '') + (planned && relief ? '#define RELIEF\n' : '') +
     (nearby ? `#define NEARBY ${nearby.toFixed(3)}\n#define LEAF_DEPTH ${(tune.leaf ?? 3).toFixed(3)}\n` : '') +
     (fullSeed ? '#define FULL_SEED\n' : '') + `#define SHADOW_STEP ${(tune.shadow ?? .5).toFixed(3)}\n`;
   relief &&= planned;
-  let shapes;
+  let shapes, tufts;
   if (relief) {
     shapes = { tex: gl.createTexture(), target: gl.TEXTURE_2D };
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, shapes.tex);
     gl.texStorage2D(gl.TEXTURE_2D, 10, gl.RGBA8, 512, 512); // repeats, and has smaller copies for far views
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    const draw = g.prog(SCREEN, F + SHAPES);
+    if (region) { tufts = g.tufts = { tex: gl.createTexture(), target: gl.TEXTURE_2D }; gl.bindTexture(gl.TEXTURE_2D, tufts.tex); gl.texStorage2D(gl.TEXTURE_2D, 10, gl.R8, 512, 512); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } // its red, for TUFTS in relief.mjs
+    const draw = g.prog(SCREEN, F + SHAPES); firsts.push(draw);
     draws.push(() => {
       const f = g.fbo([shapes]);
       gl.disable(gl.DEPTH_TEST);
       gl.viewport(0, 0, 512, 512);
       g.quad(draw);
+      gl.activeTexture(gl.TEXTURE0);
+      if (tufts) { gl.bindTexture(gl.TEXTURE_2D, tufts.tex); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, 512, 512); gl.generateMipmap(gl.TEXTURE_2D); }
       gl.deleteFramebuffer(f);
       gl.deleteProgram(draw);
-      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, shapes.tex);
       gl.generateMipmap(gl.TEXTURE_2D);
     });
@@ -647,16 +672,18 @@ export function programs(g, { planned = false, exactNoise = false, fullSeed = fa
     const T = g.cluster = { tex: gl.createTexture(), target: gl.TEXTURE_2D }, S = CELL * 4;
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.texStorage2D(gl.TEXTURE_2D, 7, gl.RGBA8, S, S); // the smallest copy still has four texels to a disc
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    const draw = g.prog(SCREEN, F + CLUSTERS); draws.push(() => { const f = g.fbo([T]); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, S, S); gl.enable(gl.SCISSOR_TEST); for (let i = 0; i < 16; i++) { gl.scissor(i % 4 * CELL, (i >> 2) * CELL, CELL, CELL); g.quad(draw); gl.flush(); } /* a disc at a time: one long drawing could be taken for a hung card */ gl.disable(gl.SCISSOR_TEST); gl.deleteFramebuffer(f); gl.deleteProgram(draw); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.generateMipmap(gl.TEXTURE_2D); });
+    const draw = g.prog(SCREEN, F + CLUSTERS); firsts.push(draw); draws.push(() => { const f = g.fbo([T]); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, S, S); gl.enable(gl.SCISSOR_TEST); for (let i = 0; i < 16; i++) { gl.scissor(i % 4 * CELL, (i >> 2) * CELL, CELL, CELL); g.quad(draw); gl.flush(); } /* a disc at a time: one long drawing could be taken for a hung card */ gl.disable(gl.SCISSOR_TEST); gl.deleteFramebuffer(f); gl.deleteProgram(draw); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.generateMipmap(gl.TEXTURE_2D); });
   }
   const ground = extra => g.prog(SCREEN, F + lookup + (region ? '#define REGION\n' : '') + `#define RELIEF\n#define BLADES ${tune.blades ?? 1}\n` + (tune.lean === 0 ? '' : `#define LEAN ${(tune.lean ?? .6).toFixed(3)}\n`) + extra + SHADE + (exactNoise ? 'uniform sampler2D noiseTex;\n' : '') + GROUND + RELIEF + PAINT_RELIEF);
-  const trace = relief && g.prog(SCREEN, F + `#define SUN_STEPS ${tune.sunSteps ?? 2}\n#define STEPS ${(tune.steps ?? .8).toFixed(3)}\n#define sat(x) clamp(x, 0., 1.)\nuniform sampler2D noiseTex;\n` + RELIEF + TRACE);
+  const place = region ? '#define REGION\n' : '';
+  const trace = relief && g.prog(SCREEN, F + place + (region ? '#define TUFTS\n' : '') + `#define SUN_STEPS ${tune.sunSteps ?? 2}\n#define STEPS ${(tune.steps ?? .8).toFixed(3)}\n#define sat(x) clamp(x, 0., 1.)\nuniform sampler2D noiseTex;\n` + RELIEF + TRACE);
   const lit = only => g.prog(only ? LAYER : SCREEN, F + defines + `#define ONLY ${only}\n` + (quiet ? '#define QUIET\n' : '') + (region && only === 3 ? '#define FACING\n' : '') + SHADE + SCORCH + GLOW + g.VOL + (only === 4 ? RELIEF : '') + LIGHTING);
   const finish = () => { for (const draw of draws.splice(0)) draw(); };
   if (!later) finish();
   return {
-    finish, trace, shapes, strokes: relief && g.prog(SCREEN, F + `#define LONG ${(tune.long ?? 4).toFixed(2)}\nuniform sampler2D noiseTex;\n#define sat(x) clamp(x, 0., 1.)\n` + RELIEF + STROKES),
-    taper: relief && g.prog(SCREEN, F + TAPER), map: relief && ground('#define MAPPING\n'),
+    finish, firsts, trace, shapes, strokes: relief && g.prog(SCREEN, F + place + `#define LONG ${(tune.long ?? 4).toFixed(2)}\nuniform sampler2D noiseTex;\n#define sat(x) clamp(x, 0., 1.)\n` + RELIEF + STROKES),
+    taper: relief && g.prog(SCREEN, F + TAPER), map: relief && ground('#define MAPPING\n' + (region ? '#define WHOLE\n' : '')),
+    ...(region ? { mapHeight: ground('#define MAPPING\n#define HEIGHT\n'), mapColour: ground('#define MAPPING\n#define COLOUR\n'), split: g.prog(SCREEN, F + SPLIT) } : {}),
     noiseTex, fixed: planned ? g.prog(PLACED(region), visibility(false, true, fullSeed, region)) : g.prog(BUILDING, visibility(false)),
     bare: region && g.prog(PLACED(true), visibility(false, true, fullSeed, true, true)),
     moving: g.prog(FALL_VERTEX, visibility(true)),

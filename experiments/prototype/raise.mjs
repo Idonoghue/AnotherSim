@@ -6,7 +6,7 @@ import { sub, add, unit, left, mixp, dist, inPoly, toSeg } from '../buildings/pa
 // Old kits that stand in until the period one exists. raise() says so in `stand`, so nobody mistakes one for the real thing.
 export const STAND = { cottage: 'house', villa: 'house', terrace: 'rowhouses', shop: 'shops', inn: 'walkup', church: 'walkup', school: 'walkup', station: 'factory', mill: 'factory', pit: 'factory', kiln: 'factory', foundry: 'factory', brewery: 'factory', farmyard: 'house', barn: 'factory', market: 'park' };
 // How big the period kit will be, street side first, so plots cut before it exists still suit it.
-export const PLAN = { cottage: [12, 26], villa: [18, 30], terrace: [24, 25], shop: [10, 24], inn: [18, 28], church: [32, 46], school: [36, 40], station: [60, 24], mill: [80, 55], pit: [110, 80], kiln: [60, 50], foundry: [50, 40], brewery: [38, 34], farmyard: [50, 50], barn: [24, 20], market: [45, 45] };
+export const PLAN = { cottage: [12, 26], villa: [18, 30], terrace: [24, 25], shop: [10, 24], inn: [18, 28], church: [32, 46], school: [36, 40], station: [60, 24], mill: [80, 55], pit: [110, 80], kiln: [60, 50], foundry: [50, 40], brewery: [38, 34], farmyard: [60, 54], barn: [24, 20], common: [8, 10], market: [45, 45] };
 export const kitFor = kit => KITS[kit] ? kit : STAND[kit];
 
 // How many homes a building of this kit and size holds. The kit says, if it knows.
@@ -21,7 +21,7 @@ export function fits(kit, poly, street) {
   for (const run of read(poly, street)) for (const l of run.legs) {
     const L = dist(l[0], l.at(-1)); if (L < KW * least) continue; const d = unit(sub(l.at(-1), l[0])), n = left(d), bow = Math.max(0, ...l.map(p => (p[0] - l[0][0]) * n[0] + (p[1] - l[0][1]) * n[1]));
     for (let D = KD * most; D >= KD * least; D -= .5) for (let W = Math.min(L, KW * most); W >= KW * least; W -= .5) { if (best && W * D <= best.W * best.D) break;
-      for (let t = 0; t <= L - W + .01; t += Math.max(.5, (L - W) / 8)) { const p = add(add(l[0], d, t), n, bow), e = add(p, d, W), Q = [p, e, add(e, n, D), add(p, n, D)]; if (Q.every((q, i) => inside(poly, q, Q[(i + 1) % 4], .1))) { best = { at: p, a: Math.atan2(d[1], d[0]), W, D, Q }; break; } } }
+      for (let t = 0; t <= L - W + .01; t += Math.max(.5, (L - W) / 8)) { const p = add(add(l[0], d, t), n, bow), e = add(p, d, W), Q = [p, e, add(e, n, D), add(p, n, D)]; if (Q.every(q => inPoly(poly, q) || poly.some((p, j) => toSeg(q, p, poly[(j + 1) % poly.length]) < .1)) && Q.every((q, i) => inside(poly, q, Q[(i + 1) % 4], .1))) { best = { at: p, a: Math.atan2(d[1], d[0]), W, D, Q }; break; } } }
   } return best;
 }
 // A kit marked poly: true in ADD also gets the plot's true outline: st.site = { poly, street, at, a } in the place's frame, and st.outline = the same corners in the kit's own frame, where parts of it may lie outside 0..W by 0..D unless the kit is marked whole.

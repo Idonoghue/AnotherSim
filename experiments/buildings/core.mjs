@@ -79,7 +79,7 @@ export const repeat = (len, target) => Math.max(1, Math.round(len / target));
 export function faces(s, x0, y0, x1, y1) {
   const q = s.flat ? .02 : 1; // flat: collapse wall relief, to imitate a facade image pasted on a box
   const mk = (W, f, side) => ({
-    W, side, at: f, q,
+    W, side, at: f, q, s,
     box(u0, v0, u1, v1, d0, d1, mat, seed, top) { const a = f(u0, v0, d0), b = f(u1, v1, d1); s.box(a[0], a[1], a[2], b[0], b[1], b[2], mat, seed, top); },
     tri(a, b, c, mat, seed) { s.tri(f(...a), f(...b), f(...c), mat, seed); },
     quad(a, b, c, d, mat, seed) { s.quad(f(...a), f(...b), f(...c), f(...d), mat, seed); },

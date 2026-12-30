@@ -1,11 +1,17 @@
 // What an offer can be made of, who it can be made to, and how it reads. offers.mjs is the front door; import from there.
 // offer: { to, firm?, give: [part], ask: [part], months, from?: 'letter id' }. "give" is what we do, "ask" is what they do. firm: which of their works it is about, their biggest if left out. A part is { k, ... } from options().
-import { GOODS, wayOf, name, low } from './goods.mjs';
+import { GOODS, wayOf, name, low } from './goods.mjs'; import { amount as weight, percent, tons as tons_, unit, each, part, lasting, count } from '../page/units.mjs'; import { sterling } from '../page/words.mjs';
 import { US, clamp, sum, last, hash, party, firmOf, ownerOf, rows, now, outside, route, cash, bank, rents, freePlots, price as costs } from './books.mjs';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const when = (w, months = 0) => { const n = w.t + months + 2; return `${MONTHS[((n % 12) + 12) % 12]} ${1904 + Math.floor(n / 12)}`; };
-export const say = n => { const a = Math.abs(n), s = a >= 1000 ? 50 : a >= 200 ? 10 : a >= 60 ? 5 : 1; return (Math.round(a / s) * s).toLocaleString('en-GB'); }, exact = n => (Math.round(n * 100) / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 }), plural = (n, a, b = a + 's') => `${Math.round(n)} ${Math.round(n) === 1 ? a : b}`, list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + last(a), tidy = x => { const s = x >= 500 ? 50 : x >= 100 ? 10 : x >= 20 ? 5 : 1; return Math.round(x / s) * s; }, Cap = s => s && s[0].toUpperCase() + s.slice(1);
-export const share = v => v >= 1 ? 'all' : v === .5 ? 'half' : v === .25 ? 'a quarter' : v === .75 ? 'three quarters' : `${Math.round(v * 100)} per cent`;
+export const say = n => { const a = Math.abs(n), s = a >= 1000 ? 50 : a >= 200 ? 10 : a >= 60 ? 5 : 1; return '£' + (Math.round(a / s) * s).toLocaleString('en-GB'); }, exact = n => (Math.round(n * 100) / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 }), plural = (n, a, b = a + 's') => `${Math.round(n)} ${Math.round(n) === 1 ? a : b}`, list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + last(a), tidy = x => { const s = x >= 500 ? 50 : x >= 100 ? 10 : x >= 20 ? 5 : 1; return Math.round(x / s) * s; }, Cap = s => s && s[0].toUpperCase() + s.slice(1);
+export const cash_ = x => Math.abs(x - Math.round(x)) < .004 ? '£' + Math.round(x).toLocaleString('en-GB') : sterling(x); // a sum in a bargain
+// What a figure of a bargain looks like wherever it is written: in a clause, in the docket, in a sentence, on the estimates. f: the field of the part, or 'months' for the whole
+export function figure(w, o, p, f, v) {
+  return f === 'amount' ? cash_(v) : f === 'rate' ? percent(v) : f === 'share' ? part(v) : f === 'price' ? sterling(each(p.good, v)) : f === 'tonnes' ? ['power', 'gas'].includes(p.good) ? weight(p.good, v) : tons_(v, true) : f === 'months' || f === 'by' ? lasting(v) : count(Math.round(v)); // hands and plots
+}
+const lot = p => figure(null, null, p, 'tonnes', p.tonnes), rateOf = p => `${figure(null, null, p, 'price', p.price)} a ${unit(p.good)}`;
+export const share = part;
 export const trade = w => { const T = w.trade ??= {}; T.bargains ??= []; T.letters ??= []; T.talks ??= {}; T.seen ??= []; T.next ??= 1; T.done ??= null; return T; }, kept = w => w.trade?.bargains || [], live = (w, id) => kept(w).filter(b => b.state === 'running' && (!id || b.to === id));
 export const about = (w, o) => o.firm ? w.firms[o.firm] : firmOf(w, o.to);
 export const first = (amount, rate, n) => amount / n + amount * rate / 1200, interest = (amount, rate, n) => amount * rate / 1200 * (n + 1) / 2; // a loan is paid back in equal parts, with interest on what is left
@@ -28,18 +34,18 @@ export const roadName = (w, id) => { const r = w.roads[id]; return `the road fro
 export const OWN = new Set(['buy', 'supply', 'bear', 'share', 'keep', 'rates', 'road']); // these are about a works, and end with it
 // group, what it is called on each side, how it reads after "We" / "They", and anything worth saying under the slider
 export const parts = {
-  now: { group: 'Money', give: 'Money now', ask: 'Money now', say: (p, v) => `pay ${v.them} ${exact(p.amount)} now` },
-  month: { group: 'Money', give: 'Money each month', ask: 'Money each month', say: (p, v) => `pay ${v.them} ${exact(p.amount)} a month` },
-  lend: { group: 'Money', give: 'A loan', ask: 'A loan', say: (p, v) => `lend ${v.them} ${exact(p.amount)} at ${exact(p.rate)} per cent`, note: (p, o) => `Paid back a little each month: ${say(first(p.amount, p.rate, o.months))} the first, ${say(p.amount / o.months)} by the end.` },
-  buy: { group: 'A price', give: 'Buy what they make', say: (p, v) => `buy ${exact(p.tonnes)} tonnes of ${v.their} ${low(p.good)} a month at ${exact(p.price)}`, note: () => 'We sell it on at the price of the day, and gain or lose the difference.' },
-  supply: { group: 'A price', give: 'Supply', say: (p, v) => `supply ${v.them} with ${exact(p.tonnes)} tonnes of ${low(p.good)} a month at ${exact(p.price)}`, note: () => 'We buy it at the price of the day, and gain or lose the difference.' },
-  bear: { group: 'A share', give: 'Bear their losses', say: (p, v) => `bear ${share(p.share)} of what ${v.they} lose in any bad month`, note: () => 'They have to show us their books.' },
-  share: { group: 'A share', ask: 'A share of what they clear', say: (p, v) => `give ${v.them} ${share(p.share)} of what ${v.they} clear`, note: () => 'In any month they make money. They have to show us their books.' },
+  now: { group: 'Money', give: 'Money now', ask: 'Money now', say: (p, v) => `pay ${v.them} ${cash_(p.amount)} now` },
+  month: { group: 'Money', give: 'Money each month', ask: 'Money each month', say: (p, v) => `pay ${v.them} ${cash_(p.amount)} a month` },
+  lend: { group: 'Money', give: 'A loan', ask: 'A loan', say: (p, v) => `lend ${v.them} ${cash_(p.amount)} at ${percent(p.rate)}`, note: (p, o) => `Paid back a little each month: ${say(first(p.amount, p.rate, o.months))} the first, ${say(p.amount / o.months)} by the end.` },
+  buy: { group: 'A price', give: 'Buy what they make', say: (p, v) => `buy ${lot(p)} of ${v.their} ${low(p.good)} a month at ${rateOf(p)}`, note: () => 'We sell it at the price of the day. The gain or the loss is ours.' },
+  supply: { group: 'A price', give: 'Supply', say: (p, v) => `supply ${v.them} with ${lot(p)} of ${low(p.good)} a month at ${rateOf(p)}`, note: () => 'We buy it at the price of the day. The gain or the loss is ours.' },
+  bear: { group: 'A share', give: 'Bear their losses', say: (p, v) => `bear ${share(p.share)} of ${v.their} loss in any bad month`, note: () => 'They have to show us their books.' },
+  share: { group: 'A share', ask: 'A share of the profit', say: (p, v) => `give ${v.them} ${share(p.share)} of the profit`, note: () => 'In any month when there is one. They have to show us their books.' },
   rates: { group: 'Money', give: 'Lower rates', say: (p, v) => p.share >= 1 ? `let ${v.them} off the rates` : `take ${share(p.share)} off ${v.their} rates` },
   keep: { group: 'Work', ask: 'Hands kept on', say: (p, v, o, w) => { const f = about(w, o), n = f ? now(w, f).hands : 0; return p.hands >= n && n ? (p.hands > n ? `have ${p.hands} hands at work, ${p.hands - n} more than now` : `keep all ${p.hands} hands on`) : `keep ${p.hands} of ${v.my} ${n} hands on`; } },
-  road: { group: 'Something built', give: 'A better road', say: (p, v, o, w) => `make ${roadName(w, p.road)} ${ROADWORD[p.mode]} by ${when(w, p.by)}`, note: () => 'We still have to build it, and pay for it, in time. If it is late we owe them what it was worth.' },
+  road: { group: 'Something built', give: 'A better road', say: (p, v, o, w) => `make ${roadName(w, p.road)} ${ROADWORD[p.mode]} by ${when(w, p.by)}`, note: () => 'We have still to make it, and to pay for it, by then. If it is late we owe them what it was worth to them.' },
   plots: { group: 'Land', give: 'Give them land', ask: 'Land of theirs', say: (p, v, o, w) => `make over ${plural(p.n, 'plot')} at ${w.places[p.place].name} to ${v.them}`, note: () => 'Any price for it goes in as money.' },
-  works: { group: 'Land', give: 'A works of ours', say: (p, v, o, w) => `make over ${w.firms[p.works]?.name || 'a works'} to ${v.them}`, note: () => 'The building, the machines and what is in its money box. Any price for it goes in as money.' },
+  works: { group: 'Land', give: 'A works of ours', say: (p, v, o, w) => `make over ${w.firms[p.works]?.name || 'a works'} to ${v.them}`, note: () => 'The building, the machines and the cash in hand. Any price for it goes in as money.' },
   let: { group: 'Land', give: 'Let them land', ask: 'Use of their land', say: (p, v, o, w) => `let ${v.them} have the use of ${plural(p.n, 'plot')} at ${w.places[p.place].name}`, note: () => 'It goes back at the end. Any rent goes in as money.' },
 };
 export const taken = (w, id, k, side, f, firm) => sum(live(w, id).filter(b => !firm || b.firm === firm).flatMap(b => b[side]).filter(p => p.k === k).map(f)); // already promised in bargains still running
@@ -47,13 +53,13 @@ export const taken = (w, id, k, side, f, firm) => sum(live(w, id).filter(b => !f
 export function options(w, id, side, firm, proposing = false) {
   const f = about(w, { to: id, firm }), open = f && f.open !== false, n = open && now(w, f), ours = proposing ? Infinity : cash(w, US), theirs = cash(w, id), O = [], from = side === 'give' ? ours : theirs, scale = n ? n.sales : Math.max(100, rents(w, id));
   const add = (k, o, fields) => { const P = { k, ...o }; for (const x of fields) P[x.key] = x.at; O.push({ part: P, fields, group: parts[k].group, name: parts[k][side] + (k === 'supply' ? ` ${low(o.good)}` : k === 'plots' || k === 'let' ? `, ${w.places[o.place].name}` : k === 'road' ? `, ${w.places[w.roads[o.road].a].name} to ${w.places[w.roads[o.road].b].name}` : '') }); };
-  if (from >= 10) { add('now', {}, [amount(Math.min(from, Math.max(2000, scale * 6)), scale * .1)]); add('lend', {}, [amount(Math.min(from, Math.max(3000, scale * 8)), Math.min(from * .3, scale)), { key: 'rate', lo: 0, hi: 12, step: .25, at: Math.round((bank(w) * 100 + (side === 'give' ? 1 : 0)) * 4) / 4, show: v => exact(v) + ' per cent' }]); }
+  if (from >= 10) { add('now', {}, [amount(Math.min(from, Math.max(2000, scale * 6)), scale * .1)]); add('lend', {}, [amount(Math.min(from, Math.max(3000, scale * 8)), Math.min(from * .3, scale)), { key: 'rate', lo: 0, hi: 12, step: .25, at: Math.round((bank(w) * 100 + (side === 'give' ? 1 : 0)) * 4) / 4, show: percent }]); }
   // A pound a month is a material sum over two years, especially at a small works.
   add('month', {}, [amount(Math.max(40, Math.min(scale * .25, (from + scale) / 6)), scale * .02, { lo: 1, step: 1 })]);
   if (side === 'give' && open) {
-    const room = n.size - taken(w, id, 'buy', 'give', p => p.tonnes, f.id), q = v => v >= 40 ? 5 : v >= 8 ? 1 : v >= 2 ? .5 : .1, cent = v => v >= 60 ? 1 : v >= 12 ? .5 : v >= 3 ? .1 : v >= .8 ? .05 : .01, fair = (v, lo, hi) => { const s = cent(v), r = x => Math.round(Math.round(x / s) * s * 100) / 100; return { key: 'price', lo: Math.max(s, r(v * lo)), hi: r(v * hi), step: s, at: r(v), show: x => exact(x) + ' a tonne' }; }, tons = (v, at) => { const s = q(v), hi = Math.max(s, Math.floor(v / s) * s); return { key: 'tonnes', lo: s, hi: +hi.toFixed(1), step: s, at: +clamp(Math.round(v * at / s) * s, s, hi).toFixed(1), show: x => exact(x) + ' tonnes a month' }; };
-    if (room > n.size * .05 && GOODS[n.good][1] !== 'local') add('buy', { good: n.good }, [fair(n.p, .7, 1.3), tons(room, .5)]);
-    for (const [g, u] of Object.entries(n.use).sort((a, b) => b[1] * outside(w, b[0]) - a[1] * outside(w, a[0]))) { const v = u * n.size - taken(w, id, 'supply', 'give', p => p.good === g ? p.tonnes : 0, f.id); if (v > .2 && u * outside(w, g) > .04 * n.p) add('supply', { good: g }, [fair(costs(w, g, f.place), .5, 1.2), tons(v, 1)]); }
+    const room = n.size - taken(w, id, 'buy', 'give', p => p.tonnes, f.id), q = v => v >= 40 ? 5 : v >= 8 ? 1 : v >= 2 ? .5 : .1, cent = v => v >= 60 ? 1 : v >= 12 ? .5 : v >= 3 ? .1 : v >= .8 ? .05 : .01, fair = (v, lo, hi, g) => { const s = cent(v), r = x => Math.round(Math.round(x / s) * s * 100) / 100; return { key: 'price', lo: Math.max(s, r(v * lo)), hi: r(v * hi), step: s, at: r(v), show: x => `${sterling(each(g, x))} a ${unit(g)}` }; }, tons = (v, at, g) => { const s = q(v), hi = Math.max(s, Math.floor(v / s) * s); return { key: 'tonnes', lo: s, hi: +hi.toFixed(1), step: s, at: +clamp(Math.round(v * at / s) * s, s, hi).toFixed(1), show: x => `${['power', 'gas'].includes(g) ? weight(g, x) : tons_(x, true)} a month` }; };
+    if (room > n.size * .05 && GOODS[n.good][1] !== 'local') add('buy', { good: n.good }, [fair(n.p, .7, 1.3, n.good), tons(room, .5, n.good)]);
+    for (const [g, u] of Object.entries(n.use).sort((a, b) => b[1] * outside(w, b[0]) - a[1] * outside(w, a[0]))) { const v = u * n.size - taken(w, id, 'supply', 'give', p => p.good === g ? p.tonnes : 0, f.id); if (v > .2 && u * outside(w, g) > .04 * n.p) add('supply', { good: g }, [fair(costs(w, g, f.place), .5, 1.2, g), tons(v, 1, g)]); }
     const left = 1 - taken(w, id, 'bear', 'give', p => p.share, f.id); if (left > .04) add('bear', {}, [pc(+left.toFixed(2), Math.min(.5, left))]);
     if (n.rates > .5 && taken(w, id, 'rates', 'give', p => p.share, f.id) < .01) add('rates', {}, [pc(1, .5)]);
     for (const r of route(w, f.place).roads) if (nextRoad[r.mode] && !w.econ.sites.some(s => s.road === r.id) && !live(w).some(b => b.give.some(p => p.k === 'road' && p.road === r.id))) add('road', { road: r.id, mode: nextRoad[r.mode] }, [{ key: 'by', lo: 3, hi: 36, step: 1, at: 12, show: v => `by ${when(w, v)}` }]);
@@ -100,11 +106,11 @@ export function able(w, o) {
     }
   }
    if (!o.give.length && !o.ask.length) return no('There is nothing in it yet.'); if (need > c) return no(`We have only ${say(c)} in hand.`);
-  for (const p of o.give) { if ((p.k === 'plots' || p.k === 'let') && freePlots(w, US, p.place).length < p.n) return no(`We haven't got ${plural(p.n, 'empty plot')} at ${w.places[p.place].name}.`); if (p.k === 'road' && p.by > o.months) return no('The road would come after the bargain ends.'); } return { ok: true };
+  for (const p of o.give) { if ((p.k === 'plots' || p.k === 'let') && freePlots(w, US, p.place).length < p.n) return no(`We have not got ${plural(p.n, 'empty plot')} at ${w.places[p.place].name}.`); if (p.k === 'road' && p.by > o.months) return no('The road would come after the bargain ends.'); } return { ok: true };
 }
 // What makes it impossible for them, whatever it is worth
 export function blocks(w, o, f = about(w, o)) {
-  const v = plain(w, o.to), out = [], c = cash(w, o.to), open = f && f.open !== false, n = open && now(w, f); if (handed(o.ask) > c) out.push(`${v.I} have only £${say(c)} in hand.`); if (!open && [...o.give, ...o.ask].some(p => OWN.has(p.k))) out.push(f ? `${v.My} works is shut.` : `${v.I} have no works.`);
+  const v = plain(w, o.to), out = [], c = cash(w, o.to), open = f && f.open !== false, n = open && now(w, f); if (handed(o.ask) > c) out.push(`${v.I} have only ${say(c)} in hand.`); if (!open && [...o.give, ...o.ask].some(p => OWN.has(p.k))) out.push(f ? `${v.My} works is shut.` : `${v.I} have no works.`);
   for (const p of o.ask) { if ((p.k === 'plots' || p.k === 'let') && freePlots(w, o.to, p.place).length < p.n) out.push(`${v.I} have not got ${plural(p.n, 'empty plot')} at ${w.places[p.place].name}.`); if (open && p.k === 'share' && p.share + taken(w, o.to, 'share', 'ask', p => p.share, f.id) > .5001) out.push(`${v.I} should have nothing left to work for.`); if (open && p.k === 'keep' && p.hands > Math.max(n.hands, n.most) * 1.01 + 1) out.push(`${v.I} have not room for ${p.hands} hands.`); }
   if (open) for (const p of o.give) {
     if ((p.k === 'bear' || p.k === 'rates') && p.share + taken(w, o.to, p.k, 'give', q => q.share, f.id) > 1.0001) out.push('Part of that is covered already.');

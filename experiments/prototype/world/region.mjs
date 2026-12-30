@@ -22,12 +22,14 @@ export const ROADS = ROUTES;
 
 // Nearest point on a long line, quickly: each 100 m square remembers which pieces can be nearest to anything in it.
 export function line(p) {
-  const C = 100, bins = new Map(), S0 = [0]; for (let i = 1; i < p.length; i++) S0.push(S0[i - 1] + dist(p[i], p[i - 1]));
-  const seg = (i, x, y) => { const a = p[i - 1], b = p[i], dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)); return [Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t), t]; };
-  const bin = (x, y) => { const i = Math.floor(x / C), j = Math.floor(y / C), k = i * 4096 + j; let b = bins.get(k); if (!b) { const D = []; let m = 1e9; for (let q = 1; q < p.length; q++) { const [d] = seg(q, (i + .5) * C, (j + .5) * C); D.push(d); m = Math.min(m, d); } b = []; D.forEach((d, q) => { if (d <= m + C * 1.4143) b.push(q + 1); }); bins.set(k, b); } return b; };
-  const near = (x, y) => { let d = 1e9, i = 1, t = 0; for (const q of bin(x, y)) { const [e, u] = seg(q, x, y); if (e < d) { d = e; i = q; t = u; } } const a = p[i - 1], b = p[i], l = dist(a, b) || 1; return { d, s: S0[i - 1] + l * t, x: lerp(a[0], b[0], t), y: lerp(a[1], b[1], t), tx: (b[0] - a[0]) / l, ty: (b[1] - a[1]) / l }; };
-  const at = s => { s = clamp(s, 0, S0.at(-1)); let i = 1; while (i < p.length - 1 && S0[i] < s) i++; const l = S0[i] - S0[i - 1] || 1, t = (s - S0[i - 1]) / l; return [lerp(p[i - 1][0], p[i][0], t), lerp(p[i - 1][1], p[i][1], t), Math.atan2(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0])]; };
-  return { p, near, at, L: S0.at(-1), d: (x, y) => { let d = 1e9; for (const q of bin(x, y)) d = Math.min(d, seg(q, x, y)[0]); return d; } };
+  const C = 100, bins = new Map(), n = p.length, X = Float64Array.from(p, q => q[0]), Y = Float64Array.from(p, q => q[1]), S0 = new Float64Array(n); for (let i = 1; i < n; i++) S0[i] = S0[i - 1] + dist(p[i], p[i - 1]);
+  const away = (i, x, y) => { const ax = X[i - 1], ay = Y[i - 1], dx = X[i] - ax, dy = Y[i] - ay; let t = ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1); t = t < 0 ? 0 : t > 1 ? 1 : t; const u = x - ax - dx * t, v = y - ay - dy * t; return u * u + v * v; };
+  // Each square keeps its pieces and how near the line can come to any point of it. The last square asked for is kept at hand: most questions come from next door.
+  let last = -1, L = null; const D = new Float64Array(n), bin = (x, y) => { const i = Math.floor(x / C), j = Math.floor(y / C), k = i * 4096 + j; if (k === last) return L; let b = bins.get(k); if (!b) { let m = 1e9; const o = []; for (let q = 1; q < n; q++) { D[q] = Math.sqrt(away(q, (i + .5) * C, (j + .5) * C)); if (D[q] < m) m = D[q]; } for (let q = 1; q < n; q++) if (D[q] <= m + C * 1.4143) o.push(q); b = { of: Int32Array.from(o), least: m - C * .7072 }; bins.set(k, b); } last = k; return L = b; };
+  const near = (x, y) => { const { of } = bin(x, y); let d = 1e18, i = 1; for (let q = 0; q < of.length; q++) { const e = away(of[q], x, y); if (e < d) { d = e; i = of[q]; } } const ax = X[i - 1], ay = Y[i - 1], dx = X[i] - ax, dy = Y[i] - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)), l = S0[i] - S0[i - 1] || 1; return { d: Math.sqrt(d), s: S0[i - 1] + l * t, x: ax + dx * t, y: ay + dy * t, tx: dx / l, ty: dy / l }; };
+  const at = s => { s = clamp(s, 0, S0[n - 1]); let a = 1, b = n - 1; while (a < b) { const m = (a + b) >> 1; if (S0[m] < s) a = m + 1; else b = m; } const l = S0[a] - S0[a - 1] || 1, t = (s - S0[a - 1]) / l; return [lerp(X[a - 1], X[a], t), lerp(Y[a - 1], Y[a], t), Math.atan2(Y[a] - Y[a - 1], X[a] - X[a - 1])]; };
+  // enough: whoever asks doesn't mind which number they get, as long as it is above this, when the line is farther off than this.
+  return { p, near, at, L: S0[n - 1], d: (x, y, enough = 1e9) => { const b = bin(x, y); if (b.least > enough) return b.least; let d = 1e18; for (let q = 0; q < b.of.length; q++) { const e = away(b.of[q], x, y); if (e < d) d = e; } return Math.sqrt(d); } };
 }
 export const RIVER = line(river), BROOK = line(brook), HALF = RIVER_W / 2;
 
@@ -41,7 +43,7 @@ export const level = (x, below) => bank(x) - .9 + (below ? -1.4 * Math.exp(Math.
 export const water = (x, y) => level(x, y === undefined ? x >= WEIR_X : RIVER.near(x, y).s > WEIR_S);
 export const marsh = (x, Y) => { const y = TOP - Y; return clamp((clamp(1.25 - Math.hypot((x - 7750) / 1300, (y - 5650) / 760) + .5 * (fbm(x / 300, y / 300, 21) - .5)) * (y < 6900 ? 1 : .3) - .15) * 2.2); };
 export function height(x, y) {
-  const { d, s } = RIVER.near(x, y), b = BROOK.d(x, y), k = (.08 + .92 * S(d / 1300)) * (.62 + .38 * S(b / 900)), w = level(x, s > WEIR_S), m = marsh(x, y);
+  const { d, s } = RIVER.near(x, y), b = BROOK.d(x, y, 900), k = (.08 + .92 * S(d / 1300)) * (.62 + .38 * S(b / 900)), w = level(x, s > WEIR_S), m = marsh(x, y);
   if (d < HALF) return w - 2.2 * (1 - (d / HALF) ** 2) - .05;
   let z = bank(x) + hills(x, y) * k; if (m) z = lerp(z, bank(x) + .25 * (z - bank(x)), m * .8); // the marsh lies flat
   const dry = S((d - HALF) / 30); z -= (2.2 * Math.exp(-((b / 8) ** 2)) + .9 * Math.exp(-((b / 2.4) ** 2))) * dry; const q = s - WEIR_S, shore = q > 0 && q < 40 ? lerp(level(x, false), w, S((q - 10) / 30)) : w; // the bank comes down gently below the weir, though the water drops at once
@@ -53,7 +55,7 @@ const towns = Object.entries(CENTRES), TURN = [.35, .2, -.15, .5, -.4, .1];
 const REACH_ = { marrable: 1.25, lowmere: 1.35, cray: .92 }, wooded = (x, y) => fbm(x / 700, y / 700, 31) + fbm(x / 160, y / 160, 33) * .22 - .72, nearest_ = (x, Y) => { let k = 0, b = 1e9; towns.forEach(([id, t], i) => { const d = Math.hypot(x - t[0], Y - t[1]) / (REACH_[id] || 1); if (d < b) { b = d; k = i; } }); return [k, b]; };
 const worth = (x, Y) => { const y = TOP - Y, z = hills(x, Y), e = 25, steep = Math.hypot(hills(x + e, Y) - z, hills(x, Y + e) - z) / e, d = nearest_(x, Y)[1]; return .57 - 1.6 * clamp((z - 78) / 46) - 1.5 * clamp((steep - .1) / .09) - 1.4 * clamp((marsh(x, Y) - .12) * 3) - 1.3 * clamp(wooded(x, y) * 7 + .3) * S((d - 420) / 500) - 2.2 * Math.max(0, fbm(x / 420, y / 420, 77) - .52) - .9 * clamp((d - 2000) / 1100); };
 const NODE = 50, NW = Math.ceil(BOUNDS[2] / NODE) + 9, NH = Math.ceil(TOP / NODE) + 9, nodes = new Float32Array(NW * NH).fill(NaN), node = (i, j) => { i = clamp(i, 0, NW - 1); j = clamp(j, 0, NH - 1); const k = j * NW + i; return nodes[k] === nodes[k] ? nodes[k] : nodes[k] = worth((i - 4) * NODE, (j - 4) * NODE); }; // worked out once every 50 m, the first time it is asked for
-const farm = (x, Y) => { const u = x / NODE + 4, v = Y / NODE + 4, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return [lerp(lerp(node(i, j), node(i + 1, j), a), lerp(node(i, j + 1), node(i + 1, j + 1), a), b), nearest_(x, Y)[0]]; };
+export const farm = (x, Y) => { const u = x / NODE + 4, v = Y / NODE + 4, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return [lerp(lerp(node(i, j), node(i + 1, j), a), lerp(node(i, j + 1), node(i + 1, j + 1), a), b), nearest_(x, Y)[0]]; };
 export const woods = (x, Y) => { const f = wooded(x, TOP - Y) + clamp(height(x, Y) / 600, 0, .12); return f <= 0 || farm(x, Y)[0] > 0 || marsh(x, Y) > .5 || wet(x, Y) ? 0 : clamp(.35 + f * 6); };
 
 // Fields: each place has its own slightly bent chequer of strips. A field is whole or absent, so its corners and fieldAt always agree.

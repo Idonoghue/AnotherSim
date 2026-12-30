@@ -4,7 +4,7 @@ import { GOODS, name, low, cap, wayOf } from './goods.mjs';
 import { flows, without, makersOf, EDGES } from './web.mjs';
 import { ownerOf, US } from './books.mjs';
 import { panel, passage, esc, option, button, num, pounds, signed } from './panel.mjs';
-import { when, exact } from './terms.mjs';
+import { when } from './terms.mjs'; import { amount, quantity, each } from '../page/units.mjs'; import { sterling } from '../page/words.mjs';
 
 const columns = [
   'grain milk animals beet hay - flax wool cotton - logs firewood - clay stone sand ore coal salt - chemicals rubber copper',
@@ -136,16 +136,16 @@ export function mount(el, opts) {
     }
     const place = where ? w.places[where].name : 'the region';
     const firm = (m,isMaker) => `<div class="firm">${opts.onJump ? button('jump',m.firm,m.name) : esc(m.name)} · ${esc(m.at)}
-      <br>${m.open===false?'Shut':isMaker?`${num(m.out)} ${d.units}, ${num(m.hands)} hands${w.t?', '+signed(m.clears):''}`:`Uses about ${num(m.q)} ${d.units}`}
+      <br>${m.open===false?'Shut':isMaker?`${amount(g,m.out)}, ${num(m.hands)} hands${w.t?', '+signed(m.clears):''}`:`Uses about ${amount(g,m.q)}`}
       ${opts.onOffer && ownerOf(w.firms[m.firm])!==US ? ' · '+button('offer',m.firm,'Offer'):''}</div>`;
     const context = mode===2 ? `<h3>Without ${low(g)}</h3><p>${cut.stops.length ? `${cut.stops.map(link).join(', ')} would stop. <b>${Math.round(cut.hands)} hands</b> at risk, about ${pounds(cut.hands*w.econ.wage)} a month in wages.`:'No works here needs it.'}</p>` :
       mode===1 ? `<h3>${esc(idea.at || 'Here')}${idea.tag?' · '+esc(idea.tag):''}</h3><p>${esc(idea.why)}</p>${d.bill?`<p>Bringing it in costs about ${pounds(d.bill)} a year.</p>`:''}` :
-      `<h3>How it is made</h3>${makersOf[g]?'<p class="muted">Usual hands, and what one '+d.unit+' takes</p>':''}${(makersOf[g]||[]).map(m=>`<p><b>${cap(m.way)}</b> · ${wayOf(m.way).hands} hands<br>${m.by?'Left over from making '+link(m.by):Object.entries(m.use).map(([k,q])=>num(q)+' '+link(k)).join(', ') || 'Needs a river.'}</p>`).join('') || esc(idea.why)}
+      `<h3>How it is made</h3>${makersOf[g]?'<p class="muted">Usual hands, and what one '+d.unit+' takes</p>':''}${(makersOf[g]||[]).map(m=>`<p><b>${cap(m.way)}</b> · ${wayOf(m.way).hands} hands<br>${m.by?'Left over from making '+link(m.by):Object.entries(m.use).map(([k,q])=>num(quantity(k,q)/quantity(g,1))+' '+link(k)).join(', ') || 'Needs a river.'}</p>`).join('') || esc(idea.why)}
       <p>Goes to ${[...outgoing.map(link),d.buyer].filter(Boolean).join(', ')||'no other works'}.</p>`;
-    passage(get('.report'),`<div><h2>${d.name}</h2><p class="muted">£${exact(d.price)} a ${d.unit} in ${esc(place)}${d.how==='local'?' · Local only':' · £'+exact(d.outside)+' Outside'}</p>
+    passage(get('.report'),`<div><h2>${d.name}</h2><p class="muted">${sterling(each(g,d.price))} a ${d.unit} in ${esc(place)}${d.how==='local'?' · Local only':' · '+sterling(each(g,d.outside))+' Outside'}</p>
       <table class="numbers"><thead><tr><th>Made</th><th>Used</th><th>Bought in</th><th>Sent out</th></tr></thead>
-      <tbody><tr>${[d.made,d.used,d.in,d.out].map(q=>`<td>${num(q)}</td>`).join('')}</tr></tbody></table>
-      <p class="muted">${cap(d.units)} ${w.t?'in '+when(w,-1):'at opening'} · ${num(d.stock)} in stock${where?'. In and out are estimates.':'.'}</p>
+      <tbody><tr>${[d.made,d.used,d.in,d.out].map(q=>`<td>${num(quantity(g,q))}</td>`).join('')}</tr></tbody></table>
+      <p class="muted">${cap(d.units)} ${w.t?'in '+when(w,-1):'at opening'} · ${num(quantity(g,d.stock))} in stock${where?'. In and out are estimates.':'.'}</p>
       <div class="compact"><div class="route"><div>${incoming.map(link).join('')||'—'}</div><b>→ ${d.name} →</b><div>${outgoing.map(link).join('')||d.buyer||'—'}</div></div></div>
       ${context}</div><div>${d.makers.length?'<h3>Who makes it</h3>'+d.makers.map(m=>firm(m,true)).join(''):''}
       ${d.takers.length?'<h3>Who uses it</h3>'+d.takers.map(m=>firm(m,false)).join(''):''}
@@ -172,9 +172,9 @@ export function mount(el, opts) {
     }
     get('.legend').innerHTML = mode===1 ? 'What making it here would save.' : mode===2 ? 'Red would stop.' : '<span><i class="dot made"></i> Made here</span><span><i class="dot"></i> Not made here</span><span><i class="coal"></i> Burns coal</span><span>Click to keep.</span>';
     trace(hover || pin);
-    passage(get('.ledger'),`<h3>Last month</h3><p class="muted">Tonnes, but for electricity and gas.</p>
+    passage(get('.ledger'),`<h3>Last month</h3><p class="muted">Tons, but for electricity and gas.</p>
       <table><thead><tr><th>Goods</th><th>Made</th><th>Used</th><th>In</th><th>Out</th><th class="broad">Worth making</th></tr></thead><tbody>${goods.map(k=>{
-        const d=book.goods[k];return `<tr class="${pin===k?'sel':''}"><td>${link(k)}</td>${[d.made,d.used,d.in,d.out].map(q=>`<td>${q?num(q):'–'}</td>`).join('')}<td class="broad">${esc(d.idea.tag)}</td></tr>`;
+        const d=book.goods[k];return `<tr class="${pin===k?'sel':''}"><td>${link(k)}</td>${[d.made,d.used,d.in,d.out].map(q=>`<td>${q?num(quantity(k,q)):'–'}</td>`).join('')}<td class="broad">${esc(d.idea.tag)}</td></tr>`;
       }).join('')}</tbody></table>`);
   }
   function update(world) {

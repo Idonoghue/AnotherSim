@@ -7,6 +7,7 @@
 //  C  relief.mjs RELIEF: base() and mapped() read the ring of ground tiles, and a rough map of the region where a tile isn't there yet.
 //  D  orbit-shaders.mjs LIGHTING: sunlight() blends a near shadow map into one of the whole place. The moving-sun pair and the map for burning buildings are gone.
 //  E  orbit-shaders.mjs LIGHTING: the sky light does the same with two volumes.
+//  H  fbm and noise come from a picture each, a byte a texel instead of four: see programs() in orbit-shaders.mjs.
 //  G  The depth-only program knows how big a plant is and which of its leaves are out, as the picture does. show: see SORTS in orbit-shaders.mjs.
 //  F  PAINT does the same for stored colour and slope. Flowers have a map of their own, so slope takes four bytes, not eight.
 import { STREET } from './night.mjs'; import { Gpu } from '../../buildings/gpu.mjs'; import { FALL_VERTEX } from '../../buildings/fx-gl.mjs'; import { GROWN_DEPTH, CUT_DEPTH } from '../../buildings/orbit-shaders.mjs';
@@ -92,6 +93,7 @@ float skyAt(vec3 p, vec3 n) { // E
   return swap(f, 'volSky(sk, ok, lo, sz, p + n * cell * .6, n));', 'skyAt(p, n));');
 };
 
+const SAMPLERS = 16;
 export class LiveGpu extends Gpu {
   constructor(canvas) {
     super(canvas);
@@ -109,13 +111,13 @@ export class LiveGpu extends Gpu {
     if (bytes > this.available) throw Error('The live view would exceed its 1536 MiB graphics budget');
     this.peakBytes = Math.max(this.peakBytes || 0, this.bytes + bytes);
   }
-  tex(w, h, fmt, d = 0, linear) {
+  tex(w, h, fmt, d = 0, linear, levels = 1) {
     const gl = this.gl;
     const stride = fmt === gl.RGBA32F || fmt === gl.RGBA32UI ? 16 : fmt === gl.RGBA16F ? 8 :
       fmt === gl.R8 || fmt === gl.R8UI ? 1 : fmt === gl.DEPTH_COMPONENT16 ? 2 : 4;
-    const bytes = w * h * (d || 1) * stride;
+    const bytes = Math.round(w * h * (d || 1) * stride * (levels > 1 ? 4 / 3 : 1));
     this.reserve(bytes);
-    const t = super.tex(w, h, fmt, d, linear);
+    const t = super.tex(w, h, fmt, d, linear, levels);
     this.textureBytes = (this.textureBytes || 0) + bytes;
     t.storage = bytes;
     return t;
@@ -134,24 +136,30 @@ export class LiveGpu extends Gpu {
     if (bytes > 0) this.reserve(bytes);
     this.geometryBytes = (this.geometryBytes || 0) + bytes;
   }
+  use(p, U) { super.use(p, { grainT: this.grain, tuftT: this.tufts, ...U }); } // H
   prog(v, f) {
     if (v === FALL_VERTEX || f.includes('edge, id.x == 0u ? 1. : 0., 1.)')) return null; // B
     if (f.endsWith('void main() {}')) { v = GROWN_DEPTH; f = CUT_DEPTH; } // G
     if (f.includes('float base(vec2 p)')) f = relief(f);
     if (f.includes('float sunlight(vec3 p, vec3 n, int type)')) f = lighting(f);
+    if (f.includes('uniform sampler2D noiseTex;') && f.includes('return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).g; }')) f = swap(swap(swap(f, 'return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).r; }', 'return textureLod(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128., 0.).r; }'), 'return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).g; }', 'return textureLod(grainT, (vec2(x, y) + vec2(17., 39.) * z) / 128., 0.).r; }'), 'uniform sampler2D noiseTex;', 'uniform sampler2D noiseTex, grainT;'); // H
     return this.later(v, f);
   }
-  // Compile and link without waiting. Asking how it went is what holds up the page, so that is left until the program is first used. pending(): how many the driver still has in hand.
+  get samplers() { const { gl } = this; return this.kinds ||= new Set(['', 'INT_', 'UNSIGNED_INT_'].flatMap(k => ['2D', '3D', 'CUBE', '2D_ARRAY'].map(d => gl[k + 'SAMPLER_' + d])).concat(gl.SAMPLER_2D_SHADOW, gl.SAMPLER_2D_ARRAY_SHADOW, gl.SAMPLER_CUBE_SHADOW)); }
+  // Compile and link without waiting. Asking how it went is what holds up the page, so that is left until the program is first used. pending(): how many of them, or of a list, the driver still has in hand.
   later(v, f) {
     const { gl } = this, p = gl.createProgram(), parts = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); return [h, s]; }); gl.linkProgram(p); this.making ||= new Set(); this.making.add(p);
     const done = () => {
       this.making.delete(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { for (const [h, s] of parts) if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h) + '\n' + s.split('\n').map((l, i) => i + 1 + ' ' + l.slice(0, 160)).slice(0, 60).join('\n')); throw Error(gl.getProgramInfoLog(p)); }
-      const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = { l: gl.getUniformLocation(p, a.name), t: a.type }; } const uniforms = Object.entries(u); for (const [h] of parts) gl.deleteShader(h);
+      const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = { l: gl.getUniformLocation(p, a.name), t: a.type }; } const uniforms = Object.entries(u);
+      // Many Windows cards let a fragment shader read sixteen pictures and no more. The ground's and the water's are full: whatever they need besides must go into a picture they have.
+      const reads = [...parts[1][1].matchAll(/uniform\s+(?:\w+\s+)?[iu]?sampler\w+\s+([^;]+);/g)].flatMap(m => m[1].split(',').map(k => k.trim().replace(/\[.*/, ''))).filter((k, i, L) => u[k] && L.indexOf(k) === i); p.reads = reads.length; if (reads.length > SAMPLERS) throw Error(`a shader reads ${reads.length} pictures, and many Windows cards allow only ${SAMPLERS}: ${reads.join(' ')}`);
+      for (const [h] of parts) gl.deleteShader(h);
       Object.defineProperties(p, { u: { value: u, writable: true }, uniforms: { value: uniforms, writable: true } });
     };
     Object.defineProperties(p, { u: { configurable: true, get: () => (done(), p.u) }, uniforms: { configurable: true, get: () => (done(), p.uniforms) } }); return p;
   }
-  pending() { const { gl } = this, ext = this.side ??= gl.getExtension('KHR_parallel_shader_compile') || false; if (!ext) { const p = this.making?.values().next().value; if (p) p.u; return this.making?.size || 0; } let n = 0; for (const p of this.making || []) if (!gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) n++; return n; }
+  pending(list = [...this.making || []]) { this.making ||= new Set(); const { gl } = this, ext = this.side ??= gl.getExtension('KHR_parallel_shader_compile') || false; if (!ext) { const wait = list.filter(p => this.making.has(p)); wait[0]?.u; return Math.max(0, wait.length - 1); } let n = 0; for (const p of list) if (this.making.has(p) && !gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) n++; return n; }
   sync() { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, this.target('sync', 1, 1).f); gl.clearBufferfv(gl.COLOR, 0, new Float32Array(4)); super.sync(); } // A
   // Copy a rectangle from one texture (or layer) to another of the same kind.
   blit(from, to, [x, y, w, h], [X, Y, W = w, H = h], z, Z, smooth) { const gl = this.gl, a = this.fbo([from], null, z), b = this.fbo([to], null, Z); gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, a); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, b); gl.blitFramebuffer(x, y, x + w, y + h, X, Y, X + W, Y + H, gl.COLOR_BUFFER_BIT, smooth ? gl.LINEAR : gl.NEAREST); gl.deleteFramebuffer(a); gl.deleteFramebuffer(b); }

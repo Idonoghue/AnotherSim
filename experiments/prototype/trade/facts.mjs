@@ -1,34 +1,31 @@
 // What somebody writing to us could truthfully mention today: their own books, their place, the year, and how it has gone between us. Reads only.
 // Everything comes back ready to be written down, so that a letter can't get a figure wrong: numbers for deciding with are in F.n, words for writing are everywhere else.
 import { US, sum, last, lastRow, cash, outside, price as costs, debt, loansOf, nameOf } from './books.mjs';
-import { low as GOODNAME, many as MANY } from './goods.mjs'; import { shillings, sterling, MONTHS } from '../page/words.mjs';
+import { low as GOODNAME, many as MANY } from './goods.mjs'; import { shillings, sterling, MONTHS } from '../page/words.mjs'; import { tons, part, lasting } from '../page/units.mjs'; export { part, lasting };
 import { letIn, lit, census, owed } from '../sim/index.mjs';
 
 const WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const TEENS = ['thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'], TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'], spell = n => n < 13 ? WORDS[n] : n < 20 ? TEENS[n - 13] : TENS[n / 10 | 0] + (n % 10 ? '-' + WORDS[n % 10] : '');
 export const cap = s => { s = s.replace(/^\d\d?(?![\d¼½¾,.])/, n => spell(+n)); return s[0].toUpperCase() + s.slice(1); }, few = n => WORDS[n] || n.toLocaleString('en-GB');
-const FIFTHS = { 1: 'all', .9: 'nine tenths', .8: 'four fifths', .75: 'three quarters', .7: 'seven tenths', .6: 'three fifths', .5: 'half', .4: 'two fifths', .3: 'three tenths', .25: 'a quarter', .2: 'a fifth', .1: 'a tenth', .05: 'a twentieth' };
-export const part = x => FIFTHS[x] || `${Math.round(x * 100)} per cent`; // exact
 const rough = x => x > .97 ? 'the whole of' : x > .85 ? 'nearly all of' : x > .7 ? 'three quarters of' : x > .6 ? 'two thirds of' : x > .43 ? 'half' : x > .29 ? 'a third of' : x > .2 ? 'a quarter of' : 'part of'; // about how much of a works
 export const rate = x => { const n = Math.floor(x + 1e-9), q = Math.round((x - n) * 4); return `${n || (q ? '' : 0)}${['', '¼', '½', '¾'][q] || ''} per cent`; };
 export const whole = x => '£' + Math.round(x).toLocaleString('en-GB'), some = x => whole(x >= 1000 ? Math.floor(x / 50) * 50 : x >= 200 ? Math.floor(x / 10) * 10 : x); // some(): what is in hand, never more than there is
-const price = x => sterling(x < 10 ? Math.round(x * 100) / 100 : Math.round(x)), paid = x => sterling(Math.round(x * 100) / 100), tonnes = x => `${Math.round(x).toLocaleString('en-GB')} tonnes`;
+const price = x => sterling(x < 10 ? Math.round(x * 100) / 100 : Math.round(x)), paid = x => sterling(Math.round(x * 100) / 100), tonnes = x => tons(Math.round(x), true);
 // How long, never until when: a bargain runs from the month it is signed, and a letter may lie for three
-export const TERM = { 6: 'six months', 12: 'a year', 18: 'eighteen months', 24: 'two years', 36: 'three years' };
 
 export function facts(w, l) {
   const o = l.offer, id = l.to, f = o.firm ? w.firms[o.firm] : null, t = l.t, E = w.econ, H = E.history, m = t => (((t + 2) % 12) + 12) % 12, when = t => `${MONTHS[m(t)]} ${1904 + Math.floor((t + 2) / 12)}`, at = f?.place || (id === 'averill' ? 'marrable' : null), then = H.find(h => h.t === t - 13); // the last month in the books is t - 1, and this is a year before it
   // The districts as they stand, counted afresh: the page asks for the post before the month has gone into the history, and in the first month there is no history at all
   const now = { debt: owed(w, US), places: Object.fromEntries(Object.entries(census(w)).map(([p, c]) => [p, { people: c.people, empty: c.homes - c.lived, coal: E.prices[p].coal, shops: c.fronts.filter(lit).length }])) };
-  const N = {}, F = { n: N, kind: l.kind, id, month: MONTHS[m(t)], last: MONTHS[m(t - 1)], year: 1904 + Math.floor((t + 2) / 12), reply: MONTHS[m(l.until)], term: TERM[o.months] || `${o.months} months`, at: at && w.places[at].name };
+  const N = {}, F = { n: N, kind: l.kind, id, month: MONTHS[m(t)], last: MONTHS[m(t - 1)], year: 1904 + Math.floor((t + 2) / 12), reply: MONTHS[m(l.until)], term: lasting(o.months), at: at && w.places[at].name };
   N.t = t; N.m = m(t); N.wet = [10, 11, 0, 1].includes(N.m);
 
   // The offer
   for (const [side, P] of [['give', o.give], ['ask', o.ask]]) for (const p of P) {
     if (p.k === 'bear') F.bear = part(p.share); if (p.k === 'share') F.share = part(p.share); if (p.k === 'keep') { N.keep = p.hands; F.hands = few(p.hands); }
     if (p.k === 'lend') { F.amount = whole(p.amount); F.rate = rate(p.rate); N.amount = p.amount; } if (p.k === 'now') F.amount = whole(p.amount);
-    if (p.k === 'rates') F.off = part(p.share); if (p.k === 'plots') { N.plots = p.n; F.plots = p.n > 1 ? `${few(p.n)} plots` : 'a plot'; } if (p.k === 'works') F.works = w.firms[p.works].name; if (p.k === 'buy') { F.tonnes = `${p.tonnes.toLocaleString('en-GB')} tonne${p.tonnes === 1 ? '' : 's'}`; F.fixed = price(p.price); F.good = GOODNAME(p.good); }
-    if (p.k === 'road') { const r = w.roads[p.road], a = w.places[r.a].name, b = w.places[r.b].name; F.within = TERM[p.by] || `${few(p.by)} months`; F.ends = `from ${a} to ${b}`; F.old = r.mode === 'marsh' ? 'the marsh road' : r.mode === 'track' ? 'the track' : 'the road'; F.made = p.mode === 'road' ? 'a made road' : 'a hard stone road'; F.proper = p.mode === 'road' ? 'a proper road' : F.made; F.far = b; N.wear = r.wear; N.marsh = r.mode === 'marsh'; N.track = r.mode === 'track'; }
+    if (p.k === 'rates') F.off = part(p.share); if (p.k === 'plots') { N.plots = p.n; F.plots = p.n > 1 ? `${few(p.n)} plots` : 'a plot'; } if (p.k === 'works') F.works = w.firms[p.works].name; if (p.k === 'buy') { F.tonnes = tons(p.tonnes, true); F.fixed = price(p.price); F.good = GOODNAME(p.good); }
+    if (p.k === 'road') { const r = w.roads[p.road], a = w.places[r.a].name, b = w.places[r.b].name; F.within = lasting(p.by); F.ends = `from ${a} to ${b}`; F.old = r.mode === 'marsh' ? 'the marsh road' : r.mode === 'track' ? 'the track' : 'the road'; F.made = p.mode === 'road' ? 'a made road' : 'a hard stone road'; F.proper = p.mode === 'road' ? 'a proper road' : F.made; F.far = b; N.wear = r.wear; N.marsh = r.mode === 'marsh'; N.track = r.mode === 'track'; }
   }
   const S = l.say || {}; if (S.was != null) { F.rateWas = shillings(S.was); F.rateNow = shillings(S.now); } if (S.cut) { N.cut = Math.min(S.cut, N.keep || S.cut); F.cut = few(N.cut); } if (S.at) { F.low = price(S.at); N.low = S.at; } if (S.save) F.save = whole(S.save);
   N.cash = cash(w, id); F.cash = N.cash < 5 ? 'next to nothing' : some(N.cash);

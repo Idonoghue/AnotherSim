@@ -75,7 +75,7 @@ vec3 stuff(int T, vec3 c, vec3 p, inout vec3 n, float own, float px) {
   else if (T == 12) { k = .7 + .5 * q; c = mix(c, vec3(.15, .07, .035), .6 * smoothstep(.5, .75, q)); c = mix(c, MUD * 1.5, .5 * low); }
   else if (T == 13) { float s = fract(p.x / .92); k = .7 + .42 * q + .1 * noise(o * 9.); k *= 1. - .22 * smoothstep(.05, .02, abs(s - .5)) * smoothstep(.12, .05, px); c = mix(c, c * vec3(.6, .57, .47), smoothstep(2.05, 1.6, p.z) * .8); }
   else if (T == 14) { vec3 f = floor(o * 9.5 + q); float r = hash(f), s = hash(f + 17.); n += 1.25 * (vec3(r, s, hash(f + 31.)) - .5); k = .5 + .9 * r; c += .022 * step(.88, s); } // lumps
-  else if (T == 15) { float r = noise(o * vec3(26., 26., 9.) + 3.); n += .8 * (vec3(q, r, .5) - .5); k = .46 + .46 * q + .4 * r; c = mix(c * vec3(.97, .93, .86), c * vec3(.66, .7, .5), smoothstep(.45, .8, q)); }
+  else if (T == 15) { float r = noise(o * vec3(26., 26., 9.) + 3.); n += .8 * (vec3(q, r, .5) - .5); k = .46 + .46 * q + .4 * r; c = mix(c * vec3(.97, .93, .86), c * vec3(.72, .66, .47), smoothstep(.45, .8, q)); }
   else if (T == 16) { k = .68 + .5 * q; n += .5 * (vec3(q, noise(o * 11.), .5) - .5); c *= .8 + .4 * hash(vec3(floor(p.x * 2.1), floor(p.z * 3.4), own * 99.)); }
   else if (T == 17) { float r = floor(p.z / .085), u = abs(n.x) > .5 ? p.y : p.x; vec2 b = abs(n.z) > .5 ? p.yx / vec2(.24, .115) : vec2(u / .24 + mod(r, 2.) * .5, p.z / .085), f = fract(b); k = (.62 + .7 * hash(vec3(floor(b), r))) * (1. - .55 * max(step(.9, f.x), step(.82, f.y))); }
   else if (T == 18) { n += .4 * sin(p.y * 26. + p.x * 17. + q * 7.) * vec3(0., 1., .2); k = .72 + .4 * q; c = mix(c, c * vec3(.72, .66, .56), smoothstep(.5, .8, q)); }

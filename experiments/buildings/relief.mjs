@@ -106,14 +106,32 @@ float beds(vec2 p, float z) {
   float s = strata(p, z), a = fract(s / 2.3), b = fract(s / .9 + .3);
   return 1.9 * (smoothstep(.45, .8, a) - a) + .35 * (smoothstep(.4, .8, b) - b) + .95;
 }
-// Height above the ground of grass, brush and rock.
+// Height above the ground of grass, brush and rock. The tracer asks up to 30 times a pixel, so it reads no more than it must:
+// TUFTS: red alone, from a picture with one byte a texel, which is quicker than one of four. REGION: there is no brush (see COVER), so its shape is never read.
+#ifdef TUFTS
+uniform sampler2D tuftT;
+#endif
 vec3 parts(vec2 p, float z, vec4 m) {
-  vec4 s = textureLod(shapesT, p / ${TILE}., lod), t = textureLod(shapesT, vec2(p.y, -p.x) / ${TILE * 1.37}, lod);
+#ifdef TUFTS
+  vec2 s = vec2(textureLod(tuftT, p / ${TILE}., lod).r, 0.);
+#else
+  vec2 s = textureLod(shapesT, p / ${TILE}., lod).rb;
+#endif
   float seat = m.b * .55;
   float rock = 0.;
   // A real branch: both sides of ?: are worked out on this chip, and most ground has no rock.
-  if (m.b > .01) rock = m.b * (beds(p, z) * .6 + 1.05 * s.b);
-  return vec3(m.r * (.1 + .6 * s.r) + seat, m.g * t.g + (m.g > .02 ? seat : 0.), rock) + m.a;
+  if (m.b > .01) {
+#ifdef TUFTS
+    s.y = textureLod(shapesT, p / ${TILE}., lod).b;
+#endif
+    rock = m.b * (beds(p, z) * .6 + 1.05 * s.y);
+  }
+#ifdef REGION
+  float brush = 0.;
+#else
+  float brush = m.g * textureLod(shapesT, vec2(p.y, -p.x) / ${TILE * 1.37}, lod).g + (m.g > .02 ? seat : 0.);
+#endif
+  return vec3(m.r * (.1 + .6 * s.x) + seat, brush, rock) + m.a;
 }
 float top(vec3 h) { return max(h.x, max(h.y, h.z)); }
 float above(vec2 p, float z) { return top(parts(p, z, mapped(p))); }
@@ -147,8 +165,8 @@ void main() {
   for (int i = 0; i < 5; i++) { vec4 m = mapped(p.xy - fwd.xy * far * float(i) * .25); most = max(most, max(max(m.r, m.g) + .55 * m.b, m.b * 1.95) + m.a); }
   if (most <= .02) { if (!land) discard; o = vec4(0., 0., 0., 32.9); return; }
   vec3 q = p;
-  float lift = 0.;
-  bool hit = land;
+  float lift = 0., zHit = 0., high = 0.;
+  bool hit = land, known = false; // known: the ground and the height above it, where the ray ended
   far = max(0., min(TOP, most * 1.1) - low) / down;
   // Start each ray at a slightly different height and let the frames average out.
   float spread = fract(52.9829189 * fract(dot(gl_FragCoord.xy + still * 5.588, vec2(.06711056, .00583715))));
@@ -159,9 +177,11 @@ void main() {
     t = max(t, 0.);
     q = p - fwd * t;
     float z = base(q.xy) + fix;
-    if (q.z < z + above(q.xy, z)) {
+    float h = above(q.xy, z);
+    if (q.z < z + h) {
       float lo = t, hi = was;
-      for (int k = 0; k < 4; k++) { t = (lo + hi) * .5; q = p - fwd * t; z = base(q.xy) + fix; if (q.z < z + above(q.xy, z)) lo = t; else hi = t; }
+      zHit = z; high = h; known = true;
+      for (int k = 0; k < 4; k++) { t = (lo + hi) * .5; q = p - fwd * t; z = base(q.xy) + fix; h = above(q.xy, z); if (q.z < z + h) { lo = t; zHit = z; high = h; } else hi = t; }
       lift = lo; hit = true; break;
     }
     was = t;
@@ -170,7 +190,7 @@ void main() {
   if (!hit) discard;
   q = p - fwd * lift;
   // Two neighbours give the tilt.
-  float e = max(.14, .7 / org.z), z0 = base(q.xy) + fix, zx = base(q.xy + vec2(e, 0.)) + fix, zy = base(q.xy + vec2(0., e)) + fix, H = above(q.xy, z0);
+  float e = max(.14, .7 / org.z), z0 = known ? zHit : base(q.xy) + fix, zx = base(q.xy + vec2(e, 0.)) + fix, zy = base(q.xy + vec2(0., e)) + fix, H = known ? high : above(q.xy, z0);
   float hx = above(q.xy + vec2(e, 0.), zx), hy = above(q.xy + vec2(0., e), zy), open = clamp(1. - .55 * ((hx + hy) * .5 - H) / e, .45, 1.), lit = 1.;
   // Shade from the grass and rock around it. The shadow map only knows the smooth ground.
   float run = max(0., most - H) / max(.2, sunward.z);
@@ -207,22 +227,31 @@ void main() {
   // Ground and height to pixels, worked out once for all the strokes.
   vec2 toX = (right.xy + rise * right.z) * org.z, toY = (vup.xy + rise * vup.z) * org.z, leanX = right.xy * org.z, leanY = vup.xy * .7 * org.z;
   float upX = right.z * org.z, upY = vup.z * org.z;
-  for (int k = 0; k < 25; k++) {
+  // Twice over the strokes that stand near enough. First note which could touch this pixel, all in one go: here a branch costs more than the sums it saves.
+  // Then only those few are looked at closely, and the map is asked how tall they are.
+#define STROKE(H) uint h = H; h = (h ^ (h >> 13)) * 1274126177u; h ^= h >> 16; \
+    vec4 r = vec4(h & 255u, (h >> 8) & 255u, (h >> 16) & 255u, h >> 24) / 255.; \
+    vec2 root = (vec2(c) + r.xy) * spacing, away = root - p.xy; \
+    float x = dot(away, toX), y = dot(away, toY); /* where the root is on screen, in pixels from this one */ \
+    vec2 lean = bend + (vec2(r.z, fract(r.w * 7.3 + r.x)) - .5) * .9; \
+    float tall = longest * (.6 + .4 * r.w), tx = (dot(lean, leanX) + upX) * tall, ty = (dot(lean, leanY) + upY) * tall; /* as tall as a stroke gets */
+  int may = 0;
+  uint hy = uint(c0.y - 2) * 668265263u, hx0 = uint(c0.x - 2) * 374761393u;
+  for (int j = 0; j < 5; j++, hy += 668265263u) {
+    uint hx = hx0;
+    for (int i = 0; i < 5; i++, hx += 374761393u) {
+      ivec2 c = c0 + ivec2(i, j) - 2;
+      STROKE(hx ^ hy)
+      // Wherever its height ends up, it crosses this row between these two places.
+      float part = max(0., -y) / ty, a = x + tx * part * part, b = x + tx * part;
+      if (!(y > .5 || ty < 1. || -y > ty || abs(x) > abs(tx) + 1. || a * b > 0. && min(abs(a), abs(b)) > .76)) may |= 1 << (j * 5 + i);
+    }
+  }
+  for (; may != 0; may &= may - 1) {
+    int k = int(log2(float(may & -may)) + .5); // the lowest one noted
     ivec2 c = c0 + ivec2(k % 5, k / 5) - 2;
-    uint h = uint(c.x) * 374761393u ^ uint(c.y) * 668265263u;
-    h = (h ^ (h >> 13)) * 1274126177u; h ^= h >> 16;
-    vec4 r = vec4(h & 255u, (h >> 8) & 255u, (h >> 16) & 255u, h >> 24) / 255.;
-    vec2 root = (vec2(c) + r.xy) * spacing, away = root - p.xy;
-    // Where the root is on screen, in pixels from this one.
-    float x = dot(away, toX), y = dot(away, toY);
-    if (y > .5 || y > front) continue;
-    vec2 lean = bend + (vec2(r.z, fract(r.w * 7.3 + r.x)) - .5) * .9;
-    float tall = longest * (.6 + .4 * r.w), tx = (dot(lean, leanX) + upX) * tall, ty = (dot(lean, leanY) + upY) * tall;
-    // As tall as a stroke gets. Then ask the map how tall it is here.
-    if (ty < 1. || -y > ty || abs(x) > abs(tx) + 1.) continue;
-    // Wherever its height ends up, it crosses this row between these two places.
-    float part = max(0., -y) / ty, a = x + tx * part * part, b = x + tx * part;
-    if (a * b > 0. && min(abs(a), abs(b)) > .76) continue;
+    STROKE(uint(c.x) * 374761393u ^ uint(c.y) * 668265263u)
+    if (y > front) continue;
     vec4 m = mapped(root);
     float size = max(smoothstep(.08, .6, m.r), .7 * smoothstep(.15, .6, m.g)), up = max(0., -y) / max(.01, ty * size);
     if (size < .12 || up > 1. || abs(x + tx * size * up * up) > mix(.75, .4, up)) continue;
@@ -231,8 +260,39 @@ void main() {
   }
 }`;
 
+export const SPLIT = `
+uniform highp usampler2D whole;
+layout(location=0) out vec4 a;
+layout(location=2) out vec4 tilt;
+layout(location=3) out vec4 colour;
+layout(location=4) out float bloom;
+layout(location=5) out float sorted;
+void main() {
+  uvec4 w = texelFetch(whole, ivec2(gl_FragCoord.xy), 0);
+  a = vec4(w.x & 255u, w.x >> 8 & 255u, w.x >> 16 & 255u, w.x >> 24) / 255.;
+  colour = vec4(w.y & 255u, w.y >> 8 & 255u, w.y >> 16 & 255u, w.y >> 24) / 255.;
+  tilt = vec4(unpackHalf2x16(w.z), 0., 0.);
+  bloom = float(w.w & 255u) / 255.;
+  sorted = float(w.w >> 8) / 255.;
+}`;
+
 export const PAINT = POINT + `
 uniform sampler2D traced, strokes;
+// For a region the stored ground comes from three programs with one output each: WHOLE has everything but the height, packed, and SPLIT takes it apart again;
+// HEIGHT and COLOUR have the one thing. Direct3D prepares a program for its first output only. With more it compiles the whole of it again at its first drawing,
+// with everything else in the browser waiting, and for this one, the biggest there is, that takes 7 to 12 s.
+#if defined(HEIGHT)
+layout(location=0) out float height;
+#elif defined(COLOUR)
+layout(location=0) out vec4 colour;
+vec4 a, b, tilt;
+float sorted, bloom;
+#elif defined(WHOLE)
+layout(location=0) out uvec4 whole;
+vec4 a, b, tilt, colour;
+float sorted, bloom;
+uint bytes(vec4 v) { uvec4 q = uvec4(clamp(v, 0., 1.) * 255. + .5); return q.x | q.y << 8 | q.z << 16 | q.w << 24; }
+#else
 layout(location=0) out vec4 a;
 layout(location=1) out vec4 b;
 #ifdef MAPPING
@@ -246,8 +306,11 @@ uniform sampler2D colourT, tiltT;
 uniform vec2 colourAt; // corner and size of the stored colours
 uniform float colourSize;
 #endif
+#endif
 void main() {
-#ifdef MAPPING
+#if defined(HEIGHT)
+  height = hgt(mapAt.xy + gl_FragCoord.xy * mapAt.w);
+#elif defined(MAPPING)
   vec3 at = vec3(mapAt.xy + gl_FragCoord.xy * mapAt.w, 0.), m;
   float w;
   at.z = hgt(at.xy);
@@ -258,6 +321,9 @@ void main() {
   a = cover * vec4(.5, .5, 1., 1.);
   b = vec4(at.z);
   tilt = vec4(m.xy / m.z, flowering, 0.);
+#ifdef WHOLE
+  whole = uvec4(bytes(a), bytes(colour), packHalf2x16(tilt.xy), uint(clamp(bloom, 0., 1.) * 255. + .5) | uint(sortOf) << 8);
+#endif
 #else
   vec4 T = texelFetch(traced, ivec2(gl_FragCoord.xy), 0);
   if (T.w == 0.) discard;
@@ -274,7 +340,12 @@ void main() {
   { // The ground in winter. Nothing of it is painted beforehand.
     bool grass = sortAt == 1 || sortAt == 2 || sortAt == 5, way = sortAt == 7, earth = sortAt == 6, field = sortAt >= 16, sward = field && ((sortAt - 16) / 12 == 3 || (sortAt - 16) / 12 == 4), paved = sortAt == 0;
     float cold = winter.x, wet = winter.w, big = 0., mid = 0., fine = 0., l = dot(c, vec3(.3, .59, .11));
-    if (cold + wet + winter.y + winter.z > 0.) { big = textureLod(noiseTex, q.xy * .00061 + .13, 0.).r; mid = textureLod(noiseTex, q.xy * .0047 + .37, 0.).r; fine = textureLod(noiseTex, q.xy * .031, 0.).r; }
+    // Read only what is used below. The finest is the dear one: its texels lie far apart from pixel to pixel, so the card's cache is no help. Without frost or snow
+    // it counts only where there is mud, or where water could stand if it were at its highest, .95.
+    bool lies = winter.y + winter.z > 0., soft = wet > 0. && (grass || sward || way || earth);
+    if (lies || soft || cold > 0. && sortAt == 3) big = textureLod(noiseTex, q.xy * .00061 + .13, 0.).r;
+    if (lies || soft) mid = textureLod(noiseTex, q.xy * .0047 + .37, 0.).r;
+    if (lies || soft && (mid * .7 + big * .3 > .6 || mid * .62 + .95 * .38 > .64)) fine = textureLod(noiseTex, q.xy * .031, 0.).r;
     if (cold > 0. || wet > 0.) {
       // Grass bleaches to straw, in drifts; what beasts keep short goes a dull olive.
       if (grass || sward || sortAt == 3) c = mix(c, vec3(1.62, 1.38, .82) * (l * .82 + .018), cold * (sward ? .5 : sortAt == 5 ? .45 : .8) * sat(.45 + 1.1 * big));
@@ -308,9 +379,11 @@ void main() {
   vec4 m = mapped(q.xy);
   if (max(max(m.r, m.g), max(m.b, m.a)) > .01) {
     vec3 h = parts(q.xy, z0, m);
-    vec4 s = textureLod(shapesT, q.xy / ${TILE}., lod), s2 = textureLod(shapesT, vec2(q.y, -q.x) / ${TILE * 1.37}, lod);
+    vec4 s = textureLod(shapesT, q.xy / ${TILE}., lod);
+#define ROUGH textureLod(shapesT, vec2(q.y, -q.x) / ${TILE * 1.37}, lod) // read only where it shows
     float speck = h2(floor(q.x * 5.5), floor(q.y * 5.5 + (q.z - z0) * 5.), 12), grassy = sat(m.r * 2.5), kind = h.z > h.x && h.z > h.y ? 2. : h.y > h.x ? 1. : 0.;
     if (kind == 2.) {
+      vec4 s2 = ROUGH;
       float bed = floor(strata(q.xy, z0) / .9 + .3);
       vec3 r = ROCK * (.5 + .6 * s.b + .2 * (h3(bed, 3., 7.) - .5) + .3 * (s.a - .5) + .25 * speck);
       r = mix(r, EARTH, .45 * sat((s2.a - .45) * 3.));
@@ -319,11 +392,14 @@ void main() {
       c = mix(c, r, sat(m.b * 5.));
       open *= .5 + .5 * sat(s.b * 1.8);
       slope *= .9;
+#ifndef REGION
     } else if (kind == 1.) {
+      vec4 s2 = ROUGH;
       float up = sat((h.y - m.b * .55) / max(.05, m.g));
       c = mix(c, mix(SCRUB, mix(MOSS, LUSH, s.a), .2 + .7 * s2.a) * (.38 + .5 * up + .5 * speck), .85);
       open *= mix(.25, 1., up);
       slope *= .85;
+#endif
     } else {
       // Dark between the stems, pale at the tips.
       c *= mix(1., .5 + .45 * s.r + .15 * speck, grassy);

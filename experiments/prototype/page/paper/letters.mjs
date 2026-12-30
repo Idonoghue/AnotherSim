@@ -39,7 +39,7 @@ const FLOURISH = [['M4 14C40 4 96 3 168 9 120 8 70 12 34 20'], ['M8 12C60 20 130
 
 // A letter as it lies on the desk. l: the letter from trade/, or a later reply of theirs (`more`: which reply it is)
 const month = t => `${MONTHS[(t + 2) % 12].slice(0, 3).toUpperCase()} ${1904 + Math.floor((t + 2) / 12)}`;
-export const marks = l => (l.desk?.marks || []).map((m, i) => `<i class="imprint" data-paper="mark:${esc(m.word)}.${month(m.t)}.${esc(l.id)}${i}" style="left:${m.x * 100}%;top:${m.y * 100}%;rotate:${m.a}deg" role="img" aria-label="Stamped ${esc(m.word)}, ${month(m.t)}"></i>`).join('');
+export const marks = l => (l.desk?.marks || []).filter(m => !m.on || l.id.endsWith('c')).map((m, i) => `<i class="imprint" data-paper="mark:${esc(m.word)}.${month(m.t)}.${esc(l.id)}${i}" style="left:${m.x * 100}%;top:${m.y * 100}%;rotate:${m.a}deg" role="img" aria-label="Stamped ${esc(m.word)}, ${month(m.t)}"></i>`).join('');
 // The sentence Garside means: where the writer asks, the last that names a sum
 const meant = t => { const L = t.split(/(?<=[.!?])\s+(?=[A-Z])/), about = s => (/\b(lend|loan|borrow|half|take|bear|towards|offer)/i.test(s) ? 2 : 0) + (/£|per cent|quarter/.test(s) ? 1 : 0), k = L.reduce((b, s, i) => about(s) > about(L[b] || '') ? i : b, 0); return about(L[k]) > 1 ? L[k] : null; };
 export function letter(w, l, name, more = 0, docket = '') {
