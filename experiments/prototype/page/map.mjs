@@ -5,8 +5,8 @@ const FILL = { home: '#a8614a', shop: '#8c4a30', inn: '#8c4a30', works: '#4e4640
 const line = (P, close) => { const p = new Path2D(); P.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); if (close) p.closePath(); return p; };
 
 export class RegionMap {
-  constructor(canvas, cam, stir) {
-    Object.assign(this, { canvas, cam, c: canvas.getContext('2d'), paper: null, seen: -1, world: null, hot: null, sel: null, stir }); const w = new Worker(new URL('./map-work.mjs', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { this.paper = data; stir(); if (data.width > 600) w.terminate(); };
+  constructor(canvas, cam, stir, own) { // own: a map that draws its own ground (paper/survey.mjs)
+    Object.assign(this, { canvas, cam, c: canvas.getContext('2d'), paper: null, seen: -1, world: null, hot: null, sel: null, stir }); if (!own) { const w = new Worker(new URL('./map-work.mjs', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { this.paper = data; stir(); if (data.width > 600) w.terminate(); }; }
     this.river = line(G.river); this.brook = line(G.brook); this.rail = line(G.RAIL); this.bridges = G.BRIDGES.filter(b => b.kind === 'bridge').map(b => line([b.a, b.b]));
   }
   // Shapes, made again only when the record says something was laid out, built or pulled down.

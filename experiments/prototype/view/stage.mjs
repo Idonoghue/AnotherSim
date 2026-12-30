@@ -59,7 +59,7 @@ export class Stage {
   begin() { return this.begun ||= (async () => { const { g } = this; await until(g, [...this.p.firsts, ...Object.values(lightPrograms(g)), g.depthP]); this.p.finish(); warmLight(g); })(); }
   warm(told) { return this.warmed ||= (async () => {
     await this.begin(); const { g, p, night } = this, gl = g.gl, { RGBA16F: H, RGBA8: B, R32F: Z, R8: S } = gl;
-    await rehearse(g, [[p.fixed, [gl.RGBA32UI], 'depth', 'mesh'], [p.bare, [gl.RGBA32UI], 'depth', 'mesh'], [p.trace, [H]], [p.strokes, [B]], [p.ground, [H, H]], [p.sort, [Z], 'depth'], ...[p.litGround, p.litLeaves, p.litSolid, p.litWater, this.wavesP].map(q => [q, [H], 'depth']), [p.resolve, [H, H]],
+    await rehearse(g, [[p.fixed, [gl.RGBA32UI], 'depth', 'mesh'], [p.bare, [gl.RGBA32UI], 'depth', 'mesh'], [p.trace, [H]], [p.strokes, [B]], [p.ground, [H, H]], [p.sort, [Z], 'depth'], ...[p.litGround, p.litLeaves, p.litWalls, p.litSolid, p.litWater, this.wavesP].map(q => [q, [H], 'depth']), [p.resolve, [H, H]],
       [p.map, [gl.RGBA32UI]], [p.mapHeight, [Z]], [p.mapColour, [B]], [p.split, [B, null, gl.RG16F, B, S, S]], [p.taper, [B]], [this.plumeP, [H], 'blend'], [this.overP, [H], 'blend'], [this.againP, [H]], [g.gradeP, [H]], [g.sharpP, [B]], [this.show, [B]], [night.pool, [H], 'blend'], [night.halo, [H], 'blend'], [this.puffP, [B]]], told);
     this.puff = this.balls(true); })(); }
   // The picture of four soft balls that smoke is made of. fx-gl.mjs compiles its program and draws in one go, so here it is asked twice: once to have it compiled, and once to draw.
@@ -129,6 +129,7 @@ export class Stage {
     gl.depthMask(false); gl.depthFunc(gl.EQUAL);
     g.quad(p.litGround, { ...light, layer: LAYERS.ground });
     g.quad(p.litLeaves, { ...light, layer: LAYERS.leaves });
+    g.quad(p.litWalls, { ...light, layer: LAYERS.walls });
     g.quad(p.litSolid, { ...light, layer: LAYERS.solid });
     if (town.wet(curr)) g.quad(p.litWater, { ...light, layer: LAYERS.water, past: prev.t, lastM: this.last || curr, hasPast: this.last ? 1 : 0 });
     gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.DEPTH_TEST);

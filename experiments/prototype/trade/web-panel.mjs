@@ -69,6 +69,7 @@ const css = `
 }
 `;
 export function mount(el, opts) {
+  if (opts.paper) return opts.paper(el, opts); // on paper it is another thing altogether: page/paper/trade-panel.mjs
   const { box, scroll, close, date } = panel(el, opts, 'Goods', css);
   let w = opts.world, where = '', pin = 'cloth', mode = 0, book, hover;
   box.innerHTML = `<div class="row spread tools">

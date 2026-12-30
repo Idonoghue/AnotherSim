@@ -451,17 +451,17 @@ const THRELFALL = { // one long sentence, joined with and
     mid(F => `I wrote to you about this in ${F.wrote} and I told them here that I had, and they keep asking me what you said, and I have had to say that you have not said anything, and we have still got the money.`, F => F.lapsed && F.n.same),
     line('ask', F => `I have been asked to write to you about some money the farms have, and we should be willing to lend ${F.amount} of it, as we have no use for it at present and had rather it stayed in the district, but we should want to be sure of having it back.`),
     line('ask', F => `We have got the harvest in now and sold some of it, and there is a bit of money put by among us, and it was thought that the Administration might be glad of it, as you have had a good deal of expense, and we could manage ${F.amount} if that is any use to you.`, F => F.n.m >= 9 || F.n.m === 0),
-    line('ask', F => `Grain is down to ${F.price} and nobody here cares to put more into the land just now, so there is some money doing nothing, and I said I would write and ask if you wanted to borrow it.`, F => F.n.up < -.04),
-    line('ask', F => `Grain has been a better price than last year and we have done well enough by it, and there are some here who think we ought to lend a little to the Administration and some who do not, but it was agreed in the end that I should write, and it would be ${F.amount}.`, F => F.n.up > .04),
+    line('ask', F => `Corn is down to ${F.price} and nobody here cares to put more into the land just now, so there is some money doing nothing, and I said I would write and ask if you wanted to borrow it.`, F => F.n.up < -.04),
+    line('ask', F => `Corn has been a better price than last year and we have done well enough by it, and there are some here who think we ought to lend a little to the Administration and some who do not, but it was agreed in the end that I should write, and it would be ${F.amount}.`, F => F.n.up > .04),
   ],
   road: [
     mid(F => `We heard that ${F.other} had written about ${F.old}, and it is the same with us, and we are ready to give something, and I have been told that I can say ${F.amount}.`, F => F.other),
     line('ask', F => `We are writing about ${F.old} ${F.ends}, because it costs us a good deal to send anything by it and it is worse in winter, and we wondered if you had any thought of making it up, and if you had we would give something towards it.`, F => F.n.marsh),
-    line('ask', F => `There was some talk here about ${F.old} and it was agreed that I should write to you, as most of the grain has to go that way, and we can find ${F.amount} between us if it is made into a proper road, but we could not do more than that.`),
+    line('ask', F => `There was some talk here about ${F.old} and it was agreed that I should write to you, as most of the corn has to go that way, and we can find ${F.amount} between us if it is made into a proper road, but we could not do more than that.`),
   ],
   fall: [
     mid(F => `We heard that you were doing something for ${F.helped}, and there was a good deal said about it here, as we are having a bad time of it as well, and it was thought that somebody ought to write, and I was asked to.`, F => F.helped),
-    line('ask', F => `We are in some difficulty here, with grain at ${F.price} and ${F.hands} to pay, and I do not know what we shall do if it goes lower, but it means about ${F.cut} of them going, and they have nowhere to go to, so I was asked to write and see if the Administration could help us over the bad months.`),
+    line('ask', F => `We are in some difficulty here, with corn at ${F.price} and ${F.hands} to pay, and I do not know what we shall do if it goes lower, but it means about ${F.cut} of them going, and they have nowhere to go to, so I was asked to write and see if the Administration could help us over the bad months.`),
   ],
   end: [
     line('enclosed', () => 'We have written down what we thought was fair and it is in with this.'),
@@ -477,7 +477,7 @@ const THRELFALL = { // one long sentence, joined with and
     line('past', F => 'The money came back last time but it was late some months.', F => F.late && F.loan),
   ],
   ahead: [
-    line('ask', F => `Grain is a good price just now and we do not think it will stay there, as it has not before, and we thought you might like to take some of ours regularly at ${F.fixed} a ton and then we should know where we were.`),
+    line('ask', F => `Corn is a good price just now and we do not think it will stay there, as it has not before, and we thought you might like to take some of ours regularly at ${F.fixed} a ton and then we should know where we were.`),
   ],
   rates: [
     line('ask', F => `The rates have gone up to ${F.rateNow} from ${F.rateWas} and there is a good deal of feeling about it here, and we can pay it this year, but if there was a bad harvest I do not see how we should do it without selling something, and we ask if you could take some of it off.`),
@@ -510,7 +510,7 @@ const GARTH = { // keeps the farms' accounts, and expects others to keep theirs
     line('ask', F => `I had occasion to go over ${F.old} myself last week and I am not surprised at what the carters charge. The Holm farms will find ${F.amount} if the Administration will have it made up.`),
   ],
   fall: [
-    line('ask', F => `I have been through the accounts twice, and with grain at ${F.low} we cannot pay everybody. It means giving notice to about ${F.cut}. I should be glad to know whether the Administration could take some part of the loss.`),
+    line('ask', F => `I have been through the accounts twice, and with corn at ${F.low} we cannot pay everybody. It means giving notice to about ${F.cut}. I should be glad to know whether the Administration could take some part of the loss.`),
   ],
   end: [
     line('enclosed', () => 'The terms are enclosed. Please check them.'),
@@ -526,7 +526,7 @@ const GARTH = { // keeps the farms' accounts, and expects others to keep theirs
     line('past', F => 'Several of your payments were late on the last loan.', F => F.late && F.loan),
   ],
   ahead: [
-    line('ask', F => `I should like to have some of our grain sold before the price alters. If the Administration will take it regularly at ${F.fixed} a ton I shall be satisfied.`),
+    line('ask', F => `I should like to have some of our corn sold before the price alters. If the Administration will take it regularly at ${F.fixed} a ton I shall be satisfied.`),
   ],
   rates: [
     line('ask', F => `I see that the rates are ${F.rateNow} in the pound, where they were ${F.rateWas}. I have put it into the accounts and there is not much left. If there is a bad year some of the stock would have to go to pay it. I ask you to take part of it off.`),
@@ -555,13 +555,13 @@ const HEBDEN = { // a chairman, and writes as one
   road: [
     mid(F => `The members are aware that representations have been made to you by ${F.other} on the subject of ${F.old}, and desire to associate themselves with what has been said. A sum of ${F.amount} was voted at the last meeting.`, F => F.other),
     mid(F => `I regret that I have again to trouble you on the subject of ${F.old}, which was raised again at the last meeting.`, F => (F.lapsed || F.declined) && F.n.same),
-    line('ask', F => `Several of the members have complained to me of the state of ${F.old} ${F.ends}, by which a large part of the grain of this district has to be carted. They are willing to contribute towards the cost if the Administration will take the matter up, and I undertook to write to you.`),
+    line('ask', F => `Several of the members have complained to me of the state of ${F.old} ${F.ends}, by which a large part of the corn of this district has to be carted. They are willing to contribute towards the cost if the Administration will take the matter up, and I undertook to write to you.`),
     line('ask', F => `The question of ${F.old} ${F.ends} was raised again at the last meeting, and there was a good deal of discussion. It was resolved to offer ${F.amount} towards making it up, on the understanding that the work would not be put off.`),
   ],
   fall: [
-    mid(F => `The arrangement lately made by the Administration with ${F.helped} was referred to at our last meeting, and I was requested to ascertain whether the claims of the farms had been overlooked. Grain is at ${F.price}.`, F => F.helped),
+    mid(F => `The arrangement lately made by the Administration with ${F.helped} was referred to at our last meeting, and I was requested to ascertain whether the claims of the farms had been overlooked. Corn is at ${F.price}.`, F => F.helped),
     mid(F => `The members were informed of your decision in ${F.wrote}. They have since been obliged to go into the question of the hands again, and it is their hope that the Administration will do the same.`, F => F.declined && F.n.same),
-    line('ask', F => `The members have asked me to lay their position before you. Grain is at ${F.price}, and if it falls much further they will be obliged to reduce the number of hands on the farms, which is ${F.hands}. They wish me to ask whether the Administration is willing to bear some part of the loss, in order that this may be avoided.`),
+    line('ask', F => `The members have asked me to lay their position before you. Corn is at ${F.price}, and if it falls much further they will be obliged to reduce the number of hands on the farms, which is ${F.hands}. They wish me to ask whether the Administration is willing to bear some part of the loss, in order that this may be avoided.`),
   ],
   end: [
     line('enclosed', () => 'The terms, as approved by the meeting, are enclosed.'),
@@ -576,7 +576,7 @@ const HEBDEN = { // a chairman, and writes as one
     line('past', F => 'There was some complaint among the members of late payments under the last agreement.', F => F.late),
   ],
   ahead: [
-    line('ask', F => `It was the opinion of the last meeting that grain is not likely to remain at its present price, and I was asked to find out whether the Administration was disposed to buy a part of what the farms produce, at a price fixed beforehand. ${F.fixed} a ton was mentioned.`),
+    line('ask', F => `It was the opinion of the last meeting that corn is not likely to remain at its present price, and I was asked to find out whether the Administration was disposed to buy a part of what the farms produce, at a price fixed beforehand. ${F.fixed} a ton was mentioned.`),
   ],
   rates: [
     line('ask', F => `The members desire me to call your attention to the rates, which have risen from ${F.rateWas} to ${F.rateNow} in the pound. They have been paid without complaint, but there are some farms which could not continue to do so in a poor year without parting with stock, and I am to ask for some reduction.`),
@@ -609,7 +609,7 @@ const ASKEW = { // the track, and what it costs
     line('ask', F => `If the Administration is in want of money the farms here could lend it some. We should want it back within a reasonable time, as we may need it for the land.`),
   ],
   fall: [
-    line('ask', F => `Grain is only ${F.price} and there are ${F.hands} of us at work on the farms here. We can go on for a while, but if it gets to ${F.low} there will have to be a good many put off, and I would sooner write to you now than when it has happened.`),
+    line('ask', F => `Corn is only ${F.price} and there are ${F.hands} of us at work on the farms here. We can go on for a while, but if it gets to ${F.low} there will have to be a good many put off, and I would sooner write to you now than when it has happened.`),
   ],
   end: [
     line('enclosed', () => 'What we settled among ourselves is on the other sheet.'),
@@ -625,7 +625,7 @@ const ASKEW = { // the track, and what it costs
     line('past', F => 'The last agreement was carried out all right.', F => F.kept),
   ],
   ahead: [
-    line('ask', F => `We should like to sell some of our grain ahead while the price is good, so that we can tell what we have to spend. ${F.fixed} a ton will do.`),
+    line('ask', F => `We should like to sell some of our corn ahead while the price is good, so that we can tell what we have to spend. ${F.fixed} a ton will do.`),
   ],
   rates: [
     line('ask', F => `The rates have gone up again, from ${F.rateWas} to ${F.rateNow} in the pound. We are managing it so far, but it would not take much to put us in difficulties, and then we should have to sell some of the stock or the carts. Could something be taken off for a year or two?`),
@@ -655,7 +655,7 @@ const SYKES = { // seldom writes, and leaves words out
     line('ask', F => `Is anything going to be done about ${F.old}? Farms here will put ${F.amount} to it.`),
   ],
   fall: [
-    line('ask', F => `Grain down again. Cannot keep ${F.hands} on if it goes to ${F.low}. Can the Administration do anything? Would keep them if part of the loss was met.`),
+    line('ask', F => `Corn down again. Cannot keep ${F.hands} on if it goes to ${F.low}. Can the Administration do anything? Would keep them if part of the loss was met.`),
   ],
   end: [
     line('enclosed', () => 'Terms with this.'),
@@ -668,7 +668,7 @@ const SYKES = { // seldom writes, and leaves words out
     line('past', F => 'Last agreement was all right.', F => F.kept),
   ],
   ahead: [
-    line('ask', F => `Have grain to sell every month. Would take ${F.fixed} a ton for it and know where we are. Do you want it?`),
+    line('ask', F => `Have corn to sell every month. Would take ${F.fixed} a ton for it and know where we are. Do you want it?`),
   ],
   rates: [
     line('ask', F => `Rates now ${F.rateNow}, were ${F.rateWas}. Can pay it this year. Not sure about next. Can some be taken off?`),
@@ -687,7 +687,7 @@ const CRAKE = { // small, and not used to asking
   fall: [
     mid(F => `I wrote in ${F.wrote} about how we are placed, and it is no better.`, F => (F.lapsed || F.declined) && F.n.same),
     mid(F => `They say here that you have helped ${F.helped}. I do not know if it was meant for small places like ours, and I said that I would ask.`, F => F.helped),
-    line('ask', F => `I am asked by the others to write to you, as we do not know how we shall go on. There are only ${F.hands} of us and the land is poor, and if grain goes any lower the most of us must leave. We thought the Administration might be able to help us through the bad months, and we would give something back when there was a good one.`),
+    line('ask', F => `I am asked by the others to write to you, as we do not know how we shall go on. There are only ${F.hands} of us and the land is poor, and if corn goes any lower the most of us must leave. We thought the Administration might be able to help us through the bad months, and we would give something back when there was a good one.`),
     line('ask', F => `We have made nothing for some time, and some of the others have been asking about work at the pit. I do not want to go, and I think we could manage if part of the loss was met.`, F => F.n.profit < 2),
   ],
   idle: [
@@ -701,7 +701,7 @@ const CRAKE = { // small, and not used to asking
     line('past', F => 'We were very glad of the last agreement.', F => F.kept),
   ],
   ahead: [
-    line('ask', F => `We should be glad if you would take some of our grain every month, at a price that was settled, as we never know what we shall get for it. ${F.fixed} a ton would be enough for us.`),
+    line('ask', F => `We should be glad if you would take some of our corn every month, at a price that was settled, as we never know what we shall get for it. ${F.fixed} a ton would be enough for us.`),
   ],
   rates: [
     line('ask', F => `The rates have gone up to ${F.rateNow} and we are only ${F.hands} here. We have paid so far. I do not know that we can another year without selling a horse, and we ask if you could let us off some of it.`),
@@ -839,37 +839,37 @@ const FIRSTS = {
     idle: [first(() => 'We have some money here to lend, and I was asked to write and find out if you wanted any, and what we thought of is on the other sheet.')],
     road: [first(F => `I was asked to find out if anything is going to be done about ${F.old}, and we have put down what we could give.`)],
     fall: [first(() => 'I have been asked to write to you about the farms here, and we have put down on the other sheet what would help us.')],
-    ahead: [first(() => 'We have grain to sell and wondered if you would take some every month, and the price is on the other sheet.')],
+    ahead: [first(() => 'We have corn to sell and wondered if you would take some every month, and the price is on the other sheet.')],
     rates: [first(() => 'They have asked me to write about the rates and see if we can have something off.')],
   },
   'holm-farms': {
     idle: [first(F => `Does the Administration take loans from private persons? I am asking for the Holm farms, who have ${F.amount}.`, F => !F.n.count), first(F => `I enclose terms for a loan of ${F.amount} from the Holm farms.`)],
     road: [first(F => `Please tell me whether ${F.old} is to be made up, and when. What the farms will pay is on the other sheet.`)],
     fall: [first(() => 'I enclose the terms on which the Holm farms could keep everybody on.')],
-    ahead: [first(() => 'The farms have some grain to sell. I enclose the price and the quantity.')],
+    ahead: [first(() => 'The farms have some corn to sell. I enclose the price and the quantity.')],
     rates: [first(() => 'I wish to apply for a reduction of the rates on the Holm farms.')],
   },
   'marrable-farms': {
     idle: [first(() => 'I am requested by the members to ask whether the Administration would receive a loan from them. Their terms are enclosed.'), first(() => 'I beg to enclose a proposal for a loan, which was approved at our last meeting.')],
     road: [first(F => `The members wish to know what is intended with regard to ${F.old} ${F.ends}. I enclose the terms on which they would contribute.`)],
     fall: [first(() => 'I am requested to ask whether you would receive two or three of the members, with regard to the position of the farms. The terms which they would propose are enclosed.')],
-    ahead: [first(() => 'I am requested by the members to offer you a part of their grain, upon the terms enclosed.')],
+    ahead: [first(() => 'I am requested by the members to offer you a part of their corn, upon the terms enclosed.')],
     rates: [first(() => 'The members desire to apply for a reduction of the rates, and I undertook to write to you.')],
   },
   'lowmere-farms': {
     road: [first(F => `Is there any chance of ${F.old} being made up? We have put down what we could pay.`), first(F => `The farms would like somebody to come and look at ${F.old}.`)],
     idle: [first(F => `The farms here have ${F.amount} to lend, if you want it. The terms are on the other sheet.`)],
     fall: [first(() => 'We should be glad of some help on the farms here. What we are asking for is on the other sheet.')],
-    ahead: [first(() => 'We have some grain to sell ahead. The price we want is on the other sheet.')],
+    ahead: [first(() => 'We have some corn to sell ahead. The price we want is on the other sheet.')],
     rates: [first(() => 'We want to ask for something off the rates.')],
   },
   'gant-farms': {
     idle: [first(() => 'Farms here have money to lend. Terms with this.')], road: [first(F => `When will ${F.old} be done? Will pay part.`)], fall: [first(() => 'Farms here want help with the loss. Terms with this.')],
-    ahead: [first(() => 'Grain for sale. Terms with this.')], rates: [first(() => 'Want something off the rates.')],
+    ahead: [first(() => 'Corn for sale. Terms with this.')], rates: [first(() => 'Want something off the rates.')],
   },
   'stennet-farms': {
     fall: [first(() => 'We wish to ask if the Administration would help us. We have put it down on a separate paper.')], idle: [first(F => `Would you have any use for ${F.amount}? It is from the farms here.`)],
-    ahead: [first(() => 'We have a little grain to sell every month and should be glad if you would take it.')], rates: [first(() => 'We wish to ask if we could be let off some of the rates.')],
+    ahead: [first(() => 'We have a little corn to sell every month and should be glad if you would take it.')], rates: [first(() => 'We wish to ask if we could be let off some of the rates.')],
   },
 };
 const FOREMEN_FIRST = [

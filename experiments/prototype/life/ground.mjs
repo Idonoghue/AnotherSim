@@ -6,7 +6,7 @@ export const CROSS = 1.6; // the steps of the market cross
 export function groundOf(plan, outline, street) {
   const g = grid(boxOf(outline, 3), C), M = new Uint8Array(g.n), mark = (x, y) => { const k = g.cell(x, y); if (k >= 0) M[k] = 1; };
   for (const p of plan.pitches) { const s = Math.sin(p.a), c = Math.cos(p.a); fill(g, [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [p.x + c * i * p.w / 2 - s * (j < 0 ? -p.d / 2 - FRONT : p.d / 2), p.y + s * i * p.w / 2 + c * (j < 0 ? -p.d / 2 - FRONT : p.d / 2)]), M, 1); }
-  if (plan.hall) fill(g, plan.hall.corners, M, 1); for (const q of [...plan.isles || [], ...(plan.cross ? [{ x: plan.cross[0], y: plan.cross[1], r: CROSS + .35 }] : [])]) fill(g, Array.from({ length: 12 }, (_, i) => [q.x + (q.r - .35) * Math.cos(i * .5236), q.y + (q.r - .35) * Math.sin(i * .5236)]), M, 1);
+  if (plan.hall) fill(g, plan.hall.corners, M, 1); for (const q of [...plan.isles || [], ...(plan.cross ? [{ x: plan.cross[0], y: plan.cross[1], r: CROSS }] : [])]) fill(g, Array.from({ length: 12 }, (_, i) => [q.x + q.r * Math.cos(i * .5236), q.y + q.r * Math.sin(i * .5236)]), M, 1);
   outline.forEach((a, i) => { if (street[i]) return; const b = outline[(i + 1) % outline.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / C * 1.5); for (let k = 0; k <= n; k++) mark(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n); });
   const { x0, y0, nx, ny } = g, D = far(g, k => M[k]), o = { x0, y0, nx, ny, c: C, D }, free = reader(o);
   // Where people stop to talk: beside the lanes' middle lines, not on them, where a lane widens, or meets another, or parts round a tree.

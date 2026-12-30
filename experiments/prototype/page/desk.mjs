@@ -19,7 +19,7 @@ export class Desk {
 
   // ---- Opening and closing ----
   open(what, arg) {
-    const g = this.game; if (what === 'goods' || what === 'offers') { const p = g[what]; if (!p) return this.missing(what); if (p.isOpen && arg === undefined) { p.close(); return this.lit(); } if (what === 'goods' && g.offers?.isOpen) g.offers.close(); this.sheet(null); p.open(arg); return this.lit(); }
+    const g = this.game; if (what === 'goods' || what === 'offers') { const p = g[what]; if (!p) return this.missing(what); if (p.isOpen && arg === undefined) { p.close(); return this.lit(); } const other = g[what === 'goods' ? 'offers' : 'goods']; if (other?.isOpen) other.close(); this.sheet(null); p.open(arg); return this.lit(); }
     for (const k of ['goods', 'offers']) if (g[k]?.isOpen) g[k].close(); this.sheet(this.what === what ? null : what);
   }
   sheet(what) { if (what) this.select(null); this.what = what; this.plot = this.near = this.q = null; this.note = ''; this.sure = null; if (what === 'games') { this.saves = null; send('/saves').then(r => r.json()).then(s => { this.saves = s; this.paperwork(true); }, e => { this.note = e.message; this.paperwork(true); }); } this.stir(); this.paperwork(true); this.lit(); }
@@ -93,6 +93,7 @@ export class Desk {
 
   // ---- Saved games: the world is plain JSON, kept by the server in saves/ ----
   games() {
+    if (this.sheets) return this.sheets.records(this);
     const L = this.saves; return `<h2>Games</h2><form data-form="save"><h3>Save</h3><input type="text" name="name" data-keep="name" maxlength="60" autocomplete="off" aria-label="Name" value="${esc(this.game.saveName || `Marrable, ${when(this.w.t)}`)}"><button class="go first">Save</button></form>${this.note ? `<p>${esc(this.note)}</p>` : ''}<h3>Saved</h3>${!L ? '<p>Looking</p>' : L.length ? L.map(s => `<button class="pick" data-load="${esc(s.name)}"><span>${new Date(s.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} ${new Date(s.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>${esc(s.name)}${this.sure === s.name ? '<small>Press again to load. Anything unsaved is lost.</small>' : ''}</button>`).join('') : '<p>None.</p>'}<h3>Begin again</h3><button class="go" data-press="fresh">${this.sure === ' fresh' ? 'Yes, begin again' : 'New game'}</button><h3>Keys</h3><dl>${[['Move', 'Drag, or W A S D'], ['Nearer, further', 'Wheel, or + and −'], ['Turn and tilt', 'Right drag, or Q E and R F'], ['North to the top', 'N'], ['Map', 'M'], ['Pause', 'Space'], ['Play, faster', '1, 2'], ['Build, goods, letters', 'B, G, O'], ['Close', 'Esc']].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
   }
   async save(name, quiet) { const t = JSON.stringify(this.w); try { await send('/saves/' + encodeURIComponent(name), { method: 'PUT', body: t }); if (!quiet) { this.game.saveName = name; this.note = 'Saved.'; } } catch (e) { this.note = 'Not saved: ' + e.message; if (quiet) this.notice(this.note); } if (this.what === 'games') { this.saves = await (await send('/saves')).json().catch(() => this.saves); this.paperwork(true); } }

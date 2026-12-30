@@ -4,6 +4,7 @@
 // It listens on this machine only. The first run makes the region and draws up each place, which takes a while; the page says how far it has got.
 import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { stamp } from '../world/stamp.mjs';
 
+const month = f => { const b = Buffer.alloc(240), fd = fs.openSync(f, 'r'); try { fs.readSync(fd, b, 0, 240, 0); } finally { fs.closeSync(fd); } const m = b.toString('utf8').match(/^\{"seed":[^,]*,"t":(\d+)/); return m ? +m[1] : null; }; // which month a saved game is at: it stands at the head of the file
 const HERE = import.meta.dirname, PROTO = path.join(HERE, '..'), ROOT = path.join(PROTO, '..', '..'), OUT = path.join(PROTO, 'out'), SAVES = process.argv.includes('--trial') ? path.join(OUT, 'saves-trial') : path.join(PROTO, 'saves'); // real games stay out of out/, which is scratch. Tests start the server with --trial, so they can't touch anybody's games
 const flag = (name, or) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : or; };
 const SEED = +flag('seed', 1), PORT = +flag('port', 1904), KEEP = process.argv.includes('--keep');
@@ -67,7 +68,7 @@ async function answer(q, r) {
     r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': fs.statSync(f).size, 'cache-control': 'no-store' }); return fs.createReadStream(f).on('error', () => r.destroy()).pipe(r);
   }
   // Saved games: the world as plain JSON, one file each in saves/.
-  if (p === '/saves') { fs.mkdirSync(SAVES, { recursive: true }); return say(r, 200, JSON.stringify(fs.readdirSync(SAVES).filter(f => f.endsWith('.json')).map(f => ({ name: f.slice(0, -5), at: fs.statSync(path.join(SAVES, f)).mtimeMs })).sort((a, b) => b.at - a.at)), TYPES['.json']); }
+  if (p === '/saves') { fs.mkdirSync(SAVES, { recursive: true }); return say(r, 200, JSON.stringify(fs.readdirSync(SAVES).filter(f => f.endsWith('.json')).map(f => ({ name: f.slice(0, -5), at: fs.statSync(path.join(SAVES, f)).mtimeMs, t: month(path.join(SAVES, f)) })).sort((a, b) => b.at - a.at)), TYPES['.json']); }
   if (p.startsWith('/saves/')) {
     const name = saveName(p.slice(7)); if (!name) return say(r, 400, 'A saved game needs a name'); const f = path.join(SAVES, name + '.json');
     if (q.method === 'PUT') { const b = await body(q); JSON.parse(b); fs.mkdirSync(SAVES, { recursive: true }); fs.writeFileSync(f + '.new', b); fs.renameSync(f + '.new', f); return say(r, 200, name); }

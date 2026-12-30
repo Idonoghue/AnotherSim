@@ -2,7 +2,7 @@
 
 Kept up to date by the performance thread on the ASUS, on the branch `speed-asus`. The brief is `SPEED-WINDOWS.md`.
 
-**Where it stands (30 December 2026):** the game runs on Windows as it is. Nothing in it had to be mended. Two improvements are in, both with the same picture: the ground's colour in winter costs a third of what it did, and Marrable is on show 7 to 9 s after the page opens where it took 20 to 29.
+**Where it stands (30 December 2026):** the game runs on Windows as it is. Nothing in it had to be mended. First-playable's farms, hedges and worn walls (9d33f59) are merged and run on Windows. Six improvements are in, all with the same picture: the ground's colour in winter costs a third of what it did, the traced ground less than half, Marrable is on show 7 to 9 s after the page opens where it took 20 to 29, and the browser holds half the graphics memory.
 
 ## Improvements
 
@@ -66,6 +66,42 @@ Milliseconds for tracing at 1920 x 1080, before and after:
 - **Tried, and no use:** asking only one of the two shadow maps and sky volumes (no difference at all), throwing strokes out one by one (a sixth *slower*: on this card a branch costs more than the sums it saves). Neither the ground's colour nor the averaging of frames has a single thing that stands out.
 - The card's whole frame now, all passes added up: Stennet in December 27.3, 46.6 and 39.2 ms (near, middle, far; 59.3 and 54.8 at the start for the last two), Marrable 20.7, 26.6 and 23.5 (36.0 and 35.1 at the start).
 - If brush ever comes back to the ground of a region, `parts()` in `relief.mjs` must read it again: look for `#ifdef REGION`.
+
+### 4. Graphics memory
+
+After visiting three places, Windows counted 1,712 to 1,754 MB for the whole browser. Now 909 to 926. Our own count stays 340 to 630.
+
+| Windows' count, 1920 x 1080 | before | now |
+|---|---|---|
+| Marrable on show | 2,030 MB | 1,150 to 1,310 MB |
+| Holm, after Marrable | 1,703 | 1,185 |
+| Stennet, after Holm | 1,622 | 1,088 |
+
+- **How it was found:** the game was stopped with Marrable on show, and its pictures and buffers deleted one by one while Windows counted. Three pictures of 57 MB together gave back 643: the maps that say what each piece of ground is used for.
+- **Cause, proved in an empty page:** those maps are sent in slices, so that the page doesn't freeze. Every slice sent straight into a picture in use leaves a copy of the whole picture behind in the driver, and it isn't given back. A picture of 17 MB took 155 after eight slices, and also after forty changes of one row.
+- **The change:** slices go by way of one small buffer (`send` in `buildings/gpu.mjs`). That leaves one copy, and some 70 MB once, however many pictures are sent. New buildings, ploughed plots and the fields of each month go the same way.
+- **The same picture:** 18 views, June and December: not one pixel differs. Read back from the card, the ground maps are equal to the last number. The start takes as long as before (7.5 and 7.7 s in a new browser). All page tests that ran before pass, and so do the old pages with the turning city, which share this code.
+- **What the rest is, with Marrable on show:** our pictures 460 MB; shapes 270 (they are 143, but the browser keeps a second copy of every buffer once it is drawn, and the only way round makes it send them again each frame); the drawing surfaces, the driver and the browser itself about 400. Nothing in there stands out any more.
+
+### 5. Leaves
+
+| shapes, 1920 x 1080, ms | before | now |
+|---|---|---|
+| Stennet, middle, December | 22.2 | 17.7 |
+| Stennet, far, December | 19.7 | 16.2 |
+| Stennet, middle, June | 17.5 | 15.0 |
+| Stennet, near, December | 8.0 | 6.1 |
+
+- **Trees are nearly the whole cost of the shapes** (21 of 22 ms), and more than half of that was pixels, not triangles. Direct3D works out the whole shader even for a pixel that was thrown away. A leaf now reads its picture first and stops at each test. Not one pixel differs.
+- **Winter:** trees with a little ivy or with berries had the card go through all their fallen leaves too. Those now stand first and are passed over: 3.1 to 2.2 million triangles in Stennet's far view in December. June, December, October and November: not one pixel differs. In April 6 to 54 of 855,040 pixels do, where blossom and leaf stand at exactly the same depth and the other one now comes first.
+- **Tried, and no use:** drawing a tree's outer leaves first (nothing: this card doesn't skip what is hidden when a shader can throw pixels away), a simpler shader for the corners (nothing: the card takes 280 million triangles a second whatever they do), leaving out single trees beyond the edge of the screen (half a millisecond on the card, a third lost again on the page).
+
+### 6. The start, after the farms and worn walls came in
+
+- With them Marrable was on show after 15.0 and 15.6 s: twice the time. Now 8.4 and 9.1.
+- **Cause:** the shader for light on walls and roofs had grown from 50,000 to 85,000 characters and took Direct3D 13 s alone. It was the many cases in one shader, most of all the painted signs.
+- **The change:** walls, and everything else that is solid, are two shaders now, got ready side by side (`litWalls` and `litSolid`; which pixel goes where is in `SORT`). The marks on walls stand in the code once instead of twice, and the letters of the signs come from a table. 24 views, near and far, day and night: not one pixel differs, but for Marrable's far view, where two runs of the same code differ as much.
+- **Everything made anew** (the first start after an update): the region 14.5 s, Marrable ready after 22 s, all six places after 41 s.
 
 ## The machine
 
@@ -161,14 +197,16 @@ Working out a month takes 9 to 11 ms, 23 at worst.
 
 ## What comes next, worst first
 
-1. Graphics memory: 1,750 MB by Windows' count, 400 to 600 by ours.
-2. Shapes in the woods, near half the frame in Stennet: a proposal only.
-3. Gaps while months pass at 1080p.
+1. Shapes in the woods, near half the frame in Stennet: a proposal only.
+2. Gaps while months pass at 1080p.
 
 ## For the coordinator
 
+- **Long shaders cost start time on Windows, and faster than they grow.** Before adding a big case to `facing.mjs` or `glsl.mjs`: call a function in one place only, and use a table instead of many ways out. Code for walls goes inside `#ifdef WALLS`, for roofs, windows and goods inside `#ifdef OTHERS`.
+- Outside my own files I changed `buildings/glsl.mjs`, `facing.mjs` and `cluster.mjs`, because Windows needed it.
 - Files touched so far: `page/drive.mjs` (three new options, nothing else changed: `headed`, `plain`, `profile`), the new `page/measure.mjs`, and for the ground `buildings/orbit-shaders.mjs`, `relief.mjs`, `gpu.mjs` and `view/gl.mjs`.
 - **Sixteen pictures is the most one shader can read here, and two are full: the ground (`ground`) and the water (`litWater`).** One more picture in either and it won't compile on this card. The view now stops with a message that names the pictures when a program reads more than sixteen, on any machine, so every test that opens the 3D view finds it.
 - **A shader with several outputs costs a second compile on Windows, at its first drawing.** Small ones take 40 to 200 ms and are now drawn with beforehand. A big one should have a single output. A new program in `stage.mjs` belongs in the list in `warm()`, or its first drawing holds up the picture.
 - For the start: `buildings/gpu.mjs`, `relief.mjs`, `orbit-shaders.mjs`, and in `view/` the new `warm.mjs`, `stage.mjs`, `light.mjs`, `index.mjs`, `gl.mjs` and one line of `town.mjs`. While it waits for the big shaders the notice says "Preparing to draw Marrable". Change the words as you like: `load()` in `view/index.mjs`.
-- Windows gives the browser three times the graphics memory we count ourselves. The cap of 1,536 MB in `view/gl.mjs` doesn't see that.
+- **Never call `texSubImage2D` on a picture that is in use: bind it and call `g.send(x, y, w, h, format, type, data)`.** Every direct call can leave a copy of the whole picture behind on Windows.
+- Windows still counts about twice the graphics memory we count ourselves. The cap of 1,536 MB in `view/gl.mjs` doesn't see that.
