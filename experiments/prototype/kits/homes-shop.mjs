@@ -1,6 +1,6 @@
 // Shops about 1800 to 1904, with the shopkeeper living over or behind. The style sets the building, the trade sets the colours, the window and what stands outside; the two are rolled apart.
 // The front stands back from the street by the depth of the blind, so goods, blinds and signs all stay on the plot.
-import * as P from './homes-parts.mjs'; import * as Y from './homes-yard.mjs'; import { paved, cope, quoins } from './homes-more.mjs'; import { note, drop, staged } from './years.mjs'; import { setPane, knows } from './panes.mjs'; const { HEX, flat, ledge, clamp } = P;
+import { rng } from '../../buildings/core.mjs'; import * as P from './homes-parts.mjs'; import * as Y from './homes-yard.mjs'; import { paved, cope, quoins } from './homes-more.mjs'; import { note, drop, staged } from './years.mjs'; import { setPane, knows } from './panes.mjs'; const { HEX, flat, ledge, clamp } = P;
 // roof: 'x' ridge along the street, 'para' the same behind a parapet, 'gable' gable to the street, 'step' and 'curve' a raised brick gable, 'false' a square timber front. party: walls on both plot edges.
 export const SHOPS = {
   parade: { odds: 3, built: [1855, 1904], wall: 'brick', hex: [...HEX.brick, ...HEX.buff], roof: HEX.slate, floors: [2, 2, 3], tops: ['x', 'para', 'para'], pitch: [.6, .75], glaze: ['two', 'one', 'six'], head: ['flat', 'arch', 'hood'], headHex: [0xcfc6b2, 0xd6ceb8, 0xb08a68], party: 1, tough: 1, care: .65 },
@@ -25,6 +25,8 @@ const TRADES = {
   general: { odds: 2, paint: PAINT, blind: [[0x8c4c3c, WHITE], [0x4c5c6c, WHITE], [0xb0a488, 0xb0a488]], stock: [0xb8763c, 0x4c6484, 0xc8a850, 0x8c8e8c, 0x9c4c44], out: ['crates', 'tins', 'barrels', 'sacks'] },
 };
 const roll = (r, T) => { let t = r() * Object.values(T).reduce((a, q) => a + q.odds, 0); for (const k in T) if ((t -= T[k].odds) <= 0) return k; return 'general'; };
+// What a shop of this seed sells: the second throw of its dice, after the style. shop() below throws the same.
+export const tradeOf = seed => { const r = rng(seed * 101 + 'shop'.length * 7); r(); return roll(r, TRADES); };
 // The shop opens with a counter and a painted board. Blinds, hanging signs, a wall round the yard, a store and the clutter come as trade allows.
 const WHEN = { front: [.4, 3], side: [.8, 6], hedge: [1, 4], rough: [.1, .7], shed: [2, 9], washing: [.1, 1], barrel: [.2, 2.5], butt: [.3, 3] };
 export function shop(s, r, W, D, st) {
@@ -53,7 +55,7 @@ export function shop(s, r, W, D, st) {
   const nc = r.int(1, 2), zc = zt + r.range(.5, .9); for (let i = 0; i < nc; i++) { const left = (i ? 1 : 0) ^ (flip ? 1 : 0), x = gy ? left ? x0 + .4 : x1 - .4 : left ? x0 + .4 : x1 - .4; P.chimney(s, m, r, x, gy ? y0 + d * (.45 + .3 * i) : y0 + d / 2 + (i ? .4 : 0), z1, gy ? Math.max(zc - rise * .35, z1 + 1.6) : zc, r.int(2, 3), 'y'); }
   if (wayside < 0 ? r.chance(.3) : r.chance(.22)) { const q = F[wayside < 0 ? (flip ? 1 : 3) : wayside], c = d * .5; if (full > 1 && wayside < 0) P.board(s, m, q, c - 2, c + 2, z1 - 2, z1 - .5, r.pick([0x5c6c74, 0x7c5c3c, 0x8c8468]), .4, .02); }
   front(s, f, m, r.fork(), Z, st, { S, T, a, b, hs, shut, y0, w, porch, x0, x1, W, trade, full, z1 }); if (porch) P.porch(s, m, r, st, 'veranda', 0, y0, .2, { x0: x0 + .02, x1: x1 - .02, d: 1.7, roof: r.chance(.5) ? m.M('corr', r.pick([0x7a4a40, 0x6c6e6c])) : m.roof, lace: r.chance(.4) });
-  s.lamp(x0 + (a + b) / 2, y0 - .7, 2.4, 2.2, [1, .74, .42], 7); behind(s, m, y, G, st, { W, D, S, x0, x1, y0, y1, w, d, flip, way, arch, hs, z1, wing, B, shut, o, trade, top }); Y.bare(s, y, W, D, { from: y1, paved: 1 }); Y.leavings(s, y, W, D, (x, v, R) => !B.some(b => x > b[0] - R && x < b[2] + R && v > b[1] - R && v < b[3] + R), { from: y1 + 1.6, brick: S.wall === 'brick' ? S.hex[0] : undefined }); Y.neglect(s, y, W, D, B); st.marked = [{ box: [x0, y0, x1, y1], z: z1, axis: gy ? 'y' : 'x', rise, wall: S.wall, kit: 'shop' }]; /* no creepers on a shop, and its roof stays as it is; but its walls are marked by the years like others: blank.mjs */ return zc;
+  s.lamp(x0 + (a + b) / 2, y0 - .7, 2.4, 2.2, [1, .74, .42], 7); behind(s, m, y, G, st, { W, D, S, x0, x1, y0, y1, w, d, flip, way, arch, hs, z1, wing, B, shut, o, trade, top }); Y.bare(s, y, W, D, { from: y1, paved: 1 }); Y.leavings(s, y, W, D, (x, v, R) => !B.some(b => x > b[0] - R && x < b[2] + R && v > b[1] - R && v < b[3] + R), { from: y1 + 1.6, brick: S.wall === 'brick' ? S.hex[0] : undefined }); Y.neglect(s, y, W, D, B); st.marked = [{ box: [x0, y0, x1, y1], z: z1, axis: gy ? 'y' : 'x', rise, wall: S.wall, kit: 'shop', trade }]; /* no creepers on a shop, and its roof stays as it is; but its walls are marked by the years like others: blank.mjs */ return zc;
 }
 // Brick gable standing above the roof, stepped or curved.
 function raised(f, w, z, rise, kind, m, n) {

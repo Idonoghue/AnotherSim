@@ -9,7 +9,7 @@ export function patch(i, j, k, thin = 0, leaves = 1) {
 // A window, a door or a mark on a wall that knows its own lower left corner (spot) and its size (wide, high): see facing.mjs. glaze: what sort of window, a whole number, and the depth of its reveal after the point.
 // Iron bent over a round roof: bentIron() in facing.mjs.
 const bentRow = q => [q.age ?? .35, q.bend, 16, q.laps?.[0] ?? 1, Math.atan2(q.axis[1], q.axis[0]), q.laps?.[1] ?? 2, 0, q.old || 0];
-const spotRow = q => q.type === 'glass' ? [q.age ?? .35, 1 + q.glaze, q.occ ?? 1, q.spot[2], q.spot[0], q.spot[1], q.wide, q.high] : [q.age ?? .35, q.high, q.skin + (q.eaves ? .25 : 0), q.spot[2], q.spot[0], q.spot[1], q.wide, q.old || 0];
+const spotRow = q => q.type === 'glass' ? [q.age ?? .35, 1 + q.glaze, q.occ ?? 1, q.spot[2], q.spot[0], q.spot[1], q.wide, q.high] : [q.age ?? .35, q.high, (q.sign >= 0 ? 32 + q.sign : q.skin) + (q.eaves ? .25 : 0), q.spot[2], q.spot[0], q.spot[1], q.wide, q.old || 0];
 export function packMesh(s) {
   const buf = new ArrayBuffer(s.n * 60), f = new Float32Array(buf), u = new Uint32Array(buf), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], p = s.pos, n = s.n, R = roundSeeds(s);
   for (let i = 0; i < n * 3; i++) { const o = i * 5, q = i * 3, t = i / 3 | 0; f[o + 3] = R?.get(t)?.[i % 3] ?? s.seed[t]; u[o + 4] = s.mat[t]; for (let a = 0; a < 3; a++) { const v = f[o + a] = p[q + a]; if (v < lo[a]) lo[a] = v; if (v > hi[a]) hi[a] = v; } }

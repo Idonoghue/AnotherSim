@@ -3,7 +3,7 @@
 //   node world/bake.mjs holm [seed]     one place
 // bake(world, place, { say, fresh, month, name }) -> the file. It works for a game under way as well as for a new region: only what stands now is drawn.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process';
-import { scape, MARGIN, MONTH } from './scape.mjs'; import { packGround } from '../../buildings/ground-gl.mjs'; import { packMesh } from '../../buildings/gpu-worker.mjs'; import { Scene } from '../../buildings/core.mjs';
+import { scape, MARGIN, MONTH } from './scape.mjs'; import { packGround } from '../../buildings/ground-gl.mjs'; import { packMesh } from '../../buildings/gpu-worker.mjs'; import { signOf } from '../kits/signs.mjs'; import { Scene } from '../../buildings/core.mjs';
 const OUT = path.join(import.meta.dirname, '..', 'out'), HERE = path.join(import.meta.dirname, '..', '..');
 export const fileFor = (seed, place) => path.join(OUT, `bake-${seed}-${place}.bin`);
 
@@ -15,7 +15,7 @@ let codeKey; export function code() {
 // What the picture of a place depends on in the record. People, money and owners are left out.
 export function keyOf(w, id, month = MONTH) {
   const P = w.places[id], [ox, oy] = P.at, near = ps => ps.some(([x, y]) => x > ox - MARGIN - 60 && y > oy - MARGIN - 60 && x < ox + P.W + MARGIN + 60 && y < oy + P.D + MARGIN + 60), live = o => Object.values(o || {}).filter(q => q.gone == null), here = o => live(o).filter(q => q.place === id);
-  const plots = here(w.plots).map(p => [p.id, p.poly, p.street, p.floor, p.use, p.join, p.building]), buildings = here(w.buildings).map(b => [b.id, b.kit, b.style, b.seed, b.built, b.state]), year = 1904 + Math.floor((w.t + 2) / 12);
+  const plots = here(w.plots).map(p => [p.id, p.poly, p.street, p.floor, p.use, p.join, p.building]), buildings = here(w.buildings).map(b => [b.id, b.kit, b.style, b.seed, b.built, b.state, signOf(w, b)]), year = 1904 + Math.floor((w.t + 2) / 12);
   return crypto.createHash('sha1').update(JSON.stringify([code(), P, month, year, plots, buildings, here(w.streets), here(w.things), live(w.fields).filter(f => near(f.poly)).map(f => [f.id, f.crop, f.poly]), Object.values(w.roads).map(r => [r.surface, r.wear, r.pts])])).digest('hex');
 }
 
