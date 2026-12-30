@@ -56,7 +56,7 @@ export class Stage {
   }
   // Get the graphics programs ready without holding up the page. A browser that can't compile them to one side gets one a turn.
   // begin(): the few that a place needs to be set out and lit, a second or two. warm(): all of them, and what they need painted once. The two biggest take five seconds or more on Windows.
-  begin() { return this.begun ||= (async () => { const { g } = this; await until(g, [...this.p.firsts, ...Object.values(lightPrograms(g)), g.depthP]); this.p.finish(); warmLight(g); })(); }
+  begin() { return this.begun ||= (async () => { const { g } = this; await until(g, [...this.p.firsts, ...Object.values(lightPrograms(g)), g.depthP]); g.depthP.u; this.p.finish(); warmLight(g); })(); }
   warm(told) { return this.warmed ||= (async () => {
     await this.begin(); const { g, p, night } = this, gl = g.gl, { RGBA16F: H, RGBA8: B, R32F: Z, R8: S } = gl;
     await rehearse(g, [[p.fixed, [gl.RGBA32UI], 'depth', 'mesh'], [p.bare, [gl.RGBA32UI], 'depth', 'mesh'], [p.trace, [H]], [p.strokes, [B]], [p.ground, [H, H]], [p.sort, [Z], 'depth'], ...[p.litGround, p.litLeaves, p.litWalls, p.litSolid, p.litWater, this.wavesP].map(q => [q, [H], 'depth']), [p.resolve, [H, H]],
