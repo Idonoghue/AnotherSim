@@ -47,13 +47,14 @@ export function thumb(seed, R = 26, col = [58, 40, 24], dark = 1) { // a dirty t
 
 // ---- Edges ----
 // How far each edge strays from straight, by how the sheet was made or treated
-const EDGE = { cut: [.3, .25, 0], worn: [.8, .55, 0], deckle: [2.1, 1.1, 2.4], torn: [3.2, 1.6, 3.4] };
+const EDGE = { cut: [.3, .25, 0], worn: [.8, .55, 0], deckle: [2.1, 1.1, 2.4], torn: [3.2, 1.6, 3.4], snipped: [.25, .2, 0] };
+function bites(r, len) { const P = [[0, r() * 3]]; for (let t = 0; t < len;) { t += 34 + r() * 70; const v = r() * 4.2; P.push([t, v]); if (r() < .45) P.push([t + .6, Math.max(0, v + (r() < .5 ? -1 : 1) * (.8 + r() * 1.5))]); } return t => { let i = 1; while (i < P.length - 1 && P[i][0] < t) i++; const [a, u] = P[i - 1], [b, v] = P[i]; return u + (v - u) * Math.max(0, Math.min(1, (t - a) / (b - a || 1))); }; }
 function line1(r, len) { const k = [58, 17, 5.5].map(p => { const n = Math.ceil(len / p) + 3, g = Array.from({ length: n }, () => r() * 2 - 1); return t => { const u = t / p, i = Math.floor(u), f = u - i, s = f * f * (3 - 2 * f); return g[i] + (g[i + 1] - g[i]) * s; }; }); return t => k[0](t) * .5 + k[1](t) * .3 + k[2](t) * .35; }
 // Two outlines: the whole sheet, and its face, which stops short of a torn edge and leaves pale fibre showing
 function outline(w, h, r, edges, dog, nicks) {
   const P = [], Q = [], S = [['t', 0, 0, 1, 0, w], ['r', w, 0, 0, 1, h], ['b', w, h, -1, 0, w], ['l', 0, h, 0, -1, h]], round = 1.2 + r() * 1.8;
   for (const [k, x0, y0, dx, dy, len] of S) { const [a, b, pale] = EDGE[edges[k] || edges.all || 'cut'], n1 = line1(r, len), n2 = line1(r, len), n3 = line1(r, len), cuts = Array.from({ length: nicks }, () => r() < .5 ? [r() * len, 1.5 + r() * 3, 1 + r() * 2.6] : null).filter(Boolean);
-    for (let t = round; t <= len - round; t += 2.2) { let o = a * n1(t) + b * n2(t * 1.7 % len); for (const [at, wide, deep] of cuts) o += deep * clamp(1 - Math.abs(t - at) / wide); const c = Math.min(t, len - t), soft = c < 7 ? (7 - c) ** 2 / 49 * round : 0; o = Math.max(o, -1.5) + soft; const f = o + (pale ? pale * (.35 + .65 * Math.abs(n3(t))) : 0), x = x0 + dx * t, y = y0 + dy * t; P.push([x - dy * o, y + dx * o]); Q.push([x - dy * f, y + dx * f]); } }
+    const bite = (edges[k] || edges.all) === 'snipped' ? bites(r, len) : null; for (let t = round; t <= len - round; t += 2.2) { let o = a * n1(t) + b * n2(t * 1.7 % len) + (bite ? bite(t) : 0); for (const [at, wide, deep] of cuts) o += deep * clamp(1 - Math.abs(t - at) / wide); const c = Math.min(t, len - t), soft = c < 7 ? (7 - c) ** 2 / 49 * round : 0; o = Math.max(o, -1.5) + soft; const f = o + (pale ? pale * (.35 + .65 * Math.abs(n3(t))) : 0), x = x0 + dx * t, y = y0 + dy * t; P.push([x - dy * o, y + dx * o]); Q.push([x - dy * f, y + dx * f]); } }
   return [P, Q].map(L => dog.length ? stitch(L.filter(([x, y]) => dog.every(g => side(g, x, y) > 0))) : L);
 }
 // A dog ear: the corner, and the points where the crease meets the two edges

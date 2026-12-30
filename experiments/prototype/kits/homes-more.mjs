@@ -1,10 +1,11 @@
 // What the larger homes and town buildings share beyond homes-parts.mjs: paved yards, copings, quoins, louvres, pointed windows, and the rule that nothing leaves the plot.
-import * as P from './homes-parts.mjs'; import { yard as laid } from './land-ground.mjs'; import { clothe } from './weather.mjs'; const { flat, ledge, clamp } = P;
+import * as P from './homes-parts.mjs'; import { yard as laid } from './land-ground.mjs'; import { clothe } from './weather.mjs'; import { pane, knows } from './panes.mjs'; const { flat, ledge, clamp } = P;
 
 // Wraps a kit. After the damage pass, rubble that rolled over the boundary stops at the boundary. st.raw leaves it alone, so the check can still see a kit that builds too wide.
 export const within = make => (s, r, W, D, st) => {
   const T = s.t, n0 = s.n, m0 = s.masses.length, h = make(s, r, W, D, st); clothe(s, n0, st, m0); if (st.chart || st.raw) return h; const f = T.r; st.chart = 1;
-  st.bend = (q, n) => { for (let i = n; i < q.n; i++) { const t = q.mats[q.mat[i]]; if (t.type === 'leaf' || t.plant) continue; for (let k = i * 9; k < i * 9 + 9; k += 3) { const dx = q.pos[k] - T.x, dy = q.pos[k + 1] - T.y; let x = f === 0 ? dx : f === 1 ? dy : f === 2 ? -dx : -dy, y = f === 0 ? dy : f === 1 ? -dx : f === 2 ? -dy : dx; if (x >= 0 && x <= W && y >= 0 && y <= D) continue; x = clamp(x, 0, W); y = clamp(y, 0, D); q.pos[k] = (f === 0 ? x : f === 1 ? -y : f === 2 ? -x : y) + T.x; q.pos[k + 1] = (f === 0 ? y : f === 1 ? x : f === 2 ? -y : -x) + T.y; } } };
+  st.bend = (q, n) => { for (let i = n; i < q.n; i++) { const t = q.mats[q.mat[i]]; if (t.type === 'leaf' || t.plant || t.skin > 7) continue; // a mark on a wall (panes.mjs) lies a centimetre before it: pressed back into a wall on the edge of the plot the two would flicker
+      for (let k = i * 9; k < i * 9 + 9; k += 3) { const dx = q.pos[k] - T.x, dy = q.pos[k + 1] - T.y; let x = f === 0 ? dx : f === 1 ? dy : f === 2 ? -dx : -dy, y = f === 0 ? dy : f === 1 ? -dx : f === 2 ? -dy : dx; if (x >= 0 && x <= W && y >= 0 && y <= D) continue; x = clamp(x, 0, W); y = clamp(y, 0, D); q.pos[k] = (f === 0 ? x : f === 1 ? -y : f === 2 ? -x : y) + T.x; q.pos[k + 1] = (f === 0 ? y : f === 1 ? x : f === 2 ? -y : -x) + T.y; } } };
   return h;
 };
 export const paved = (s, name, x = {}) => s.material(laid(name, x));
@@ -19,7 +20,7 @@ export function quoins(f, z0, z1, mat, o = {}) { const n = Math.max(3, Math.roun
 export function lancet(f, m, u, v, w, h, o = {}) {
   const kind = o.kind ?? 'point', rise = kind === 'square' ? 0 : w * (kind === 'point' ? .85 : .5), k = o.edge ?? .16, N = kind === 'round' ? 3 : 2, half = (W, R) => Array.from({ length: N + 1 }, (_, i) => { const t = i / N; return kind === 'round' ? [Math.cos(t * Math.PI / 2) * W, Math.sin(t * Math.PI / 2) * R] : [W * (1 - t ** 1.6), R * t]; }), glass = o.glass ?? m.glass, id = o.seed ?? .4, zs = v + h - rise;
   const fill = (W, z0, zq, R, d, mt, sd) => { f.quad([u - W, z0, d], [u + W, z0, d], [u + W, zq, d], [u - W, zq, d], mt, sd); if (!R) return; const p = half(W, R); for (let i = 0; i < N; i++) { const [a, b] = p[i], [c, e] = p[i + 1]; f.quad([u - a, zq + b, d], [u + a, zq + b, d], [u + c, zq + e, d], [u - c, zq + e, d], mt, sd); } };
-  fill(w / 2 + k, v - k * .8, zs, rise ? rise + k * 1.3 : 0, .03, o.frame ?? m.stone); if (!rise) flat(f, u - w / 2 - k, u + w / 2 + k, zs, zs + k, .03, o.frame ?? m.stone); fill(w / 2, v, zs, rise, .05, glass, id);
+  fill(w / 2 + k, v - k * .8, zs, rise ? rise + k * 1.3 : 0, .03, o.frame ?? m.stone); if (!rise) flat(f, u - w / 2 - k, u + w / 2 + k, zs, zs + k, .03, o.frame ?? m.stone); fill(w / 2, v, zs, rise, .05, knows(f.s, glass) ? pane(f.s, f, glass, u - w / 2, u + w / 2, v, v + h, .05, id, { glaze: 'none', kind: 'church', deep: .1, sash: o.frame ?? m.stone }) : glass, id);
   const n = o.bars ?? 1; for (let i = 1; i < n; i++) { const x = u - w / 2 + w * i / n; flat(f, x - .06, x + .06, v, zs + rise * (n === 2 ? .8 : .55), .065, o.bar ?? o.frame ?? m.stone); } if (o.cross) for (let i = 1; i <= o.cross; i++) { const z = v + (zs - v) * i / (o.cross + (rise ? .4 : 1)); flat(f, u - w / 2, u + w / 2, z - .045, z + .045, .065, o.bar ?? o.frame ?? m.stone); }
   if (o.boards) { const c = Math.max(2, Math.round(h / .6)); for (let i = 0; i < c; i++) flat(f, u - w / 2 - .1, u + w / 2 + .1, v + (h - rise * .4) * i / c, v + (h - rise * .4) * (i + .8) / c, .08, m.board, i * .13); }
 }

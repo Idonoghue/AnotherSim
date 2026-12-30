@@ -43,7 +43,8 @@ float sized(float a) { return SIZES[clamp(int(a * .15915494 + .0002), 0, 7)]; }
 `;
 export const CUT_DEPTH = F + CUT + 'flat in float whole; in vec3 card; void main() { if (whole < .5) cluster(card, .12 + .7 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))); }';
 export const GROWN_DEPTH = V + GROWN + CORNER + `flat out float whole; out vec3 card; layout(location=0) in vec3 pos; layout(location=1) in float seed; layout(location=3) in vec4 at; uniform mat4 M;
-void main() { whole = 1.; card = vec3(0.); if (gone(seed)) { gl_Position = vec4(2., 2., 2., 1.); return; } if (seed < 0.) { card = cardOf(seed); whole = card.z < 0. ? 1. : 0.; } vec2 r = at.w == 0. ? vec2(1., 0.) : vec2(cos(at.w), sin(at.w)); vec3 q = pos * sized(at.w); gl_Position = M * vec4(vec3(r.x * q.x - r.y * q.y, r.y * q.x + r.x * q.y, q.z) + at.xyz, 1.); }`;
+// The dark inside of a crown or hedge (SOLID, bit 16 of the seed) throws no shadow of its own: it is a plain polygon, and showed as squares in the shade. The cards on it do. The lump that stands for a whole tree in the rough map and for the sky is solid too, but lighter (lump() in greenery.mjs: .3 and up, cores below .2), and must stay.
+void main() { whole = 1.; card = vec3(0.); if (gone(seed) || seed < 0. && (int(-seed) & 65536) != 0 && (int(-seed) >> 12 & 15) != 2 && fract(-seed) < .24) { gl_Position = vec4(2., 2., 2., 1.); return; } if (seed < 0.) { card = cardOf(seed); whole = card.z < 0. ? 1. : 0.; } vec2 r = at.w == 0. ? vec2(1., 0.) : vec2(cos(at.w), sin(at.w)); vec3 q = pos * sized(at.w); gl_Position = M * vec4(vec3(r.x * q.x - r.y * q.y, r.y * q.x + r.x * q.y, q.z) + at.xyz, 1.); }`;
 const PLACED = region => V + (region ? '#define REGION\n' + GROWN + CORNER : '') + `
 layout(location=0) in vec3 pos;
 layout(location=1) in float seed;
@@ -176,6 +177,11 @@ void main() {
 // ONLY: 1 for ground, 2 for leaves, 3 for the rest, 0 for all in one.
 // QUIET: nothing here burns or falls.
 const LIGHTING = `
+#ifdef FACING
+#define GLOWS paneGlow
+#else
+#define GLOWS 1.
+#endif
 uniform usampler2D ident;
 uniform sampler2D mats, ax, ay, az, centre;
 uniform sampler2DShadow sunT, sunT1, liveT;
@@ -419,6 +425,9 @@ void main() {
 #ifdef PLANNED
   direct *= lit;
 #endif
+#ifdef FACING
+  if (type == 15) direct *= sunIn;
+#endif
 #ifdef NEARBY
   if (type == 12) direct *= 1. - min(.6, hidden * .5 * LEAF_DEPTH);
 #endif
@@ -438,6 +447,9 @@ void main() {
   if (type == 15 && Lx.z > 0. && m1.z > .5 && m1.z < 5.5 && !unlived) {
     float one = floor(seed * 997.), house = floor(float(id.z >> 16)), warm = h3(floor(seed * 499.), 3., 9.), when = h3(one, house, 5.), share, strength;
     bool upper = q.z > 2.9, works = m1.z > 4.5, inn = m1.z > 3.5 && !works, shop = m1.z > 2.5 && m1.z < 3.5, cloth = h3(one, house, 8.) < (inn ? .4 : .6);
+#ifdef FACING
+    if (veiled >= 0.) cloth = veiled > .5; // the curtain that is drawn there: window() in facing.mjs
+#endif
     if (works) { share = rooms.w; when = h3(floor(q.z / 3.4), house, 5.) * .9 + .1 * when; } // a mill lights a whole floor or none
     else if (inn) share = upper ? max(rooms.y, rooms.z * .3) : rooms.z;
     else share = (shop ? upper ? rooms.y * 1.2 : 0. : upper ? rooms.y : rooms.x) * (m1.z > 1.5 && m1.z < 2.5 ? 1.35 : .55 + .9 * h3(house, 2., 6.));
@@ -446,18 +458,22 @@ void main() {
       strength = cloth ? .30 + .22 * warm : .62 + .6 * warm; if (upper && !inn && warm < .5) strength *= .62; // a candle
       if (inn) strength *= 1.35; if (works) { flame = vec3(1., .84, .48); strength = .62; }
       vec3 glowing = flame * strength * (.45 + 1.1 * noise(q.x * 2.1 + one, q.z * 1.6 + q.y * 2.1, 4.)); if (cloth && !works) glowing *= vec3(1., .8, .66);
-      c += Lx.z * smoothstep(0., .02, share - when) * glowing;
+      glowing *= GLOWS;
+      c += Lx.z * smoothstep(0., .02, share - when) * glowing * mix(2.6, 1., smoothstep(1.5, 8., org.z)); // from far off a window is less than a pixel: the eye still finds it, so it is drawn brighter
     }
   }
 #else
   if (type == 15 && Lx.z > 0. && m1.z > 0. && !unlived) {
     float when = h3(floor(seed * 997.), floor(float(id.z >> 16)), 5.), warm = h3(floor(seed * 499.), 3., 9.);
-    c += Lx.z * smoothstep(0., .08, Lx.w - when) * mix(vec3(1., .47, .13), vec3(1., .66, .3), warm) * (.75 + 1.1 * warm * warm) * 1.15;
+    c += Lx.z * smoothstep(0., .08, Lx.w - when) * mix(vec3(1., .47, .13), vec3(1., .66, .3), warm) * (.75 + 1.1 * warm * warm) * 1.15 * GLOWS;
   }
 #endif
   if (type == 16) c += a * vec3(1., .8, .5) * Lx.y * 4.;
 #endif
   if (Lx.y > 0.) c += a * lamplight(p, n);
+#endif
+#ifdef FACING
+  if (type == 15 && m1.y >= 1.) c += pane * gleam * vec3(.42, .54, .7) * Lx.x * (.35 + .65 * s / max(.01, up)); else // glass that knows its size; the rest as ever
 #endif
   if (type == 15) c += mirror(fwd, n, p, max(.1, m1.y), s / max(.01, up)) * Lx.x;
 #ifdef REGION

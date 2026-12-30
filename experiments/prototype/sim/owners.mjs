@@ -162,7 +162,7 @@ export function fortunes(w, C, D) {
     threat(w, id, o); if (t < o.next && !(chance && t - (o.acted ?? -9) > 4 && t % 3 === 0)) continue; const x = look(w, id, C, D); if (x.f && x.f.lean > 2 && x.f.cash < x.f.books.at(-1).cost * 3) { o.next = t + 3; continue; }
     if (x.spare < 60) { o.next = t + 4; o.nothing = t; continue; } const L = options(x).sort((a, b) => b.u - a.u || (a.k < b.k ? -1 : 1)), best = L[0]; o.thought = L.slice(0, 3).map(l => [l.k, r2(l.u)]);
     if (!best || best.u < .8) { o.next = t + 4; o.lies ??= t; continue; }
-    delete o.lies; o.acted = t; best.do(); note(w, id, best.k, best.text, best.why); o.next = t + 5 + Math.round(11 * (1 - .6 * x.T.restless)); if (!best.quiet) news(w, `${p.name} ${has(w, id)} ${best.text}: ${best.why}`, { who: id, ...(x.f ? { firm: x.f.id } : {}), place: x.place, ...best.about });
+    delete o.lies; o.acted = t; best.do(); note(w, id, best.k, best.text, best.why); o.next = t + 5 + Math.round(11 * (1 - .6 * x.T.restless)); if (!best.quiet) news(w, `${p.name} ${has(w, id)} ${best.text.replace(/^(gave|took|went) /, (_, v) => ({ gave: 'given ', took: 'taken ', went: 'gone ' })[v])}: ${best.why}`, { who: id, ...(x.f ? { firm: x.f.id } : {}), place: x.place, ...best.about });
   }
 }
 // What they said they would do about the rates. It has nothing to do with being answered: it happens only if, nine months on, the rates are still up and the works really can't carry them. Otherwise they grumble and live with it

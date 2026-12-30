@@ -1,5 +1,5 @@
 // The goods web, worked out from the region as it stands. flows(world, where?) reads world.econ, world.firms and the goods list, and keeps nothing.
-import { GOODS, OUTSIDE, LAND, DIG, WAYS, WAGE, wayOf, worthAt, payShare, value, name, low, cap, many, hands, unit, units } from './goods.mjs';
+import { GOODS, OUTSIDE, LAND, DIG, WAYS, WAGE, wayOf, worthAt, payShare, value, name, low, cap, many, hands, unit, units } from './goods.mjs'; import { amount, perAcre, quantity } from '../page/units.mjs'; import { sterling } from '../page/words.mjs';
 import { clamp, sum, last, price, sent, outside, made, used, stock, tracked, people, record, brought, sentOut, lastRow, freight, inputs } from './books.mjs';
 
 export const makersOf = {}; for (const [w, [out, use, also]] of Object.entries(WAYS)) for (const g of [out, ...Object.keys(also || {}).filter(x => !use[x])]) (makersOf[g] ??= []).push({ way: w, use, by: g !== out ? out : null });
@@ -19,22 +19,22 @@ function idea(w, g, where, d, haul) { // the best way and place to make g, and i
   const places = where ? [where] : Object.keys(w.places), plain = (why, o) => ({ tag: '', good: g, why, ...o });
   if (OUTSIDE.includes(g)) return plain(`${name(g)} never ${many(g) ? 'come' : 'comes'} from here. ${many(g) ? 'They all come' : 'It all comes'} from Outside.`);
   if (LAND[g]) { const [t, m] = LAND[g], p0 = d.makers[0]?.place ?? places[0], left = x => LAND[x][0] * fetch(w, x, p0, lack(w, x, where) > 0, haul) - LAND[x][1] * w.econ.wage, l = left(g), top = left('grain'), best = Object.keys(LAND).filter(x => GOODS[x][1] !== 'local').sort((a, b) => left(b) - left(a))[0], pays = g !== 'grain' && l > top * 1.15 && l > 0;
-    if (GOODS[g][1] === 'local' && d.used < .01) return plain(`A hectare gives ${num(t)} ${units(g)} a year. It can't leave the town, and nobody here uses it yet.`, { land: 1 });
-    return plain(`A hectare gives ${num(t)} ${units(g)} a year and leaves ${l > .5 ? num(l) : 'nothing'} after wages.${g !== 'grain' ? ` Grain leaves ${top > .5 ? num(top) : 'nothing'}.` : best !== 'grain' && left(best) > l * 1.15 ? ` ${name(best)} would leave ${num(left(best))}.` : ''}${pays && m > LAND.grain[1] * 1.3 ? ' It takes more hands than grain.' : ''}`, { land: 1, left: l, grain: top, tag: pays ? 'pays' : '' }); }
+    if (GOODS[g][1] === 'local' && d.used < .01) return plain(`An acre gives ${amount(g, perAcre(t))} a year. It cannot be sent away, and nobody here uses it yet.`, { land: 1 });
+    return plain(`An acre gives ${amount(g, perAcre(t))} a year and leaves ${l > .5 ? sterling(perAcre(l)) : 'nothing'} after wages.${g !== 'grain' ? ` Corn leaves ${top > .5 ? sterling(perAcre(top)) : 'nothing'}.` : best !== 'grain' && left(best) > l * 1.15 ? ` ${name(best)} would leave ${sterling(perAcre(left(best)))}.` : ''}${pays && m > LAND.grain[1] * 1.3 ? ' It takes more hands than grain.' : ''}`, { land: 1, left: l, grain: top, tag: pays ? 'pays' : '' }); }
   if (DIG[g]) return plain(`It is dug, and only where there is ${DIG[g][1]}.`);
   const own = (makersOf[g] || []).filter(m => !m.by); if (!own.length) return plain(`It is left over from making ${low(makersOf[g][0].by)}, so it is only worth making if that is.`);
   const all = own.flatMap(m => places.map(p => edge(w, m.way, p, where, haul))), rank = e => e.local ? e.month : e.home * Math.min(1, e.share + .05), e = all.sort((a, b) => rank(b) - rank(a))[0], fit = e.share * e.hands, at = w.places[e.place].name, why = [], buys = d.in > .01, big = e.share < .4 && (e.away == null || e.away < .01);
-  if (d.small) return plain('Small shops here make it already, and it can\'t be brought in.', { ...e, at, fit });
+  if (d.small) return plain('Small shops here make it already, and it cannot be brought in.', { ...e, at, fit });
   if (d.here && !buys) return plain('What is made here already covers it.', { ...e, at, fit });
-  if (!buys && (e.away == null || e.away < .01)) return plain(`Nobody here buys it${e.away == null ? ' yet, and it can\'t leave the town.' : ', and it would lose by being sent Outside.'}`, { ...e, at, fit });
+  if (!buys && (e.away == null || e.away < .01)) return plain(`Nobody here buys it${e.away == null ? ' yet, and it cannot be sent away.' : ', and it would lose by being sent Outside.'}`, { ...e, at, fit });
   const tag = e.local ? (e.month <= 0 ? 'loses' : big ? 'too big' : 'pays') : e.home < -.005 ? 'dearer' : big ? 'too big' : e.home < .01 ? 'no gain' : `saves ${Math.round(e.home * 100)}%`, busy = fit < 2 ? 'barely keep one or two busy' : `keep about ${Math.round(fit)} busy`;
-  if (e.local) why.push('It can\'t be brought in, so a town has it only if somebody makes it there.');
-  if (tag === 'dearer') why.push(e.worst?.[1] > 0 ? `${cap(low(e.worst[0]))} ${many(e.worst[0]) ? 'are' : 'is'} dear here, and a ${unit(g)} takes ${num(WAYS[e.way][1][e.worst[0]])}. It is cheaper to bring in the ${low(g)}.` : `It is cheaper to bring in.`);
+  if (e.local) why.push('It cannot be brought in, so a town has it only if somebody makes it there.');
+  if (tag === 'dearer') why.push(e.worst?.[1] > 0 ? `${cap(low(e.worst[0]))} ${many(e.worst[0]) ? 'are' : 'is'} dear here, and ${g === 'power' || g === 'gas' ? unit(g) : 'a ton'} takes ${amount(e.worst[0], WAYS[e.way][1][e.worst[0]] / quantity(g, 1))}. It is cheaper to bring in the ${low(g)}.` : `It is cheaper to bring in.`);
   if (tag === 'no gain') why.push(`Bringing in what goes into ${many(g) ? 'them' : 'it'} costs about as much as bringing in the ${low(g)}.`);
   if (tag === 'too big') why.push(`The usual works has ${hands(e.hands)}. What is bought here would ${busy}.${e.away < 0 ? ' The rest would go Outside and lose to works there.' : ''}${fit >= 2 && e.home > .03 ? ' A small one might do.' : ''}`);
   if (tag.startsWith('saves')) why.push(`Bringing it in costs more than bringing in what goes into it. ${e.share < .95 ? `The usual works has ${hands(e.hands)}, and buyers here would ${busy}.` : `Buyers here would take all that ${hands(e.hands)} can make.`}`);
-  if (tag === 'pays') why.push(e.share < .95 ? `The usual works has ${hands(e.hands)}, and buyers here would ${busy}.` : `Buyers here would take all that ${hands(e.hands)} can make.`); if (tag === 'loses') why.push('At today\'s prices it wouldn\'t cover its own costs.');
-  const m = d.makers.find(m => m.open && !m.by); if (m) why.push(`${m.name} makes ${num(m.out)} ${units(g)} a month${m.size > m.out * 1.1 ? ` and has room for ${num(m.size - m.out)} more` : ', and that is all the works can do'}.`);
+  if (tag === 'pays') why.push(e.share < .95 ? `The usual works has ${hands(e.hands)}, and buyers here would ${busy}.` : `Buyers here would take all that ${hands(e.hands)} can make.`); if (tag === 'loses') why.push('At present prices it would not cover its costs.');
+  const m = d.makers.find(m => m.open && !m.by); if (m) why.push(`${m.name} makes ${amount(g, m.out)} a month${m.size > m.out * 1.1 ? ` and has room for ${num(quantity(g, m.size - m.out))} more` : ', and that is all the works can do'}.`);
   return { ...e, tag, good: g, at, fit, why: why.join(' ') };
 }
 

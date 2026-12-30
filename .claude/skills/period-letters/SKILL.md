@@ -31,10 +31,20 @@ This is what gave the made letters away in a blind test: each was an offer laid 
 Two blind tests, both 16 of 20 right. The made letters were understood by an outsider, every word, and that gave them away. Nine of the ten real ones stood in the middle of a dealing (an earlier letter, an interview, an enclosure, a third person's letter, a promise, a grievance) and did not stop to explain it.
 
 - **Refer, and don't explain.** "The offer, which for reasons given in my letter I cannot accept." The reader knows. Lean on what has really happened: who wrote last and when, a refusal, a payment missed, a neighbour's letter.
-- **A first approach may be short.** If nothing has happened yet, don't invent a history.
+- **A first approach asks for one thing.** See below. If nothing has happened yet, don't invent a history.
 - **Leave something beside the point, or unsaid**, in some letters: a matter "on which I have no instructions", beer to send, a call to be paid. From the writer's own trade, and true. In every letter it would be a new pattern.
 - **Keep the voices apart.** Plain clauses joined by "and", "as" and "but", with "I should be glad" and "would sooner", are one voice in thirteen hands. A solicitor or a manager is roundabout and formal, a farmer brief or rambling, an owner short with it.
 - **Don't trust your own ear.** Both times the writer expected more to pass than did. Test like against like: first approaches against first approaches.
+
+## A first approach asks for less
+
+In the third blind test (14 of 20 right) three of our six letters from the middle of a dealing passed for real, and none of our four first approaches did. They set out the case: what we have, why, on what condition, what we ask. A real one asks a question or for a thing, and stops: *We shall be glad to know whether you can undertake insurance of Champagne against all risks.*
+
+- Say what it is about, or ask one question, or ask to be seen. The terms are on the sheet that comes with it.
+- *I enclose terms for keeping the hands on at the mill.* / *Can you tell me what it would cost to make up the track? I could pay £130.* / *The farms would like somebody to come and look at the track.*
+- No reasons, unless that person can't help giving them. No "if", no "provided that".
+- What passed in the middle of a dealing: a figure that has nothing to do with the request, with a grievance in passing (Broome); a letter that asks for nothing (Lorrimer); one that refers to the last and stops (Averill).
+- What failed there: an offer or a neat remark at the end, *and I hope that will be the end of it*.
 
 ## What the counts say
 
@@ -45,9 +55,9 @@ Two blind tests, both 16 of 20 right. The made letters were understood by an out
 | Sentences over thirty words | 32% | 0% | 16% | 7% |
 | Words in the last sentence | 26 | 9 | 17 | 13 |
 | "Don't", "I'll", "can't", per 1,000 words | 0.5 | 6.6 | 0 | 0 |
-| "Would", per 1,000 words | 3.3 | 9.9 | 2.0 | 9.4 |
+| "Would", per 1,000 words | 3.3 | 9.9 | 2.0 | 1.0 |
 
-The real column was counted on the first 72. The game's letters are now shorter than the real ones on purpose. "Would" is still far too common.
+The real column was counted on the first 72. The game's letters are now shorter than the real ones on purpose. "Would" was cut down on 30 December, and "will" and "should" are now too common instead.
 
 A person who hardly writes may use very short sentences, with words left out. Nobody else does.
 
@@ -90,7 +100,7 @@ A person who hardly writes may use very short sentences, with words left out. No
 
 **Refusing.** Say no, give one reason, stop. Two reasons at the most. A second letter is shorter than the first: "I have therefore again to inform you that we adhere to the answer conveyed to you."
 
-**A counter-offer changes one thing** and names it once, with the reason hung on it: *My clients do not consider 2¾ per cent sufficient. I am instructed that they would agree if you will give 4 per cent.* The docket under it carries the whole of the new terms.
+**A counter-offer changes one thing**, on the sheet itself. The note only gives the reason, and it must be the reason for that change: nobody complains of a figure and then lets it stand, or of one that was their own. Whoever won't move says that they keep to the terms they sent, and gives no reason. Whoever goes back on something must say what has altered since: *The price of castings has gone down since I last wrote.* The docket under it carries the whole of the new terms.
 
 **Agreeing** is one sentence. Nobody is pleased at length.
 
@@ -116,6 +126,7 @@ Letter-writing manuals of the time are smoother and more grateful than real lett
 | Habit | Before (mine) | After |
 |---|---|---|
 | **A last line that turns** | I will put £110 to it when we sign. I know what £110 does to a road. | I can offer £110 towards making up the track, to be paid on signing, if the work is done within a year. |
+| **A tail on a plain sentence** | You can have £220 from me, and I hope that will be the end of it. / which was raised at the last meeting, as it generally is | You can have £220 from me towards it. / which was raised again at the last meeting |
 | **Quirk in place of character** | Some have the curtains up still. / The dog is no better. | *(gone)* |
 | **Timed short sentences** | You may have noticed. You may not. | *(gone)* |
 | **A joke about oneself** | I am 74, and I have been told I ought to put my affairs in order. I looked, and they are in order. | *(gone)* |
@@ -140,6 +151,17 @@ And don't put on costume to replace it. "I beg to remain your most humble" in a 
 
 In AnotherSim the phrases are in `experiments/prototype/trade/letters.mjs` and the answers in `trade/replies.mjs`, the facts a writer may use in `trade/facts.mjs`, the local paper in `trade/gazette.mjs`, and Garside in `trade/garside.mjs`. Give lengths of time and not end dates: an agreement runs from the day it is signed.
 
+## Agreements
+
+The terms come on a sheet of their own, in numbered clauses, one line each or two. What makes it 1904 is two or three set words, not length: *shall*, *on signing*, *rise or fall*, *as it stands*, *in witness whereof*.
+
+- One clause, one promise, and who makes it comes first: *The Mill shall keep hands at work to the number of 294.*
+- A works' printed form calls itself the Mill or the Colliery. A solicitor says "of the one part". A farmer writes "We will pay". Ours is a form: "The Administration to pay".
+- Lengths of time run from signing. No dates.
+- No figure in the wording itself, only in its place, and the sentence must read with any figure there.
+- The covering letter needn't repeat any of it, and only now and then says that it is enclosed.
+- **Sent back altered**, the note gives the reason and stops: *£24 a month is more than it is worth to us. We return it with one alteration.*
+
 ## Local news
 
 From 47 pieces, 1893 to 1911: the Suffolk Free Press, Haverhill Echo, Bury and Norwich Post, papers on Crich in Derbyshire, and the Mark Lane Express for markets.
@@ -156,6 +178,12 @@ From 47 pieces, 1893 to 1911: the Suffolk Free Press, Haverhill Echo, Bury and N
 ## A clerk's note
 
 A line or two in pencil to somebody he sees every day. One thing he has looked up, or one thing he knows of the man. "I make the cost of that road £3,250. He offers £490." "Hebden will read your answer out at the meeting." Advice is rare. When there is nothing to say: "Nothing against it."
+
+## Quotes and measures
+
+- A quote reads like an estimate, not like somebody speaking: *A row of six houses at Marrable. About £1,143, to be paid over ten months.* The thing, the sum, the time, and one consequence if there is one.
+- Tons, acres, miles, yards, and £ s d. Convert only through `page/units.mjs`.
+- No turn of phrase twice within a few months, whoever is writing. Readers notice the turn before they notice the voice.
 
 ## Labels
 
@@ -182,4 +210,5 @@ Read as scans' text at archive.org (item name in brackets) and govinfo.gov. All 
 - *Maternity: Letters from Working-Women*, 1915 (maternityletters00womeuoft)
 - Two correspondences about railways, for letters between parties who want something of each other: Chignecto Ship Railway, 1901 (cihm_78923); Manitoba Central, 1887 and 1888 (cihm_30370)
 - Local papers, as transcribed by the Foxearth and District Local History Society (foxearth.org.uk/newspapers.html) and for Crich parish (crichparish.co.uk), with the transcribers' mistakes and shortenings; Mark Lane Express, vol. 93, 1905 (marklaneexpressa9319unse)
+- Agreements: *The Hire-Purchase System*, 1898 (cu31924022447472); *The Dominion Conveyancer*, 1897 (dominionconveyan0000hunt); *Report on Collective Agreements*, Board of Trade, 1910 (reportoncollecti00grearich)
 - For comparison, a manual: *Modern Commercial Correspondence*, 1909 (moderncommercial00grebuoft)

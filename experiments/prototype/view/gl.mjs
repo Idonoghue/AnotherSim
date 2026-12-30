@@ -93,6 +93,7 @@ float skyAt(vec3 p, vec3 n) { // E
   return swap(f, 'volSky(sk, ok, lo, sz, p + n * cell * .6, n));', 'skyAt(p, n));');
 };
 
+const SAMPLERS = 16;
 export class LiveGpu extends Gpu {
   constructor(canvas) {
     super(canvas);
@@ -150,7 +151,10 @@ export class LiveGpu extends Gpu {
     const { gl } = this, p = gl.createProgram(), parts = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); return [h, s]; }); gl.linkProgram(p); this.making ||= new Set(); this.making.add(p);
     const done = () => {
       this.making.delete(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { for (const [h, s] of parts) if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h) + '\n' + s.split('\n').map((l, i) => i + 1 + ' ' + l.slice(0, 160)).slice(0, 60).join('\n')); throw Error(gl.getProgramInfoLog(p)); }
-      const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); let read = 0; for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); if (this.samplers.has(a.type)) read += a.size; u[a.name.replace('[0]', '')] = { l: gl.getUniformLocation(p, a.name), t: a.type }; } if (read > 16) throw Error(`A graphics program reads ${read} pictures. 16 is the most that every card allows: ${Object.keys(u).filter(k => this.samplers.has(u[k].t)).join(', ')}`); const uniforms = Object.entries(u); for (const [h] of parts) gl.deleteShader(h);
+      const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = { l: gl.getUniformLocation(p, a.name), t: a.type }; } const uniforms = Object.entries(u);
+      // Many Windows cards let a fragment shader read sixteen pictures and no more. The ground's and the water's are full: whatever they need besides must go into a picture they have.
+      const reads = [...parts[1][1].matchAll(/uniform\s+(?:\w+\s+)?[iu]?sampler\w+\s+([^;]+);/g)].flatMap(m => m[1].split(',').map(k => k.trim().replace(/\[.*/, ''))).filter((k, i, L) => u[k] && L.indexOf(k) === i); p.reads = reads.length; if (reads.length > SAMPLERS) throw Error(`a shader reads ${reads.length} pictures, and many Windows cards allow only ${SAMPLERS}: ${reads.join(' ')}`);
+      for (const [h] of parts) gl.deleteShader(h);
       Object.defineProperties(p, { u: { value: u, writable: true }, uniforms: { value: uniforms, writable: true } });
     };
     Object.defineProperties(p, { u: { configurable: true, get: () => (done(), p.u) }, uniforms: { configurable: true, get: () => (done(), p.uniforms) } }); return p;

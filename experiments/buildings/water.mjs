@@ -22,11 +22,13 @@ vec3 water(vec3 p, uvec4 id) {
   float open = skyAt(p, up), sunny = sunlight(p, up, 0) / max(.05, bright(sun.z));
   // Shallow water shows its bed; the river darkens within a stride or two of the bank.
   float deep = still ? 1. : max(0., p.z - base(p.xy)) + .12 * (n2 - .5), murk = 1. - exp(-deep * 2.6);
-  vec3 light = sunny * sun.z * Lsun + open * SKY * Lsky, c = mix(vec3(.052, .04, .024), mix(vec3(.0095, .0165, .0135), vec3(.014, .021, .013), n3), murk) * light;
+  // A pond is brown and thick from hooves and leaves, thinnest where they stir it least.
+  vec3 thick = mix(vec3(.034, .027, .014), vec3(.019, .022, .010), smoothstep(.3, .7, fbm(p.x * .22, p.y * .22, 31.)));
+  vec3 light = sunny * sun.z * Lsun + open * SKY * Lsky, c = mix(vec3(.052, .04, .024), still ? thick : mix(vec3(.0095, .0165, .0135), vec3(.014, .021, .013), n3), murk) * light;
   // The mirror. Looking down on level water, a thing h metres above it shows h metres below it: that far down the picture. So look up the picture for the
   // first thing at least as high above the water as it is far.
   float slant = 1. + fwd.z, F = .4 + .6 * slant * slant, unit = 2. * vup.z * org.z, jig = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))) + turn);
-  vec3 above = Lsky * mix(vec3(.07, .13, .205), vec3(.12, .18, .24), n3) * (.45 + .6 * open), seen = above;
+  vec3 above = Lsky * mix(vec3(.07, .13, .205), vec3(.12, .18, .24), n3) * (.45 + .6 * open) * (still ? .5 : 1.), seen = above;
   if (hasPast > 0.) {
     ivec2 last = textureSize(depthT, 0) - 1;
     for (int i = 0; i < 18; i++) {

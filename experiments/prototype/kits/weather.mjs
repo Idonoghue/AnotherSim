@@ -1,12 +1,12 @@
 // What years do to the outside of a building that people live in: creepers on the walls, green low on the north side, soot on the chimneys, patches and repairs. None of it is neglect: windows, doors and gutters are kept clear.
 // setting(poly, a) -> { turn, damp, town }   which way the kit's x axis points, how damp the spot is, how much smoke hangs over it (0..1). raise() hands it to the kits; without it a building guesses from its seed.
 // A kit says where its walls are: (st.walls ||= []).push({ box: [x0, y0, x1, y1], z, axis, rise, clip, wall, kit, sides, kinds, much, key }). clothe() does the rest, after the kit has drawn itself, with dice of its own.
-import { srgb, fbm } from '../../buildings/shade.mjs'; import { leafSeed, KIN, SOLID } from '../../buildings/leaf.mjs'; import { card } from '../../buildings/greenery.mjs'; import { CENTRES, RIVER, BROOK, HALF, marsh, woods } from '../world/region.mjs'; import { clamp, odds, dice } from './years.mjs';
+import { srgb, fbm } from '../../buildings/shade.mjs'; import { leafSeed, KIN, SOLID } from '../../buildings/leaf.mjs'; import { card } from '../../buildings/greenery.mjs'; import { CENTRES, RIVER, BROOK, HALF, marsh, woods } from '../world/region.mjs'; import { clamp, odds, dice } from './years.mjs'; import { marks } from './blank.mjs';
 const mix = (a, b, t) => a + (b - a) * t;
 const SMOKE = { marrable: 1, holm: .9, stennet: .85 }; // the places that live by a mill, a pit or their size. The others burn wood and a little coal
 export function setting(poly, a = 0) {
   let x = 0, y = 0; for (const p of poly) { x += p[0] / poly.length; y += p[1] / poly.length; } const far = Math.min(Math.max(0, RIVER.d(x, y) - HALF), BROOK.d(x, y)); let near = 1e9, smoke = .15; for (const k in CENTRES) { const d = Math.hypot(CENTRES[k][0] - x, CENTRES[k][1] - y); if (d < near) { near = d; smoke = SMOKE[k] ?? .15; } } let wood = woods(x, y); for (const [u, v] of [[70, 0], [-70, 0], [0, 70], [0, -70]]) wood = Math.max(wood, .7 * woods(x + u, y + v));
-  return { turn: a, damp: Math.round(100 * clamp(.12 + .9 * Math.exp(-far / 110) + .7 * marsh(x, y) + .5 * wood)) / 100, town: Math.round(100 * smoke * Math.exp(-((near / 260) ** 2))) / 100 };
+  return { quarter: Math.floor(x / 75) * 1009 + Math.floor(y / 75) /* houses built near one another in the same ten years share a load of slates: loadOf() */, turn: a, damp: Math.round(100 * clamp(.12 + .9 * Math.exp(-far / 110) + .7 * marsh(x, y) + .5 * wood)) / 100, town: Math.round(100 * smoke * Math.exp(-((near / 260) ** 2))) / 100 };
 }
 const settingOf = (st, T) => ({ turn: st.turn ?? T.odds('bearing') * 6.2832, damp: st.damp ?? .1 + .5 * T.odds('damp'), town: st.town ?? .4 });
 // How much sun a side of the kit gets: 1 due south, -1 due north. Sides: 0 street, 1 right, 2 back, 3 left.
@@ -86,7 +86,7 @@ export function plans(st, T, q) {
   }; one(1, chance); one(2, chance * .3); return L;
 }
 export function clothe(s, n0, st, m0 = 0) {
-  const T = st.years; if (!T || !st.walls?.length) return; const to = s.n, masses = s.masses.slice(m0); weather(s, n0, to, st, T); const K = { masses };
+  const T = st.years; if (T && st.marked) marks(s, n0, s.n, st, T, m0, sidesOf, openings, st.marked, i => shown(i, settingOf(st, T).turn)); if (!T || !st.walls?.length) return; const to = s.n, masses = s.masses.slice(m0); weather(s, n0, to, st, T); marks(s, n0, to, st, T, m0, sidesOf, openings, st.walls, i => shown(i, settingOf(st, T).turn)); const K = { masses };
   for (const q of st.walls) { const P = plans(st, T, q); K.holes = null; for (const p of P) { p.g = clamp((T.y + (st.empty || 0) - p.t0) / p.span + .01); if (T.y + (st.empty || 0) < p.t0) continue; K.holes ||= sidesOf(q).map(f => openings(s, n0, to, f, q)); if (grow(s, st, T, q, p, n0, to, K) === false) continue; if (s.info) (s.info.creepers ||= []).push([p.kind, p.side, Math.round(p.g * 100) / 100, Math.round((p.cover || 0) * 100) / 100]); } if (q.mend !== 0) mend(s, n0, to, st, T, q); }
 }
 

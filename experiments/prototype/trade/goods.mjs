@@ -5,7 +5,7 @@ export { GOODS, OUTSIDE, LAND, DIG, WAYS, EATS, WAGE };
 const NAME = { power: 'Electricity', cycles: 'Bicycles', print: 'Newspapers', joinery: 'Doors, windows', ore: 'Iron ore', electrical: 'Wire, lamps', implements: 'Farm tools', beet: 'Sugar beet' };
 export const cap = s => s[0].toUpperCase() + s.slice(1), name = g => NAME[g] || cap(g), low = g => name(g).toLowerCase().replace(', ', ' and '), hands = n => n <= 1 ? 'one pair of hands' : `${Math.round(n)} hands`;
 export const many = g => ['animals', 'logs', 'planks', 'boots', 'clothes', 'hides', 'castings', 'machines', 'carts', 'chemicals', 'cycles', 'implements', 'print', 'joinery', 'electrical'].includes(g); // "clothes are", "coal is"
-export const unit = g => g === 'power' ? '1,000 kWh' : g === 'gas' ? '1,000 cubic metres' : 'tonne', units = g => g === 'power' ? 'thousand kWh' : g === 'gas' ? 'thousand cubic metres' : 'tonnes';
+export { unit, units } from '../page/units.mjs'; // how much of a good is spoken of at a time
 export const worthAt = (o, p) => Object.entries(o || {}).reduce((a, [g, q]) => a + q * p(g), 0), listed = g => GOODS[g][0], value = n => listed(WAYS[n][0]) + worthAt(WAYS[n][2], listed);
 export const payShare = n => GUESS[n]?.[0] ?? CENSUS[WAYS[n][3]][2] / CENSUS[WAYS[n][3]][0], usual = n => GUESS[n]?.[1] ?? Math.round(CENSUS[WAYS[n][3]][3] / CENSUS[WAYS[n][3]][4]);
 // What a way of working makes, uses and leaves over, and its months of work a tonne. Land and digging too.

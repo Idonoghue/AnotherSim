@@ -39,8 +39,22 @@ vec3 shade(vec4 m0, vec4 m1, vec4 m2, vec3 p, vec3 n, float seed, out float win)
   stuffBump = vec3(0.); stuffGloss = 0.; if (T > 30) return min(stuff(T, c, m2.x > 0. ? unpacked(m2.x) : c, m2.y, m2.z, m1.y, m2.w > 0. ? vec3(cos(m2.w - 1.) * cos(m1.z), sin(m2.w - 1.) * cos(m1.z), sin(m1.z)) : vec3(0.), seed, m1.x, p - vec3(0., 0., m1.w * float(T == 38)), n, stuffPx), .95);
 #ifdef FACING
   if (T == 4 || T == 5) { // roofs, and walls hung with the same: facing.mjs
-    if (T == 4) slates(c, p, n, m1.x, m2.w, m2.z); else iron(c, p, n, m1.x, m2.w);
+    load = T == 4 ? m1.y : 0.; if (T == 4) slates(c, p, n, m1.x, m2.w, m2.z); else { if (m1.z > 15.5) { bentIron(c, p, n, m1.y, m2.x, vec2(m1.w, m2.y), seed, m1.x, m2.w); return min(c, .95); } iron(c, p, n, m1.x, m2.w); }
     if (wall) { c *= 1. - .4 * m1.x * exp(-max(0., z) / 1.2); if (seed > 1.) { float wet = sat((m1.x - .32) * 1.5 + .14 * m2.w); if (wet > 0.) c = mix(c, vec3(.007, .0065, .006), min(.97, 1.15 * drip(u, p.z, seed, wet))); } if (m2.y > 0.) c *= 1. - vec3(.88, .9, .9) * sat((fbm(u * .5, p.z * .3, 41.) + m2.y * .6 - .72) * 5.); }
+    return min(c, .95);
+  }
+  if (T == 15 && m1.y >= 1.) { win = 1.; window(c, m1, m2, p, n, seed); return c; }
+  // facing.mjs. skin: what a wall is finished with, or what is marked on it. Then the numbers for ivy and soot are the corner of the mark instead.
+  int skin = T < 14 ? int(floor(m1.z)) : 0; bool mark = skin > 7, eaves = T < 14 && fract(m1.z) > .1; vec4 spot = vec4(m2.xy, m1.w, m2.z); float tallness = m1.y, own = h3(ofWhom, 7., 109.); if (mark) { m2.xyz = vec3(0.); z = p.z; }
+  if (skin == 5) { vec3 Q = normalize(vec3(-n.y, n.x, 0.) + vec3(1e-5, 0., 0.)); doorway(c, vec2(dot(p.xy - m2.xy, Q.xy), z), vec2(m2.z, tallness), Q, span(Q, n), span(vec3(0., 0., 1.), n), h3(floor(m2.x * 9.), floor(m2.y * 9.), 200.), m1.x); return min(c, .95); }
+  bool mine = T == 2 || T == 3 || T == 13 || T == 0 && (skin == 2 || mark);
+  if (mine) {
+    vec3 Q = normalize(vec3(-n.y, n.x, 0.) + vec3(1e-5, 0., 0.)), R = cross(n, Q); float s = dot(p, Q), fu = span(Q, n), fv = span(R, n);
+    if (T == 2) { rubble(c, s, wall ? z : dot(p, R), Q, R, fu, fv, own, m1.x, m2.w); if (!wall) c = mix(c, vec3(.13, .135, .1), m2.w * sat((fbm(p.x * .8, p.y * .8, 23.) - .35) * 3.) * .5); } else if (T == 3) boarded(c, s, z, Q, n, fu, fv, own, m1.x, m2.w); else if (T == 13) planked(c, s, z, Q, fu, own, seed, m1.x); else rendered(c, s, z, Q, n, fu, fv, own, m1.x, m2.w);
+    if (mark) marked(c, skin, vec2(dot(p.xy - spot.xy, Q.xy), p.z - spot.z), vec2(spot.w, tallness), s, z, Q, n, fu, fv, h3(floor(spot.x * 9.), floor(spot.y * 9. + spot.z * 31.), 200.));
+    if (wall) { graded(c, s, z, n, eaves ? max(.001, seed - p.z) : 0., own, m1.x, m2.w, 1.); if (m1.x > .5) c *= 1. - (m1.x - .5) * .3; }
+    if (wall) { if (seed > 1. && T != 13) { float wet = sat((m1.x - .32) * 1.5 + .14 * m2.w); if (wet > 0.) c = mix(c, vec3(.007, .0065, .006), min(.97, 1.15 * drip(s, p.z, seed, wet))); }
+      if (m2.x > 0.) { float l = .4 + h3(floor(s * 4.), floor(p.z * 4.), 1.); c = mix(c, vec3(.045, .1, .02) * mix(l, .9, sat(stuffPx * 6.)), sat((fbm(s * .7, p.z * .5, 31.) + m2.x * .75 - z * .055 - .62) * 7.)); } if (m2.y > 0.) c *= 1. - vec3(.88, .9, .9) * sat((fbm(s * .5, p.z * .3, 41.) + m2.y * .6 - .72) * 5.); }
     return min(c, .95);
   }
 #endif
@@ -90,6 +104,10 @@ vec3 shade(vec4 m0, vec4 m1, vec4 m2, vec3 p, vec3 n, float seed, out float win)
   c *= k; if (wall && seed > 1. && (T <= 3 || T == 5 || T == 6)) { float wet = sat((age - .32) * 1.5 + .14 * old); if (wet > 0.) c = mix(c, vec3(.007, .0065, .006), min(.97, 1.15 * drip(u, p.z, seed, wet))); }
   if (m2.x > 0. && wall) { float l = .4 + h3(floor(u * 4.), floor(p.z * 4.), 1.); c = mix(c, vec3(.045, .1, .02) * l, sat((fbm(u * .7, p.z * .5, 31.) + m2.x * .75 - z * .055 - .62) * 7.)); }
   if (m2.y > 0. && wall) c *= 1. - vec3(.88, .9, .9) * sat((fbm(u * .5, p.z * .3, 41.) + m2.y * .6 - .72) * 5.);
+#ifdef FACING
+  if (T == 0 && (skin == 3 || skin == 4 || skin == 6)) { vec3 Q = normalize(vec3(-n.y, n.x, 0.) + vec3(1e-5, 0., 0.)), R = cross(n, Q); finished(c, skin, vec2(dot(p, Q), dot(p, R)), Q, R, span(Q, n), span(R, n), own, m1.x, m2.w, n.z > .5); }
+  if (T == 1 && wall) { vec3 Q = normalize(vec3(-n.y, n.x, 0.)); float s = dot(p, Q); if (mark) marked(c, skin, vec2(dot(p.xy - spot.xy, Q.xy), p.z - spot.z), vec2(spot.w, tallness), s, z, Q, n, span(Q, n), span(vec3(0., 0., 1.), n), h3(floor(spot.x * 9.), floor(spot.y * 9. + spot.z * 31.), 200.)); graded(c, s, z, n, eaves ? max(.001, seed - p.z) : 0., own, m1.x, m2.w, .6); }
+#endif
   return min(c, .95);
 }
 // Sky light from S = share of sky seen. Blocked and below-horizon directions use one fitted colour each, standing in for traced bounces.

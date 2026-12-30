@@ -1,7 +1,7 @@
 // Offers are drafts until Send. Only the signed bargain lives on the books.
 import * as O from './offers.mjs';
 import { US, nameOf, party, ownerOf, firmsOf, cash, record, outside, ahead, lastRow } from './books.mjs';
-import { exact, like, lasts, about, live } from './terms.mjs'; import { opinion } from './garside.mjs';
+import { exact, like, lasts, about, live } from './terms.mjs'; import { opinion } from './garside.mjs'; import { sterling } from '../page/words.mjs'; import { unit } from '../page/units.mjs';
 import { books, weigh } from './mind.mjs';
 import { name, low } from './goods.mjs';
 import { panel, passage, esc, option, button, num, pounds, signed } from './panel.mjs';
@@ -54,9 +54,9 @@ function chart(w, B, months, price) {
     <polyline points="${through(paths[1])}" stroke="currentColor" stroke-dasharray="3 3" fill="none"/>
     <polyline points="${line(past,0)}" stroke="currentColor" stroke-width="2" fill="none"/>
     <circle cx="${x(at)}" cy="${y(quote)}" r="3" fill="currentColor"/>
-    ${paths.map(p=>`<text x="350" y="${y(p.at(-1))+4}">${price?price(p.at(-1)):exact(p.at(-1))}</text>`).join('')}
+    ${paths.map(p=>`<text x="350" y="${y(p.at(-1))+4}">${(price||sterling)(p.at(-1))}</text>`).join('')}
     <text x="5" y="129">${O.when(w,w.t ? -past.length : 0)}</text><text text-anchor="end" x="344" y="129">${O.when(w,months)}</text>
-  </svg><p class="muted">${price?price(quote):'£'+exact(quote)} now. ${past.length>1?'':''}Shaded: from bad to good.${n.out>.01?` The works needs ${price?price(even):'£'+exact(even)} to cover its costs.`:''}</p>`;
+  </svg><p class="muted">${(price||sterling)(quote)} now. ${past.length>1?'':''}Shaded: from bad to good.${n.out>.01?` The works needs ${(price||sterling)(even)} to cover its costs.`:''}</p>`;
 }
 function estimate(w, o, B, price) {
   // Show outcomes, never the weights, acceptance threshold or a counter.
@@ -64,7 +64,7 @@ function estimate(w, o, B, price) {
   const g=B.n?.good, land=[...o.give,...o.ask].some(p=>['road','plots','let'].includes(p.k));
   return `<h3>By ${O.when(w,o.months)}</h3>
     <table><thead><tr><th>${g?name(g):'Trade'}</th><th>Bad</th><th>Middling</th><th>Good</th></tr></thead><tbody>
-    ${g?row('Average price',r=>r.price,price||(p=>'£'+exact(p))):''}
+    ${g?row('Average price',r=>r.price,price||sterling):''}
     ${row('Without us',(_,b)=>b.own+b.theirs)}
     ${row('Our part',(r,b)=>r.theirs-b.theirs)}
     ${row('For them',r=>r.own+r.theirs,signed,'sum')}
@@ -72,12 +72,12 @@ function estimate(w, o, B, price) {
     </tbody></table>
     <p class="muted">At today’s wages. ${g?'Prices as far as they have moved before.':''} ${land?'Land and road building are not counted.':''}</p>
     ${X.got.some(r=>-r.usLow>cash(w,US))?'<p class="hint">This could cost more than we have.</p>':''}
-    ${g?`<h3>${name(g)}, a tonne Outside</h3>${chart(w,B,o.months,price)}`:''}`;
+    ${g?`<h3>${name(g)}, ${unit(g)==='ton'?'a ton':unit(g)} Outside</h3>${chart(w,B,o.months,price)}`:''}`;
 }
 export function mount(el, opts) {
   const {box,scroll,date,close:hide}=panel(el,opts,'Letters',css);
   box.classList.add('talks');
-  const FIELD={hands:'Hands',amount:'Pounds',price:'Price',rate:'Interest',share:'Share',tonnes:'Quantity',by:'Due',n:'Plots'}, key=p=>[p.k,p.good,p.place,p.road,p.works].filter(Boolean).join('_'); let struck={give:[],ask:[]}; // on paper, terms struck out stay to be read
+  const FIELD={hands:'Hands',amount:'Pounds',price:'Price',rate:'Interest',share:'Share',tonnes:'Quantity',by:'Due',n:'Plots'}, partKey=p=>['k','good','place','road','works'].map(q=>p[q]??'').join('~'); let adding=false, struck={give:[],ask:[]}, own=null; // on paper, terms struck out stay to be read
   let w=opts.world, draft, bargain, reply, earlier=[], advice, confirm, menus, ledger, dragging=false, pending=false;
   const get=s=>box.querySelector(s), who=id=>esc(nameOf(w,id)), when=t=>O.when(w,t-w.t);
   const tell=(kind,text,b)=>opts.onChange?.({kind,text,...(b?{bargain:b.id}:{})});
@@ -90,15 +90,18 @@ export function mount(el, opts) {
         if (part) draft[side].push(part);
       }
     }
+    if (opts.paper) own={base:structuredClone(draft),rounds:[]};
   }
   let d0;
+  // What the contract says as it lies before us: their last figures, or the letter's
+  const stands=l=>({...structuredClone(reply?.terms||l?.offer||own.base),...(l?{from:l.id}:{})});
   function open(id) {
     el.hidden=false;dragging=pending=false;
-    draft=bargain=reply=advice=confirm=null;earlier=[];struck={give:[],ask:[]};if(!opts.quiet)opts.paper?.forget();if(d0!==id)drafting=false;d0=id;
+    draft=bargain=reply=advice=confirm=null;earlier=[];adding=false;struck={give:[],ask:[]};own=null;if(!opts.quiet)opts.paper?.forget();if(d0!==id)drafting=false;d0=id;
     const l=w.trade?.letters?.find(x=>x.id===id);
     bargain=O.bargains(w).find(x=>x.id===id);
     if (l && l.state==='taken') bargain=O.bargains(w).find(b=>b.id===l.bargain);
-    if (l && !bargain) {draft=structuredClone(l.offer);if (opts.paper) {reply=l.desk?.reply||null;advice=l.desk?.garside?.text;}}
+    if (l && !bargain) {draft=structuredClone(l.offer);if (opts.paper) {reply=l.desk?.reply||null;advice=l.desk?.garside?.text;draft=stands(l);if (reply) drafting=true;}}
     else if (!bargain && id) {
       const f=w.firms[id], to=f?ownerOf(f):id;
       if (party(w,to) && ![US,'outside'].includes(to)) compose(to,f?.id);
@@ -124,7 +127,7 @@ export function mount(el, opts) {
     const loans=[...b.give,...b.ask].filter(p=>p.k==='lend' && p.left>.01);
     return `<h2>${who(b.to)}</h2><p class="muted">Signed ${when(b.t)} · ${esc(b.state)}</p>
       ${reply?`<div class="reply" role="status">${esc(told(reply.says))}</div>`:''}
-      <p class="sentence">${esc(told(b.said))}</p>
+      ${opts.paper?'':`<p class="sentence">${esc(told(b.said))}</p>`}
       <div class="row spread total"><span>We paid ${pounds(b.paid.us)}</span><span>They paid ${pounds(b.paid.them)}</span><b>${signed(b.paid.them-b.paid.us)}</b></div>
       ${loans.map(p=>`<p>${b.give.includes(p)?'They owe us':'We owe them'} ${pounds(p.left)} on the loan.</p>`).join('')}
       ${b.owed.us || b.owed.them?`<p>Still owed by us ${pounds(b.owed.us)}, by them ${pounds(b.owed.them)}.</p>`:''}
@@ -134,19 +137,6 @@ export function mount(el, opts) {
   }
   function side(k) {
     const selected=draft[k], menu=menus[k], title=k==='give'?'We give':'They give';
-    if (opts.paper) {
-      const asked=(reply?.terms||lying()?.offer)?.[k]||[], line=(p,i)=>{
-        const item=menu.find(m=>like(m.part,p)), them=asked.find(q=>like(q,p));
-        return {id:k+'-'+i,key:key(p),label:item?.name||O.parts[p.k][k],fields:(item?.fields||[]).map(f=>({id:[k,i,f.key].join('-'),key:f.key,name:FIELD[f.key],lo:f.lo,hi:f.hi,step:f.step,v:p[f.key],show:x=>(f.key==='amount'?'£':'')+shown(f,x),theirs:them&&them[f.key]!=null?{v:them[f.key],who:nameOf(w,draft.to)[0]}:null}))};
-      };
-      const all=selected.map(line);for (const s of [...struck[k]].sort((a,b)=>a.at-b.at)) all.splice(Math.min(s.at,all.length),0,{...line(s.part,0),struck:struck[k].indexOf(s)});
-      // One box for each kind of term. Which place, road or good it is for is chosen on the term's own line
-      const kind=p=>O.parts[p.k][k], which=m=>{const s=m.name.slice(kind(m.part).length).replace(/^[, ]+/,'');return s&&s[0].toUpperCase()+s.slice(1);};
-      const free=menu.map((m,i)=>({i,m})).filter(({m})=>!selected.some(p=>like(p,m.part)||(['let','plots'].includes(p.k)&&['let','plots'].includes(m.part.k)&&p.place===m.part.place))&&!struck[k].some(s=>like(s.part,m.part)));
-      for (const t of all) if (t.struck==null) {const p=selected[+t.id.split('-')[1]], here=menu.findIndex(m=>like(m.part,p)), L=here<0?[]:[...free.filter(x=>x.m.part.k===p.k),{i:here,m:menu[here]}].sort((a,b)=>a.i-b.i);if (L.length>1||here>=0&&which(menu[here])) {t.label=kind(p);t.which=L.map(x=>({i:x.i,name:which(x.m),on:x.i===here}));}}
-      const kinds=new Map();for (const {i,m} of free) if (!kinds.has(m.part.k)) kinds.set(m.part.k,{i,name:kind(m.part)});
-      return opts.paper.side(k,title,all,[...kinds.values()]);
-    }
     const rows=selected.map((p,i)=>{
       const item=menu.find(m=>like(m.part,p)), label=item?.name||O.parts[p.k][k];
       const fields=item?.fields.map(f=>{
@@ -159,17 +149,27 @@ export function mount(el, opts) {
     const choices=menu.map((m,i)=>selected.some(p=>like(p,m.part)||(['let','plots'].includes(p.k)&&p.place===m.part.place))?'':option(i,m.name)).join('');
     return `<h3>${title}</h3>${rows}<select data-add="${k}" class="add" aria-label="Add to what ${title.toLowerCase()}"><option value="">${'Add'}</option>${choices}</select>`;
   }
+  // For the contract: what can be altered in the draft, and what they asked for; and for the slip beside it, what could be put in
+  const limits=k=>Object.fromEntries(draft[k].map((p,i)=>[k+'-'+i,menus[k].find(m=>like(m.part,p))?.fields||[]]));
+  const asked=()=>{const l=lying(), o=reply?.terms||l?.offer, out={};if(!o)return out;for (const k of ['give','ask']) draft[k].forEach((p,i)=>{const q=o[k].find(x=>like(x,p));if(q)for (const [f,v] of Object.entries(q)) if(typeof v==='number')out[[k,i,f].join('-')]=v;});out.months=o.months;return out;};
+  const could=k=>{
+    const kind=p=>O.parts[p.k][k], kinds=new Map(), used=m=>draft[k].some(p=>like(p,m.part)||(['let','plots'].includes(p.k)&&['let','plots'].includes(m.part.k)&&p.place===m.part.place));
+    menus[k].forEach((m,i)=>{if(used(m))return;const s=m.name.slice(kind(m.part).length).replace(/^[, ]+/,'');if(!kinds.has(m.part.k))kinds.set(m.part.k,{k:m.part.k,name:kind(m.part),which:[]});kinds.get(m.part.k).which.push({i,name:s&&s[0].toUpperCase()+s.slice(1)});});
+    return [...kinds.values()];
+  };
+  const contract=(l,b)=>{const base=l?.offer||b?.desk?.base||(!b&&own&&(own.sent?own.base:draft))||b, to=(l||b||draft).to, name=nameOf(w,to);return {id:l?.id||b?.id||'own-'+to,to,firm:base.firm,name,by:l?.by||name,ours:!l,base,rounds:l?.desk?.rounds||b?.desk?.rounds||own?.rounds||[],draft:b?null:draft,edit:!b&&(!l||l.state==='open'),
+    fields:b?{}:{...limits('give'),...limits('ask')},months:{key:'months',lo:6,hi:60,step:6},asked:b?{}:asked(),signed:b?{t:b.t}:null,marks:(l?.desk?.marks||b?.desk?.marks||[]).filter(m=>m.on),close:!b&&l?.state==='open'?'data-undraft=""':b?'':'data-shut=""'};};
   function editor() {
     const o=draft, id=o.to, fs=firmsOf(w,id), f=about(w,o), l=O.letters(w).find(x=>x.id===o.from), t=O.talk(w,id,o.firm);
     ledger=books(w,id,o.firm);
     menus={give:O.options(w,id,'give',o.firm),ask:O.options(w,id,'ask',o.firm)};
     const r=f && lastRow(f);
-    const duration=opts.paper?opts.paper.months([6,12,18,24,36,48,60].concat([6,12,18,24,36,48,60].includes(o.months)?[]:o.months).sort((a,b)=>a-b),o.months,O.when(w,o.months)):`<label class="row"><b>For</b><select data-duration aria-label="How long">${[6,12,18,24,36,48,60].map(m=>option(m,m+' months · '+O.when(w,m),o.months)).join('')}</select></label>`;
-    const meta=`${f?`${esc(f.way)} · ${opts.onJump?button('jump',f.id,w.places[f.place].name):esc(w.places[f.place].name)} · ${f.open?`${ledger.n.hands} hands${r?' · '+signed(r.profit)+' last month':''}`:'Shut'}`:ledger.rent?`About ${pounds(ledger.rent)} a month in income`:'Private owner'} · ${pounds(ledger.cash)} in hand`;
+    const duration=`<label class="row"><b>For</b><select data-duration aria-label="How long">${[6,12,18,24,36,48,60].map(m=>option(m,m+' months · '+O.when(w,m),o.months)).join('')}</select></label>`;
+    const meta=`${f?`${esc(f.way.replace(/^./,c=>c.toUpperCase()))}, ${opts.onJump?button('jump',f.id,w.places[f.place].name):esc(w.places[f.place].name)}. ${f.open?`${ledger.n.hands} hands.${r&&Math.round(r.profit)?` ${r.profit<0?'Lost':'Cleared'} ${pounds(Math.abs(r.profit))} last month.`:''}`:'Shut.'}`:ledger.rent?`About ${pounds(ledger.rent)} a month in income.`:'Private owner.'} ${pounds(ledger.cash)} in hand.`;
     const left=`${t.left?`${t.left} ${t.left===1?'try':'tries'} left.`:`Only their terms until ${when(t.until)}.`} We have ${pounds(cash(w,US))}.`;
     const paper=lying();
-    if (opts.paper) return opts.paper.talks(w,{ letter:paper, name:nameOf(w,id), open:!!l, reply, meta, duration, left, talk:t, purse:pounds(cash(w,US)),
-      give:side('give'), ask:side('ask'), until:paper?when(paper.until):'', docket:paper?O.sentence(w,paper.offer):'', to:id,
+    if (opts.paper) return opts.paper.talks(w,{ letter:paper, name:nameOf(w,id), open:!!l, reply, meta, left, talk:t, purse:pounds(cash(w,US)),
+      contract:contract(paper), slip:!paper||l?opts.paper.slip({give:could('give'),ask:could('ask')},!!adding,adding):'', until:paper?when(paper.until):'', docket:paper?O.sentence(w,paper.offer):'', to:id,
       works:fs.length>1?`<select aria-label="Works" data-works>${fs.map(x=>option(x.id,x.name,o.firm)).join('')}</select>`:'',
       trace:ledger.n && opts.onGood?button('good',ledger.n.good,'Trace '+low(ledger.n.good)):'',
       earlier, advice, live:live(w,id).map(b=>button('open',b.id,'Bargain of '+when(b.t))), inbox:O.letters(w).length });
@@ -190,20 +190,21 @@ export function mount(el, opts) {
       ${live(w,id).map(b=>`<p>${button('open',b.id,'Bargain of '+when(b.t))}</p>`).join('')}`;
   }
   // Have the terms been altered since the letter, or since their last answer, which may offer terms of its own?
-  const terms=o=>JSON.stringify([o.give,o.ask,o.months]), counter=()=>!!(reply?.terms), altered=()=>{const l=lying();return !!l && terms(draft)!==terms(l.offer) && !(reply?.terms && terms(draft)===terms(reply.terms));};
+  const terms=o=>JSON.stringify([o.give,o.ask,o.months]), counter=()=>!!(reply?.terms), altered=()=>{const l=lying();return l ? terms(draft)!==terms(l.offer) && !(reply?.terms && terms(draft)===terms(reply.terms)) : !!reply?.terms && terms(draft)!==terms(reply.terms);};
   // What is done to a letter on the desk stays with it: the stamps on it, Garside's minute, their last answer
   const desk=l=>l.desk??={marks:[]};
   function sums() {
-    const o=draft;
-    get('.sentence').textContent=o.give.length || o.ask.length ? told(O.sentence(w,o)) : 'Nothing offered yet.';
+    const o=draft;if(opts.paper&&!lying()&&own&&!own.sent) own.base=structuredClone(draft); // until it is sent, it is simply being written
+    if(!opts.paper)get('.sentence').textContent=o.give.length || o.ask.length ? told(O.sentence(w,o)) : 'Nothing offered yet.';
+    if(!opts.paper) {const said=new Set(); // a remark that holds for two terms is made once
     for (const k of ['give','ask']) o[k].forEach((p,i)=>{
-      get(`[data-note="${k}-${i}"]`).textContent=O.parts[p.k].note?.(p,o)||'';
-    });
+      get(`[data-note="${k}-${i}"]`).textContent=(O.parts[p.k].note?.(p,o)||'').split(/(?<=\.) /).filter(x=>x&&!said.has(x)&&said.add(x)).join(' ');
+    });}
     const valid=O.able(w,o), stale=['give','ask'].some(k=>o[k].some(p=>!menus[k].some(x=>like(x.part,p))));
     const press=get('[data-send]');if(press)press.disabled=!valid.ok || stale;
-    if(opts.paper)opts.paper.state(box,{open:!!lying()&&lying().state==='open',fresh:!lying(),altered:altered(),counter:counter(),valid:valid.ok&&!stale,left:O.talk(w,o.to,o.firm).left});
+    if(opts.paper)opts.paper.state(box,{open:!!lying()&&lying().state==='open',fresh:!lying(),altered:altered(),counter:counter(),valid:valid.ok&&!stale&&(o.give.length+o.ask.length>0),left:O.talk(w,o.to,o.firm).left});
     get('.hint').textContent=stale?'Some terms are no longer available.':valid.why||'';
-    get('[data-duration]').disabled=!lasts(o);
+    if(!opts.paper)get('[data-duration]').disabled=!lasts(o);
     get('.estimates').innerHTML=stale?'':estimate(w,o,ledger,opts.paper?.price);
     const ask=get('[data-advice]');if(ask)ask.disabled=!!advice;
   }
@@ -214,9 +215,9 @@ export function mount(el, opts) {
       <select data-owner aria-label="Choose an owner"><option value="">Write to…</option>${O.owners(w).map(id=>option(id,nameOf(w,id),draft?.to)).join('')}</select></div>`;
     const paper=lying(), loose=opts.paper&&!paper;
     el.classList.toggle('lying',!!opts.paper);
-    passage(box,paper?bargain?opts.paper.bargain(w,{letter:paper,name:nameOf(w,bargain.to),html:agreement(bargain)}):editor():loose?(bargain?opts.paper.bargain(w,{name:nameOf(w,bargain.to),html:agreement(bargain)}):draft?editor():inbox()):nav+(bargain?agreement(bargain):draft?editor():inbox()));
+    passage(box,paper?bargain?opts.paper.bargain(w,{letter:paper,name:nameOf(w,bargain.to),html:agreement(bargain),contract:contract(paper,bargain)}):editor():loose?(bargain?opts.paper.bargain(w,{name:nameOf(w,bargain.to),html:agreement(bargain),contract:contract(null,bargain)}):draft?editor():inbox()):nav+(bargain?agreement(bargain):draft?editor():inbox()));
     if (draft) sums();
-    if (opts.paper) {opts.paper.dress(box,w);opts.paper.drafting(box,lying()?drafting:true,w);}
+    if (opts.paper) {opts.paper.dress(box,w);opts.paper.drafting(box,lying()?.state==='open'&&!bargain?drafting:true,w);}
     scroll.scrollTop=y;
   }
   function update(world) {
@@ -237,6 +238,8 @@ export function mount(el, opts) {
   };
   const release=()=>{dragging=false;if(pending){pending=false;update(w);}};
   box.addEventListener('pointerup',release);box.addEventListener('pointercancel',release);
+  // The contract tells what has been written on it
+  box.addEventListener('altered',e=>{const {id,v,done}=e.detail;if(!draft)return;if(id==='months')draft.months=v;else{const [k,i,f]=id.split('-');if(!draft[k]?.[i])return;draft[k][i]={...draft[k][i],[f]:v};}dragging=!done;done?paint():sums();});
   box.oninput=e=>{
     if (!e.target.dataset.slider) return;
     const id=e.target.dataset.slider,[k,i,key]=id.split('-'), p=draft[k][i];
@@ -250,28 +253,29 @@ export function mount(el, opts) {
     if (d.works!=null) {compose(draft.to,v);reply=advice=null;earlier=[];paint();}
     if (d.add && v!=='') {draft[d.add].push({...menus[d.add][+v].part});paint();}
     if (d.duration!=null) {draft.months=+v;sums();}
-    if (d.months!=null) {draft.months=+v;for (const c of box.querySelectorAll('.choice')) c.classList.toggle('on',c.contains(e.target));get('[data-until]').textContent=O.when(w,+v);sums();}
   };
   const thought=()=>opinion(w,(w.trade?.letters||[]).find(l=>l.id===draft.from)||{to:draft.to,offer:draft}); // trade/garside.mjs
-  box.addEventListener('inked',e=>{const l=lying();if(!l)return;desk(l).marks.push({...e.detail.mark,t:w.t});opts.paper.imprint(box,l,w);});
+  box.addEventListener('inked',e=>{const l=lying(), m={...e.detail.mark,t:w.t};if(!l){(own.marks??=[]).push(m);opts.paper.imprint(box,{id:'own-'+draft.to,desk:own},w,true);return;}desk(l).marks.push(m);opts.paper.imprint(box,l,w,m.on);});
   box.addEventListener('stamped',async e=>{
     const act=e.detail.act, to=draft?.to, l=lying();
     if (!l) { // our own letter, written first
-      const result=O.send(w,draft);if (reply?.says) earlier.push(reply.says+' '+(reply.would||''));reply=result.answer||{says:result.why};reply.n=earlier.length+1;
-      if (result.ok) {await opts.paper.away(box);const b=result.bargain;close();tell('signed','Signed with '+nameOf(w,b.to)+'.',b);return;}
-      if (act==='agree'&&reply.terms) draft=structuredClone(reply.terms);paint();scroll.scrollTop=0;tell('refused',reply.brief||reply.says);return;
+      if (act==='agree'&&reply?.terms) draft=structuredClone(reply.terms);if (!own.sent) {own.sent=true;own.base=structuredClone(draft);}
+      const ours=structuredClone(draft), result=O.send(w,draft);if (reply?.says) earlier.push(reply.says+' '+(reply.would||''));reply=result.answer||{says:result.why};reply.n=earlier.length+1;if (terms(ours)!==terms(own.base)||reply.terms||own.rounds.length) own.rounds.push({ours,theirs:reply.terms||null,t:w.t});
+      if (result.ok) {const b=result.bargain;b.desk={base:own.base,rounds:own.rounds,marks:own.marks||[]};await opts.paper.away(box);close();tell('signed','Signed with '+nameOf(w,b.to)+'.',b);return;}
+      if (reply.terms) draft=structuredClone(reply.terms);paint();scroll.scrollTop=0;tell('refused',reply.brief||reply.says);return;
     }
     if (act==='decline') {O.decline(w,l.id);await opts.paper.away(box);close();tell('declined','We declined the offer from '+nameOf(w,l.to)+'.');return;}
-    if (act==='agree') draft=structuredClone(reply?.terms||l.offer);
-    const sent=O.sentence(w,draft), result=O.send(w,draft);
+    if (act==='agree') draft=stands(l);
+    const ours=structuredClone(draft), sent=O.sentence(w,draft), result=O.send(w,draft);
     if (reply?.says) earlier.push(reply.says+' '+(reply.would||''));
     earlier.push(sent);reply=result.answer||{says:result.why};
+    if (act!=='agree') (desk(l).rounds??=[]).push({ours,theirs:result.ok?structuredClone(ours):reply.terms||null,t:w.t});
     if (result.ok) {delete desk(l).reply;await opts.paper.away(box);const b=result.bargain;close();tell('signed','Signed with '+nameOf(w,b.to)+'.',b);return;}
-    desk(l).reply={says:reply.says,would:reply.would,docket:reply.docket,terms:reply.terms,n:(desk(l).reply?.n||0)+1,t:w.t};reply=desk(l).reply;
+    desk(l).reply={says:reply.says,would:reply.would,docket:reply.docket,terms:reply.terms,n:(desk(l).reply?.n||0)+1,t:w.t};reply=desk(l).reply;if (reply.terms) draft=stands(l);
     paint();scroll.scrollTop=0;tell('refused',reply.brief||reply.says);
   });
   // Drafting: the terms come out beside the letter, and go away again leaving everything as it was
-  let drafting=false; const draw=on=>{drafting=on;opts.paper?.drafting?.(box,on,w);}, undraft=()=>{if(!drafting)return false;draw(false);const l=lying();setTimeout(()=>{if(!drafting&&l&&!bargain&&lying()===l&&!el.hidden){draft=structuredClone(l.offer);struck={give:[],ask:[]};opts.paper.forget();paint();}},440);return true;};
+  let drafting=false; const draw=on=>{drafting=on;opts.paper?.drafting?.(box,on,w);}, undraft=()=>{if(!drafting)return false;draw(false);const l=lying();setTimeout(()=>{if(!drafting&&!bargain&&l&&lying()===l&&!el.hidden){draft=stands(l);struck={give:[],ask:[]};adding=false;opts.paper.forget();paint();}},440);return true;};
   if (opts.paper && !opts.quiet) addEventListener('keydown',e=>{if(e.key==='Escape'&&!el.hidden&&drafting&&!document.querySelector('.held')&&!document.activeElement?.matches('.typed')){e.preventDefault();e.stopImmediatePropagation();undraft();}},true);
   // The blue pencil lies in the desk's tray, outside this panel
   const ask=()=>{const l=lying();if(!l||l.desk?.garside||el.hidden)return;advice=thought();desk(l).garside={t:w.t,text:advice};paint();}; if (opts.paper && !opts.quiet) document.addEventListener('click',e=>{if(e.target.closest?.('#blue')&&e.target.closest('#blue').getAttribute('aria-disabled')!=='true')ask();});
@@ -279,7 +283,7 @@ export function mount(el, opts) {
     const b=e.target.closest('button');if (!b) return;
     const d=b.dataset;
     if (d.shut!=null) return close();
-    if (d.draft!=null) {draw(true);get('.office input, .office select')?.focus({preventScroll:true});return;}
+    if (d.draft!=null) {draw(true);get('.figure.open')?.focus({preventScroll:true});return;}
     if (d.undraft!=null) return undraft();
     if (d.inbox!=null) return open();
     if (d.open || d.original) return open(d.open||d.original);
@@ -287,10 +291,13 @@ export function mount(el, opts) {
     if (d.jump) {const f=w.firms[d.jump];return opts.onJump?.({place:f.place,firm:f.id,building:f.building});}
     if (d.good) return opts.onGood?.(d.good);
     if (d.decline) {const l=O.decline(w,d.decline);open();tell('declined','We declined the offer from '+nameOf(w,l.to)+'.');return;}
-    if (d.remove) {const [k,i]=d.remove.split('-'), [part]=draft[k].splice(+i,1);if (opts.paper) struck[k].push({part,at:+i+struck[k].filter(s=>s.at<=+i).length});paint();}
-    if (d.restore) {const [k,i]=d.restore.split('-'), [s]=struck[k].splice(+i,1);draft[k].splice(Math.min(s.at,draft[k].length),0,s.part);paint();}
-    if (d.which) {const [k,i,m]=d.which.split('-'), was=draft[k][+i], next=menus[k][+m];if (!like(was,next.part)) {const part={...next.part};for (const f of next.fields) if (f.key!=='price'&&was[f.key]!=null) part[f.key]=Math.max(f.lo,Math.min(f.hi,was[f.key]));draft[k][+i]=part;paint();}return;}
-    if (d.tick) {const [k,i]=d.tick.split('-'), part={...menus[k][+i].part}, o=draft;b.classList.add('on');setTimeout(()=>{if (draft!==o || o[k].some(p=>like(p,part))) return;o[k].push(part);paint();},matchMedia('(prefers-reduced-motion: reduce)').matches?0:220);}
+    if (d.remove) {const [k,i]=d.remove.split('-');draft[k].splice(+i,1);paint();}
+    if (d.strikeout) {const [k,i]=d.strikeout.split('-'), [part]=draft[k].splice(+i,1);struck[k]=struck[k].filter(p=>!like(p,part)).concat(part);paint();return;}
+    if (d.unstrike) {const [k,id]=d.unstrike.split('|'), l=lying(), past=[...(l?.desk?.rounds||own?.rounds||[]).flatMap(r=>[r.ours,r.theirs]),stands(l)].filter(Boolean).reverse().concat(l?.offer||own.base), src=past.find(o=>o[k].some(p=>partKey(p)===id));if(src){const at=src[k].findIndex(p=>partKey(p)===id), ours=struck[k].find(p=>partKey(p)===id);draft[k].splice(Math.min(at,draft[k].length),0,structuredClone(ours||src[k][at]));paint();}return;} // it comes back with whatever we had written in it
+    if (d.rub!=null) {struck={give:[],ask:[]};draft=stands(lying());adding=false;paint();return;}
+    if (d.kind) {adding=adding===d.kind?true:d.kind;paint();return;}
+    if (d.more) {adding=!adding;paint();return;}
+    if (d.tick) {const [k,i]=d.tick.split('-'), part={...menus[k][+i].part}, o=draft;b.classList.add('on');setTimeout(()=>{if (draft!==o || o[k].some(p=>like(p,part))) return;o[k].push(part);adding=false;paint();},matchMedia('(prefers-reduced-motion: reduce)').matches?0:220);}
     if (d.take) {draft=structuredClone(reply.terms);paint();}
     if (d.advice) {
       advice=thought();const l=lying();

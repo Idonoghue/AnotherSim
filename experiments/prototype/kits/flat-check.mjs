@@ -4,14 +4,14 @@
 // It finds causes, not ugliness: a model without a line here can still look like a toy. Look at the close-ups as well.
 import { load, make } from '../world/make.mjs'; import { raise } from '../raise.mjs'; import { line } from './land-lines.mjs'; import { SOLID } from '../../buildings/leaf.mjs';
 
-const BARE = new Set(['plain']); // one colour and nothing else
+const BARE = new Set(['plain']); // one colour and nothing else, unless a `skin` says it is render, paint, cut stone or iron, which the shader draws (kits/panes.mjs)
 const SHEETS = new Set(['corr', 'shingle', 'clap', 'brick', 'stone']); // their courses are laid out from the way a face looks: made for flat faces
 const hex = c => '#' + c.map(v => Math.round(255 * Math.min(1, Math.max(0, v)) ** (1 / 2.2)).toString(16).padStart(2, '0')).join(''), PX = .12, TILT = 50 * Math.PI / 180; // metres a pixel; how far the camera looks down
 
 function cause(s, i) {
   const P = s.pos, m = s.mats[s.mat[i]], o = i * 9, e = [0, 1, 2].map(k => { const a = o + k * 3, b = o + (k + 1) % 3 * 3; return Math.hypot(P[a] - P[b], P[a + 1] - P[b + 1], P[a + 2] - P[b + 2]); }), long = Math.max(...e), h = (e[0] + e[1] + e[2]) / 2, wide = 2 * Math.sqrt(Math.max(0, h * (h - e[0]) * (h - e[1]) * (h - e[2]))) / (long || 1);
-  if (BARE.has(m.type) && wide > .25) return 'one flat colour'; // wider than 25 cm
-  if (SHEETS.has(m.type) && m.round && long > 3) return 'flat-face material on a curve';
+  if (BARE.has(m.type) && !m.skin && wide > .25) return 'one flat colour'; // wider than 25 cm
+  if (SHEETS.has(m.type) && m.round && !m.bend && long > 3) return 'flat-face material on a curve';
   if (m.type === 'leaf' && s.seed[i] <= -SOLID && wide > .3 && long > 1.5) return 'leaves painted on a solid';
   return null;
 }
