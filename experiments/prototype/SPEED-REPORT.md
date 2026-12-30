@@ -21,7 +21,7 @@ Milliseconds at 1920 x 1080, before and after:
 
 - **Cause, proved:** nearly all of it was one read of the noise picture, the finest one, for the small unevenness in frost, snow and wet. From one pixel to the next it lands 6 to 22 texels further on, so the card fetched fresh memory every time. Taking out that one read took away 6.7 of the 8 ms.
 - **Mended:** the two noises have a picture of their own with one byte a texel instead of four, the noise has smaller copies stored with it, and winter reads each noise only where it can change the answer. The smaller copies are never shown. The driver reads the full one faster when they exist, about twice as fast. Why, I don't know.
-- Light on leaves and walls reads the same noise, and got 1 to 3 ms quicker in Stennet too. June gains 1 to 3 ms in Stennet and at most 1 in the other two.
+- Light on leaves and walls reads the same noise, and got 1 to 3 ms quicker in Stennet too. June gains 1 to 3 ms in Stennet and at most 2 in the other two.
 - **The same picture:** 18 views (three places, three zooms, June and December, 11:30) before and after: not one pixel differs. With frost and snow at 08:00 in January and February, Stennet's middle view has no pixel different either. The far view differs by at most 7 steps of 255, where two runs of the old code differ by up to 5.
 - The two pictures take 2.3 MB where the old one took 4.
 - **Tried and left:** an averaged copy of the finest noise saves another 0.8 ms but changes the picture a little.
