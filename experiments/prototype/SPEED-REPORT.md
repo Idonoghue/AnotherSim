@@ -304,7 +304,7 @@ Again on 7a4c576, with the Mac thread's `share()` (plain page):
 | Marrable, 720p (2 runs) | 16.7 | 16.8 | 67 to 83 | 2 and 6 of about 1755 | 1 |
 | Marrable, 1080p (4 runs) | 33.3 | 50.1 | 83 | 48 to 67 of about 915 | 1 |
 
-`share()` is right for this card. At 720p it settles at 7, its most, and at 1080p between 3.5 and 7; allowing it less (a floor of 1.5 for 3) changed nothing beyond the spread from run to run. What holds 1080p up is the size of the picture: see 12.
+`share()` does what it should on this card. At 720p it settles at 7, its most. At 1080p, with the picture at full size, it stands at its floor of 3 all the time; with a softer picture between 3.5 and 7. A floor of 1.5, tried twice each at full size over 24 s: gaps over 34 ms 123 and 125 instead of 160 and 164, over 50 ms 13 and 23 instead of 21 and 33, but up to 46 pieces of light waiting instead of 28. A small gain for light that comes later, so I left it. About three in four of those gaps come in frames without any slice of light: what holds 1080p up is the size of the picture, see 12.
 
 ## The desk as the normal page (7a4c576), on Windows
 
