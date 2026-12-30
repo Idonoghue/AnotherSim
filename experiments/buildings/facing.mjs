@@ -157,12 +157,22 @@ void graded(inout vec3 c, float u, float z, vec3 n, float d, float own, float ag
 }
 // How far a point is from the strokes of a sign writer's capital, in a square of its own. Nine of them, put together by chance: they look like lettering and say nothing.
 float stroke(vec2 q, vec2 a, vec2 b) { b -= a; q -= a; return length(q - b * sat(dot(q, b) / dot(b, b))); }
+// The strokes of each letter, from and to: E L O N A T P R H. A letter with fewer than four has its first one again, so that every letter takes the same steps:
+// with a way out for each of them Direct3D needed ten seconds to get the shader ready.
+const vec4 STROKES[36] = vec4[36](vec4(.14, .08, .14, .92), vec4(.14, .5, .7, .5), vec4(.14, .08, .8, .08), vec4(.14, .92, .8, .92),
+  vec4(.14, .08, .14, .92), vec4(.14, .08, .8, .08), vec4(.14, .08, .14, .92), vec4(.14, .08, .14, .92),
+  vec4(.14, .08, .14, .92), vec4(.14, .08, .14, .92), vec4(.14, .08, .14, .92), vec4(.14, .08, .14, .92),
+  vec4(.14, .08, .14, .92), vec4(.86, .08, .86, .92), vec4(.14, .92, .86, .08), vec4(.14, .08, .14, .92),
+  vec4(.08, .08, .5, .94), vec4(.92, .08, .5, .94), vec4(.26, .36, .74, .36), vec4(.08, .08, .5, .94),
+  vec4(.08, .92, .92, .92), vec4(.5, .08, .5, .92), vec4(.08, .92, .92, .92), vec4(.08, .92, .92, .92),
+  vec4(.14, .08, .14, .92), vec4(.14, .08, .14, .92), vec4(.14, .08, .14, .92), vec4(.14, .08, .14, .92),
+  vec4(.14, .08, .14, .92), vec4(.42, .48, .88, .08), vec4(.14, .08, .14, .92), vec4(.14, .08, .14, .92),
+  vec4(.14, .08, .14, .92), vec4(.86, .08, .86, .92), vec4(.14, .5, .86, .5), vec4(.14, .08, .14, .92));
 float letter(vec2 q, int w) {
-  float L = stroke(q, vec2(.14, .08), vec2(.14, .92)), R = stroke(q, vec2(.86, .08), vec2(.86, .92)), low = stroke(q, vec2(.14, .08), vec2(.8, .08)), high = stroke(q, vec2(.14, .92), vec2(.8, .92)), mid = stroke(q, vec2(.14, .5), vec2(.7, .5));
-  if (w == 0) return min(min(L, mid), min(low, high)); if (w == 1) return min(L, low); if (w == 2) return abs(length((q - .5) * vec2(1., .9)) - .37);
-  if (w == 3) return min(min(L, R), stroke(q, vec2(.14, .92), vec2(.86, .08))); if (w == 4) return min(min(stroke(q, vec2(.08, .08), vec2(.5, .94)), stroke(q, vec2(.92, .08), vec2(.5, .94))), stroke(q, vec2(.26, .36), vec2(.74, .36)));
-  if (w == 5) return min(stroke(q, vec2(.08, .92), vec2(.92, .92)), stroke(q, vec2(.5, .08), vec2(.5, .92))); float bowl = q.x > .5 ? abs(length((q - vec2(.5, .7)) * vec2(.72, 1.)) - .22) : min(abs(q.y - .92), abs(q.y - .48)) + max(0., .14 - q.x);
-  if (w == 6) return min(L, bowl); if (w == 7) return min(min(L, bowl), stroke(q, vec2(.42, .48), vec2(.88, .08))); return min(min(L, R), stroke(q, vec2(.14, .5), vec2(.86, .5)));
+  w = clamp(w, 0, 8); vec4 a = STROKES[w * 4], b = STROKES[w * 4 + 1], c = STROKES[w * 4 + 2], d = STROKES[w * 4 + 3];
+  float lines = min(min(stroke(q, a.xy, a.zw), stroke(q, b.xy, b.zw)), min(stroke(q, c.xy, c.zw), stroke(q, d.xy, d.zw)));
+  float bowl = q.x > .5 ? abs(length((q - vec2(.5, .7)) * vec2(.72, 1.)) - .22) : min(abs(q.y - .92), abs(q.y - .48)) + max(0., .14 - q.x);
+  return w == 2 ? abs(length((q - .5) * vec2(1., .9)) - .37) : w == 6 || w == 7 ? min(lines, bowl) : lines;
 }
 // Marks laid over a wall in a rectangle of its own, which draws the wall again and then the mark. at: across from its left, up from its foot; S: its size.
 void marked(inout vec3 c, int what, vec2 at, vec2 S, float u, float z, vec3 T, vec3 n, float fu, float fv, float id) {

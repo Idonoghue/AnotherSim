@@ -12,7 +12,7 @@ const SCREEN = V + 'void main(){ gl_Position = vec4(vec2(gl_VertexID & 1, gl_Ver
 
 // The same at a chosen depth, to be tested against what SORT wrote.
 export const LAYER = V + 'uniform float layer; void main(){ gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., layer * 2. - 1., 1.); }';
-export const LAYERS = { ground: .25, leaves: .5, solid: .75, water: .9 };
+export const LAYERS = { ground: .25, leaves: .5, walls: .625, solid: .75, water: .9 };
 
 const BUILDING = V + `
 layout(location=0) in vec3 pos;
@@ -158,7 +158,7 @@ uniform usampler2D ident;
 uniform sampler2D mats, groundN;
 layout(location=0) out float depth; // ident's first number, for passes that read many of them
 #ifdef REGION
-float kind(int t) { return t == 12 ? ${LAYERS.leaves} : t == 30 ? ${LAYERS.water} : ${LAYERS.solid}; }
+float kind(int t) { return t == 12 ? ${LAYERS.leaves} : t == 30 ? ${LAYERS.water} : t < 14 && t != 4 && t != 5 ? ${LAYERS.walls} : ${LAYERS.solid}; }
 #else
 float kind(int t) { return t == 12 ? ${LAYERS.leaves} : ${LAYERS.solid}; }
 #endif
@@ -677,14 +677,18 @@ export function programs(g, { planned = false, exactNoise = false, fullSeed = fa
   }
   const ground = extra => g.prog(SCREEN, F + lookup + (region ? '#define REGION\n' : '') + `#define RELIEF\n#define BLADES ${tune.blades ?? 1}\n` + (tune.lean === 0 ? '' : `#define LEAN ${(tune.lean ?? .6).toFixed(3)}\n`) + extra + SHADE + (exactNoise ? 'uniform sampler2D noiseTex;\n' : '') + GROUND + RELIEF + PAINT_RELIEF);
   const place = region ? '#define REGION\n' : '';
+  // In a region the solid things are two shaders: WALLS for materials below 14 but for roofing, OTHERS for roofs, windows and goods.
+  // As one, Direct3D took 13 seconds to get it ready. Which pixel goes where: kind() in SORT. Which code: shade().
+  const lit = (only, part = 'OTHERS') => g.prog(only ? LAYER : SCREEN, F + defines + `#define ONLY ${only}\n` + (quiet ? '#define QUIET\n' : '') + (region && only === 3 ? `#define FACING\n#define ${part}\n` : '') + SHADE + SCORCH + GLOW + g.VOL + (only === 4 ? RELIEF : '') + LIGHTING);
+  // The card's driver gets several ready at a time, in the order they were asked for. So the four slowest go first: Direct3D takes 3 to 5 seconds over each.
+  const slow = region ? { litWalls: lit(3, 'WALLS'), litSolid: lit(3), map: ground('#define MAPPING\n#define WHOLE\n'), mapColour: ground('#define MAPPING\n#define COLOUR\n') } : {};
   const trace = relief && g.prog(SCREEN, F + place + (region ? '#define TUFTS\n' : '') + `#define SUN_STEPS ${tune.sunSteps ?? 2}\n#define STEPS ${(tune.steps ?? .8).toFixed(3)}\n#define sat(x) clamp(x, 0., 1.)\nuniform sampler2D noiseTex;\n` + RELIEF + TRACE);
-  const lit = only => g.prog(only ? LAYER : SCREEN, F + defines + `#define ONLY ${only}\n` + (quiet ? '#define QUIET\n' : '') + (region && only === 3 ? '#define FACING\n' : '') + SHADE + SCORCH + GLOW + g.VOL + (only === 4 ? RELIEF : '') + LIGHTING);
   const finish = () => { for (const draw of draws.splice(0)) draw(); };
   if (!later) finish();
   return {
     finish, firsts, trace, shapes, strokes: relief && g.prog(SCREEN, F + place + `#define LONG ${(tune.long ?? 4).toFixed(2)}\nuniform sampler2D noiseTex;\n#define sat(x) clamp(x, 0., 1.)\n` + RELIEF + STROKES),
-    taper: relief && g.prog(SCREEN, F + TAPER), map: relief && ground('#define MAPPING\n' + (region ? '#define WHOLE\n' : '')),
-    ...(region ? { mapHeight: ground('#define MAPPING\n#define HEIGHT\n'), mapColour: ground('#define MAPPING\n#define COLOUR\n'), split: g.prog(SCREEN, F + SPLIT) } : {}),
+    taper: relief && g.prog(SCREEN, F + TAPER), map: slow.map || relief && ground('#define MAPPING\n'),
+    ...(region ? { mapHeight: ground('#define MAPPING\n#define HEIGHT\n'), mapColour: slow.mapColour, split: g.prog(SCREEN, F + SPLIT) } : {}),
     noiseTex, fixed: planned ? g.prog(PLACED(region), visibility(false, true, fullSeed, region)) : g.prog(BUILDING, visibility(false)),
     bare: region && g.prog(PLACED(true), visibility(false, true, fullSeed, true, true)),
     moving: g.prog(FALL_VERTEX, visibility(true)),
@@ -695,6 +699,6 @@ export function programs(g, { planned = false, exactNoise = false, fullSeed = fa
     shade: planned ? null : lit(0),
     // Ground, leaves and the rest apart, for towns.
     sort: planned && g.prog(SCREEN, F + (relief ? '#define RELIEF\n' : '') + (region ? '#define REGION\n' : '') + SORT),
-    litGround: planned && lit(1), litLeaves: planned && lit(2), litSolid: planned && lit(3), litWater: region && lit(4),
+    litGround: planned && lit(1), litLeaves: planned && lit(2), litSolid: slow.litSolid || planned && lit(3), litWalls: slow.litWalls, litWater: region && lit(4),
   };
 }
