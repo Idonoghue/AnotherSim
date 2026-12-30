@@ -7,6 +7,7 @@ import { ZOOM_PX, ZOOM_PITCH, dot } from '../../buildings/camera.mjs'; import { 
 const D = Math.PI / 180, PPM = ZOOM_PX.map(v => v / (16 * (Math.cos(22.5 * D) + Math.sin(22.5 * D)))); // pixels a metre at the baker's five zooms
 export const NEAREST = 15, FURTHEST = .85, NEAR = [[150, 2, .25], [225, 2.5, .25], [340, 3.5, .25], [500, 5, .5]]; // NEAR: half width in metres, size of a sky cell, step of the relief map
 const WIDE = 2, SCALES = [1, .85, .72, .6, .5, .42], COST = { sun: 3.2, sky: 2.6, skypatch: .7, add: 1.8, relief: .5, wide: 2.4 }, SETTLE = 44; // COST: milliseconds on an M1 (out/speed2/slices.mjs), only to share work out. SETTLE: frames until a still picture stops changing
+const EASE = false; // the user decides: see adapt()
 export const TILT = [18, 64]; // degrees from straight down, least and most
 // Which way the camera looks. turn is in quarter turns and may be any number. The tilt eases between the baker's own angles, and `tilt` degrees are added to it.
 export function basis(ppm, turn, tilt = 0) { let k = 0; while (k < 4 && PPM[k + 1] < ppm) k++; const t = k > 3 ? 0 : Math.max(0, Math.min(1, Math.log(ppm / PPM[k]) / Math.log(PPM[k + 1] / PPM[k]))), p = Math.max(TILT[0], Math.min(TILT[1], ZOOM_PITCH[k] + ((ZOOM_PITCH[k + 1] ?? 45) - ZOOM_PITCH[k]) * t + tilt)) * D, y = (-67.5 + 90 * turn) * D, sy = Math.sin(y), cy = Math.cos(y), sp = Math.sin(p), cp = Math.cos(p); return { fwd: [-sp * cy, -sp * sy, -cp], right: [-sy, cy, 0], up: [-cp * cy, -cp * sy, sp] }; }
@@ -138,12 +139,12 @@ export async function open(canvas, world, { url = place => `/bake/${place}`, tel
   }
 
   // When everything is still, the picture is drawn once more as large as the card can manage without freezing the hand (70 ms a frame), and goes back to its working size at the first movement.
-  let rest = null, usual = 16, tired = -1e9; const refine = () => { if (forced || rest !== null || !scale || going && lastAt - tired < 15000) return; const i = SCALES.findIndex(v => usual * (v / SCALES[scale]) ** 2 < 70); if (i < 0 || i >= scale) return; rest = scale; scale = i; wake(24); };
+  let rest = null, usual = 16, tired = -1e9; const refine = () => { if (forced || rest !== null || !scale || EASE && going && lastAt - tired < 15000) return; const i = SCALES.findIndex(v => usual * (v / SCALES[scale]) ** 2 < 70); if (i < 0 || i >= scale) return; rest = scale; scale = i; wake(24); };
 
   // Render scale. Measured from the time between frames that follow each other, because that is what a player sees. A size that proved too slow isn't tried again for a while.
   // Frames spent loading don't count: they are slow whatever the size.
-  // A still picture drawn large must not stay so when time starts under it and there is something new in every frame: 60 slow ones in a row, more than one change of month takes to settle, and it goes back to its working size.
-  function adapt(dt, now) { if (rest !== null && going && drew && !forced && dt < 300) { recent.push(dt); if (recent.length < 60) return; const m = recent.sort((a, b) => a - b)[30]; recent = []; if (m > 27) { scale = rest; rest = null; tired = now; wake(); } return; }
+  // EASE: a still picture drawn large does not stay so when time starts under it and there is something new in every frame. 60 slow ones in a row, more than one change of month takes to settle, and it goes back to its working size: smoother, but softer while time runs.
+  function adapt(dt, now) { if (EASE && rest !== null && going && drew && !forced && dt < 300) { recent.push(dt); if (recent.length < 60) return; const m = recent.sort((a, b) => a - b)[30]; recent = []; if (m > 27) { scale = rest; rest = null; tired = now; wake(); } return; }
     if (forced || rest !== null || !drew || dt > 300 || ahead || here?.next && !here.near) { recent = []; return; } recent.push(dt); if (recent.length < 20) return; const m = usual = recent.sort((a, b) => a - b)[12]; recent = []; if (m > 27 && scale < SCALES.length - 1) { failed[scale] = now; scale++; calm = 0; } else if (m < 19) { if (++calm > 5 && scale && !(now - failed[scale - 1] < 15000)) { scale--; calm = 0; } } else calm = 0; }
   // How much background work a frame may carry. A frame that comes every 16.7 ms has a whole beat to spare: if it is late anyway, better one with much than many with a little. One that needs
   // two beats by itself has next to nothing. So only frames without such work are measured, whatever the picture's size, and if there are none for a while, the work stops for a moment.
