@@ -2,7 +2,7 @@
 
 Kept up to date by the performance thread on the ASUS, on the branch `speed-asus`. The brief is `SPEED-WINDOWS.md`.
 
-**Where it stands (30 December 2026):** the game runs on Windows as it is. Nothing in it had to be mended. First-playable's farms, hedges and worn walls and engraved map (bb4599d) are merged and run on Windows. Seven improvements are in, all with the same picture: the ground's colour in winter costs a third of what it did, the traced ground less than half, Marrable is on show 7 to 9 s after the page opens where it took 20 to 29, and the browser holds half the graphics memory.
+**Where it stands (30 December 2026):** the game runs on Windows as it is. Nothing in it had to be mended. First-playable's farms, hedges and worn walls and engraved map (bb4599d) are merged and run on Windows. Ten improvements are in, all with the same picture: the ground's colour in winter costs a third of what it did, the traced ground less than half, Marrable is on show 7 to 9 s after the page opens where it took 20 to 29, and the browser holds half the graphics memory.
 
 ## Improvements
 
@@ -116,7 +116,40 @@ After visiting three places, Windows counted 1,712 to 1,754 MB for the whole bro
 - **From nothing, page opened at once:** the region 0.5 s (14.5 before), Marrable drawn up after 13.9 s and on show after 17.6, all six places after 34.
 - **Second start:** Marrable on show after 9.2 s.
 - **Farms:** they stand 1 s after Marrable is on show on a first start, and come in over 4 s on a later one. Meanwhile 7 or 8 gaps over 50 ms. Those in the first second (up to 250 ms) are Marrable's own first pictures; later the longest is 71.
-- **Left:** while the notice says "Raising buildings in Marrable" the page stands still once for 0.7 to 0.9 s, waiting for the driver at the first use of the shadow shader (`g.depthP`).
+
+### 8. Woods and hedges: what is solid goes first
+
+| shapes, 1920 x 1080, ms | before | now |
+|---|---|---|
+| Stennet, middle, June | 15.4 | 12.9 |
+| Stennet, far, June | 18.2 | 17.3 |
+| Stennet, middle, December | 17.7 | 16.5 |
+| Stennet, far, December | 16.9 | 16.5 |
+
+- **Cause, proved:** this card does skip a leaf that is hidden, but only behind something drawn by a shader that never throws pixels away. The trees' wood and dark insides were drawn with the leaves' own shader, so nothing was ever hidden behind them. Now they go first, with the shader the ground uses.
+- It depends on no tree's shape: any crown with a solid inside gains, and one without loses nothing.
+- **The same picture:** depths are equal to the last number in five views. In 12 views of Stennet and Holm, June and December, single pixels differ by up to 10 of 255, where a leaf and the wood lie in one plane.
+
+### 9. The first seconds of play
+
+| gaps with Marrable just on show, 1920 x 1080 | before | now |
+|---|---|---|
+| the first picture itself | 302 ms | behind the notice |
+| longest after it | 133 ms | 80 to 86 |
+
+- **Cause:** three things waited for the first frames after the notice had gone. The canvas got its real size (280 ms, for the driver has to finish everything first), people and carts were set out (80 to 100 ms), and their shader drew for the first time. All three now happen while the notice is up. It stays about half a second longer: 8.7 to 9.5 s after the page opens, where the picture came at 9.1.
+- **The stop at "Raising buildings" is not the shadow shader.** It was only the first to ask the card something while the driver was still busy with the first drawing of the big light shaders, .4 to .6 s. Whoever asks next waits instead. It is still there, .6 to .8 s once, with the notice on show, and I found no way to shorten it from the page. Most other waits before it no longer hold up the page.
+- **For anybody who waits for the card with a fence:** Chrome here looks for a passed fence only when a new one is sent. Asking about the same one again and again answers 200 ms late. `await g.passed()` in `view/gl.mjs` does it right.
+
+### 10. The way out of 3D to the map
+
+| frame at the outer edge of the zoom, Marrable, June, 1920 x 1080 | before | now |
+|---|---|---|
+| while the wide shadow map is being made | 128 to 168 ms | 55 to 73 |
+
+- **Cause:** until that map is ready a rough one stands in, and it was drawn again for every frame, with every tree for a kilometre and more around. Now it is drawn once, a little wider, and serves until the view outgrows it.
+- For these few frames, shadows outside the place are up to a sixth coarser than before. The finished map is the same, and so are all still pictures.
+- In play the gaps on the way out are now mostly 40 to 90 ms, in one run 108. What is left is the frame itself: at the outer edge it costs 55 ms, 25 of them shapes.
 
 ## The machine
 
@@ -138,7 +171,7 @@ After visiting three places, Windows counted 1,712 to 1,754 MB for the whole bro
 - Tests that pass: `test-play`, `test-act`, `test-days`, `test-panels`, `test-hard`, `test-works`, `test-travel`, `test-news`, `world/test`, `world/test-extend`, `sim/check`, `life/test-build`, `life/test-works`.
 - Two don't. The coordinator knows both, neither is Windows, and they are being mended on the Mac:
   - `test-paper` stops after four long letters, because the page has no letter where the test looks for one.
-  - `life/test-life` finds two carts too close to each other ("carts keep clear of each other"). Everything else in it passes.
+  - `life/test-life` changes from run to run: all good, or one or two of its limits just missed (people stepping round each other, 2 ms to draw). Old and new code do the same.
 - Not run: `test-film`, `test-slow`, `test-years`.
 
 ## How it was measured
@@ -185,6 +218,29 @@ The processor's share is 1 to 4 ms at 720p, and up to 7 ms in the far view at 10
 - **Winter's extra is mostly not the twigs.** Of the 21 ms that December adds in Stennet at middle zoom, the ground's colour takes 8, the shapes 4, light on walls and roofs 3, strokes 2, traced ground 2, leaves 1.
 - **The twigs' shadows cost nothing in a still picture.** The shadow maps are stored and aren't drawn again each frame. So that suspect is cleared, at least here.
 
+## Measured again, with farms, hedges and worn walls (550529c)
+
+Whole still frames in ms, 1920 x 1080, before improvements 8 to 10. "Farm" is the biggest farm in the open country, by Cray.
+
+| | near, June / December | middle | far |
+|---|---|---|---|
+| Stennet | 29.4 / 32.9 | 39.5 / 49.4 | 42.7 / 45.0 |
+| Marrable | 28.2 / 29.2 | 32.4 / 33.9 | 33.3 / 35.2 |
+| Farm | 24.9 / 24.3 | 27.0 / 25.7 | 29.0 / 31.0 |
+
+On the card alone, and the shapes' part of it:
+
+| | near | middle | far |
+|---|---|---|---|
+| Stennet, all | 25.3 / 28.0 | 32.8 / 42.7 | 33.5 / 36.5 |
+| Stennet, shapes | 7.8 / 7.1 | 15.4 / 17.7 | 18.8 / 16.8 |
+| Marrable, all | 21.1 / 21.8 | 25.6 / 26.6 | 22.4 / 24.0 |
+| Marrable, shapes | 2.1 / 2.1 | 4.4 / 4.4 | 7.2 / 5.8 |
+| Farm, all | 20.7 / 20.6 | 21.1 / 20.1 | 22.0 / 25.3 |
+| Farm, shapes | 3.2 / 3.2 | 2.7 / 2.9 | 8.4 / 8.2 |
+
+Farms and hedges are cheap. The woods are what is left.
+
 ## While months fly past
 
 Fastest speed, 20 to 25 s, as a player sees it.
@@ -212,7 +268,7 @@ Working out a month takes 9 to 11 ms, 23 at worst.
 
 ## What comes next, worst first
 
-1. Shapes in the woods, near half the frame in Stennet: a proposal only.
+1. Shapes in the woods, still a third to near half of the card's time in Stennet, and at the outermost zoom everywhere.
 2. Gaps while months pass at 1080p.
 
 ## For the coordinator
