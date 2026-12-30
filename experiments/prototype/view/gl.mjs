@@ -144,12 +144,13 @@ export class LiveGpu extends Gpu {
     if (f.includes('uniform sampler2D noiseTex;') && f.includes('return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).g; }')) f = swap(swap(swap(f, 'return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).r; }', 'return textureLod(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128., 0.).r; }'), 'return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).g; }', 'return textureLod(grainT, (vec2(x, y) + vec2(17., 39.) * z) / 128., 0.).r; }'), 'uniform sampler2D noiseTex;', 'uniform sampler2D noiseTex, grainT;'); // H
     return this.later(v, f);
   }
+  get samplers() { const { gl } = this; return this.kinds ||= new Set(['', 'INT_', 'UNSIGNED_INT_'].flatMap(k => ['2D', '3D', 'CUBE', '2D_ARRAY'].map(d => gl[k + 'SAMPLER_' + d])).concat(gl.SAMPLER_2D_SHADOW, gl.SAMPLER_2D_ARRAY_SHADOW, gl.SAMPLER_CUBE_SHADOW)); }
   // Compile and link without waiting. Asking how it went is what holds up the page, so that is left until the program is first used. pending(): how many of them, or of a list, the driver still has in hand.
   later(v, f) {
     const { gl } = this, p = gl.createProgram(), parts = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); return [h, s]; }); gl.linkProgram(p); this.making ||= new Set(); this.making.add(p);
     const done = () => {
       this.making.delete(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { for (const [h, s] of parts) if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h) + '\n' + s.split('\n').map((l, i) => i + 1 + ' ' + l.slice(0, 160)).slice(0, 60).join('\n')); throw Error(gl.getProgramInfoLog(p)); }
-      const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = { l: gl.getUniformLocation(p, a.name), t: a.type }; } const uniforms = Object.entries(u); for (const [h] of parts) gl.deleteShader(h);
+      const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); let read = 0; for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); if (this.samplers.has(a.type)) read += a.size; u[a.name.replace('[0]', '')] = { l: gl.getUniformLocation(p, a.name), t: a.type }; } if (read > 16) throw Error(`A graphics program reads ${read} pictures. 16 is the most that every card allows: ${Object.keys(u).filter(k => this.samplers.has(u[k].t)).join(', ')}`); const uniforms = Object.entries(u); for (const [h] of parts) gl.deleteShader(h);
       Object.defineProperties(p, { u: { value: u, writable: true }, uniforms: { value: uniforms, writable: true } });
     };
     Object.defineProperties(p, { u: { configurable: true, get: () => (done(), p.u) }, uniforms: { configurable: true, get: () => (done(), p.uniforms) } }); return p;

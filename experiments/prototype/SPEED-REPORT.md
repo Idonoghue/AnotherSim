@@ -149,7 +149,7 @@ Working out a month takes 9 to 11 ms, 23 at worst.
 ## For the coordinator
 
 - Files touched so far: `page/drive.mjs` (three new options, nothing else changed: `headed`, `plain`, `profile`), the new `page/measure.mjs`, and for the ground `buildings/orbit-shaders.mjs`, `relief.mjs`, `gpu.mjs` and `view/gl.mjs`.
-- **Sixteen pictures is the most one shader can read here, and the ground's shader is full.** One more picture there and it won't compile on this card. That holds for most Windows machines.
+- **Sixteen pictures is the most one shader can read here, and two are full: the ground (`ground`) and the water (`litWater`).** One more picture in either and it won't compile on this card. The view now stops with a message that names the pictures when a program reads more than sixteen, on any machine, so every test that opens the 3D view finds it.
 - **A shader with several outputs costs a second compile on Windows, at its first drawing.** Small ones take 40 to 200 ms and are now drawn with beforehand. A big one should have a single output. A new program in `stage.mjs` belongs in the list in `warm()`, or its first drawing holds up the picture.
 - For the start: `buildings/gpu.mjs`, `relief.mjs`, `orbit-shaders.mjs`, and in `view/` the new `warm.mjs`, `stage.mjs`, `light.mjs`, `index.mjs`, `gl.mjs` and one line of `town.mjs`. While it waits for the big shaders the notice says "Preparing to draw Marrable". Change the words as you like: `load()` in `view/index.mjs`.
 - Windows gives the browser three times the graphics memory we count ourselves. The cap of 1,536 MB in `view/gl.mjs` doesn't see that.
