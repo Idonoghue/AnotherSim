@@ -319,6 +319,31 @@ Again on 7a4c576, with the Mac thread's `share()` (plain page):
 
 `share()` does what it should on this card. At 720p it settles at 7, its most. At 1080p, with the picture at full size, it stands at its floor of 3 all the time; with a softer picture between 3.5 and 7. A floor of 1.5, tried twice each at full size over 24 s: gaps over 34 ms 123 and 125 instead of 160 and 164, over 50 ms 13 and 23 instead of 21 and 33, but up to 46 pieces of light waiting instead of 28. A small gain for light that comes later, so I left it. About three in four of those gaps come in frames without any slice of light: what holds 1080p up is the size of the picture, see 12.
 
+## Two places drawn at once, the farms kept in a file, helper workers (88cc24b), on Windows
+
+Seconds from `node page/serve.mjs --trial` with nothing there: no region, no drawings, a new browser, 1280 x 720. Two runs.
+
+| | |
+|---|---|
+| Holm Weir drawn / Marrable drawn | 12.2 / 15.0 |
+| Marrable on show, notice gone | 18.4 and 20.4 |
+| farms and other places standing (656 models) | 18.4 and 23.8 |
+| all six places drawn | 24.8 and 24.9 |
+| picture while the rest was drawn | median 17 ms, 1 or 2 gaps over 50 ms, 75 at worst |
+| out/far-1.bin there | 36.5 (31 MB) |
+| first jump to Stennet / Holm Weir / back to Marrable | 2.9 to 3.1 / 2.0 / 2.8 to 3.0 s |
+| second jump to Stennet / Holm Weir | 1.5 to 1.9 / 1.6 to 1.7 s |
+| graphics memory, our count | 295 MB, 535 at most |
+| graphics memory, Windows' count | 899 and 907 MB |
+
+With everything drawn already, and a new browser: Marrable with its farms on show after 9.5 and 10.0 s.
+
+**Mended:** the drawing ran at a lower priority, and Windows gives that next to nothing while other programs keep every processor busy. In a start with another project's tests running, Gant's End took 203 s and Cray wasn't done after 200. Tried by itself with eight busy threads: Lowmere 4.9 s at normal priority, not done after 32 s at the lower one; on a quiet laptop 3.3 s at the lower. It now keeps the normal one on Windows, and the picture is no less smooth for it.
+
+**Seen, and left:** Windows refuses to replace a file while it is being read (EPERM). One server never does both. Two at once in the same folder could, if one draws a place again just as the other sends it; the page would then say the drawing failed, and the next start would mend it.
+
+test-play, test-ways and test-travel pass.
+
 ## The desk as the normal page (7a4c576), on Windows
 
 - Start until the notice is gone: 9 to 11 s with the desk, 8.6 to 9.5 s mostly with `?paper=0`; a returning browser 5.6 to 6.8 s. For ten minutes some starts took 13 to 15 s, with stops of 2.2 and 1.5 s inside the browser; not seen again in 16 later ones, cause not found.
