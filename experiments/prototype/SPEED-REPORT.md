@@ -1,0 +1,110 @@
+# Speed on Windows: report
+
+Kept up to date by the performance thread on the ASUS, on the branch `speed-asus`. The brief is `SPEED-WINDOWS.md`.
+
+**Where it stands (30 December 2026):** the game runs on Windows as it is. Nothing in it had to be mended. All numbers below are from before any improvement.
+
+## The machine
+
+| | |
+|---|---|
+| Laptop | ASUS Zenbook A14 (UX3407QA), Windows 11 Home |
+| Processor | Snapdragon X Plus X1P42100, 8 cores (ARM) |
+| Graphics | Adreno X1-45, built into the processor. There is no second card |
+| What the browser uses | That card, through Direct3D 11. The same with and without a window, and without the test-only flag `--ignore-gpu-blocklist` |
+| Memory | 16.8 GB, 4.5 to 5.5 GB free, shared with the graphics |
+| Screen | 1920 x 1200, 60 Hz |
+| Browser, Node | Chrome 159 and Node 22.17, both for ARM |
+| Power | On mains all the time, plan "Balanced". **On battery: not measured**, it can't be unplugged from here |
+
+## Making it run
+
+- `serve.mjs`, the baker and the tests' way of finding Chrome all work unchanged.
+- The region takes 10 s and the six places 47 s together (Marrable 12 s), once.
+- Tests that pass: `test-play`, `test-act`, `test-days`, `test-panels`, `test-hard`, `test-works`, `test-travel`, `test-news`, `world/test`, `world/test-extend`, `sim/check`, `life/test-build`, `life/test-works`.
+- Two don't, and neither looks like Windows. I haven't mended them, and can't tell from here whether they pass on the Mac:
+  - `test-paper` stops after four long letters, because the page has no letter where the test looks for one.
+  - `life/test-life` finds two carts too close to each other ("carts keep clear of each other"). Everything else in it passes.
+- Not run: `test-film`, `test-slow`, `test-years`.
+
+## How it was measured
+
+`page/measure.mjs` is new and does all of it: `node gpu.mjs node page/measure.mjs frames | passes | months | start | card | shots`. Its first lines say what each does.
+
+- **Still**: a frame that waits until the card has finished, at full render scale. **Moving**: the same while the picture slides 9 pixels a frame.
+- Seen from the middle of each place at 11:30: near 12, middle 5 and far 1.4 pixels a metre.
+- The picture is a strip lower than the window, because of the bar: 1280 x 668 and 1920 x 1028.
+- Three rounds, in turn, median given. Rounds differ by 2 to 5 per cent here, now and then by 10.
+- These frames wait for the card. In play the processor and the card work side by side, so real frames come a little sooner than the table says. 16.7 ms is 60 frames a second, 33 ms is 30.
+- The time for each pass comes from the card's own timer, and is without the processor's share.
+
+## A frame, in milliseconds, before any change
+
+| place | zoom | June 720p still / moving | December 720p still / moving | June 1080p still / moving | December 1080p still / moving |
+|---|---|---|---|---|---|
+| Marrable | near | 14.5 / 14.1 | 14.2 / 14.8 | 30.4 / 30.6 | 31.8 / 31.3 |
+| | middle | 17.9 / 18.2 | 21.0 / 21.1 | 36.1 / 35.9 | 42.4 / 42.5 |
+| | far | 17.8 / 17.7 | 21.1 / 21.3 | 36.6 / 37.1 | 45.0 / 49.1 |
+| Holm Weir | near | 15.1 / 14.9 | 16.0 / 16.3 | 31.4 / 32.7 | 35.2 / 34.9 |
+| | middle | 17.0 / 17.5 | 19.8 / 20.2 | 35.9 / 35.2 | 40.6 / 40.4 |
+| | far | 19.1 / 18.8 | 23.8 / 23.3 | 42.3 / 42.1 | 55.8 / 54.7 |
+| Stennet | near | 15.1 / 14.8 | 16.5 / 16.2 | 34.6 / 34.2 | 39.4 / 39.6 |
+| | middle | 20.7 / 20.9 | 28.7 / 28.9 | 44.5 / 44.5 | **67.4 / 66.9** |
+| | far | 23.3 / 23.4 | 33.0 / 33.6 | 46.2 / 46.0 | **65.6 / 66.4** |
+
+The processor's share is 1 to 4 ms at 720p, and up to 7 ms in the far view at 1080p. The card is what holds it up. The game lowers its render scale by itself when frames are slow, so in play the worst of these show as a softer picture rather than as 15 frames a second.
+
+## Where the card's time goes, 1920 x 1080
+
+| view | sum | shapes | ground colour | grass and ground, traced | grass strokes | light on walls and roofs | light on leaves | averaging | the rest |
+|---|---|---|---|---|---|---|---|---|---|
+| Marrable near, June | 23.3 | 2.6 | 1.6 | 3.1 | 1.9 | 8.2 | 0.2 | 2.3 | 3.4 |
+| Marrable middle, December | 36.0 | 5.2 | 6.3 | 6.3 | 4.8 | 6.1 | 0.8 | 2.3 | 4.2 |
+| Marrable far, December | 35.1 | 6.2 | 8.5 | 9.1 | 0 | 2.1 | 1.7 | 2.3 | 5.2 |
+| Holm middle, December | 34.2 | 5.1 | 5.5 | 5.8 | 4.4 | 5.6 | 0.7 | 2.4 | 4.7 |
+| Holm far, December | 44.2 | 12.8 | 8.9 | 8.8 | 0 | 2.1 | 3.8 | 2.4 | 5.4 |
+| Stennet middle, June | 37.9 | 17.6 | 2.0 | 3.7 | 4.4 | 2.4 | 2.4 | 2.4 | 3.0 |
+| Stennet middle, December | 59.3 | 21.8 | 10.1 | 5.4 | 6.2 | 5.7 | 3.7 | 2.4 | 4.0 |
+| Stennet far, December | 54.8 | 20.1 | 9.7 | 8.4 | 0 | 3.0 | 6.5 | 2.4 | 4.7 |
+
+- **Woods are dear in every season** because of their shapes: 18 to 22 ms of the frame at 1080p.
+- **Winter's extra is mostly not the twigs.** Of the 21 ms that December adds in Stennet at middle zoom, the ground's colour takes 8, the shapes 4, light on walls and roofs 3, strokes 2, traced ground 2, leaves 1.
+- **The twigs' shadows cost nothing in a still picture.** The shadow maps are stored and aren't drawn again each frame. So that suspect is cleared, at least here.
+
+## While months fly past
+
+Fastest speed, 20 to 25 s, as a player sees it.
+
+| | typical gap | slowest 1 in 20 | worst | over 50 ms | render scale |
+|---|---|---|---|---|---|
+| Marrable, 720p | 16.7 | 33.3 | 67 | 3 of 1341 | 0.85 |
+| Holm, 720p | 16.7 | 33.3 | 34 | 0 of 1097 | 1 |
+| Stennet, 720p | 16.7 | 33.4 | 83 | 4 of 958 | 1 |
+| Marrable, 1080p | 33.4 | 50.1 | 100 | 52 of 526 | 1 |
+
+Working out a month takes 9 to 11 ms, 23 at worst.
+
+## Starting and travelling
+
+| | |
+|---|---|
+| Page open to Marrable on show, new browser | 20 to 29 s (25.3, 29.2, 20.3) |
+| The same, browser that has been here before | 18.3 s (one run) |
+| Longest freeze on the way | 3.1 to 3.3 s at the first picture, every time. A new browser had another of 8 s in one run |
+| Jump to another place | Holm 2.7 to 6.2 s, Stennet 2.1 to 2.5 s, Marrable 3.7 s |
+| Walk from Holm to Marrable | 17 ms typical, 27 slowest 1 in 20, 172 worst, 5 gaps over 50 ms |
+| Graphics memory, by our own count | 316 to 646 MB, 598 at most during the start |
+| Graphics memory, by Windows' count | 1,770 MB for the whole browser after visiting three places |
+
+## What comes next, worst first
+
+1. The first start: 20 to 29 s with a freeze of 3 s or more. The shaders are the suspect, not proved.
+2. Shapes in the woods, near half the frame in Stennet.
+3. The ground's colour in winter: 2 ms in June, 10 in December.
+4. Traced ground, strokes, and light on walls: by better code only, the same picture.
+5. Gaps while months pass at 1080p.
+
+## For the coordinator
+
+- Files touched so far: `page/drive.mjs` (three new options, nothing else changed: `headed`, `plain`, `profile`) and the new `page/measure.mjs`.
+- Windows gives the browser three times the graphics memory we count ourselves. The cap of 1,536 MB in `view/gl.mjs` doesn't see that.
