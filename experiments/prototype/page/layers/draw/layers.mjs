@@ -33,7 +33,7 @@ export class Layers {
   }
   get here() { return this.game.cam.mode === '3d' ? this.game.place : null; }
   // Counted for the place whose name is on the card: one town in 3D, the whole region on the map
-  figures() { const { now } = this; if (!now) return; const n = tally(now.q, now.items, this.here); this.counts = n; for (const d of this.box.querySelectorAll('[data-tone]')) { const s = few(n[d.dataset.tone]); if (d.textContent !== s) d.textContent = s; } }
+  figures() { const { now } = this; if (!now) return; const n = tally(now.q, now.all, this.here); /* the whole layer, though only a part of it be lit */ this.counts = n; for (const d of this.box.querySelectorAll('[data-tone]')) { const s = few(n[d.dataset.tone]); if (d.textContent !== s) d.textContent = s; } }
 
   // ---- Over the picture: called by drawOver() in main.mjs, whenever map or camera have moved ----
   over(c, W, H, three) {

@@ -10,7 +10,8 @@ export function pile(w, line) {
   const wants = (w.trade?.letters || []).filter(l => l.state === 'open'), L = unread(w), M = spread ? L.slice(-40).reverse() : L.slice(-HEADS - 1), last = M.length - 1; if (!L.length) spread = false;
   const letter = l => `<li class="want" data-paper="memo:want.${esc(l.id)}"><button data-go="letter:${esc(l.id)}"><time>${when(l.t, true)}${isNew(l) ? FRESH : ''}</time>${esc(subject(w, l))}<span class="by">${by(l)}</span></button></li>`;
   const name = spread ? 'Gather up' : 'All the notices', kind = e => e.slip ? 'memo' : 'cutting', id = (e, i) => `${e.t}.${spread ? 's' : i === last ? 'p' : 'h'}${i}.${e.text.length}`;
-  const head = e => { const b = e.bargain && w.trade?.bargains.find(b => b.id === e.bargain); return e.head || (b ? nameOf(w, b.to) : 'Notice'); };
+  const head = e => { const b = e.bargain && w.trade?.bargains.find(b => b.id === e.bargain); return e.head || (b ? nameOf(w, b.to) : opening(e.text)); };
+  const opening = t => { if (t.length < 30) return t; const cut = t.slice(0, 28); return cut.slice(0, cut.lastIndexOf(' ')) + '…'; }; // a notice without a heading goes by its first words
   shown = M.map((e, i) => spread || i === last ? e : null);
   return `${wants.length ? `<ol class="wants" aria-label="Letters to answer">${wants.map(letter).join('')}</ol>` : ''}${L.length ? `<div class="cuttings">${L.length > 1 ? `<button class="clip" data-do="allnews" data-paper="clip:x" title="${name}" aria-label="${name}" aria-expanded="${spread}"></button>` : ''}<ol aria-label="Notices">${M.map((e, i) => `<li data-paper="${kind(e)}:${id(e, i)}" data-n="${i}">${spread || i === last ? line(e, FRESH) : `<button data-do="allnews" title="${name}"><time>${when(e.t, true)}${FRESH}</time><b class="head">${esc(head(e))}</b></button>`}</li>`).join('')}</ol></div>` : ''}`;
 }

@@ -1,6 +1,7 @@
 // What a building, a plot, a works or a place is, in words, read straight from the record and the books. inspect(world, sel) -> html. sel: { building | plot | firm | place }.
 // Anything with data-go jumps, data-offer opens the offer panel, data-act asks sim/acts.mjs. main.mjs listens for all three.
 import * as R from '../record.mjs'; import { recipe, LAND, owed } from '../sim/money.mjs'; import { name as goodName, low, many } from '../trade/goods.mjs'; import { amount, unit, each, acres, miles, squareYards, tons } from './units.mjs';
+import { town } from './figures/index.mjs';
 import { esc, num, pounds, exact, count, when, kitName, firmName, buildingName, owner, USE, streetOf, area, yearsEmpty, sterling, US } from './words.mjs';
 const rows = L => `<dl>${L.filter(Boolean).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`, link = (go, text) => `<button class="link" data-go="${go}">${esc(text)}</button>`;
 const CROP = { grain: 'Corn field', plough: 'Ploughed field', pasture: 'Pasture', roots: 'Root field', hay: 'Hay meadow' }, ROAD = { road: 'Made road', metalled: 'Hard stone road', track: 'Track', marsh: 'Track over the marsh', rail: 'Railway' };
@@ -43,10 +44,6 @@ export function inspect(w, sel) {
   }
   if (sel.field) { const f = w.fields[sel.field]; if (!f) return null; return `<h2>${esc(f.name || CROP[f.crop] || 'Field')}</h2><p class="sub">Near ${esc(w.places[f.place].name)}</p>` + rows([['Owner', ownerLine(w, f.owner)], ['Size', acres(f.ha)], ['Crop', esc({ grain: 'corn', plough: 'ploughed land', pasture: 'grass for cattle', roots: 'turnips and beet', hay: 'hay' }[f.crop] || f.crop)]]) + '<div data-slot="field"></div>'; }
   if (sel.road) { const r = w.roads[sel.road]; if (!r) return null; const s = (w.econ.sites || []).find(s => s.road === r.id); return `<h2>${esc(w.places[r.a].name)} to ${esc(w.places[r.b].name)}</h2><p class="sub">${ROAD[r.mode] || r.mode}, ${miles(r.km)}</p>` + rows([['Last month', tons(w.econ.links?.[r.id]?.tonnes || 0)], ['Condition', r.wear < .2 ? 'Good' : r.wear < .5 ? 'Fair' : r.wear < .75 ? 'Rutted' : 'Very bad']]) + (s ? `<p>Work ${Math.round(100 * Math.max(0, 1 - s.work / (s.workAll || s.work || 1)))}% done.</p>` : '') + '<div data-slot="road"></div>'; }
-  if (sel.place) {
-    const p = w.places[sel.place], a = w.econ.at?.[p.id] || {}, T = R.totals(w, p.id), H = (w.econ.history || []).slice(-120).map(h => h.places?.[p.id]).filter(Boolean), firms = Object.values(w.firms).filter(f => f.place === p.id), free = R.plotsIn(w, p.id).filter(q => !q.building && q.owner === US).length, rent = w.econ.rent?.[p.id] ?? a.rent;
-    return `<h2>${esc(p.name)}</h2><p class="sub">${count(T.people, 'person', 'people')} in ${count(T.homes, 'home')}</p>` + rows([a.want && ['Want work', num(a.want)], a.want && ['In work', `${num(a.want - a.idle)} (${Math.round((1 - a.idle / a.want) * 100)}%)`], a.open > .5 && ['Unfilled', num(a.open)], ['Empty homes', num(T.empty)], rent && ['Rent', `${exact(rent)} a month`], ['Our plots', num(free)]])
-      + (H.length > 5 ? `<h3>People</h3>${chart([[B, H.map(h => h.people)]])}` : '') + (firms.length ? `<h3>Works and farms</h3>${firms.map(f => `<button class="pick" data-go="firm:${f.id}"><span>${f.open ? count(f.books.at(-1)?.hands ?? f.hands, 'hand') : 'Shut'}</span>${esc(firmName(f))}</button>`).join('')}` : '') + `<div data-slot="place"></div><button class="go" data-offer="shops:${p.id}">Offer to the shopkeepers</button>`;
-  }
+  if (sel.place) return w.places[sel.place] ? town(w, sel.place) : null; // figures/index.mjs
   return null;
 }
