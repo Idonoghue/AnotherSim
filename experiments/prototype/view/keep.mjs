@@ -27,7 +27,7 @@ export const KEPT = {
   share: .2,    // strips may cover so much of the window in a frame before the oldest are left at fewer than `times`
   patch: .12,   // a patch larger than this part of the window is cut up, and its pieces take turns
   again: 8,     // how often a patch is drawn after the last time something changed in it
-  holds: .9, lets: .7,  // how much of the old picture stays when a band goes over it, and when it hurries
+  holds: .9, drifts: .72, lets: .7, // how much of the old picture stays when a band goes over it, while the light creeps (index.mjs says so), and when it hurries
   wet: .45,     // how much of the water is new in every frame
   rest: 10,     // frames without movement until the picture is drawn whole again, to settle
 };
@@ -44,6 +44,8 @@ export class Keep {
   begin() { this.at = [0, 0]; this.p = [0, 0]; this.speed = [0, 0]; this.rest = 0; this.strips = []; this.patches = []; this.news = []; this.asked = []; this.all = false; this.urgent = 0; this.row = null; this.missed = 0; this.moves = false; }
   // Something changed everywhere, a little: the band goes over all of it so many times, faster.
   hurry(times = 3) { this.urgent = Math.max(this.urgent, times); }
+  // Does the light creep, so that a band at its usual pace is enough, if only it takes over more of what is new?
+  creeps = false;
   // Something changed everywhere, and plainly: the next picture is whole.
   renew() { this.all = true; }
   changed(lo, hi) { if (this.whole || this.all) return; this.news.push([lo, hi]); if (this.news.length > 300) this.renew(); }
@@ -108,7 +110,7 @@ export class Keep {
     if (this.frame % T.every === 0) { const reach = cut(grow(win, T.least + RIM), V); /* and what waits just outside the window, for in a slow pan it waits long */ if ((first.length > slots || this.moved || one && (first.length || !fast && take.length)) && (!one || fast ? this.missed < (first.length || this.moved ? 2 : 1) : first.length || this.moved || !turn)) this.missed++; else { this.missed = 0; const tall = Math.ceil((reach[3] - reach[1]) / (fast ? T.hurried : T.band)) * T.every;
       const flees = this.row !== null && (this.down ? -1 : 1) * this.speed[1] > tall / 4 / T.every; // the camera runs along with the band
       if (this.row === null || flees || (this.down ? this.row <= reach[1] : this.row >= reach[3])) { if (this.row !== null && this.urgent && !flees) this.urgent--; this.sample.band++; this.down = this.speed[1] > .3; this.row = reach[this.down ? 3 : 1]; } // it walks against the camera, or it would never reach the end of the window
-      const y = this.down ? Math.min(this.row, reach[3]) - tall : Math.max(this.row, reach[1]), r = [reach[0], Math.max(reach[1], y), reach[2], Math.min(reach[3], y + tall)]; this.row = this.down ? y : y + tall; out.push(Object.assign(r, { sample: this.sample.band })); parts.push([r, fast ? T.lets : T.holds]); } }
+      const y = this.down ? Math.min(this.row, reach[3]) - tall : Math.max(this.row, reach[1]), r = [reach[0], Math.max(reach[1], y), reach[2], Math.min(reach[3], y + tall)]; this.row = this.down ? y : y + tall; out.push(Object.assign(r, { sample: this.sample.band })); parts.push([r, fast ? T.lets : this.creeps ? T.drifts : T.holds]); } }
     for (const k of ['seam', 'patches', 'parts']) for (const q of take) if (q[k]) parts.push(...(k === 'seam' ? [q[k]] : q[k])); // the last one counts where two lie over each other, so what is new comes last
     const [x, y] = this.O, here = r => [r[0] - x, r[1] - y, r[2] - x, r[3] - y], areas = out.filter(some).map(r => Object.assign(here(cut(grow(r, 1), whole)), { sample: r.sample })); // a pixel more all round: the average looks at the neighbours
     return { areas, parts: parts.filter(q => some(q[0])).map(([r, k]) => [here(r), k]), share: areas.reduce((a, r) => a + area(r), 0) / all };
