@@ -43,7 +43,9 @@ export interface Chosen {
   known?: { [timeline: Id]: number };
   /** Goods that have to be to hand, for it to be made and to go on working. What it uses it needs anyway. */
   needs?: Id[];
-  /** Beside others of its kind. Left out: 1. */
+  /** How often it is chosen beside the others that are there for the same job, once it is usual. Left out: 1, as often
+   *  as any one of them, so beside one other in half of all cases. 9 beside one other: in nine cases of ten, the rule
+   *  with exceptions. While it isn't usual yet it is seldom all the same. */
   often?: number;
 }
 
@@ -171,9 +173,11 @@ export interface TimeAtStart {
 /** What a road, a street or a yard is laid with. */
 export interface Surface extends Chosen {
   like?: Id;
-  /** Jobs: road, hard road, main, street, lane, steps, path; and footway. */
+  /** Jobs: road, hard road, main, street, lane, steps, path. `list jobs` says which streets each of them means. */
   for: string[];
-  /** Tonnes a kilometre. */
+  /** Tonnes a kilometre. If one of them can't be had, it isn't chosen. Its price doesn't weigh in the choice: that goes
+   *  by the years and by `often`. From step 4 whoever has it laid pays for it, the Administration for roads and
+   *  streets. Today nobody does. */
   uses?: Goods;
   /** How fast it wears beside gravel. Hard stone 0.4. */
   wears?: number;

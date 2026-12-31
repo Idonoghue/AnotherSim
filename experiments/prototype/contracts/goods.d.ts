@@ -2,7 +2,8 @@
 //
 // Three things hold for every entry in every registry:
 //   years, timeline, needs   when it is made new, and what has to be to hand for it. Left out: always (time.d.ts)
-//   like                     'everything I leave out is as in that one'. A kit's drawing comes with it too
+//   like                     'everything I leave out is as in that one'. A kit's drawing comes with it too. What you do
+//                            give takes the place of the other's whole: styles, uses, owners aren't mixed with its
 //   its name                 worked out from its id: 'motor works' is shown as 'Motor works'. Another goes into words/
 //
 // Names of other entries are looked for in your own pack first and then in the packs it needs. So 'coal' is the base
@@ -51,7 +52,8 @@ export interface Trade extends Entry {
   /** Months of work a tonne. A works of the usual size makes hands / work tonnes a month. */
   work: Curve;
   hands: Curve;
-  /** Pounds of buildings and machines for each tonne a month. Left out: ten months' sales. */
+  /** Pounds of buildings and machines for each tonne a month. Left out: ten months' sales. Repairs, rates and interest
+   *  go by it, and what the works is worth. */
   plant?: number;
   /** What has to lie in the ground: 'a seam', 'clay'. */
   digs?: string;
@@ -68,6 +70,8 @@ export interface Owner {
   /** person, company or farm. Left out: a person. */
   kind?: string;
   age?: number;
+  /** Pounds of their own to begin with. Left out: none, but for the little that people with such a works have. The
+   *  works itself begins with a few months' costs in any case. */
   cash?: number;
   works?: {
     trade: Id;

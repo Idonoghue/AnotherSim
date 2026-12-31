@@ -143,7 +143,7 @@ const LISTS = {
   ],
   jobs: [
     'what is made new again and again, how long it lasts, and what there is for it',
-    G =>
+    G => {
       table(
         Object.entries(G.jobs).map(([id, j]) => [
           id,
@@ -156,7 +156,17 @@ const LISTS = {
             .join(', '),
         ]),
         ['job (for "for")', 'strand', 'from', 'years', 'there is'],
-      ),
+      );
+      console.log(
+        `\nRoads and streets, by what the record says of them (world.roads, world.streets):
+  road       a road between two towns, and every stretch of street that is part of one (street.road)
+  hard road  the same, once it has been laid with hard stone (road.mode is metalled)
+  main       a street of cls road that is part of no road: a town's own main street
+  street     a street of cls street        lane  one of cls lane: back lanes, yards, tracks
+For streets in a town alone, and no country road: "for": ["street", "main"].
+A works gets the kit of its trade, and only its style is chosen.`,
+      );
+    },
   ],
   surfaces: [
     'what roads, streets and yards are laid with, and the patterns there are',
@@ -175,7 +185,7 @@ const LISTS = {
         ['surface', 'for', 'pattern', 'colour', 'rank', 'wears', 'footway, kerb', 'years'],
       );
       console.log(
-        '\nA new one is a pattern from this list with another colour. The picture has room for sixteen, and eleven are taken.\nWhat it can not do from data stands in contracts/README.md.',
+        '\nA new one is a pattern from this list with another colour, for whatever job: list jobs. Write it, though the picture\nin the game has no row for a twelfth yet: that comes with step 3, and sixteen will be the most. How it looks new:\nnode tools/mod.mjs picture mods/<yours> <surface>',
       );
     },
   ],
@@ -328,6 +338,18 @@ const LISTS = {
         ['format', 'the fact', 'is written'],
       );
     },
+  ],
+  voices: [
+    'who writes how: list voices, and one in full: show voices/tolley',
+    G =>
+      table(
+        Object.entries(G.words.voices).map(([id, v]) => {
+          const L = [v.fall, v.road, v.short, v.idle, v.works].flat().filter(Boolean),
+            text = L.map(x => String(x.say ?? x).match(/^\(?\w*\)?\s*=>\s*['"]([^'"]{20,})['"]$/)?.[1]).find(Boolean);
+          return [id, v.by, v.open, v.close, (text ?? '').slice(0, 60)];
+        }),
+        ['voice', 'signs', 'begins', 'ends', 'writes such as'],
+      ),
   ],
   reasons: [
     'what an owner may write about, for the lines of a voice',

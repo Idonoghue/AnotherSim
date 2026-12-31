@@ -57,7 +57,12 @@ const start = (s, r, W, D, st, table, tough) =>
     W,
     D,
     real.get(st) ?? st,
-    Object.fromEntries(Object.entries(table).map(([k, x]) => [k, { w: 1, built: [1, 9999], ...x }])),
+    Object.fromEntries(
+      Object.entries(table).map(([k, x]) => [
+        k,
+        { w: 1, built: [1, 9999], ...x, ...(k === st.style ? st.numbers : {}) },
+      ]),
+    ),
     tough,
   );
 export const TOOLS = new Proxy(Object.fromEntries(PROMISED.map(k => [k, k === 'start' ? start : parts[k]])), {
@@ -74,7 +79,22 @@ const middle = p => {
   if (!m) mids.set(p, (m = p.poly.reduce(([x, y], q) => [x + q[0] / p.poly.length, y + q[1] / p.poly.length], [0, 0])));
   return m;
 };
+const NONE = Object.freeze([]);
 export function door(w, game) {
+  // Lists are made in one go for all places, and only when something has been built, sold or pulled down since. Frozen,
+  // for all who ask get the same one
+  let kept = {};
+  const list = (all, kind, place) => {
+    if (kept.n !== w.log.length) kept = { n: w.log.length };
+    if (!kept[kind]) {
+      const of = {};
+      const every = all(w);
+      for (const x of every) (of[x.place] ??= []).push(x);
+      for (const p in of) Object.freeze(of[p]);
+      kept[kind] = { every: Object.freeze(every), of };
+    }
+    return place == null ? kept[kind].every : (kept[kind].of[place] ?? NONE);
+  };
   const name = id => {
     if (w.places[id]) return w.places[id].name;
     if (w.parties[id] || id === 'pool' || id.includes(':')) {
@@ -106,8 +126,8 @@ export function door(w, game) {
     choose: (job, thing, o) => T.choose(game, w, job, thing, o)?.id ?? null,
     bend: (by, deed) => T.bend(game, w, by, deed),
     unbend: by => T.unbend(w, by),
-    buildings: place => R.buildingsIn(w, place),
-    plots: place => R.plotsIn(w, place),
+    buildings: place => list(R.buildingsIn, 'buildings', place),
+    plots: place => list(R.plotsIn, 'plots', place),
     trading: b => (b.firm ? !!w.firms[b.firm]?.open : lit(b)),
     is: (b, what) => !!game.kits[b.kit]?.is?.includes(what),
     nearest(from, to) {

@@ -7,9 +7,11 @@ AnotherSim is a region simulator: Marrable and five smaller places in England, f
 ```
 node tools/mod.mjs list                     what there is to look up. Look before you invent a name
 node tools/mod.mjs show trades/brewery      one entry in full
+node tools/mod.mjs show voices/tolley       how somebody of ours writes, line by line
 node tools/mod.mjs check mods/yours         tells you everything a program can see. Run it early and often
+node tools/mod.mjs check mods/yours mods/cider      the same with both of them in one game
 node tools/mod.mjs years mods/yours         what is chosen in which years
-node tools/mod.mjs picture mods/yours shed  a picture of one kit
+node tools/mod.mjs picture mods/yours shed  a picture of a kit or a surface; of an event, its letter as it is read
 ```
 
 Run them from `experiments/prototype`.
@@ -24,14 +26,14 @@ Run them from `experiments/prototype`.
 
 | Wish | What to write | See |
 |---|---|---|
-| A new thing to make and sell | `goods` and `trades` in `pack.json`, and an `owners` entry with `works`, or nobody will make it | cider |
+| A new thing to make and sell | `goods` and `trades` in `pack.json`, and an `owners` entry with `works`, or nobody will make it | pottery, cider |
 | Something grown | `land`, with a `field` that the record knows (`list world fields`: `kind`) | cider |
-| A building | `kits`: `{ "like": "kiln" }` takes everything from another, drawing too. With `styles` it gets other numbers: walls, colours, storeys, gardens (`list family terrace`). Otherwise a card and `drawings/<name>.mjs` | skelder-1930, cider |
-| Something of another time: a surface, a form, a wording | an entry with `years`, `for` a job (`list jobs`) | tar-roads |
+| A building | `kits`: `{ "like": "kiln" }` takes everything from another, drawing too. With `styles` it gets other numbers: walls, colours, storeys, gardens (`list family terrace`). Styles that you give replace the borrowed ones. Otherwise a card and `drawings/<name>.mjs` | pottery, skelder-1930, cider |
+| Something of another time: a surface, a form, a wording | an entry with `years`, `for` a job (`list jobs`), and `often` if it is to be the rule | concrete, tar-roads |
 | The world takes another turn | `timelines`, and an event with `parents` that `does` it | great-break |
-| Somebody writes to us when something is so | `events/<name>.mjs` with `from`; the writer in `owners`; the sentence and the voice in `words/en.json` | cider |
+| Somebody writes to us when something is so | `events/<name>.mjs` with `from`; the writer in `owners`; the sentence and the voice in `words/en.json` | vicar, cider |
 | A line in the news | the same without `from` | |
-| An owner with a voice for business | `voices` in `words/en.json` (`list reasons`, `list facts`) | cider |
+| An owner with a voice for business | `voices` in `words/en.json` (`list reasons`, `list facts`, `list voices`) | pottery, cider |
 | "Show me where / which" | `layers/<name>.mjs`; with figures for each town also `sheets/<name>.mjs` | walks |
 | Another price, another year, something forbidden | `changes`: `{ "goods/coal": { "price": 2 } }` | skelder-1930 |
 | Another time or place | `scenarios` and `regions` | skelder-1930 |
@@ -55,9 +57,11 @@ mods/yours/
 
 ## Time
 
-Everything has its years, and nothing changes overnight. `"years": { "from": 1908, "usual": 1925 }` means: from 1908 somebody who makes one anew may choose it, by 1925 most do. A road gets tar when it is next laid, a house its new look when it is next built. What stands stays.
+Everything has its years, and nothing changes overnight. `"years": { "from": 1908, "usual": 1925 }` means: from 1908 somebody who makes one anew may choose it, seldom at first, and by 1925 it is as usual as it gets. A road gets tar when it is next laid, a house its new look when it is next built. What stands stays.
 
-- `from` alone is enough. `fading` and `until` are for what goes out. Prices, work and what people buy may go with the years: `{ "1908": 420, "1930": 190 }`.
+- `from` alone is enough. `fading` and `until` are for what goes out.
+- Usual means as likely as any other that is there for the job. Beside gravel alone that is every second street. If yours should become the rule, say how much oftener: `"often": 9` is nine of ten. That is better than making the other fade, which may serve other jobs too: gravel is for country roads as well as streets.
+- Prices, work and what people buy may go with the years: `{ "1908": 420, "1930": 190 }`.
 - The years are those of the state of the art, which can be frozen or held up. Never compare `game.year` with a year of your own: ask `game.art('building')`.
 - Name what a thing can't be made without: `"needs": ["glass"]`. If trade is cut off, people make do with something else.
 - An entry belongs to history unless it says `"timeline": "yours"`. Then its years count from the day that timeline began. An event that turns the game to it has to say from which: `"parents": ["history"]`.
@@ -67,7 +71,8 @@ Everything has its years, and nothing changes overnight. `"years": { "from": 190
 ## What goes wrong although it passes
 
 **The world**
-- `world.buildings` also holds what was pulled down (`gone`). Ask `game.buildings(place)`. The same goes for fields, plots and streets: skip those with `gone != null`.
+- `world.buildings` also holds what was pulled down (`gone`). Ask `game.buildings(place)`: it is a list that is kept, so asking costs nothing. The same goes for fields, plots and streets: skip those with `gone != null`.
+- All schools shut in the same month, when we can't pay the teachers, and open together: `world.econ.crew.schools`, 1 while all are paid.
 - Ask `game.is(b, 'school')` and not `b.kit === 'school'`, or a school from another mod doesn't count.
 - `state.shut` is a shop or school that is shut while the building stands; `state.empty` counts the years nobody has used it; `firm.open` is for works. `game.trading(b)` puts the three together.
 - `world.roads` join two towns. `world.streets` lie inside them, and some belong to a road (`road`). `wear` goes from 0, sound, to 1, mud. Points are `[x, y, height]`.
@@ -75,12 +80,13 @@ Everything has its years, and nothing changes overnight. `"years": { "from": 190
 - In a quiet game some things never happen: schools shut only when we can't pay the teachers. The check also plays a game in which we can't pay and one with a long slump, and says in which your event was told.
 
 **Events**
+- What can happen on any course of the world says `"timeline": "any"`. Left out, it belongs to history.
 - `when` is asked every month and tells once; it tells again only after it has stopped being so. "For a year" is `after: 12`, not a sum of your own.
 - One thing out of several: give a list of facts, each with its `building` or `place`. One person writes one letter a month however many there are, so the sentence must be true of the first and not claim to be about all.
 - The sentence can use only the facts that `when` gave. Put names in by format: `{place:name}`.
 
 **Money**
-- A tonne must leave something after goods and wages, but not half its price. The check says what trades of today are left with.
+- A tonne must leave something after goods and wages, but not half its price. The check says what trades of today are left with. That margin alone doesn't keep a works alive: duty, office and waste take most of it, coal costs half as much again where it stands as Outside, and somebody has to buy. When yours shuts, the check says in figures what a tonne took and fetched.
 - Heavy and local goods sell near by or not at all. If 4,300 people want 5 tonnes a month, a works for 50 will shut. `bought` is tonnes a head a year: bread 0.16, beer 0.15, boots 0.002.
 - `work` is months of one person's work for a tonne: 0.12 in a brewery, 11 for boots.
 - Don't make it a gold mine. Look at "with it" against "without": a mod that lifts everybody's lot by a tenth is out of balance.
@@ -88,7 +94,7 @@ Everything has its years, and nothing changes overnight. `"years": { "from": 190
 **What people read**
 - 1904, ordinary people, nobody performing. A letter has one to three sentences: the business first, one figure or none, then it stops. *I want to borrow £120 to buy fruit with. The terms are on the other sheet.*
 - No contractions, exclamation marks, dashes, jokes, threes, last lines that turn, nor how the writer feels. If a sentence could be quoted, strike it out.
-- The writer takes for granted that we know the matter. Don't explain it, and claim nothing the facts don't say.
+- The writer takes for granted that we know the matter. Don't explain it. Claim nothing about the region that the facts don't say: no number, no cause, no other place. Who the writer is and who sends them, a vestry or a committee, is yours to invent.
 - Voices differ. An owner is short, a solicitor roundabout, a farmer joins things with "and", a clergyman or secretary is "directed" or "requested" by somebody and gives reasons in order.
 - News: the thing itself, passive, no full stop at the end: *The harvest was poor: 85 per cent of a usual one*.
 - Labels: one to three words. A legend or a figure that needs explaining is the wrong one.

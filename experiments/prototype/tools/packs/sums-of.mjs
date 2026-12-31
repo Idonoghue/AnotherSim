@@ -72,6 +72,17 @@ export function sums(G, mine, { year = 1904, wage: WAGE = 5.4, people: PEOPLE = 
         `${short(id)} is too heavy or perishable to send far, and people here want only ${month.toFixed(1)} tonnes a month`,
       ]);
   }
+  // A surface: what a kilometre takes, beside the hard road of today (sim/acts.mjs), whose stone costs £170
+  for (const id of mine.surfaces || []) {
+    const e = G.surfaces[id],
+      takes = Object.entries(e.uses || {});
+    out.push([
+      'plain',
+      takes.length
+        ? `${short(id)}: a kilometre takes ${takes.map(([g, q]) => `${q} tonnes of ${short(g)}`).join(' and ')}, ${p(worth(e.uses, e))} at the prices Outside. A kilometre of setts costs £170 to buy. Nobody is charged for it yet, and the price doesn't weigh in the choice: only whether it can be had`
+        : `${short(id)}: it says nothing of what it takes ("uses", tonnes a kilometre)`,
+    ]);
+  }
   const acre = l => at(l.tonnes, when(l)) * price(l.gives, l) - at(l.work, when(l)) * WAGE;
   for (const id of mine.land) {
     const l = G.land[id];

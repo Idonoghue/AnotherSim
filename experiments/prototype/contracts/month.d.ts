@@ -67,7 +67,7 @@ export interface Job {
 export interface Event {
   /** When it can happen. `chance` is for the years in which it is usual, and falls off with them at both ends. */
   years?: Years;
-  /** Left out: history. */
+  /** Left out: history. 'any' for what can happen on every course, as a school shut or a road worn out. */
   timeline?: Id;
   /** Only if another timeline had got so far: time.d.ts, Chosen. */
   known?: { [timeline: Id]: number };

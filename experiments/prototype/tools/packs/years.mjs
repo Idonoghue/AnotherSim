@@ -103,15 +103,19 @@ export function run(G, { from = 1890, to = 1960, seed = 1, cut, fork } = {}) {
       if (q.job === 'editor') (w.office ??= {}).editor = q.made;
     } else {
       const got =
-        q.job === 'sign'
-          ? T.pick(
-              G,
-              w,
-              Object.fromEntries(Object.entries(G.signs).filter(([, e]) => e.for.includes(q.kind) && !e.owner)),
-              q.key,
-              { strand: s },
-            )
-          : T.choose(G, w, q.job, q.key, { fits: id => room(G, q, id) });
+        q.job === 'works'
+          ? T.stands(G, w, s, G.kits[q.kit])?.w
+            ? { id: q.kit }
+            : null
+          : q.job === 'sign'
+            ? T.pick(
+                G,
+                w,
+                Object.fromEntries(Object.entries(G.signs).filter(([, e]) => e.for.includes(q.kind) && !e.owner)),
+                q.key,
+                { strand: s },
+              )
+            : T.choose(G, w, q.job, q.key, { fits: id => room(G, q, id) });
       if (!got) (gaps[q.job] ??= []).push({ year: own(s), on: T.shows(G, w, s), cut: !!w.time?.short.length });
       else {
         q.look = got.id;
@@ -198,6 +202,11 @@ export function run(G, { from = 1890, to = 1960, seed = 1, cut, fork } = {}) {
         q.due = w.t;
       }
     }
+    // A works a year of each trade that the mods bring. Which look it gets is all that is asked here
+    if (first)
+      for (const id of Object.keys(G.trades).filter(k => k.includes(':')))
+        if (T.throwOf(seed, 'built', id, year) < (T.stands(G, w, 'works', G.trades[id])?.w ?? 0))
+          add(`${id} of ${year}`, 'works', { kit: G.trades[id].kit, first: 0 }).due = w.t;
     if (cut && first && Math.floor(year) === cut[0])
       T.bend(G, w, 'cut', { short: 'all', months: 12 * (cut[1] - cut[0]) });
     if (fork?.via && !w.time && year >= 1912 && !forked) T.divert(G, w, fork.via);
@@ -266,15 +275,17 @@ export const spans = L => {
   for (const y of L) out.length && out.at(-1)[1] === y - 1 ? (out.at(-1)[1] = y) : out.push([y, y]);
   return out.map(([a, b]) => (a === b ? `${a}` : `${a} to ${b}`)).join(', ');
 };
-// How often each of these was chosen, by the years of whatever timeline it was on: 1910 1920 | 0 10 20
-export function table(q, ids, step = 10) {
-  const rows = ids.filter(id => q.chosen[id]);
-  if (!rows.length) return [];
+// How often each was chosen, job by job, by the years of whatever timeline it was on: 1910 1920 | 0 10 20
+// rows: { job: [ids] }
+export function table(q, rows, step = 10) {
   const at = c => `${c.leg}|${c.on}|${Math.floor(c.year / step) * step}`,
-    cols = [...new Set(rows.flatMap(id => q.chosen[id]).map(at))].map(k => k.split('|'));
+    of = (job, id) => (q.chosen[id] || []).filter(c => c.job === job),
+    all = Object.entries(rows).flatMap(([job, ids]) => ids.flatMap(id => of(job, id)));
+  if (!all.length) return [];
+  const cols = [...new Set(all.map(at))].map(k => k.split('|'));
   cols.sort((a, b) => a[0] - b[0] || a[2] - b[2]);
-  const on = [...new Set(cols.map(c => `${c[0]}|${short(c[1])}`))].map(k => k.split('|')[1]);
-  const wide = Math.max(...rows.map(id => id.length), on.join(' | ').length),
+  const on = [...new Set(cols.map(c => `${c[0]}|${short(c[1])}`))].map(k => k.split('|')[1]),
+    wide = Math.max(...Object.values(rows).flatMap(ids => ids.map(id => id.length + 2)), on.join(' | ').length),
     line = (name, L) =>
       name.padEnd(wide) +
       L.map((x, i) => (i && cols[i][0] !== cols[i - 1][0] ? '  |' : '') + String(x).padStart(5)).join('');
@@ -283,11 +294,18 @@ export function table(q, ids, step = 10) {
       on.join(' | '),
       cols.map(c => c[2]),
     ),
-    ...rows.map(id =>
-      line(
-        id,
-        cols.map(c => q.chosen[id].filter(x => at(x) === c.join('|')).length || '·'),
-      ),
+    ...Object.entries(rows).flatMap(([job, ids]) =>
+      ids.some(id => of(job, id).length)
+        ? [
+            job,
+            ...ids.map(id =>
+              line(
+                `  ${id}`,
+                cols.map(c => of(job, id).filter(x => at(x) === c.join('|')).length || '·'),
+              ),
+            ),
+          ]
+        : [],
     ),
   ];
 }
@@ -299,6 +317,11 @@ const most = L =>
     .map(([k, n]) => `${n} ${short(k)}`)
     .join(', ') || 'none';
 // Kinds whose entries are chosen in these runs
+const PLOTS = [
+  [12, 26],
+  [24, 25],
+  [18, 30],
+];
 const JOBBED = ['kits', 'surfaces', 'materials', 'signs', 'lamps', 'forms'];
 
 // p: the mod, as read() has it
@@ -327,13 +350,63 @@ export function says(G, p, forks = []) {
       return q;
     },
     show = q => {
-      const ids = Object.keys(q.chosen)
-        .filter(
-          id =>
-            q.chosen[id].some(c => jobs.includes(c.job)) && (!id.includes('/') || (ours(id) && own(id) && several(id))),
-        )
-        .sort((a, b) => +ours(a) - +ours(b));
-      for (const l of table(q, ids)) say('plain', l);
+      const rows = {};
+      for (const j of jobs)
+        rows[j] = Object.keys(q.chosen)
+          .filter(
+            id => q.chosen[id].some(c => c.job === j) && (!id.includes('/') || (ours(id) && own(id) && several(id))),
+          )
+          .sort((a, b) => +ours(a) - +ours(b));
+      for (const l of table(q, rows)) say('plain', l);
+    },
+    // What part of all there is, of a job, is the mod's by such a year
+    standing = q => {
+      for (const j of jobs) {
+        const part = s => {
+          const at = Object.entries(s.at[j] ?? {}),
+            all = at.reduce((n, [, x]) => n + x, 0);
+          return all ? Math.round((100 * at.filter(([id]) => ours(id)).reduce((n, [, x]) => n + x, 0)) / all) : 0;
+        };
+        const L = q.stood.filter(s => s.date % 10 === 0).map(s => [s.date, part(s)]);
+        if (L.some(([, n]) => n) && j !== 'works')
+          say('plain', `${j}, of all there are, in the hundred: ${L.map(([y, n]) => `${y} ${n}`).join(', ')}`);
+      }
+    },
+    // Usual, and still seldom chosen
+    seldom = (kind, id) => {
+      const e = G[kind][id],
+        found = {},
+        { from, usual } = T.corners(e.years);
+      if (!Number.isFinite(from) || !Number.isFinite(usual)) return;
+      for (const job of jobs.filter(
+        j => G.jobs[j].from === kind && [e.for ?? 'works'].flat().includes(j) && j !== 'works',
+      )) {
+        const own = (e.timeline ?? 'history') !== 'history' && e.timeline !== 'any',
+          w = { seed: 1, t: 0, firms: raw.firms, starts: [own ? 1935 : Math.ceil(usual) + 1, 1] };
+        if (own) {
+          T.divert(G, w, e.timeline);
+          w.t = 12 * (Math.ceil(usual) + 1);
+        }
+        const L = Array.from(
+            { length: 300 },
+            (_, i) =>
+              T.choose(G, w, job, `s${i}`, { fits: x => room(G, { job, plot: PLOTS[i % PLOTS.length] }, x) })?.id,
+          ),
+          share = L.filter(x => x === id).length / L.length;
+        if (!share || share >= 0.5) continue;
+        const often = Math.ceil((9 * (e.often ?? 1) * (1 - share)) / share),
+          others = most(L.filter(x => x !== id)).replace(/\d+ /g, n => `${Math.round(+n / 3)} `);
+        (found[`${Math.round(100 * share)} in the hundred choose it, beside ${others}`] ??= {
+          often,
+          jobs: [],
+        }).jobs.push(job);
+      }
+      for (const [what, { often, jobs }] of Object.entries(found))
+        // Among many it is right that each is chosen now and then
+        say(
+          what.split(',').length > 3 ? 'plain' : 'see',
+          `${jobs.join(', ')}: in the year after ${short(id)} is usual, ${what}. If it should be the rule, set "often": ${often}`,
+        );
     },
     gaps = (L, where) => {
       for (const { job, none, old } of L) {
@@ -357,32 +430,26 @@ export function says(G, p, forks = []) {
 
   // ---- History as it went
   const q = go({});
-  if (!jobs.length) say('ok', 'nothing of it is chosen when a house, a road or a sheet is made new');
+  const played = j => q.things.some(x => x.job === j);
+  // What is there only for jobs that nobody does in these runs
+  for (const k of JOBBED)
+    for (const id of Object.keys(G[k]).filter(ours)) {
+      const own = [G[k][id].for ?? 'works'].flat();
+      if (!own.some(j => played(j) || G.jobs[j]?.part))
+        say(
+          'see',
+          `${short(id)} is for ${own.join(' and ')}, and none is made new in these runs. Nothing was tried of its years`,
+        );
+    }
+  if (!jobs.some(played)) say('ok', 'nothing of it is chosen when a house, a road or a sheet is made new');
   else {
     say(
       'ok',
-      `history from 1890 to 1960: ${q.things.length} things were made new ${q.things.reduce((s, x) => s + x.n, 0).toLocaleString('en-GB')} times. How often each was chosen:`,
+      `history from 1890 to 1960: ${q.things.length} things were made new ${q.things.reduce((s, x) => s + x.n, 0).toLocaleString('en-GB')} times. How often each was chosen, by the job:`,
     );
     show(q);
-    const mine = s => Object.entries(s.at.road).filter(([k]) => ours(k)),
-      first = q.stood.findIndex(s => mine(s).length);
-    if (first >= 0)
-      say(
-        'plain',
-        `of ${Object.values(raw.roads)
-          .reduce((s, r) => s + r.km, 0)
-          .toFixed(0)} km of road between the towns: ${q.stood
-          .slice(Math.max(0, first - 1))
-          .map(
-            s =>
-              `${s.date} ${
-                mine(s)
-                  .map(([k, v]) => `${v.toFixed(0)} ${short(k)}`)
-                  .join(' and ') || 'none'
-              }`,
-          )
-          .join(', ')}`,
-      );
+    standing(q);
+    for (const k of JOBBED) for (const id of Object.keys(G[k]).filter(ours)) seldom(k, id);
     gaps(holes(G), 'in history');
 
     // ---- Trade cut off

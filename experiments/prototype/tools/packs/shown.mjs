@@ -4,6 +4,7 @@ import { WASH, HATCH } from '../../page/layers/draw/washes.mjs';
 import { meant } from '../../core/shapes.mjs';
 import { quote } from './door.mjs';
 import { label } from './words.mjs';
+import { least } from './pace.mjs';
 const short = id => id.split(':').at(-1);
 const WASHES = [...Object.keys(WASH), ...Object.keys(HATCH)];
 const throws = e =>
@@ -29,9 +30,7 @@ export function tryLayer(G, id, w, g) {
     );
   r.look.push(...label(L.name, 'the name', 12));
   try {
-    const t = performance.now(),
-      q = answer({ ...L, paint: w => L.paint(w, g) }, w),
-      ms = performance.now() - t,
+    const { value: q, ms } = least(() => answer({ ...L, paint: w => L.paint(w, g) }, w)),
       n = tally(L, q.items);
     for (const x of [...new Set(q.bad)].slice(0, 5)) r.wrong.push(`${at}: paint: ${x}`);
     r.ok.push(
@@ -65,9 +64,8 @@ export function trySheet(G, id, w, g) {
     shown = null;
   for (const place of Object.keys(w.places)) {
     try {
-      const t = performance.now(),
-        P = S.read(w, place, g);
-      slow = Math.max(slow, performance.now() - t);
+      const { value: P, ms } = least(() => S.read(w, place, g), 2);
+      slow = Math.max(slow, ms);
       if (!Array.isArray(P?.figures) || !P.figures.length) {
         r.wrong.push(`${at}: read gives no figures for ${place}. Expected { figures: [{ name, value }], ... }`);
         break;

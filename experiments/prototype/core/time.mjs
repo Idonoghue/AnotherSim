@@ -280,7 +280,7 @@ export function pick(G, w, table, thing, how = {}) {
     if (!needs(e).every(g => can(G, w, g))) continue;
     if (id === how.like) return { id, why: 'like' };
     if (q.late != null) gone.push([id, q.late, e.often ?? 1]);
-    else open.push([id, q.w * (e.often ?? 1), q.w]);
+    else open.push([id, q.w * (e.often ?? 1), q.w, e.often ?? 1]);
   }
   // Nothing of these days can be had: what was given up last comes back
   if (!open.length) {
@@ -308,9 +308,11 @@ export function pick(G, w, table, thing, how = {}) {
     if (first.length && how.not.has(first[now][0])) return null;
   }
   let id = first[now]?.[0];
-  for (const [other, w] of later) {
-    sum += w;
-    if (id === undefined || throws(other) < w / sum) id = other;
+  // Once it is usual its share is often beside all others. Until then, and when it goes out, it has so much of that
+  // share
+  for (const [other, weighs, w, often] of later) {
+    if (id === undefined || throws(other) < (w * often) / (sum + often)) id = other;
+    sum += weighs;
   }
   return { id, why: 'usual' };
 }

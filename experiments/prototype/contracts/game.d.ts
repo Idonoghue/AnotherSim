@@ -25,15 +25,16 @@ export interface Ask {
   readonly year: number;
   /** 1 for January. */
   readonly month: number;
-  /** What stands now, in one place or everywhere. */
-  buildings(place?: Id): Building[];
-  plots(place?: Id): Plot[];
+  /** What stands now, in one place or everywhere. It costs nothing to ask again. Everybody gets the same list, so copy
+   *  it before you sort it. */
+  buildings(place?: Id): readonly Building[];
+  plots(place?: Id): readonly Plot[];
   /** Is anybody working or selling there? */
   trading(b: Building): boolean;
   /** Does it count as a school, a church...? Says the card, so it holds for the kits of other mods. */
   is(b: Building, what: string): boolean;
   /** Kilometres from a building to the nearest of the others, on foot. Infinity if there is none. */
-  nearest(from: Building, to: Building[]): number;
+  nearest(from: Building, to: readonly Building[]): number;
   /** What a person, works, place, good, trade or kit is called. */
   name(id: Id): string;
   /** An entry of a registry, with every change that mods have made to it. */

@@ -2,14 +2,15 @@
 
 What a mod can be, and what you may want otherwise. Step 2 of the [rearchitecture](33-rearchitecture.md), 31 December 2026.
 
-**In short:** a mod is a folder. You tell an agent what you want, it writes the folder, and one command tells it whether it's right. The running game doesn't read mods yet; that begins with step 3. Five small mods exist, and those that make or sell something have been tried in the real economy.
+**In short:** a mod is a folder. You tell an agent what you want, it writes the folder, and one command tells it whether it's right. The running game doesn't read mods yet; that begins with step 3. Eight small mods exist, and those that make or sell something have been tried in the real economy. Three were written by agents that had never seen the game and had only the guide.
 
 | Mod | What it does | What happened |
 |---|---|---|
 | **Cider** | Orchards give apples, a press makes cider, Hollis owns it and writes to us | He settles where the fruit is, lives through ten years in all three trial games, and wrote by himself after two years about the marsh road |
 | **Walks** | Shows which homes are over half a mile from a school, work or a shop, with a sheet for each town | 17 homes at Marrable are too far from a school |
 | **Skelder Vale, 1930** | Another valley, other prices, a motor works, council houses | The game laid out five towns, 50 farms and a thousand fields from 90 lines of numbers, and 3,600 people lived there for ten years |
-| **Tar roads** | From 1908 a road may get tar when it is laid anew | Road by road: 9 of 29 km by 1915, 17 by 1930, all by 1945 |
+| **Tar roads** | From 1908 a road or street may get tar when it is laid anew | Road by road: 58 of a hundred country roads have it by 1920, all by 1930, the streets by 1940 |
+| **A pottery, the vicar, concrete streets** | A works that makes earthenware; a letter when a school has been shut for a year; concrete in the towns from 1919 | All three right without a look at the game's code. What they stumbled over has been mended |
 | **The great break** | Some year after 1931 trade stops, and the world goes on without us: patched houses, homes in old motor bodies, rubble roads | Terraces stop while there is no glass, and come back. In 1912 nobody has a motor body to live in, in 1940 they do |
 
 ## What can be changed

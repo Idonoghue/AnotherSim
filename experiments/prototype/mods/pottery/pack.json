@@ -1,0 +1,29 @@
+{
+  "id": "pottery",
+  "name": "A pottery",
+  "version": "1.0.0",
+  "needs": { "base": "1" },
+
+  "goods": {
+    "earthenware": { "price": 9, "travels": "light", "bought": 0.01 }
+  },
+  "trades": {
+    "pottery": {
+      "makes": "earthenware",
+      "uses": { "clay": 1.4, "coal": 0.9 },
+      "work": 0.85,
+      "hands": 8,
+      "kit": "pottery"
+    }
+  },
+  "kits": {
+    "pottery": {
+      "like": "kiln",
+      "size": [44, 38],
+      "styles": { "bottle": { "years": { "from": 1780, "usual": 1820, "fading": 1935, "until": 1960 } } }
+    }
+  },
+  "owners": {
+    "mawson": { "name": "Mawson", "age": 44, "works": { "trade": "pottery" } }
+  }
+}

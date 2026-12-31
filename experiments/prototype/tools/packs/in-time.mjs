@@ -248,7 +248,9 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
     const L = [1907, 1908, 1912, 1916, 1920, 1925, 1935, 1950].map(roads);
     ok(
       'tar grows more usual, and no road goes back to gravel for it',
-      L.every((q, i) => !i || q.every((on, k) => on || !L[i - 1][k])) && !L[0].some(Boolean) && L.at(-1).every(Boolean),
+      L.every((q, i) => !i || q.every((on, k) => on || !L[i - 1][k])) &&
+        !L[0].some(Boolean) &&
+        L.at(-1).filter(Boolean).length > 260 /* 12 of 13 */,
       `in the hundred, 1907 to 1950: ${L.map(q => Math.round(q.filter(Boolean).length / 3)).join(', ')}`,
     );
     const other = Object.keys(ALL.jobs).filter(j => B[ALL.jobs[j].from] && Object.keys(T.forJob(B, j)).length);
