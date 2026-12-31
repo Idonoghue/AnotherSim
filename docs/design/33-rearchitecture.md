@@ -2,7 +2,7 @@
 
 Five goals, in the user's order: as moddable as possible, parallel work by many agents, performance, a simpler web version, a full desktop version. Written on 30 December 2026 from the code at `336f49e` and the first recorded playtest. Order and gates only, no dates.
 
-**Status: proposed.** Two questions for the user are at the end.
+**Status: proposed.** What the user has settled is at the end.
 
 ## The answer in short
 
@@ -176,9 +176,9 @@ Steps 1 and 2 don't depend on play and can follow straight after 0. The contract
 | Mods make it slow | Each step, layer and sheet is timed, and the game names the slow one |
 | The look drifts in the move | Approved pictures compared after each step |
 
-## Questions for the user
+## Settled with the user, 30 December
 
-1. **The demo's "hard final date":** a last year in the game? Assumed: yes, the end of 1913.
-2. **Script mods as trusted code,** with a warning and no sandbox? Assumed: yes.
-
-Settled: the picture stays with WebGL2. The choice between Electron and Tauri waits for the test in Safari.
+- **The demo ends** with 1913 for now. It isn't important yet and will change, so the year is a setting and not a rule.
+- **Script mods are trusted code**, with a warning and no sandbox.
+- **The picture stays with WebGL2.** Electron or Tauri waits for the test in Safari.
+- **Builders are limited:** how much can be built at once depends on how many builders the region has.
