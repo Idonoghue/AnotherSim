@@ -1,3 +1,4 @@
 /* A proposal on the sheet: one sentence, one line of money, and the sum again on the button that pays */
+#planned { position: fixed; z-index: 3; pointer-events: none; padding: 3px 9px 2px; background: var(--ink); color: var(--paper); border-radius: 2px; font-size: 14.5px; max-width: 300px; transform: translate(14px, 16px); }
 #side .proposal { margin: 10px 0 14px; transition: opacity .12s; } #side .proposal.pending { opacity: .45; }
 #side .proposal p { margin: 0 0 5px; } #side .proposal .bill { margin-top: 9px; } #side .proposal .bill b { font-size: 1.25em; }

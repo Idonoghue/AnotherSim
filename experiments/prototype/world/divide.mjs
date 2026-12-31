@@ -45,7 +45,8 @@ export function divide(P, groups, { gate, way = () => 0, shut } = {}) {
       tries.sort((p, q) => p.got - q.got); let best = null; for (const t of tries) { if (best && t.got + side * t.sides >= best.cost) continue; const keep = [], lost = t.in.slice(); let cost = t.got + side * t.sides; for (const Q of t.out) { const w = waste(Q); if (area(Q) < least * 1e4 || w > .45 * area(Q)) { lost.push(Q); cost += area(Q) + side; } else { keep.push(Q); cost += RULES.waste * w; } } cost += piece * Math.max(0, keep.length - 1); if (!best || cost < best.cost) best = { cost, keep, lost }; }
       if (!best) { take.push(F); continue; } next.push(...best.keep); take.push(...best.lost); } left_ = next; }
   // A gate for each part that is left. The one the old gate stands in comes first, or else the biggest: it stays the field it was. A part nothing leads to can't be farmed, unless it is so big that a way will be found.
-  const keep = []; for (const Q of left_) { const g = gateFor(Q, gate, way, shut); if (!g && area(Q) < 1e4) take.push(Q); else keep.push({ poly: Q, gate: g || gateFor(Q, gate, () => 0) }); }
+  // In a game saved before fields had gates nobody asks for one.
+  const keep = []; for (const Q of left_) { if (!gate) { keep.push({ poly: Q }); continue; } const g = gateFor(Q, gate, way, shut); if (!g && area(Q) < 1e4) take.push(Q); else keep.push({ poly: Q, gate: g || gateFor(Q, gate, () => 0) }); }
   const same = q => gate && q.gate && dist(q.gate, gate) < .1; keep.sort((p, q) => same(q) - same(p) || area(q.poly) - area(p.poly)); const tidy = Q => Q.map(p => [r2(p[0]), r2(p[1])]);
   // The outline begins where it began, if that corner is still there: the grain of the furrows hangs on it.
   return { keep: keep.map(({ poly, gate }) => { const i = P.map(p => poly.findIndex(q => dist(p, q) < .01)).find(k => k >= 0) ?? 0; return { poly: tidy([...poly.slice(i), ...poly.slice(0, i)]), gate }; }), take: take.map(tidy) };
