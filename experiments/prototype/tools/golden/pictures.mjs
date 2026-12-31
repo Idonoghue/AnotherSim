@@ -94,21 +94,22 @@ const round = async () => {
     await open('at=holm');
     await d.run(async () => { const sim = await import('../sim/index.mjs'); for (let i = 0; i < 6; i++) sim.month(game.world, { due: game.due }); document.querySelector('#notice').hidden = true; game.desk.changed(); });
     const styles = await d.run(() => G.styles());
-    const sheet = async (name, f, ...a) => { // two pictures in a row have to be the same: then the paper has come and nothing glides any more
-      await d.run(f, ...a); await nap(1500);
+    const sheet = async (name, calm, f) => { // it has to stay the same for so many looks, half a second apart: then the paper has come and nothing glides any more
+      await d.run(f); await nap(1500);
       let was = null;
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0, same = 0; i < 60 && same < calm; i++) {
         const { data } = await d.ask('Page.captureScreenshot', { format: 'png' });
-        if (data === was) break;
+        same = data === was ? same + 1 : 0;
         was = data; await nap(500);
       }
       got.set(name, read(Buffer.from(was, 'base64')));
     };
-    await d.run(() => { const s = document.createElement('style'); s.textContent = '#three { visibility: hidden !important; }'; document.head.append(s); }); // the place behind the desk goes on moving
-    await sheet('desk-post', () => game.desk.open('offers'));
-    await sheet('desk-letter', () => game.desk.open('offers', game.world.trade.letters.find(l => l.to === 'pallister').id));
-    await sheet('desk-money', () => { game.desk.close(); game.desk.open('money'); });
-    await sheet('map', () => { game.desk.close(); document.querySelector('#tomap').click(); });
+    // Without what lies behind: the place goes on moving, and the map is painted roughly first and properly when there is time
+    await d.run(() => { const s = document.createElement('style'); s.id = 'alone'; s.textContent = '#stage { visibility: hidden !important; }'; document.head.append(s); });
+    await sheet('desk-post', 2, () => game.desk.open('offers'));
+    await sheet('desk-letter', 2, () => game.desk.open('offers', game.world.trade.letters.find(l => l.to === 'pallister').id));
+    await sheet('desk-money', 2, () => { game.desk.close(); game.desk.open('money'); });
+    await sheet('map', 8, () => { document.querySelector('#alone').remove(); game.desk.close(); document.querySelector('#tomap').click(); });
 
     // The places
     await open('go=marrable&paper=0');
