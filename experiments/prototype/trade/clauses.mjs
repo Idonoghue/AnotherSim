@@ -43,7 +43,9 @@ export const clause = (w, o, side, p, opts) => { const m = manner(w, o, opts || 
 // ---- What a clause comes to ----
 export const roughly = x => '£' + (x >= 1000 ? Math.round(x / 50) * 50 : x >= 200 ? Math.round(x / 10) * 10 : Math.max(1, Math.round(x))).toLocaleString('en-GB'); // as Garside rounds it, so that they never disagree
 // The work on a road, by the reckoning that will send the bill. Asked as if our purse were full: a quote we can't begin upon has no figures in it
-export function roadBill(w, p) { const q = quote({ ...w, parties: { ...w.parties, [OURS]: { ...w.parties[OURS], cash: 1e9 } } }, 'road', { road: p.road, mode: p.mode }); return q.cost ? { cost: q.cost, months: q.months } : null; }
+export function roadBill(w, p) { const q = quote({ ...w, parties: { ...w.parties, [OURS]: { ...w.parties[OURS], cash: 1e9 } } }, 'road', { road: p.road, mode: p.mode }); return q.cost ? { cost: q.cost, months: q.months, begins: q.begins } : null; } // months counts the time until builders are free, begins
+// By when a road could be promised, in months: the work itself, the builders' other work and half as long again for it, half a year to sign and begin in, and a round date
+const dates = new WeakMap(); export function roadBy(w, p) { const at = w.econ.flows, k = [p.road, p.mode, w.log.length, w.econ.sites.length].join(); let m = dates.get(at); if (!m) dates.set(at, m = {}); return m[k] ??= (q => Math.max(12, Math.ceil(((q?.months || 12) + (q?.begins || 0) / 2 + 6) / 6) * 6))(roadBill(w, p)); } // only a memory: what is paid is a new list each month
 export function note(w, o, side, p) {
   const f = about(w, o), row = f && f.open !== false && lastRow(f), us = side === 'give', say = (text, bad) => ({ text, ...(bad ? { bad } : {}) }), sum = x => x < 5 ? sterling(Math.max(1, Math.round(x * 20)) / 20) : roughly(x), land = () => picks(w, o.to, side, p).reduce((s, x) => s + ground(w, x), 0);
   switch (p.k) {

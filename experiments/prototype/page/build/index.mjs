@@ -1,7 +1,7 @@
 // Seeing it before paying: what a proposal would put on the ground, drawn over the picture and the map while the sheet asks its price.
 // Streets: the plan for the spot pointed at, from the surveyor's own work on a copy. Building: every plot that would take it, and the building itself on the one in hand; over open ground beside a street, a new plot for it, and what would stay of the field.
 // It never writes to the record. desk.mjs asks it for terms and prices, and main.mjs calls draw() once a time the lines over the picture are drawn.
-import { askOf, remember } from '../../sim/acts.mjs'; import { row, KIT } from '../../sim/index.mjs'; import { esc, pounds, count, middle, kitName, owner, US } from '../words.mjs'; import { acres } from '../units.mjs'; import { plotLines, street, pegs, fence, field, taken, here } from './pencil.mjs';
+import { askOf, remember } from '../../sim/acts.mjs'; import { row, KIT } from '../../sim/index.mjs'; import { esc, pounds, count, middle, kitName, owner, when, US } from '../words.mjs'; import { acres } from '../units.mjs'; import { plotLines, street, pegs, fence, field, taken, here } from './pencil.mjs';
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./build.css', import.meta.url); document.head.append(l); }
 const REST = 170, NEAREST = 5; // REST: milliseconds the hand has to lie still before streets are planned under it. NEAREST: metres it may drift meanwhile
 const numbers = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'], few = n => numbers[n] || String(n), stop = s => !s || /[.?!]$/.test(s) ? s || '' : s + '.', hash = s => { let a = 7; for (const c of s) a = Math.imul(a, 31) + c.charCodeAt(0) | 0; return Math.abs(a) % 99991; };
@@ -59,8 +59,8 @@ export class Proposals {
   // ---- On the sheet ----
   terms(t) {
     if (t.pending && !t.say) return '<p class="sub">Surveying</p>'; const cash = this.w.parties[US].cash; if (!t.say) return `<p class="bad">${esc(stop(t.why))}</p>`;
-    const n = Math.round(t.months), rest = t.cost - t.now, over = `over ${few(n)} month${n > 1 ? 's' : ''}`, each = `about ${pounds(t['a month'])} a month`; // the whole sum first, and then how it is paid, so that the parts come to the whole
-    return `<div class="proposal${t.pending ? ' pending' : ''}"><p>${esc(stop(t.say))}</p>${t.note ? `<p>${esc(stop(t.note))}</p>` : ''}${t.taken ? `<p>${esc(stop(t.taken))}</p>` : ''}<p class="bill"><b>${pounds(t.cost)}</b>${n && t.now > .5 ? `: ${pounds(t.now)} now, then ${n > 1 ? `${each} for ${few(n)} months` : `${pounds(rest)} within the month`}` : !n ? ', paid at once' : n > 1 ? ` ${over}, ${each}` : ' within the month'}.${cash < t.cost ? ` We have ${pounds(cash)}.` : ''}</p>${this.desk.q?.args.way ? hands(t.needs) : ''}${this.hidden() ? '<button class="go" data-press="frame">See all of it</button>' : ''}</div>`;
+    const n = Math.round(t.months - (t.begins || 0)), at = this.w.t, rest = t.cost - t.now, over = `over ${few(n)} month${n > 1 ? 's' : ''}`, each = `about ${pounds(t['a month'])} a month`; // the whole sum first, and then how it is paid, so that the parts come to the whole
+    return `<div class="proposal${t.pending ? ' pending' : ''}"><p>${esc(stop(t.say))}</p>${t.note ? `<p>${esc(stop(t.note))}</p>` : ''}${t.taken ? `<p>${esc(stop(t.taken))}</p>` : ''}<p class="bill"><b>${pounds(t.cost)}</b>${n && t.now > .5 ? `: ${pounds(t.now)} now, then ${n > 1 ? `${each} for ${few(n)} months` : `${pounds(rest)} within the month`}` : !n ? ', paid at once' : n > 1 ? ` ${over}, ${each}` : ' within the month'}.${cash < t.cost ? ` We have ${pounds(cash)}.` : ''}</p>${t.months ? `<p>${t.begins ? `No builders until ${when(at + t.begins)}. ` : ''}Done ${when(at + t.months)}.</p>` : ''}${this.desk.q?.args.way ? hands(t.needs) : ''}${this.hidden() ? '<button class="go" data-press="frame">See all of it</button>' : ''}</div>`;
   }
 
   // ---- On the ground ----
