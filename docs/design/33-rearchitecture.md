@@ -94,11 +94,11 @@ The cost lies in the picture and in laying things out, so that's where the limit
 - **Three levels of picture, not switches everywhere**: light, normal, full. The light level leaves out whole passes.
 - **Nothing in the world may go missing in the picture without a word.** The playtest had buildings vanish. The feed makes that checkable: what the world says stands there, against what is drawn.
 - **Work by change, not by month.** Light, shadows and sheets are redone only where something changed. The jumps you saw in the lighting are the opposite of that.
-- **WebGL2 stays until a test says otherwise.** See below.
+- **WebGL2 stays.** See below.
 
 ### Which stack draws the picture
 
-Agreed with the user on 30 December: test first, then choose.
+Agreed with the user on 30 December: test first, then choose. The first test is done.
 
 On the ASUS at 1080p, before the speed work, the graphics card took 23 to 59 ms a frame and JavaScript 7 at most (`SPEED-REPORT.md`). Another language shortens only the second number. The card runs the same shaders whoever calls them.
 
@@ -109,12 +109,19 @@ On the ASUS at 1080p, before the speed work, the graphics card took 23 to 59 ms 
 | Rust with `wgpu`, native and as wasm | The same, and less processor time and browser memory on the desktop | All of that in a new language, and a bridge to the HTML paper and the JavaScript kits |
 | wasm for heavy sums only | Loading and preparing towns, not frames | Small, and can come later |
 
-Two tests, once the vanishing buildings are mended:
+**WebGPU is out for now: tested on the ASUS on 30 December.** Chrome and Edge 159 refuse it on this card (blocklisted by driver). Forced on, it drew the same list of shapes for a wood in Stennet, June, 1080p, more slowly:
 
-1. **Draw less.** The camera has no perspective, so a pan only slides most of the picture, yet a moving frame costs as much as a still one. Keep what is drawn and add the new edge. Then grass and ground at a lower resolution, shown to the user before it goes in. Untested: how light, water and wind behave in the kept part.
-2. **One slow woodland view in WebGPU**, timed on the ASUS beside today's. First find out whether the browser there offers WebGPU on that chip at all.
+| Card's time, ms | 5 px a metre | 0.87 px a metre |
+|---|---|---|
+| WebGL2, as the game draws it | 15.8 | 15.0 |
+| WebGPU, the same list | 27.0 | 39.3 |
+| WebGPU, culled on the card | 28.8 | 40.7 |
 
-**Rule for the choice:** move to WebGPU only if that view takes at least a third less of the card's time. Consider Rust only if the browser itself then proves to be the limit.
+- `wgpu` in a browser goes through the same WebGPU, so Rust gains nothing there. A native renderer on this card wasn't measured. It would use the same Direct3D 12 driver, so nothing promises that it would do better.
+- Not known: why it is slower, how other cards do, and how the large light shaders would compile. Worth asking again when the browsers offer WebGPU on this card by themselves. The trial is on the branch `trial-webgpu`.
+- **What is drawn before the trees matters**: with ground and houses first, the card draws the woods about 25 ms quicker at the outermost zoom. Whoever changes the order times it.
+
+**So the way to speed is to draw less.** The camera has no perspective, so a pan only slides most of the picture, yet a moving frame costs as much as a still one. A trial of keeping what is drawn and adding the new edge is under way, and after it one of grass and ground at a lower resolution, shown to the user before it goes in.
 
 ## The web demo
 
@@ -124,10 +131,10 @@ Two tests, once the vanishing buildings are mended:
 
 ## The desktop version
 
-**For now: Electron, to be settled after two tests.** It brings the same Chromium to every machine, and Node for making drawings and reading mod folders. Whatever is special to it stays inside `hosts/desktop`.
+**For now: Electron, to be settled after a test in Safari.** It brings the same Chromium to every machine, and Node for making drawings and reading mod folders. Whatever is special to it stays inside `hosts/desktop`.
 
 - *Tauri* is smaller and stricter about security, but uses Safari's engine on the Mac, where the game has never been tried. The web demo has to work in Safari anyway. If it runs well there, and drawings can be made without Node, Tauri becomes the better choice.
-- *A renderer in Rust*, if the test above leads there, would also speak against Electron.
+- *A renderer in Rust* would also speak against Electron, but the test above gives no reason for one.
 - *A native engine* (Godot, Unity) would mean writing every kit and shader again, and losing JavaScript for mods.
 
 It also ends what stopped your first session: today the game depends on a separate little server that can be closed under it.
@@ -164,4 +171,4 @@ Steps 1 and 2 don't depend on play and can follow straight after 0. The contract
 1. **The demo's "hard final date":** a last year in the game? Assumed: yes, the end of 1913.
 2. **Script mods as trusted code,** with a warning and no sandbox? Assumed: yes.
 
-Settled: the choice between Electron and Tauri, and of the drawing stack, waits for the tests above.
+Settled: the picture stays with WebGL2. The choice between Electron and Tauri waits for the test in Safari.
