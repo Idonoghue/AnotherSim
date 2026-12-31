@@ -40,7 +40,7 @@ export class Quick {
   draw(town, sun, at, R) { const gl = this.g.gl, S = this.size, Z = R * 1.3 + 200; this.sunM = lightMat(sun, at, R, Z, S); this.sunBias = Math.max(.15, 2.4 * R / S) / (2 * Z);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.sunF); gl.viewport(0, 0, S, S); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); lean(gl, sun); town.draw(this.sunM, ALL, 'block', { around: [at[0], at[1], R + 60] }); gl.disable(gl.POLYGON_OFFSET_FILL); return this; }
   // The same in strips, for a map that is meant to stay: shadows for the widest views, which run far past any place's own light.
-  *build(town, sun, at, R) { const gl = this.g.gl, S = this.size, Z = R * 1.25 + 200, rows = 8; Object.assign(this, { at: [...at], R, sun, leafy: this.g.leafy, sunM: lightMat(sun, at, R, Z, S), sunBias: 1.5 * R / S / Z });
+  *build(town, sun, at, R) { const gl = this.g.gl, S = this.size, Z = R * 1.25 + 200, rows = 16; Object.assign(this, { at: [...at], R, sun, leafy: this.g.leafy, sunM: lightMat(sun, at, R, Z, S), sunBias: 1.5 * R / S / Z });
     for (let q = 0; q < rows; q++) { yield 'wide'; const y0 = Math.floor(S * q / rows), y1 = Math.floor(S * (q + 1) / rows); gl.bindFramebuffer(gl.FRAMEBUFFER, this.sunF); gl.viewport(0, 0, S, S); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, S, y1 - y0); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); lean(gl, sun); town.draw(this.sunM, [-1, y0 / S * 2 - 1, 1, y1 / S * 2 - 1], 'far', { around: [at[0], at[1], R + 60] }); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.POLYGON_OFFSET_FILL); } return this; }
   // Its sunT, sunM and sunBias stand in for those of a light set: see lights() in index.mjs.
   get parts() { return [this.sunF, this.sunT]; }
@@ -134,7 +134,7 @@ const RINGS = [[75, .25], [110, .25], [165, .25], [250, .25], [375, .5], [620, .
 const mod = (a, n) => (a % n + n) % n;
 
 export class Land {
-  constructor(g, p) { Object.assign(this, { g, p, town: null, country: null, ring: null, next: null, rested: 0, last: 0, slow: 16 }); g.land = this; }
+  constructor(g, p) { Object.assign(this, { g, p, town: null, country: null, ring: null, next: null, rested: 0, last: 0, slow: 16, news: [], other: false }); g.land = this; }
 
   make(k, across) { // across: pixels from the middle of the picture to its corner, so across / R is pixels a metre at the ring's widest use
     const { g } = this, gl = g.gl, [R, step] = RINGS[k], N = Math.ceil(2 * R / (T * step)) + 2, side = N * T, most = Math.min(5120, gl.getParameter(gl.MAX_TEXTURE_SIZE)); // 105 MB of colour at the very most
@@ -171,7 +171,7 @@ export class Land {
     else if (this.town !== town) { this.forget(was, true); this.forget(box, true); } // what is there will do until it is painted again
     else if (this.country) this.forget([-1e9, -1e9, 1e9, 1e9], true); // drawn again, with a road or a field changed
     else { const [a, b, c, d] = box, e = [-1e9, -1e9, 1e9, 1e9]; for (const q of [[e[0], e[1], a, e[3]], [c, e[1], e[2], e[3]], [e[0], e[1], e[2], b], [e[0], d, e[2], e[3]]]) this.forget(q, true); } // what is there will do for a moment
-    Object.assign(this, { town, at, box, region: !!town.origin, country: town.country || null });
+    this.other = true; Object.assign(this, { town, at, box, region: !!town.origin, country: town.country || null });
   }
 
   // Paint relief, slope and colour for a piece of land into whatever is bound. mapAt: the corner in the shared frame, and metres a texel.
@@ -188,6 +188,8 @@ export class Land {
       gl.scissor(x, y, w, h);
     }
   }
+  // news: the boxes of the tiles painted, in the place's frame. other: the whole ring is another one, or drawn from other maps. stage.mjs reads both and wipes them.
+  told(r, i, j) { if (r !== this.ring || !this.town) return; const m = 2 * r.step, S = r.span, lo = [i * S - this.at[0] - m, j * S - this.at[1] - m], hi = [lo[0] + S + 2 * m, lo[1] + S + 2 * m]; let a = 1e9, b = -1e9; for (let u = 0; u <= 4; u++) for (let v = 0; v <= 4; v++) { const z = this.town.height(lo[0] + (hi[0] - lo[0]) * u / 4, lo[1] + (hi[1] - lo[1]) * v / 4); a = Math.min(a, z); b = Math.max(b, z); } const e = 1 + (b - a) * .15; this.news.push([[...lo, a - e], [...hi, b + e + 1.5]]); }
   tile(r, i, j) {
     const { g, p } = this, gl = g.gl, W = T + 2 * RIM, X = mod(i, r.N) * T, Y = mod(j, r.N) * T, slot = mod(j, r.N) * r.N + mod(i, r.N);
     const s = g.scratch('relief block', () => { const tex = f => g.tex(W, W, f, 0, true), c = tex(gl.RGBA8), h = tex(gl.R32F), tilt = tex(gl.RG16F), colour = tex(gl.RGBA8), bloom = tex(gl.R8), sort = tex(gl.R8), t = tex(gl.RGBA8); const whole = g.tex(W, W, gl.RGBA32UI); return { c, h, tilt, colour, bloom, sort, t, whole, f: g.fbo([c, h, tilt, colour, bloom, sort]), fw: g.fbo([whole]), fh: g.fbo([h]), fs: g.fbo([c, null, tilt, colour, bloom, sort]), fc: g.fbo([c]), ft: g.fbo([t]) }; });
@@ -198,7 +200,7 @@ export class Land {
     gl.bindFramebuffer(gl.FRAMEBUFFER, s.f); gl.activeTexture(gl.TEXTURE0);
     [r.cover, r.height, r.tilt, r.f === 1 && r.colour, r.bloom, r.sort].forEach((t, k) => { if (!t) return; gl.readBuffer(gl.COLOR_ATTACHMENT0 + k); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, X, Y, RIM, RIM, T, T); });
     if (r.fine) { const n = T * r.f, pace = r.step / r.f, x = X * r.f, y = Y * r.f; gl.bindFramebuffer(gl.FRAMEBUFFER, r.fine); gl.viewport(x, y, n, n); gl.scissor(x, y, n, n); this.paint(p.mapColour, i * r.span - x * pace, j * r.span - y * pace, pace, [x, y, n, n]); }
-    gl.disable(gl.SCISSOR_TEST); r.slots[slot] = [i, j]; r.old.delete(slot); this.rested = 0; this.did++;
+    gl.disable(gl.SCISSOR_TEST); r.slots[slot] = [i, j]; r.old.delete(slot); this.rested = 0; this.did++; this.told(r, i, j);
   }
   // Paint the tiles missing from lo to hi, nearest first, until the allowance of texels is spent. Says how many are still missing.
   fill(r, [x0, y0, x1, y1], [mx, my], most) {
@@ -217,18 +219,19 @@ export class Land {
 
   // Once a frame, before anything is drawn: what the camera needs, and the uniforms that find it.
   // opening: nobody is watching yet, so more at a time; index.mjs asks again until nothing is missing.
-  update(town, { right, up, fwd, ppm, mid }, w, h, opening) {
+  // beyond: how many pixels past the window will be drawn as well, left, below, right and above. It doesn't count for the size of the ring, or the ground would look different while the camera pans.
+  update(town, { right, up, fwd, ppm, mid }, w, h, opening, beyond = [0, 0, 0, 0]) {
     const { g } = this, gl = g.gl, now = performance.now(); if (now - this.last < 300) this.slow += (now - this.last - this.slow) * .1; this.last = now; this.rested++; this.did = 0;
     if (town !== this.town || (town.country || null) !== this.country) this.enter(town);
     // The land in view: the picture's corners run down the line of sight to the ground, and a little more for hills.
-    const lean = [0, 1].map(k => up[k] - fwd[k] * up[2] / fwd[2]), across = Math.hypot(w, h / fwd[2]) / 2, r = across / ppm, pad = 5 + r * .06, half = [0, 1].map(k => (Math.abs(right[k]) * w + Math.abs(lean[k]) * h) / 2 / ppm + pad), m = [mid[0] + this.at[0], mid[1] + this.at[1]];
-    const seen = q => [m[0] - half[0], m[1] - half[1], m[0] + half[0], m[1] + half[1]].map(v => Math.floor(v / q.span)), need = r + pad, last = RINGS.length - 1;
+    const lean = [0, 1].map(k => up[k] - fwd[k] * up[2] / fwd[2]), across = Math.hypot(w, h / fwd[2]) / 2, r = across / ppm, pad = 5 + r * .06, m = [mid[0] + this.at[0], mid[1] + this.at[1]], [l, b, r_, a] = beyond, half = [0, 1].map(k => (Math.abs(right[k]) * (w + l + r_) + Math.abs(lean[k]) * (h + a + b)) / 2 / ppm + pad), c = [0, 1].map(k => m[k] + (right[k] * (r_ - l) + lean[k] * (a - b)) / 2 / ppm);
+    const seen = q => [c[0] - half[0], c[1] - half[1], c[0] + half[0], c[1] + half[1]].map(v => Math.floor(v / q.span)), need = r + pad, last = RINGS.length - 1;
     const pick = () => { const k = RINGS.findIndex(q => q[0] >= need * 1.02); return k < 0 ? last : k; }, fits = q => q && (q.R >= need || q.k === last) && (q.k === 0 || need > RINGS[q.k - 1][0] * .8);
     // An allowance of texels: more when something shows without its tile, less when the card is falling behind.
-    const rough = this.rough(), ease = Math.max(.35, Math.min(1, 24 / this.slow)), alone = !town.origin; /* not: the country hasn't come yet. That painted a whole new ring in one frame. */ this.left = alone ? 1e9 : (g.late ? 3e4 : 4.2e5) * ease;
-    this.again = this.even ? this.hush ? 0 : g.late ? 1 : Math.max(1, Math.round(3 / (.6 + .15 * (this.next || this.ring || { f: 1 }).f ** 2))) : 1e9; /* tiles to paint over in this frame: 3 ms of them */ let q = this.ring, gaps = 0; if (!q) { q = this.ring = this.make(pick(), across); this.left = opening ? 1.6e6 : 1e9; } else if (opening) this.left = 1.6e6;
+    const had = this.country?.rough === true, rough = this.rough(), ease = Math.max(.35, Math.min(1, 24 / this.slow)), alone = !town.origin; /* not: the country hasn't come yet. That painted a whole new ring in one frame. */ this.left = alone ? 1e9 : (g.late ? 3e4 : 4.2e5) * ease;
+    this.again = this.even ? this.hush ? 0 : g.late ? 1 : Math.max(1, Math.round(3 / (.6 + .15 * (this.next || this.ring || { f: 1 }).f ** 2))) : 1e9; /* tiles to paint over in this frame: 3 ms of them */ let q = this.ring, gaps = 0; if (rough && !had) this.other = true; if (!q) { this.other = true; q = this.ring = this.make(pick(), across); this.left = opening ? 1.6e6 : 1e9; } else if (opening) this.left = 1.6e6;
     if (fits(q)) { if (this.next) { this.drop(this.next); this.next = null; } }
-    else { if (!fits(this.next)) { this.drop(this.next); this.next = this.make(pick(), across); } const n = this.next, step = n.begun = (n.begun || 0) + 1; /* the card wipes a new texture when it is first used: one or two of them a frame */ const wipe = L => { for (const t of L) { const f = g.fbo([t]); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.disable(gl.SCISSOR_TEST); gl.clearBufferfv(gl.COLOR, 0, new Float32Array(4)); gl.deleteFramebuffer(f); } }; if (!opening && step < 4) { gaps = 1; if (step === 2) wipe([n.colour]); if (step === 3) wipe([n.cover, n.height, n.tilt, n.bloom, n.sort]); } else if (!this.fill(n, seen(n), m.map(v => v / n.span), 1e9)) { this.drop(q); q = this.ring = n; this.next = null; } }
+    else { if (!fits(this.next)) { this.drop(this.next); this.next = this.make(pick(), across); } const n = this.next, step = n.begun = (n.begun || 0) + 1; /* the card wipes a new texture when it is first used: one or two of them a frame */ const wipe = L => { for (const t of L) { const f = g.fbo([t]); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.disable(gl.SCISSOR_TEST); gl.clearBufferfv(gl.COLOR, 0, new Float32Array(4)); gl.deleteFramebuffer(f); } }; if (!opening && step < 4) { gaps = 1; if (step === 2) wipe([n.colour]); if (step === 3) wipe([n.cover, n.height, n.tilt, n.bloom, n.sort]); } else if (!this.fill(n, seen(n), m.map(v => v / n.span), 1e9)) { this.drop(q); q = this.ring = n; this.next = null; this.other = true; } }
     let box = seen(q); gaps = 0; const whole = box[2] - box[0] < q.N && box[3] - box[1] < q.N, mids = m.map(v => v / q.span);
     if (!whole) { const o = mids.map(v => Math.floor(v - q.N / 2 + .5)); box = [o[0], o[1], o[0] + q.N - 1, o[1] + q.N - 1]; }
     if (!this.next) { gaps = this.fill(q, box, mids, 1e9); // then a row ahead on each side, a little at a time

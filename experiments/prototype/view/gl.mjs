@@ -8,6 +8,7 @@
 //  D  orbit-shaders.mjs LIGHTING: sunlight() blends two shadow maps. Mostly they are the near one and that of the whole place; while one light takes over from another they are the new and the old: see `One light for another` in index.mjs. The moving-sun pair and the map for burning buildings are gone.
 //  E  orbit-shaders.mjs LIGHTING: the sky light does the same with two volumes. Leaves that lie beyond both are a little darker, for no other tree shades them there.
 //  I  orbit-shaders.mjs RESOLVE: under a still camera a change of the scene is eased in over many frames: see soften() in stage.mjs.
+//  J  RESOLVE and the water's mirror look for the last picture in the part of its targets that held one, which is not all of them while it is kept: see keep.mjs.
 //  H  fbm and noise come from a picture each, a byte a texel instead of four: see programs() in orbit-shaders.mjs.
 //  G  The depth-only program knows how big a plant is and which of its leaves are out, as the picture does. show: see SORTS in orbit-shaders.mjs.
 //  F  PAINT does the same for stored colour and slope. Flowers have a map of their own, so slope takes four bytes, not eight.
@@ -98,11 +99,13 @@ float skyAt(vec3 p, vec3 n) { // E
 }
 `);
   f = swap(f, '  a *= grime(type, type == 15', '  if (type == 12) a *= mix(vec3(1.), vec3(.8, .82, .86), beyond);\n  a *= grime(type, type == 15');
+  if (f.includes('uniform float hasPast;')) f = swap(swap(swap(f, 'uniform float hasPast;', 'uniform float hasPast;\nuniform vec4 pastIn;\nuniform float upTo; // the top of the window: what stands beyond it is not mirrored, whether it is still there or not'), 'if (q.y > float(last.y)) break;', 'if (q.y > upTo) break;'), 'if (all(greaterThan(at, vec2(0.))) && all(lessThan(at, vec2(1.)))) seen', 'if (all(greaterThan(at, pastIn.xy)) && all(lessThan(at, pastIn.zw))) seen'); // J
   return swap(f, 'volSky(sk, ok, lo, sz, p + n * cell * .6, n));', 'skyAt(p, n));');
 };
 
 const easing = f => { // I
-  f = swap(f, 'uniform float weight;', 'uniform float weight;\nuniform vec2 soften; // how much to keep, and how far from what lies round about the average may be');
+  f = swap(f, 'if (all(greaterThan(at, vec2(0.))) && all(lessThan(at, size))) {', 'if (all(greaterThan(at, held.xy)) && all(lessThan(at, held.zw))) {'); // J
+  f = swap(f, 'uniform float weight;', 'uniform float weight;\nuniform vec4 held;\nuniform vec2 soften; // how much to keep, and how far from what lies round about the average may be');
   return swap(f, '      now = mix(now, clamp(past(at)', '      if (soften.x > 0. && travel < .02) { keep = max(weight, soften.x); limit = max(limit, soften.y); }\n      now = mix(now, clamp(past(at)');
 };
 
