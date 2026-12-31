@@ -87,6 +87,8 @@ export class Town {
     g.country ??= new Country(g); g.country.middle ??= this.origin; g.country.home ??= place; g.country.follow(world);
     if (g.country.data) this.join();
   }
+  // What looks different since the last picture, as boxes in this place's frame, for whoever keeps pictures: see keep.mjs. Nobody listens before the first picture of the place.
+  news = null; tell(lo, hi) { this.news?.push([lo, hi]); if (this.news?.length > 400) this.news.length = 400; }
   // Once a frame, drawn or not. Says whether there is something new to see.
   hung = 0; settle() { this.hung = 0; if (this.more) { this.more = false; this.settle(); return true; } const c = this.origin && this.g.country; if (!c) return false; c.home = this.place; /* the one being drawn, not one that is still coming */ c.look(); if (c.data && c.data !== this.country) this.join(); if (!this.country || this.known === c.version) return false; this.census(); return true; }
   join() {
@@ -120,13 +122,13 @@ export class Town {
       if (m.parts) { if (!(out(lo[0], lo[1]) && out(hi[0], hi[1]) && (hi[0] < box[0] || lo[0] > box[2] || hi[1] < box[1] || lo[1] > box[3]))) { runs = []; for (const [first, n, x, y] of m.parts) if (out(x - origin[0], y - origin[1])) { const r = runs.at(-1); r && r[0] + r[1] === first ? r[1] += n : runs.push([first, n]); } if (!runs.length) continue; } }
       else if (!m.place && !out((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2)) continue;
       const no = this.free.pop() ?? this.count++; if (no >= MOST) throw Error('Too many objects for region');
-      this.table.set([pos[0], pos[1], pos[2], m.id ? OWN + ownNumber(m.id) : 0], no * 4); this.distant.push({ m, lo, hi, no, pos, runs, first: this.rows0, mesh: null });
+      this.table.set([pos[0], pos[1], pos[2], m.id ? OWN + ownNumber(m.id) : 0], no * 4); this.distant.push({ m, lo, hi, no, pos, runs, first: this.rows0, mesh: null }); this.tell(lo, hi);
     }
-    for (const b of was.values()) { this.unhang(b); this.free.push(b.no); }
+    for (const b of was.values()) { this.tell(b.lo, b.hi); this.unhang(b); this.free.push(b.no); }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.mats.tex); this.g.send(0, 0, 1020, TABLE, gl.RGBA, gl.FLOAT, this.table);
   }
   // A few of them a frame, or the first sight of the country holds up the picture.
-  hang(b, all) { if (!all && this.hung++ > 14) { this.more = true; return null; } const { g } = this, gl = g.gl, m = b.m; m.gpu ||= g.country.upload(m); const c = this.herd(m.gpu, m.gpu.n, true); gl.bindBuffer(gl.ARRAY_BUFFER, c.at); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.pos), gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, c.ids); gl.bufferData(gl.ARRAY_BUFFER, new Uint32Array([b.no]), gl.STATIC_DRAW); c.count = 1; return b.mesh = c; }
+  hang(b, all) { if (!all && this.hung++ > 14) { this.more = true; this.tell(b.lo, b.hi); return null; } const { g } = this, gl = g.gl, m = b.m; m.gpu ||= g.country.upload(m); const c = this.herd(m.gpu, m.gpu.n, true); gl.bindBuffer(gl.ARRAY_BUFFER, c.at); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.pos), gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, c.ids); gl.bufferData(gl.ARRAY_BUFFER, new Uint32Array([b.no]), gl.STATIC_DRAW); c.count = 1; return b.mesh = c; }
   unhang(b) { const c = b.mesh, gl = this.g.gl; if (!c) return; gl.deleteBuffer(c.at); gl.deleteBuffer(c.ids); gl.deleteVertexArray(c.vao); b.mesh = null; }
 
   // Outside the bake use 128 m patches. The cap is independent of distance
@@ -184,8 +186,9 @@ export class Town {
   // The speed is the camera's own (g.country.eye). Not that of ppm, which counts the pixels of the picture as it is drawn: that leaps by a third when a movement begins and the picture is drawn smaller, and a whole wood would flip at a step nobody zoomed through.
   hurried(ppm) { const u = Math.log(this.g.country?.eye?.[2] ?? ppm), ms = Math.max(1, Math.min(50, this.clock - (this.zoomAt ?? -1e9))), now = this.clock !== this.zoomAt; if (now) { this.pace = (this.pace || 0) + ((u - (this.zoom ?? u)) / ms * 1000 - (this.pace || 0)) * (1 - Math.exp(-ms / 25)) /* one notch of a wheel stays below QUICK */; this.zoom = u; this.zoomAt = this.clock; if (Math.abs(this.pace) > QUICK) this.quickAt = this.clock; } return this.clock - (this.quickAt ?? -1e9) < 250; }
   // Which weight each model of tree is drawn with, once a frame. stand: 0 to 3, a whole number but while it changes. Whoever is far behind, after a quick zoom, hurries, or heavy trees would be drawn from far off.
+  // astir: some model stands elsewhere than in the picture before, or is still on its way. Its trees are all over the picture, so whoever keeps pictures draws this one whole: see work() in stage.mjs.
   zoomed(ppm) {
-    const u = Math.log(ppm), hurry = this.hurried(ppm); this.evens = evenAt(u); let i = 0; for (const q of this.plants) { if (!q.weights) continue; const to = this.forced ?? levelAt(u, momentOf(i++)); if (q.stand === undefined || this.forced !== undefined) q.stand = to; const d = to - q.stand; if (!d) continue; if (hurry) { q.stand = to; this.more = true; continue; }
+    const u = Math.log(ppm), hurry = this.hurried(ppm); this.evens = evenAt(u); this.astir = false; let i = 0; for (const q of this.plants) { if (!q.weights) continue; const to = this.forced ?? levelAt(u, momentOf(i++)); if (q.stand === undefined || this.forced !== undefined) q.stand = to; const d = to - q.stand; if (!d) continue; this.astir = true; if (hurry) { q.stand = to; this.more = true; continue; }
       const step = this.beat / MELTS * Math.max(1, Math.abs(d)); q.stand = Math.abs(d) > 1.3 ? to - 1.3 * Math.sign(d) : Math.abs(d) <= step ? to : q.stand + Math.sign(d) * step; this.more = true; }
   }
   // The trees of one model, n of them from the given place in the lists: on the list as ever, or, while they change, among the mixed with both weights.
@@ -231,10 +234,14 @@ export class Town {
   // A building: made ready first, and only then put in or taken out, which costs nothing.
   make(id, m) { peopled(m.mats, this.kitOf(id)); const no = this.free.pop() ?? this.count++; if (no >= MOST) throw Error('more buildings in this place than the renderer can number'); const b = { id, no, F: m.F, lo: [m.lo[0], m.lo[1], m.lo[2] + m.F], hi: [m.hi[0], m.hi[1], m.hi[2] + m.F], full: m.buf, tris: m.n / 3, shape: m.block, smoke: m.smoke || [], wet: watery(m.mats), foot: m.foot, slabs: m.slabs, stand: m.stand, near: null, used: 0 }, p = [...[0, 1].map(k => Math.round((m.lo[k] + m.hi[k]) / 16) * 8), m.F, id == null ? 0 : OWN + ownNumber(id)] /* the table says where its patterns are counted from: a spot near its middle, not the place's corner, or courses of brick would blur. The mesh itself stands at 0, 0, F */, G = this.g.gl;
     try { b.first = this.paint(centred(m.mats, p)); } catch (e) { this.free.push(no); throw e; } b.rows = m.mats.length / 4080; this.table.set(p, no * 4); G.bindTexture(G.TEXTURE_2D, this.mats.tex); this.g.send(no % 1020, no / 1020 | 0, 1, 1, G.RGBA, G.FLOAT, new Float32Array(p)); try { b.far = this.one(m.far, b); b.block = this.one(m.block, b); } catch (e) { this.drop(b); throw e; } return b; }
-  add(b) { this.items.set(b.id, b); this.order.push(b); this.version++; }
-  remove(b) { const i = this.order.indexOf(b); if (this.items.get(b.id) === b) this.items.delete(b.id); if (i >= 0) this.order.splice(i, 1); /* -1 would take out the last one, whichever that is */ this.version++; }
+  add(b) { this.tell(b.lo, b.hi); this.items.set(b.id, b); this.order.push(b); this.version++; }
+  remove(b) { this.tell(b.lo, b.hi); const i = this.order.indexOf(b); if (this.items.get(b.id) === b) this.items.delete(b.id); if (i >= 0) this.order.splice(i, 1); /* -1 would take out the last one, whichever that is */ this.version++; }
   // Taken out of the record's list, but still going out of the picture. now: when the picture was drawn that showed it last.
   leaving = []; leave(b, now) { b.left = now; this.leaving.push(b); this.more = true; }
+  // Once a picture, before anything is drawn for the eye, however many areas it is drawn in. least: metres that can just be seen.
+  tick(least) { this.beat = Math.max(0, Math.min(100, (this.clock || 0) - (this.drawnAt ?? this.clock ?? 0))); /* the page's frames and our own go by clocks a few milliseconds apart: a step back would send a tree below its first level */ this.drawnAt = this.clock; this.zoomed(1.1 / least); if (this.leaving.length) this.leaving = this.leaving.filter(b => { if (this.clock - b.left < LASTS) return true; this.tell(b.lo, b.hi); this.drop(b); return false; }); }
+  // The buildings in sight that are on their way from one model to another, or in or out: how far each has got now.
+  going(M, kind) { for (const L of [this.order, this.leaving]) for (const b of L) { if (!b.near && !b.fineness && b.came === undefined && b.left === undefined || !meets(b, M, ALL)) continue; const was = b.fineness, f = this.fine(b, kind), young = b.left !== undefined || b.came !== undefined && this.clock - b.came < LASTS; if (young) this.more = true; if (young || b.came !== undefined || was !== undefined && was !== f) this.tell(b.lo, b.hi); if (!young) b.came = undefined; } }
   // How much of a building's full model shows, 0 to 1: it follows what there is and what is wanted.
   fine(b, kind) { const to = kind === 'near' && b.near ? 1 : 0; if (b.fineness === undefined || !b.near) return b.fineness = to; if (b.fineness !== to) { const d = this.beat / LASTS; b.fineness = to ? Math.min(1, b.fineness + d) : Math.max(0, b.fineness - d); this.more = true; } return b.fineness; }
   drop(b) { for (const k of ['near', 'far', 'block']) if (b[k]) this.scrap(b[k]); this.free.push(b.no); this.freeRows.push([b.first / 340, b.rows]); }
@@ -261,7 +268,7 @@ export class Town {
     }
     if (held + upload.reduce((n,b) => n + b.full.byteLength, 0) > cap) {
       for (const b of cold.sort((a,b) => a.used - b.used)) {
-        this.scrap(b.near); b.near = null;
+        if (b.fineness) this.tell(b.lo, b.hi); this.scrap(b.near); b.near = null;
       }
     }
     for (const b of upload) {
@@ -273,7 +280,7 @@ export class Town {
         c.used = now;
         if (!c.near) {
           if (most-- <= 0) { ready = false; break; }
-          c.near = this.sheet(c.x, c.y, 1);
+          c.near = this.sheet(c.x, c.y, 1); this.tell(c.lo, c.hi);
         }
       } else if (c.near && now - c.used > 3000) {
         this.g.gl.deleteVertexArray(c.near.vao); this.g.gl.deleteBuffer(c.near.vbo);
@@ -283,13 +290,13 @@ export class Town {
     return ready;
   }
   // From far off nobody needs the full buildings: hand back the room they take, a few a frame, for the wide rings of ground want it.
-  unwant(most = 10) { for (const b of this.order) if (b.near) { this.scrap(b.near); b.near = null; if (--most <= 0) return; } }
+  unwant(most = 10) { for (const b of this.order) if (b.near) { if (b.fineness) this.tell(b.lo, b.hi); this.scrap(b.near); b.near = null; if (--most <= 0) return; } }
   // Draw all that shows in part of a projection. kind: near, far or block. p: a program that wants material numbers, or none for depth alone. swap: { out, put }, buildings to leave out or add, for light worked out before a change is made.
   draw(M, rect, kind, { p, swap, least = 0, only, around, look, still = 0, bare, mid = [0, 0, 0] } = {}) {
-    const g = this.g, G = g.gl, prog = p || g.depthP; G.useProgram(prog); G.uniformMatrix4fv(prog.u.M.l, false, M); G.uniform1fv(prog.u.show.l, g.show); if (look) { G.uniform3fv(prog.u.midst.l, this.midst = mid); G.uniform3fv(prog.u.look.l, look); G.uniform1f(prog.u.still.l, still); } G.activeTexture(G.TEXTURE15); G.bindTexture(G.TEXTURE_2D, g.cluster.tex); G.uniform1i(prog.u.clusterT.l, 15); G.activeTexture(G.TEXTURE0); let tris = 0, buildings = 0; const one = (m, f, side) => { if (side) G.uniform3f(p.u.morph.l, forOne(f), side, RUSH); g.draw(m); tris += m.n / 3; };
-    const house = b => { buildings++; if (!p) return one(b[kind] || b.far); G.uniform1i(p.u.first.l, b.first); const f = this.fine(b, kind), age = b.left !== undefined ? 1 - (this.clock - b.left) / LASTS : b.came === undefined ? 1 : (this.clock - b.came) / LASTS; if (age >= 1) b.came = undefined; else this.more = true;
+    const g = this.g, G = g.gl, prog = p || g.depthP; G.useProgram(prog); G.uniformMatrix4fv(prog.u.M.l, false, M); G.uniform1fv(prog.u.show.l, g.show); if (!p) G.uniform2fv(prog.u.grain.l, M.grain); if (look) { G.uniform3fv(prog.u.midst.l, this.midst = mid); G.uniform3fv(prog.u.look.l, look); G.uniform1f(prog.u.still.l, still); } G.activeTexture(G.TEXTURE15); G.bindTexture(G.TEXTURE_2D, g.cluster.tex); G.uniform1i(prog.u.clusterT.l, 15); G.activeTexture(G.TEXTURE0); let tris = 0, buildings = 0; const one = (m, f, side) => { if (side) G.uniform3f(p.u.morph.l, forOne(f), side, RUSH); g.draw(m); tris += m.n / 3; };
+    const house = b => { buildings++; if (!p) return one(b[kind] || b.far); G.uniform1i(p.u.first.l, b.first); const f = b.fineness ?? (kind === 'near' && b.near ? 1 : 0), age = b.left !== undefined ? 1 - (this.clock - b.left) / LASTS : b.came === undefined ? 1 : (this.clock - b.came) / LASTS;
       if (age < 1) one(f > .5 ? b.near : b.far, Math.max(0, b.left !== undefined ? 1 - age : age), b.left !== undefined ? -1 : 1); else if (f > 0 && f < 1) { one(b.far, f, -1); one(b.near, f, 1); } else return one(f ? b.near : b.far); G.uniform3f(p.u.morph.l, 0, 0, 1); };
-    if (p) { this.beat = Math.max(0, Math.min(100, (this.clock || 0) - (this.drawnAt ?? this.clock ?? 0))); /* the page's frames and our own go by clocks a few milliseconds apart: a step back would send a tree below its first level */ this.drawnAt = this.clock; G.uniform3f(p.u.morph.l, 0, 0, 1); G.uniform2f(p.u.even.l, 1, 1); this.zoomed(1.1 / least); if (this.leaving.length) this.leaving = this.leaving.filter(b => { if (this.clock - b.left < LASTS) return true; this.drop(b); return false; }); if (only !== 'plants') for (const b of this.leaving) if (meets(b, M, rect)) house(b); }
+    if (p) { G.uniform3f(p.u.morph.l, 0, 0, 1); G.uniform2f(p.u.even.l, 1, 1); if (only !== 'plants') for (const b of this.leaving) if (meets(b, M, rect)) house(b); }
     if (only !== 'plants') { for (const b of this.order) if (!swap?.out?.includes(b) && meets(b, M, rect)) house(b); for (const b of swap?.put || []) if (meets(b, M, rect)) house(b); if (p) this.onBare(bare || p, prog, M, look); for (const c of this.cells) if (meets(c, M, rect)) { const m = kind === 'near' && c.near || c.far; g.draw(m); tris += m.n / 3; } if (p) G.useProgram(prog); }
     if (this.country && around && only !== 'plants') tris += this.countryside(M, rect, p, around, least ? 1.1 / least : 0, kind, bare, look);
     const seen = [], list = [], mixed = []; for (const s of this.squares.values()) if (meets(s, M, rect)) seen.push(s); if (look) { const near = s => (s.lo[0] + s.hi[0]) * look[0] + (s.lo[1] + s.hi[1]) * look[1]; seen.sort((a, b) => near(a) - near(b)); } // nearest first, so that what is behind is left out early
@@ -317,7 +324,7 @@ export class Town {
   }
 
   // Hide or bring back the plants inside a shape: nobody builds round a hedge. They sink out of sight, so nothing has to be sorted again.
-  clearPlants(poly, hide) { const G = this.g.gl; let n = 0; const X = poly.map(p => p[0]), Y = poly.map(p => p[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y); for (const s of this.squares.values()) { if (s.lo[0] > x1 || s.hi[0] < x0 || s.lo[1] > y1 || s.hi[1] < y0) continue; for (const [m, [from, count]] of s.runs) { const q = this.plants[m]; for (let i = from; i < from + count; i++) { const x = q.spots[i * 4], y = q.spots[i * 4 + 1], z = q.spots[i * 4 + 2], down = z < -5000; if (down === hide || !within(poly, x, y)) continue; this.lit = null; q.spots[i * 4 + 2] = z + (hide ? -1e4 : 1e4); n++; } } } if (n) this.version++; return n; }
+  clearPlants(poly, hide) { const G = this.g.gl; let n = 0, low = 1e9, top = -1e9; const X = poly.map(p => p[0]), Y = poly.map(p => p[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y); for (const s of this.squares.values()) { if (s.lo[0] > x1 || s.hi[0] < x0 || s.lo[1] > y1 || s.hi[1] < y0) continue; for (const [m, [from, count]] of s.runs) { const q = this.plants[m]; for (let i = from; i < from + count; i++) { const x = q.spots[i * 4], y = q.spots[i * 4 + 1], z = q.spots[i * 4 + 2], down = z < -5000; if (down === hide || !within(poly, x, y)) continue; this.lit = null; low = Math.min(low, down ? z + 1e4 : z); top = Math.max(top, (down ? z + 1e4 : z) + q.size * BIGGEST); q.spots[i * 4 + 2] = z + (hide ? -1e4 : 1e4); n++; } } } if (n) { this.version++; this.tell([x0 - 8, y0 - 8, low - 1], [x1 + 8, y1 + 8, top]); } return n; }
   // Change what the ground is used for inside a plot: 25 cm uses, and the 1 m distance to the nearest wall. Returns the box that changed.
   plough(poly, { use, foot, slabs } = {}) {
     const { GI, GX, M, F, mw, mh } = this.ground, g = this.g, G = g.gl, X = poly.map(p => p[0]), Y = poly.map(p => p[1]), pad = foot ? 6 : 1, box = [Math.min(...X) - pad, Math.min(...Y) - pad, Math.max(...X) + pad, Math.max(...Y) + pad], q = GX[3];

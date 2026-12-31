@@ -13,7 +13,7 @@ const V = '#version 300 es\nprecision highp float; precision highp int;\n', FS =
 const DIRS = 64, BATCH = 4, DIR = Array.from({ length: DIRS }, (_, i) => { const z = (i + .5) / DIRS, q = Math.sqrt(1 - z * z), a = i * 2.399963; return [Math.cos(a) * q, Math.sin(a) * q, z]; }); // as HEMI in gpu.mjs
 const unit = a => { const l = Math.hypot(...a); return a.map(v => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 // Looking from direction d over a square of half width R, moved so that its texels fall on the same spots of the land wherever the square is.
-function lightMat(d, c, R, Z, size) { const r = unit(Math.abs(d[2]) < .95 ? cross([0, 0, 1], d) : cross([0, 1, 0], d)), u = cross(d, r), t = 2 * R / size, a = Math.round(dot(r, c) / t) * t, b = Math.round(dot(u, c) / t) * t; return [r[0] / R, u[0] / R, -d[0] / Z, 0, r[1] / R, u[1] / R, -d[1] / Z, 0, r[2] / R, u[2] / R, -d[2] / Z, 0, -a / R, -b / R, dot(d, c) / Z, 1]; }
+function lightMat(d, c, R, Z, size) { const r = unit(Math.abs(d[2]) < .95 ? cross([0, 0, 1], d) : cross([0, 1, 0], d)), u = cross(d, r), t = 2 * R / size, a = Math.round(dot(r, c) / t) * t, b = Math.round(dot(u, c) / t) * t, q = 2 * Z / 65535, e = Math.round(dot(d, c) / q) * q; /* and its depths, which have 16 bits, or the stripes of a low sun would lie elsewhere in the next map */ const M = [r[0] / R, u[0] / R, -d[0] / Z, 0, r[1] / R, u[1] / R, -d[1] / Z, 0, r[2] / R, u[2] / R, -d[2] / Z, 0, -a / R, -b / R, e / Z, 1]; M.grain = [a, b].map(v => Math.round(v / t) - size / 2); return M; }
 
 export const programs = g => g.scratch('light programs', () => ({
   add: g.prog(FS, F + `uniform sampler2DArrayShadow sky; uniform mat4 LM[${BATCH}]; uniform vec3 LD[${BATCH}], lo; uniform float cell, slice; out vec4 o;
@@ -40,7 +40,7 @@ export class Quick {
   draw(town, sun, at, R) { const gl = this.g.gl, S = this.size, Z = R * 1.3 + 200; this.sunM = lightMat(sun, at, R, Z, S); this.sunBias = Math.max(.15, 2.4 * R / S) / (2 * Z);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.sunF); gl.viewport(0, 0, S, S); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); lean(gl, sun); town.draw(this.sunM, ALL, 'block', { around: [at[0], at[1], R + 60] }); gl.disable(gl.POLYGON_OFFSET_FILL); return this; }
   // The same in strips, for a map that is meant to stay: shadows for the widest views, which run far past any place's own light.
-  *build(town, sun, at, R) { const gl = this.g.gl, S = this.size, Z = R * 1.25 + 200, rows = 8; Object.assign(this, { at: [...at], R, sun, leafy: this.g.leafy, sunM: lightMat(sun, at, R, Z, S), sunBias: 1.5 * R / S / Z });
+  *build(town, sun, at, R) { const gl = this.g.gl, S = this.size, Z = R * 1.25 + 200, rows = 24; Object.assign(this, { at: [...at], R, sun, leafy: this.g.leafy, sunM: lightMat(sun, at, R, Z, S), sunBias: 1.5 * R / S / Z });
     for (let q = 0; q < rows; q++) { yield 'wide'; const y0 = Math.floor(S * q / rows), y1 = Math.floor(S * (q + 1) / rows); gl.bindFramebuffer(gl.FRAMEBUFFER, this.sunF); gl.viewport(0, 0, S, S); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, S, y1 - y0); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); lean(gl, sun); town.draw(this.sunM, [-1, y0 / S * 2 - 1, 1, y1 / S * 2 - 1], 'far', { around: [at[0], at[1], R + 60] }); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.POLYGON_OFFSET_FILL); } return this; }
   // Its sunT, sunM and sunBias stand in for those of a light set: see lights() in index.mjs.
   get parts() { return [this.sunF, this.sunT]; }
@@ -65,11 +65,14 @@ export class Light {
     }
     this.leafy = g.leafy; this.bare = g.bare; const mid = this.mid = [at[0], at[1], z];
     this.around = [at[0], at[1], R + 100];
-    this.sunR = R * 1.12; const Z = this.sunZ = this.sunR * 1.15 + 160; this.sunM = lightMat(sun, mid, this.sunR, Z, sunSize); this.sunT = g.tex(sunSize, sunSize, gl.DEPTH_COMPONENT16, 0, true); this.sunF = g.fbo([], this.sunT); this.sunBias = Math.max(.08, 2.4 * this.sunR / sunSize) / (2 * Z);
+    this.sunR = R * 1.12; const Z = this.deep(sun); this.sunM = lightMat(sun, mid, this.sunR, Z, sunSize); this.sunT = g.tex(sunSize, sunSize, gl.DEPTH_COMPONENT16, 0, true); this.sunF = g.fbo([], this.sunT); this.sunBias = this.slack(Z);
     this.skyR = R * 1.45 + 12; this.LM = DIR.map(d => lightMat(d, mid, this.skyR, this.skyR + 160, skySize));
     const o = [0, 1].map(k => Math.floor((at[k] - R) / cell) - 1), n = [0, 1].map(k => Math.ceil((at[k] + R) / cell) + 1 - o[k]); o.push(Math.floor((low - 2) / cell) - 1); n.push(Math.ceil(top / cell) + 1 - o[2]); this.n = n; this.lo = o.map(v => v * cell); this.sz = n.map(v => v * cell); this.t = g.tex(n[0], n[1], gl.RGBA16F, n[2], true); this.k = g.tex(n[0], n[1], gl.R8, n[2], true);
     this.bytes = sunSize ** 2 * 2 + n[0] * n[1] * n[2] * 9;
   }
+  // How far the sun's map reaches towards the sun and away from it. Under a low sun shadows are long, and whatever throws one into this light has to be in the map: or each new light round the camera would bring some shadows and drop others. Above 8 degrees it is what it always was.
+  deep(sun) { return this.sunR * 1.15 + Math.max(160, Math.min(420, 22 * Math.hypot(sun[0], sun[1]) / Math.max(.02, sun[2]))); }
+  slack(Z) { return Math.max(.08, 2.4 * this.sunR / this.sunSize) / (2 * Z); }
   *build() { yield* this.sunlight(ALL); this.whole = yield* this.sky([0, 0, 0], this.n, null, this); return this; }
 
   // Which boxes of a change matter here at all?
@@ -80,12 +83,12 @@ export class Light {
     const g = this.g, gl = g.gl, S = this.sunSize, r = rect.map((v, i) => i < 2 ? Math.max(-1, v) : Math.min(1, v)); if (r[0] >= r[2] || r[1] >= r[3]) return; const px = [Math.max(0, Math.floor((r[0] * .5 + .5) * S) - 1), Math.max(0, Math.floor((r[1] * .5 + .5) * S) - 1), Math.min(S, Math.ceil((r[2] * .5 + .5) * S) + 1), Math.min(S, Math.ceil((r[3] * .5 + .5) * S) + 1)];
     // In strips, so that a whole map can be spread over frames.
     const rows = rect === ALL ? 6 : 1; for (let q = 0; q < rows; q++) { const y0 = px[1] + Math.floor((px[3] - px[1]) * q / rows), y1 = px[1] + Math.floor((px[3] - px[1]) * (q + 1) / rows); if (rect === ALL) yield 'sun';
-      gl.bindFramebuffer(gl.FRAMEBUFFER, to.sunF); gl.viewport(0, 0, S, S); gl.enable(gl.SCISSOR_TEST); lean(gl, to.sun); gl.scissor(px[0], y0, px[2] - px[0], y1 - y0); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); this.town.draw(to.sunM, [px[0] / S * 2 - 1, y0 / S * 2 - 1, px[2] / S * 2 - 1, y1 / S * 2 - 1], this.kind, { swap, around: this.around }); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.POLYGON_OFFSET_FILL); }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, to.sunF); gl.viewport(0, 0, S, S); gl.enable(gl.SCISSOR_TEST); lean(gl, to.sun); gl.scissor(px[0], y0, px[2] - px[0], y1 - y0); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); this.town.draw(to.sunM, [px[0] / S * 2 - 1, y0 / S * 2 - 1, px[2] / S * 2 - 1, y1 / S * 2 - 1], this.kind, { swap, around: [this.around[0], this.around[1], this.around[2] + this.deep(to.sun) - this.sunR * 1.15 - 160] }); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.POLYGON_OFFSET_FILL); }
   }
   // Turn the whole set to another sun. Beside the old map if that is on show, so nothing changes until the new one is whole; over it if something else is standing in.
   *turn(sun, over) {
-    const { g } = this, was = { sunT: this.sunT, sunF: this.sunF }, M = lightMat(sun, this.mid, this.sunR, this.sunZ, this.sunSize), t = over ? this : { sunT: null }; let done = false;
-    if (over) { this.sun = null; this.sunM = M; } else { t.sunM = M; t.sunT = g.tex(this.sunSize, this.sunSize, g.gl.DEPTH_COMPONENT16, 0, true); t.sunF = g.fbo([], t.sunT); }
+    const { g } = this, was = { sunT: this.sunT, sunF: this.sunF }, Z = this.deep(sun), M = lightMat(sun, this.mid, this.sunR, Z, this.sunSize), t = over ? this : { sunT: null }; let done = false;
+    if (over) { this.sun = null; this.sunM = M; this.sunBias = this.slack(Z); } else { t.sunM = M; t.sunBias = this.slack(Z); t.sunT = g.tex(this.sunSize, this.sunSize, g.gl.DEPTH_COMPONENT16, 0, true); t.sunF = g.fbo([], t.sunT); }
     try { yield* this.sunlight(ALL, null, { sun, ...(over ? { sunM: M, sunF: this.sunF } : t) }); done = true; } finally { if (!done && !over) g.free(t.sunF, t.sunT); }
     this.sun = sun; this.leafy = g.leafy; if (!over) { Object.assign(this, t); g.toss(was.sunF, was.sunT); }
   }
@@ -134,7 +137,7 @@ const RINGS = [[75, .25], [110, .25], [165, .25], [250, .25], [375, .5], [620, .
 const mod = (a, n) => (a % n + n) % n;
 
 export class Land {
-  constructor(g, p) { Object.assign(this, { g, p, town: null, country: null, ring: null, next: null, rested: 0, last: 0, slow: 16 }); g.land = this; }
+  constructor(g, p) { Object.assign(this, { g, p, town: null, country: null, ring: null, next: null, rested: 0, last: 0, slow: 16, news: [], other: false }); g.land = this; }
 
   make(k, across) { // across: pixels from the middle of the picture to its corner, so across / R is pixels a metre at the ring's widest use
     const { g } = this, gl = g.gl, [R, step] = RINGS[k], N = Math.ceil(2 * R / (T * step)) + 2, side = N * T, most = Math.min(5120, gl.getParameter(gl.MAX_TEXTURE_SIZE)); // 105 MB of colour at the very most
@@ -171,7 +174,7 @@ export class Land {
     else if (this.town !== town) { this.forget(was, true); this.forget(box, true); } // what is there will do until it is painted again
     else if (this.country) this.forget([-1e9, -1e9, 1e9, 1e9], true); // drawn again, with a road or a field changed
     else { const [a, b, c, d] = box, e = [-1e9, -1e9, 1e9, 1e9]; for (const q of [[e[0], e[1], a, e[3]], [c, e[1], e[2], e[3]], [e[0], e[1], e[2], b], [e[0], d, e[2], e[3]]]) this.forget(q, true); } // what is there will do for a moment
-    Object.assign(this, { town, at, box, region: !!town.origin, country: town.country || null });
+    this.other = true; Object.assign(this, { town, at, box, region: !!town.origin, country: town.country || null });
   }
 
   // Paint relief, slope and colour for a piece of land into whatever is bound. mapAt: the corner in the shared frame, and metres a texel.
@@ -188,6 +191,8 @@ export class Land {
       gl.scissor(x, y, w, h);
     }
   }
+  // news: the boxes of the tiles painted, in the place's frame. other: the whole ring is another one, or drawn from other maps. stage.mjs reads both and wipes them.
+  told(r, i, j) { if (r !== this.ring || !this.town) return; const m = 2 * r.step, S = r.span, lo = [i * S - this.at[0] - m, j * S - this.at[1] - m], hi = [lo[0] + S + 2 * m, lo[1] + S + 2 * m]; let a = 1e9, b = -1e9; for (let u = 0; u <= 4; u++) for (let v = 0; v <= 4; v++) { const z = this.town.height(lo[0] + (hi[0] - lo[0]) * u / 4, lo[1] + (hi[1] - lo[1]) * v / 4); a = Math.min(a, z); b = Math.max(b, z); } const e = 1 + (b - a) * .15; this.news.push([[...lo, a - e], [...hi, b + e + 1.5]]); }
   tile(r, i, j) {
     const { g, p } = this, gl = g.gl, W = T + 2 * RIM, X = mod(i, r.N) * T, Y = mod(j, r.N) * T, slot = mod(j, r.N) * r.N + mod(i, r.N);
     const s = g.scratch('relief block', () => { const tex = f => g.tex(W, W, f, 0, true), c = tex(gl.RGBA8), h = tex(gl.R32F), tilt = tex(gl.RG16F), colour = tex(gl.RGBA8), bloom = tex(gl.R8), sort = tex(gl.R8), t = tex(gl.RGBA8); const whole = g.tex(W, W, gl.RGBA32UI); return { c, h, tilt, colour, bloom, sort, t, whole, f: g.fbo([c, h, tilt, colour, bloom, sort]), fw: g.fbo([whole]), fh: g.fbo([h]), fs: g.fbo([c, null, tilt, colour, bloom, sort]), fc: g.fbo([c]), ft: g.fbo([t]) }; });
@@ -198,7 +203,7 @@ export class Land {
     gl.bindFramebuffer(gl.FRAMEBUFFER, s.f); gl.activeTexture(gl.TEXTURE0);
     [r.cover, r.height, r.tilt, r.f === 1 && r.colour, r.bloom, r.sort].forEach((t, k) => { if (!t) return; gl.readBuffer(gl.COLOR_ATTACHMENT0 + k); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, X, Y, RIM, RIM, T, T); });
     if (r.fine) { const n = T * r.f, pace = r.step / r.f, x = X * r.f, y = Y * r.f; gl.bindFramebuffer(gl.FRAMEBUFFER, r.fine); gl.viewport(x, y, n, n); gl.scissor(x, y, n, n); this.paint(p.mapColour, i * r.span - x * pace, j * r.span - y * pace, pace, [x, y, n, n]); }
-    gl.disable(gl.SCISSOR_TEST); r.slots[slot] = [i, j]; r.old.delete(slot); this.rested = 0; this.did++;
+    gl.disable(gl.SCISSOR_TEST); r.slots[slot] = [i, j]; r.old.delete(slot); this.rested = 0; this.did++; this.told(r, i, j);
   }
   // Paint the tiles missing from lo to hi, nearest first, until the allowance of texels is spent. Says how many are still missing.
   fill(r, [x0, y0, x1, y1], [mx, my], most) {
@@ -217,18 +222,19 @@ export class Land {
 
   // Once a frame, before anything is drawn: what the camera needs, and the uniforms that find it.
   // opening: nobody is watching yet, so more at a time; index.mjs asks again until nothing is missing.
-  update(town, { right, up, fwd, ppm, mid }, w, h, opening) {
+  // beyond: how many pixels past the window will be drawn as well, left, below, right and above. It doesn't count for the size of the ring, or the ground would look different while the camera pans.
+  update(town, { right, up, fwd, ppm, mid }, w, h, opening, beyond = [0, 0, 0, 0]) {
     const { g } = this, gl = g.gl, now = performance.now(); if (now - this.last < 300) this.slow += (now - this.last - this.slow) * .1; this.last = now; this.rested++; this.did = 0;
     if (town !== this.town || (town.country || null) !== this.country) this.enter(town);
     // The land in view: the picture's corners run down the line of sight to the ground, and a little more for hills.
-    const lean = [0, 1].map(k => up[k] - fwd[k] * up[2] / fwd[2]), across = Math.hypot(w, h / fwd[2]) / 2, r = across / ppm, pad = 5 + r * .06, half = [0, 1].map(k => (Math.abs(right[k]) * w + Math.abs(lean[k]) * h) / 2 / ppm + pad), m = [mid[0] + this.at[0], mid[1] + this.at[1]];
-    const seen = q => [m[0] - half[0], m[1] - half[1], m[0] + half[0], m[1] + half[1]].map(v => Math.floor(v / q.span)), need = r + pad, last = RINGS.length - 1;
+    const lean = [0, 1].map(k => up[k] - fwd[k] * up[2] / fwd[2]), across = Math.hypot(w, h / fwd[2]) / 2, r = across / ppm, pad = 5 + r * .06, m = [mid[0] + this.at[0], mid[1] + this.at[1]], [l, b, r_, a] = beyond, half = [0, 1].map(k => (Math.abs(right[k]) * (w + l + r_) + Math.abs(lean[k]) * (h + a + b)) / 2 / ppm + pad), c = [0, 1].map(k => m[k] + (right[k] * (r_ - l) + lean[k] * (a - b)) / 2 / ppm);
+    const seen = q => [c[0] - half[0], c[1] - half[1], c[0] + half[0], c[1] + half[1]].map(v => Math.floor(v / q.span)), need = r + pad, last = RINGS.length - 1;
     const pick = () => { const k = RINGS.findIndex(q => q[0] >= need * 1.02); return k < 0 ? last : k; }, fits = q => q && (q.R >= need || q.k === last) && (q.k === 0 || need > RINGS[q.k - 1][0] * .8);
     // An allowance of texels: more when something shows without its tile, less when the card is falling behind.
-    const rough = this.rough(), ease = Math.max(.35, Math.min(1, 24 / this.slow)), alone = !town.origin; /* not: the country hasn't come yet. That painted a whole new ring in one frame. */ this.left = alone ? 1e9 : (g.late ? 3e4 : 4.2e5) * ease;
-    this.again = this.even ? this.hush ? 0 : g.late ? 1 : Math.max(1, Math.round(3 / (.6 + .15 * (this.next || this.ring || { f: 1 }).f ** 2))) : 1e9; /* tiles to paint over in this frame: 3 ms of them */ let q = this.ring, gaps = 0; if (!q) { q = this.ring = this.make(pick(), across); this.left = opening ? 1.6e6 : 1e9; } else if (opening) this.left = 1.6e6;
+    const had = this.country?.rough === true, rough = this.rough(), ease = Math.max(.35, Math.min(1, 24 / this.slow)), alone = !town.origin; /* not: the country hasn't come yet. That painted a whole new ring in one frame. */ this.left = alone ? 1e9 : (g.late ? 3e4 : 4.2e5) * ease;
+    this.again = this.even ? this.hush ? 0 : g.late ? 1 : Math.max(1, Math.round(3 / (.6 + .15 * (this.next || this.ring || { f: 1 }).f ** 2))) : 1e9; /* tiles to paint over in this frame: 3 ms of them */ let q = this.ring, gaps = 0; if (rough && !had) this.other = true; if (!q) { this.other = true; q = this.ring = this.make(pick(), across); this.left = opening ? 1.6e6 : 1e9; } else if (opening) this.left = 1.6e6;
     if (fits(q)) { if (this.next) { this.drop(this.next); this.next = null; } }
-    else { if (!fits(this.next)) { this.drop(this.next); this.next = this.make(pick(), across); } const n = this.next, step = n.begun = (n.begun || 0) + 1; /* the card wipes a new texture when it is first used: one or two of them a frame */ const wipe = L => { for (const t of L) { const f = g.fbo([t]); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.disable(gl.SCISSOR_TEST); gl.clearBufferfv(gl.COLOR, 0, new Float32Array(4)); gl.deleteFramebuffer(f); } }; if (!opening && step < 4) { gaps = 1; if (step === 2) wipe([n.colour]); if (step === 3) wipe([n.cover, n.height, n.tilt, n.bloom, n.sort]); } else if (!this.fill(n, seen(n), m.map(v => v / n.span), 1e9)) { this.drop(q); q = this.ring = n; this.next = null; } }
+    else { if (!fits(this.next)) { this.drop(this.next); this.next = this.make(pick(), across); } const n = this.next, step = n.begun = (n.begun || 0) + 1; /* the card wipes a new texture when it is first used: one or two of them a frame */ const wipe = L => { for (const t of L) { const f = g.fbo([t]); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.disable(gl.SCISSOR_TEST); gl.clearBufferfv(gl.COLOR, 0, new Float32Array(4)); gl.deleteFramebuffer(f); } }; if (!opening && step < 4) { gaps = 1; if (step === 2) wipe([n.colour]); if (step === 3) wipe([n.cover, n.height, n.tilt, n.bloom, n.sort]); } else if (!this.fill(n, seen(n), m.map(v => v / n.span), 1e9)) { this.drop(q); q = this.ring = n; this.next = null; this.other = true; } }
     let box = seen(q); gaps = 0; const whole = box[2] - box[0] < q.N && box[3] - box[1] < q.N, mids = m.map(v => v / q.span);
     if (!whole) { const o = mids.map(v => Math.floor(v - q.N / 2 + .5)); box = [o[0], o[1], o[0] + q.N - 1, o[1] + q.N - 1]; }
     if (!this.next) { gaps = this.fill(q, box, mids, 1e9); // then a row ahead on each side, a little at a time
