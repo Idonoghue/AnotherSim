@@ -41,7 +41,7 @@ export class Keep {
   constructor(T = {}) { this.T = { ...KEPT, ...T }; this.frame = 0; this.sample = { band: 0, strips: 0, patches: 0 }; this.drop(); }
   // Nothing is kept any more: other targets, another place. The next two pictures are whole, so that both sets of targets have been used before anything is copied from one to the other.
   drop() { this.from = null; this.whole = true; this.fresh = 2; this.samples = 0; this.begin(); }
-  begin() { this.at = [0, 0]; this.p = [0, 0]; this.speed = [0, 0]; this.rest = 0; this.strips = []; this.patches = []; this.news = []; this.asked = []; this.all = false; this.urgent = 0; this.row = null; this.missed = 0; }
+  begin() { this.at = [0, 0]; this.p = [0, 0]; this.speed = [0, 0]; this.rest = 0; this.strips = []; this.patches = []; this.news = []; this.asked = []; this.all = false; this.urgent = 0; this.row = null; this.missed = 0; this.moves = false; }
   // Something changed everywhere, a little: the band goes over all of it so many times, faster.
   hurry(times = 3) { this.urgent = Math.max(this.urgent, times); }
   // Something changed everywhere, and plainly: the next picture is whole.
@@ -76,6 +76,8 @@ export class Keep {
       for (const [k, s] of sides) { const i = s > 0 ? k + 2 : k, end = s > 0 ? Math.min(need[i] + lead[k], this.O[k] + size[k]) : Math.max(need[i] - lead[k], this.O[k]), r = [...V]; if (s > 0) { r[k] = V[i]; r[i] = end; } else { r[k + 2] = V[i]; r[i] = end; } if (!some(r)) continue; V[i] = end; this.strips.push({ r, n: 0, k, s }); }
     }
     this.strips = this.strips.filter(q => some(q.r = cut(q.r, V))); this.patches = this.patches.filter(q => some(q.r = cut(q.r, V)));
+    // Will everything be moved on in the next frame, if the camera goes on like this? index.mjs makes no light in it.
+    this.moves = [0, 1].some(k => { const v = Math.abs(this.speed[k]), s = this.speed[k] > 0; return v > .3 && (s ? V[k + 2] - need[k + 2] : need[k] - V[k]) - v < Math.min(v * T.early, lead[k] / 2) && (s ? this.O[k] + size[k] - need[k + 2] : need[k] - this.O[k]) - v < lead[k] / 2; });
     this.moved = !!moved; this.valid = V; const slip = [p[0] - at[0], p[1] - at[1]];
     if (moved) { // from here on everything is counted from where the camera is now
       const base = mid.map((v, i) => v - (right[i] * slip[0] + up[i] * slip[1]) / ppm), go = r => [r[0] - at[0], r[1] - at[1], r[2] - at[0], r[3] - at[1]]; moved.sink = dot(fwd, base.map((v, i) => v - F.mid[i])); moved.base = at; this.from = { ...F, mid: base }; this.O = [this.O[0] - at[0], this.O[1] - at[1]]; this.at = [0, 0]; this.p = [...slip];
