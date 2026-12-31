@@ -130,7 +130,8 @@ On the ASUS at 1080p, before the speed work, the graphics card took 23 to 59 ms 
 
 - Nothing rules it out. Water has to be drawn in every frame, and patches whose light, ground or buildings change have to be drawn again. Zooming and turning gain nothing.
 - With a sun that goes round, more must be drawn again. A quarter each frame still saves 37 to 49 %.
-- Still to do before it is built: the same timing on the ASUS. The trial is local, `4dea064`.
+- **On the ASUS it holds, but less at the size the user plays at.** With 1/16 drawn again it saves 37 to 70 % at 1920 x 1080, and 13 to 50 % in a window of 1280 x 631, where a panning frame falls from 18 to 24 ms to 12 to 16.5. Drawing 1/4 again saves only 1 to 33 % there. No seams or wrong colours were seen.
+- **To be built, after the work on the light.** Every separate small area costs that card a nearly fixed amount, so as few as possible in a frame. A running sun wants more drawn again than 1/16, so the two have to be tuned together on the ASUS. The trial is the branch `trial-reuse`.
 - Grass and ground at half the resolution: left out. It saves 1 to 3 ms and blurs the grass at rest.
 
 ## The web demo
