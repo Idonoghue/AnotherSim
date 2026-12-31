@@ -26,7 +26,7 @@ import type { Good, LandUse, Owner, Trade } from './goods';
 import type { Card } from './kit';
 import type { Event } from './month';
 import type { Region, Scenario } from './place';
-import type { Form, Job, Lamp, Material, Sign, Surface } from './time';
+import type { Form, Lamp, Material, Sign, Surface, Task, Timeline } from './time';
 import type { Id } from './world';
 
 export interface Pack {
@@ -50,9 +50,8 @@ export interface Pack {
   signs?: { [name: string]: Sign };
   lamps?: { [name: string]: Lamp };
   forms?: { [name: string]: Form };
-  /** Jobs and lines of your own. A line needs no more than its name. */
-  jobs?: { [name: string]: Job };
-  lines?: { [name: string]: { name?: string } };
+  jobs?: { [name: string]: Task };
+  timelines?: { [name: string]: Timeline };
   /** Events whose years and chance decide alone. Those with a `when` are files. */
   events?: { [name: string]: Event };
   regions?: { [name: string]: Region };

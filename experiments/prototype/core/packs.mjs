@@ -146,21 +146,26 @@ function join(L, scenario) {
       return name;
     };
   // 2. Every name in an entry becomes the whole name. Whoever wrote it decides where it is looked for
+  const whole = (kind, s, x, p) => {
+    if (s?.['#'])
+      return plain(x) ? Object.fromEntries(Object.entries(x).map(([id, n]) => [find(s['#'], id, p), n])) : x;
+    if (s?.['[]']) return Array.isArray(x) ? x.map(y => whole(kind, s['[]'], y, p)) : x;
+    if (s === 'same') return find(kind, x, p);
+    if (typeof s === 'string') {
+      const name = s
+        .split('|')
+        .filter(q => KINDS.includes(q))
+        .map(q => [q, find(q, x, p)])
+        .find(([q, id]) => has(q, id));
+      return name ? name[1] : x;
+    }
+    return plain(s) ? read(kind, x, p, s) : x;
+  };
   const read = (kind, e, p, shape = SHAPES[kind]) => {
     if (!plain(e) || !plain(shape)) return e;
-    const o = { ...e };
-    for (const k in o) {
-      const s = shape[k] ?? shape[k + '?'] ?? shape['*'];
-      if (s?.['#'] && plain(o[k]))
-        o[k] = Object.fromEntries(Object.entries(o[k]).map(([id, n]) => [find(s['#'], id, p), n]));
-      else if (s === 'same') o[k] = find(kind, o[k], p);
-      else if (typeof s === 'string') {
-        const kinds = s.split('|').filter(q => KINDS.includes(q)),
-          name = kinds.map(q => [q, find(q, o[k], p)]).find(([q, id]) => has(q, id));
-        if (name) o[k] = name[1];
-      } else if (plain(s) && !s['[]']) o[k] = read(kind, o[k], p, s);
-    }
-    return o;
+    return Object.fromEntries(
+      Object.entries(e).map(([k, x]) => [k, whole(kind, shape[k] ?? shape[k + '?'] ?? shape['*'], x, p)]),
+    );
   };
   for (const [kind, id, e, p] of raw) G[kind][id] = read(kind, e, p);
 
@@ -234,7 +239,8 @@ function join(L, scenario) {
     if (kind === 'kits' && !G.drawings[id]) drawn[id] = other;
     return (G[kind][id] = { ...like(kind, other, [...way, id]), ...own });
   };
-  for (const kind of ['goods', 'land', 'trades', 'kits']) for (const id in G[kind]) like(kind, id);
+  for (const kind of ['goods', 'land', 'trades', 'kits', 'surfaces', 'materials'])
+    for (const id in G[kind]) like(kind, id);
   for (const id in G.kits) {
     let k = id;
     while (!G.drawings[k] && drawn[k]) k = drawn[k];
@@ -288,11 +294,33 @@ function join(L, scenario) {
   for (const p of L) {
     const { say = {}, names = {}, voices = {}, formats, facts = [] } = p.words?.en || {},
       off = (at, found, want, help) => fault(p, 'words/en.json', [], { at, found, want, help });
-    Object.assign(words.say, say);
+    for (const [k, v] of Object.entries(say)) {
+      if (typeof v === 'string') words.say[k] = v;
+      else if (!Array.isArray(v) || v.some(q => typeof q?.say !== 'string'))
+        off(`say.${k}`, JSON.stringify(v), 'a sentence, or a list of { "say": "...", "years": { "from": 1925 } }', '');
+      else {
+        // Wordings are added to those there are. Each belongs to a timeline and has its window, as anything has
+        const had = words.say[k];
+        words.say[k] = [
+          ...(had === undefined ? [] : typeof had === 'string' ? [{ say: had }] : had),
+          ...v.map(q => ({ ...q, ...(q.timeline ? { timeline: find('timelines', q.timeline, p) } : {}) })),
+        ];
+        for (const q of v)
+          if (q.timeline && q.timeline !== 'any' && !has('timelines', find('timelines', q.timeline, p)))
+            off(
+              `say.${k}`,
+              `the timeline "${q.timeline}"`,
+              'the name of a timeline',
+              meant(q.timeline, Object.keys(G.timelines)),
+            );
+      }
+    }
     Object.assign(words.formats, formats);
     words.facts.push(...facts);
     for (const [k, text] of Object.entries(say))
-      for (const [, , as] of String(text).matchAll(/\{(\w+)(?::(\w+))?\}/g))
+      for (const [, , as] of (Array.isArray(text) ? text.map(q => q.say).join(' ') : String(text)).matchAll(
+        /\{(\w+)(?::(\w+))?\}/g,
+      ))
         if (as && !words.formats[as])
           off(`say.${k}`, `{...:${as}}`, 'a way of writing', meant(as, Object.keys(words.formats)));
     for (const [at, v] of Object.entries(names)) {
@@ -317,6 +345,49 @@ function join(L, scenario) {
           if (!words.facts.includes(f))
             off(`voices.${who}`, `{${f}} in "${text}"`, 'a fact that letters have', meant(f, words.facts));
     }
+  }
+  for (const id in G.signs) {
+    const e = G.signs[id],
+      p = packs[from[`signs/${id}`]];
+    if (!e.owner) continue;
+    const who = [full(p.manifest.id, e.owner), e.owner].find(q => people.includes(q));
+    if (who) G.signs[id] = { ...e, owner: who };
+    else
+      fault(p, ...where[`signs/${id}`], {
+        at: 'owner',
+        found: `"${e.owner}"`,
+        want: 'an owner',
+        help: meant(e.owner, people),
+      });
+  }
+  const sorts = [
+    ...new Set(
+      Object.values(G.events)
+        .map(e => e.kind)
+        .filter(Boolean),
+    ),
+  ];
+  for (const id in G.timelines) {
+    const T = G.timelines[id],
+      p = packs[from[`timelines/${id}`]];
+    if (!T.chances) continue;
+    G.timelines[id] = {
+      ...T,
+      chances: Object.fromEntries(
+        Object.entries(T.chances).map(([k, v]) => {
+          const e = find('events', k, p);
+          if (has('events', e)) return [e, v];
+          if (!sorts.includes(k))
+            fault(p, ...where[`timelines/${id}`], {
+              at: `chances.${k}`,
+              found: `"${k}"`,
+              want: 'an event, or the kind of some events',
+              help: meant(k, [...Object.keys(G.events), ...sorts]),
+            });
+          return [k, v];
+        }),
+      ),
+    };
   }
   for (const id in G.events) {
     const e = G.events[id],

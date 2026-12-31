@@ -42,8 +42,10 @@ export interface Ask {
   get(kind: 'trades', id: Id): Trade;
   get(kind: 'kits', id: Id): Card;
   get(kind: 'owners', id: Id): Owner;
-  /** The state of the art, as a year: art('streets') may be 1912.4 in 1930. */
-  art(strand?: Strand): number;
+  /** The state of the art, as a year of the timeline it is on: art('streets') may be 1912.4 in 1930, or 5 of salvage.
+   *  on('streets') says which timeline. */
+  art(strand: Strand): number;
+  on(strand: Strand): Id;
   /** Can this good be had today, from Outside or from somebody here? */
   has(good: Id): boolean;
   /** What a job is done with today: choose('road', road.id). By the years, the line and what can be had, and by the

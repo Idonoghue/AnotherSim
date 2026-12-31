@@ -39,6 +39,8 @@ export type Format =
 export interface Wording {
   say: string;
   years?: import('./time').Years;
+  timeline?: Id;
+  known?: { [timeline: Id]: number };
 }
 
 export interface Words {

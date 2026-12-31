@@ -38,7 +38,8 @@ export interface World {
   /** What changed, in order. The picture follows it. Ids are never used twice, and nothing is taken out. */
   log: Change[];
   econ: Econ;
-  /** Where the state of the art has parted from the calendar, and what can't be had: time.d.ts. Left out: nowhere. */
+  /** Where the state of the art has parted from the calendar, which timeline it is on, and what can't be had. Left
+   *  out: nowhere, history, nothing. */
   time?: import('./time').Time;
   /** The Administration's own things and habits, each with the day it was made: the paper, the clerk's hand, a form. */
   office?: Table<import('./time').Made>;

@@ -9,7 +9,20 @@
 //   of('goods')             a number for each of some goods
 const each = x => ({ '[]': x }); // under names that no field has
 const of = kind => ({ '#': kind });
-const ENTRY = { 'from?': 'year', 'until?': 'year', 'like?': 'same' };
+const YEARS = { 'from?': 'number', 'usual?': 'number', 'fading?': 'number', 'until?': 'number', 'seldom?': 'number' };
+const TIMELINE = { 'timeline?': 'timelines|any', 'known?': of('timelines') };
+const CHOSEN = { 'years?': YEARS, ...TIMELINE, 'needs?': each('goods'), 'often?': 'number' };
+const ENTRY = { ...CHOSEN, 'like?': 'same' };
+const DEED = {
+  'in?': 'number',
+  'months?': 'number',
+  'strands?': each('text'),
+  'pace?': 'number',
+  'at?': 'number',
+  'short?': 'any',
+  'divert?': 'timelines',
+  'year?': 'number',
+};
 const OWNER = {
   name: 'text',
   'kind?': ['person', 'company', 'farm'],
@@ -19,17 +32,11 @@ const OWNER = {
 };
 const USES = ['home', 'shop', 'inn', 'works', 'farm', 'civic', 'open'];
 export const SHAPES = {
-  goods: {
-    price: 'positive',
-    travels: ['heavy', 'light', 'local'],
-    'bought?': 'number',
-    'swings?': 'number',
-    ...ENTRY,
-  },
+  goods: { price: 'curve', travels: ['heavy', 'light', 'local'], 'bought?': 'curve', 'swings?': 'number', ...ENTRY },
   land: {
     gives: 'goods',
-    tonnes: 'positive',
-    work: 'positive',
+    tonnes: 'curve',
+    work: 'curve',
     'begin?': 'number',
     'bears?': 'pair',
     'field?': 'text',
@@ -39,8 +46,8 @@ export const SHAPES = {
     makes: 'goods',
     'uses?': of('goods'),
     'also?': of('goods'),
-    work: 'positive',
-    hands: 'positive',
+    work: 'curve',
+    hands: 'curve',
     'plant?': 'positive',
     'digs?': 'text',
     kit: 'kits',
@@ -55,11 +62,40 @@ export const SHAPES = {
     'is?': each('text'),
     'homes?': 'any',
     'cost?': { work: 'number', brick: 'number', other: 'number' },
-    'styles?': { '*': 'pair' },
+    'styles?': { '*': { ...CHOSEN, 'front?': 'number', 'deep?': 'number' } },
     'settles?': 'number',
     ...ENTRY,
   },
   owners: OWNER,
+  surfaces: {
+    for: each('jobs'),
+    'uses?': of('goods'),
+    'wears?': 'positive',
+    'footway?': 'surfaces',
+    'kerb?': ['none', 'stone', 'timber'],
+    look: { pattern: 'text', colour: 'colour', 'ruts?': 'number', 'rank?': 'number' },
+    ...ENTRY,
+  },
+  materials: {
+    'for?': each('jobs'),
+    pattern: 'text',
+    'colour?': 'colour',
+    'second?': 'colour',
+    'settings?': { '*': 'number' },
+    ...ENTRY,
+  },
+  signs: { for: each('text'), lines: each('text'), 'owner?': 'text', ...CHOSEN },
+  lamps: { for: each('jobs'), colour: each('number'), reach: 'positive', ...CHOSEN },
+  forms: { for: each('jobs'), hand: 'text', 'paper?': 'colour', 'head?': 'text', ...CHOSEN },
+  jobs: { strand: 'text', from: 'text', lasts: 'pair', 'part?': 'flag', 'match?': 'flag' },
+  timelines: {
+    'name?': 'text',
+    'branches?': 'timelines|nothing',
+    'pace?': 'curve',
+    'strands?': { '*': 'maybe' },
+    'carries?': each('text'),
+    'chances?': { '*': 'curve' },
+  },
   regions: {
     name: 'text',
     size: 'pair',
@@ -93,6 +129,7 @@ export const SHAPES = {
     us: { cash: 'number', debt: 'number' },
     'owners?': { '*': OWNER },
     'changes?': 'any',
+    'time?': { 'on?': 'timelines', 'year?': 'number', 'frozen?': 'any', 'behind?': { '*': 'number' } },
   },
   drawings: 'code',
   layers: {
@@ -104,7 +141,22 @@ export const SHAPES = {
   sheets: { of: ['place'], name: 'text', 'layer?': 'layers', read: 'code' },
   acts: { plan: 'code' },
   steps: { 'after?': 'text', 'before?': 'text', 'instead?': 'text', writes: each('text'), run: 'code' },
-  events: { 'month?': 'number', 'after?': 'number', 'from?': 'text', when: 'code', tells: 'any' },
+  events: {
+    'years?': YEARS,
+    ...TIMELINE,
+    'kind?': 'text',
+    'needs?': each('goods'),
+    'by?': ['calendar'],
+    'strand?': 'text',
+    'chance?': 'curve',
+    'once?': 'flag',
+    'month?': 'number',
+    'after?': 'number',
+    'when?': 'code',
+    tells: 'any',
+    'from?': 'text',
+    'does?': each(DEED),
+  },
 };
 export const MANIFEST = {
   id: 'id',
@@ -115,7 +167,23 @@ export const MANIFEST = {
   'changes?': { '*': 'any' },
 };
 export const KINDS = Object.keys(SHAPES);
-export const DATA = ['goods', 'land', 'trades', 'kits', 'owners', 'regions', 'scenarios']; // what pack.json may hold
+export const DATA = [
+  'goods',
+  'land',
+  'trades',
+  'kits',
+  'owners',
+  'surfaces',
+  'materials',
+  'signs',
+  'lamps',
+  'forms',
+  'jobs',
+  'timelines',
+  'events',
+  'regions',
+  'scenarios',
+]; // what pack.json may hold
 
 const num = x => typeof x === 'number' && Number.isFinite(x);
 const IS = {
@@ -123,6 +191,17 @@ const IS = {
   positive: [x => num(x) && x > 0, 'a number above 0'],
   year: [x => num(x) && x > 1000 && x < 3000, 'a year, such as 1908'],
   text: [x => typeof x === 'string' && x !== '', 'text'],
+  curve: [
+    x =>
+      (num(x) && x >= 0) ||
+      (!!x &&
+        typeof x === 'object' &&
+        Object.keys(x).length > 0 &&
+        Object.entries(x).every(([y, v]) => num(+y) && num(v))),
+    'a number, or how it goes with the years: { "1904": 11, "1925": 6 }',
+  ],
+  maybe: [x => x === null || num(x), 'years after the fork, or null to stay'],
+  colour: [x => /^#[0-9a-f]{6}$/i.test(x), 'a colour, such as "#43403c"'],
   flag: [x => typeof x === 'boolean', 'true or false'],
   pair: [x => Array.isArray(x) && x.length === 2 && x.every(num), 'two numbers, such as [30, 26]'],
   numbers: [x => Array.isArray(x) && x.every(num), 'a list of numbers'],
@@ -177,8 +256,8 @@ export function faults(kind, e, names) {
       const quoted = ['number', 'positive', 'year'].includes(s) && typeof x === 'string' && num(+x);
       if (!IS[s][0](x)) say(show(x), IS[s][1], quoted ? 'Write it without the quotes' : '');
     } else if (typeof s === 'string') {
-      const kinds = s === 'same' ? [kind] : s.split('|');
-      const all = kinds.flatMap(names);
+      const kinds = s === 'same' ? [kind] : s.split('|').filter(k => k in SHAPES);
+      const all = [...kinds.flatMap(names), ...(s === 'same' ? [] : s.split('|').filter(k => !(k in SHAPES)))];
       if (!all.includes(x)) say(show(x), `the name of an entry in ${kinds.join(' or ')}`, meant(x, all));
     } else if (s['[]']) {
       if (!Array.isArray(x)) say(show(x), 'a list in [ ]');
@@ -200,12 +279,30 @@ export function faults(kind, e, names) {
         }
     } else {
       if (!x || typeof x !== 'object' || Array.isArray(x)) return say(show(x), 'an entry in { }');
+      if (s === YEARS) {
+        // the four corners in their order
+        const L = ['from', 'usual', 'fading', 'until'].filter(k => num(x[k]));
+        const i = L.findIndex((k, i) => i && x[k] < x[L[i - 1]]);
+        if (i > 0)
+          say(
+            `"${L[i - 1]}": ${x[L[i - 1]]} and "${L[i]}": ${x[L[i]]}`,
+            'from, usual, fading and until in the order in which they come',
+          );
+      }
       const fields = Object.keys(s);
       const known = fields.map(f => f.replace('?', ''));
       const path = k => (at ? `${at}.${k}` : k);
       for (const k in x)
         if (!known.includes('*') && !known.includes(k))
-          bad.push({ at: path(k), found: `a field "${k}"`, want: `one of ${known.join(', ')}`, help: meant(k, known) });
+          bad.push({
+            at: path(k),
+            found: `a field "${k}"`,
+            want: `one of ${known.join(', ')}`,
+            help:
+              /^(from|until)$/.test(k) && known.includes('years')
+                ? `Write it as "years": { "${k}": 1908 }`
+                : meant(k, known),
+          });
       for (const f of fields) {
         const k = f.replace('?', '');
         if (k === '*') for (const j in x) see(x[j], s[f], path(j));

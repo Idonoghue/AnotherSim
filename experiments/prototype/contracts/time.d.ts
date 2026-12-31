@@ -8,8 +8,9 @@
 //   a thing's own date        the state of the art on the day it was made. It keeps it for as long as it stands
 import type { Goods, Id } from './world';
 
-/** What moves on together. A mod may name another in the job it adds. */
-export type Strand = 'building' | 'streets' | 'transport' | 'works' | 'goods' | 'paper' | 'speech' | (string & {});
+/** What moves on together. `events` is what happens in the world. A mod may name another in the job it adds. */
+export type Strand =
+  'building' | 'streets' | 'transport' | 'works' | 'goods' | 'paper' | 'speech' | 'events' | (string & {});
 
 /** When something is made new. All of it may be left out: then it always was and always will be.
  *
@@ -19,8 +20,8 @@ export type Strand = 'building' | 'streets' | 'transport' | 'works' | 'goods' | 
  *  nobody makes it new, unless nothing that came later can be had: then the last that was given up comes back.
  *  One number is enough. Then the ends are soft by themselves: usual twelve years after from, fading from fifteen
  *  years before until.
- *  They are years of the state of the art and not of the calendar. For something on a line of its own they count from
- *  the day the line began: "line": "salvage", "years": { "from": 2 }. */
+ *  They are years of the state of the art and not of the calendar, and of the entry's own timeline: 1908 of history, or
+ *  year 5 of salvage. */
 export interface Years {
   from?: number;
   usual?: number;
@@ -35,17 +36,20 @@ export type Curve = number | { [year: string]: number };
 /** Fields that anything has that can be chosen: goods, trades, kits, styles, surfaces, materials, signs, forms. */
 export interface Chosen {
   years?: Years;
-  /** The line it belongs to. Left out: the main one, which is history as we know it. */
-  line?: Id;
+  /** The timeline it belongs to. Left out: history. 'any' fits every course, and its years are the calendar's. */
+  timeline?: Id;
+  /** For an entry of another timeline: only if the one it branched from had got so far by then.
+   *  { "history": 1925 }: houses of old motor bodies, where there were motors. */
+  known?: { [timeline: Id]: number };
   /** Goods that have to be to hand, for it to be made and to go on working. What it uses it needs anyway. */
   needs?: Id[];
   /** Beside others of its kind. Left out: 1. */
   often?: number;
 }
 
-/** A job: something that gets done again and again, and each time with whatever is right by then. The base game's are
- *  in the list of jobs. An entry says with `for` which it is there for. */
-export interface Job {
+/** Registry `jobs`: something that gets done again and again, and each time with whatever is right by then. An entry
+ *  says with `for` which job it is there for. */
+export interface Task {
   strand: Strand;
   /** Where to look for what can do it: 'kits', 'surfaces', 'materials', 'signs', 'lamps', 'forms'. */
   from: string;
@@ -60,16 +64,34 @@ export interface Job {
 /** What a thing remembers of the day it was made, whole or by part. It is written down when it is made and never worked
  *  out again. If it were, a new entry or a year gone by would change houses that have stood for years. */
 export interface Made {
-  /** The state of the art on that day, and its line if it isn't the main one. */
+  /** The state of the art on that day, and its timeline if that isn't history. */
   at: number;
-  line?: Id;
+  on?: Id;
   /** What was chosen: a style, a surface, a material, a form. */
   look?: Id;
 }
 /** 'whole', and the parts that have been renewed since: roof, windows, paint, sign. */
 export type Parts = { whole: Made; [part: string]: Made };
 
-/** world.time. Left out: every strand goes with the calendar and everything can be had, so an ordinary game has none. */
+/** A course that a world may take, with years of its own: "timelines": { "salvage": { "strands": { "speech": 10 } } }.
+ *  History is one like any other; the base pack brings it. What belongs to it are the entries, events and wordings that
+ *  say "timeline": "salvage", with windows in its years. An event turns the game to it with the deed `divert`. */
+export interface Timeline {
+  name?: string;
+  /** What it branches from. Left out: history. 'nothing': it begins by itself, and nothing else is known on it. */
+  branches?: Id | 'nothing';
+  /** Years a year. Left out: 1. */
+  pace?: Curve;
+  /** The strands that turn to it later than the rest, by so many years. A strand that is null stays where it is. */
+  strands?: { [strand: string]: number | null };
+  /** Of which strands what was known goes on being known. Left out: of all. */
+  carries?: Strand[];
+  /** How likely events are on it, beside elsewhere: by name or by their `kind`. 0 rules one out. */
+  chances?: { [event: string]: Curve };
+}
+
+/** world.time. Left out: every strand is in history and goes with the calendar, and everything can be had. An ordinary
+ *  game has none. */
 export interface Time {
   strands: { [strand: string]: StrandNow };
   /** What the Outside doesn't send, and doesn't take. */
@@ -78,13 +100,23 @@ export interface Time {
   coming: { t: number; by: Id; deed: Deed }[];
 }
 export interface StrandNow {
-  /** Months behind the calendar. The state of the art is the date less this. */
-  behind: number;
-  /** The lines it has been on, each with the state of the art on the day it turned to it. */
-  path: [line: Id, since: number][];
+  /** The timelines it has been on, the last being the one it is on now. */
+  path: Stretch[];
   /** What holds it back. The slowest counts. Whoever put one there takes it away again, so a player's freeze and a
    *  catastrophe don't undo each other. */
   holds: Hold[];
+}
+export interface Stretch {
+  on: Id;
+  /** The event that turned it to this timeline. */
+  by?: Id;
+  /** The month it began, the year of the timeline's own that it began with, and the months lost since. The state of
+   *  the art is year + (months since - lost) / 12, so nothing has to be written down while it goes with the calendar. */
+  began: number;
+  year: number;
+  lost: number;
+  /** The year of its own in which it was left. What was known then stays known, as likely as it was. */
+  left?: number;
 }
 export interface Hold {
   by: Id;
@@ -103,7 +135,7 @@ export interface Short {
 
 /** What an event may do to time. Several in a list; `in`: so many months later; `months`: for so long, else for good.
  *
- *      "does": [{ "short": "all", "months": 96 }, { "pace": 0, "months": 24 }, { "line": "salvage", "in": 24 }] */
+ *      "does": [{ "short": "all", "months": 96 }, { "pace": 0, "months": 24 }, { "divert": "salvage", "in": 24 }] */
 export interface Deed {
   in?: number;
   months?: number;
@@ -115,21 +147,27 @@ export interface Deed {
   at?: number;
   /** These can't be had from Outside, nor sold there. */
   short?: 'all' | Id[];
-  /** It turns to another line, or back to 'main'. What was known stays open. What the line left behind would have
-   *  brought later doesn't come, until it is taken up again. */
-  line?: Id;
+  /** The world takes another course, from wherever it has got to. No house looks different on that day. It may be a
+   *  timeline it was on before: that is taken up where it was left, or at `year`. If another event has turned a strand
+   *  already, that one holds until it is over. */
+  divert?: Id;
+  year?: number;
 }
 
-/** How a scenario begins: { "frozen": 1912 }, or { "frozen": { "building": 1912 } }, or a world that is behind. */
+/** How a scenario begins: { "frozen": 1912 }, or { "frozen": { "building": 1912 } }, or a world that is behind; or on
+ *  another timeline, in a year of its own: { "on": "salvage", "year": 30 }. */
 export interface TimeAtStart {
+  on?: Id;
+  year?: number;
   frozen?: number | { [strand: string]: number };
+  /** Years behind the calendar. */
   behind?: { [strand: string]: number };
 }
 
 // ---- Entries that are made of nothing but looks
 //
 // The shaders that draw them read numbers from a table, and a new entry is another row. What they can't do from a table
-// is told by the check: a sixteenth surface, a fourth kind of kerb, a pattern that isn't one of theirs.
+// stands in README.md: a sixteenth surface, a fourth kerb, a pattern that isn't one of theirs.
 
 /** What a road, a street or a yard is laid with. */
 export interface Surface extends Chosen {
@@ -144,7 +182,7 @@ export interface Surface extends Chosen {
   footway?: Id;
   kerb?: 'none' | 'stone' | 'timber';
   look: {
-    /** A pattern the shader has: mud macadam setts cobbles paviour flags planks cinder earth grass road conc tar walk. */
+    /** One the shader has: mud macadam setts cobbles paviour flags planks cinder earth grass road conc tar walk. */
     pattern: string;
     colour: string;
     /** How deep wheels cut into it: 0 not at all, 1 mud. */

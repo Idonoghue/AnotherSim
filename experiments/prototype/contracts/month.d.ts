@@ -17,8 +17,8 @@
 //   letters   the post
 // Only `hire` has been written as a step so far. The others stand here so that you can say where yours belongs.
 //
-// One file is one step (steps/<name>.mjs) or one event (events/<name>.mjs). An event without `when` is only data and may
-// stand in pack.json.
+// One file is one step (steps/<name>.mjs) or one event (events/<name>.mjs). An event without `when` is only data and
+// may stand in pack.json.
 import type { Ask, Game } from './game';
 import type { Curve, Deed, Strand, Years } from './time';
 import type { Facts } from './words';
@@ -59,7 +59,7 @@ export interface Job {
 }
 
 /** Something to be told when it happens, in the news or in a letter. It may also do something to time: slow it, cut off
- *  trade, turn to another line. Whatever does more is a step.
+ *  trade, turn to another timeline. Whatever does more is a step.
  *
  *  It is told once, and again only after it has stopped being so in between. If it can be so for several things at
  *  once, `when` gives a list; they are told apart by building, firm, plot, field, road, place or who, the first of
@@ -67,12 +67,14 @@ export interface Job {
 export interface Event {
   /** When it can happen. `chance` is for the years in which it is usual, and falls off with them at both ends. */
   years?: Years;
-  line?: Id;
+  /** Left out: history. */
+  timeline?: Id;
+  /** A word for its sort, so that a timeline can make all of them likelier or rule them out: 'sickness'. */
+  kind?: string;
   /** Goods without which it can't happen. */
   needs?: Id[];
-  /** 'calendar' if it belongs to a date in history. Left out: it goes by the state of the art, of `strand` if there is
-   *  one and else of the strand that is furthest on. So in a world that stands still at 1904 no motor runs anybody
-   *  over. */
+  /** 'calendar' if it belongs to a date in history. Left out: it goes by the state of the art of what happens in the
+   *  world (`events`), or of the strand it names. So in a world that stands still at 1904 no motor runs anybody over. */
   by?: 'calendar';
   strand?: Strand;
   /** How likely it is in any one month, 0 to 1. Left out: certain, as soon as it is so. */
