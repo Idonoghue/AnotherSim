@@ -711,10 +711,20 @@ export function programs(g, { planned = false, exactNoise = false, fullSeed = fa
   // The card's driver gets several ready at a time, in the order they were asked for. So the four slowest go first: Direct3D takes 3 to 5 seconds over each.
   const slow = region ? { litWalls: lit(3, 'WALLS'), litSolid: lit(3), map: ground('#define MAPPING\n#define WHOLE\n'), mapColour: ground('#define MAPPING\n#define COLOUR\n') } : {};
   const trace = relief && g.prog(SCREEN, F + place + (region ? '#define TUFTS\n' : '') + `#define SUN_STEPS ${tune.sunSteps ?? 2}\n#define STEPS ${(tune.steps ?? .8).toFixed(3)}\n#define sat(x) clamp(x, 0., 1.)\nuniform sampler2D noiseTex;\n` + RELIEF + TRACE);
+  // TRIAL: the traced ground and the strokes at half the size, one pixel of every four, another one in each frame. The ground pass, still at full size, takes from the four nearest the one whose depth is most like its own.
+  const halved = f => { const swap = (t, a, b) => { if (!t.includes(a)) throw Error('halved: ' + a); return t.replaceAll(a, b); }, FC = 'uniform vec2 sub;\n#define FC (floor(gl_FragCoord.xy) * 2. + sub + .5)\n', pre = '#define sat(x) clamp(x, 0., 1.)\nuniform sampler2D noiseTex;\n';
+    const T = swap(TRACE, 'gl_FragCoord.xy', 'FC'), S = swap(swap(swap(STROKES, 'texelFetch(traced, ivec2(gl_FragCoord.xy), 0)', 'texelFetch(traced, HERE, 0)'), 'gl_FragCoord.xy', 'FC'), 'HERE', 'ivec2(gl_FragCoord.xy)');
+    const G = swap(swap(swap(PAINT_RELIEF, 'uniform sampler2D traced, strokes;', `uniform sampler2D traced, strokes; uniform vec2 sub; ivec2 best = ivec2(-1);
+vec4 picked() {
+  ivec2 c = ivec2(gl_FragCoord.xy), s = ivec2(sub), h0 = (c - s) >> 1, last = textureSize(traced, 0) - 1; uvec4 id = texelFetch(ident, c, 0); bool land = (id.w & 0xffffffu) == 0xffffffu; float z = uintBitsToFloat(id.x), least = 1e9; vec4 o = land ? vec4(0., 0., 0., 32.9) : vec4(0.);
+  for (int k = 0; k < 4; k++) { ivec2 h = clamp(h0 + ivec2(k & 1, k >> 1), ivec2(0), last), f = h * 2 + s; uvec4 d = texelFetch(ident, f, 0); vec4 t = texelFetch(traced, h, 0); if (d.x == 0u || ((d.w & 0xffffffu) == 0xffffffu) != land || land && t.w == 0.) continue; float q = abs(uintBitsToFloat(d.x) - z) * 8000. * org.z + .5 * length(vec2(f - c)); if (q < least) { least = q; o = t; best = h; } }
+  return o;
+}`), 'vec4 T = texelFetch(traced, ivec2(gl_FragCoord.xy), 0);', 'vec4 T = picked();'), 'vec4 k = texelFetch(strokes, ivec2(gl_FragCoord.xy), 0);', 'vec4 k = best.x < 0 ? vec4(0.) : texelFetch(strokes, best, 0);');
+    return { trace: g.prog(SCREEN, F + place + (region ? '#define TUFTS\n' : '') + `#define SUN_STEPS ${tune.sunSteps ?? 2}\n#define STEPS ${(tune.steps ?? .8).toFixed(3)}\n` + pre + FC + RELIEF + T), strokes: g.prog(SCREEN, F + place + `#define LONG ${(tune.long ?? 4).toFixed(2)}\n` + pre + FC + RELIEF + S), ground: g.prog(SCREEN, F + lookup + (region ? '#define REGION\n' : '') + `#define RELIEF\n#define BLADES ${tune.blades ?? 1}\n#define LEAN ${(tune.lean ?? .6).toFixed(3)}\n` + SHADE + GROUND + RELIEF + G) }; };
   const finish = () => { for (const draw of draws.splice(0)) draw(); };
   if (!later) finish();
   return {
-    finish, firsts, trace, shapes, strokes: relief && g.prog(SCREEN, F + place + `#define LONG ${(tune.long ?? 4).toFixed(2)}\nuniform sampler2D noiseTex;\n#define sat(x) clamp(x, 0., 1.)\n` + RELIEF + STROKES),
+    finish, firsts, halved, trace, shapes, strokes: relief && g.prog(SCREEN, F + place + `#define LONG ${(tune.long ?? 4).toFixed(2)}\nuniform sampler2D noiseTex;\n#define sat(x) clamp(x, 0., 1.)\n` + RELIEF + STROKES),
     taper: relief && g.prog(SCREEN, F + TAPER), map: slow.map || relief && ground('#define MAPPING\n'),
     ...(region ? { mapHeight: ground('#define MAPPING\n#define HEIGHT\n'), mapColour: slow.mapColour, split: g.prog(SCREEN, F + SPLIT) } : {}),
     noiseTex, fixed: planned ? g.prog(PLACED(region), visibility(false, true, fullSeed, region)) : g.prog(BUILDING, visibility(false)),

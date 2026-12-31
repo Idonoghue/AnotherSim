@@ -7,8 +7,8 @@
 //  5  Grass strokes stop when a stroke would have to be taller than a man to show, below about 2.6 pixels a metre.
 //  6  A last pass puts the picture on the page's canvas, enlarged with a sharp filter, over a plain colour where there is no land.
 import { viewMat } from '../../buildings/gpu.mjs'; import { dot } from '../../buildings/camera.mjs'; import { LIGHT } from '../../buildings/light.mjs'; import { programs, LAYERS, LAYER } from '../../buildings/orbit-shaders.mjs'; import { SHADE } from '../../buildings/glsl.mjs'; import { WAVES } from '../../buildings/water.mjs'; import { Fx } from '../../buildings/fx-gl.mjs'; import { ALL } from './town.mjs'; import { Night } from './night.mjs'; import { until, rehearse } from './warm.mjs'; import { dressOf } from './season.mjs'; import { Land, programs as lightPrograms, warmLight } from './light.mjs';
-const DAY = LIGHT.day, ZERO = new Uint32Array(4), ONE = new Float32Array([1]), NONE = new Float32Array(4), JITTER = Array.from({ length: 16 }, (_, i) => [.7548776662, .5698402910].map(v => ((i * v + .5) % 1 - .5) * .75)); // as orbit-gl.mjs
-const V = '#version 300 es\nprecision highp float; precision highp int;\n', SCREEN = V + 'void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }';
+const DAY = LIGHT.day, ZERO = new Uint32Array(4), ONE = new Float32Array([1]), NONE = new Float32Array(4); export const JITTER = Array.from({ length: 16 }, (_, i) => [.7548776662, .5698402910].map(v => ((i * v + .5) % 1 - .5) * .75)); // as orbit-gl.mjs
+const V = '#version 300 es\nprecision highp float; precision highp int;\n'; export const SCREEN = V + 'void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }';
 export const STROKES = 2.6;
 
 // Chimney smoke. Nothing is stepped or stored: each puff works out from the time alone where it is, how big and how thin. A
@@ -117,10 +117,12 @@ export class Stage {
     const { g, p, w, h, F } = this, gl = g.gl, { right, up: vup, fwd, ppm, mid } = cam, view = { u0: dot(right, mid) - w / 2 / ppm, v1: dot(vup, mid) + h / 2 / ppm, w, h }, curr = viewMat(cam, view, mid, 4000), [jx, jy] = JITTER[this.frames % 16]; view.u0 += jx / ppm; view.v1 += jy / ppm; const M = viewMat(cam, view, mid, 4000), org = [(jx - w / 2) / ppm, (jy - h / 2) / ppm, ppm], close = near ? 1 : 0, L = near || whole, maps = { ...L.uniforms(), ...whole.uniforms('2'), ...over_, ...this.lamps(town, cam, w, h), ...this.land.update(town, cam, w, h), close };
     gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, F.vis); gl.viewport(0, 0, w, h); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clearBufferuiv(gl.COLOR, 0, ZERO); gl.clearBufferfv(gl.DEPTH, 0, ONE); const work = town.draw(M, ALL, detail, { p: p.fixed, bare: p.bare, look: fwd, mid, still: this.frames % 64, least: 1.1 / ppm, around: [mid[0], mid[1], Math.hypot(w, h / fwd[2]) / (2 * ppm) + 450] });
     gl.disable(gl.DEPTH_TEST); const strokes = ppm > STROKES, over = { ident: this.ident, eye: mid, org, right, vup, fwd, noiseTex: p.noiseTex, lod: Math.max(0, Math.log2(32 / ppm) - .7), spacing: Math.max(.2, 2.6 / ppm), shapesT: p.shapes, ...maps };
+    if (this.half) this.halfGround(over, sun, strokes, town); else {
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.traced); gl.clearBufferfv(gl.COLOR, 0, NONE); g.quad(p.trace, { ...over, sunward: sun, still: this.frames % 16 });
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.strokes); gl.clearBufferfv(gl.COLOR, 0, NONE); if (strokes) g.quad(p.strokes, { ...over, traced: this.traced });
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.paint); gl.clearBufferfv(gl.COLOR, 1, NONE);
     g.quad(p.ground, { ...over, ...town.maps, stir: this.frames % 64, tint: this.wear.tint, bloomNow: this.wear.bloomNow, winter: this.winter, traced: this.traced, strokes: this.strokes });
+    }
     const next = this.hist[this.frames % 2], prev = this.hist[1 - this.frames % 2];
     const shine = g.light(this.L), light = { ...maps, ...shine, sun, turnTo: this.wear.turnTo, green: this.wear.green, winter: this.winter, ident: this.ident, depthT: this.depthT, noiseTex: p.noiseTex, mats: town.mats, floorZ: 0, eye: mid, org, right, vup, fwd, objects: 0, groundA: this.paint[0], groundN: this.paint[1], turn: this.frames % 16 * .618034 % 1 };
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.ALWAYS);
@@ -135,6 +137,12 @@ export class Stage {
     gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
     this.steps = this.last ? (this.steps || 0) + 1 : 0; this.seen = { town, curr, org, cam: { ...cam, mid: [...mid] }, sun, light: shine, maps }; this.layers(); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, next.f); g.quad(p.resolve, { depthT: this.depthT, ident: this.ident, raw: this.raw, history: prev.t, nowM: curr, lastM: this.last || curr, eye: mid, org, right, vup, fwd, size: [w, h], weight: this.last ? Math.min(.92, this.steps / (this.steps + 1)) : 0 });
     this.last = curr; this.frames++; this.over(); this.out = g.post(this.rgb, w, h, 1, this.L); return work;
+  }
+  // TRIAL, stage.half = true or ?half=1: see halved() in orbit-shaders.mjs.
+  half = false; halfGround(over, sun, strokes, town) {
+    const { g, w, h, F } = this, gl = g.gl, P = this.halfP ||= this.p.halved(), W = Math.ceil(w / 2), H = Math.ceil(h / 2), Q = g.scratch(`half${W}x${H}`, () => { const t = g.tex(W, H, gl.RGBA16F), s = g.tex(W, H, gl.RGBA8); return { t, s, ft: g.fbo([t]), fs: g.fbo([s]) }; }), sub = [[0, 0], [1, 1], [1, 0], [0, 1]][this.frames % 4];
+    gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, Q.ft); gl.clearBufferfv(gl.COLOR, 0, NONE); g.quad(P.trace, { ...over, sunward: sun, still: this.frames % 16, sub }); gl.bindFramebuffer(gl.FRAMEBUFFER, Q.fs); gl.clearBufferfv(gl.COLOR, 0, NONE); if (strokes) g.quad(P.strokes, { ...over, traced: Q.t, sub });
+    gl.viewport(0, 0, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, F.paint); gl.clearBufferfv(gl.COLOR, 1, NONE); g.quad(P.ground, { ...over, ...town.maps, stir: this.frames % 64, tint: this.wear.tint, bloomNow: this.wear.bloomNow, winter: this.winter, traced: Q.t, strokes: Q.s, sub });
   }
   present(W, H, bare = [.71, .72, .66]) { const g = this.g, gl = g.gl; this.out.t.smooth ||= (gl.bindTexture(gl.TEXTURE_2D, this.out.t.tex), gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR), gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR), true); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.viewport(0, 0, W, H); g.quad(this.show, { t: this.out.t, size: [this.w, this.h], onto: [W, H], bare }); }
 }
