@@ -20,7 +20,7 @@ import path from 'node:path';
 import { fork, spawn, execFileSync } from 'node:child_process';
 import { TESTS } from './test/list.mjs';
 import { others, TOO_BUSY } from './test/load.mjs';
-import { imports } from './parts.mjs';
+import { imports, partOf } from './parts.mjs';
 import { whilePlaying } from './golden/common.mjs';
 
 const here = path.join(import.meta.dirname, '..');
@@ -62,16 +62,17 @@ function changedSince(since, repo) {
     .filter(Boolean);
   return [...new Set(L)].map(f => path.posix.relative('experiments/prototype', f));
 }
+const PLAYS = ['page/drive.mjs', 'tools/test/kit.mjs', 'tools/test/inside.mjs', 'tools/test/lane.mjs'];
 export function touched(files, repo) {
   const down = new Map();
   for (const [a, b] of imports(repo).pairs) (down.get(a) || down.set(a, []).get(a)).push(b);
   // Of the page itself only the files that are named: they import everything
   const CARRIES = ['page/main.mjs', 'page/start/', 'page/desk.mjs'];
-  const reach = roots => {
+  const reach = (roots, but) => {
     const seen = new Set();
     for (const L = [...roots]; L.length;) {
       const f = L.pop();
-      if (seen.has(f)) continue;
+      if (seen.has(f) || but?.(f)) continue;
       seen.add(f);
       if (!CARRIES.some(c => f.startsWith(c))) L.push(...(down.get(f) || []));
     }
@@ -79,15 +80,22 @@ export function touched(files, repo) {
   };
   const all = [...new Set([...down.keys(), ...[...down.values()].flat()])];
   const out = new Map();
-  for (const [name, , , how, about] of TESTS) {
+  for (const [name, kind, , how, about] of TESTS) {
     if (about.includes('*')) {
       out.set(name, files[0]);
       continue;
     }
-    const roots = [how[0], ...about.flatMap(a => (a.endsWith('/') ? all.filter(f => f.startsWith(a)) : [a]))],
-      R = reach(roots.filter(f => !/(^|\/)(test|look|check)[\w-]*\.mjs$/.test(f) || f === how[0])),
-      why = files.find(f => R.has(f) || about.some(a => a.endsWith('/') && f.startsWith(a) && !/\/test-/.test(f)));
-    if (why) out.set(name, why);
+    // Files that stand for themselves, and those whose imports count too
+    const own = new Set([how[0], ...about.filter(a => a.endsWith('!')).map(a => a.slice(0, -1))]),
+      within = about.filter(a => a.endsWith('/')),
+      roots = about
+        .filter(a => !a.endsWith('!'))
+        .flatMap(a => (a.endsWith('/') ? all.filter(f => f.startsWith(a) && partOf(f) !== 'tools') : [a]));
+    const drawn = kind === 'card' || kind === 'timed' || how[0].startsWith('view/'),
+      R = reach(kind === 'sums' ? [how[0], ...roots] : roots, drawn ? f => partOf(f) === 'rules' : undefined),
+      why = files.find(f => own.has(f) || R.has(f) || (within.some(a => f.startsWith(a)) && partOf(f) !== 'tools'));
+    // How page tests are played is a matter for all of them
+    if (why || (kind !== 'sums' && files.some(f => PLAYS.includes(f)))) out.set(name, why);
   }
   return out;
 }
