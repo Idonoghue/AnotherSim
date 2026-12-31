@@ -57,7 +57,7 @@ Changed in step 2, when the contracts and the three mods were written (`experime
 - **A pack imports nothing from the game.** It is handed what it needs, the tools for a kit too. An import would tie every mod to where our files happen to lie, and a mod in a player's own folder couldn't find them.
 - **The steps of a month have other names and another order**: outside, prices, offer, hire, buy, live, shops, make, bills, books, decide, build, move, letters. That is what the code does. What is made in a month is sold in the next, so `make` comes after trade.
 - **A month takes 3.4 ms, and 6.1 with the post and the paper**, which the 3 ms below left out. The loader adds nothing that can be measured.
-- **Registries for materials, crops, signs and clauses weren't written**, since no mod and no piece of the game needed one yet. 82 of the 170 exceptions don't go with these contracts, 38 of them because play has to decide first. Step 4 can't end with an empty list on this alone.
+- **Registries for crops and clauses weren't written**, since no mod and no piece of the game needed one yet. Surfaces, materials, signs, lamps and forms have one, because [time](35-time.md) needs them. 82 of the 170 exceptions don't go with these contracts, 38 of them because play has to decide first. Step 4 can't end with an empty list on this alone.
 - **Most mods will be written by agents** (you, 31 December). So a mod is checked by one command, `tools/mod.mjs`, and `mods/AGENTS.md` is a contract as well: it changes with them.
 
 ## The contracts
@@ -177,11 +177,13 @@ Every step leaves a game that plays, and a gate decides whether the next one beg
 | 0 | Finish the playtest fixes. Then the two drawing tests | Yes, running now | You play again, and friction is no longer what stops you |
 | 1 | Record the fixed playthrough. Format everything. Switch on the import check, with today's wrong imports listed as exceptions | No, one agent alone | The same world and the same pictures as before |
 | 2 | Contracts as types, the three test mods written against them, a command that checks a mod | One or two agents | Fresh agents write three more mods from the guide alone. You take a quick look |
-| 3 | `core`: tables, commands, registries, saves | No | Fixed playthrough unchanged, old saves open |
+| 3 | `core`: tables, commands, registries, saves, and [time](35-time.md): what is made new is chosen in one place and written down | No | Fixed playthrough unchanged, old saves open |
 | 4 | Take apart: words out of the rules; kit cards; month steps; picture's feed; page's shell; hosts | Yes, six owners | The list of exceptions is empty |
 | 5 | Move 1904 into its pack | By kind of content | The three mods run without touching the game |
 | 6 | Web demo and desktop shell | Yes, two owners | Limits met on the ASUS |
 | 7 | A second time and place as a pack | Yes | It needed no change to the parts |
+
+**Step 3 begins with what a house looks like.** Today that is worked out anew each time it is drawn. First it is written on every building, those of the first day and of old saves included, by the function that draws it now. The pictures stay the same to the triangle, the recorded world gets one more field. Only then may a pack with other years be loaded, or houses that have stood for years would change. Second, the one way of choosing takes the place of the five there are: style, sign, surface, the landlords' choice, and what joins a row. Freezing and timelines come along at no cost, since an ordinary game has no table for them. Cutting off trade waits for step 4.
 
 Steps 1 and 2 don't depend on play and can follow straight after 0. The contracts for letters, offers and building wait until you've played again.
 
