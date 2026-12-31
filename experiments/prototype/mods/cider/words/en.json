@@ -1,0 +1,27 @@
+{
+  "say": {
+    "short-of-fruit": "The fruit is very short this year. I make it {harvest:hundred} of a usual crop."
+  },
+  "voices": {
+    "hollis": {
+      "by": "E. Hollis",
+      "open": "Gentlemen,",
+      "close": "Yours truly,",
+      "first": {
+        "road": "Can you tell me whether {old} {ends} is to be made up? The fruit comes to me by it.",
+        "short": "I want to borrow {amount} to buy fruit with. The terms are on the other sheet.",
+        "fall": "I enclose terms for keeping my people on at the press."
+      },
+      "road": [
+        "I had fruit spoilt on {old} again and shall be glad if you will see to it. I can give {amount}.",
+        "I will put {amount} to {old} {ends} if it is done before the fruit is ready."
+      ],
+      "short": [
+        "The growers want paying when they bring the fruit in, and I have {cash} left. I should be glad of {amount}."
+      ],
+      "fall": ["Cider is down to {price} a ton and I am losing by it. I have {hands} hands at the press."],
+      "aside": ["I am short of casks."],
+      "end": ["Please let me know by {reply}, as I have to speak for the fruit."]
+    }
+  }
+}

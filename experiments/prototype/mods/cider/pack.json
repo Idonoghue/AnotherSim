@@ -1,0 +1,23 @@
+{
+  "id": "cider",
+  "name": "Cider",
+  "version": "1.0.0",
+  "needs": { "base": "1" },
+
+  "goods": {
+    "apples": { "price": 2.5, "travels": "heavy" },
+    "cider": { "price": 5.5, "travels": "heavy", "bought": 0.06 }
+  },
+  "land": {
+    "orchard": { "gives": "apples", "tonnes": 8, "work": 2, "begin": 34, "bears": [4, 9], "field": "orchard" }
+  },
+  "trades": {
+    "press": { "makes": "cider", "uses": { "apples": 1.4 }, "work": 0.15, "hands": 5, "kit": "press" }
+  },
+  "kits": {
+    "press": { "size": [30, 26] }
+  },
+  "owners": {
+    "hollis": { "name": "Hollis", "age": 46, "works": { "trade": "press" } }
+  }
+}

@@ -1,0 +1,63 @@
+// THE GAME, as it is handed to your code. This is the public door: a mod imports nothing from the game, only its own
+// files, and everything it may ask or do is here. The base game gets the same and no more.
+//
+// SUMS. The same game has to come out the same on every machine, or a replay, a bug report and a shared save are worth
+// nothing. JavaScript leaves the last digit of some sums to the machine: exp, log, sin, cos, tan, atan2, tanh and **.
+// So the game puts its own in their place before anything else is loaded. You write Math.exp(x) as always and get the
+// same everywhere. Two things can't be put right that way, and a pack that has them in its rules is refused with the
+// line where they stand:
+//   x ** 1.2                    write Math.pow(x, 1.2). Squares (x ** 2) are safe
+//   Math.random, Date, performance, localeCompare, toLocaleString      write game.chance(...), world.t, a < b
+// Drawings, layers and sheets may do as they like: nothing goes back from them into the game.
+//
+// SPEED. Nothing of yours runs in every frame. The game times each call and names the slow ones, with their mod:
+//   a step or event   0.3 ms a month        a layer    30 ms when it is switched on or the month turns
+//   an act's plan     10 ms                 a sheet    30 ms when it is opened or the month turns
+//   a drawing         30 ms in a worker     a voice    nothing, it is only words
+import type { Good, LandUse, Owner, Trade } from './goods';
+import type { Card } from './kit';
+import type { Building, Id, Loan, Plot } from './world';
+import type { Facts, Format } from './words';
+
+/** What everybody may ask. It is about the world as it is now, and nothing in it changes anything. */
+export interface Ask {
+  readonly year: number;
+  /** 1 for January. */
+  readonly month: number;
+  /** What stands now, in one place or everywhere. */
+  buildings(place?: Id): Building[];
+  plots(place?: Id): Plot[];
+  /** Is anybody working or selling there? */
+  trading(b: Building): boolean;
+  /** Does it count as a school, a church...? Says the card, so it holds for the kits of other mods. */
+  is(b: Building, what: string): boolean;
+  /** Kilometres from a building to the nearest of the others, on foot. Infinity if there is none. */
+  nearest(from: Building, to: Building[]): number;
+  /** What a person, works, place, good, trade or kit is called. */
+  name(id: Id): string;
+  /** An entry of a registry, with every change that mods have made to it. */
+  get(kind: 'goods', id: Id): Good;
+  get(kind: 'land', id: Id): LandUse;
+  get(kind: 'trades', id: Id): Trade;
+  get(kind: 'kits', id: Id): Card;
+  get(kind: 'owners', id: Id): Owner;
+  /** 0 to 1. The same question in the same month of the same game has the same answer, so ask with words of your own:
+   *  chance('storm', place). */
+  chance(...about: (string | number)[]): number;
+  /** A number as people here would write it: write('miles', 0.8) is '½ mile'. */
+  write(as: Format, x: number): string;
+}
+
+/** What rules may do besides: acts and steps. */
+export interface Game extends Ask {
+  /** Accounts: a party's id, 'firm:<id>', 'home:<place>', 'shops:<place>', 'carters:<place>', 'pool' (the savings
+   *  bank), 'outside'. */
+  cash(account: Id): number;
+  /** Moves money and says how much. Nobody but Outside can pay more than they have, so look at what comes back. */
+  pay(from: Id, to: Id, amount: number, what: string): number;
+  /** What the savings bank could lend today. */
+  readonly savings: number;
+  lend(from: Id, to: Id, amount: number, rate: number, months: number): Loan | null;
+  /** A line of news. The words are in words/, under this key. */
+  tell(key: string, facts?: Facts, about?: { [kind: string]: Id }): void;
+}

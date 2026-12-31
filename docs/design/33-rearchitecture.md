@@ -52,16 +52,25 @@ Changed in step 1, when the check was written:
 - **"Only from parts above it" is now a list for each part.** By the order alone the picture could have imported the rules, and the page as well, which the third column forbids.
 - **Tests and tools** may import everything, and nothing may import them.
 
+Changed in step 2, when the contracts and the three mods were written (`experiments/prototype/contracts/README.md` has the evidence):
+
+- **A pack imports nothing from the game.** It is handed what it needs, the tools for a kit too. An import would tie every mod to where our files happen to lie, and a mod in a player's own folder couldn't find them.
+- **The steps of a month have other names and another order**: outside, prices, offer, hire, buy, live, shops, make, bills, books, decide, build, move, letters. That is what the code does. What is made in a month is sold in the next, so `make` comes after trade.
+- **A month takes 3.4 ms, and 6.1 with the post and the paper**, which the 3 ms below left out. The loader adds nothing that can be measured.
+- **Registries for materials, crops, signs and clauses weren't written**, since no mod and no piece of the game needed one yet. 82 of the 170 exceptions don't go with these contracts, 38 of them because play has to decide first. Step 4 can't end with an empty list on this alone.
+- **Most mods will be written by agents** (you, 31 December). So a mod is checked by one command, `tools/mod.mjs`, and `mods/AGENTS.md` is a contract as well: it changes with them.
+
 ## The contracts
 
 1. **World.** Plain tables, each with one owner. A mod gets a table of its own, `world.mods.<its id>`. Saves carry a version, and the list of packs with theirs.
 2. **Commands.** Everything a player, a mod or a test does is `{ act, args }`, with a quote before it. The list of commands plus the seed is a replay. That gives us bug reports, tests and saves that can be checked. `sim/acts.mjs` already works this way in the main.
-3. **The month as named steps.** `offer work > hire > make > trade > pay > decide > build > move`, each stating what it reads and writes. A mod can add a step before or after another, or replace one. In tests, a step that writes something it didn't declare fails.
+3. **The month as named steps**, each stating what it writes (names above, under step 2). A mod can add a step before or after another, or replace one. In tests, a step that writes something it didn't declare fails.
 4. **Registries.** Goods, trades, kits, materials, layers, sheets, letters, clauses, events, habits of owners, acts, regions, scenarios, words. Each entry has an id such as `base:brewery`, and may have `from` and `until` years.
 5. **A kit is a card and a drawing.** The card is data: size, stretch, homes, uses, years, cost. Rules read the card only. The drawing is today's `make(...)`, loaded only by the picture.
 6. **The picture's feed.** What stands where, what changed, what moves, hour and season. The renderer imports no rules, and nothing outside it knows which graphics interface it uses. So it can be replaced whole, by one in another language if need be.
 7. **Sheets and layers.** A sheet is what it reads plus how it is laid out. A layer is `paint(world) -> tones`. The layers job now under way is the first real use of this.
 8. **Words.** All text in tables by key, with the voice of each correspondent apart from the facts. The rules hand over facts, never sentences. That also fixes the wordiness in one place, and allows other languages.
+9. **Time.** Everything changes with the years by default, and only when it is renewed. The state of the art is a clock of its own beside the calendar, by strand, and can be frozen, slowed, or diverted to a timeline of a mod's own. See [35](35-time.md).
 
 ## Modding
 
@@ -75,6 +84,8 @@ Changed in step 1, when the check was written:
 - **A missing or broken pack never destroys a save.** Its entries become plain stand-ins and the game says so.
 - **Chance comes only from `core`**, so a modded game can still be replayed.
 - **Script mods are trusted code.** A real sandbox around kits and sheets would cost much and still leak. The game says so before switching one on. The web demo loads none.
+
+**Most mods will be written by agents** (the user, 31 December). So a mod is easy if an agent who has never seen the game gets it right with only the guide, the contracts, a list of what there is and one command that checks it. Faults are found early and say what would be right. The last proof is just that: fresh agents with a request of one line each.
 
 **The proof is three small mods, written before the contracts are called done:** a cider trade (good, orchard use, works, kit, a letter), a new layer with a sheet, and a scenario with another region starting in 1930. If one of them has to touch the game's own files, the contract is wrong.
 
@@ -145,7 +156,7 @@ On the ASUS at 1080p, before the speed work, the graphics card took 23 to 59 ms 
 
 - Static files, no server. Saves live in the browser.
 - One pack, the region cut down if need be, the light level, no mods, and an end date.
-- **Its hardest problem is size.** To be tried first, in a small experiment: send the record (0.3 MB compressed) and raise the buildings in the browser, as the game already does for new ones, against a leaner drawing format. Target: 30 MB before the first town is on show. If neither gets there, the demo is Marrable and its nearest neighbours only. The same experiment tries the game in Safari.
+- **Its hardest problem is size**, if finished drawings are sent. The rules for every building are 0.27 MB and all code 1.5 (measured 31 December, [35](35-time.md)), so making the first town in the browser is the likelier way; it takes one processor of a Mac some 8 seconds. To be tried first, in a small experiment: send the record (0.3 MB compressed) and raise the buildings in the browser, as the game already does for new ones, against a leaner drawing format. Target: 30 MB before the first town is on show. If neither gets there, the demo is Marrable and its nearest neighbours only. The same experiment tries the game in Safari.
 
 ## The desktop version
 
@@ -165,7 +176,7 @@ Every step leaves a game that plays, and a gate decides whether the next one beg
 |---|---|---|---|
 | 0 | Finish the playtest fixes. Then the two drawing tests | Yes, running now | You play again, and friction is no longer what stops you |
 | 1 | Record the fixed playthrough. Format everything. Switch on the import check, with today's wrong imports listed as exceptions | No, one agent alone | The same world and the same pictures as before |
-| 2 | Contracts as types, and the three test mods, written against them | Two or three agents | You read the three mods and find them easy |
+| 2 | Contracts as types, the three test mods written against them, a command that checks a mod | One or two agents | Fresh agents write three more mods from the guide alone. You take a quick look |
 | 3 | `core`: tables, commands, registries, saves | No | Fixed playthrough unchanged, old saves open |
 | 4 | Take apart: words out of the rules; kit cards; month steps; picture's feed; page's shell; hosts | Yes, six owners | The list of exceptions is empty |
 | 5 | Move 1904 into its pack | By kind of content | The three mods run without touching the game |

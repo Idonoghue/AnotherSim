@@ -1,0 +1,12 @@
+exp 4befff52
+log 4b4c4cc3
+log2 25fb9277
+sin 63247aa6
+cos 8b6ac9ba
+tan 7342bfd6
+atan d56d4a63
+atan2 67efc42
+tanh 35249ade
+hypot d1ce8861
+cbrt f59093f0
+pow 1718a517

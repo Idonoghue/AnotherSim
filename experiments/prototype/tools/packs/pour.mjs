@@ -1,0 +1,185 @@
+// For tools/packs-check.mjs: the entries of a mod poured into the lists of today, so that the real economy can be
+// played with them. It shows that an entry says all the rules want to know. In step 3 the rules read the registries
+// themselves, and this file goes.
+//   pour(game, [mods]) -> undo()
+//   pour.settle(game, world, owner)     what the core will do for an owner on the first day
+//   pour.crops(game, world, [mods])     what the step `make` will do for a use of land that names its fields
+//   castOf(voice, id)                   a voice as trade/letters.mjs wants it
+import * as R from '../../record.mjs';
+import { GOODS, WAYS, GUESS, EATS, LAND, DIG } from '../../../../docs/design/models/goods-1900.mjs';
+import { BASKET, HOUSE } from '../../sim/index.mjs';
+import { recipe, made } from '../../sim/money.mjs';
+import { KITS, ADDED, TABLES } from '../../kits/index.mjs';
+import { LAST } from '../../kits/years.mjs';
+import { CAST } from '../../trade/letters.mjs';
+import { extend } from '../../world/extend.mjs';
+import { fits } from '../../raise.mjs';
+import { fill, holes } from '../../core/words.mjs';
+import { TOOLS } from './door.mjs';
+
+export function pour(G, mods) {
+  const back = [];
+  const put = (T, k, v) => {
+    const was = T[k];
+    T[k] = v;
+    back.push(() => (was === undefined ? delete T[k] : (T[k] = was)));
+  };
+  // The game that is played begins in 1904, so what comes later isn't there
+  const ours = T =>
+    Object.entries(T).filter(([id, e]) => mods.includes(id.split(':')[0]) && id.includes(':') && !(e.from > 1904));
+  for (const [id, e] of ours(G.goods)) {
+    put(GOODS, id, [e.price, e.travels]);
+    if (!e.bought || BASKET.includes(id)) continue;
+    put(EATS, id, e.bought);
+    BASKET.push(id);
+    back.push(() => BASKET.splice(BASKET.indexOf(id), 1));
+  }
+  const worth = o => Object.entries(o || {}).reduce((s, [g, q]) => s + q * GOODS[g][0], 0);
+  for (const [id, t] of ours(G.trades)) {
+    put(WAYS, id, [t.makes, t.uses || {}, t.also || {}]);
+    put(GUESS, id, [(t.work * 5.4) / (GOODS[t.makes][0] + worth(t.also)), t.hands]);
+  }
+  for (const [id, c] of ours(G.kits)) {
+    const draw = (...a) => G.drawings[G.drawn[id]](...a, TOOLS);
+    put(KITS, id, [draw, ...c.size]);
+    put(ADDED, id, { make: draw, W: c.size[0], D: c.size[1], stretch: c.stretch, uses: [c.for ?? 'works'] });
+    put(TABLES, id, {});
+    put(LAST, id, c.settles ?? 0);
+  }
+  for (const [id, v] of ours(G.words.voices)) put(CAST, id, castOf(v, id));
+  // And what the mods have changed in the base game's own entries
+  const touched = [...new Set(Object.keys(G.changed).map(k => k.replace(/^(\w+\/[^.]+)\..*$/, '$1')))]
+    .map(k => [k.split('/')[0], k.split('/').slice(1).join('/')])
+    .filter(([, id]) => !id.includes(':'));
+  const of = kind => touched.filter(([k]) => k === kind).map(([, id]) => id);
+  for (const id of of('goods')) {
+    put(GOODS, id, [G.goods[id].price, G.goods[id].travels, GOODS[id]?.[2]]);
+    if (G.goods[id].bought) put(EATS, id, G.goods[id].bought);
+  }
+  if (of('goods').length || of('trades').length)
+    for (const [id, t] of Object.entries(G.trades)) {
+      if (id.includes(':')) continue;
+      if (t.digs) {
+        put(DIG, id, [t.work, t.digs]);
+        continue;
+      }
+      put(WAYS, id, [t.makes, t.uses || {}, t.also || {}]);
+      put(GUESS, id, [(t.work * 5.4) / (GOODS[t.makes][0] + worth(t.also)), t.hands]);
+    }
+  for (const id of of('land')) put(LAND, id, [G.land[id].tonnes, G.land[id].work]);
+  for (const id of of('kits')) {
+    const c = G.kits[id];
+    if (HOUSE[id] && c.cost) put(HOUSE, id, { ...HOUSE[id], ...c.cost });
+    if (ADDED[id])
+      put(ADDED, id, { ...ADDED[id], W: c.size[0], D: c.size[1], stretch: c.stretch ?? ADDED[id].stretch });
+    if (KITS[id]) put(KITS, id, [KITS[id][0], ...c.size]);
+  }
+  const forget = () => {
+    for (const k in made) delete made[k];
+  };
+  // Only what a trade makes gets a price of its own today, and farms are down as makers of corn. Without this line
+  // nobody would know that there is fruit to be had here
+  forget();
+  for (const [, l] of ours(G.land)) recipe('grain').also[l.gives] = 0;
+  back.unshift(forget); // the last thing to be undone
+  return () => back.reverse().forEach(f => f());
+}
+
+// Hectares of each place that have been put to this use already
+const fields = (w, use) => {
+  const ha = Object.fromEntries(Object.keys(w.places).map(p => [p, 0]));
+  if (use?.field)
+    for (const f of Object.values(w.fields)) if (f.gone == null && f.kind === use.field) ha[f.place] += f.ha;
+  return ha;
+};
+const best = o => Object.keys(o).sort((a, b) => o[b] - o[a])[0];
+const total = o => Object.values(o).reduce((a, b) => a + b, 0);
+// Where a trade is best placed: by the heaviest thing it uses that is made, dug or grown here; else in the largest town
+export function placeFor(G, w, t) {
+  for (const [good] of Object.entries(t.uses || {}).sort((a, b) => b[1] - a[1])) {
+    const at = Object.fromEntries(Object.keys(w.places).map(p => [p, 0]));
+    for (const f of Object.values(w.firms)) {
+      const made = G.trades[f.way]?.makes ?? G.land[f.way]?.gives;
+      if (made === good) at[f.place] += f.size;
+      // Works stand where their clay, stone or sand is, so where one is there is some
+      if (G.trades[good]?.digs && G.trades[f.way]?.uses?.[good]) at[f.place] += f.size * G.trades[f.way].uses[good];
+    }
+    const use = Object.values(G.land).find(l => l.gives === good && l.field);
+    for (const [p, ha] of Object.entries(fields(w, use))) at[p] += (ha * (use?.tonnes ?? 0)) / 12;
+    if (total(at) > 0) return { place: best(at), why: `for the ${good}`, tonnes: total(at) / t.uses[good] };
+  }
+  const people = Object.fromEntries(Object.keys(w.places).map(p => [p, R.totals(w, p).people]));
+  return { place: best(people), why: 'for the people, since nothing it uses is made here', tonnes: Infinity };
+}
+// Puts an owner there on the first day, with the works if there is one. Says where and why
+pour.settle = (G, w, id) => {
+  const o = G.owners[id];
+  R.addParty(w, { id, name: o.name, kind: o.kind ?? 'person', cash: o.cash ?? 0 });
+  if (!o.works) return null;
+  const t = G.trades[o.works.trade];
+  if (!t) return { why: 'a use of land for a works: not tried' };
+  const found = o.works.place ? { place: o.works.place, why: 'as it says', tonnes: Infinity } : placeFor(G, w, t),
+    { place } = found,
+    size = o.works.size ?? Math.max(1, Math.round(Math.min(t.hands / t.work, found.tonnes)));
+  if (!w.places[place]) return { why: `there is no place ${place} in this region` };
+  let p = R.plotsIn(w, place).find(p => !p.building && p.use === 'works' && fits(t.kit, p.poly, p.street));
+  if (!p) {
+    const x = extend(w, { place, use: 'works', size: G.kits[t.kit].size.map(v => v * 1.15), owner: id });
+    if (!x.ok) return { why: `there is no ground for it in ${w.places[place].name}: ${x.why}` };
+    p = w.plots[x.plots[0]];
+  }
+  R.sell(w, p.id, id);
+  w.firms[id] = {
+    id,
+    name: o.name,
+    owner: id,
+    way: o.works.trade,
+    place,
+    building: null,
+    cash: 0,
+    size,
+    hands: 0,
+    out: 0,
+    books: [],
+    open: true,
+  };
+  w.firms[id].building = R.build(w, p.id, { kit: t.kit, firm: id, built: 1874 }).id;
+  return { firm: w.firms[id], place, size, why: found.why };
+};
+// A month's crop of every use of land that names its fields
+pour.crops = (G, w, mods) => {
+  for (const [id, use] of Object.entries(G.land)) {
+    if (!id.includes(':') || !mods.includes(id.split(':')[0]) || !use.field) continue;
+    for (const [p, ha] of Object.entries(fields(w, use))) {
+      const farms = Object.values(w.firms).find(f => f.place === p && f.way === 'grain');
+      if (farms) farms.stock[use.gives] = (farms.stock[use.gives] || 0) + (ha * use.tonnes) / 12;
+    }
+  }
+};
+
+// ---- Voices
+const REASONS = ['fall', 'short', 'road', 'idle', 'rates', 'plots', 'works', 'ahead'],
+  LISTS = ['tale', 'end', 'aside', 'past', ...REASONS],
+  SHORT = [[['ask']], [['ask', 'end']], [['past', 'ask']], [['ask', 'aside']], [['ask']]];
+const line = (x, topic) => {
+  const o = typeof x === 'string' ? { say: x } : { ...x };
+  o.topic = [o.topic ?? topic].flat();
+  if (typeof o.say === 'string') {
+    const text = o.say,
+      { needs } = holes(text);
+    if (/enclose|other sheet/.test(text)) o.topic = [...o.topic, 'enclosed'];
+    o.say = F => fill(text, F);
+    o.when ??= F => needs.every(k => F[k]);
+  }
+  return o;
+};
+export function castOf(v, id) {
+  const { first = {}, ...rest } = v,
+    c = { minds: 0.4, shapes: SHORT, ...rest };
+  for (const s of LISTS)
+    c[s] = [
+      ...(rest[s] || []).map(x => line(x, REASONS.includes(s) ? 'ask' : s)),
+      ...[first[s] ?? []].flat().map(x => ({ ...line(x, 'ask'), first: true })),
+    ].map((x, i) => ({ ...x, id: `${id}.${s}.${i}` }));
+  return c;
+}
