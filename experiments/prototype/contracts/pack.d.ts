@@ -3,6 +3,7 @@
 //   pack.json              who it is, what it needs, and all entries that are only data
 //   drawings/<name>.mjs    what the kit of that name looks like
 //   layers/ sheets/ acts/ steps/ events/ regions/     one file, one entry; its name is the file's
+//   (events that are only data, and everything below in `Pack`, stand in pack.json)
 //   words/en.json          sentences, names, voices
 //   anything else          yours, for your own files to import
 //
@@ -12,7 +13,7 @@
 // ORDER. A pack comes after those it needs; otherwise the player's list decides.
 //
 // CHANGES. To change somebody else's entry, name it and give what is different:
-//     "changes": { "trades/brewery": { "uses": { "coal": 0.05 } }, "kits/villa": { "until": 1914 } }
+//     "changes": { "trades/brewery": { "uses": { "coal": 0.05 } }, "kits/villa": { "years": { "until": 1914 } } }
 //   Only what is named changes. null takes a thing out. If two mods change different things about a brewery, both hold.
 //   If they change the same thing, the later one in the list holds, and the list of mods says so by name: who, what,
 //   from what to what, and that moving one of them up or down turns it round.
@@ -23,7 +24,9 @@
 //   node tools/mod.mjs check mods/cider     finds them all, and more
 import type { Good, LandUse, Owner, Trade } from './goods';
 import type { Card } from './kit';
+import type { Event } from './month';
 import type { Region, Scenario } from './place';
+import type { Form, Job, Lamp, Material, Sign, Surface } from './time';
 import type { Id } from './world';
 
 export interface Pack {
@@ -42,6 +45,16 @@ export interface Pack {
   trades?: { [name: string]: Trade | Like };
   kits?: { [name: string]: Card | Like };
   owners?: { [name: string]: Owner };
+  surfaces?: { [name: string]: Surface | Like };
+  materials?: { [name: string]: Material | Like };
+  signs?: { [name: string]: Sign };
+  lamps?: { [name: string]: Lamp };
+  forms?: { [name: string]: Form };
+  /** Jobs and lines of your own. A line needs no more than its name. */
+  jobs?: { [name: string]: Job };
+  lines?: { [name: string]: { name?: string } };
+  /** Events whose years and chance decide alone. Those with a `when` are files. */
+  events?: { [name: string]: Event };
   regions?: { [name: string]: Region };
   scenarios?: { [name: string]: Scenario };
   changes?: Changes;

@@ -3,6 +3,7 @@
 // The card is data. Rules, planning and prices read it and nothing else, so an economy can run without a single
 // drawing. The drawing is a file, drawings/<name>.mjs, and only the picture loads it.
 import type { Entry } from './goods';
+import type { Chosen, Parts } from './time';
 import type { Id, Use, State } from './world';
 
 export interface Card extends Entry {
@@ -22,10 +23,17 @@ export interface Card extends Entry {
   /** Months of work, tonnes of brick, pounds of everything else. For a building of `size`; a longer row costs more of
    *  each. Works leave it out: theirs follows from what the trade needs. */
   cost?: { work: number; brick: number; other: number };
-  /** Styles by name, with the years they were built in. Only for kits that stand in rows and have to match. */
-  styles?: { [name: string]: [from: number, until: number] };
+  /** Styles by name, each with its years. One is chosen when the building goes up and is written down with it; the
+   *  drawing is told which. Left out: it always looks the same. */
+  styles?: { [name: string]: Style };
   /** After so many years nothing more gathers on the plot: no new shed, no taller tree. */
   settles?: number;
+}
+
+/** `front`, `deep`: it needs so many metres. */
+export interface Style extends Chosen {
+  front?: number;
+  deep?: number;
 }
 
 /** Draws the building and says how high it is. Street along y = 0, everything inside 0..W by 0..D, z up, metres.
@@ -36,11 +44,15 @@ export interface Card extends Entry {
  *  Limits, near: 20,000 triangles and 30 ms. The game names a drawing that is over them. */
 export type Drawing = (s: Scene, r: Chance, W: number, D: number, st: Looks, kit: Tools) => number;
 
+/** What a drawing is told of its building. Not today's year: a kit that asked for it would change overnight when the
+ *  year does. It is told how long the building has stood, which only ages it, and when each part was made. */
 export interface Looks extends State {
-  year: number;
-  built: number;
-  age: number;
+  /** Years it has stood. */
+  years: number;
+  made: Parts;
+  /** Which of its styles: made.whole.look. */
   style?: string;
+  age: number;
   /** Walls that touch a neighbour. */
   mid?: boolean;
   first?: boolean;
@@ -80,7 +92,15 @@ export interface Scene {
  *  mod needed is promised here. More are ready, and join when a second kit asks for them. */
 export interface Tools {
   srgb(hex: number): number[];
-  start(s: Scene, r: Chance, W: number, D: number, st: Looks, looks: { [name: string]: Style }, tough?: number): Making;
+  start(
+    s: Scene,
+    r: Chance,
+    W: number,
+    D: number,
+    st: Looks,
+    looks: { [style: string]: Walls },
+    tough?: number,
+  ): Making;
   /** Walls with windows on four sides. F: its four faces, street first, then counter-clockwise. */
   block(c: Making, x0: number, y0: number, x1: number, y1: number, high: number, floors?: number, o?: any): Block;
   pitch(c: Making, on: Block, o?: any): any;
@@ -100,9 +120,8 @@ export interface Tools {
   /** Weeds, brambles and fallen slates, by the years it has stood empty. Last of all. */
   neglect(c: Making, o?: { blocks?: Block[]; keep?: number[][] }): void;
 }
-export interface Style {
-  /** The first and the last year. */
-  built: number[];
+/** What the walls and the roof of a style are made of. When it is built stands on the card. */
+export interface Walls {
   wall: string;
   hex: number[];
   slate: number[];

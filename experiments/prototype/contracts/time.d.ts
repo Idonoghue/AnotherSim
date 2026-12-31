@@ -1,0 +1,188 @@
+// TIME. Everything changes with the years by default, and nothing pops: a thing changes when it is renewed, and only
+// the part that is. What is made anew is chosen from what is usual by then. docs/design/35-time.md says why.
+//
+// Four things are kept apart:
+//   the calendar              world.t. It never stops. Ages, seasons, wear and contracts go by it
+//   the state of the art      how far the world has got, as a year, for each strand by itself
+//   what can be had           what the Outside sends and what is made here
+//   a thing's own date        the state of the art on the day it was made. It keeps it for as long as it stands
+import type { Goods, Id } from './world';
+
+/** What moves on together. A mod may name another in the job it adds. */
+export type Strand = 'building' | 'streets' | 'transport' | 'works' | 'goods' | 'paper' | 'speech' | (string & {});
+
+/** When something is made new. All of it may be left out: then it always was and always will be.
+ *
+ *      "years": { "from": 1908, "usual": 1925, "fading": 1955, "until": 1970 }
+ *
+ *  From 1908 it can be chosen, seldom at first. From 1925 it is as likely as it gets, from 1955 less so, and after 1970
+ *  nobody makes it new, unless nothing that came later can be had: then the last that was given up comes back.
+ *  One number is enough. Then the ends are soft by themselves: usual twelve years after from, fading from fifteen
+ *  years before until.
+ *  They are years of the state of the art and not of the calendar. For something on a line of its own they count from
+ *  the day the line began: "line": "salvage", "years": { "from": 2 }. */
+export interface Years {
+  from?: number;
+  usual?: number;
+  fading?: number;
+  until?: number;
+  /** How likely it is at both ends, beside once it is usual. Left out: 0.04, one in twenty-five. */
+  seldom?: number;
+}
+/** A number, or how it goes with the years, in a straight line from one to the next: { "1904": 11, "1925": 6 }. */
+export type Curve = number | { [year: string]: number };
+
+/** Fields that anything has that can be chosen: goods, trades, kits, styles, surfaces, materials, signs, forms. */
+export interface Chosen {
+  years?: Years;
+  /** The line it belongs to. Left out: the main one, which is history as we know it. */
+  line?: Id;
+  /** Goods that have to be to hand, for it to be made and to go on working. What it uses it needs anyway. */
+  needs?: Id[];
+  /** Beside others of its kind. Left out: 1. */
+  often?: number;
+}
+
+/** A job: something that gets done again and again, and each time with whatever is right by then. The base game's are
+ *  in the list of jobs. An entry says with `for` which it is there for. */
+export interface Job {
+  strand: Strand;
+  /** Where to look for what can do it: 'kits', 'surfaces', 'materials', 'signs', 'lamps', 'forms'. */
+  from: string;
+  /** Years until it is done again, the shortest and the longest. Each thing has its own, by the seed. */
+  lasts: [number, number];
+  /** A part of a building that is renewed by itself. If nothing is there for the job, the kit draws it as it likes. */
+  part?: boolean;
+  /** Neighbours go on matching: a row of houses, the two sides of a street. */
+  match?: boolean;
+}
+
+/** What a thing remembers of the day it was made, whole or by part. It is written down when it is made and never worked
+ *  out again. If it were, a new entry or a year gone by would change houses that have stood for years. */
+export interface Made {
+  /** The state of the art on that day, and its line if it isn't the main one. */
+  at: number;
+  line?: Id;
+  /** What was chosen: a style, a surface, a material, a form. */
+  look?: Id;
+}
+/** 'whole', and the parts that have been renewed since: roof, windows, paint, sign. */
+export type Parts = { whole: Made; [part: string]: Made };
+
+/** world.time. Left out: every strand goes with the calendar and everything can be had, so an ordinary game has none. */
+export interface Time {
+  strands: { [strand: string]: StrandNow };
+  /** What the Outside doesn't send, and doesn't take. */
+  short: Short[];
+  /** Deeds that are still to come. */
+  coming: { t: number; by: Id; deed: Deed }[];
+}
+export interface StrandNow {
+  /** Months behind the calendar. The state of the art is the date less this. */
+  behind: number;
+  /** The lines it has been on, each with the state of the art on the day it turned to it. */
+  path: [line: Id, since: number][];
+  /** What holds it back. The slowest counts. Whoever put one there takes it away again, so a player's freeze and a
+   *  catastrophe don't undo each other. */
+  holds: Hold[];
+}
+export interface Hold {
+  by: Id;
+  /** Years a year. 0: it stands still. */
+  pace?: number;
+  /** It goes no further than this year. A freeze is one of these. */
+  at?: number;
+  /** The month it ends. Left out: when it is taken away. */
+  until?: number;
+}
+export interface Short {
+  by: Id;
+  goods: 'all' | Id[];
+  until?: number;
+}
+
+/** What an event may do to time. Several in a list; `in`: so many months later; `months`: for so long, else for good.
+ *
+ *      "does": [{ "short": "all", "months": 96 }, { "pace": 0, "months": 24 }, { "line": "salvage", "in": 24 }] */
+export interface Deed {
+  in?: number;
+  months?: number;
+  /** Strands, if not all of them. */
+  strands?: Strand[];
+  /** The state of the art goes at this pace. */
+  pace?: number;
+  /** It goes no further than this year. */
+  at?: number;
+  /** These can't be had from Outside, nor sold there. */
+  short?: 'all' | Id[];
+  /** It turns to another line, or back to 'main'. What was known stays open. What the line left behind would have
+   *  brought later doesn't come, until it is taken up again. */
+  line?: Id;
+}
+
+/** How a scenario begins: { "frozen": 1912 }, or { "frozen": { "building": 1912 } }, or a world that is behind. */
+export interface TimeAtStart {
+  frozen?: number | { [strand: string]: number };
+  behind?: { [strand: string]: number };
+}
+
+// ---- Entries that are made of nothing but looks
+//
+// The shaders that draw them read numbers from a table, and a new entry is another row. What they can't do from a table
+// is told by the check: a sixteenth surface, a fourth kind of kerb, a pattern that isn't one of theirs.
+
+/** What a road, a street or a yard is laid with. */
+export interface Surface extends Chosen {
+  like?: Id;
+  /** Jobs: road, hard road, main, street, lane, steps, path; and footway. */
+  for: string[];
+  /** Tonnes a kilometre. */
+  uses?: Goods;
+  /** How fast it wears beside gravel. Hard stone 0.4. */
+  wears?: number;
+  /** What the footway beside it is of, and the kerb: none, stone, timber. */
+  footway?: Id;
+  kerb?: 'none' | 'stone' | 'timber';
+  look: {
+    /** A pattern the shader has: mud macadam setts cobbles paviour flags planks cinder earth grass road conc tar walk. */
+    pattern: string;
+    colour: string;
+    /** How deep wheels cut into it: 0 not at all, 1 mud. */
+    ruts?: number;
+    /** Where two cross, the higher runs through. 0 to 9. */
+    rank?: number;
+  };
+}
+/** What a wall, a roof or a thing is made of: one of the shader's patterns, with colours and sizes. */
+export interface Material extends Chosen {
+  like?: Id;
+  /** Jobs: roof, windows, paint. Left out: only for drawings that ask for it by name. */
+  for?: string[];
+  pattern: string;
+  colour?: string;
+  second?: string;
+  /** Sizes and shares, by the names in `list materials`. */
+  settings?: { [name: string]: number };
+}
+/** Words painted on a wall: up to three lines of twelve letters. */
+export interface Sign extends Chosen {
+  /** Jobs: the kinds of shop, inn, and the kits of works. */
+  for: string[];
+  lines: string[];
+  /** Only while this owner has an open works. */
+  owner?: Id;
+}
+/** What lights a street. Today's picture has one kind at a time for the whole region. */
+export interface Lamp extends Chosen {
+  for: string[];
+  colour: number[];
+  reach: number;
+}
+/** PROVISIONAL: a printed form or a sort of letter paper. The page decides what it can draw of it. */
+export interface Form extends Chosen {
+  for: string[];
+  /** printed, copperplate, plain or typed. */
+  hand: string;
+  paper?: string;
+  head?: string;
+}

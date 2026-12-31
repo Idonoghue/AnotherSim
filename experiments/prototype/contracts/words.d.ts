@@ -36,9 +36,16 @@ export type Format =
   | 'lender' // the savings bank, lenders Outside
   | 'name'; // of a person, works, place, good, trade or kit, from its id
 
+export interface Wording {
+  say: string;
+  years?: import('./time').Years;
+}
+
 export interface Words {
-  /** Sentences by key. */
-  say?: { [key: string]: string };
+  /** Sentences by key. Several wordings, each with its years: [{ "say": "...", "years": { "from": 1925 } }]. A list is
+   *  added to the wordings there are, a plain sentence takes the place of them all. Which one somebody uses goes by
+   *  when they learnt to write, so the paper changes with its editor and not on New Year's Day. */
+  say?: { [key: string]: string | Wording[] };
   /** Names by path, where the one worked out from the id won't do: "goods/print": "Newspapers". */
   names?: { [path: string]: string };
   /** How each correspondent writes, by owner. */

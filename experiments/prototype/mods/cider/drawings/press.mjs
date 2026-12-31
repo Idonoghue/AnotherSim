@@ -3,14 +3,12 @@
 // second press.
 const LOOKS = {
   stone: {
-    built: [1780, 1885],
     wall: 'stone',
     hex: [0xa09684, 0x948c80],
     slate: [0x545860, 0x585c5c],
     trim: [0xbcb09c],
   },
   brick: {
-    built: [1840, 1914],
     wall: 'brick',
     hex: [0x94543e, 0x8c4c3a],
     slate: [0x8a4c36, 0x945640],
