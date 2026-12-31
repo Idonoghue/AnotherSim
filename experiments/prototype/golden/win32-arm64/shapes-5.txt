@@ -1,0 +1,70 @@
+farmyard b1345 new 8851 triangles fb761805a4b5 9aaf27d9d63d 
+farmyard b1345 going up 0.02 1d63581d8d3b
+farmyard b1345 coming down 0.02 685e77d8b514
+farmyard b1345 going up 0.15 32fe10b82fa7
+farmyard b1345 coming down 0.15 088ea75b99f0
+farmyard b1345 going up 0.4 f33485735108
+farmyard b1345 coming down 0.4 7d5376673d83
+farmyard b1345 going up 0.7 188507d66f72
+farmyard b1345 coming down 0.7 5e8b65100595
+farmyard b1345 going up 0.95 c4aeb241cf3c
+farmyard b1345 coming down 0.95 a82d991541c2
+farmyard b1345 five years on 17119 triangles 78f0f09eae70 9aaf27d9d63d 
+farmyard b1345 old 18007 triangles 91ce68af7be3 9aaf27d9d63d 
+farmyard b1345 as it is 17997 triangles 15ba20efba27 9aaf27d9d63d 
+farmyard b1345 empty 12126 triangles ed5bb6d05e44 9aaf27d9d63d 
+farmyard b1345 neglected 13975 triangles 580265b1c31c 9aaf27d9d63d 
+farmyard b1345 in bad repair 39564 triangles 2ca922593f48 9aaf27d9d63d 
+farmyard b1345 falling down 45591 triangles eb81d78748a0 9aaf27d9d63d 
+farmyard b1345 light 8831 triangles 249b84335687 9aaf27d9d63d 
+farmyard b1345 idle 14013 triangles a9354c91dd64 9aaf27d9d63d 
+farmyard b1345 half at work 17049 triangles 6758d325066b 9aaf27d9d63d 
+farmyard b1417 new 5579 triangles cac2dbf2973a 03c91f495104 
+farmyard b1417 old 11785 triangles 35665314311b 03c91f495104 
+farmyard b1417 as it is 11799 triangles de94c9d0bb9c 03c91f495104 
+farmyard b1417 in bad repair 16185 triangles 175fe63dd8fd 03c91f495104 
+farmyard b1417 falling down 18836 triangles f0524d18a0c2 03c91f495104 
+farmyard b1417 light 6444 triangles ac818d7817f2 03c91f495104 
+farmyard b1417 idle 8136 triangles ecef22a0857e 03c91f495104 
+farmyard b1489 new 2716 triangles 4fa7deeab7c9 8b5d69303c16 
+farmyard b1489 old 6319 triangles 2213476a1f13 8b5d69303c16 
+farmyard b1489 as it is 6319 triangles 725d09387181 8b5d69303c16 
+farmyard b1489 in bad repair 7329 triangles b202c8f18bc4 8b5d69303c16 
+farmyard b1489 falling down 9530 triangles 616f0f33c622 8b5d69303c16 
+farmyard b1489 light 3575 triangles 8ea6247cf03e 8b5d69303c16 
+farmyard b1489 idle 5286 triangles 963e02090e83 8b5d69303c16 
+farmyard another new 8823 triangles 6211c8448c4a 9aaf27d9d63d 
+farmyard another old 22723 triangles 297503442501 9aaf27d9d63d 
+farmyard another as it is 22709 triangles 87420195ff85 9aaf27d9d63d 
+farmyard another in bad repair 41743 triangles e1e762d7ca15 9aaf27d9d63d 
+farmyard another falling down 47995 triangles 1a917af5d34b 9aaf27d9d63d 
+farmyard another light 9649 triangles 2c5e5c7e4894 9aaf27d9d63d 
+farmyard another idle 18668 triangles 24e3417b81ce 9aaf27d9d63d 
+pit b788 new 16824 triangles df7c26efa23d cf10c0353f56 
+pit b788 going up 0.02 8c39ad0ae07d
+pit b788 coming down 0.02 4076a9ba5729
+pit b788 going up 0.15 5500cc27c685
+pit b788 coming down 0.15 bb3010a2dd08
+pit b788 going up 0.4 d15c82fb1d00
+pit b788 coming down 0.4 f2e1cb276839
+pit b788 going up 0.7 b70d044f1db4
+pit b788 coming down 0.7 44e767d78db4
+pit b788 going up 0.95 0df57df5dacf
+pit b788 coming down 0.95 ef2f1bddf55b
+pit b788 five years on 24538 triangles d5424816695e cf10c0353f56 
+pit b788 old 26362 triangles b8c60d880903 083ad51913fe 
+pit b788 as it is 26362 triangles d0eccfb2b625 083ad51913fe 
+pit b788 empty 16306 triangles aeaf7d15e98c 083ad51913fe 
+pit b788 neglected 17927 triangles e04df457975a 083ad51913fe 
+pit b788 in bad repair 30581 triangles 68fd0650e27c 083ad51913fe 
+pit b788 falling down 38040 triangles c39c8119d44c 083ad51913fe 
+pit b788 light 17900 triangles 12b1f9c76f37 083ad51913fe 
+pit b788 idle 16420 triangles 2c9eda690517 083ad51913fe 
+pit b788 half at work 22088 triangles 94c7117b2d82 083ad51913fe 
+pit another new 16848 triangles 4911e25654c7 813c032e5edc 
+pit another old 25502 triangles d79295fade42 1b2a15cd4977 
+pit another as it is 25502 triangles 5665a850ee93 1b2a15cd4977 
+pit another in bad repair 30616 triangles 8d13af63882b 1b2a15cd4977 
+pit another falling down 37794 triangles 5664d34ea66c 1b2a15cd4977 
+pit another light 17416 triangles cd412ac94c34 1b2a15cd4977 
+pit another idle 17098 triangles 38ae0924333d 1b2a15cd4977 
