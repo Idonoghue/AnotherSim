@@ -19,3 +19,6 @@ body:not(.paper) #start .column > :is(.bundle, .new, .office, .note), body:not(.
 /* Beside the layers' buttons, which stay of use over the map */
 @media (min-width: 900px) { body:not(.starting) #away { left: 340px; } }
 body.starting #away { top: 26px; }
+/* Beside the date and not beside the name, which may be long */
+.paper #start .bundles .bundle small { top: 66px; }
+.paper #start .column, .paper #start .bundles { grid-template-columns: minmax(0, 1fr); } .paper #start .bundles .bundle b { margin-right: -14px; }
