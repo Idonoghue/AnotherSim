@@ -17,8 +17,8 @@ const window_ = ({ years, timeline }) => {
     some = [
       Number.isFinite(from) && `from ${from}`,
       Number.isFinite(usual) && usual !== from && `usual by ${Math.round(usual)}`,
-      Number.isFinite(fading) && fading !== until && `fading from ${Math.round(fading)}`,
-      Number.isFinite(until) && `until ${until}`,
+      Number.isFinite(fading) && until - fading > 1 && `fading from ${Math.round(fading)}`,
+      Number.isFinite(until) && `until ${Math.round(until)}`,
     ].filter(Boolean);
   return `${some.join(', ') || 'always'}${timeline ? `, of ${timeline}` : ''}`;
 };

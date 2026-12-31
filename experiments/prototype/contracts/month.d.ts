@@ -69,6 +69,8 @@ export interface Event {
   years?: Years;
   /** Left out: history. */
   timeline?: Id;
+  /** Only if another timeline had got so far: time.d.ts, Chosen. */
+  known?: { [timeline: Id]: number };
   /** A word for its sort, so that a timeline can make all of them likelier or rule them out: 'sickness'. */
   kind?: string;
   /** Goods without which it can't happen. */

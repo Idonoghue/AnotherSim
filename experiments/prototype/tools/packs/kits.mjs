@@ -114,6 +114,7 @@ export function tryKit(G, id) {
       wrong.add(`the picture cannot take it at ${at}: ${e.message}`);
     }
   }
+  if (!models) return { wrong: [...wrong], look: [], says: 'nothing could be drawn' };
   slow = took.sort((a, b) => a - b)[Math.floor(took.length * 0.9)] ?? 0;
   const [a, b] = ['at work', 'idle'].map(k => model(id, 3, ...sizes[0], { ...STATES[k], style: styles[0] }).s.n);
   if ((G.kits[id].for ?? 'works') === 'works' && a === b)

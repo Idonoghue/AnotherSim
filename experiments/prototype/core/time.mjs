@@ -274,14 +274,16 @@ export function pick(G, w, table, thing, how = {}) {
     if (!q || q.early != null || (how.fits && !how.fits(id))) continue;
     if (!needs(e).every(g => can(G, w, g))) continue;
     if (id === how.like) return { id, why: 'like' };
-    if (q.late != null) gone.push([id, q.late]);
+    if (q.late != null) gone.push([id, q.late, e.often ?? 1]);
     else open.push([id, q.w * (e.often ?? 1), q.w]);
   }
   // Nothing of these days can be had: what was given up last comes back
   if (!open.length) {
     if (!gone.length) return null;
-    const last = Math.min(...gone.map(q => q[1]));
-    return { id: gone.find(q => q[1] === last)[0], why: 'given up' };
+    const last = Math.min(...gone.map(q => q[1])),
+      L = gone.filter(q => q[1] === last);
+    let left = (how.throw ?? throwOf(w.seed, 'which', thing)) * L.reduce((a, q) => a + q[2], 0);
+    return { id: (L.find(q => (left -= q[2]) <= 0) ?? L[0])[0], why: 'given up' };
   }
   const throws = id => throwOf(w.seed, 'which', thing, id);
   if (how.worth) {
