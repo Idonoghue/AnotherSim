@@ -15,18 +15,19 @@
 // TO BE TUNED ON EACH CARD, all of it here. page/measure.mjs takes other numbers with --tune band=9,areas=3 and the page with ?keep=band:9,areas:3
 export const KEPT = {
   margin: 80,   // pixels the targets are larger than the window, on every side. Every 16 cost 11 MB at 1080p
-  band: 15,     // the band is one part in so many of the window's height. Odd, or the same rows get the same small shift of the picture every time
-  hurried: 7,   // the same while the light changes, or after something changed everywhere
+  band: 11,     // the band is one part in so many of the window's height. Odd, or the same rows get the same small shift of the picture every time
+  hurried: 5,   // the same while the light changes, or after something changed everywhere
   every: 1,     // a band in one of so many frames, and as many times higher
-  areas: 2,     // areas in a frame, the band among them. Only the first drawing of a new strip goes beyond that
+  areas: 1,     // areas in a frame, the band among them. Only the first drawing of a new strip goes beyond that. With 1 the band and the strips take turns, and while the band hurries a strip is drawn only `soon` times, for the band comes by at once. Every area costs a draw for each kind of tree, however small it is
   times: 8,     // in how many frames a new strip is drawn, each with its own small shift, so that it is averaged like the rest
+  soon: 3,      // and in how many while the band hurries, if areas is 1
   lasts: 16,    // a strip is made as wide as the camera goes in so many frames
   least: 24,    // and at least so many pixels
   early: 4,     // begun so many frames before the window gets there. Drawn once in the frame in which it is begun, so that nothing that counts as kept is ever bare
-  share: .3,    // strips may cover so much of the window in a frame before the oldest are left at fewer than `times`
+  share: .2,    // strips may cover so much of the window in a frame before the oldest are left at fewer than `times`
   patch: .12,   // a patch larger than this part of the window is cut up, and its pieces take turns
   again: 8,     // how often a patch is drawn after the last time something changed in it
-  holds: .9, lets: .72, // how much of the old picture stays when a band goes over it, and when it hurries
+  holds: .9, lets: .65, // how much of the old picture stays when a band goes over it, and when it hurries
   wet: .45,     // how much of the water is new in every frame
   rest: 10,     // frames without movement until the picture is drawn whole again, to settle
 };
@@ -62,7 +63,8 @@ export class Keep {
     // What lies where the camera isn't going is given up but for a little, or it would be drawn again for nothing, or be old by the time the camera turns round.
     V = cut(V, [0, 1, 2, 3].map(i => { const k = i % 2, s = i < 2 ? -1 : 1; return this.speed[k] * s > .3 ? s * 1e9 : need[i] + s * T.least; }));
     // Which sides want a strip, and how far it should reach.
-    const lead = [0, 1].map(k => clamp(Math.ceil(Math.abs(this.speed[k]) * T.lasts), T.least, size[k] - (need[k + 2] - need[k]) - BACK)), sides = []; for (const k of [0, 1]) for (const s of [1, -1]) { const v = s * this.speed[k], gap = s > 0 ? V[k + 2] - need[k + 2] : need[k] - V[k]; if (gap < (v > .01 ? Math.min(v * T.early, lead[k] / 2) : 0)) sides.push([k, s]); }
+    const lead = [0, 1].map(k => clamp(Math.ceil(Math.abs(this.speed[k]) * T.lasts), T.least, size[k] - (need[k + 2] - need[k]) - BACK)); let sides = []; for (const k of [0, 1]) for (const s of [1, -1]) { const v = s * this.speed[k], gap = s > 0 ? V[k + 2] - need[k + 2] : need[k] - V[k]; if (gap < (v > .01 ? Math.min(v * T.early, lead[k] / 2) : 0)) sides.push([k, s, gap / Math.max(.01, v)]); }
+    if (sides.length > 1) { sides.sort((a, b) => a[2] - b[2]); sides = sides.filter((q, i) => !i || q[2] < 1.5); } // one new strip in a frame, if the other can wait another frame
     if (sides.length) {
       const room = ([k, s]) => s > 0 ? this.O[k] + size[k] - need[k + 2] : need[k] - this.O[k];
       if (sides.some(q => room(q) < lead[q[0]] / 2)) { // on to the other set, with nearly all of the margin ahead
@@ -88,16 +90,17 @@ export class Keep {
     const { T, valid: V, window: win } = this, need = grow(win, RIM), all = area(win), out = [], parts = [], whole = [this.O[0], this.O[1], this.O[0] + this.from.w, this.O[1] + this.from.h];
     // The list of patches. Only what was there before this frame can be out of date: the strips are drawn after the news.
     for (const box of this.news.splice(0)) { const r = cut(cut(this.shown(box), this.before), V); if (some(r)) this.patch(r, all * T.patch); }
+    const fast = this.urgent > 0, one = T.areas < 2, times = one && fast ? T.soon : T.times, turn = one && !fast && this.missed > 0; // turn: this frame is the band's alone
     const groups = []; for (const k of [0, 1]) for (const s of [1, -1]) {
-      let L = this.strips.filter(q => q.k === k && q.s === s && q.n < T.times); if (!L.length) continue; while (L.length > 1 && area(span(L.map(q => q.r))) > all * T.share && L[0].n > 1) L.shift().n = T.times;
+      let L = this.strips.filter(q => q.k === k && q.s === s && q.n < times); if (!L.length) continue; while (L.length > 1 && area(span(L.map(q => q.r))) > all * T.share && L[0].n > 1) L.shift().n = T.times;
       const u = span(L.map(q => q.r)), r = [...u]; if (s > 0) r[k] -= seam; else r[k + 2] += seam; groups.push({ r: cut(r, V), bare: L.some(q => !q.n), wait: Math.max(...L.map(q => this.frame - (q.last ?? this.frame - 99))), seam: [cut(r, V), T.holds], parts: L.map(q => [q.r, q.n / (q.n + 1)]), done: () => { for (const q of L) { q.n++; q.last = this.frame; } } });
     }
     // Patches that lie close together are drawn as one, the least finished first.
     const P = this.patches.sort((a, b) => a.n - b.n || (a.last ?? 0) - (b.last ?? 0)); if (P.length) { const L = [P[0]]; let u = P[0].r; for (const q of P.slice(1)) { const v = span([u, q.r]); if (area(v) <= all * T.patch && area(v) <= 1.5 * (area(u) + area(q.r))) { u = v; L.push(q); } } groups.push({ r: u, bare: false, wait: this.frame - (P[0].last ?? this.frame - 50), patches: L.map(q => [q.r, Math.min(T.holds, (q.n + 1) / (q.n + 2))]), done: () => { for (const q of L) { q.n++; q.last = this.frame; } } }); }
-    const first = groups.filter(q => q.bare), more = groups.filter(q => !q.bare).sort((a, b) => b.wait - a.wait), slots = Math.max(1, T.areas - 1), take = [...first, ...more.slice(0, Math.max(0, slots - first.length))]; for (const q of take) { out.push(q.r); q.done(); }
+    const first = groups.filter(q => q.bare), more = groups.filter(q => !q.bare).sort((a, b) => b.wait - a.wait), slots = Math.max(1, T.areas - 1), take = [...first, ...(turn ? [] : more.slice(0, Math.max(0, slots - first.length)))]; for (const q of take) { out.push(q.r); q.done(); }
     this.patches = this.patches.filter(q => q.n < T.again); this.strips = this.strips.filter(q => q.n < T.times);
     // The band. It stands back when more than its share has to be drawn at once, or everything was moved on, but not for long.
-    if (this.frame % T.every === 0) { const reach = cut(grow(win, T.least + RIM), V); /* and what waits just outside the window, for in a slow pan it waits long */ if ((first.length > slots || this.moved) && this.missed < 1) this.missed++; else { this.missed = 0; const fast = this.urgent > 0, tall = Math.ceil((reach[3] - reach[1]) / (fast ? T.hurried : T.band)) * T.every;
+    if (this.frame % T.every === 0) { const reach = cut(grow(win, T.least + RIM), V); /* and what waits just outside the window, for in a slow pan it waits long */ if ((first.length > slots || this.moved || one && (first.length || !fast && take.length)) && this.missed < (one && (first.length || this.moved) ? 3 : 1)) this.missed++; else { this.missed = 0; const tall = Math.ceil((reach[3] - reach[1]) / (fast ? T.hurried : T.band)) * T.every;
       const flees = this.row !== null && (this.down ? -1 : 1) * this.speed[1] > tall / 4 / T.every; // the camera runs along with the band
       if (this.row === null || flees || (this.down ? this.row <= reach[1] : this.row >= reach[3])) { if (this.row !== null && this.urgent && !flees) this.urgent--; this.down = this.speed[1] > .3; this.row = reach[this.down ? 3 : 1]; } // it walks against the camera, or it would never reach the end of the window
       const y = this.down ? Math.min(this.row, reach[3]) - tall : Math.max(this.row, reach[1]), r = [reach[0], Math.max(reach[1], y), reach[2], Math.min(reach[3], y + tall)]; this.row = this.down ? y : y + tall; out.push(r); parts.push([r, fast ? T.lets : T.holds]); } }
