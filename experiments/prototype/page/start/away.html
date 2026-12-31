@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnotherSim</title>
+<style>
+html, body { margin: 0; height: 100%; } body { display: grid; place-items: center; background: radial-gradient(at 30% -10%, #5a4030, #3a271c 60%, #1c120c); color: #2b2318; font: 18px/1.45 "Old Standard", "Iowan Old Style", Palatino, Georgia, serif; }
+main { width: min(560px, 80vw); padding: 26px 34px 30px; background: #ecd9a4; box-shadow: 0 2px 4px rgba(16, 11, 4, .5), 0 12px 34px rgba(16, 11, 4, .45); rotate: -.4deg; } h1 { margin: 0 0 8px; font-size: 25px; } p { margin: 0 0 12px; } code { display: block; padding: 10px 0; border: solid rgba(43, 35, 24, .45); border-width: 1px 0; font: 15px/1.45 "Cutive Mono", "Courier New", monospace; overflow-wrap: anywhere; user-select: all; } button { margin-top: 14px; padding: 4px 16px; border: 1px solid #2b2318; background: none; color: inherit; font: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<main><h1>The game’s server has stopped</h1><p>Your game is kept. To start the server again, paste this into a terminal:</p><code>{command}</code><button>Copy</button></main>
+<script>
+const b = document.querySelector('button'), code = document.querySelector('code'); b.onclick = async () => { try { await navigator.clipboard.writeText(code.textContent); } catch { getSelection().selectAllChildren(code); document.execCommand('copy'); } b.textContent = 'Copied'; };
+setInterval(async () => { try { if ((await (await fetch('/state', { cache: 'no-store' })).json()).kept) location.reload(); } catch {} }, 2000);
+</script>
+</body>
+</html>
