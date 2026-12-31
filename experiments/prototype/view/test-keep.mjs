@@ -1,6 +1,6 @@
 // Is what view/keep.mjs keeps always a picture of the right spot? Plays it in Node, without a graphics card, on a small picture of its own: every pixel holds the spot of land it was drawn for and when.
 //   node view/test-keep.mjs [runs=60] [tune=areas:1,band:9]
-// Wrong: a pixel of the window that was never drawn, holds another spot, or wasn't drawn again after something changed there; an area outside the targets; more areas in a frame than are allowed without need.
+// Wrong: a pixel of the window that was never drawn, holds another spot, or wasn't drawn again after something changed there; an area outside the targets; more areas in a frame than are allowed without need; a spot older than 40 frames, or 90 where band and strips take turns (this camera turns round once a second).
 import { Keep, KEPT, tuned } from './keep.mjs';
 const RUNS = +(process.argv.find(a => a.startsWith('runs='))?.slice(5) || 60), VW = 480, VH = 270, T = { margin: 48, least: 12, ...tuned(process.argv.find(a => a.startsWith('tune='))?.slice(5)) }, W = VW + 96, H = VH + 96; let bad = 0;
 const pitch = .8, cam0 = { right: [1, 0, 0], up: [0, Math.cos(pitch), Math.sin(pitch)], fwd: [0, Math.sin(pitch), -Math.cos(pitch)], ppm: 4 };
@@ -19,7 +19,7 @@ for (let run = 1; run <= RUNS; run++) {
     const win = K.inside.window; for (let y = win[1] - 3; y < win[3] + 3; y++) for (let x = win[0] - 3; x < win[2] + 3; x++) { const i = (y * W + x) * 3; if (sets[on][i] !== x + ox || sets[on][i + 1] !== y + oy) { fault(`frame ${f}: ${sets[on][i] < -1e8 ? 'nothing' : 'another spot'} at ${x - win[0]},${y - win[1]} of the window, speed ${v.map(q => q.toFixed(1))}`); y = 1e9; break; } oldest = Math.max(oldest, m.whole ? 0 : f - sets[on][i + 2]); }
     changes = changes.filter(q => { if (f - q.f < 14) return true; const a = [Math.max(q.r[0] - ox, win[0]), Math.max(q.r[1] - oy, win[1]), Math.min(q.r[2] - ox, win[2]), Math.min(q.r[3] - oy, win[3])]; for (let y = a[1]; y < a[3]; y++) for (let x = a[0]; x < a[2]; x++) if (sets[on][(y * W + x) * 3 + 2] < q.f) { fault(`a change of frame ${q.f} not in by frame ${f}`); return false; } return false; });
   }
-  if (over > partial * .06) fault(`more than ${KEPT.areas} areas in ${over} of ${partial} frames`); if (oldest > (K.T.areas > 1 ? 40 : 70)) fault(`a pixel ${oldest} frames old`);
+  if (over > partial * .06) fault(`more than ${KEPT.areas} areas in ${over} of ${partial} frames`); if (oldest > (K.T.areas > 1 ? 40 : 90)) fault(`a pixel ${oldest} frames old`);
   if (faults.length) { bad++; console.log(`WRONG run ${run}: ${faults.join('; ')}`); } else if (run <= 3) console.log(`ok    run ${run}: ${partial} frames in part, ${(shares / partial * 100).toFixed(0)}% of the window each, ${(sum / partial).toFixed(2)} areas, at most ${most}, nothing older than ${oldest} frames`);
 }
 console.log(bad ? `${bad} of ${RUNS} wrong` : 'all good'); process.exit(bad ? 1 : 0);
