@@ -54,18 +54,22 @@ if (typeof WorkerGlobalScope !== 'undefined') onmessage = async ({ data: q }) =>
 };
 // The page's side of it. One worker reads the drawings; it and up to two helpers raise buildings, for a new game changes forty of Marrable's before it has begun. The helpers go home when there has been nothing to do for a while.
 // work('load', { place, url }, part => ..., ids => ...): the second is called as soon as the ground is known, with the buildings that are in the drawing, and raising can begin.
+// work('raise', o, null, null, true): this one before the others, for the picture lacks it. No worker is given more than two at a time, or whoever comes last waits for all.
 export function crew() {
-  const HELP = Math.max(0, Math.min(2, (globalThis.navigator?.hardwareConcurrency || 4) / 4 | 0)); let n = 0, leave = 0, helpers = [], over = false;
+  const HELP = Math.max(0, Math.min(2, (globalThis.navigator?.hardwareConcurrency || 4) / 4 | 0)); let n = 0, leave = 0, helpers = [], over = false, stops = 0, line = []; const lies = new Map(); // lies: the ground of each place, for a worker that comes later
+  const teach = (c, place) => { if (c.knows.has(place) || !lies.has(place)) return; c.w.postMessage({ k: 'ground', place, lie: lies.get(place) }); c.knows.add(place); };
   const hire = () => {
     const c = { w: new Worker(new URL('./work.mjs', import.meta.url), { type: 'module' }), wait: new Map(), knows: new Set() };
-    c.w.onerror = e => { const left = [...c.wait.values()]; c.wait.clear(); if (c !== first) { helpers = helpers.filter(h => h !== c); c.w.terminate(); for (const q of left) send(first, q); } else for (const q of left) q.no(Error('the building worker stopped: ' + (e.message || 'could not load'))); };
-    c.w.onmessage = ({ data: d }) => { const q = c.wait.get(d.n); if (!q) return; if (d.lie) { for (const h of helpers) { h.w.postMessage({ k: 'ground', place: q.o.place, lie: d.lie }); h.knows.add(q.o.place); } return q.begin?.(d.ids); } if (d.part !== undefined) return q.part?.(d.part); c.wait.delete(d.n); d.error ? q.no(Object.assign(Error(d.error), { stack: d.stack })) : q.yes(d.r); rest(); };
+    c.w.onerror = e => { const left = [...c.wait.values()]; c.wait.clear(); c.w.terminate(); const again = ++stops < 4; if (c !== first) helpers = helpers.filter(h => h !== c); else if (again) first = hire(); // a new one learns the ground, or nothing would ever be raised again
+      for (const q of left) if (again && q.k !== 'load') line.unshift(q); else q.no(Error('the building worker stopped: ' + (e.message || 'could not load'))); pump(); };
+    c.w.onmessage = ({ data: d }) => { const q = c.wait.get(d.n); if (!q) return; if (d.lie) { lies.set(q.o.place, d.lie); c.knows.add(q.o.place); for (const h of helpers) { h.knows.delete(q.o.place); teach(h, q.o.place); } return q.begin?.(d.ids); } if (d.part !== undefined) return q.part?.(d.part); c.wait.delete(d.n); d.error ? q.no(Object.assign(Error(d.error), { stack: d.stack })) : q.yes(d.r); pump(); rest(); };
     c.w.postMessage({ k: 'tools' }); return c;
   };
-  const send = (c, q) => { c.wait.set(++n, q); c.w.postMessage({ k: q.k, n, ...q.o }); }, rest = () => { clearTimeout(leave); if (helpers.length && ![first, ...helpers].some(c => c.wait.size)) leave = setTimeout(() => { for (const h of helpers) h.w.terminate(); helpers = []; }, 15000); };
-  const first = hire(), busy = c => [...c.wait.values()].reduce((s, q) => s + (q.k === 'load' ? 20 : 1), 0);
-  return Object.assign((k, o, part, begin) => new Promise((yes, no) => {
-    if (over) return; clearTimeout(leave); if (k === 'load') while (helpers.length < HELP) helpers.push(hire());
-    const c = k === 'load' ? first : helpers.reduce((a, h) => h.knows.has(o.place) && busy(h) < busy(a) ? h : a, first); send(c, { k, o, yes, no, part, begin });
+  const send = (c, q) => { if (q.k !== 'load') teach(c, q.o.place); c.wait.set(++n, q); c.w.postMessage({ k: q.k, n, ...q.o }); }, rest = () => { clearTimeout(leave); if (helpers.length && !line.length && ![first, ...helpers].some(c => c.wait.size)) leave = setTimeout(() => { for (const h of helpers) h.w.terminate(); helpers = []; }, 15000); };
+  let first = hire(); const loads = c => [...c.wait.values()].some(q => q.k === 'load');
+  const pump = () => { while (line.length && !over) { const free = [first, ...helpers].filter(c => c.wait.size < 2 && (!loads(c) || !helpers.length)).sort((a, b) => a.wait.size - b.wait.size)[0]; if (!free) return; send(free, line.shift()); } };
+  return Object.assign((k, o, part, begin, soon) => new Promise((yes, no) => {
+    if (over) return; clearTimeout(leave); if (k === 'load') while (helpers.length < HELP) helpers.push(hire()); const q = { k, o, yes, no, part, begin, soon: !!soon };
+    if (k === 'load') return send(first, q); if (!soon) line.push(q); else { const i = line.findIndex(q => !q.soon); line.splice(i < 0 ? line.length : i, 0, q); } pump();
   }), { stop: () => { over = true; clearTimeout(leave); for (const c of [first, ...helpers]) c.w.terminate(); } });
 }
