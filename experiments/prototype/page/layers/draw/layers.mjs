@@ -1,5 +1,6 @@
 // game.layers: which layer is on, its answer for the world as it is now, the buttons with their legend, and the names of the towns over the 3D picture. main.mjs makes one and calls over() whenever it draws over the picture.
 import { BUILT_IN, load, answer, tally, passes } from '../index.mjs'; import { shapes } from './shapes.mjs'; import { sort, lay, swatch } from './on-paper.mjs'; import { OnLand } from './on-land.mjs'; import { read } from './washes.mjs'; import { esc, num } from '../../words.mjs';
+const few = n => n > 0 && n < .875 ? ['¼', '¼', '½', '¾'][Math.round(n * 4)] : num(n); // three quarters of a mile is not nothing
 const FACE = '"Old Standard", "Iowan Old Style", Georgia, serif', MILE = 1609.34;
 
 export class Layers {
@@ -24,7 +25,7 @@ export class Layers {
       if (same?.key === key) Object.assign(this.now, { shapes: same.shapes, groups: same.groups }); else { this.now.shapes = shapes(q, items, w); this.now.groups = sort(this.now.shapes); } const S = new Map(this.now.items.map(a => [a.kind + a.id + a.tone, a])); for (const s of this.now.shapes) s.item = S.get(s.item.kind + s.item.id + s.item.tone) || s.item;
     } catch (e) { this.fault(`Layer ${q.id}: ${e.message}`); if (this.lit) this.lit = null; else this.on = null; this.now = null; this.panel(); } this.figures(); this.sheet(); return this.now;
   }
-  sheet() { const m = this.game.map; if (!m) return; m.says = this.now?.says || null; m.layer = this.now ? (c, o) => lay(c, this.now.groups, { ...o, lit: this.now.lit }) : null; }
+  sheet() { const m = this.game.map; if (!m) return; m.says = this.now?.says || null; m.layer = this.now ? (c, o) => { if (this.read()) lay(c, this.now.groups, { ...o, lit: this.now.lit }); } : null; /* the map may be drawn before anybody else has seen that the month has turned */ }
 
   // ---- The buttons, and under them what the washes mean ----
   panel() {
@@ -32,7 +33,7 @@ export class Layers {
   }
   get here() { return this.game.cam.mode === '3d' ? this.game.place : null; }
   // Counted for the place whose name is on the card: one town in 3D, the whole region on the map
-  figures() { const { now } = this; if (!now) return; const n = tally(now.q, now.items, this.here); this.counts = n; for (const d of this.box.querySelectorAll('[data-tone]')) { const s = num(n[d.dataset.tone]); if (d.textContent !== s) d.textContent = s; } }
+  figures() { const { now } = this; if (!now) return; const n = tally(now.q, now.items, this.here); this.counts = n; for (const d of this.box.querySelectorAll('[data-tone]')) { const s = few(n[d.dataset.tone]); if (d.textContent !== s) d.textContent = s; } }
 
   // ---- Over the picture: called by drawOver() in main.mjs, whenever map or camera have moved ----
   over(c, W, H, three) {
@@ -45,9 +46,9 @@ export class Layers {
   says(c, W, H, at, ppm, three) { if (ppm < 1.1) return; const put = []; c.save(); for (const s of this.now.shapes) { if (!s.item.says) continue; const [x, y] = at(s.mid); if (x < -40 || y < -10 || x > W + 40 || y > H + 10 || put.some(q => Math.abs(q[0] - x) < 90 && Math.abs(q[1] - y) < 18)) continue; put.push([x, y]); this.letter(c, s.item.says, x, y + 5, 15, { style: 'italic', paper: !three }); } c.restore(); }
   // From far off, the towns by name; those out of sight stand at the edge of the picture they lie beyond, with the miles to them
   names(c, W, H, v) {
-    const a = Math.max(0, Math.min(1, (1.9 - v.cam.ppm) / .5)); if (!a) return; const w = this.game.world, me = v.look(), put = []; c.save(); c.globalAlpha = a; for (const [km, p, at] of Object.values(w.places).map(p => { const at = p.centre || [p.at[0] + p.W / 2, p.at[1] + p.D / 2]; return [Math.hypot(at[0] - me.x, at[1] - me.y), p, at]; }).sort((a, b) => a[0] - b[0])) {
+    const a = Math.max(0, Math.min(1, (1.9 - v.cam.ppm) / .5)); if (!a) return; const side = document.querySelector('#side'), R = side.hidden || side.classList.contains('lying') ? W : side.offsetLeft /* free of the open sheet */; const w = this.game.world, me = v.look(), put = []; c.save(); c.globalAlpha = a; for (const [km, p, at] of Object.values(w.places).map(p => { const at = p.centre || [p.at[0] + p.W / 2, p.at[1] + p.D / 2]; return [Math.hypot(at[0] - me.x, at[1] - me.y), p, at]; }).sort((a, b) => a[0] - b[0])) {
       const [x, y] = v.project(at), big = p.id === w.econ?.main; if (x > 40 && x < W - 40 && y > 30 && y < H - 20) { c.letterSpacing = big ? '3px' : '.5px'; this.letter(c, big ? p.name.toUpperCase() : p.name, x, y - 4, big ? 25 : 22, { weight: 700 }); c.letterSpacing = '0px'; if (this.now?.says[p.id]) this.letter(c, this.now.says[p.id], x, y + 15, 15, { style: 'italic' }); continue; }
-      const dx = x - W / 2, dy = y - H / 2, k = Math.min((W / 2 - 78) / Math.abs(dx || 1e-6), (H / 2 - 34) / Math.abs(dy || 1e-6)), X = W / 2 + dx * k, Y = H / 2 + dy * k; if (put.length >= 5 || put.some(q => Math.abs(q[0] - X) < 130 && Math.abs(q[1] - Y) < 40) || X < 420 && Y < 200 || X < 330 && Y > H - 210) continue; put.push([X, Y]); this.letter(c, p.name, X, Y, 16, { weight: 700 }); const m = Math.round(km / MILE * 2) / 2; this.letter(c, `${Math.floor(m) || ''}${m % 1 ? '½' : ''} ${m <= 1 ? 'mile' : 'miles'}`, X, Y + 15, 13.5, { style: 'italic' });
+      const dx = x - W / 2, dy = y - H / 2, k = Math.min(((dx > 0 ? R - W / 2 : W / 2) - 78) / Math.abs(dx || 1e-6), (H / 2 - (dy > 0 ? 62 : 34)) / Math.abs(dy || 1e-6)), X = W / 2 + dx * k, Y = H / 2 + dy * k; if (put.length >= 5 || put.some(q => Math.abs(q[0] - X) < 130 && Math.abs(q[1] - Y) < 40) || X < 420 && Y < 200 || X < 330 && Y > H - 210) continue; put.push([X, Y]); this.letter(c, p.name, X, Y, 16, { weight: 700 }); const m = Math.round(km / MILE * 2) / 2; this.letter(c, `${Math.floor(m) || ''}${m % 1 ? '½' : ''} ${m <= 1 ? 'mile' : 'miles'}`, X, Y + 15, 13.5, { style: 'italic' });
       const t = Math.atan2(dy, dx), r = 11; c.save(); c.translate(X + Math.cos(t) * (Math.abs(Math.cos(t)) * 58 + 14), Y - 2 + Math.sin(t) * (Math.abs(Math.sin(t)) * 8 + 16)); c.rotate(t); c.beginPath(); c.moveTo(r * .6, 0); c.lineTo(-r * .3, -r * .45); c.lineTo(-r * .3, r * .45); c.closePath(); c.strokeStyle = 'rgba(24,17,8,.62)'; c.lineWidth = 2.4; c.stroke(); c.fillStyle = '#fbf5e4'; c.fill(); c.restore();
     } c.restore();
   }

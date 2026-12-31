@@ -32,9 +32,10 @@ const faults = q => !q || typeof q !== 'object' ? 'it exports no layer by defaul
 // What a layer answers for this world, checked, each with its place. bad: what was left out, in words
 export function answer(q, w) {
   const tones = new Set(q.legend.map(t => t.tone)), items = [], bad = [], at = { plot: w.plots, building: w.buildings, field: w.fields, place: w.places };
-  for (const a of q.paint(w)) { const kind = KINDS.find(k => a[k] != null && (k !== 'place' || !KINDS.slice(0, 4).some(o => a[o] != null))), it = kind === 'road' ? w.roads[a.road] || w.streets?.[a.road] : at[kind]?.[a[kind]]; if (!it) { bad.push(`${kind || 'thing'} ${kind ? a[kind] : JSON.stringify(a)} isn't in the record`); continue; } if (a.tone == null ? kind !== 'place' : !tones.has(a.tone)) { bad.push(`${kind} ${a[kind]} has the tone ${a.tone}, which isn't in the legend`); continue; } if (it.gone != null) continue; items.push({ ...a, kind, id: a[kind], place: kind === 'place' ? a.place : it.place ?? null, n: a.n ?? 1 }); }
+  for (const a of q.paint(w)) { const kind = KINDS.find(k => a[k] != null && (k !== 'place' || !KINDS.slice(0, 4).some(o => a[o] != null))), it = kind === 'road' ? w.roads[a.road] || w.streets?.[a.road] : at[kind]?.[a[kind]]; if (!it) { bad.push(`${kind || 'thing'} ${kind ? a[kind] : JSON.stringify(a)} isn't in the record`); continue; } if (a.tone == null ? kind !== 'place' : !tones.has(a.tone)) { bad.push(`${kind} ${a[kind]} has the tone ${a.tone}, which isn't in the legend`); continue; } if (it.gone != null) continue; items.push({ ...a, kind, id: a[kind], place: kind === 'place' ? a.place : it.place ?? null, ...(kind === 'road' && !it.place ? { ends: [it.a, it.b] } : {}), n: a.n ?? 1 }); }
   return { items, bad };
 }
-// How many of each tone, in one place or in all. A road between two places belongs to neither, so it counts only in all
-export const tally = (q, items, place) => { const o = Object.fromEntries(q.legend.map(t => [t.tone, 0])); for (const a of items) if (a.tone != null && (!place || a.place === place)) o[a.tone] += a.n; return o; };
-export const passes = filter => typeof filter === 'function' ? filter : filter ? a => Object.entries(filter).every(([k, v]) => a[k] === v) : () => true;
+// How many of each tone, in one place or in all. A road between two places counts in both
+const at = (a, place) => a.place === place || !!a.ends?.includes(place);
+export const tally = (q, items, place) => { const o = Object.fromEntries(q.legend.map(t => [t.tone, 0])); for (const a of items) if (a.tone != null && (!place || at(a, place))) o[a.tone] += a.n; return o; };
+export const passes = filter => typeof filter === 'function' ? filter : filter ? a => Object.entries(filter).every(([k, v]) => k === 'place' ? at(a, v) : a[k] === v) : () => true;

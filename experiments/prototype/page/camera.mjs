@@ -5,7 +5,7 @@ import { FURTHEST, NEAREST } from '../view/index.mjs';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 export const LEAVE = .62, ENTER = 1.05, CLOSEST = 1.4; // LEAVE: below this the map takes over from 3D. ENTER: above this 3D takes over from the map. CLOSEST: as near as the map goes by itself
 const PAN = 900, TILT = [-26, 18], SQUARE = .17, AS_SEEN = .5; // below SQUARE pixels a metre the sheet lies north up, above AS_SEEN as the town was last seen
-const northOf = turn => Math.round(turn + .25) - .25; // the turn nearest to this one that has north at the top
+const northOf = turn => Math.round((turn + .25) / 4) * 4 - .25; // the turn nearest to this one that has north at the top
 
 export class Camera {
   // hooks: { size() -> [w, h], bounds, leave(x, y, ppm), enter(x, y, ppm, px, py) -> bool, click(px, py), hover(px, py), stir() }
