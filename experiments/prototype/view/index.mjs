@@ -11,7 +11,7 @@ const WIDE = 2, SCALES = [1, .85, .72, .6, .5, .42], COST = { sun: 3.2, sky: 2.6
 const FADE = 450; // milliseconds in which one light takes over from another
 // THE DAY GOES ROUND. ROUND is the switch: does the hour go on by itself while time runs? ?day=1 or ?day=0 in the page's address goes before it, and open() may be told as well.
 // It is a day of the eye, on a clock of its own: the calendar's days fly by far too fast for the sun to follow. It never touches the record. light, dark: seconds of play the sun is up and down, whatever the season. step: how many degrees the sun goes between two shadow maps, each of which fades into the next. lag: the same for a light that isn't on show. every: milliseconds from one picture to the next under a still camera, which glide into each other: see slowly() in stage.mjs.
-const ROUND = false, DAY = { light: 315, dark: 165, step: .6, lag: 4, every: 700 }, apartBy = deg => 1 - Math.cos(deg * D);
+const ROUND = true, DAY = { light: 390, dark: 90, step: .6, lag: 4, every: 700 }, apartBy = deg => 1 - Math.cos(deg * D);
 const EASE = true; // the user's choice, by pictures: see adapt()
 const LATEST = 1000; // milliseconds a building may wait for its light. Then it is put in as it is, and the light follows
 export const TILT = [18, 64]; // degrees from straight down, least and most
