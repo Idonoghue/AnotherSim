@@ -45,6 +45,7 @@ A row that has to match its neighbours goes on matching them.
 
 From 1908 it can be chosen, seldom at first. From 1920 it is as likely as it gets, from 1955 less so, and after 1970 nobody makes it new, unless nothing later can be had. What stands goes on standing. `from` alone is enough: then it is usual after twelve years. With `until` alone it fades for fifteen years before.
 
+- **Usual isn't the rule.** It means as likely as any other that is there for the job, so beside gravel alone every second street. What should become the rule says `"often": 9`, nine of ten.
 - **A number may be a curve** instead: a price, the work in a tonne, how much people buy: `{ "1904": 11, "1925": 6 }`.
 - **`needs`** names goods that have to be to hand: `["glass", "planks"]`. What a thing uses it needs anyway. If one fails, the thing stops working, and nobody chooses it new.
 - **An event** has a window too, a chance a month that may be a curve, and a trigger of its own if it wants one. It goes by the state of the art. The few that belong to a date in history say so: `"by": "calendar"`.
@@ -138,4 +139,5 @@ What does grow, and what to do about it:
 | `needs: ["electricity"]` | Goods only | There is no good called electricity. When there is, it works |
 | The check compares each month with the last | It looks at drawings and at the real month | In a quick play nothing but a renewal writes a look, so the comparison could never fail |
 | | A mod's entries each throw for themselves, those of the base game share one throw | So a new mod changes only what turns to its own, and a road that has gone over to tar doesn't go back |
+| | A new style is always like one that the drawing has, and takes its shape | Only a kiln called `bottle` has bottles. Under a new name it silently became another kiln, or none |
 | | Who goes by the money takes the best of what is on offer; everybody else goes by what is usual | Landlords do so today |

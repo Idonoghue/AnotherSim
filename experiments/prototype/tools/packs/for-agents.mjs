@@ -147,7 +147,10 @@ export function forAgents({ head, ok, base, MODS, w }) {
   }
   {
     const voices = Object.fromEntries(
-        Object.entries(load([base]).words.voices).map(([k, v]) => [k.replace('-', ' '), asMod(v)]),
+        Object.entries(load([base]).words.voices).map(([k, v]) => [
+          k.replace('-', ' '),
+          asMod(v, load([base]).words.facts),
+        ]),
       ),
       owners = Object.fromEntries(Object.keys(voices).map(k => [k, { name: k }])),
       told = load([base, pack({ owners }, { words: { en: { voices } } })]).told;

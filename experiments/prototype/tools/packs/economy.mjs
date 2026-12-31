@@ -207,7 +207,7 @@ export function reckoned(q, f) {
   const keep = sum('keep') / out,
     goods = at.goods.map(g => `${g.q} t of ${short(g.good)} at ${p(g.price)}`),
     cost = at.goods.reduce((s, g) => s + g.q * g.price, 0);
-  return `a tonne sold for ${p(sold > 0.01 ? sum('sales') / sold : 0)}. It took ${p(cost)} of goods (${[...goods, ...at.under.map(g => `${short(g)} dug where it stands`)].join(', ') || 'none'}), ${p(at.wage)} of wages, ${p(at.other)} for duty, office and waste, and ${p(keep)} for repairs, rates and interest: ${p(cost + at.wage + at.other + keep)}. It sold ${Math.round(sold)} tonnes of the ${Math.round(at.size * L.length)} it could have made`;
+  return `a tonne sold for ${p(sold > 0.01 ? sum('sales') / sold : 0)}. At its last prices it took ${p(cost)} of goods (${[...goods, ...at.under.map(g => `${short(g)} dug where it stands`)].join(', ') || 'none'}), ${p(at.wage)} of wages, ${p(at.other)} for duty, office and waste, and ${p(keep)} for repairs, rates and interest: ${p(cost + at.wage + at.other + keep)}. It sold ${Math.round(sold)} tonnes of the ${Math.round(at.size * L.length)} it could have made`;
 }
 
 // What an event that cuts trade off does to the real economy: two years of peace, then the event, then what comes after

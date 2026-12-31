@@ -186,11 +186,9 @@ export async function check(dirs, { base, quick, folder }) {
   // ---- 7. Ten years with it and without
   const { play, figures, broken, reckoned, FATES } = await import('./economy.mjs');
   const counts = ECONOMY.flatMap(k => mine[k].map(e => [k, e]));
-  const touches = Object.keys(G.changed).some(k => /^(goods|trades|land|kits)\//.test(k));
+  const touches = Object.keys(G.changed).some(k => /^(goods|trades|land)\/|^kits\/.*\.(size|cost|homes)/.test(k));
   const rules = mine.events.length + mine.steps.length + mine.owners.length;
   const economic = counts.length + rules > 0 || touches;
-  // Whoever only tells and shows changes nothing, and needs no game without it beside
-  const compared = counts.length > 0 || touches || mine.steps.length > 0 || mine.owners.some(o => G.owners[o].works);
   // The year in which most of it is there, unless it has a beginning of its own, which is played further down
   const there = y => counts.reduce((s, [k, e]) => s + (inHistory(G[k][e]) ? weight(G[k][e].years, y).w : 0), 0);
   const year = scenario
@@ -202,18 +200,24 @@ export async function check(dirs, { base, quick, folder }) {
         .map(Math.ceil)
         .sort((a, b) => a - b)
         .reduce((a, b) => (there(b) > there(a) + 0.01 ? b : a));
+  const absent = e => !inHistory(e) || !(weight(e.years, year).w > 0);
+  // Whoever only tells and shows, or comes later, changes nothing and needs no game without it beside
+  const compared =
+    counts.some(([k, e]) => !absent(G[k][e])) ||
+    touches ||
+    mine.steps.length > 0 ||
+    mine.owners.some(o => G.owners[o].works);
   const with_ = [];
   const without = [];
   if (!economic) {
-    head('The economy');
-    see(
-      `it was not played: the economy knows nothing of ${
-        UNSEEN.concat('kits')
-          .filter(k => mine[k].length)
-          .join(' and ') || 'this'
-      } yet. Who builds, lays roads and prints forms doesn't go by the years before step 4. What is above is all that was tried`,
-    );
-    if (mine.layers.length + mine.sheets.length + mine.acts.length) with_.push(play(mod, ids, { months: 30 }));
+    const strange = UNSEEN.concat('kits').filter(k => mine[k].length);
+    if (strange.length) {
+      head('The economy');
+      see(
+        `it was not played: the economy knows nothing of ${strange.join(' and ')} yet. Who builds, lays roads and prints forms doesn't go by the years before step 4. What is above is all that was tried`,
+      );
+    }
+    if (mine.layers.length + mine.sheets.length + mine.acts.length) with_.push(play(mod, ids, { months: 120 }));
   } else {
     head(`Ten years of the game, with ${together ? 'all of them' : 'it'}${compared ? ' and without' : ''}`);
     if (scenario) plain('This is the region of 1904 with the mod switched on. Its own is played further down');
@@ -266,16 +270,17 @@ export async function check(dirs, { base, quick, folder }) {
           );
         }
       }
-    if (!compared) ok('three games played. It makes, sells and steps in nowhere, so the economy goes on as it would');
+    if (!compared)
+      ok('three games played. It makes, sells and changes nothing in them, so the economy goes on as it would');
     else {
       const [X, Y] = [with_, without].map(L => L.map(q => figures(q.w)));
       const alike = with_.every(
         (q, i) => JSON.stringify(q.w.econ.history) === JSON.stringify(without[i].w.econ.history),
       );
       if (alike) {
-        if (counts.length || touches)
+        if (counts.some(([k, e]) => !absent(G[k][e])) || mine.steps.length)
           see('the game goes on exactly as it would without it: nothing of it is made, sold or used');
-        else ok('the game goes on exactly as it would without it');
+        else plain('The game goes on exactly as it would without it, for the economy saw nothing of it');
       } else
         for (const k of Object.keys(X[0]).filter(k => typeof X[0][k] === 'number')) {
           const [a, b] = [mean(X.map(q => q[k])), mean(Y.map(q => q[k]))];
@@ -305,7 +310,6 @@ export async function check(dirs, { base, quick, folder }) {
           `shut with it and open without: ${[...new Set(shut)].map(f => `${f} (in ${shut.filter(x => x === f).length} of 3 games)`).join(', ')}`,
         );
     }
-    const absent = e => !inHistory(e) || !(weight(e.years, year).w > 0);
     for (const way of mine.trades.filter(way => !absent(G.trades[way])))
       if (!Object.values(with_[0].settled).some(s => s?.firm?.way === way))
         see(
@@ -315,8 +319,10 @@ export async function check(dirs, { base, quick, folder }) {
       `${short(e.id)} (${inHistory(e) ? (e.years?.from ?? 'gone by then') : `on ${short(e.timeline)}`})`;
     const missed = [
       ...counts.filter(([k, e]) => absent(G[k][e])).map(([k, e]) => when({ id: e, ...G[k][e] })),
-      ...UNSEEN.flatMap(k => mine[k].map(short)),
-      ...mine.kits.filter(k => !mine.trades.some(t => [G.trades[t].kit, G.trades[t].small].includes(k))).map(short),
+      ...UNSEEN.flatMap(k => mine[k].map(e => `the ${k.slice(0, -1)} ${short(e)}`)),
+      ...mine.kits
+        .filter(k => !mine.trades.some(t => [G.trades[t].kit, G.trades[t].small].includes(k)))
+        .map(e => `the kit ${short(e)}`),
     ];
     if (missed.length)
       see(

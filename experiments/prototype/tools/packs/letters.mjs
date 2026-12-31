@@ -67,7 +67,7 @@ export function letters(G, now, who, firm) {
 }
 
 // A voice of the base game, whose lines are code, as it would stand in the words/en.json of a mod
-export function asMod(v) {
+export function asMod(v, facts) {
   const line = x => {
     const text = typeof x === 'string' ? x : String(x.say);
     return text
@@ -77,7 +77,8 @@ export function asMod(v) {
       .replace(/\s+/g, ' ');
   };
   // What is worked out while it is written can't stand in a mod
-  const good = L => L.map(line).filter(t => !/\$\{|=>|F\./.test(t));
+  const good = L =>
+    L.map(line).filter(t => !/\$\{|=>|F\./.test(t) && [...t.matchAll(/\{(\w+)\}/g)].every(m => facts.includes(m[1])));
   const out = { by: v.by, open: v.open, close: v.close, first: {} };
   for (const [k, L] of Object.entries(v)) {
     if (!Array.isArray(L) || k === 'shapes') continue;

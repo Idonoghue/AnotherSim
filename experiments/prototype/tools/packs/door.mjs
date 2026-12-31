@@ -79,13 +79,21 @@ const middle = p => {
   if (!m) mids.set(p, (m = p.poly.reduce(([x, y], q) => [x + q[0] / p.poly.length, y + q[1] / p.poly.length], [0, 0])));
   return m;
 };
+const NONE = Object.freeze([]);
 export function door(w, game) {
-  // Lists are made once a month, or when something has been built, sold or pulled down since. Frozen, for all who ask
-  // get the same one
+  // Lists are made in one go for all places, and only when something has been built, sold or pulled down since. Frozen,
+  // for all who ask get the same one
   let kept = {};
-  const list = (all, kind, place = '') => {
-    if (kept.t !== w.t || kept.n !== w.log.length) kept = { t: w.t, n: w.log.length };
-    return (kept[`${kind} ${place}`] ??= Object.freeze(all(w, place)));
+  const list = (all, kind, place) => {
+    if (kept.n !== w.log.length) kept = { n: w.log.length };
+    if (!kept[kind]) {
+      const of = {};
+      const every = all(w);
+      for (const x of every) (of[x.place] ??= []).push(x);
+      for (const p in of) Object.freeze(of[p]);
+      kept[kind] = { every: Object.freeze(every), of };
+    }
+    return place == null ? kept[kind].every : (kept[kind].of[place] ?? NONE);
   };
   const name = id => {
     if (w.places[id]) return w.places[id].name;

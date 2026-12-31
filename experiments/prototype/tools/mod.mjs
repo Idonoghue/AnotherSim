@@ -72,7 +72,7 @@ async function show(at) {
   if (all[kind][id] === undefined) return console.log(`${kind} has no "${id}". ${meant(id, Object.keys(all[kind]))}`);
   if (kind === 'voices')
     return console.log(
-      `${JSON.stringify({ voices: { [id]: asMod(all.voices[id]) } }, null, 2)}\n\nAs a mod would write it, without the lines that need code. What each list is for: list reasons`,
+      `${JSON.stringify({ voices: { [id]: asMod(all.voices[id], G.words.facts) } }, null, 2)}\n\nAs a mod would write it, without the lines that need code. What each list is for: list reasons`,
     );
   console.log(JSON.stringify({ [id]: all[kind][id] }, (_, v) => (typeof v === 'function' ? 'code' : v), 2));
 }

@@ -375,6 +375,7 @@ export function says(G, p, forks = []) {
     // Usual, and still seldom chosen
     seldom = (kind, id) => {
       const e = G[kind][id],
+        found = {},
         { from, usual } = T.corners(e.years);
       if (!Number.isFinite(from) || !Number.isFinite(usual)) return;
       for (const job of jobs.filter(
@@ -393,12 +394,19 @@ export function says(G, p, forks = []) {
           ),
           share = L.filter(x => x === id).length / L.length;
         if (!share || share >= 0.5) continue;
-        const often = Math.ceil((9 * (e.often ?? 1) * (1 - share)) / share);
-        say(
-          'see',
-          `${job}: in the year after ${short(id)} is usual, ${Math.round(100 * share)} in the hundred choose it. The others: ${most(L.filter(x => x !== id))} of ${L.length}. That is right for one among several. If it should be the rule, set "often": ${often}`,
-        );
+        const often = Math.ceil((9 * (e.often ?? 1) * (1 - share)) / share),
+          others = most(L.filter(x => x !== id)).replace(/\d+ /g, n => `${Math.round(+n / 3)} `);
+        (found[`${Math.round(100 * share)} in the hundred choose it, beside ${others}`] ??= {
+          often,
+          jobs: [],
+        }).jobs.push(job);
       }
+      for (const [what, { often, jobs }] of Object.entries(found))
+        // Among many it is right that each is chosen now and then
+        say(
+          what.split(',').length > 3 ? 'plain' : 'see',
+          `${jobs.join(', ')}: in the year after ${short(id)} is usual, ${what}. If it should be the rule, set "often": ${often}`,
+        );
     },
     gaps = (L, where) => {
       for (const { job, none, old } of L) {
@@ -422,7 +430,18 @@ export function says(G, p, forks = []) {
 
   // ---- History as it went
   const q = go({});
-  if (!jobs.length) say('ok', 'nothing of it is chosen when a house, a road or a sheet is made new');
+  const played = j => q.things.some(x => x.job === j);
+  // What is there only for jobs that nobody does in these runs
+  for (const k of JOBBED)
+    for (const id of Object.keys(G[k]).filter(ours)) {
+      const own = [G[k][id].for ?? 'works'].flat();
+      if (!own.some(j => played(j) || G.jobs[j]?.part))
+        say(
+          'see',
+          `${short(id)} is for ${own.join(' and ')}, and none is made new in these runs. Nothing was tried of its years`,
+        );
+    }
+  if (!jobs.some(played)) say('ok', 'nothing of it is chosen when a house, a road or a sheet is made new');
   else {
     say(
       'ok',
