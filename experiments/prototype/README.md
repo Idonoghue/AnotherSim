@@ -355,7 +355,7 @@ Everything here is run from the top folder of the repository. Playing needs noth
 | `node experiments/prototype/tools/cold-test.mjs <unpacked copy>/experiments/prototype <log folder> quick` | The parts, the layout, and every test that needs no browser | no |
 | The same with `browser` | All page tests, about 45 minutes on the Windows laptop | yes |
 
-If the game is meant to change, say so in the commit and write the new state down with `golden.mjs record`, only the parts that changed. The records lie in `golden/`, one set for each kind of machine, because the last digit of a power or a logarithm isn't the same everywhere and after a month nothing is.
+If the game is meant to change, say so in the commit and write the new state down with `golden.mjs record`, only the parts that changed. The records lie in `golden/`, one set for each kind of machine, because the last digit of a power or a logarithm isn't the same everywhere. Mac and Windows open the same world and part after two to four years, first in the prices outside.
 
 **The parts**, told apart by `tools/parts.mjs` while the files still lie where they did:
 
