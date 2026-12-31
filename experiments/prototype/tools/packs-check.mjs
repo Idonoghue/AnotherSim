@@ -19,7 +19,7 @@ const { load, inYear } = await import('../core/packs.mjs');
 const { keep, reopen } = await import('../core/save.mjs');
 const { fill, holes } = await import('../core/words.mjs');
 const { read, unsafe } = await import('./packs/read.mjs');
-const { door, quote, TOOLS } = await import('./packs/door.mjs');
+const { door, quote, TOOLS, PROMISED } = await import('./packs/door.mjs');
 const { pour, castOf } = await import('./packs/pour.mjs');
 const R = await import('../record.mjs');
 const S = await import('../sim/index.mjs');
@@ -129,6 +129,12 @@ const G = load([base, cider, walks, thirties], { scenario: '1904' });
     if (!same(fields.sort(), mine.sort()))
       off.push(`${type}: ${fields.filter(f => !mine.includes(f))} | ${mine.filter(f => !fields.includes(f))}`);
   }
+  const [, tools] = text.match(/export interface Tools \{\n([\s\S]*?)\n\}/);
+  alike(
+    'a drawing is handed what the contract promises',
+    [...PROMISED].sort(),
+    [...tools.matchAll(/^ {2}(\w+)\(/gm)].map(m => m[1]).sort(),
+  );
   ok('the loader asks for the same fields as the contracts', !off.length, off.join('; '));
 }
 
@@ -570,10 +576,7 @@ head('Skelder Vale, 1930');
   const H = load([base, cider, walks, thirties], { scenario: 'skelder-1930:1930' });
   const s = H.scenarios['skelder-1930:1930'];
   const r = H.regions[s.region];
-  ok(
-    'its prices hold in its own scenario and nowhere else',
-    H.goods.coal.price === 0.95 && G.goods.coal.price === 1.25,
-  );
+  ok('its prices hold in its own scenario and nowhere else', H.goods.coal.price === 1.6 && G.goods.coal.price === 1.25);
   ok(
     'years',
     !inYear(G.goods, 1904)['skelder-1930:wireless'] &&
@@ -674,7 +677,7 @@ head('Faults, clashes and missing mods');
   );
   ok(
     "a mod leans on another's change",
-    load([base, pack('big', { changes: { 'kits/mill': { size: [90, 60] } } }), thirties]).kits[
+    load([base, pack('big', { changes: { 'kits/foundry': { size: [90, 60] } } }), thirties]).kits[
       'skelder-1930:motor works'
     ].size[0] === 90,
   );

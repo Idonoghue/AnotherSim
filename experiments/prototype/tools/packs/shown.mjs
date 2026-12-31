@@ -39,6 +39,12 @@ export function tryLayer(G, id, w, g) {
     );
     if (!q.items.length) r.look.push(`${at}: it paints nothing in this world`);
     for (const t of L.legend) if (!n[t.tone]) r.look.push(`${at}: nothing has the tone "${t.tone}" in this world`);
+    const all = Object.values(n).reduce((a, b) => a + b, 0),
+      most = L.legend.find(t => n[t.tone] > 0.95 * all);
+    if (L.legend.length > 1 && most && q.items.length > 20)
+      r.look.push(
+        `${at}: ${Math.round((100 * n[most.tone]) / all)}% of it is "${most.tone}". Does that answer anybody's question? Put the limit where it divides`,
+      );
     if (ms > 30) r.look.push(`${at}: ${ms.toFixed(0)} ms. 30 is the most`);
     const says = q.items.find(a => a.says?.length > 24)?.says;
     if (says) r.look.push(...label(says, 'says', 24));

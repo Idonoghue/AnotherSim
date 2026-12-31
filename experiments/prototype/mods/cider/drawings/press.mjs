@@ -32,14 +32,14 @@ export default function press(s, r, W, D, st, kit) {
   // The mill house, where a horse walks the stone round. The fruit goes up into the loft
   const [a0, a1] = R2(1.4, split),
     mill = kit.block(c, a0, back - deep, a1, back, 5.4, 2, { bay: 3.4, w: 0.9, h: 1.1, sill: 1, quoin: m.trim });
-  kit.pitch(c, mill, { axis: 'x', rise: deep * 0.42 });
+  kit.pitch(c, mill, { axis: 'x', rise: deep * 0.42, ridge: m.trim });
   kit.arched(mill.F[0], m, mill.F[0].W * 0.3, 2.8, 3, { arch: 1, open: busy });
   kit.hoist(c, mill.F[0], mill.F[0].W * 0.72, 5.4, 2, 2.7, { d: 0.9 });
 
   // The press room beside it, lower, with a hearth
   const [b0, b1] = R2(split + 0.05, W - 1.4),
     room = kit.block(c, b0, back - deep + 1.6, b1, back, 3.3, 1, { bay: 2.8, w: 1, h: 1.2, quoin: m.trim });
-  kit.pitch(c, room, { axis: 'x', rise: deep * 0.32 });
+  kit.pitch(c, room, { axis: 'x', rise: deep * 0.32, ridge: m.trim });
   kit.arched(room.F[0], m, room.F[0].W * 0.5, 2.4, 2.6, { open: busy });
   kit.pots(c, X(W - 2.2), back - deep / 2, 3.2, 3.3 + deep * 0.32 + 1.1);
   if (busy) c.puff(X(W - 2.2), back - deep / 2, 5.4 + deep * 0.32, 0.25);

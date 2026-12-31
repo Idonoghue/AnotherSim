@@ -4,8 +4,35 @@ import { lit } from '../../sim/index.mjs';
 import { pay, account, free, lend, unit, nameOf } from '../../sim/money.mjs';
 import * as parts from '../../kits/works-parts.mjs';
 import { speaker } from '../../core/words.mjs';
+import { meant } from '../../core/shapes.mjs';
 
-export const TOOLS = parts; // what a drawing is built with
+// What a drawing is built with: what the contract promises (Tools in contracts/kit.d.ts) and no more
+export const PROMISED = [
+  'srgb',
+  'start',
+  'block',
+  'pitch',
+  'arched',
+  'hoist',
+  'pots',
+  'yard',
+  'worn',
+  'ruts',
+  'heap',
+  'barrel',
+  'lying',
+  'cart',
+  'hands',
+  'wall',
+  'tree',
+  'neglect',
+];
+export const TOOLS = new Proxy(Object.fromEntries(PROMISED.map(k => [k, parts[k]])), {
+  get(o, k) {
+    if (k in o) return o[k];
+    throw Error(`there is no tool "${String(k)}". ${meant(String(k), PROMISED)}`);
+  },
+});
 
 const ROUND = 1.25; // nobody walks as the crow flies
 const mids = new WeakMap();

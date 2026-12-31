@@ -137,6 +137,8 @@ const CUTS = {
   ],
   'sim/index.mjs': [
     swap('    wage: 5,\n    bank: 4,', `    wage: ${S.wage},\n    bank: ${S.bank},`),
+    // what works Outside pay their hands, when it is reckoned what a tonne costs besides
+    swap('work * 5.4', `work * ${S.wage}`),
     // what an ordinary month's pay is worth elsewhere goes with the wage. It stands there in pounds of 1904
     swap('elsewhere: 4.28', `elsewhere: ${4.28 * (S.wage / 5)}`),
     swap('E.elsewhere = 4.28', `E.elsewhere = ${4.28 * (S.wage / 5)}`),

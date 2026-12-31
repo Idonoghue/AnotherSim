@@ -149,8 +149,15 @@ const last = s => s.split(':').at(-1).toLowerCase();
 export function meant(word, among, what = 'There are') {
   const w = last(String(word));
   const near = among
-    .map(a => [a, last(a) === w ? 0 : last(a).includes(w) || w.includes(last(a)) ? 1.5 : apart(w, last(a))])
-    .filter(([, d]) => d <= Math.max(2, w.length / 3))
+    .map(a => [
+      a,
+      last(a) === w
+        ? 0
+        : (last(a).includes(w) || w.includes(last(a))) && Math.min(w.length, last(a).length) > 2
+          ? 0.9
+          : apart(w, last(a)),
+    ])
+    .filter(([, d]) => d <= Math.max(1, Math.floor(w.length / 3)))
     .sort((a, b) => a[1] - b[1]);
   if (near.length) return `Did you mean "${near[0][0]}"?`;
   const some = among.slice(0, 12);
@@ -167,7 +174,8 @@ export function faults(kind, e, names) {
     if (Array.isArray(s)) {
       if (!s.includes(x)) say(show(x), `one of ${s.join(', ')}`, typeof x === 'string' ? meant(x, s) : '');
     } else if (typeof s === 'string' && IS[s]) {
-      if (!IS[s][0](x)) say(show(x), IS[s][1], num(+x) && typeof x === 'string' ? 'Write it without the quotes' : '');
+      const quoted = ['number', 'positive', 'year'].includes(s) && typeof x === 'string' && num(+x);
+      if (!IS[s][0](x)) say(show(x), IS[s][1], quoted ? 'Write it without the quotes' : '');
     } else if (typeof s === 'string') {
       const kinds = s === 'same' ? [kind] : s.split('|');
       const all = kinds.flatMap(names);

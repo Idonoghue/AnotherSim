@@ -344,6 +344,10 @@ async function check(dir, quick) {
       }
     }
   }
+  const tells = mine.events.map(e => mod.events[e].tells);
+  if (tells.every(x => typeof x === 'string') && !mine.steps.length && !mine.acts.length)
+    for (const k of Object.keys(p.words?.en?.say || {}))
+      if (!tells.includes(k)) see(`words/en.json: say.${k} is never told by any event`);
   const voices = Object.keys(p.words?.en?.voices || {}).map(v => `${id}:${v}`);
   if (voices.length) {
     head('Letters');
