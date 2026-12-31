@@ -42,7 +42,7 @@ export async function open(canvas, world, { url = place => `/bake/${place}`, tel
 
   // A place, from its bake, with everything that has happened to it since.
   function load(place) {
-    const was = sites.get(place); if (was) return was.loading; const p = world.places[place]; if (!p) return Promise.reject(Error(`there is no place called ${place}`)); const s = { id: place, at: p.at, town: null, whole: null, near: null, next: null, task: null, queue: new Map(), ready: [], pave: [], read: 0, used: 0, world: null, doing: null, tries: new Map(), looked: 0 }; sites.set(place, s);
+    const was = sites.get(place); if (was) return was.loading; const p = world.places[place]; if (!p) return Promise.reject(Error(`there is no place called ${place}`)); const s = { id: place, at: p.at, town: null, whole: null, near: null, next: null, task: null, queue: new Map(), ready: [], pave: [], read: 0, used: 0, world: null, doing: null, tries: new Map(), looked: 0, unlit: [], unlitAt: 0 }; sites.set(place, s);
     return s.loading = (async () => {
       tell({ place, part: 0, say: `Fetching ${p.name}` });
       // Buildings the record has and the drawing hasn't, or not as they are now, are begun as soon as the ground is known: the workers have time for them while the rest is sent to the card.
@@ -62,13 +62,13 @@ export async function open(canvas, world, { url = place => `/bake/${place}`, tel
     })().catch(e => { if (sites.get(place) === s) sites.delete(place); try { empty(s); } catch {} trouble(`${p.name}: ${e.message}`); throw e; });
   }
   // Give back all it holds. A place that failed half way has to do so too, or each new try finds less room than the last.
-  function empty(s) { if (s.task) { s.task.return(); s.task = null; } for (const l of [s.whole, s.near, s.next, s.wide]) l?.dispose(); s.wide = null; s.town?.dispose(); s.whole = s.near = s.next = s.town = s.doing = null; s.live = false; s.ready = []; s.queue.clear(); }
+  function empty(s) { if (s.task) { s.task.return(); s.task = null; } for (const l of [s.whole, s.near, s.next, s.wide]) l?.dispose(); s.wide = null; s.town?.dispose(); s.whole = s.near = s.next = s.town = s.doing = null; s.live = false; s.ready = []; s.unlit = []; s.queue.clear(); }
   function drop(s) { empty(s); if (sites.get(s.id) === s) sites.delete(s.id); }
   // Places nobody is in or on the way to. One that was still being fetched when the camera went elsewhere is let go here as soon as it has come.
   let awaited = null; const tidy = () => { for (const q of [...sites.values()].filter(q => q.live && q !== here && q.id !== awaited && q.id !== ahead?.id).sort((a, b) => b.used - a.used).slice(keep - 1)) drop(q); };
 
   // ---- Nothing of the record may be missing ----
-  const standing = b => b && b.gone == null, absent = s => { const L = []; for (const b of Object.values(world.buildings)) if (b.place === s.id && b.gone == null && !world.plots[b.plot].far && !s.town.items.has(b.id)) L.push(b); return L; }, isNew = (s, j) => !j.wild && !j.relight && !!j.m && standing(world.buildings[j.id]) && !s.town.items.has(j.id);
+  const standing = b => b && b.gone == null, absent = s => { const L = []; for (const b of Object.values(world.buildings)) if (b.place === s.id && b.gone == null && !world.plots[b.plot].far && !s.town.items.has(b.id)) L.push(b); return L; }, isNew = (s, j) => !j.wild && !!j.m && standing(world.buildings[j.id]) && !s.town.items.has(j.id);
   // A model that couldn't be made or put in: said once, and tried again after 0.6 seconds, 1.2, 2.4 and so on, half a minute at the most.
   function unmade(s, b, e) { const t = s.tries.get(b.id) || { n: 0 }; t.n++; t.at = performance.now(); s.tries.set(b.id, t); if (t.n === 1) trouble(`${b.kit} ${b.id} in ${world.places[s.id].name}: ${e.message}`); }
   // Built while the place was being set out, or failed the first time. The place takes over only when they are in, unless they keep failing or new ones keep coming: then guard() goes on with it.
@@ -76,15 +76,24 @@ export async function open(canvas, world, { url = place => `/bake/${place}`, tel
     for (let n = 0; n < 4; n++) { const L = absent(s); if (!L.length) return; const made = L.map(b => { const want = mark(b); return raise(s, b.id).then(m => ({ id: b.id, want, m, b }), e => { unmade(s, b, e); }); }); let from = performance.now();
       for (const q of made) { const job = await q; if (!s.town) throw Error('left behind'); if (performance.now() - from > [4, 8, 14][pace_()]) { await new Promise(requestAnimationFrame); if (!s.town) throw Error('left behind'); from = performance.now(); } if (job && standing(job.b) && !s.town.items.has(job.id)) try { put(s, job); } catch (e) { unmade(s, job.b, e); } } }
   }
-  // Put a building in at once. The sun is right in the same frame; the light of the sky round it is worked out behind, like any other change.
-  function put(s, job) {
-    const T = s.town, item = itemOf(T, job.id, job.m), L = [s.whole, s.near].filter(Boolean), box = settle(s, item, job.m, job.b, null, job.want);
-    if (s.queue.get(job.id) === job) s.queue.delete(job.id); s.tries.delete(job.id); s.ready.push({ id: job.id, relight: item }); stats.edits++; wake(); for (const l of L) { l.resun([item]); if (box && l.covers(box)) l.reground(box); }
+  // The switch itself, old for new, within one frame. Returns the boxes of ground that changed.
+  function exchange(s, job, item, old, L, boxes) {
+    const T = s.town, ground = [], laps = [], t0 = performance.now(), lap = k => laps.push(`${k} ${Math.round(performance.now() - t0)}`);
+    if (old) { T.remove(old); const b = world.buildings[job.id], poly = job.poly || b && plotOf(s, b); if (poly && !item) { T.clearPlants(poly, false); ground.push(T.plough(poly, { use: 'rough' })); } } if (item && job.wild) { item.stage = job.stage; T.add(item); } else if (item) ground.push(settle(s, item, job.m, job.b, old, job.want)); lap('ground');
+    if (s.queue.get(job.id) === job) s.queue.delete(job.id); s.tries.delete(job.id); if (world.buildings[job.id] && s.live) check(s, job.id); stats.edits++; for (const l of L) { l.resun(boxes); lap('sun'); } if (old) T.drop(old); s.laps = `${job.b?.kit || ''} ${laps.join(', ')}`; wake(); return ground.filter(Boolean);
   }
-  function* relight(s, job) {
-    const item = job.relight, L = [s.whole, s.near].filter(Boolean), patches = []; if (s.town.items.get(item.id) !== item) return; let done = false;
-    try { for (const l of L) { const c = l.cells([item]); if (c) patches.push([l, yield* l.sky(...c)]); } yield 'rest'; done = true; } finally { if (!done) { for (const [, q] of patches) g.free(q.t, q.k); s.ready.unshift(job); } }
-    for (const [l, q] of patches) l.setSky(q); for (const l of L) l.resun([item]); /* a light begun before it came in may lack it */ wake();
+  const alike = (old, item) => !!old && !!item && [0, 1, 2].every(i => Math.abs(old.lo[i] - item.lo[i]) < .4 && Math.abs(old.hi[i] - item.hi[i]) < .4); // casts the same shade, near enough
+  // Make a change at once. The sun is right in the same frame; the light of the sky round it is owed, and worked out behind.
+  function put(s, job) {
+    const T = s.town, old = T.items.get(job.id); if (!old && !job.m) { if (s.queue.get(job.id) === job) s.queue.delete(job.id); return; } const item = job.m && itemOf(T, job.id, job.m), L = [s.whole, s.near].filter(Boolean), boxes = [old, item].filter(Boolean); if (item && old?.near) try { item.near = T.one(item.full, item); } catch { /* the lighter one will do */ }
+    if (!job.wild && !alike(old, item)) { if (!s.unlit.length) s.unlitAt = performance.now(); s.unlit.push({ lo: [0, 1, 2].map(i => Math.min(...boxes.map(b => b.lo[i]))), hi: [0, 1, 2].map(i => Math.max(...boxes.map(b => b.hi[i]))) }); }
+    for (const q of exchange(s, job, item, old, L, boxes)) for (const l of L) if (l.covers(q)) l.reground(q);
+  }
+  // The light that is owed, for all such changes together. From four on it costs less to do the whole set again than each by itself.
+  function* relight(s) {
+    const boxes = s.unlit; s.unlit = []; let done = false; const patches = [];
+    try { for (const l of [s.whole, s.near]) if (l) { const L = boxes.map(b => l.cells([b])).filter(Boolean); if (L.length > 3) yield* l.resky(); else for (const c of L) patches.push([l, yield* l.sky(...c)]); } yield 'rest'; done = true; } finally { if (!done) { for (const [, q] of patches) g.free(q.t, q.k); s.unlit = boxes.concat(s.unlit); } }
+    for (const [l, q] of patches) l.setSky(q); for (const l of [s.whole, s.near]) if (l) for (const b of boxes) if (l.covers([...b.lo.slice(0, 2), ...b.hi.slice(0, 2)])) l.resun([b]); /* a light begun before the change may lack it */ wake();
   }
   // Twice a second, and as soon as a place takes over. The log tells the view of every change, so this finds nothing unless something has gone wrong.
   function guard(s, now) {
@@ -93,17 +102,23 @@ export async function open(canvas, world, { url = place => `/bake/${place}`, tel
     for (const b of absent(s)) { const q = s.queue.get(b.id); if (q) { if (q.m || q === s.doing || now - q.at < 15000) continue; s.queue.delete(b.id); /* its worker never answered */ } if (wait(b.id)) continue; if (!s.tries.has(b.id)) L.push(b.id); check(s, b.id); }
     if (L.length) { stats.missing = (stats.missing || 0) + L.length; trouble(`${L.length} of ${world.places[s.id].name}'s buildings were missing and are being put in: ${L.slice(0, 12).join(' ')}`); }
     for (const it of T.order) { const b = world.buildings[it.id]; if (b && it.mark !== undefined && !s.queue.has(it.id) && !wait(it.id) && (b.gone != null || it.mark !== mark(b))) check(s, it.id); } // out of date: a change that failed
+    // Life's half-built and half-gone houses, under names of its own: one whose work is over, or whose plot has a new house, would stand in it for good. A look apart, for Life takes its own away first.
+    const over = T.order.filter(it => { const [k, id] = it.id.split(':'); if (s.queue.has(it.id)) return false; if (k === 'site') return !(world.econ?.sites || []).some(q => q.id === id); const p = k === 'down' && world.plots[world.buildings[id]?.plot]; return !!p && !!p.building && T.items.has(p.building); }); for (const it of over) if (s.over?.has(it.id)) { const job = { id: it.id, want: null, poly: null, at: now }; s.queue.set(it.id, job); s.ready.push(job); } s.over = new Set(over.map(it => it.id));
     const lost = g.country?.lost(now); if (lost?.length) trouble(`${lost.length} buildings seen from afar were missing and have been asked for again: ${lost.slice(0, 12).join(' ')}`);
     if (T.tight && !s.tight) { s.tight = true; trouble(`no room on the graphics card for the full models in ${world.places[s.id].name}: ${Math.round(g.bytes / 1e6)} MB in use`); }
   }
-  // A building that is ready but still not in, because the card is behind or others are before it, waits no longer than LATEST.
+  // No change waits for its light longer than LATEST. They used to, one after another, each for a hundred drawings: when a player built, with every stage of every house in the same line, it grew for years, and finished houses stood in it by the dozen while their plots lay bare.
+  // What is missing altogether goes first. Returns the milliseconds it took.
   function hurry(s, now) {
-    const late = j => now - j.at > LATEST && isNew(s, j); if (s.task && s.doing && late(s.doing)) { s.task.return(); s.task = s.doing = null; }
-    const from = performance.now(); for (let i = 0; i < s.ready.length && performance.now() - from < 5;) { const j = s.ready[i]; if (!j.m || !late(j)) { i++; continue; } s.ready.splice(i, 1); if (s.queue.get(j.id) !== j) continue; try { put(s, j); } catch (e) { s.queue.delete(j.id); unmade(s, j.b, e); } }
+    const from = performance.now(), spent = () => performance.now() - from, d = s.doing; if (s.task && d && now - d.at > (isNew(s, d) ? LATEST : 2 * LATEST)) { s.task.return(); s.task = s.doing = null; } if (!s.ready.length) return 0;
+    for (const first of [true, false]) for (let i = 0; i < s.ready.length && spent() < 5;) { const j = s.ready[i]; j.at ??= now; /* Life's own */ if (now - j.at < LATEST || first && !isNew(s, j)) { i++; continue; } s.ready.splice(i, 1); if (s.queue.get(j.id) !== j) continue; try { put(s, j); } catch (e) { broken(s, j, e); } if (!first && g.late) break; }
+    return spent();
   }
+  // A change that threw. It must not stay in the queue as if it were still coming, or nobody asks again.
+  function broken(s, j, e) { const b = world.buildings[j.id], mine = s.queue.get(j.id) === j; if (mine) s.queue.delete(j.id); if (b && mine) unmade(s, b, e); else trouble(e.message); }
   // Which change comes next: what is missing, then what the camera sees, then the rest, each in the order they came.
   function following(s) {
-    const [x, y] = local(s), r = reach(), R = s.ready, seen = j => { const q = j.relight || s.town.items.get(j.id) || j.m; return !!q && q.lo[0] < x + r && q.hi[0] > x - r && q.lo[1] < y + r && q.hi[1] > y - r; }; let best = 0, rank = 9;
+    const [x, y] = local(s), r = reach(), R = s.ready, seen = j => { const q = s.town.items.get(j.id) || j.m; return !!q && q.lo[0] < x + r && q.hi[0] > x - r && q.lo[1] < y + r && q.hi[1] > y - r; }; let best = 0, rank = 9;
     for (let i = 0; i < R.length && rank; i++) { const k = isNew(s, R[i]) ? 0 : seen(R[i]) ? 1 : 2; if (k < rank) { rank = k; best = i; } } return R.splice(best, 1)[0];
   }
   const slowly = (what, from) => { const ms = performance.now() - from; if (ms > 20) { stats.slow.push(`${what} ${Math.round(ms)} ms`); if (stats.slow.length > 20) stats.slow.shift(); } };
@@ -119,7 +134,7 @@ export async function open(canvas, world, { url = place => `/bake/${place}`, tel
   // The change log. Only what the log names is looked at; a different world (a loaded game) is compared building by building.
   function follow(w) { world = w; for (const s of sites.values()) if (s.town && s.live) read(s); }
   function read(s) {
-    const w = world, fresh = w !== s.world, ids = new Set(); s.world = w; if (fresh) { s.queue.clear(); s.ready = s.ready.filter(j => j.relight); s.tries.clear(); for (const b of s.town.order) if (!b.id.startsWith('bake')) ids.add(b.id); for (const b of Object.values(w.buildings)) if (b.place === s.id && b.gone == null && !w.plots[b.plot].far) ids.add(b.id); } else for (let i = s.read; i < w.log.length; i++) { const e = w.log[i]; if (e.type === 'built' || e.type === 'altered' || e.type === 'cleared') ids.add(e.id); else if (e.type === 'street' || e.type === 'plot') s.pave.push(e); } s.read = w.log.length; for (const id of ids) if (!id.startsWith('wild:')) check(s, id); fallow(s); if (fresh) s.town.region?.(w, s.id);
+    const w = world, fresh = w !== s.world, ids = new Set(); s.world = w; if (fresh) { s.queue.clear(); s.ready = []; s.tries.clear(); for (const b of s.town.order) if (!b.id.startsWith('bake')) ids.add(b.id); for (const b of Object.values(w.buildings)) if (b.place === s.id && b.gone == null && !w.plots[b.plot].far) ids.add(b.id); } else for (let i = s.read; i < w.log.length; i++) { const e = w.log[i]; if (e.type === 'built' || e.type === 'altered' || e.type === 'cleared') ids.add(e.id); else if (e.type === 'street' || e.type === 'plot') s.pave.push(e); } s.read = w.log.length; for (const id of ids) if (!id.startsWith('wild:')) check(s, id); fallow(s); if (fresh) s.town.region?.(w, s.id);
   }
   // Plots that have stood empty for years scrub over: looked at when the month turns.
   function fallow(s) {
@@ -127,7 +142,7 @@ export async function open(canvas, world, { url = place => `/bake/${place}`, tel
     for (const p of Object.values(world.plots)) { if (p.place !== s.id || p.gone != null || p.far) continue; const id = 'wild:' + p.id, y = (world.t - (last.get(p.id) ?? 0)) / 12, stage = p.building || busy.has(p.id) || p.use === 'open' ? 0 : y < 2 ? 0 : y < 4 ? 1 : y < 8 ? 2 : 3; seen.add(id); bush(s, id, stage, p); } for (const id of T.items.keys()) if (id.startsWith('wild:') && !seen.has(id)) bush(s, id, 0);
   }
   function bush(s, id, stage, p) {
-    const had = s.town.items.get(id)?.stage || 0, q = s.queue.get(id); if ((q ? q.stage : had) === stage || q?.stage === undefined && q) return; const job = { id, stage, wild: true, want: null }; s.queue.set(id, job); if (!stage) { s.ready.push(job); return; }
+    const had = s.town.items.get(id)?.stage || 0, q = s.queue.get(id); if ((q ? q.stage : had) === stage || q?.stage === undefined && q) return; const job = { id, stage, wild: true, want: null, at: performance.now() }; s.queue.set(id, job); if (!stage) { s.ready.push(job); return; }
     work('wild', { place: s.id, seed: +p.id.slice(1) || 1, stage, poly: p.poly.map(([x, y]) => [x - s.at[0], y - s.at[1]]) }).then(m => { if (s.queue.get(id) !== job) return; job.m = m; s.ready.push(job); }, () => { if (s.queue.get(id) === job) s.queue.delete(id); });
   }
   // One job for each building. Newer news doesn't take it out of the queue, for a new house changes nearly every month while people settle in, and would begin again at the back for as long as months fly. change() looks again when it is in.
@@ -138,11 +153,9 @@ export async function open(canvas, world, { url = place => `/bake/${place}`, tel
   }
   // One change: work out the light as it will be, then switch everything over within a single frame.
   function* change(s, job) {
-    if (job.relight) return yield* relight(s, job);
-    const T = s.town, old = T.items.get(job.id); if (s.queue.get(job.id) !== job) return; if (!old && !job.m) { s.queue.delete(job.id); return; } const item = job.m && itemOf(T, job.id, job.m), swap = { out: old ? [old] : [], put: item ? [item] : [] }, boxes = [...swap.out, ...swap.put], L = [s.whole, s.near].filter(Boolean), patches = [], same = job.wild || old && item && [0, 1, 2].every(i => Math.abs(old.lo[i] - item.lo[i]) < .4 && Math.abs(old.hi[i] - item.hi[i]) < .4); if (item && s.near) item.near = T.one(item.full, item);
+    const T = s.town, old = T.items.get(job.id); if (s.queue.get(job.id) !== job) return; if (!old && !job.m) { s.queue.delete(job.id); return; } const item = job.m && itemOf(T, job.id, job.m), swap = { out: old ? [old] : [], put: item ? [item] : [] }, boxes = [...swap.out, ...swap.put], L = [s.whole, s.near].filter(Boolean), patches = [], same = job.wild || alike(old, item); if (item && s.near) item.near = T.one(item.full, item);
     let done = false; try { for (const l of same ? [] : L) { const c = l.cells(boxes); if (c) patches.push([l, yield* l.sky(...c, swap)]); } yield 'rest'; done = s.queue.get(job.id) === job && T.items.get(job.id) === old; /* called off meanwhile? */ } finally { if (!done) { for (const [, q] of patches) g.free(q.t, q.k); if (item) T.drop(item); if (s.queue.get(job.id) === job) s.ready.unshift(job); } }
-    if (!done) return; const laps = [], lap = k => laps.push(`${k} ${Math.round(performance.now() - t0)}`), t0 = performance.now(); for (const [l, q] of patches) l.setSky(q); lap('sky'); const ground = []; if (old) { T.remove(old); const b = world.buildings[job.id], poly = job.poly || b && plotOf(s, b); if (poly && !item) { T.clearPlants(poly, false); ground.push(T.plough(poly, { use: 'rough' })); } } if (item && job.wild) { item.stage = job.stage; T.add(item); } else if (item) ground.push(settle(s, item, job.m, job.b, old, job.want)); lap('ground');
-    for (const l of L) { l.resun(boxes); lap('sun'); } if (old) T.drop(old); s.queue.delete(job.id); s.tries.delete(job.id); if (world.buildings[job.id]) check(s, job.id); stats.edits++; lap('end'); s.laps = `${job.b?.kit || ''} ${laps.join(', ')}`; wake();
+    if (!done) return; for (const [l, q] of patches) l.setSky(q); const ground = exchange(s, job, item, old, L, boxes);
     for (const l of [s.whole, s.near]) for (const q of ground) if (l && q && l.covers(q)) { yield 'rest'; l.reground(q); wake(); } // how high the grass stands may follow a frame later: nobody can see it
   }
   // Ground laid out since the drawing was made: a new plot is cleared to rough grass, a new street is painted in its surface, without kerbs. The next drawing up does it properly.
@@ -160,7 +173,7 @@ export async function open(canvas, world, { url = place => `/bake/${place}`, tel
   }
   // What the camera needs: which size of near light, and how much room is left before its edge shows. Below 2 pixels a metre the light of the whole place is fine enough by itself.
   function need(s) { const r = reach(), level = cam.ppm < 2 ? -1 : NEAR.findIndex(n => n[0] > r * 1.3 + 14), n = s.near, m = local(s); return { r, level, slack: n ? n.R - r - Math.max(Math.abs(m[0] - n.at[0]), Math.abs(m[1] - n.at[1])) : -1e9 }; }
-  let owed = 0; function toil(s, now, idle) {
+  let owed = 0; function toil(s, now, idle, spent = 0) {
     const q = need(s); if (s.near && q.level < 0 && cam.ppm < 1.7 && !s.task) { s.near.dispose(); s.near = null; wake(); }
     const spare = q.level < 0 ? 0 : NEAR[q.level][0] - q.r, due = q.level >= 0 && (!s.near || q.slack < spare * .55 || s.near.level > q.level + 1), urgent = q.level >= 0 && s.near && q.slack < spare * .25;
     // A set begun for somewhere the camera has since left is no use.
@@ -168,10 +181,10 @@ export async function open(canvas, world, { url = place => `/bake/${place}`, tel
     if (rough && !s.task && now - touched > 140 && !stale(s)) { rough = false; quick?.dispose(); quick = null; sun = aim.sun; wake(); } // the hand came back to where the shadows already are: put the rough map away, or it is drawn every frame for good
     if (!s.task && stale(s) && (rough ? now - touched > 140 : worn === aim.month && (!going || now - turned > 3000))) s.task = face(s);
     if (!s.task && narrow(s)) s.task = widen(s); if (quick && !rough && (cam.ppm >= WIDE || s.near)) { quick.dispose(); quick = null; } if (s.wide && (cam.ppm >= WIDE || s.near)) { s.wide.dispose(); s.wide = null; }
-    if (!s.task) { if (due && now - moved > (s.near && !urgent ? 0 : 60)) { const v = cam.speed, m = local(s), k = Math.min(1, spare * .5 / (Math.hypot(...v) * 1.2 + 1e-6)); s.task = recentre(s, q.level, [Math.round(m[0] + v[0] * 1.2 * k), Math.round(m[1] + v[1] * 1.2 * k)]); } else if (s.ready.length) s.task = change(s, s.doing = following(s)); else if (s.pave.length) s.task = pave(s, s.pave.shift()); } if (!s.task) return 0;
-    const began = performance.now(), most = idle ? 9 : 6; const wait = q.level >= 0 && (!s.near || urgent), rate = (stage.land.next ? .4 : 1) * pace * (urgent ? 3 : wait ? 2 : idle ? 1.6 : 1);
+    if (!s.task) { if (due && now - moved > (s.near && !urgent ? 0 : 60)) { const v = cam.speed, m = local(s), k = Math.min(1, spare * .5 / (Math.hypot(...v) * 1.2 + 1e-6)); s.task = recentre(s, q.level, [Math.round(m[0] + v[0] * 1.2 * k), Math.round(m[1] + v[1] * 1.2 * k)]); } else if (s.unlit.length && (!s.ready.length || now - s.unlitAt > 1500)) s.task = relight(s); else if (s.ready.length) { const j = s.doing = following(s); j.at ??= now; s.task = change(s, j); } else if (s.pave.length) s.task = pave(s, s.pave.shift()); } if (!s.task) return 0;
+    const began = performance.now(), most = Math.max(1, (idle ? 9 : 6) - spent); const wait = q.level >= 0 && (!s.near || urgent), rate = (stage.land.next ? .4 : 1) * pace * (urgent ? 3 : wait ? 2 : idle ? 1.6 : 1);
     let left = Math.min(owed, 0) + rate * (wait ? 1 : Math.max(1, Math.min(2.5, s.queue.size / 8))) /* the town must not fall behind the record */, n = 0; /* what one slice took too much is made up in the next frame */ while (left > 0 && performance.now() - began < most) { // `left` guards the card, `most` this thread: a slice can cost more in calls than in drawing
-      let r; const t = performance.now(); try { r = s.task.next(); if (performance.now() - t > 25) { stats.slow.push(`${stats.did} ${r.value || 'end'} ${Math.round(performance.now() - t)} ms ${s.laps || ''}`); if (stats.slow.length > 20) stats.slow.shift(); } } catch (e) { const j = s.doing; s.task = s.doing = null; if (!j) trouble(e.message); else { s.ready = s.ready.filter(q => q !== j); const b = !j.relight && world.buildings[j.id], mine = s.queue.get(j.id) === j; if (mine) s.queue.delete(j.id); if (!b) trouble(e.message); else if (mine) unmade(s, b, e); } break; } if (r.done) { s.task = s.doing = null; break; } if (r.value === 'rest') break; left -= COST[r.value] || 1; n++; } owed = left; return n;
+      let r; const t = performance.now(); try { r = s.task.next(); if (performance.now() - t > 25) { stats.slow.push(`${stats.did} ${r.value || 'end'} ${Math.round(performance.now() - t)} ms ${s.laps || ''}`); if (stats.slow.length > 20) stats.slow.shift(); } } catch (e) { const j = s.doing; s.task = s.doing = null; if (!j) { s.unlit = []; trouble(e.message); } else { s.ready = s.ready.filter(q => q !== j); broken(s, j, e); } break; } if (r.done) { s.task = s.doing = null; break; } if (r.value === 'rest') break; left -= COST[r.value] || 1; n++; } owed = left; return n;
   }
 
   // The camera. mid is the point of land in the middle of the screen, in region metres.
@@ -216,7 +229,7 @@ export async function open(canvas, world, { url = place => `/bake/${place}`, tel
     const m = local(s), was = cam.was || m, k = Math.min(1, dt / 120); if (dt > 0 && dt < 300) cam.speed = [0, 1].map(i => cam.speed[i] * (1 - k) + (m[i] - was[i]) / dt * 1000 * k); cam.was = m; const idle = now - moved > 250; if (idle) cam.speed = [0, 0];
     if (landed && (flying || idle && !s.task)) { landed = false; if (EASE) refine(); } // time has stopped or slowed down: no need to wait until the soft picture has settled
     const f = forced || SCALES[scale], w = Math.max(16, Math.round(W * f)), h = Math.max(16, Math.round(H * f)), full = fit();
-    if (s.town.settle()) wake(); guard(s, now); hurry(s, now); if (cam.ppm > 2) s.town.want(m[0], m[1], reach() + 15, 3, now); else if (cam.ppm < 1.8 && !s.next) s.town.unwant(); g.late = g.behind; const task = s.task ? s.near && s.next ? 'light' : s.next ? 'first light' : 'change' : '', slices = hush || g.late && s.near ? 0 : toil(s, now, idle); stats.did = `${task} ${slices}`; stats.waiting = s.queue.size; stats.slices = slices; drew = awake > 0 || stage.painting; if (!drew) { if (EASE && idle && !s.task) refine(); /* the last frame may have come while months still flew */ if (!going || !stage.pots && !stage.wet && !stage.movers?.active || now - puffed < 30) return false; puffed = now; if (!stage.breathe()) return false; stage.present(...full); return true; } awake = Math.max(0, awake - 1); if (awake === 0 && idle && !stage.painting && !s.task) refine();
+    if (s.town.settle()) wake(); guard(s, now); const spent = hurry(s, now); if (cam.ppm > 2) s.town.want(m[0], m[1], reach() + 15, 3, now); else if (cam.ppm < 1.8 && !s.next) s.town.unwant(); g.late = g.behind; const task = s.task ? s.near && s.next ? 'light' : s.next ? 'first light' : 'change' : '', slices = hush || g.late && s.near ? 0 : toil(s, now, idle, spent); stats.did = `${task} ${slices}`; stats.waiting = s.queue.size; stats.slices = slices; drew = awake > 0 || stage.painting; if (!drew) { if (EASE && idle && !s.task) refine(); /* the last frame may have come while months still flew */ if (!going || !stage.pots && !stage.wet && !stage.movers?.active || now - puffed < 30) return false; puffed = now; if (!stage.breathe()) return false; stage.present(...full); return true; } awake = Math.max(0, awake - 1); if (awake === 0 && idle && !stage.painting && !s.task) refine();
     stage.size(w, h); const b = basis(cam.ppm, cam.turn, cam.tilt); if (rough) sun = aim.sun; if (g.country) g.country.eye = [cam.mid[0], cam.mid[1], cam.ppm]; const r = stage.draw(s.town, { ...b, ppm: cam.ppm * w / W, mid: m }, cam.ppm >= 1.7 ? s.near : null, s.whole, sun, cam.ppm * f > 2.2 ? 'near' : 'far', rough ? drawn(s, m, reach() * 1.15 + 20).uniforms() : cam.ppm < WIDE && !s.near && s.town.country ? s.wide?.beyond() ?? standIn(s, m).beyond() : null); stage.present(...full); g.mark(); stats.frame++; stats.scale = f; stats.size = [w, h]; stats.tris = Math.round(r.tris); stats.buildings = r.buildings; stats.near = s.near?.R || 0; stats.bytes = g.bytes; return true;
   }
   async function show(place, o = {}) { if (worn === null) { point(); wear(performance.now()); } /* before any light is drawn, or it is drawn for the wrong leaves */ ahead = null; awaited = place; const s = await load(place).finally(() => { if (awaited === place) awaited = null; }), p = world.places[place]; s.used = performance.now(); if (here && here !== s) { if (here.task) { here.task.return(); here.task = here.doing = null; } here.near?.dispose(); here.near = null; here.wide?.dispose(); here.wide = null; } here = s; for (const q of [...sites.values()].filter(q => q.live && q !== s).sort((a, b) => b.used - a.used).slice(keep - 1)) drop(q); cam.was = null; stage.reset(); const mid = s.town.mid; look({ x: p.at[0] + (mid?.[0] ?? p.W / 2), y: p.at[1] + (mid?.[1] ?? p.D / 2), ...o });
@@ -226,6 +239,6 @@ export async function open(canvas, world, { url = place => `/bake/${place}`, tel
     const least = stats.shown ? 3 : 6; stats.shown = true; for (let i = 0, good = 0; i < 16 && good < 2 && here === s && s.live; i++) { const t = await new Promise(requestAnimationFrame); if (here !== s || !s.live) break; frame(t); await g.passed(); good = i + 2 >= least && performance.now() - t < 60 && stage.movers?.ready() !== false ? good + 1 : 0; } recent = []; quiet = []; return s; }
   // Let go of everything: the page has changed canvas, or is closing.
   function close() { work.stop(); for (const s of [...sites.values()]) { try { drop(s); } catch {} } here = null; }
-  box(); fit(); return { show, close, run, sky, basis: () => basis(cam.ppm, cam.turn, cam.tilt), look, slide, about, frame, follow, pick, project, plotAt, stats, wake, gpu: g, stage, sites, cam, set scale(v) { forced = v; wake(); }, get scale() { return forced || SCALES[scale]; }, get here() { return here?.id; }, get busy() { return !!here && (!!here.task || here.queue.size > 0 || here.ready.length > 0 || here.pave.length > 0 || stale(here) || (stage.land.town?.maps.sown ?? 5) !== Math.floor(aim.month) % 12 && !!stage.land.town?.maps.fields); }, height: (x, y) => here?.town ? here.town.height(x - here.at[0], y - here.at[1]) : 0 };
+  box(); fit(); return { show, close, run, sky, basis: () => basis(cam.ppm, cam.turn, cam.tilt), look, slide, about, frame, follow, pick, project, plotAt, stats, wake, gpu: g, stage, sites, cam, set scale(v) { forced = v; wake(); }, get scale() { return forced || SCALES[scale]; }, get here() { return here?.id; }, get busy() { return !!here && (!!here.task || here.queue.size > 0 || here.unlit.length > 0 || here.pave.length > 0 || stale(here) || (stage.land.town?.maps.sown ?? 5) !== Math.floor(aim.month) % 12 && !!stage.land.town?.maps.fields); }, height: (x, y) => here?.town ? here.town.height(x - here.at[0], y - here.at[1]) : 0 };
 }
 export { spanOf };

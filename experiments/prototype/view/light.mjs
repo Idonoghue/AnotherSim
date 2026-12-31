@@ -96,7 +96,7 @@ export class Light {
 
   // Sky light for a box of cells: from `at`, `n` of them. into: { t, k } to fill, or none to make new ones.
   *sky(at, n, swap, into) {
-    const g = this.g, gl = g.gl, P = programs(g), S = this.skySize, c = this.cell, depth = g.scratch('sky depth' + S, () => { const t = g.tex(S, S, gl.DEPTH_COMPONENT16, BATCH, true); return { t, f: Array.from({ length: BATCH }, (_, i) => g.fbo([], t, i)) }; }), t = into?.t || g.tex(n[0], n[1], gl.RGBA16F, n[2], true), k = into?.k || g.tex(n[0], n[1], gl.R8, n[2], true), layers = Array.from({ length: n[2] }, (_, z) => g.fbo([t], null, z)), lo = this.lo.map((v, i) => v + at[i] * c), box = [{ lo, hi: lo.map((v, i) => v + n[i] * c) }], whole = n === this.n, none = new Float32Array(4);
+    const g = this.g, gl = g.gl, P = programs(g), S = this.skySize, c = this.cell, depth = g.scratch('sky depth' + S, () => { const t = g.tex(S, S, gl.DEPTH_COMPONENT16, BATCH, true); return { t, f: Array.from({ length: BATCH }, (_, i) => g.fbo([], t, i)) }; }), t = into?.t || g.tex(n[0], n[1], gl.RGBA16F, n[2], true), k = into?.k || g.tex(n[0], n[1], gl.R8, n[2], true), layers = Array.from({ length: n[2] }, (_, z) => g.fbo([t], null, z)), lo = this.lo.map((v, i) => v + at[i] * c), box = [{ lo, hi: lo.map((v, i) => v + n[i] * c) }], whole = n === this.n, none = new Float32Array(4); let done = false;
     try {
       for (const f of layers) { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.clearBufferfv(gl.COLOR, 0, none); }
       for (let b = 0; b < DIRS; b += BATCH) {
@@ -104,8 +104,8 @@ export class Light {
           gl.bindFramebuffer(gl.FRAMEBUFFER, depth.f[i]); gl.viewport(0, 0, S, S); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.enable(gl.SCISSOR_TEST); gl.scissor(px[0], px[1], Math.max(0, to[0] - px[0]), Math.max(0, to[1] - px[1])); gl.clear(gl.DEPTH_BUFFER_BIT); this.town.draw(M, r, 'block', { swap, around: this.around }); gl.disable(gl.SCISSOR_TEST); }
         if (whole) yield 'add'; gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.viewport(0, 0, n[0], n[1]); gl.bindVertexArray(g.empty); g.use(P.add, { sky: depth.t, LM: this.LM.slice(b, b + BATCH).flat(), LD: DIR.slice(b, b + BATCH).flat(), lo, cell: c, slice: 0 }); for (let z = 0; z < n[2]; z++) { gl.bindFramebuffer(gl.FRAMEBUFFER, layers[z]); gl.uniform1f(P.add.u.slice.l, z); gl.drawArrays(gl.TRIANGLES, 0, 3); } gl.disable(gl.BLEND); gl.flush(); // without a flush here Adreno's driver draws the next frame with a stale map, as in gpu.mjs
       }
-      if (whole) { yield 'add'; gl.disable(gl.DEPTH_TEST); for (let z = 0; z < n[2]; z++) { const f = g.fbo([k], null, z); gl.viewport(0, 0, n[0], n[1]); g.quad(P.open, { t, z }); gl.deleteFramebuffer(f); } }
-    } finally { g.free(layers); }
+      if (whole) { yield 'add'; gl.disable(gl.DEPTH_TEST); for (let z = 0; z < n[2]; z++) { const f = g.fbo([k], null, z); gl.viewport(0, 0, n[0], n[1]); g.quad(P.open, { t, z }); gl.deleteFramebuffer(f); } } done = true;
+    } finally { g.free(layers); if (!done && !into) g.free(t, k); /* called off half way */ }
     return { t, k, at, n };
   }
   // The cells a change can be seen in: its own box and a skirt that grows with its height.
