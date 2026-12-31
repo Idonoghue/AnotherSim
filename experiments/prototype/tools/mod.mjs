@@ -21,6 +21,11 @@ const { read } = await import('./packs/read.mjs');
 const { load } = await import('../core/packs.mjs');
 const { SHAPES, KINDS, meant } = await import('../core/shapes.mjs');
 const base = await read(path.join(PROTO, 'packs', 'base-1904'), { trusted: true });
+if (base.faults.length) {
+  console.log(`The base game's own pack can't be read, so nothing can be said about a mod. It isn't the mod's fault:`);
+  for (const q of base.faults) console.log(`  packs/base-1904/${q.file}: ${q.found}`);
+  process.exit(2);
+}
 const folder = d => [d, path.join(PROTO, d), path.join(PROTO, 'mods', d)].find(f => fs.existsSync(f)) ?? d;
 
 if (what === 'check') await check(folder(rest.find(a => a !== 'quick') ?? ''), rest.includes('quick'));
@@ -257,6 +262,14 @@ async function check(dir, quick) {
     mine[k].filter(e => G[k][e].from > 1904).map(e => `${e.split(':').at(-1)} (${G[k][e].from})`),
   );
   if (late.length) see(`the game that was played begins in 1904, so these were not in it: ${late.join(', ')}`);
+  for (const k of mine.steps) {
+    const { after, before, instead } = mod.steps[k];
+    if (instead && instead !== 'hire') no(`${k} stands instead of ${instead}. Only hire can be replaced so far`);
+    else if (!instead && after !== 'letters')
+      see(
+        `${k} belongs ${after ? `after ${after}` : `before ${before}`}. Here it ran at the end of the month: the others are not steps of their own yet`,
+      );
+  }
   for (const u of mine.land)
     if (!G.land[u].field) see(`${u} names no field, so nothing grew. Farmers choose among uses of land from step 4 on`);
   const ms = L => mean(L.map(q => q.ms));

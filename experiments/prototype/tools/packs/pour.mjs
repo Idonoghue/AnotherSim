@@ -6,9 +6,9 @@
 //   pour.crops(game, world, [mods])     what the step `make` will do for a use of land that names its fields
 //   castOf(voice, id)                   a voice as trade/letters.mjs wants it
 import * as R from '../../record.mjs';
-import { GOODS, WAYS, GUESS, EATS } from '../../../../docs/design/models/goods-1900.mjs';
-import { BASKET } from '../../sim/index.mjs';
-import { recipe } from '../../sim/money.mjs';
+import { GOODS, WAYS, GUESS, EATS, LAND, DIG } from '../../../../docs/design/models/goods-1900.mjs';
+import { BASKET, HOUSE } from '../../sim/index.mjs';
+import { recipe, made } from '../../sim/money.mjs';
 import { KITS, ADDED, TABLES } from '../../kits/index.mjs';
 import { LAST } from '../../kits/years.mjs';
 import { CAST } from '../../trade/letters.mjs';
@@ -39,9 +39,6 @@ export function pour(G, mods) {
     put(WAYS, id, [t.makes, t.uses || {}, t.also || {}]);
     put(GUESS, id, [(t.work * 5.4) / (GOODS[t.makes][0] + worth(t.also)), t.hands]);
   }
-  // Only what a trade makes gets a price of its own today, and farms are down as makers of corn. Without this line
-  // nobody would know that there is fruit to be had here
-  for (const [, l] of ours(G.land)) put(recipe('grain').also, l.gives, 0);
   for (const [id, c] of ours(G.kits)) {
     const draw = (...a) => G.drawings[G.drawn[id]](...a, TOOLS);
     put(KITS, id, [draw, ...c.size]);
@@ -50,6 +47,41 @@ export function pour(G, mods) {
     put(LAST, id, c.settles ?? 0);
   }
   for (const [id, v] of ours(G.words.voices)) put(CAST, id, castOf(v, id));
+  // And what the mods have changed in the base game's own entries
+  const touched = [...new Set(Object.keys(G.changed).map(k => k.replace(/^(\w+\/[^.]+)\..*$/, '$1')))]
+    .map(k => [k.split('/')[0], k.split('/').slice(1).join('/')])
+    .filter(([, id]) => !id.includes(':'));
+  const of = kind => touched.filter(([k]) => k === kind).map(([, id]) => id);
+  for (const id of of('goods')) {
+    put(GOODS, id, [G.goods[id].price, G.goods[id].travels, GOODS[id]?.[2]]);
+    if (G.goods[id].bought) put(EATS, id, G.goods[id].bought);
+  }
+  if (of('goods').length || of('trades').length)
+    for (const [id, t] of Object.entries(G.trades)) {
+      if (id.includes(':')) continue;
+      if (t.digs) {
+        put(DIG, id, [t.work, t.digs]);
+        continue;
+      }
+      put(WAYS, id, [t.makes, t.uses || {}, t.also || {}]);
+      put(GUESS, id, [(t.work * 5.4) / (GOODS[t.makes][0] + worth(t.also)), t.hands]);
+    }
+  for (const id of of('land')) put(LAND, id, [G.land[id].tonnes, G.land[id].work]);
+  for (const id of of('kits')) {
+    const c = G.kits[id];
+    if (HOUSE[id] && c.cost) put(HOUSE, id, { ...HOUSE[id], ...c.cost });
+    if (ADDED[id])
+      put(ADDED, id, { ...ADDED[id], W: c.size[0], D: c.size[1], stretch: c.stretch ?? ADDED[id].stretch });
+    if (KITS[id]) put(KITS, id, [KITS[id][0], ...c.size]);
+  }
+  const forget = () => {
+    for (const k in made) delete made[k];
+  };
+  // Only what a trade makes gets a price of its own today, and farms are down as makers of corn. Without this line
+  // nobody would know that there is fruit to be had here
+  forget();
+  for (const [, l] of ours(G.land)) recipe('grain').also[l.gives] = 0;
+  back.unshift(forget); // the last thing to be undone
   return () => back.reverse().forEach(f => f());
 }
 

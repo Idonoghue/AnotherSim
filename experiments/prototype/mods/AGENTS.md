@@ -68,7 +68,7 @@ mods/yours/
 **Money**
 - A tonne must leave something after goods and wages, but not half its price. The check says what trades of today are left with.
 - Heavy and local goods sell near by or not at all. If 4,300 people want 5 tonnes a month, a works for 50 will shut. `bought` is tonnes a head a year: bread 0.16, beer 0.15, boots 0.002.
-- `work` is months of one person's work for a tonne: 0.12 in a brewery, 9 for boots.
+- `work` is months of one person's work for a tonne: 0.12 in a brewery, 11 for boots.
 - Don't make it a gold mine. Look at "with it" against "without": a mod that lifts everybody's lot by a tenth is out of balance.
 
 **What people read**

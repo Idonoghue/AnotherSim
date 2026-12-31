@@ -54,7 +54,13 @@ export function play(G, mods, { dice = 1, months = 120, fate = 'ordinary', watch
     for (const id in G.owners) if (mine(id)) settled[id] = pour.settle(G, w, id);
     S.start(w);
     const g = door(w, G);
-    const steps = Object.entries(G.steps).filter(([id]) => mine(id));
+    const steps = Object.entries(G.steps).filter(([id, s]) => mine(id) && s.instead !== 'hire');
+    const hire = Object.entries(G.steps).find(([id, s]) => mine(id) && s.instead === 'hire')?.[1];
+    if (hire)
+      globalThis.HIRE = (w, ways, C, offers) => {
+        hire.run(w, { places: C, ways, offers }, g);
+        for (const o of offers) o.done?.(o.got, o.dry);
+      };
     const heard = Object.fromEntries(Object.entries(G.events).filter(([id]) => mine(id)));
     for (let i = 0; i < months; i++) {
       FATES[fate](w);
@@ -63,20 +69,23 @@ export function play(G, mods, { dice = 1, months = 120, fate = 'ordinary', watch
       S.month(w, {
         due: w => {
           due(w);
-          const b = performance.now();
           for (const [id, s] of steps) {
             const was = i % 12 === 7 && tables(w);
+            const b = performance.now();
             s.run(w, /** @type {any} */ ({}), g);
+            spent += performance.now() - b;
             const is = was && tables(w);
             for (const k in is)
               if (was[k] !== is[k] && !s.writes.includes(k))
                 wrong.add(`${id} writes to ${k}, which is not in its writes`);
           }
-          for (const e of events(w, g, heard)) {
+          const b = performance.now();
+          const happened = events(w, g, heard);
+          spent += performance.now() - b;
+          for (const e of happened) {
             const text = g.say({ say: e.tells, ...e.facts });
             told.push({ ...e, t: w.t, text, fate });
           }
-          spent += performance.now() - b;
         },
       });
       T.push(performance.now() - a);
@@ -90,6 +99,7 @@ export function play(G, mods, { dice = 1, months = 120, fate = 'ordinary', watch
     T.sort((a, b) => a - b);
     return { w, g, settled, told, wrong: [...wrong], ms: mean(T), worst: T.at(-1), spent: spent / months };
   } finally {
+    globalThis.HIRE = undefined;
     undo();
   }
 }
