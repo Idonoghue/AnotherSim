@@ -156,7 +156,7 @@ On the ASUS at 1080p, before the speed work, the graphics card took 23 to 59 ms 
 
 - Static files, no server. Saves live in the browser.
 - One pack, the region cut down if need be, the light level, no mods, and an end date.
-- **Its hardest problem is size.** To be tried first, in a small experiment: send the record (0.3 MB compressed) and raise the buildings in the browser, as the game already does for new ones, against a leaner drawing format. Target: 30 MB before the first town is on show. If neither gets there, the demo is Marrable and its nearest neighbours only. The same experiment tries the game in Safari.
+- **Its hardest problem is size**, if finished drawings are sent. The rules for every building are 0.27 MB and all code 1.5 (measured 31 December, [35](35-time.md)), so making the first town in the browser is the likelier way; it takes one processor of a Mac some 8 seconds. To be tried first, in a small experiment: send the record (0.3 MB compressed) and raise the buildings in the browser, as the game already does for new ones, against a leaner drawing format. Target: 30 MB before the first town is on show. If neither gets there, the demo is Marrable and its nearest neighbours only. The same experiment tries the game in Safari.
 
 ## The desktop version
 
