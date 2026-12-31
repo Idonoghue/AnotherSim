@@ -2,7 +2,7 @@
 // It reckons and never draws: stage.mjs asks it twice a frame and does what it says. view/test-keep.mjs plays it in Node, without a graphics card.
 //   move(town, cam, vw, vh, w, h)   where the window is now, whether what is kept has to be moved on, and whether the whole picture must be drawn
 //   changed(lo, hi)                 something in this box of the place's frame looks different now
-//   choose()                        the areas to draw in this frame, and how much of the old picture stays in each part of them
+//   choose()                        the areas to draw in this frame, and how much of the old picture stays in each part of them. Each area counts its own samples (area.sample): the small shifts of the picture and the turns of the dot patterns go by that number, and only if a spot gets one after the other do they average out
 //
 // How it works. The targets are larger than the window (margin) and stand still on the land. The window slides over them in whole pixels; the part of a pixel that is left over is made up for when the picture is put on the canvas.
 // `valid` is the rectangle that holds a picture. When the window comes near its edge, a strip is added in front of it, wider than the next step needs, so that it is drawn `times` over and smooth before anybody sees it, and so that there is one strip in a frame and not two or three.
@@ -15,19 +15,19 @@
 // TO BE TUNED ON EACH CARD, all of it here. page/measure.mjs pan compares other numbers with --ways whole,kept,band=9/areas=3, and the page takes them with ?keep=band:9,areas:3
 export const KEPT = {
   margin: 80,   // pixels the targets are larger than the window, on every side. Every 16 cost 11 MB at 1080p
-  band: 11,     // the band is one part in so many of the window's height. Odd, or the same rows get the same small shift of the picture every time
+  band: 11,     // the band is one part in so many of the window's height
   hurried: 5,   // the same while the light changes, or after something changed everywhere
   every: 1,     // a band in one of so many frames, and as many times higher
   areas: 1,     // areas in a frame, the band among them. Only the first drawing of a new strip goes beyond that. With 1 the band and the strips take turns, and while the band hurries a strip is drawn only `soon` times, for the band comes by at once. Every area costs a draw for each kind of tree, however small it is
   times: 8,     // in how many frames a new strip is drawn, each with its own small shift, so that it is averaged like the rest
-  soon: 3,      // and in how many while the band hurries, if areas is 1
+  soon: 5,      // and in how many while the band hurries, if areas is 1
   lasts: 16,    // a strip is made as wide as the camera goes in so many frames
   least: 24,    // and at least so many pixels
-  early: 4,     // begun so many frames before the window gets there. Drawn once in the frame in which it is begun, so that nothing that counts as kept is ever bare
+  early: 10,    // begun so many frames before the window gets there. Drawn once in the frame in which it is begun, so that nothing that counts as kept is ever bare
   share: .2,    // strips may cover so much of the window in a frame before the oldest are left at fewer than `times`
   patch: .12,   // a patch larger than this part of the window is cut up, and its pieces take turns
   again: 8,     // how often a patch is drawn after the last time something changed in it
-  holds: .9, lets: .65, // how much of the old picture stays when a band goes over it, and when it hurries
+  holds: .9, lets: .7,  // how much of the old picture stays when a band goes over it, and when it hurries
   wet: .45,     // how much of the water is new in every frame
   rest: 10,     // frames without movement until the picture is drawn whole again, to settle
 };
@@ -38,15 +38,18 @@ const cut = (a, b) => [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2]
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-9), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 export class Keep {
-  constructor(T = {}) { this.T = { ...KEPT, ...T }; this.frame = 0; this.drop(); }
+  constructor(T = {}) { this.T = { ...KEPT, ...T }; this.frame = 0; this.sample = { band: 0, strips: 0, patches: 0 }; this.drop(); }
   // Nothing is kept any more: other targets, another place. The next two pictures are whole, so that both sets of targets have been used before anything is copied from one to the other.
   drop() { this.from = null; this.whole = true; this.fresh = 2; this.samples = 0; this.begin(); }
-  begin() { this.at = [0, 0]; this.p = [0, 0]; this.speed = [0, 0]; this.rest = 0; this.strips = []; this.patches = []; this.news = []; this.all = false; this.urgent = 0; this.row = null; this.missed = 0; }
+  begin() { this.at = [0, 0]; this.p = [0, 0]; this.speed = [0, 0]; this.rest = 0; this.strips = []; this.patches = []; this.news = []; this.asked = []; this.all = false; this.urgent = 0; this.row = null; this.missed = 0; }
   // Something changed everywhere, a little: the band goes over all of it so many times, faster.
   hurry(times = 3) { this.urgent = Math.max(this.urgent, times); }
   // Something changed everywhere, and plainly: the next picture is whole.
   renew() { this.all = true; }
   changed(lo, hi) { if (this.whole || this.all) return; this.news.push([lo, hi]); if (this.news.length > 300) this.renew(); }
+
+  // The same for a part of the window, in its pixels, y upwards; it may reach beyond the edge.
+  redraw(r) { if (!this.whole && !this.all) this.asked.push(r); }
 
   move(town, cam, vw, vh, w, h) {
     const { T, from: F } = this, m = (w - vw) >> 1, { right, up, fwd, ppm, mid } = cam; this.frame++;
@@ -89,23 +92,23 @@ export class Keep {
   choose(seam = 8) {
     const { T, valid: V, window: win } = this, need = grow(win, RIM), all = area(win), out = [], parts = [], whole = [this.O[0], this.O[1], this.O[0] + this.from.w, this.O[1] + this.from.h];
     // The list of patches. Only what was there before this frame can be out of date: the strips are drawn after the news.
-    for (const box of this.news.splice(0)) { const r = cut(cut(this.shown(box), this.before), V); if (some(r)) this.patch(r, all * T.patch); }
-    const fast = this.urgent > 0, one = T.areas < 2, times = one && fast ? T.soon : T.times, turn = one && !fast && this.missed > 0; // turn: this frame is the band's alone
+    for (const box of this.news.splice(0)) { const r = cut(cut(this.shown(box), this.before), V); if (some(r)) this.patch(r, all * T.patch); } for (const q of this.asked.splice(0)) { const r = cut(q.map((v, i) => Math.round(v) + win[i % 2]), cut(this.before, V)); if (some(r)) this.patch(r, all * T.patch); }
+    const fast = this.urgent > 0, one = T.areas < 2, times = one && fast ? T.soon : T.times, turn = one && !fast && this.missed > (this.strips.some(q => q.n < 3) ? 1 : 0); // turn: this frame is the band's alone. It lets a new strip have its first samples in a row, for that may be in the window soon
     const groups = []; for (const k of [0, 1]) for (const s of [1, -1]) {
       let L = this.strips.filter(q => q.k === k && q.s === s && q.n < times); if (!L.length) continue; while (L.length > 1 && area(span(L.map(q => q.r))) > all * T.share && L[0].n > 1) L.shift().n = T.times;
       const u = span(L.map(q => q.r)), r = [...u]; if (s > 0) r[k] -= seam; else r[k + 2] += seam; groups.push({ r: cut(r, V), bare: L.some(q => !q.n), wait: Math.max(...L.map(q => this.frame - (q.last ?? this.frame - 99))), seam: [cut(r, V), T.holds], parts: L.map(q => [q.r, q.n / (q.n + 1)]), done: () => { for (const q of L) { q.n++; q.last = this.frame; } } });
     }
     // Patches that lie close together are drawn as one, the least finished first.
     const P = this.patches.sort((a, b) => a.n - b.n || (a.last ?? 0) - (b.last ?? 0)); if (P.length) { const L = [P[0]]; let u = P[0].r; for (const q of P.slice(1)) { const v = span([u, q.r]); if (area(v) <= all * T.patch && area(v) <= 1.5 * (area(u) + area(q.r))) { u = v; L.push(q); } } groups.push({ r: u, bare: false, wait: this.frame - (P[0].last ?? this.frame - 50), patches: L.map(q => [q.r, Math.min(T.holds, (q.n + 1) / (q.n + 2))]), done: () => { for (const q of L) { q.n++; q.last = this.frame; } } }); }
-    const first = groups.filter(q => q.bare), more = groups.filter(q => !q.bare).sort((a, b) => b.wait - a.wait), slots = Math.max(1, T.areas - 1), take = [...first, ...(turn ? [] : more.slice(0, Math.max(0, slots - first.length)))]; for (const q of take) { out.push(q.r); q.done(); }
+    const first = groups.filter(q => q.bare), more = groups.filter(q => !q.bare).sort((a, b) => b.wait - a.wait), slots = Math.max(1, T.areas - 1), take = [...first, ...(turn ? [] : more.slice(0, Math.max(0, slots - first.length)))]; for (const q of take) { out.push(Object.assign([...q.r], { sample: this.sample[q.patches ? 'patches' : 'strips']++ })); q.done(); }
     this.patches = this.patches.filter(q => q.n < T.again); this.strips = this.strips.filter(q => q.n < T.times);
     // The band. It stands back when more than its share has to be drawn at once, or everything was moved on, but not for long.
-    if (this.frame % T.every === 0) { const reach = cut(grow(win, T.least + RIM), V); /* and what waits just outside the window, for in a slow pan it waits long */ if ((first.length > slots || this.moved || one && (first.length || !fast && take.length)) && this.missed < (one && (first.length || this.moved) ? 3 : 1)) this.missed++; else { this.missed = 0; const tall = Math.ceil((reach[3] - reach[1]) / (fast ? T.hurried : T.band)) * T.every;
+    if (this.frame % T.every === 0) { const reach = cut(grow(win, T.least + RIM), V); /* and what waits just outside the window, for in a slow pan it waits long */ if ((first.length > slots || this.moved || one && (first.length || !fast && take.length)) && (!one || fast ? this.missed < (first.length || this.moved ? 2 : 1) : first.length || this.moved || !turn)) this.missed++; else { this.missed = 0; const tall = Math.ceil((reach[3] - reach[1]) / (fast ? T.hurried : T.band)) * T.every;
       const flees = this.row !== null && (this.down ? -1 : 1) * this.speed[1] > tall / 4 / T.every; // the camera runs along with the band
-      if (this.row === null || flees || (this.down ? this.row <= reach[1] : this.row >= reach[3])) { if (this.row !== null && this.urgent && !flees) this.urgent--; this.down = this.speed[1] > .3; this.row = reach[this.down ? 3 : 1]; } // it walks against the camera, or it would never reach the end of the window
-      const y = this.down ? Math.min(this.row, reach[3]) - tall : Math.max(this.row, reach[1]), r = [reach[0], Math.max(reach[1], y), reach[2], Math.min(reach[3], y + tall)]; this.row = this.down ? y : y + tall; out.push(r); parts.push([r, fast ? T.lets : T.holds]); } }
+      if (this.row === null || flees || (this.down ? this.row <= reach[1] : this.row >= reach[3])) { if (this.row !== null && this.urgent && !flees) this.urgent--; this.sample.band++; this.down = this.speed[1] > .3; this.row = reach[this.down ? 3 : 1]; } // it walks against the camera, or it would never reach the end of the window
+      const y = this.down ? Math.min(this.row, reach[3]) - tall : Math.max(this.row, reach[1]), r = [reach[0], Math.max(reach[1], y), reach[2], Math.min(reach[3], y + tall)]; this.row = this.down ? y : y + tall; out.push(Object.assign(r, { sample: this.sample.band })); parts.push([r, fast ? T.lets : T.holds]); } }
     for (const k of ['seam', 'patches', 'parts']) for (const q of take) if (q[k]) parts.push(...(k === 'seam' ? [q[k]] : q[k])); // the last one counts where two lie over each other, so what is new comes last
-    const [x, y] = this.O, here = r => [r[0] - x, r[1] - y, r[2] - x, r[3] - y], areas = out.filter(some).map(r => here(cut(grow(r, 1), whole))); // a pixel more all round: the average looks at the neighbours
+    const [x, y] = this.O, here = r => [r[0] - x, r[1] - y, r[2] - x, r[3] - y], areas = out.filter(some).map(r => Object.assign(here(cut(grow(r, 1), whole)), { sample: r.sample })); // a pixel more all round: the average looks at the neighbours
     return { areas, parts: parts.filter(q => some(q[0])).map(([r, k]) => [here(r), k]), share: areas.reduce((a, r) => a + area(r), 0) / all };
   }
   patch(r, most) {

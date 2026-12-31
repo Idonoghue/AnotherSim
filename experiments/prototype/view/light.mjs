@@ -65,11 +65,14 @@ export class Light {
     }
     this.leafy = g.leafy; this.bare = g.bare; const mid = this.mid = [at[0], at[1], z];
     this.around = [at[0], at[1], R + 100];
-    this.sunR = R * 1.12; const Z = this.sunZ = this.sunR * 1.15 + 160; this.sunM = lightMat(sun, mid, this.sunR, Z, sunSize); this.sunT = g.tex(sunSize, sunSize, gl.DEPTH_COMPONENT16, 0, true); this.sunF = g.fbo([], this.sunT); this.sunBias = Math.max(.08, 2.4 * this.sunR / sunSize) / (2 * Z);
+    this.sunR = R * 1.12; const Z = this.deep(sun); this.sunM = lightMat(sun, mid, this.sunR, Z, sunSize); this.sunT = g.tex(sunSize, sunSize, gl.DEPTH_COMPONENT16, 0, true); this.sunF = g.fbo([], this.sunT); this.sunBias = this.slack(Z);
     this.skyR = R * 1.45 + 12; this.LM = DIR.map(d => lightMat(d, mid, this.skyR, this.skyR + 160, skySize));
     const o = [0, 1].map(k => Math.floor((at[k] - R) / cell) - 1), n = [0, 1].map(k => Math.ceil((at[k] + R) / cell) + 1 - o[k]); o.push(Math.floor((low - 2) / cell) - 1); n.push(Math.ceil(top / cell) + 1 - o[2]); this.n = n; this.lo = o.map(v => v * cell); this.sz = n.map(v => v * cell); this.t = g.tex(n[0], n[1], gl.RGBA16F, n[2], true); this.k = g.tex(n[0], n[1], gl.R8, n[2], true);
     this.bytes = sunSize ** 2 * 2 + n[0] * n[1] * n[2] * 9;
   }
+  // How far the sun's map reaches towards the sun and away from it. Under a low sun shadows are long, and whatever throws one into this light has to be in the map: or each new light round the camera would bring some shadows and drop others. Above 8 degrees it is what it always was.
+  deep(sun) { return this.sunR * 1.15 + Math.max(160, Math.min(420, 22 * Math.hypot(sun[0], sun[1]) / Math.max(.02, sun[2]))); }
+  slack(Z) { return Math.max(.08, 2.4 * this.sunR / this.sunSize) / (2 * Z); }
   *build() { yield* this.sunlight(ALL); this.whole = yield* this.sky([0, 0, 0], this.n, null, this); return this; }
 
   // Which boxes of a change matter here at all?
@@ -80,12 +83,12 @@ export class Light {
     const g = this.g, gl = g.gl, S = this.sunSize, r = rect.map((v, i) => i < 2 ? Math.max(-1, v) : Math.min(1, v)); if (r[0] >= r[2] || r[1] >= r[3]) return; const px = [Math.max(0, Math.floor((r[0] * .5 + .5) * S) - 1), Math.max(0, Math.floor((r[1] * .5 + .5) * S) - 1), Math.min(S, Math.ceil((r[2] * .5 + .5) * S) + 1), Math.min(S, Math.ceil((r[3] * .5 + .5) * S) + 1)];
     // In strips, so that a whole map can be spread over frames.
     const rows = rect === ALL ? 6 : 1; for (let q = 0; q < rows; q++) { const y0 = px[1] + Math.floor((px[3] - px[1]) * q / rows), y1 = px[1] + Math.floor((px[3] - px[1]) * (q + 1) / rows); if (rect === ALL) yield 'sun';
-      gl.bindFramebuffer(gl.FRAMEBUFFER, to.sunF); gl.viewport(0, 0, S, S); gl.enable(gl.SCISSOR_TEST); lean(gl, to.sun); gl.scissor(px[0], y0, px[2] - px[0], y1 - y0); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); this.town.draw(to.sunM, [px[0] / S * 2 - 1, y0 / S * 2 - 1, px[2] / S * 2 - 1, y1 / S * 2 - 1], this.kind, { swap, around: this.around }); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.POLYGON_OFFSET_FILL); }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, to.sunF); gl.viewport(0, 0, S, S); gl.enable(gl.SCISSOR_TEST); lean(gl, to.sun); gl.scissor(px[0], y0, px[2] - px[0], y1 - y0); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); this.town.draw(to.sunM, [px[0] / S * 2 - 1, y0 / S * 2 - 1, px[2] / S * 2 - 1, y1 / S * 2 - 1], this.kind, { swap, around: [this.around[0], this.around[1], this.around[2] + this.deep(to.sun) - this.sunR * 1.15 - 160] }); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.POLYGON_OFFSET_FILL); }
   }
   // Turn the whole set to another sun. Beside the old map if that is on show, so nothing changes until the new one is whole; over it if something else is standing in.
   *turn(sun, over) {
-    const { g } = this, was = { sunT: this.sunT, sunF: this.sunF }, M = lightMat(sun, this.mid, this.sunR, this.sunZ, this.sunSize), t = over ? this : { sunT: null }; let done = false;
-    if (over) { this.sun = null; this.sunM = M; } else { t.sunM = M; t.sunT = g.tex(this.sunSize, this.sunSize, g.gl.DEPTH_COMPONENT16, 0, true); t.sunF = g.fbo([], t.sunT); }
+    const { g } = this, was = { sunT: this.sunT, sunF: this.sunF }, Z = this.deep(sun), M = lightMat(sun, this.mid, this.sunR, Z, this.sunSize), t = over ? this : { sunT: null }; let done = false;
+    if (over) { this.sun = null; this.sunM = M; this.sunBias = this.slack(Z); } else { t.sunM = M; t.sunBias = this.slack(Z); t.sunT = g.tex(this.sunSize, this.sunSize, g.gl.DEPTH_COMPONENT16, 0, true); t.sunF = g.fbo([], t.sunT); }
     try { yield* this.sunlight(ALL, null, { sun, ...(over ? { sunM: M, sunF: this.sunF } : t) }); done = true; } finally { if (!done && !over) g.free(t.sunF, t.sunT); }
     this.sun = sun; this.leafy = g.leafy; if (!over) { Object.assign(this, t); g.toss(was.sunF, was.sunT); }
   }
