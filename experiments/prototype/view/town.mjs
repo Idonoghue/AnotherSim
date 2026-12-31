@@ -322,7 +322,7 @@ export class Town {
 // in a worker. Only the current place needs a full bake. Coordinates in this
 // pack are region metres, so changing active places doesn't move a road or field.
 // The land and its hedges come first. Buildings, seen only from afar, follow in batches, and again when the record changes them.
-const PATCH = 128, HEDGE = 256, GROVE = 64, LOT = 12; // GROVE: trees are kept by squares of this size, and those by squares of HEDGE. LOT: how many far models are asked for at a time
+const PATCH = 128, HEDGE = 256, GROVE = 64, LOT = 12, FEW = 4; // GROVE: trees are kept by squares of this size, and those by squares of HEDGE. LOT: how many far models are asked for at a time, and FEW: how many when nothing is missing and they are only made again, so that whatever is built next needn't wait long
 async function countryData(world, roadsOnly) {
   const [G, { dress, line, SURFACES }, { packGround }, { h2 }, { packMesh }, things, { raise }] = await Promise.all([
     import('../world/region.mjs'), import('../kits/land.mjs'), import('../../buildings/ground-gl.mjs'),
@@ -397,14 +397,15 @@ function packed(parts) {
 if (typeof WorkerGlobalScope !== 'undefined' && new URL(import.meta.url).searchParams.has('country')) {
   const move = meshes => meshes.flatMap(m => [m.buf, m.mats.buffer]);
   // The light models as they were drawn up with the places, if this server has them: raising them all takes ten seconds.
-  let file; const fetchKept = () => file ||= fetchFar(), fetchFar = async () => { try { const r = await fetch('/far'); return r.ok ? await r.arrayBuffer() : null; } catch { return null; } };
+  let last, file; const fetchKept = () => file ||= fetchFar(), fetchFar = async () => { try { const r = await fetch('/far'); return r.ok ? await r.arrayBuffer() : null; } catch { return null; } };
   // gpu-worker.mjs sets its own onmessage when it is imported, so this one listens beside it and takes that off again.
   addEventListener('message', async ({ data: { world, ids, roadsOnly, near, many, meanwhile } }) => {
     try {
       await import('../../buildings/gpu-worker.mjs'); onmessage = null;
+      if (ids && world) last = world;
       // In a game some years old every kept model is a little out of date, and making them all again takes ten seconds or more. Until then the old ones stand in: last year's house is better than bare ground.
-      if (meanwhile?.length) { const all = await fetchKept(); if (all) for (let L = standIns(all, world, meanwhile), i = 0; i < L.length; i += 40) { const m = L.slice(i, i + 40); postMessage({ meshes: m }, move(m)); } }
-      if (ids) { await distantBuildings(world, ids, meshes => postMessage({ meshes }, move(meshes)), { near, kept: near || !many && ids.length < 40 ? null : await fetchKept() }); return postMessage({ done: true }); }
+      if (meanwhile?.length) { const all = await fetchKept(); if (all) for (let L = standIns(all, last, meanwhile), i = 0; i < L.length; i += 40) { const m = L.slice(i, i + 40); postMessage({ meshes: m }, move(m)); } }
+      if (ids) { await distantBuildings(last, ids, meshes => postMessage({ meshes }, move(meshes)), { near, kept: near || !many && ids.length < 40 ? null : await fetchKept() }); return postMessage({ done: true }); }
       const r = await countryData(world, roadsOnly);
       postMessage({ data: r }, [r.pack.F.buffer, r.pack.M.buffer, r.pack.U.buffer, ...move(r.meshes || []), ...(r.woods ? [r.woods.squares, r.woods.cells, r.woods.runs, r.woods.spots].map(a => a.buffer) : [])]); postMessage({ done: true });
     } catch (e) { postMessage({ error: e.stack || String(e) }); }
@@ -417,7 +418,7 @@ function standIns(all, world, ids) { const [{ list }, from] = headOf(all), want 
 class Country {
   constructor(g) { Object.assign(this, { g, world: null, read: 0, data: null, version: 0, maps: [], farms: [], owed: new Set(), lines: { land: {}, models: {} }, have: new Map(), asked: new Map(), kinds: new Map(), stale: 0, trouble: null }); g.landscape = new Promise(yes => this.landed = yes); }
   // Two lines of work, each with a worker of its own that is let go when there is nothing left to do: the land with its roads, and the models of what stands on it. In one line a new house waited behind every road that was drawn again.
-  // The models owed are one pool. LOT of them go at a time, and each time those are chosen that are missing altogether, then the nearest to the eye, and last what the place on show draws itself.
+  // The models owed are one pool. A few of them go at a time, and each time those are chosen that are missing altogether, then the nearest to the eye, and last what the place on show draws itself.
   ask(job) { if (!job.ids) this.maps.push(job); else if (job.near) this.farms.push(job); else for (const id of job.ids) this.owed.add(id); this.next(); }
   get busy() { return this.lines.models.busy; }
   get jobs() { const { land, models } = this.lines; return [land, models].filter(l => l.busy).concat(this.maps, this.farms, this.owed.size ? [this.owed] : []); } // for whoever wants to know whether it is done
@@ -425,14 +426,14 @@ class Country {
     const { land, models } = this.lines; if (!land.busy) this.run(land, this.maps.shift()); if (models.busy || !this.data) return; // the models wait for the land they are shown on
     const { buildings: B, plots: P } = this.world; for (const id of this.owed) if (!B[id] || B[id].gone != null) this.owed.delete(id); if (!this.owed.size) return this.run(models, this.farms.shift());
     const E = this.eye || this.middle || [0, 0], rank = id => { const p = P[B[id].plot], c = p.poly[0]; return Math.hypot(c[0] - E[0], c[1] - E[1]) + (B[id].place === this.home && !p.far ? 2e6 : 0) + (this.have.has(id) ? 1e6 : 0); }, L = [...this.owed].map(id => [rank(id), id]).sort((a, b) => a[0] - b[0]);
-    if (L[0][0] >= 1e6 && this.farms.length) return this.run(models, this.farms.shift()); const lack = L.filter(q => !this.have.has(q[1])), ids = (lack.length ? lack : L).slice(0, LOT).map(q => q[1]), many = L.length > LOT, meanwhile = many && !this.stoodIn ? L.map(q => q[1]).filter(id => !this.have.has(id)) : null; if (many) this.stoodIn = true; for (const id of ids) this.owed.delete(id); this.run(models, { ids, many, meanwhile });
+    if (L[0][0] >= 1e6 && this.farms.length) return this.run(models, this.farms.shift()); const lack = L.filter(q => !this.have.has(q[1])), ids = (lack.length ? lack.slice(0, LOT) : L.slice(0, FEW)).map(q => q[1]), many = L.length > LOT, meanwhile = many && !this.stoodIn ? L.map(q => q[1]).filter(id => !this.have.has(id)) : null; if (many) this.stoodIn = true; for (const id of ids) this.owed.delete(id); this.run(models, { ids, many, meanwhile });
   }
   run(line, job) {
     if (!job) { if (line.worker) line.idle ??= setTimeout(() => { line.worker?.terminate(); line.worker = line.idle = null; }, 4000); return; } clearTimeout(line.idle); line.idle = null; line.busy = true;
     const w = line.worker ||= new Worker(new URL('./town.mjs?country', import.meta.url), { type: 'module' }), over = () => { line.busy = false; this.next(); };
     w.onerror = e => { this.trouble = e.message || 'the country worker stopped'; console.warn(this.trouble); w.terminate(); line.worker = null; if (job.ids && !job.near && (this.stops = (this.stops || 0) + 1) < 4) for (const id of job.ids) this.owed.add(id); over(); };
     w.onmessage = ({ data: d }) => { if (d.error) { this.trouble = d.error; console.warn('The country:', d.error); over(); } else if (d.done) over(); else if (d.data) this.land(d.data); else if (this.coming) (this.coming.later ||= []).push(d.meshes); else this.stand(d.meshes); };
-    const { places, fields, streets, roads, buildings, plots, t } = this.world; w.postMessage(job.ids ? { near: job.near, many: job.many, meanwhile: job.meanwhile, ids: job.ids.filter(id => buildings[id] && buildings[id].gone == null), world: { t, places, plots, buildings } } : { roadsOnly: job.roadsOnly, world: { places, fields, streets, roads, t, plots, buildings: Object.fromEntries(Object.values(buildings).filter(b => b.gone == null).map(b => [b.id, { id: b.id, kit: b.kit, plot: b.plot, style: b.style, seed: b.seed }])) } });
+    const { places, fields, streets, roads, buildings, plots, t, log } = this.world, known = line.knows; if (job.ids) line.knows = [w, this.world, t, log.length]; const same = job.ids && known && known.every((v, i) => v === line.knows[i]); /* the record only when it has changed: copying it takes three milliseconds */ w.postMessage(job.ids ? { near: job.near, many: job.many, meanwhile: job.meanwhile, ids: job.ids.filter(id => buildings[id] && buildings[id].gone == null), world: same ? null : { t, places, plots, buildings } } : { roadsOnly: job.roadsOnly, world: { places, fields, streets, roads, t, plots, buildings: Object.fromEntries(Object.values(buildings).filter(b => b.gone == null).map(b => [b.id, { id: b.id, kit: b.kit, plot: b.plot, style: b.style, seed: b.seed }])) } });
   }
   // Its maps go to the card a piece a frame: all at once they hold up the next picture by a tenth of a second.
   land(d) { const at = this; this.coming = { d, it: (function* () { const maps = corners(yield* at.g.groundMapsSlowly(d.pack), d.pack.F), old = at.data, dress = { mats: old?.mats || new Float32Array(4080), count: old?.count || 0 }; let n = 0; for (const m of d.meshes || []) { m.wet = watery(m.mats); at.recolour(m, dress); if ((n += m.buf.byteLength) > 6e5) { n = 0; yield; } } d.dress = dress; return maps; })() }; const tick = () => { if (!this.coming) return; if (performance.now() - (this.brought || 0) > 120) this.bring(); setTimeout(tick, 20); }; tick(); } // by itself if no frames are being drawn
