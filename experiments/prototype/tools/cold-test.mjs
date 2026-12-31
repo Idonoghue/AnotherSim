@@ -107,7 +107,7 @@ if (kind === 'quick') {
     ['join', 'life/check-join.mjs'],
     ['flat', 'kits/flat-check.mjs'],
     ['packs', 'tools/packs-check.mjs'],
-    ...['cider', 'walks', 'skelder-1930', 'tar-roads', 'great-break'].map(m => [
+    ...['cider', 'walks', 'skelder-1930', 'tar-roads', 'great-break', 'pottery', 'vicar', 'concrete'].map(m => [
       `mod-${m}`,
       'tools/mod.mjs',
       'check',

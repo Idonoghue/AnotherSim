@@ -284,7 +284,9 @@ export interface Econ {
   rent: { [place: Id]: number };
   /** The households, shops and carters of each place. */
   at: Table<Folk>;
-  /** Part of our own people who are at work, 0 to 1. */
+  /** Part of our own people who are paid and at work, 0 to 1. There is one number for all schools. When we can't pay
+   *  the teachers and it falls below 0.4, every school in the region shuts in the same month (`state.shut`), and all
+   *  open again together once it is above 0.8. */
   crew: { staff: number; water: number; schools: number; roads: number };
   /** Months in the last five years when we left somebody unpaid. */
   marks: number[];

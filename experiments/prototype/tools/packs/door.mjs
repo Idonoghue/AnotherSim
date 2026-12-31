@@ -57,7 +57,12 @@ const start = (s, r, W, D, st, table, tough) =>
     W,
     D,
     real.get(st) ?? st,
-    Object.fromEntries(Object.entries(table).map(([k, x]) => [k, { w: 1, built: [1, 9999], ...x }])),
+    Object.fromEntries(
+      Object.entries(table).map(([k, x]) => [
+        k,
+        { w: 1, built: [1, 9999], ...x, ...(k === st.style ? st.numbers : {}) },
+      ]),
+    ),
     tough,
   );
 export const TOOLS = new Proxy(Object.fromEntries(PROMISED.map(k => [k, k === 'start' ? start : parts[k]])), {
@@ -75,6 +80,13 @@ const middle = p => {
   return m;
 };
 export function door(w, game) {
+  // Lists are made once a month, or when something has been built, sold or pulled down since. Frozen, for all who ask
+  // get the same one
+  let kept = {};
+  const list = (all, kind, place = '') => {
+    if (kept.t !== w.t || kept.n !== w.log.length) kept = { t: w.t, n: w.log.length };
+    return (kept[`${kind} ${place}`] ??= Object.freeze(all(w, place)));
+  };
   const name = id => {
     if (w.places[id]) return w.places[id].name;
     if (w.parties[id] || id === 'pool' || id.includes(':')) {
@@ -106,8 +118,8 @@ export function door(w, game) {
     choose: (job, thing, o) => T.choose(game, w, job, thing, o)?.id ?? null,
     bend: (by, deed) => T.bend(game, w, by, deed),
     unbend: by => T.unbend(w, by),
-    buildings: place => R.buildingsIn(w, place),
-    plots: place => R.plotsIn(w, place),
+    buildings: place => list(R.buildingsIn, 'buildings', place),
+    plots: place => list(R.plotsIn, 'plots', place),
     trading: b => (b.firm ? !!w.firms[b.firm]?.open : lit(b)),
     is: (b, what) => !!game.kits[b.kit]?.is?.includes(what),
     nearest(from, to) {

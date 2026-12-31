@@ -9,6 +9,7 @@ import { events } from '../../core/events.mjs';
 import * as T from '../../core/time.mjs';
 import { door } from './door.mjs';
 import { pour } from './pour.mjs';
+import { beat, fair, median } from './pace.mjs';
 
 const copy = x => JSON.parse(JSON.stringify(x));
 export const raw = await region(1);
@@ -41,9 +42,6 @@ const nowhere = (x, at = '', deep = 0) => {
   return '';
 };
 
-// deeds: { month: [who, deeds, parents] } is done to time as an event would do it. How far the years have got is told
-// by
-// core/time.mjs; what can't be had from Outside is cut off in the real market
 // A house, a works or a street that looks otherwise than a year ago and wasn't made anew
 const popped = (w, seen) => {
   const out = [];
@@ -61,16 +59,47 @@ const popped = (w, seen) => {
   return out;
 };
 
-export function play(G, mods, { dice = 1, months = 120, fate = 'ordinary', watch, deeds = {} } = {}) {
+// How often each call through the door is made, and how long it takes
+const counted = (g, calls) =>
+  new Proxy(g, {
+    get(o, k) {
+      const f = o[k];
+      if (typeof f !== 'function') return f;
+      return (...a) => {
+        const t = performance.now();
+        try {
+          return f.apply(o, a);
+        } finally {
+          const c = (calls[k] ??= { n: 0, ms: 0 });
+          c.n++;
+          c.ms += performance.now() - t;
+        }
+      };
+    },
+  });
+
+// year: when the game begins, for the mod's own prices and its door. Whatever else there is stays as it was in 1904
+// deeds: { month: [who, deeds, parents] } is done to time as an event would do it. How far the years have got is told
+// by core/time.mjs; what can't be had from Outside is cut off in the real market
+// calls: { } to be filled with what each step and event asks of the game, and how long it takes: { id: { ms, of } }
+export function play(
+  G,
+  mods,
+  { dice = 1, months = 120, year = 1904, fate = 'ordinary', watch, deeds = {}, calls } = {},
+) {
   const w = copy(raw);
   w.seed = dice; // the region stays, only chance is another
-  const undo = mods.length ? pour(G, mods) : () => {};
+  if (year !== 1904) w.starts = [year, 3];
+  const undo = mods.length ? pour(G, mods, { year }) : () => {};
   const mine = id => mods.includes(id.split(':')[0]) && id.includes(':');
   const settled = {};
   const told = [];
   const wrong = new Set();
   const took = [];
-  let spent = 0;
+  const spent = [];
+  const beats = [];
+  // What a tonne takes where the works of the mod stand, as long as they are open
+  const stood = {};
   try {
     for (const id in G.owners) if (mine(id)) settled[id] = pour.settle(G, w, id);
     S.start(w);
@@ -86,7 +115,17 @@ export function play(G, mods, { dice = 1, months = 120, fate = 'ordinary', watch
         for (const o of offers) o.done?.(o.got, o.dry);
       };
     const heard = Object.fromEntries(Object.entries(G.events).filter(([id]) => mine(id)));
+    // Whose turn it is, for the sums of what each takes
+    const turn = (id, f) => {
+      if (!calls) return f(g);
+      const c = (calls[id] ??= { ms: 0, of: {} }),
+        t = performance.now(),
+        out = f(counted(g, c.of));
+      c.ms += performance.now() - t;
+      return out;
+    };
     for (let i = 0; i < months; i++) {
+      let mineOnly = 0;
       FATES[fate](w);
       const [by, does, parents] = deeds[i] ?? [];
       for (const d of does ?? []) T.bend(G, w, by, d, parents);
@@ -98,16 +137,18 @@ export function play(G, mods, { dice = 1, months = 120, fate = 'ordinary', watch
           for (const [id, s] of steps) {
             const was = i % 12 === 7 && tables(w);
             const b = performance.now();
-            s.run(w, /** @type {any} */ ({}), g);
-            spent += performance.now() - b;
+            turn(id, g => s.run(w, /** @type {any} */ ({}), g));
+            mineOnly += performance.now() - b;
             const is = was && tables(w);
             for (const k in is)
               if (was[k] !== is[k] && !s.writes.includes(k))
                 wrong.add(`${id} writes to ${k}, which is not in its writes`);
           }
           const b = performance.now();
-          const happened = events(w, g, { ...G, events: heard });
-          spent += performance.now() - b;
+          const happened = calls
+            ? Object.keys(heard).flatMap(id => turn(id, g => events(w, g, { ...G, events: { [id]: heard[id] } }, true)))
+            : events(w, g, { ...G, events: heard });
+          mineOnly += performance.now() - b;
           for (const e of happened) {
             const text = g.say({ say: e.tells, ...e.facts });
             told.push({ ...e, t: w.t, text, fate });
@@ -116,6 +157,19 @@ export function play(G, mods, { dice = 1, months = 120, fate = 'ordinary', watch
       });
       T.tick(G, w);
       took.push(performance.now() - a);
+      spent.push(mineOnly);
+      beats.push(beat());
+      for (const s of Object.values(settled)) {
+        const f = s?.firm;
+        if (f?.open)
+          stood[f.id] = {
+            under: Object.keys(G.trades[f.way]?.uses || {}).filter(g => !(g in f.use)),
+            goods: Object.entries(f.use).map(([good, q]) => ({ good, q, price: w.econ.prices[f.place][good] })),
+            other: f.other,
+            wage: f.work * w.econ.wage * f.pay,
+            size: f.size,
+          };
+      }
       for (const q of i % 12 === 11 ? popped(w, seen) : []) wrong.add(q);
       if (watch) watch(w, g, i);
     }
@@ -124,12 +178,36 @@ export function play(G, mods, { dice = 1, months = 120, fate = 'ordinary', watch
     if (Math.abs(allMoney(w)) > 0.01)
       wrong.add(`£${allMoney(w).toFixed(2)} has come from nowhere. Money moves only through game.pay`);
     if (R.check(w).length) wrong.add(`the record disagrees with itself: ${R.check(w)[0]}`);
-    took.sort((a, b) => a - b);
-    return { w, g, settled, told, wrong: [...wrong], ms: mean(took), worst: took.at(-1), spent: spent / months };
+    return {
+      w,
+      g,
+      settled,
+      stood,
+      told,
+      wrong: [...wrong],
+      ms: fair(median(took), beats),
+      spent: fair(median(spent), beats),
+    };
   } finally {
     globalThis.HIRE = globalThis.SHORT = undefined;
     undo();
   }
+}
+
+// What the last year of a works came to, for each tonne: what it sold for, and what it took where it stands. Goods have
+// the price of the place, carting included
+export function reckoned(q, f) {
+  const p = x => `£${x.toFixed(2)}`,
+    short = id => id.split(':').at(-1),
+    L = f.books.slice(-12),
+    sum = k => L.reduce((s, b) => s + b[k], 0),
+    [out, sold] = [sum('out'), sum('sold')],
+    at = q.stood[f.id];
+  if (!at || out < 0.01) return 'it made nothing in its last year';
+  const keep = sum('keep') / out,
+    goods = at.goods.map(g => `${g.q} t of ${short(g.good)} at ${p(g.price)}`),
+    cost = at.goods.reduce((s, g) => s + g.q * g.price, 0);
+  return `a tonne sold for ${p(sold > 0.01 ? sum('sales') / sold : 0)}. It took ${p(cost)} of goods (${[...goods, ...at.under.map(g => `${short(g)} dug where it stands`)].join(', ') || 'none'}), ${p(at.wage)} of wages, ${p(at.other)} for duty, office and waste, and ${p(keep)} for repairs, rates and interest: ${p(cost + at.wage + at.other + keep)}. It sold ${Math.round(sold)} tonnes of the ${Math.round(at.size * L.length)} it could have made`;
 }
 
 // What an event that cuts trade off does to the real economy: two years of peace, then the event, then what comes after

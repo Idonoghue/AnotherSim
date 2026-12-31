@@ -259,6 +259,21 @@ function join(L, scenario) {
     if (k !== id)
       told.push({ kind: 'note', pack: p.manifest.id, text: `${id} has no drawing of its own and looks like ${k}` });
   }
+  // A style is like another of the same drawing, or of the card's own
+  for (const id in G.kits)
+    for (const [name, q] of Object.entries(G.kits[id].styles || {})) {
+      const all = [...new Set([...Object.keys(G.kits[drawn[id]]?.styles || {}), ...Object.keys(G.kits[id].styles)])];
+      if (
+        q.like &&
+        (q.like === name ? !Object.keys(G.kits[drawn[id]]?.styles || {}).includes(name) : !all.includes(q.like))
+      )
+        fault(packs[from[`kits/${id}`]], ...where[`kits/${id}`], {
+          at: `styles.${name}.like`,
+          found: `"${q.like}"`,
+          want: `a style of ${drawn[id]}`,
+          help: meant(q.like, all),
+        });
+    }
   for (const id in G.drawings)
     if (!has('kits', id)) {
       const p = packs[from[`drawings/${id}`]];

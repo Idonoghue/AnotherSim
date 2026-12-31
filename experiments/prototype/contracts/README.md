@@ -49,7 +49,7 @@ So step 4 can't end with an empty list on these contracts alone.
 
 The registries of surfaces, materials, signs and lamps feed tables that the shaders have. No branch was added. So a mod can bring another colour, size or mixture of what is there, and not more:
 
-- **Surfaces.** The length of the table is written as the number 11 in `../buildings/ground-gl.mjs`, for three tables. It has to come from the registry before a twelfth can be drawn. The number of a surface has four bits, so sixteen is the end, and fourteen for a footway. Tracks and verges are known by their numbers, 9 and 10. There are three kerbs.
+- **Surfaces.** The length of the table is written as the number 11 in `../buildings/ground-gl.mjs`, for three tables. It has to come from the registry before a twelfth can be drawn: step 3 does that, so mods may write theirs now. The number of a surface has four bits, so sixteen is the end, and fourteen for a footway. Tracks and verges are known by their numbers, 9 and 10. There are three kerbs.
 - **Patterns.** Nothing but the fourteen there are (`node tools/mod.mjs list fields surfaces`). Asphalt with white lines, tramlines and joints in concrete would be new ones.
 - **Materials.** 39 kinds with colours and settings. Pantiles, pebbledash and curtain walls would be new ones. A house's walls and roof are numbers of its style and not entries, so a roof can't be renewed by itself yet.
 - **Signs.** 49 at most, three lines of twelve letters, one alphabet, painted. Enamel, neon and hoardings would be new.

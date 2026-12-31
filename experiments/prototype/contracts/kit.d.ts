@@ -24,7 +24,8 @@ export interface Card extends Entry {
    *  each. Works leave it out: theirs follows from what the trade needs. */
   cost?: { work: number; brick: number; other: number };
   /** Styles by name, each with its years. One is chosen when the building goes up and is written down with it; the
-   *  drawing is told which. Left out: it always looks the same. */
+   *  drawing is told which. Left out: those of the kit it is `like`, or it always looks the same. If you give any, they
+   *  take the place of all of them: name the borrowed ones that you want to keep ("bottle": {}). */
   styles?: { [name: string]: Style };
   /** After so many years nothing more gathers on the plot: no new shed, no taller tree. */
   settles?: number;
@@ -35,7 +36,9 @@ export interface Card extends Entry {
  *      "styles": { "council": { "like": "plain", "years": { "from": 1919 }, "numbers": { "wall": "brick" } } }
  *  `node tools/mod.mjs list family terrace` shows the numbers a drawing reads. */
 export interface Style extends Chosen {
-  /** Another style of the same drawing. Numbers that are left out are its. */
+  /** Another style of the same drawing, and the shape comes from it, for some shapes go by the style's name: only a
+   *  kiln that is like 'bottle' has bottles. Numbers that are left out are its too. Left out: the drawing's style of
+   *  the same name, or its first. */
   like?: string;
   numbers?: { [name: string]: any };
   /** It needs so many metres of front, and of depth. */

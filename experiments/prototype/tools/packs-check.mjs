@@ -38,6 +38,7 @@ const layerNow = (await import('../page/layers/homes.mjs')).default;
 const { TABS } = await import('../page/figures/read.mjs');
 const { flat } = await import('../kits/flat-check.mjs');
 const { inTime } = await import('./packs/in-time.mjs');
+const { forAgents } = await import('./packs/for-agents.mjs');
 
 // ---- Saying it
 let bad = 0;
@@ -99,7 +100,7 @@ head('Sums that are the same on every machine');
 head('Loading');
 const base = await read(path.join(PROTO, 'packs', 'base-1904'), { trusted: true });
 const MODS = {};
-for (const m of ['cider', 'walks', 'skelder-1930', 'tar-roads', 'great-break'])
+for (const m of ['cider', 'walks', 'skelder-1930', 'tar-roads', 'great-break', 'pottery', 'vicar', 'concrete'])
   MODS[m] = await read(path.join(PROTO, 'mods', m));
 const { cider, walks } = MODS;
 const thirties = MODS['skelder-1930'];
@@ -606,6 +607,7 @@ head('Skelder Vale, 1930');
 }
 
 inTime({ head, ok, alike, base, MODS, raw, w, triangles: model });
+forAgents({ head, ok, base, MODS, w });
 
 // ---- Breaking it
 head('Faults, clashes and missing mods');

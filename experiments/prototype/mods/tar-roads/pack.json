@@ -11,6 +11,7 @@
     "tar": {
       "for": ["road", "hard road", "street", "main"],
       "years": { "from": 1908, "usual": 1925 },
+      "often": 12,
       "uses": { "tar": 9 },
       "wears": 0.5,
       "footway": "flags",
@@ -20,8 +21,6 @@
   },
   "changes": {
     "trades/gasworks": { "also": { "tar": 0.17 } },
-    "trades/coke ovens": { "also": { "tar": 0.045 } },
-    "surfaces/gravel": { "years": { "fading": 1915, "until": 1940 } },
-    "surfaces/setts": { "years": { "fading": 1920, "until": 1945 } }
+    "trades/coke ovens": { "also": { "tar": 0.045 } }
   }
 }
