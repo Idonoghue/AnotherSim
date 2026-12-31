@@ -7,6 +7,10 @@ import { label } from './words.mjs';
 import { least } from './pace.mjs';
 const short = id => id.split(':').at(-1);
 const WASHES = [...Object.keys(WASH), ...Object.keys(HATCH)];
+// Today's page knows a street under `road`, where a road's name or a street's may stand
+const OTHERS = ['building', 'plot', 'field', 'road'];
+const asToday = a => (a.street != null && !OTHERS.some(k => a[k] != null) ? { ...a, road: a.street } : a);
+const answered = (L, w, g) => answer({ ...L, paint: w => L.paint(w, g).map(asToday) }, w);
 const throws = e =>
   `it throws: ${e.message}${String(e.stack).match(/(layers|sheets|acts)\/[^:]+:(\d+)/)?.[0] ? ` (${String(e.stack).match(/(layers|sheets|acts)\/[^:]+:(\d+)/)[0]})` : ''}`;
 
@@ -30,7 +34,7 @@ export function tryLayer(G, id, w, g) {
     );
   r.look.push(...label(L.name, 'the name', 12));
   try {
-    const { value: q, ms } = least(() => answer({ ...L, paint: w => L.paint(w, g) }, w)),
+    const { value: q, ms } = least(() => answered(L, w, g)),
       n = tally(L, q.items);
     for (const x of [...new Set(q.bad)].slice(0, 5)) r.wrong.push(`${at}: paint: ${x}`);
     r.ok.push(
@@ -62,6 +66,7 @@ export function trySheet(G, id, w, g) {
   const layerOf = name => G.layers[`${pack}:${name}`] ?? G.layers[name.replace(/^base:/, '')];
   let slow = 0,
     shown = null;
+  const pages = [];
   for (const place of Object.keys(w.places)) {
     try {
       const { value: P, ms } = least(() => S.read(w, place, g), 2);
@@ -81,7 +86,7 @@ export function trySheet(G, id, w, g) {
           r.wrong.push(`${x}: show: there is no layer "${name}". ${meant(name, Object.keys(G.layers))}`);
           continue;
         }
-        const lit = answer({ ...L, paint: w => L.paint(w, g) }, w)
+        const lit = answered(L, w, g)
           .items.filter(a =>
             Object.entries(having).every(([k, v]) =>
               k === 'place' ? a.place === v || a.ends?.includes(v) : a[k] === v,
@@ -92,6 +97,7 @@ export function trySheet(G, id, w, g) {
         if (typeof says === 'number' && Math.abs(lit - says) > 0.5)
           r.wrong.push(`${x} says ${says}, and show lights up ${lit} on the land. They have to agree`);
       }
+      pages.push([place, P]);
       shown ??= [place, P];
       if (place === w.econ.main) shown = [place, P];
     } catch (e) {
@@ -104,8 +110,8 @@ export function trySheet(G, id, w, g) {
       line = q =>
         `${q.name} ${typeof q.value === 'number' ? Math.round(q.value * 100) / 100 : q.value}${q.of != null ? ` of ${q.of}` : ''}${q.note ? ` ${q.note}` : ''}`;
     r.ok.push(`${short(id)}: a sheet for every place, ${slow.toFixed(0)} ms at most`);
-    r.plain.push(`${w.places[place].name}: ${P.figures.map(line).join('; ')}`);
-    if (P.bars) r.plain.push(`${P.bars.name}: ${P.bars.rows.map(line).join('; ')}`);
+    for (const [id, P] of pages) r.plain.push(`${w.places[id].name}: ${P.figures.map(line).join('; ')}`);
+    if (P.bars) r.plain.push(`${w.places[place].name}, ${P.bars.name}: ${P.bars.rows.map(line).join('; ')}`);
     for (const q of [...P.figures, ...(P.bars?.rows ?? [])]) r.look.push(...label(String(q.name), 'the name', 28));
     if (!P.figures.some(q => q.big)) r.look.push(`${at}: no figure is big: true. The first and most important one is`);
     if (P.figures.length > 7) r.look.push(`${at}: ${P.figures.length} figures. Seven fit`);

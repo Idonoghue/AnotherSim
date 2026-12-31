@@ -10,6 +10,7 @@ node tools/mod.mjs show trades/brewery      one entry in full
 node tools/mod.mjs show voices/tolley       how somebody of ours writes, line by line
 node tools/mod.mjs check mods/yours         tells you everything a program can see. Run it early and often
 node tools/mod.mjs check mods/yours mods/cider      the same with both of them in one game
+node tools/mod.mjs check mods/yours --from 1912 --years 15      games that begin later or go on longer
 node tools/mod.mjs years mods/yours         what is chosen in which years
 node tools/mod.mjs picture mods/yours shed  a picture of a kit or a surface; of an event, its letter as it is read
 ```
@@ -34,12 +35,25 @@ Run them from `experiments/prototype`.
 | Somebody writes to us when something is so | `events/<name>.mjs` with `from`; the writer in `owners`; the sentence and the voice in `words/en.json` | vicar, cider |
 | A line in the news | the same without `from` | |
 | An owner with a voice for business | `voices` in `words/en.json` (`list reasons`, `list facts`, `list voices`) | pottery, cider |
-| "Show me where / which" | `layers/<name>.mjs`; with figures for each town also `sheets/<name>.mjs` | walks |
+| "Show me where / which" | `layers/<name>.mjs`, which paints buildings, plots, fields, roads, streets or towns; with figures for each town also `sheets/<name>.mjs` | carts, walks |
 | Another price, another year, something forbidden | `changes`: `{ "goods/coal": { "price": 2 } }` | skelder-1930 |
 | Another time or place | `scenarios` and `regions` | skelder-1930 |
-| Something that does something each month | `steps/<name>.mjs` | |
+| Something can't be had from Outside any more, nor sold there | an event that `does` it: `{ "short": ["coal"], "months": 12 }`, or `"all"` | no-railway, great-break |
+| It can be had, but costs more to bring in | no such thing before step 4. Meanwhile a step that takes the cartage from whoever sends or uses it | no-railway |
+| Something that does something each month | `steps/<name>.mjs` | saddler, no-railway |
 
 **Can't be done yet**, so say so instead of working round it: a button or a sheet of your own design, new clauses in agreements, new reasons for business letters, new habits of owners, people walking about, sounds, anything in every frame.
+
+**Promised by the contracts and not so before a later step**, with what to do meanwhile:
+
+| Not yet | From | Meanwhile |
+|---|---|---|
+| Prices, work and what people buy that go with the years (`{ "1904": 11, "1925": 6 }`) stand still while a game runs. They are those of the year it begins in | step 3 | A step that writes `econ.world[good]`, the price Outside; the game pulls it a tenth of the way back each month. For what people buy there is no way: let them buy it in a step, with `game.pay` |
+| What people buy that depends on something in the world | step 4 | the same |
+| Your step in its place among the others: it runs at the end of the month | step 4 | Write `after` as it ought to be, and say in the README what changes then |
+| Streets of a town that wear and are laid again. Only roads between towns do (`world.roads`) | step 4 | Judge streets by surface and slope. A stretch with `road` has that road's wear |
+| Somebody who pays for a surface | step 4 | |
+| People who stay because it is no better Outside either | step 4 | Don't cut off everything: with `"all"` the region empties |
 
 ## The parts
 
@@ -61,7 +75,7 @@ Everything has its years, and nothing changes overnight. `"years": { "from": 190
 
 - `from` alone is enough. `fading` and `until` are for what goes out.
 - Usual means as likely as any other that is there for the job. Beside gravel alone that is every second street. If yours should become the rule, say how much oftener: `"often": 9` is nine of ten. That is better than making the other fade, which may serve other jobs too: gravel is for country roads as well as streets.
-- Prices, work and what people buy may go with the years: `{ "1908": 420, "1930": 190 }`.
+- Prices, work and what people buy may go with the years: `{ "1908": 420, "1930": 190 }`. Until step 3 a game keeps those of the year in which it begins.
 - The years are those of the state of the art, which can be frozen or held up. Never compare `game.year` with a year of your own: ask `game.art('building')`.
 - Name what a thing can't be made without: `"needs": ["glass"]`. If trade is cut off, people make do with something else.
 - An entry belongs to history unless it says `"timeline": "yours"`. Then its years count from the day that timeline began. An event that turns the game to it has to say from which: `"parents": ["history"]`.
@@ -82,10 +96,15 @@ Everything has its years, and nothing changes overnight. `"years": { "from": 190
 **Events**
 - What can happen on any course of the world says `"timeline": "any"`. Left out, it belongs to history.
 - `when` is asked every month and tells once; it tells again only after it has stopped being so. "For a year" is `after: 12`, not a sum of your own.
+- To learn in code that an event has happened, ask `game.told('yours:closed')`: the month in which it was last told, or null. What it cut off stands in `world.time.short`, with its name as `by`.
+- An event of 1915 is told in no game that ends in 1914: `--from 1912`. One that cuts something off is also tried in the third year, with all its letters, beside the same game without your mod.
 - One thing out of several: give a list of facts, each with its `building` or `place`. One person writes one letter a month however many there are, so the sentence must be true of the first and not claim to be about all.
 - The sentence can use only the facts that `when` gave. Put names in by format: `{place:name}`.
 
 **Money**
+- What it costs to bring a tonne in or send it out: `econ.haulNow[place]`, pounds from there to `econ.gate`, where the railway is, at this month's roads. The railway and the loading take 7 shillings more. A road costs a shilling a tonne for each kilometre, one of hard stone 9 pence, and up to three times that when it is mud.
+- A works that has shut may be bought and opened again by somebody else.
+- `game.pay()` writes to `parties`, `firms`, `econ.at`, `econ.pool` and `econ.flows`. A step that calls it names all five in `writes`.
 - A tonne must leave something after goods and wages, but not half its price. The check says what trades of today are left with. That margin alone doesn't keep a works alive: duty, office and waste take most of it, coal costs half as much again where it stands as Outside, and somebody has to buy. When yours shuts, the check says in figures what a tonne took and fetched.
 - Heavy and local goods sell near by or not at all. If 4,300 people want 5 tonnes a month, a works for 50 will shut. `bought` is tonnes a head a year: bread 0.16, beer 0.15, boots 0.002.
 - `work` is months of one person's work for a tonne: 0.12 in a brewery, 11 for boots.

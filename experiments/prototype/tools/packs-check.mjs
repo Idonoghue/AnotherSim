@@ -100,7 +100,19 @@ head('Sums that are the same on every machine');
 head('Loading');
 const base = await read(path.join(PROTO, 'packs', 'base-1904'), { trusted: true });
 const MODS = {};
-for (const m of ['cider', 'walks', 'skelder-1930', 'tar-roads', 'great-break', 'pottery', 'vicar', 'concrete'])
+for (const m of [
+  'cider',
+  'walks',
+  'skelder-1930',
+  'tar-roads',
+  'great-break',
+  'pottery',
+  'vicar',
+  'concrete',
+  'carts',
+  'saddler',
+  'no-railway',
+])
   MODS[m] = await read(path.join(PROTO, 'mods', m));
 const { cider, walks } = MODS;
 const thirties = MODS['skelder-1930'];

@@ -9,6 +9,7 @@ import { events } from '../../core/events.mjs';
 import * as T from '../../core/time.mjs';
 import { door } from './door.mjs';
 import { pour } from './pour.mjs';
+import { tonnes } from './sums-of.mjs';
 import { beat, fair, median } from './pace.mjs';
 
 const copy = x => JSON.parse(JSON.stringify(x));
@@ -25,10 +26,13 @@ export const FATES = {
   'a long slump': w => Object.assign(w.econ.slump, { left: 9, deep: 0.28 }),
 };
 
+// What game.pay() writes to, by whose money it is
+const PAYS = ['parties', 'firms', 'econ.at', 'econ.pool', 'econ.flows'];
 // Tables a step wrote to, by name
 const tables = w => {
   const o = {};
-  for (const k in w) if (k !== 'econ') o[k] = JSON.stringify(w[k]);
+  for (const k in w) if (k !== 'econ' && k !== 'mods') o[k] = JSON.stringify(w[k]);
+  for (const k in w.mods) o['mods.' + k] = JSON.stringify(w.mods[k]);
   for (const k in w.econ) o['econ.' + k] = JSON.stringify(w.econ[k]);
   return o;
 };
@@ -100,6 +104,7 @@ export function play(
   const beats = [];
   // What a tonne takes where the works of the mod stand, as long as they are open
   const stood = {};
+  const beyond = {};
   try {
     for (const id in G.owners) if (mine(id)) settled[id] = pour.settle(G, w, id);
     S.start(w);
@@ -129,20 +134,29 @@ export function play(
       FATES[fate](w);
       const [by, does, parents] = deeds[i] ?? [];
       for (const d of does ?? []) T.bend(G, w, by, d, parents);
+      const E = does && G.events[by];
+      if (E) {
+        // As if it had been told by itself
+        const facts = [(E.when && E.when(w, g)) || {}].flat()[0],
+          tells = typeof E.tells === 'function' ? E.tells(facts) : E.tells;
+        w.events = { ...w.events, [`${by}|told`]: [w.t, 1], ...(E.once ? { [`${by}|once`]: [w.t, 1] } : {}) };
+        told.push({ event: by, from: E.from, tells, facts, t: w.t, text: g.say({ say: tells, ...facts }), fate });
+      }
       const a = performance.now();
       if (mods.length) pour.crops(G, w, mods);
       S.month(w, {
         due: w => {
           due(w);
           for (const [id, s] of steps) {
-            const was = i % 12 === 7 && tables(w);
+            const was = i % 6 === 1 && tables(w),
+              month = { places: S.census(w), ways: S.ways(w), offers: [] };
             const b = performance.now();
-            turn(id, g => s.run(w, /** @type {any} */ ({}), g));
+            turn(id, g => s.run(w, month, g));
             mineOnly += performance.now() - b;
             const is = was && tables(w);
             for (const k in is)
-              if (was[k] !== is[k] && !s.writes.includes(k))
-                wrong.add(`${id} writes to ${k}, which is not in its writes`);
+              if (was[k] !== is[k] && !s.writes.includes(k) && !(k.startsWith('mods.') && s.writes.includes('mods')))
+                (beyond[id] ??= new Set()).add(k);
           }
           const b = performance.now();
           const happened = calls
@@ -172,6 +186,14 @@ export function play(
       }
       for (const q of i % 12 === 11 ? popped(w, seen) : []) wrong.add(q);
       if (watch) watch(w, g, i);
+    }
+    for (const [id, L] of Object.entries(beyond)) {
+      // Whose money it was changes from month to month, so all that a payment may touch is named at once
+      const pays = /\.pay\(/.test(String(G.steps[id].run)) && [...L].some(k => PAYS.includes(k)),
+        all = [...new Set([...L, ...(pays ? PAYS : [])])].filter(k => !G.steps[id].writes.includes(k));
+      wrong.add(
+        `${id} writes to ${[...L].join(', ')}, which its writes don't name.${pays ? ' game.pay() moves money in parties, firms, econ.at and econ.pool, and notes it in econ.flows.' : ''} Write "writes": ${JSON.stringify([...G.steps[id].writes, ...all]).replaceAll('"', "'")}`,
+      );
     }
     const no = nowhere(w);
     if (no) wrong.add(`a number is lost: ${no}`);
@@ -207,33 +229,55 @@ export function reckoned(q, f) {
   const keep = sum('keep') / out,
     goods = at.goods.map(g => `${g.q} t of ${short(g.good)} at ${p(g.price)}`),
     cost = at.goods.reduce((s, g) => s + g.q * g.price, 0);
-  return `a tonne sold for ${p(sold > 0.01 ? sum('sales') / sold : 0)}. At its last prices it took ${p(cost)} of goods (${[...goods, ...at.under.map(g => `${short(g)} dug where it stands`)].join(', ') || 'none'}), ${p(at.wage)} of wages, ${p(at.other)} for duty, office and waste, and ${p(keep)} for repairs, rates and interest: ${p(cost + at.wage + at.other + keep)}. It sold ${Math.round(sold)} tonnes of the ${Math.round(at.size * L.length)} it could have made`;
+  return `a tonne sold for ${p(sold > 0.01 ? sum('sales') / sold : 0)}. At its last prices it took ${p(cost)} of goods (${[...goods, ...at.under.map(g => `${short(g)} dug where it stands`)].join(', ') || 'none'}), ${p(at.wage)} of wages, ${p(at.other)} for duty, office and waste, and ${p(keep)} for repairs, rates and interest: ${p(cost + at.wage + at.other + keep)}. It sold ${tonnes(sold)} of the ${tonnes(at.size * L.length)} it could have made`;
 }
 
-// What an event that cuts trade off does to the real economy: two years of peace, then the event, then what comes after
-export function broken(G, mod, id) {
+// An event that does something to trade or time, brought forward: two years of peace, then the event, then what comes
+// after. Beside it the same game without the mods. mods: all that are checked together
+export function broken(G, plain, mods, id, { year = 1904 } = {}) {
   const e = G.events[id],
-    lasts = Math.max(...e.does.map(d => (d.short ? (d.in ?? 0) + (d.months ?? 120) : 0))),
-    years = [];
-  const q = play(G, [mod], {
-    months: 24 + lasts + 60,
-    deeds: { 24: [id, e.does, e.parents] },
-    watch: (w, g, i) => {
-      if (i % 12 === 11) years.push(figures(w));
+    ends = e.does.filter(d => d.short).every(d => d.months),
+    lasts = ends ? Math.max(...e.does.map(d => (d.short ? (d.in ?? 0) + d.months : 0))) : 120,
+    how = { months: 24 + lasts + 60, year },
+    years = [[], []],
+    watch = k => (w, g, i) => {
+      if (i % 12 === 11) years[k].push(figures(w));
     },
-  });
-  const working = f => Object.keys(f.made).filter(k => f.made[k] > 1),
+    q = play(G, mods, { ...how, deeds: { 24: [id, e.does, e.parents] }, watch: watch(0) });
+  play(plain, [], { ...how, watch: watch(1) });
+  const at = ends
+      ? {
+          'the year before': 1,
+          'its second year': 3,
+          'its last year': 1 + Math.floor(lasts / 12),
+          'five years after it': years[0].length - 1,
+        }
+      : { 'the year before': 1, 'its second year': 3, 'its tenth year': 11, 'its fifteenth year': years[0].length - 1 },
+    working = f => Object.keys(f.made).filter(k => f.made[k] > 1),
     name = L => L.map(k => k.split(':').at(-1)).join(', ') || 'none',
-    [was, soon, last, after] = [years[1], years[3], years[1 + Math.floor(lasts / 12)], years.at(-1)],
-    line = f =>
-      `${Math.round(f.people).toLocaleString('en-GB')} people, ${f['out of work, in the hundred'].toFixed(0)} in the hundred out of work, ${f['works open']} works open`;
+    f = (k, i) => years[k][i],
+    row = (what, x) =>
+      `${what.padEnd(26)}${Object.values(at)
+        .map(i => `${x(f(0, i))} / ${x(f(1, i))}`.padStart(20))
+        .join('')}`,
+    [was, , last, after] = Object.values(at),
+    gone = (a, b) => working(f(0, a)).filter(k => !working(f(0, b)).includes(k)),
+    same = i => gone(was, i).filter(k => working(f(1, was)).includes(k) && !working(f(1, i)).includes(k));
   return {
     wrong: q.wrong,
+    told: q.told,
     lines: [
-      `the year before: ${line(was)}`,
-      `its second year: ${line(soon)}`,
-      `its last: ${line(last)}. Fallen idle: ${name(working(was).filter(k => !working(last).includes(k)))}`,
-      `five years after: ${line(after)}. At work again: ${name(working(after).filter(k => !working(last).includes(k)))}`,
+      `${'with it / without it'.padEnd(26)}${Object.keys(at)
+        .map(k => k.padStart(20))
+        .join('')}`,
+      row('people', x => Math.round(x.people).toLocaleString('en-GB')),
+      row('out of work, in a hundred', x => x['out of work, in the hundred'].toFixed(0)),
+      row('works open', x => String(x['works open'])),
+      row('our cash, £', x => Math.round(x['our cash, £']).toLocaleString('en-GB')),
+      `Idle by ${Object.keys(at)[2]}: ${name(gone(was, last))}${same(last).length ? `. Idle without it too: ${name(same(last))}` : ''}`,
+      ...(ends
+        ? [`At work again five years after it: ${name(gone(was, last).filter(k => working(f(0, after)).includes(k)))}`]
+        : ['It has no end, so nothing comes back']),
     ],
   };
 }

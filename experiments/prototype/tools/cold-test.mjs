@@ -107,12 +107,19 @@ if (kind === 'quick') {
     ['join', 'life/check-join.mjs'],
     ['flat', 'kits/flat-check.mjs'],
     ['packs', 'tools/packs-check.mjs'],
-    ...['cider', 'walks', 'skelder-1930', 'tar-roads', 'great-break', 'pottery', 'vicar', 'concrete'].map(m => [
-      `mod-${m}`,
-      'tools/mod.mjs',
-      'check',
-      `mods/${m}`,
-    ]),
+    ...[
+      'cider',
+      'walks',
+      'skelder-1930',
+      'tar-roads',
+      'great-break',
+      'pottery',
+      'vicar',
+      'concrete',
+      'carts',
+      'saddler',
+      'no-railway',
+    ].map(m => [`mod-${m}`, 'tools/mod.mjs', 'check', `mods/${m}`]),
   ]);
 } else {
   const page = (name, ...args) => one(name, [GPU, process.execPath, ...args]);

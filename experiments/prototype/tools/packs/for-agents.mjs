@@ -9,7 +9,8 @@ import { door } from './door.mjs';
 import { pour, styled } from './pour.mjs';
 import { model, tryKit } from './kits.mjs';
 import { letters, asMod } from './letters.mjs';
-import { play, reckoned } from './economy.mjs';
+import { broken, play, reckoned } from './economy.mjs';
+import { tryLayer } from './shown.mjs';
 import { invented } from './check.mjs';
 import { fill } from '../../core/words.mjs';
 
@@ -173,6 +174,71 @@ export function forAgents({ head, ok, base, MODS, w }) {
       'often 20: the rule once it is usual, and seldom at first all the same',
       first < 8 && usual > 92,
       `${first} in the hundred in 1919, ${usual} in 1924`,
+    );
+  }
+
+  {
+    // A street in a layer, as today's page wants it
+    const G = load([base, MODS.carts], { scenario: '1904' }),
+      q = tryLayer(G, 'carts:streets', w, door(w, G)),
+      bad = tryLayer(
+        { layers: { 'x:y': { ...G.layers['carts:streets'], paint: () => [{ street: 'nowhere', tone: 'easy' }] } } },
+        'x:y',
+        w,
+        door(w, G),
+      );
+    ok(
+      'a layer paints streets, and is told of one that is not there',
+      !q.wrong.length && /\d{3} things/.test(q.ok[0]) && /nowhere isn't in the record/.test(bad.wrong[0]),
+      q.wrong[0] ?? q.ok[0],
+    );
+  }
+  {
+    // What a step is handed, what it may write, and how code learns of an event
+    const mod = pack({});
+    const seen = {};
+    mod.scripts['steps/toll'] = {
+      after: 'make',
+      writes: ['mods.new'],
+      run: (w, month, game) => {
+        seen.places = month.places.marrable?.people;
+        seen.told = game.told('new:toll');
+        ((w.mods ??= {}).new ??= {}).n = w.t;
+        game.pay('home:marrable', 'administration', 1, 'toll');
+      },
+    };
+    mod.scripts['events/toll'] = { once: true, after: 2, when: w => w.mods?.new?.n >= 0 && {}, tells: 'harvest.poor' };
+    const q = play(load([base, mod], { scenario: '1904' }), ['new'], { months: 9 });
+    ok(
+      'a step is handed the people of each place, and learns when an event was told',
+      seen.places > 1000 && seen.told === q.told[0]?.t,
+      `${seen.places} people, told in month ${seen.told}`,
+    );
+    ok(
+      'and is told once of all the tables that its payments touch',
+      q.wrong.length === 1 &&
+        /'mods\.new', 'parties', 'econ\.at', 'econ\.flows', 'firms', 'econ\.pool'|'parties'.*'econ\.pool'/.test(
+          q.wrong[0],
+        ) &&
+        !/writes to[^.]*mods/.test(q.wrong[0]),
+      q.wrong[0],
+    );
+    let no = '';
+    try {
+      door(w, load([base])).told('harvst');
+    } catch (e) {
+      no = e.message;
+    }
+    ok('an event that nobody knows', /Did you mean "harvest"/.test(no), no);
+  }
+  {
+    // Trade cut off for good, beside the same game without it
+    const G = load([base, MODS['no-railway']], { scenario: '1904' }),
+      q = broken(G, load([base], { scenario: '1904' }), ['no-railway'], 'no-railway:closed');
+    ok(
+      'the railway closed in the third year: its letters are told, and the game without it stands beside',
+      new Set(q.told.map(e => e.event)).size === 5 && /4,\d{3} \/ 4,\d{3}/.test(q.lines[1]) && !q.wrong.length,
+      q.lines[1].trim().replace(/ +/g, ' '),
     );
   }
 }

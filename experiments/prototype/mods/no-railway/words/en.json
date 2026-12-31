@@ -1,0 +1,9 @@
+{
+  "say": {
+    "closed": "The railway at {place:name} is closed for good. Coal, bricks and other heavy goods no longer come or go, and the rest is carted to the next line",
+    "count": "It is {months:years} since the railway was closed. {people:number} people live here, and {before:number} did then",
+    "pit": "I am directed to inform you that no coal has gone by the railway since it was closed, and that the pit has now to sell all of it here. The number at work is {hands:few}.",
+    "corn": "Corn from here goes by cart to the next line now. That is {more:pounds} a ton more to pay.",
+    "bricks": "I am asked for more bricks than I can make, now that none come from Outside."
+  }
+}

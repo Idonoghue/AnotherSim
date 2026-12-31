@@ -370,7 +370,7 @@ If the game is meant to change, say so in the commit and write the new state dow
 | `picture` | `view/`, `life/`, the drawings (`world/bake`, `scape`, `things`, `far`), shaders in `buildings/` | models, land, core, shared |
 | `ui` | `page/`, the panels in `trade/` | picture, core, shared |
 | `pack` | `kits/`, the goods list, the region, everything people write | models, core, shared |
-| `mod` | `mods/`: eight mods. How to write one: `mods/AGENTS.md` | its own files, and no other mod's |
+| `mod` | `mods/`: eleven mods. How to write one: `mods/AGENTS.md` | its own files, and no other mod's |
 | `trial` | `packs/base-1904/`: pieces of the game in the contracts' form, wrapped round the code of today. Nobody imports it but the tools | everything but hosts and tools |
 | `hosts` | `page/serve`, `page/prepare`, the saves and the server's life in `page/start/` | everything but tools |
 | `tools` | `tools/`, tests, checks, sheets to look at | everything, and nobody imports them |
