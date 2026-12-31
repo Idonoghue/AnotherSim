@@ -11,6 +11,7 @@ Spare ones, if the first three go too well:
 4. A chapel, smaller than the church, that a town can build.
 5. Tell me in the paper when a place has more homes empty than it can fill.
 6. What if coal had been twice as dear?
+7. From about 1920 streets should be laid with concrete.
 
 ## What to look for
 
@@ -22,5 +23,6 @@ Spare ones, if the first three go too well:
 | 4 | A kit `like` the church with a smaller size and its own `cost` | Nothing offers it to the player yet: they should say so |
 | 5 | An event without `from`, facts by place | Told again every month (it isn't). No full stop |
 | 6 | `changes` and nothing else | A scenario where three lines would do |
+| 7 | One entry in `surfaces` with a pattern that is there, `for` streets, `from` 1920 with soft ends, `uses` of a good that somebody makes or the Outside sends. They read the table of years | A window that opens on one day. A step that turns every street over. `game.year > 1920`. Gravel forbidden instead of fading |
 
 Questions worth asking them afterwards: what did you look for and not find? Which message didn't help? What did you guess?
