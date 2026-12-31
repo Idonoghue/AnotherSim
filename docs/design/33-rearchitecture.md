@@ -121,7 +121,17 @@ On the ASUS at 1080p, before the speed work, the graphics card took 23 to 59 ms 
 - Not known: why it is slower, how other cards do, and how the large light shaders would compile. Worth asking again when the browsers offer WebGPU on this card by themselves. The trial is on the branch `trial-webgpu`.
 - **What is drawn before the trees matters**: with ground and houses first, the card draws the woods about 25 ms quicker at the outermost zoom. Whoever changes the order times it.
 
-**So the way to speed is to draw less.** The camera has no perspective, so a pan only slides most of the picture, yet a moving frame costs as much as a still one. A trial of keeping what is drawn and adding the new edge is under way, and after it one of grass and ground at a lower resolution, shown to the user before it goes in.
+**So the way to speed is to draw less, and a trial says it works.** The camera has no perspective, so a pan only slides most of the picture, yet a moving frame costs as much as a still one. Keeping what is drawn and adding the new edge took 50 to 63 % off a panning frame on the Mac at 1080p, in ten views (Marrable and Stennet, June and December):
+
+| Panning frame, ms | now | kept, 1/16 drawn again each frame | kept, 1/4 |
+|---|---|---|---|
+| Marrable, middle, June | 29 | 12 | 16 |
+| Stennet, middle, December | 43 | 17 | 23 |
+
+- Nothing rules it out. Water has to be drawn in every frame, and patches whose light, ground or buildings change have to be drawn again. Zooming and turning gain nothing.
+- With a sun that goes round, more must be drawn again. A quarter each frame still saves 37 to 49 %.
+- Still to do before it is built: the same timing on the ASUS. The trial is local, `4dea064`.
+- Grass and ground at half the resolution: left out. It saves 1 to 3 ms and blurs the grass at rest.
 
 ## The web demo
 
