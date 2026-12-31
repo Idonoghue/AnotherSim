@@ -92,7 +92,7 @@ export class Light {
   }
   // All the sky light again, beside the old: when the woods have come into leaf, or lost it.
   *resky() { const g = this.g, bare = g.bare, r = yield* this.sky([0, 0, 0], this.n, null); g.free(this.t, this.k); this.t = r.t; this.k = r.k; this.bare = bare; }
-  resun(boxes) { const r = spanOf(boxes, this.sunM); for (const x of this.sunlight(r)) ; }
+  resun(boxes) { if (!this.sun) return; /* being turned under the hand: the map is drawn again anyway, and index.mjs asks once more when it is done */ const r = spanOf(boxes, this.sunM); for (const x of this.sunlight(r)) ; }
 
   // Sky light for a box of cells: from `at`, `n` of them. into: { t, k } to fill, or none to make new ones.
   *sky(at, n, swap, into) {
