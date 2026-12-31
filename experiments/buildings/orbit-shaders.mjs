@@ -123,6 +123,10 @@ flat in uvec4 leaf;
 in vec3 card;
 uniform float still;
 uniform vec3 look;
+uniform vec2 even; // how bright to draw leaves and twigs, so that the models of a tree are alike where one takes over from another: EVEN in view/town.mjs
+#ifndef PLAIN
+uniform vec3 morph; // MORPH: something changes from one model to another. How far it has got; which side is drawn: -1 the one that goes, 1 the one that comes, 0 nothing changes; and how much of the way one tree takes. See HOW IT CHANGES in view/town.mjs
+#endif
 #endif
 ${fullSeed ? 'layout(location=1) out uint wholeSeed;' : ''}
 layout(location=0) out uvec4 o;
@@ -131,8 +135,14 @@ void main() {
 #ifdef REGION
   // Mostly the tilt of the crown, with a little of the leaf's own.
   float S = uintBitsToFloat(leaf.x); uint I = leaf.y, object = leaf.z;
+#ifndef PLAIN
+  if (morph.y != 0.) {
+    float f = clamp((morph.x * (1. + morph.z) - fract(uintBitsToFloat(leaf.w) * 97.31 + .5)) / morph.z, 0., 1.), c = fract(52.9829189 * fract(dot(gl_FragCoord.yx + 19.7, vec2(.06711056, .00583715))) + still * .7548777); // not the dots that cut out the leaves, or the two would go together
+    if (morph.y > 0. ? c >= f : c < f) { discard; }
+  }
+#endif
   bool grown = S < 0., round_ = false; int c = int(-S);
-  if (grown) S = fract(-S);
+  if (grown) { S = fract(-S); int sort = c >> 12 & 15; float e = sort == 2 ? even.y : sort == 0 || sort == 6 || sort == 7 ? even.x : 1.; if (e != 1.) S = clamp((S + .5) * e - .5, 0., .99); } // shade() takes .5 and this
   float light = S;
   if (grown) {
     if ((c >> 12 & 15) == 11) { round_ = true; vec3 m = normalize(card + vec3(0., 0., 1e-6)); n = dot(m, look) > .35 ? -m : m; } else if ((c & 65536) != 0) { n = tilt(c, uintBitsToFloat(leaf.w)); int sort = c >> 12 & 15; if (sort == 0 || sort == 6 || sort == 7) light = shaded(light, uintBitsToFloat(leaf.w)); }
@@ -212,6 +222,7 @@ uniform vec3 sun, sun1, eye, right, vup, fwd, org, lo, sz, Lsun, Lsky;
 uniform vec4 Lx, burns[12];
 #ifdef REGION
 uniform vec4 rooms;
+uniform float hazy;
 #endif
 #ifdef REGION
 uniform vec4 winter; // how far the ground has gone into winter, hoar frost, snow, and how wet it lies: view/season.mjs
@@ -461,7 +472,7 @@ void main() {
 #ifdef REGION
 #if ONLY == 2
   // Leaves in the sun are warm; the shaded side takes the blue of the sky.
-  if (leafy) c *= mix(vec3(.86, .97, 1.08), vec3(1.02, 1.02, .92), sat(direct * 1.9));
+  if (leafy) c *= mix(vec3(.86, .97, 1.08), vec3(1.02, 1.02, .92), sat(direct * 1.9) * sat(dot(Lsun, vec3(2.)))); // none of it while neither sun nor moon shines
   c += a * vec3(.62, .54, .16) * through * Lsun;
 #endif
 #if ONLY == 3
@@ -513,8 +524,8 @@ void main() {
   c += (a + .01) * firelight(p, n);
 #endif
 #ifdef REGION
-  // A little warm haze, further off.
-  { float low = smoothstep(.5, .16, sun.z); if (low > 0.) c = mix(c, (Lsun * .16 + Lsky * vec3(.2, .22, .26)), low * .26 * smoothstep(0., 900., dot(p.xy - eye.xy, normalize(fwd.xy)) + 60.)); }
+  // A little warm haze, further off. hazy: L.low in view/sky.mjs, and not the height of whatever shines, which jumps from sun to moon.
+  { float low = hazy; if (low > 0.) c = mix(c, (Lsun * .16 + Lsky * vec3(.2, .22, .26)), low * .26 * smoothstep(0., 900., dot(p.xy - eye.xy, normalize(fwd.xy)) + 60.)); }
 #endif
   colour = vec4(c, 1.);
 }`;

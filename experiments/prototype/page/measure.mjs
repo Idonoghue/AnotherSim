@@ -13,7 +13,7 @@ const [what = 'frames', ...rest] = process.argv.slice(2), opt = (k, or) => { con
 const PORT = +opt('port', 1988), PLACES = list('places', 'marrable,holm,stennet'), PPM = list('ppm', '12,5,1.4').map(Number), MONTHS = list('months', '5.5,11.5').map(Number), SIZES = list('sizes', '1280x720,1920x1080').map(s => s.split('x').map(Number)), ROUNDS = +opt('rounds', 1), NAME = opt('name', 'now'), HOUR = +opt('hour', 11.5);
 const srv = spawn(process.execPath, [path.join(import.meta.dirname, 'serve.mjs'), '--trial', '--port', String(PORT), ...(rest.includes('--fresh') ? [] : ['--keep'])], { stdio: ['ignore', 'pipe', 'inherit'] }); await new Promise(yes => srv.stdout.once('data', yes));
 const med = a => [...a].sort((x, y) => x - y)[a.length >> 1], f1 = v => v === undefined || Number.isNaN(v) ? '-' : v.toFixed(1), zoom = p => p >= 9 ? 'near' : p >= 3 ? 'middle' : 'far', month = m => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Math.floor(m)];
-const url = `http://127.0.0.1:${PORT}/experiments/prototype/page/index.html?paper=0`, flags = String(opt('flags', '')).split(' ').filter(Boolean);
+const url = `http://127.0.0.1:${PORT}/experiments/prototype/page/index.html?go=marrable&paper=0`, flags = String(opt('flags', '')).split(' ').filter(Boolean);
 const go = (q = '', o = {}) => drive(url + q.replace('?', '&'), { limit: +opt('limit', 3000), quiet: true, w: SIZES[0][0], h: SIZES[0][1], flags, headed: rest.includes('--headed'), plain: rest.includes('--plain'), ...o });
 
 // ---- In the page ----

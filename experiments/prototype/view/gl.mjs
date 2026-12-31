@@ -5,8 +5,9 @@
 //  A  sync() clears its 1 x 1 target first. Without that it returns before the card has finished on this Mac.
 //  B  The falling-debris and outline-test programs are not compiled: nothing here uses them.
 //  C  relief.mjs RELIEF: base() and mapped() read the ring of ground tiles, and a rough map of the region where a tile isn't there yet.
-//  D  orbit-shaders.mjs LIGHTING: sunlight() blends a near shadow map into one of the whole place. The moving-sun pair and the map for burning buildings are gone.
-//  E  orbit-shaders.mjs LIGHTING: the sky light does the same with two volumes.
+//  D  orbit-shaders.mjs LIGHTING: sunlight() blends two shadow maps. Mostly they are the near one and that of the whole place; while one light takes over from another they are the new and the old: see `One light for another` in index.mjs. The moving-sun pair and the map for burning buildings are gone.
+//  E  orbit-shaders.mjs LIGHTING: the sky light does the same with two volumes. Leaves that lie beyond both are a little darker, for no other tree shades them there.
+//  I  orbit-shaders.mjs RESOLVE: under a still camera a change of the scene is eased in over many frames: see soften() in stage.mjs.
 //  H  fbm and noise come from a picture each, a byte a texel instead of four: see programs() in orbit-shaders.mjs.
 //  G  The depth-only program knows how big a plant is and which of its leaves are out, as the picture does. show: see SORTS in orbit-shaders.mjs.
 //  F  PAINT does the same for stored colour and slope. Flowers have a map of their own, so slope takes four bytes, not eight.
@@ -69,28 +70,40 @@ vec2 farOff(vec2 p) { return (p + farAt.xy) * farAt.zw; }`);
 const lighting = f => {
   f = swap(f, 'uniform sampler2DShadow sunT, sunT1, liveT;', 'uniform sampler2DShadow sunT, sunT2;\nuniform sampler3D sk2, ok2;');
   f = swap(f, 'uniform mat4 sunM, sunM1, liveM;', 'uniform mat4 sunM, sunM2;');
-  f = swap(f, 'uniform float sunBias, liveBias, blend, cell, floorZ;', 'uniform float sunBias, sunBias2, cell, cell2, floorZ, close;');
+  f = swap(f, 'uniform float sunBias, liveBias, blend, cell, floorZ;', 'uniform float sunBias, sunBias2, cell, cell2, floorZ, close, twin; // close: how much of the first light, 0 to 1. twin: both have the same light of the sky\nuniform vec2 lift, rims; // for each light: how far off the wall its shadows are looked up, and does it end within reach of the camera?');
   f = swap(f, 'uniform vec3 sun, sun1, eye, right, vup, fwd, org, lo, sz, Lsun, Lsky;', 'uniform vec3 sun, eye, right, vup, fwd, org, lo, sz, lo2, sz2, Lsun, Lsky;');
   f = between(f, 'float sunlight(vec3 p, vec3 n, int type) {', '#ifndef QUIET\n// Keep windows', `// Under a low sun the eye opens to what is lit: level ground, which the light only grazes, looks as bright as at noon beside the long blue shade.
 float bright(float nl) { return nl <= 0. ? 0. : pow(nl, mix(1., .46, smoothstep(.5, .16, sun.z))); }
+// How much of the first light where the first reaches a and the second b, each 0 to 1. While one takes over, what only one of them reaches is lit by that one.
+float share(float a, float b) { return close >= 1. ? a : a * close / max(a * close + b * (1. - close), 1e-4); }
+float within(vec2 e, float from, float to) { return 1. - smoothstep(from, to, max(e.x, e.y)); }
 float sunlight(vec3 p, vec3 n, int type) { // D
   float nl = bright(sunN(type, dot(n, sun))), k = 0.;
   if (nl <= 0.) return 0.;
-  if (close > 0.) { vec2 e = abs((sunM * vec4(p, 1.)).xy); k = 1. - smoothstep(.9, .97, max(e.x, e.y)); }
-  float a = k > 0. ? compareDepth(sunT, sunM, p + n * .06, sunBias) : 0.;
-  float b = k < 1. ? compareDepth(sunT2, sunM2, p + n * .3, sunBias2) : 0.;
+  if (close > 0.) k = share(rims.x > 0. ? within(abs((sunM * vec4(p, 1.)).xy), .9, .97) : 1., rims.y > 0. && close < 1. ? within(abs((sunM2 * vec4(p, 1.)).xy), .9, .97) : 1.);
+  float a = k > 0. ? compareDepth(sunT, sunM, p + n * lift.x, sunBias) : 0.;
+  float b = k < 1. ? compareDepth(sunT2, sunM2, p + n * lift.y, sunBias2) : 0.;
   return nl * mix(b, a, k);
 }
+float beyond = 0.;
 float skyAt(vec3 p, vec3 n) { // E
   float k = 0.;
-  if (close > 0.) { vec2 e = abs((p.xy - lo.xy) / sz.xy - .5); k = 1. - smoothstep(.43, .48, max(e.x, e.y)); }
-  float a = k > 0. ? volSky(sk, ok, lo, sz, p + n * cell * .6, n) : 0.;
-  vec2 edge = abs((p.xy - lo2.xy) / sz2.xy - .5);
-  float b = k < 1. ? mix(volSky(sk2, ok2, lo2, sz2, p + n * cell2 * .6, n), 1., smoothstep(.47, .5, max(edge.x, edge.y))) : 0.;
+  vec2 e = abs((p.xy - lo.xy) / sz.xy - .5), f = abs((p.xy - lo2.xy) / sz2.xy - .5);
+  if (close > 0.) k = twin > 0. ? 1. : share(rims.x > 0. ? within(e, .43, .48) : 1., rims.y > 0. && close < 1. ? within(f, .43, .48) : 1.);
+  float o1 = rims.x > 0. ? 0. : 1. - within(e, .47, .5), o2 = 1. - within(f, .47, .5);
+  float a = k > 0. ? mix(volSky(sk, ok, lo, sz, p + n * cell * .6, n), 1., o1) : 0.;
+  float b = k < 1. ? mix(volSky(sk2, ok2, lo2, sz2, p + n * cell2 * .6, n), 1., o2) : 0.;
+  beyond = mix(o2, o1, k);
   return mix(b, a, k);
 }
 `);
+  f = swap(f, '  a *= grime(type, type == 15', '  if (type == 12) a *= mix(vec3(1.), vec3(.8, .82, .86), beyond);\n  a *= grime(type, type == 15');
   return swap(f, 'volSky(sk, ok, lo, sz, p + n * cell * .6, n));', 'skyAt(p, n));');
+};
+
+const easing = f => { // I
+  f = swap(f, 'uniform float weight;', 'uniform float weight;\nuniform vec2 soften; // how much to keep, and how far from what lies round about the average may be');
+  return swap(f, '      now = mix(now, clamp(past(at)', '      if (soften.x > 0. && travel < .02) { keep = max(weight, soften.x); limit = max(limit, soften.y); }\n      now = mix(now, clamp(past(at)');
 };
 
 const SAMPLERS = 16;
@@ -131,7 +144,9 @@ export class LiveGpu extends Gpu {
   fences = []; mark() { const { gl } = this; this.fences.push(gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)); gl.flush(); if (this.fences.length > 12) gl.deleteSync(this.fences.shift()); }
   get behind() { const { gl, fences } = this; while (fences.length && gl.getSyncParameter(fences[0], gl.SYNC_STATUS) === gl.SIGNALED) gl.deleteSync(fences.shift()); return fences.length > 2; }
   show = new Float32Array(12).fill(1); leafy = 0; bare = false; // leafy: which leaves are out, in steps, so that shadows know when to change
-  light(L) { return { Lsun: L.sun, Lsky: L.sky, Lx: [L.refl, L.lamp || 0, L.win || 0, L.occ || 0], rooms: L.rooms || [0, 0, 0, 0], lampHue: STREET.hue }; }
+  light(L) { return { Lsun: L.sun, Lsky: L.sky, Lx: [L.refl, L.lamp || 0, L.win || 0, L.occ || 0], rooms: L.rooms || [0, 0, 0, 0], lampHue: STREET.hue, hazy: L.low ?? 0 }; }
+  // Something the picture may still be using: index.mjs puts it by until it isn't.
+  toss(...items) { this.free(...items); }
   geometry(bytes) {
     if (bytes > 0) this.reserve(bytes);
     this.geometryBytes = (this.geometryBytes || 0) + bytes;
@@ -142,6 +157,7 @@ export class LiveGpu extends Gpu {
     if (f.endsWith('void main() {}')) { v = GROWN_DEPTH; f = CUT_DEPTH; } // G
     if (f.includes('float base(vec2 p)')) f = relief(f);
     if (f.includes('float sunlight(vec3 p, vec3 n, int type)')) f = lighting(f);
+    if (f.includes('uniform sampler2D raw, history;')) f = easing(f);
     if (f.includes('uniform sampler2D noiseTex;') && f.includes('return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).g; }')) f = swap(swap(swap(f, 'return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).r; }', 'return textureLod(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128., 0.).r; }'), 'return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).g; }', 'return textureLod(grainT, (vec2(x, y) + vec2(17., 39.) * z) / 128., 0.).r; }'), 'uniform sampler2D noiseTex;', 'uniform sampler2D noiseTex, grainT;'); // H
     return this.later(v, f);
   }
