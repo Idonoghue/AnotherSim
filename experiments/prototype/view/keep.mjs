@@ -113,11 +113,14 @@ export class Keep {
       const y = this.down ? Math.min(this.row, reach[3]) - tall : Math.max(this.row, reach[1]), r = [reach[0], Math.max(reach[1], y), reach[2], Math.min(reach[3], y + tall)]; this.row = this.down ? y : y + tall; out.push(Object.assign(r, { sample: this.sample.band })); parts.push([r, fast ? T.lets : this.creeps ? T.drifts : T.holds]); } }
     for (const k of ['seam', 'patches', 'parts']) for (const q of take) if (q[k]) parts.push(...(k === 'seam' ? [q[k]] : q[k])); // the last one counts where two lie over each other, so what is new comes last
     const [x, y] = this.O, here = r => [r[0] - x, r[1] - y, r[2] - x, r[3] - y], areas = out.filter(some).map(r => Object.assign(here(cut(grow(r, 1), whole)), { sample: r.sample })); // a pixel more all round: the average looks at the neighbours
-    return { areas, parts: parts.filter(q => some(q[0])).map(([r, k]) => [here(r), k]), share: areas.reduce((a, r) => a + area(r), 0) / all };
+    const what = [...take.map(q => q.patches ? 'patch' : q.bare ? 'new strip' : 'strip'), ...(out.length > take.length ? [fast ? 'quick band' : 'band'] : [])].join(' + ') || 'nothing'; // for measuring
+    return { what, areas, parts: parts.filter(q => some(q[0])).map(([r, k]) => [here(r), k]), share: areas.reduce((a, r) => a + area(r), 0) / all };
   }
   patch(r, most) {
-    const n = Math.ceil(area(r) / most); if (n > 1) { const tall = Math.ceil((r[3] - r[1]) / n); for (let y = r[1]; y < r[3]; y += tall) this.patch([r[0], y, r[2], Math.min(r[3], y + tall)], 1e9); return; }
-    for (const q of this.patches) { const u = span([q.r, r]); if (area(u) <= Math.max(area(q.r), area(r)) * 1.3) { q.r = u; q.n = Math.min(q.n, 1); return; } } this.patches.push({ r, n: 0 });
+    const n = Math.ceil(area(r) / most); if (n > 1) { const tall = Math.ceil((r[3] - r[1]) / n); for (let y = r[1]; y < r[3]; y += tall) this.piece([r[0], y, r[2], Math.min(r[3], y + tall)], most); return; } this.piece(r, most);
+  }
+  piece(r, most) {
+    for (const q of this.patches) { const u = span([q.r, r]); if (area(u) <= Math.max(area(q.r), Math.min(most, Math.max(area(q.r), area(r)) * 1.3))) { /* inside it, or so close that the two are hardly larger: but never larger than a patch may be, or neighbours joined one after another cover everything */ q.r = u; q.n = Math.min(q.n, 1); return; } } this.patches.push({ r, n: 0 });
   }
   // The same in the targets.
   get inside() { const [x, y] = this.O; return { window: [this.window[0] - x, this.window[1] - y, this.window[2] - x, this.window[3] - y], valid: [this.valid[0] - x, this.valid[1] - y, this.valid[2] - x, this.valid[3] - y] }; }
