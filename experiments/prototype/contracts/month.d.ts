@@ -56,12 +56,23 @@ export interface Job {
   short?: number;
 }
 
-/** Something to be told when it happens. It only tells. What does something as well is a step. */
+/** Something to be told when it happens, in the news or in a letter. It only tells. What does something as well is a
+ *  step.
+ *
+ *  It is told once, and again only after it has stopped being so in between. If it can be so for several things at
+ *  once, `when` gives a list; they are told apart by building, firm, plot, field, road, place or who, the first of
+ *  these that is in the facts. */
 export interface Event {
   /** 1 to 12, if it can only happen in one month of the year. */
   month?: number;
-  /** The facts if it has happened, or nothing. */
-  when(world: World, game: Ask): Facts | null | false | undefined;
+  /** How many months it has to have been so already. 12: "for a year now". Left out: it is told at once. */
+  after?: number;
+  /** The facts if it is so, or nothing. Asked every month. place, building, firm, road among the facts take the reader
+   *  there. */
+  when(world: World, game: Ask): Facts | Facts[] | null | false | undefined;
   /** The key of its words, or one of several, if the facts decide it. */
   tells: string | ((facts: Facts) => string);
+  /** The owner who writes it to us, as a letter that asks for no signature. Left out: it stands in the news.
+   *  Nobody writes more than one letter a month; what falls due in the same month is told by that one. */
+  from?: Id;
 }

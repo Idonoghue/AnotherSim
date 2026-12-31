@@ -100,8 +100,9 @@ export interface Letter {
   until: number;
   state: 'open' | 'taken' | 'declined' | 'lapsed';
   to: Id;
-  kind: Reason;
-  offer: Offer;
+  /** Left out: a letter that only tells something, from an event. */
+  kind?: Reason;
+  offer?: Offer;
   text: string;
   [more: string]: any;
 }

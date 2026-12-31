@@ -18,8 +18,9 @@
 //   from what to what, and that moving one of them up or down turns it round.
 //   A change to a pack that isn't there is passed over. A change to an entry that isn't there is told.
 //
-// FAULTS. A pack with a fault is left out whole, with every fault at once, each with its file and what was expected.
-// So are the packs that need it. Nobody plays half a mod.
+// FAULTS. A pack with a fault is left out whole, with every fault at once: which file, line and field, what was found,
+// what was expected, and what would be right. So are the packs that need it. Nobody plays half a mod.
+//   node tools/mod.mjs check mods/cider     finds them all, and more
 import type { Good, LandUse, Owner, Trade } from './goods';
 import type { Card } from './kit';
 import type { Region, Scenario } from './place';

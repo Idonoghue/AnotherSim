@@ -1,12 +1,14 @@
 // From packs to one game: order, names, changes, faults. A trial for step 3 of the rearchitecture; the contract is
 // contracts/pack.d.ts, and nothing in the running game uses this yet.
 //   load(packs, { scenario }) -> { goods, land, trades, ..., words, packs, told, changed }
-// packs: what a host has read, base game first: { manifest, scripts: { 'layers/near': entry }, words: { en }, lent? }
-// told: what the player should know, [{ kind: 'fault' | 'missing' | 'clash' | 'note', pack, text }]
-import { SHAPES, DATA, faults } from './shapes.mjs';
+// packs, base game first, as a host has read them (tools/packs/read.mjs):
+//   { manifest, scripts: { 'layers/near': entry }, words: { en }, dir?, text?, faults?, lent? }
+// told: what the player should know: { kind, pack, text }, and of a fault also { file, line, at, found, want, help }
+//   fault    the pack is left out      missing  left out because another isn't there
+//   clash    two mods want different things      lost   a change to something that isn't there      note
+import { SHAPES, KINDS, DATA, MANIFEST, faults, meant } from './shapes.mjs';
 import { holes } from './words.mjs';
 
-export const KINDS = Object.keys(SHAPES);
 // The base game's names stand bare in the world, as they always have
 export const full = (pack, name) => (pack === 'base' ? name : `${pack}:${name}`);
 const bare = id => id.replace(/^base:/, '');
@@ -15,14 +17,16 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** @param {any[]} packs @param {{ scenario?: string }} [how] */
 export function load(packs, { scenario } = {}) {
+  /** @type {any[]} */
   const told = [];
   let L = inOrder(packs, told);
   // A pack with a fault goes, and what needs it, and then it is all done again without them
   for (;;) {
     const G = join(L, scenario);
-    const out = new Set(G.told.filter(q => q.kind === 'fault').map(q => q.pack));
-    if (!out.size) return { ...G, told: [...told, ...G.told] };
-    told.push(...G.told.filter(q => q.kind === 'fault'));
+    const wrong = G.told.filter(q => q.kind === 'fault');
+    if (!wrong.length) return { ...G, told: [...told, ...G.told] };
+    told.push(...wrong);
+    const out = new Set(wrong.map(q => q.pack));
     L = inOrder(
       L.filter(p => !out.has(p.manifest.id)),
       told,
@@ -34,142 +38,180 @@ export function load(packs, { scenario } = {}) {
 function inOrder(packs, told) {
   const by = new Map(packs.map(p => [p.manifest.id, p])),
     done = new Map(),
-    say = (p, text) => {
-      told.push({ kind: 'missing', pack: p.manifest.id, text: `${p.manifest.name} is left out: ${text}` });
-      return false;
-    };
+    out = [];
   const put = (p, way = []) => {
-    const m = p.manifest;
+    const m = p.manifest,
+      no = text => {
+        told.push({ kind: 'missing', pack: m.id, text: `${m.name} is left out: ${text}` });
+        done.set(m.id, false);
+        return false;
+      };
     if (done.has(m.id)) return done.get(m.id);
-    if (way.includes(m.id)) return say(p, `it needs ${way.at(-1)}, which needs it`);
+    if (way.includes(m.id)) return no(`it needs ${way.at(-1)}, which needs it`);
     for (const [id, v] of Object.entries(m.needs || {})) {
       if (id === 'game') continue;
       const q = by.get(id);
-      if (!q || !put(q, [...way, m.id])) {
-        done.set(m.id, say(p, `it needs ${id}, which isn't there`));
-        return false;
-      }
-      if (q.manifest.version.split('.')[0] !== String(v)) {
-        done.set(m.id, say(p, `it needs ${id} ${v}, and this is ${q.manifest.version}`));
-        return false;
-      }
+      if (!q) return no(`it needs ${id}, which isn't there. ${meant(id, [...by.keys()])}`);
+      if (!put(q, [...way, m.id])) return no(`it needs ${id}, which is left out`);
+      if (q.manifest.version.split('.')[0] !== String(v).split('.')[0])
+        return no(`it needs ${id} ${v}, and this is ${q.manifest.version}`);
     }
     done.set(m.id, true);
     out.push(p);
     return true;
   };
-  const out = [];
   for (const p of packs) put(p);
   return out;
 }
 
+// The line of pack.json where a path such as trades.press.uses begins
+const lineOf = (text, path) => {
+  let i = 0;
+  for (const k of path) {
+    const j = text.indexOf(`"${k}"`, i);
+    if (j < 0) break;
+    i = j;
+  }
+  return text.slice(0, i).split('\n').length;
+};
+
 function join(L, scenario) {
-  const told = [],
-    G = Object.fromEntries(KINDS.map(k => [k, {}])),
-    from = {}, // whose an entry is
-    names = Object.fromEntries(L.map(p => [p.manifest.id, p])),
-    fault = (pack, at, text) => told.push({ kind: 'fault', pack, text: `${pack}: ${at} ${text}` });
+  /** @type {any[]} */
+  const told = [];
+  const G = Object.fromEntries(KINDS.map(k => [k, {}])),
+    from = {}, // 'trades/cider:press': the pack it is from
+    where = {}, // and the file, and its path in there
+    packs = Object.fromEntries(L.map(p => [p.manifest.id, p]));
+  const fault = (p, file, path, { at = '', found = '', want = '', help = '' }) => {
+    const all = [...path, ...at.split(/\.|(?=\[)/)].filter(Boolean),
+      line = file === 'pack.json' && p.text ? lineOf(p.text, all) : undefined,
+      name = `${p.dir ? p.dir + '/' : p.manifest.id + '/'}${file}`,
+      spot = all.join('.').replaceAll('.[', '[');
+    told.push({
+      kind: 'fault',
+      pack: p.manifest.id,
+      file: name,
+      line,
+      at: spot,
+      found,
+      want,
+      help,
+      text: `${name}${line ? ':' + line : ''}: ${spot ? spot + ': ' : ''}found ${found}, expected ${want}${help ? '. ' + help : ''}`,
+    });
+  };
 
   // 1. Which entries there are
   const raw = [];
   for (const p of L) {
     const m = p.manifest,
-      tables = { ...Object.fromEntries(DATA.map(k => [k, m[k] || {}])) };
+      { ...rest } = m;
+    for (const k of DATA) delete rest[k];
+    for (const q of p.faults || []) fault(p, q.file, [], q);
+    for (const q of faults('pack', rest, () => [])) {
+      const known = [...Object.keys(MANIFEST).map(k => k.replace('?', '')), ...DATA];
+      fault(
+        p,
+        'pack.json',
+        [],
+        /^a field/.test(q.found) && !q.at.includes('.')
+          ? { ...q, want: `one of ${known.join(', ')}`, help: meant(q.at, known) }
+          : q,
+      );
+    }
+    const put = (kind, name, e, file, path) => {
+      const at = `${kind}/${full(m.id, name)}`;
+      from[at] = m.id;
+      where[at] = [file, path];
+      raw.push([kind, full(m.id, name), e, p]);
+    };
+    for (const kind of DATA)
+      for (const [name, e] of Object.entries(m[kind] || {})) put(kind, name, e, 'pack.json', [kind, name]);
     for (const [at, x] of Object.entries(p.scripts || {})) {
       const [kind, name] = at.split('/');
-      if (!KINDS.includes(kind)) continue;
-      tables[kind] = { ...tables[kind], ...(name ? { [name]: x } : x) };
+      if (name) put(kind, name, x, `${at}.mjs`, []);
+      else for (const k in x) put(kind, k, x[k], `${kind}.mjs`, [k]);
     }
-    for (const kind in tables)
-      for (const [name, e] of Object.entries(tables[kind])) {
-        const id = full(m.id, name);
-        from[`${kind}/${id}`] = m.id;
-        raw.push([kind, id, e, p]);
-      }
   }
   const has = (kind, id) => `${kind}/${id}` in from,
-    needs = p => Object.keys(p.manifest.needs || {}).filter(id => names[id]),
     // Your own first, then those of the packs you need
     find = (kind, name, p) => {
       if (typeof name !== 'string') return name;
       if (name.includes(':')) return bare(name);
       const own = full(p.manifest.id, name);
       if (has(kind, own)) return own;
-      for (const id of needs(p)) {
-        const got = find(kind, name, names[id]);
-        if (has(kind, got)) return got;
+      for (const id of Object.keys(p.manifest.needs || {})) {
+        const got = packs[id] && find(kind, name, packs[id]);
+        if (got && has(kind, got)) return got;
       }
       return name;
     };
   // 2. Every name in an entry becomes the whole name. Whoever wrote it decides where it is looked for
-  const read = (kind, e, p) => {
-    if (!plain(e) || !SHAPES[kind]) return e;
+  const read = (kind, e, p, shape = SHAPES[kind]) => {
+    if (!plain(e) || !plain(shape)) return e;
     const o = { ...e };
     for (const k in o) {
-      const s = SHAPES[kind][k],
-        t = typeof s === 'string' ? s.replace('?', '') : '';
-      if (t.startsWith('of ') && plain(o[k]))
-        o[k] = Object.fromEntries(Object.entries(o[k]).map(([id, n]) => [find(t.slice(3), id, p), n]));
-      else if (t === 'same') o[k] = find(kind, o[k], p);
-      else if (KINDS.includes(t)) o[k] = find(t, o[k], p);
+      const s = shape[k] ?? shape[k + '?'] ?? shape['*'];
+      if (s?.['#'] && plain(o[k]))
+        o[k] = Object.fromEntries(Object.entries(o[k]).map(([id, n]) => [find(s['#'], id, p), n]));
+      else if (s === 'same') o[k] = find(kind, o[k], p);
+      else if (typeof s === 'string') {
+        const kinds = s.split('|').filter(q => KINDS.includes(q)),
+          name = kinds.map(q => [q, find(q, o[k], p)]).find(([q, id]) => has(q, id));
+        if (name) o[k] = name[1];
+      } else if (plain(s) && !s['[]']) o[k] = read(kind, o[k], p, s);
     }
-    const settle = w =>
-      w
-        ? {
-            ...w,
-            trade: has('trades', find('trades', w.trade, p)) ? find('trades', w.trade, p) : find('land', w.trade, p),
-          }
-        : w;
-    if (kind === 'owners' && o.works) o.works = settle(o.works);
-    if (kind === 'scenarios')
-      o.owners = Object.fromEntries(Object.entries(o.owners || {}).map(([id, q]) => [id, read('owners', q, p)]));
     return o;
   };
   for (const [kind, id, e, p] of raw) G[kind][id] = read(kind, e, p);
 
-  // 3. Changes, in order. Who set which field last, and who else had set it
+  // 3. Changes, in order. Who set which field, one after the other
   const changed = {};
   const change = (on, x, by, at) => {
     const o = { ...on };
     for (const [k, v] of Object.entries(x)) {
       const here = `${at}.${k}`;
-      if (plain(v) && plain(o[k])) {
-        o[k] = change(o[k], v, by, here);
-        continue;
+      if (plain(v) && plain(o[k])) o[k] = change(o[k], v, by, here);
+      else {
+        (changed[here] ??= []).push({ by, was: o[k], is: v });
+        if (v === null) delete o[k];
+        else o[k] = v;
       }
-      (changed[here] ??= []).push({ by, was: o[k], is: v });
-      if (v === null) delete o[k];
-      else o[k] = v;
     }
     return o;
   };
   for (const p of L) {
-    const all = [p.manifest.changes, from[`scenarios/${scenario}`] === p.manifest.id && G.scenarios[scenario].changes];
-    for (const [entry, x] of all.flatMap(c => Object.entries(c || {}))) {
+    const mine = from[`scenarios/${scenario}`] === p.manifest.id && G.scenarios[scenario].changes;
+    for (const [entry, x] of [p.manifest.changes, mine].flatMap(c => Object.entries(c || {}))) {
       const [kind, ...rest] = entry.split('/'),
         name = rest.join('/'),
         other = name.includes(':') && name.split(':')[0];
-      if (other && other !== 'base' && !names[other]) continue; // for a mod that isn't here
+      if (other && other !== 'base' && !packs[other]) continue; // for a mod that isn't here
       const id = find(kind, name, p);
-      if (!has(kind, id))
+      if (has(kind, id)) G[kind][id] = change(G[kind][id], read(kind, x, p), p.manifest.id, `${kind}/${id}`);
+      else {
+        const all = Object.keys(from),
+          help = KINDS.includes(kind)
+            ? meant(name, Object.keys(G[kind]))
+            : `Write it as "goods/coal". ${meant(name || kind, all)}`;
         told.push({
-          kind: 'note',
+          kind: 'lost',
           pack: p.manifest.id,
-          text: `${p.manifest.name} changes ${entry}, which isn't there`,
+          text: `${p.manifest.name} changes ${entry}, which isn't there. ${help}`,
         });
-      else G[kind][id] = change(G[kind][id], read(kind, x, p), p.manifest.id, `${kind}/${id}`);
+      }
     }
   }
-  const called = id => names[id].manifest.name;
+  const called = id => packs[id].manifest.name;
   for (const [at, L] of Object.entries(changed)) {
-    const who = [...new Set(L.map(q => q.by))];
-    if (who.length < 2) continue;
-    const last = L.at(-1);
-    told.push({
-      kind: 'clash',
-      pack: last.by,
-      text: `${who.map(called).join(' and ')} both change ${at}: ${L.map(q => JSON.stringify(q.is)).join(', then ')}. ${called(last.by)} is later in the list, so ${JSON.stringify(last.is)} holds`,
-    });
+    const who = [...new Set(L.map(q => q.by))],
+      last = L.at(-1);
+    if (who.length > 1)
+      told.push({
+        kind: 'clash',
+        pack: last.by,
+        at,
+        text: `${who.map(called).join(' and ')} both change ${at}: ${L.map(q => JSON.stringify(q.is)).join(', then ')}. ${called(last.by)} is later in the list, so ${JSON.stringify(last.is)} holds`,
+      });
   }
   const instead = {};
   for (const id in G.steps)
@@ -179,6 +221,7 @@ function join(L, scenario) {
       told.push({
         kind: 'clash',
         pack: who.at(-1),
+        at: `steps/${step}`,
         text: `${who.map(called).join(' and ')} both replace the step ${step}. ${called(who.at(-1))} is later in the list, so its own holds`,
       });
 
@@ -187,69 +230,114 @@ function join(L, scenario) {
   const like = (kind, id, way = []) => {
     const e = G[kind][id];
     if (!e?.like || way.includes(id) || !has(kind, e.like)) return e;
-    const { like: of, ...own } = e;
-    if (kind === 'kits' && !G.drawings[id]) drawn[id] = of;
-    return (G[kind][id] = { ...like(kind, of, [...way, id]), ...own });
+    const { like: other, ...own } = e;
+    if (kind === 'kits' && !G.drawings[id]) drawn[id] = other;
+    return (G[kind][id] = { ...like(kind, other, [...way, id]), ...own });
   };
   for (const kind of ['goods', 'land', 'trades', 'kits']) for (const id in G[kind]) like(kind, id);
   for (const id in G.kits) {
     let k = id;
     while (!G.drawings[k] && drawn[k]) k = drawn[k];
+    const p = packs[from[`kits/${id}`]],
+      name = id.split(':').at(-1);
     if (!G.drawings[k]) {
-      const p = names[from[`kits/${id}`]];
-      if (!p.lent)
-        fault(
-          p.manifest.id,
-          `kits/${id}`,
-          `has no drawing: drawings/${id.split(':').at(-1)}.mjs, or "like" with the name of a kit that has one`,
-        );
-      else k = plainest(G, id);
+      if (p.lent) k = plainest(G, id);
+      else
+        fault(p, ...where[`kits/${id}`], {
+          found: 'a card without a drawing',
+          want: `drawings/${name}.mjs, or "like" with a kit that has one`,
+          help: meant(name, Object.keys(G.drawings)),
+        });
     }
     drawn[id] = k;
+    if (k !== id)
+      told.push({ kind: 'note', pack: p.manifest.id, text: `${id} has no drawing of its own and looks like ${k}` });
   }
+  for (const id in G.drawings)
+    if (!has('kits', id)) {
+      const p = packs[from[`drawings/${id}`]];
+      fault(p, ...where[`drawings/${id}`], {
+        found: 'a drawing without a card',
+        want: `kits.${id.split(':').at(-1)} in pack.json`,
+        help: meant(id, Object.keys(G.kits)),
+      });
+    }
 
   // 5. What is wrong
   for (const [kind, id, , p] of raw)
-    for (const [k, text] of faults(kind, G[kind][id], has)) {
-      const by = changed[`${kind}/${id}.${k}`]?.at(-1).by ?? p.manifest.id;
-      fault(by, `${kind}/${id}${k ? `, ${k}` : ''}`, text);
+    for (const q of faults(kind, G[kind][id], k => Object.keys(G[k]))) {
+      const by = changed[`${kind}/${id}.${q.at}`]?.at(-1).by; // or whoever changed it so
+      if (by && by !== p.manifest.id) fault(packs[by], 'pack.json', ['changes', `${kind}/${id}`], q);
+      else fault(p, ...where[`${kind}/${id}`], q);
     }
-  for (const [kind, table] of [
-    ['owners', G.owners],
-    ...Object.entries(G.scenarios).map(([id, s]) => [`scenarios/${id}, owners`, s.owners]),
-  ])
-    for (const [id, o] of Object.entries(table))
-      if (o.works && !has('trades', o.works.trade) && !has('land', o.works.trade))
-        fault(
-          from[`owners/${id}`] ?? from[kind.split(',')[0]],
-          `${kind}/${id}, works.trade`,
-          `is ${JSON.stringify(o.works.trade)}, which is no trade and no use of land`,
-        );
   for (const [id, r] of Object.entries(G.regions))
-    for (const [a, b] of r.roads || [])
+    for (const [i, [a, b]] of (r.roads || []).entries())
       for (const q of [a, b])
         if (!r.places?.[q])
-          fault(from[`regions/${id}`], `regions/${id}, roads`, `lead to ${q}, which is no place there`);
+          fault(packs[from[`regions/${id}`]], ...where[`regions/${id}`], {
+            at: `roads[${i}]`,
+            found: JSON.stringify(q),
+            want: 'one of its places',
+            help: meant(q, Object.keys(r.places || {})),
+          });
 
-  // 6. Words: a later pack's over an earlier one's, a language over English
+  // 6. Words: a later pack's over an earlier one's
   /** @type {any} */
   const words = { say: {}, names: {}, voices: {}, formats: {}, facts: [] };
+  const people = [...Object.keys(G.owners), ...Object.values(G.scenarios).flatMap(s => Object.keys(s.owners || {}))];
   for (const p of L) {
-    const { say, names: called = {}, voices = {}, formats, facts = [] } = p.words?.en || {};
+    const { say = {}, names = {}, voices = {}, formats, facts = [] } = p.words?.en || {},
+      off = (at, found, want, help) => fault(p, 'words/en.json', [], { at, found, want, help });
     Object.assign(words.say, say);
     Object.assign(words.formats, formats);
     words.facts.push(...facts);
-    for (const [at, v] of Object.entries(called)) {
-      const [kind, id] = at.split('/');
-      words.names[`${kind}/${find(kind, id, p)}`] = v;
+    for (const [k, text] of Object.entries(say))
+      for (const [, , as] of String(text).matchAll(/\{(\w+)(?::(\w+))?\}/g))
+        if (as && !words.formats[as])
+          off(`say.${k}`, `{...:${as}}`, 'a way of writing', meant(as, Object.keys(words.formats)));
+    for (const [at, v] of Object.entries(names)) {
+      const [kind, ...rest] = at.split('/'),
+        id = find(kind, rest.join('/'), p);
+      if (has(kind, id)) words.names[`${kind}/${id}`] = v;
+      else
+        off(
+          `names.${at}`,
+          `"${at}"`,
+          'an entry, written as "goods/coal"',
+          meant(rest.join('/') || at, Object.keys(G[kind] || G.goods)),
+        );
     }
     for (const [who, v] of Object.entries(voices)) {
-      words.voices[full(p.manifest.id, who)] = v;
+      const id = full(p.manifest.id, who);
+      if (!people.includes(id)) off(`voices.${who}`, `"${who}"`, 'one of your owners', meant(who, people));
+      words.voices[id] = v;
       // A line that names a fact there never is would never be said, and nobody would know why
       for (const text of texts(v))
         for (const f of Object.values(holes(text)).flat())
           if (!words.facts.includes(f))
-            fault(p.manifest.id, `words, voices.${who}`, `names {${f}}, and no letter has such a fact: "${text}"`);
+            off(`voices.${who}`, `{${f}} in "${text}"`, 'a fact that letters have', meant(f, words.facts));
+    }
+  }
+  for (const id in G.events) {
+    const e = G.events[id],
+      p = packs[from[`events/${id}`]];
+    if (typeof e.tells === 'string' && !(e.tells in words.say))
+      fault(p, ...where[`events/${id}`], {
+        at: 'tells',
+        found: `"${e.tells}"`,
+        want: 'a sentence under "say" in words/en.json',
+        help: meant(e.tells, Object.keys(words.say)),
+      });
+    if (e.from) {
+      const who = [full(p.manifest.id, e.from), e.from].find(q => people.includes(q));
+      if (who) G.events[id] = { ...e, from: who };
+      else
+        fault(p, ...where[`events/${id}`], {
+          at: 'from',
+          found: `"${e.from}"`,
+          want: 'an owner',
+          help: meant(e.from, people),
+        });
     }
   }
   const name = (kind, id) => words.names[`${kind}/${id}`] ?? cap(id.split(':').at(-1));
@@ -269,17 +357,11 @@ function join(L, scenario) {
 const texts = v => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(texts) : []);
 // For the kit of a mod that isn't here: the kit for the same use that comes nearest in size
 function plainest(G, id) {
-  const {
-    size: [w, d],
-    for: use = 'works',
-  } = G.kits[id];
+  const area = k => G.kits[k].size[0] * G.kits[k].size[1],
+    use = k => G.kits[k].for ?? 'works';
   return Object.keys(G.kits)
-    .filter(k => G.drawings[k] && !G.kits[k].whole && (G.kits[k].for ?? 'works') === use)
-    .sort(
-      (a, b) =>
-        Math.abs(G.kits[a].size[0] * G.kits[a].size[1] - w * d) -
-        Math.abs(G.kits[b].size[0] * G.kits[b].size[1] - w * d),
-    )[0];
+    .filter(k => G.drawings[k] && !G.kits[k].whole && use(k) === use(id))
+    .sort((a, b) => Math.abs(area(a) - area(id)) - Math.abs(area(b) - area(id)))[0];
 }
 // What there is of a kind in this year
 export const inYear = (table, year) =>

@@ -40,6 +40,8 @@ export interface World {
   econ: Econ;
   /** Letters and bargains: see play.d.ts. */
   trade?: import('./play').Post;
+  /** Since when something has been so, and whether it has been told: the game's own notes about events. */
+  events?: { [event: string]: [months: number, told: number] };
   /** One table for each mod, for it to use as it likes. Plain data only. */
   mods?: { [mod: Id]: any };
 }

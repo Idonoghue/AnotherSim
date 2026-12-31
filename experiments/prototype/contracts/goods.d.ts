@@ -60,7 +60,8 @@ export interface Trade extends Entry {
   small?: Id;
 }
 
-/** Somebody with money, and perhaps a works. How they write is a voice in words/. What they do with their money is
+/** Somebody with money, or a works, or only something to say: a vicar who writes to us is an owner of nothing. How
+ *  they write is a voice in words/. What they do with their money is
  *  their temper's business, which the game draws from the seed. */
 export interface Owner {
   name: string;
@@ -70,7 +71,8 @@ export interface Owner {
   cash?: number;
   works?: {
     trade: Id;
-    /** Left out: where most of what it uses is made or grown. If there is none, the owner doesn't come. */
+    /** Left out: where most of what it uses is made, dug or grown, or in the largest town if all of it comes from
+     *  Outside. */
     place?: Id;
     /** Tonnes a month. Left out: the usual size, or what there is to work with if that is less. */
     size?: number;

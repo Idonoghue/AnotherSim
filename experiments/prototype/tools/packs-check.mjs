@@ -104,13 +104,13 @@ const G = load([base, cider, walks, thirties], { scenario: '1904' });
   const count = Object.keys(SHAPES).map(k => `${Object.keys(G[k]).length} ${k}`);
   ok(
     'base and three mods, every entry as its contract has it',
-    G.packs.length === 4 && !G.told.length,
+    G.packs.length === 4 && G.told.every(q => q.kind === 'note'),
     count.join(', '),
   );
   for (const q of G.told) console.log(`        ${q.kind}: ${q.text}`);
   ok(
     'nothing in the mods that comes out differently elsewhere',
-    Object.values(MODS).every(m => !m.unsafe.length),
+    Object.values(MODS).every(m => !m.faults.length),
   );
   ok('only packs with code need the warning', cider.code && walks.code && !thirties.code);
   // The shapes the loader goes by, against the contracts
@@ -125,9 +125,7 @@ const G = load([base, cider, walks, thirties], { scenario: '1904' });
     const fields = [...body.matchAll(/^ {2}(\w+)(\??)[:(]/gm)].map(m => m[1] + m[2]);
     if (/extends Entry/.test(text.match(new RegExp(`export interface ${type}\\b.*`))[0]))
       fields.push('from?', 'until?', 'like?');
-    const mine = Object.entries(SHAPES[kind]).map(
-      ([k, s]) => k + ((Array.isArray(s) ? s.includes('?') : s.endsWith('?')) ? '?' : ''),
-    );
+    const mine = Object.keys(SHAPES[kind]);
     if (!same(fields.sort(), mine.sort()))
       off.push(`${type}: ${fields.filter(f => !mine.includes(f))} | ${mine.filter(f => !fields.includes(f))}`);
   }
@@ -615,27 +613,47 @@ head('Faults, clashes and missing mods');
       q.join(' | ') || 'nothing was said',
     );
   };
+  const tar = x => pack('a', { goods: { tar: { price: 2, travels: 'heavy', ...x } } });
   says(
     'a wrong field',
-    [pack('a', { goods: { tar: { price: 'dear', travels: 'heavy', smell: 3 } } })],
-    [/fault: a: goods\/a:tar, price is "dear"/, /smell isn't known/],
+    [tar({ price: 'dear', pirce: 3 })],
+    [
+      /a\/pack\.json: goods\.tar\.price: found "dear", expected a number above 0/,
+      /found a field "pirce", expected one of .*Did you mean "price"\?/,
+    ],
   );
   says(
     'a name that is nowhere',
-    [pack('a', { trades: { tarworks: { makes: 'tar', work: 1, hands: 3, kit: 'foundry' } } })],
-    [/makes is "tar", which is no entry in goods/],
+    [pack('a', { trades: { tarworks: { makes: 'bere', work: 1, hands: 3, kit: 'foundry' } } })],
+    [/tarworks\.makes: found "bere", expected the name of an entry in goods\. Did you mean "beer"\?/],
+  );
+  says(
+    'a table that is nowhere',
+    [pack('a', { good: { tar: {} } })],
+    [/found a field "good", .*Did you mean "goods"\?/],
   );
   says(
     'a kit without a drawing',
     [pack('a', { kits: { shed: { size: [9, 9] } } })],
-    [/has no drawing: drawings\/shed\.mjs/],
+    [/found a card without a drawing, expected drawings\/shed\.mjs/],
+  );
+  const voice = { en: { voices: { x: { by: 'X', open: '', close: '', road: ['I want {old} {amont}.'] } } } };
+  says(
+    'a letter that names what no letter knows, from somebody who is nobody',
+    [pack('a', {}, { words: voice })],
+    [/\{amont\}.*Did you mean "amount"\?/, /expected one of your owners/],
   );
   says(
     'a mod that needs one that is not there',
-    [pack('b', { needs: { tar: '1' } })],
-    [/missing: b is left out: it needs tar, which isn't there/],
+    [pack('b', { needs: { bas: '1' } })],
+    [/missing: b is left out: it needs bas, which isn't there\. Did you mean "base"\?/],
   );
   says('or an older one', [pack('b', { needs: { base: '2' } })], [/needs base 2, and this is 1\.0\.0/]);
+  says(
+    'a change to what is not there',
+    [pack('b', { changes: { 'trades/brewry': { hands: 3 } } })],
+    [/lost: b changes trades\/brewry, which isn't there\. Did you mean "brewery"\?/],
+  );
   const coal = (id, x) => pack(id, { changes: { 'trades/brewery': { uses: x } } });
   const two = load([base, coal('mild', { coal: 0.05 }), coal('strong', { coal: 0.2 })]);
   ok(
@@ -698,7 +716,7 @@ head('Faults, clashes and missing mods');
   ok(
     'rules that would differ from machine to machine',
     found.length === 2,
-    found.map(q => `line ${q[1]}: ${q[2]}`).join(' | '),
+    found.map(q => `line ${q.line}: ${q.found}, write ${q.want}`).join(' | '),
   );
   const words = Object.values(G.words.say);
   ok(

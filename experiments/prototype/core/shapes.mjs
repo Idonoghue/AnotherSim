@@ -1,119 +1,221 @@
-// What an entry must look like, for whoever has no TypeScript: the player's machine. The same fields as in contracts/,
-// and tools/packs-check.mjs holds the two together.
-//   'number' 'text' 'flag' 'pair' 'years' 'any'     [..., ...] one of these
-//   'goods' 'kits' ...   the name of an entry there      'of goods'   a number for each of some goods
-//   ? at the end: it may be left out
-const ENTRY = { from: 'number?', until: 'number?', like: 'same?' };
-const HOWS = ['person', 'company', 'farm'];
+// What an entry must look like, for a machine without TypeScript. The same fields as in contracts/, and
+// tools/packs-check.mjs holds the two together.
+//   'field?'                may be left out
+//   'number' 'text' ...     see IS below. 'year': a number from 1000 to 3000
+//   'goods' 'trades|land'   the name of an entry there. 'same': of one in this very registry
+//   [a, b]                  one of these words
+//   { }                     an entry inside the entry. { '*': x }: any names, each with an x
+//   each(x)                 a list of them
+//   of('goods')             a number for each of some goods
+const each = x => ({ '[]': x }); // under names that no field has
+const of = kind => ({ '#': kind });
+const ENTRY = { 'from?': 'year', 'until?': 'year', 'like?': 'same' };
+const OWNER = {
+  name: 'text',
+  'kind?': ['person', 'company', 'farm'],
+  'age?': 'number',
+  'cash?': 'number',
+  'works?': { trade: 'trades|land', 'place?': 'text', 'size?': 'positive', 'work?': 'positive' },
+};
+const USES = ['home', 'shop', 'inn', 'works', 'farm', 'civic', 'open'];
 export const SHAPES = {
-  goods: { price: 'number', travels: ['heavy', 'light', 'local'], bought: 'number?', swings: 'number?', ...ENTRY },
+  goods: {
+    price: 'positive',
+    travels: ['heavy', 'light', 'local'],
+    'bought?': 'number',
+    'swings?': 'number',
+    ...ENTRY,
+  },
   land: {
     gives: 'goods',
-    tonnes: 'number',
-    work: 'number',
-    begin: 'number?',
-    bears: 'pair?',
-    field: 'text?',
+    tonnes: 'positive',
+    work: 'positive',
+    'begin?': 'number',
+    'bears?': 'pair',
+    'field?': 'text',
     ...ENTRY,
   },
   trades: {
     makes: 'goods',
-    uses: 'of goods?',
-    also: 'of goods?',
-    work: 'number',
-    hands: 'number',
-    plant: 'number?',
-    digs: 'text?',
+    'uses?': of('goods'),
+    'also?': of('goods'),
+    work: 'positive',
+    hands: 'positive',
+    'plant?': 'positive',
+    'digs?': 'text',
     kit: 'kits',
-    small: 'kits?',
+    'small?': 'kits',
     ...ENTRY,
   },
   kits: {
     size: 'pair',
-    stretch: 'pair?',
-    whole: 'flag?',
-    for: ['home', 'shop', 'inn', 'works', 'farm', 'civic', 'open', '?'],
-    is: 'any?',
-    homes: 'any?',
-    cost: 'any?',
-    styles: 'any?',
-    settles: 'number?',
+    'stretch?': 'pair',
+    'whole?': 'flag',
+    'for?': USES,
+    'is?': each('text'),
+    'homes?': 'any',
+    'cost?': { work: 'number', brick: 'number', other: 'number' },
+    'styles?': { '*': 'pair' },
+    'settles?': 'number',
     ...ENTRY,
   },
-  owners: { name: 'text', kind: [...HOWS, '?'], age: 'number?', cash: 'number?', works: 'any?' },
+  owners: OWNER,
   regions: {
     name: 'text',
     size: 'pair',
-    river: 'any?',
-    brook: 'any?',
-    rail: 'any?',
-    hills: 'any?',
-    marsh: 'any?',
-    ground: 'any?',
-    places: 'any',
+    'river?': { line: each('pair'), 'wide?': 'number', 'weir?': 'number' },
+    'brook?': each('pair'),
+    'rail?': each('pair'),
+    'hills?': each('numbers'),
+    'marsh?': each('numbers'),
+    'ground?': 'any',
+    places: {
+      '*': {
+        name: 'text',
+        at: 'pair',
+        homes: 'positive',
+        'town?': 'any',
+        'station?': 'flag',
+        'mix?': 'any',
+        'shops?': 'number',
+      },
+    },
     roads: 'any',
   },
   scenarios: {
     name: 'text',
-    about: 'text?',
+    'about?': 'text',
     region: 'regions',
     starts: 'pair',
-    ends: 'number?',
-    wage: 'number',
-    bank: 'number',
-    us: 'any',
-    owners: 'any?',
-    changes: 'any?',
+    'ends?': 'year',
+    wage: 'positive',
+    bank: 'positive',
+    us: { cash: 'number', debt: 'number' },
+    'owners?': { '*': OWNER },
+    'changes?': 'any',
   },
-  drawings: null, // a function
-  layers: { name: 'text', unit: 'text?', legend: 'any', paint: 'code' },
-  sheets: { of: ['place'], name: 'text', layer: 'layers?', read: 'code' },
+  drawings: 'code',
+  layers: {
+    name: 'text',
+    'unit?': 'text',
+    legend: each({ tone: 'text', name: 'text', wash: 'text', 'find?': 'flag' }),
+    paint: 'code',
+  },
+  sheets: { of: ['place'], name: 'text', 'layer?': 'layers', read: 'code' },
   acts: { plan: 'code' },
-  steps: { after: 'text?', before: 'text?', instead: 'text?', writes: 'any', run: 'code' },
-  events: { month: 'number?', when: 'code', tells: 'any' },
+  steps: { 'after?': 'text', 'before?': 'text', 'instead?': 'text', writes: each('text'), run: 'code' },
+  events: { 'month?': 'number', 'after?': 'number', 'from?': 'text', when: 'code', tells: 'any' },
 };
-export const DATA = ['goods', 'land', 'trades', 'kits', 'owners', 'regions', 'scenarios'];
+export const MANIFEST = {
+  id: 'id',
+  name: 'text',
+  version: 'version',
+  'needs?': { '*': 'text' },
+  'renamed?': { '*': 'text' },
+  'changes?': { '*': 'any' },
+};
+export const KINDS = Object.keys(SHAPES);
+export const DATA = ['goods', 'land', 'trades', 'kits', 'owners', 'regions', 'scenarios']; // what pack.json may hold
+
 const num = x => typeof x === 'number' && Number.isFinite(x);
 const IS = {
-  number: num,
-  text: x => typeof x === 'string' && x !== '',
-  flag: x => typeof x === 'boolean',
-  pair: x => Array.isArray(x) && x.length === 2 && x.every(num),
-  code: x => typeof x === 'function',
-  any: x => x != null,
+  number: [num, 'a number'],
+  positive: [x => num(x) && x > 0, 'a number above 0'],
+  year: [x => num(x) && x > 1000 && x < 3000, 'a year, such as 1908'],
+  text: [x => typeof x === 'string' && x !== '', 'text'],
+  flag: [x => typeof x === 'boolean', 'true or false'],
+  pair: [x => Array.isArray(x) && x.length === 2 && x.every(num), 'two numbers, such as [30, 26]'],
+  numbers: [x => Array.isArray(x) && x.every(num), 'a list of numbers'],
+  code: [x => typeof x === 'function', 'a function'],
+  id: [x => /^[a-z][a-z0-9-]*$/.test(x), 'small letters, digits and dashes, such as "cider"'],
+  version: [x => /^\d+\.\d+\.\d+$/.test(x), 'three numbers, such as "1.0.0"'],
+  any: [x => x != null, 'there'],
 };
-// What is wrong with an entry, in words, each with the field. has(kind, id): is there such an entry?
-export function faults(kind, e, has) {
-  const shape = SHAPES[kind];
-  if (!shape) return typeof e === 'function' ? [] : [['', 'should be a function that draws']];
-  if (!e || typeof e !== 'object') return [['', 'should be an entry in { }']];
+const show = x => (typeof x === 'function' ? 'a function' : (JSON.stringify(x) ?? 'nothing'));
+
+// How far apart two words are, in letters put in, taken out, changed or swapped
+function apart(a, b) {
+  const D = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 0; j <= b.length; j++) D[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) D[i][j] = Math.min(D[i][j], D[i - 2][j - 2] + 1);
+    }
+  return D[a.length][b.length];
+}
+const last = s => s.split(':').at(-1).toLowerCase();
+/** 'Did you mean "brewery"?', or what there is, if nothing comes near. */
+export function meant(word, among, what = 'There are') {
+  const w = last(String(word));
+  const near = among
+    .map(a => [a, last(a) === w ? 0 : last(a).includes(w) || w.includes(last(a)) ? 1.5 : apart(w, last(a))])
+    .filter(([, d]) => d <= Math.max(2, w.length / 3))
+    .sort((a, b) => a[1] - b[1]);
+  if (near.length) return `Did you mean "${near[0][0]}"?`;
+  const some = among.slice(0, 12);
+  return some.length
+    ? `${what} ${some.join(', ')}${among.length > some.length ? ` and ${among.length - some.length} more` : ''}`
+    : '';
+}
+
+// What is wrong with an entry: [{ at: 'uses.aples', found, want, help }]. names(kind): all entries of a kind
+export function faults(kind, e, names) {
   const bad = [];
-  for (const k in e) if (!(k in shape)) bad.push([k, `isn't known. Known are ${Object.keys(shape).join(', ')}`]);
-  for (const [k, s] of Object.entries(shape)) {
-    const free = Array.isArray(s) ? s.includes('?') : s.endsWith('?'),
-      t = Array.isArray(s) ? s.filter(x => x !== '?') : s.replace('?', ''),
-      v = e[k];
-    if (v === undefined) {
-      if (!free) bad.push([k, `is missing. It should be ${Array.isArray(t) ? t.join(' or ') : say(t)}`]);
-    } else if (Array.isArray(t)) {
-      if (!t.includes(v)) bad.push([k, `is ${JSON.stringify(v)}. It should be ${t.join(' or ')}`]);
-    } else if (t.startsWith('of ')) {
-      for (const [id, n] of Object.entries(v || {}))
-        if (!has(t.slice(3), id)) bad.push([`${k}.${id}`, `is no entry in ${t.slice(3)}`]);
-        else if (!num(n)) bad.push([`${k}.${id}`, 'should be a number']);
-    } else if (IS[t]) {
-      if (!IS[t](v)) bad.push([k, `is ${JSON.stringify(v)}. It should be ${say(t)}`]);
-    } else if (!has(t === 'same' ? kind : t, v))
-      bad.push([k, `is ${JSON.stringify(v)}, which is no entry in ${t === 'same' ? kind : t}`]);
-  }
+  const see = (x, s, at) => {
+    const say = (found, want, help = '') => bad.push({ at, found, want, help });
+    if (Array.isArray(s)) {
+      if (!s.includes(x)) say(show(x), `one of ${s.join(', ')}`, typeof x === 'string' ? meant(x, s) : '');
+    } else if (typeof s === 'string' && IS[s]) {
+      if (!IS[s][0](x)) say(show(x), IS[s][1], num(+x) && typeof x === 'string' ? 'Write it without the quotes' : '');
+    } else if (typeof s === 'string') {
+      const kinds = s === 'same' ? [kind] : s.split('|');
+      const all = kinds.flatMap(names);
+      if (!all.includes(x)) say(show(x), `the name of an entry in ${kinds.join(' or ')}`, meant(x, all));
+    } else if (s['[]']) {
+      if (!Array.isArray(x)) say(show(x), 'a list in [ ]');
+      else x.forEach((y, i) => see(y, s['[]'], `${at}[${i}]`));
+    } else if (s['#']) {
+      if (!x || typeof x !== 'object' || Array.isArray(x))
+        say(show(x), `a number for each of some ${s['#']}, such as { "coal": 0.2 }`);
+      else
+        for (const [id, n] of Object.entries(x)) {
+          const all = names(s['#']);
+          if (!all.includes(id))
+            bad.push({
+              at: `${at}.${id}`,
+              found: show(id),
+              want: `the name of an entry in ${s['#']}`,
+              help: meant(id, all),
+            });
+          else if (!num(n) || n < 0) bad.push({ at: `${at}.${id}`, found: show(n), want: 'a number', help: '' });
+        }
+    } else {
+      if (!x || typeof x !== 'object' || Array.isArray(x)) return say(show(x), 'an entry in { }');
+      const fields = Object.keys(s);
+      const known = fields.map(f => f.replace('?', ''));
+      const path = k => (at ? `${at}.${k}` : k);
+      for (const k in x)
+        if (!known.includes('*') && !known.includes(k))
+          bad.push({ at: path(k), found: `a field "${k}"`, want: `one of ${known.join(', ')}`, help: meant(k, known) });
+      for (const f of fields) {
+        const k = f.replace('?', '');
+        if (k === '*') for (const j in x) see(x[j], s[f], path(j));
+        else if (x[k] !== undefined) see(x[k], s[f], path(k));
+        else if (!f.endsWith('?')) bad.push({ at: path(k), found: 'nothing', want: wants(s[f]), help: '' });
+      }
+    }
+  };
+  see(e, kind === 'pack' ? MANIFEST : SHAPES[kind], '');
   return bad;
 }
-const say = t =>
-  ({
-    number: 'a number',
-    text: 'text',
-    flag: 'true or false',
-    pair: 'two numbers in [ ]',
-    code: 'a function',
-    any: 'there',
-  })[t] || (t.startsWith('of ') ? `a number for each of some ${t.slice(3)}` : `the name of an entry in ${t}`);
+const wants = s =>
+  Array.isArray(s)
+    ? `one of ${s.join(', ')}`
+    : typeof s === 'string'
+      ? (IS[s]?.[1] ?? `the name of an entry in ${s.replace('|', ' or ')}`)
+      : s['[]']
+        ? 'a list in [ ]'
+        : s['#']
+          ? `a number for each of some ${s['#']}`
+          : 'an entry in { }';

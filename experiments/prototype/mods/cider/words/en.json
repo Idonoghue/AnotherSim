@@ -1,4 +1,7 @@
 {
+  "say": {
+    "short-of-fruit": "The fruit is very short this year. I make it {harvest:hundred} of a usual crop."
+  },
   "voices": {
     "hollis": {
       "by": "E. Hollis",
