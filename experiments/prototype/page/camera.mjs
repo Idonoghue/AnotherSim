@@ -7,6 +7,7 @@ export const LEAVE = .62, ENTER = 1.05, CLOSEST = 1.4; // LEAVE: below this the 
 const PAN = 900, TILT = [-26, 18], SQUARE = .17, AS_SEEN = .5; // below SQUARE pixels a metre the sheet lies north up, above AS_SEEN as the town was last seen
 const northOf = turn => Math.round((turn + .25) / 4) * 4 - .25; // the turn nearest to this one that has north at the top
 
+const BESIDE = 332; // pixels the place's name, the layers and the notices take up on the left
 export class Camera {
   // hooks: { size() -> [w, h], bounds, leave(x, y, ppm), enter(x, y, ppm, px, py) -> bool, click(px, py), hover(px, py), stir() }
   constructor(el, hooks) {
@@ -40,7 +41,7 @@ export class Camera {
   over(p) { return this.mode === 'map' && this.want.ppm > AS_SEEN && Math.hypot(Math.max(p.at[0] - this.flat[0], 0, this.flat[0] - p.at[0] - p.W), Math.max(p.at[1] - this.flat[1], 0, this.flat[1] - p.at[1] - p.D)) < 800; }
 
   slide(dx, dy) { if (!dx && !dy) return; if (this.mode === 'map') { const [r, f] = this.axes, u = dx / this.ppm, v = dy / this.ppm; this.flat = [this.flat[0] - r[0] * u + f[0] * v, this.flat[1] - r[1] * u + f[1] * v]; this.hold(); } else this.view?.slide(dx, dy); this.dirty = true; }
-  hold() { const [w, h] = this.size(), b = this.hooks.bounds, [r] = this.axes, near = this.near(this.ppm), U = w / 2 / this.ppm, V = h / 2 / this.ppm, u = (Math.abs(r[0]) * U + Math.abs(r[1]) * V) * (1 - near), v = (Math.abs(r[1]) * U + Math.abs(r[0]) * V) * (1 - near); /* close to, any spot of the sheet may lie in the middle, as in 3D */ this.flat = [u * 2 > b[2] - b[0] ? (b[0] + b[2]) / 2 : clamp(this.flat[0], b[0] + u, b[2] - u), v * 2 > b[3] - b[1] ? (b[1] + b[3]) / 2 : clamp(this.flat[1], b[1] + v, b[3] - v)]; }
+  hold() { const [w, h] = this.size(), b = this.hooks.bounds, [r] = this.axes, near = this.near(this.ppm), U = w / 2 / this.ppm, V = h / 2 / this.ppm, u = (Math.abs(r[0]) * U + Math.abs(r[1]) * V) * (1 - near), v = (Math.abs(r[1]) * U + Math.abs(r[0]) * V) * (1 - near); /* close to, any spot of the sheet may lie in the middle, as in 3D */ const left = u - (b[2] - b[0]) / 2, aside = clamp(BESIDE / this.ppm - left, 0, left); /* where there is room, the whole sheet lies clear of the slips on the left */ this.flat = [u * 2 > b[2] - b[0] ? (b[0] + b[2]) / 2 - aside : clamp(this.flat[0], b[0] + u, b[2] - u), v * 2 > b[3] - b[1] ? (b[1] + b[3]) / 2 : clamp(this.flat[1], b[1] + v, b[3] - v)]; }
   spot() { if (this.mode === 'map') return { x: this.flat[0], y: this.flat[1], ppm: this.ppm }; const l = this.view.look(); return l; }
   toFlat(px, py) { const [w, h] = this.size(), [r, f] = this.axes, u = (px - w / 2) / this.ppm, v = (h / 2 - py) / this.ppm; return [this.flat[0] + r[0] * u + f[0] * v, this.flat[1] + r[1] * u + f[1] * v]; }
   toScreen(x, y) { const [w, h] = this.size(), [r, f] = this.axes, a = x - this.flat[0], b = y - this.flat[1]; return [w / 2 + (a * r[0] + b * r[1]) * this.ppm, h / 2 - (a * f[0] + b * f[1]) * this.ppm]; }
