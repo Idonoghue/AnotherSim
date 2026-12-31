@@ -8,6 +8,7 @@
 // Each kind of machine keeps its own, because powers, logarithms and sines differ between them in the last digit, and after a month so does everything.
 // Where there is nothing for this machine yet, check compares with another's and says so; it then fails only if `maths` agrees and something else does not.
 // The words of the first player stand there as text (words.txt), so a changed letter can be read. Those of the others are hashes.
+// The pictures themselves stay on this machine (out/golden/pictures); in the list are their hashes and the average colours of their tiles. See golden/pictures.mjs.
 // The jobs run side by side in processes of their own, JOBS=<n> at a time. The pictures go through gpu.mjs. PLAYED=<a folder of saved games>: see cold-test.mjs.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -46,7 +47,10 @@ const lines = f => fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(l => l && !l
 const run = (name, script, args) => new Promise(done => {
   const job = [path.join(import.meta.dirname, 'golden', script + '.mjs'), ...args];
   const gpu = script === 'pictures';
-  if (gpu) whilePlaying();
+  if (gpu) {
+    job.push(what);
+    whilePlaying();
+  }
   const t = Date.now();
   const p = spawn(process.execPath, gpu ? [path.join(PROTO, 'gpu.mjs'), process.execPath, ...job] : job, { cwd: PROTO, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
   const text = [];
@@ -72,6 +76,7 @@ await Promise.all(Array.from({ length: MANY }, async () => {
     results.push(await run(name, script, args));
   }
 }));
+if (parts.includes('pictures')) await (await import('./golden/drawn.mjs')).drawn();
 if (parts.includes('pictures')) for (const [name, script, ...args] of JOBS.pictures) results.push(await run(name, script, args));
 
 // ---- Writing it down, or comparing
@@ -87,6 +92,34 @@ const compare = (old, now) => { // the first lines that differ, by name where th
     if (out.length < 6) out.push(`    line ${i + 1}\n      was ${(old[i] ?? '(nothing)').slice(0, 300)}\n      now ${(now[i] ?? '(nothing)').slice(0, 300)}`);
   }
   return { n, out };
+};
+// Of a view: equal if every pixel is. One that differs between two runs of the same code (`unsteady`) may, as long as no tile of it has another colour.
+// So may the views from afar: they come out in more than one way, a few pixels in a hundred apart, by the order in which the country arrives (SPEED-REPORT.md)
+const NEAR = 3;
+const AFAR = /-1\.4px-/;
+const comparePictures = (old, now) => {
+  const cut = l => {
+    const m = l.match(/^view (\S+) (\S+) \| (.*?) \| (.*)$/);
+    return m ? { name: m[1], hash: m[2], how: m[3], tiles: m[4].split(' ') } : null;
+  };
+  const rest = L => L.filter(l => !cut(l));
+  const d = compare(rest(old), rest(now));
+  const was = new Map(old.map(cut).filter(Boolean).map(v => [v.name, v]));
+  const is = new Map(now.map(cut).filter(Boolean).map(v => [v.name, v]));
+  const steps = (a, b) => Math.max(...[0, 2, 4].map(i => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16))));
+  d.said = [];
+  for (const name of new Set([...was.keys(), ...is.keys()])) {
+    const [a, b] = [was.get(name), is.get(name)];
+    if (a && b && a.hash === b.hash) continue;
+    const far = a && b ? Math.max(...a.tiles.map((t, i) => steps(t, b.tiles[i]))) : 255;
+    if ((a?.how.startsWith('unsteady') || (a && AFAR.test(name))) && far <= NEAR) {
+      d.said.push(`    ${name} is one that doesn't always come out the same${a.how === 'steady' ? '' : ` (${a.how.slice(9)})`}; now it ${b.how}`);
+      continue;
+    }
+    d.n++;
+    d.out.push(`    ${name}: ${!a ? 'new' : !b ? 'gone' : `${b.how}; the tile that changed most, by ${far} of 255`}`);
+  }
+  return d;
 };
 for (const { name, code, err, s } of results) {
   const now = path.join(NOW, name + '.txt');
@@ -111,7 +144,11 @@ for (const { name, code, err, s } of results) {
       console.log(`${n}: nothing was ever written down. Record it first`);
       continue;
     }
-    const d = compare(lines(other ? path.join(ALL, other, n + '.txt') : own), lines(f));
+    const old = other ? path.join(ALL, other, n + '.txt') : own;
+    const d = (n === 'pictures' ? comparePictures : compare)(lines(old), lines(f));
+    const card = [old, f].map(x => fs.readFileSync(x, 'utf8').match(/^# taken with (.*)/m)?.[1].trim());
+    if (card[0] !== card[1]) console.log(`${n}: written down with ${card[0]}, now with ${card[1]}`);
+    if (d.said?.length) console.log(d.said.join('\n'));
     if (!d.n) {
       console.log(`${n}: the same${other ? `, as on ${other}` : ''} (${lines(f).length} lines, ${s} s)`);
       continue;
