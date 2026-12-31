@@ -2,18 +2,8 @@
 // heaps in the yard. Street along y = 0, everything inside 0..W by 0..D, metres. X() turns the plan about for every
 // second press.
 const LOOKS = {
-  stone: {
-    wall: 'stone',
-    hex: [0xa09684, 0x948c80],
-    slate: [0x545860, 0x585c5c],
-    trim: [0xbcb09c],
-  },
-  brick: {
-    wall: 'brick',
-    hex: [0x94543e, 0x8c4c3a],
-    slate: [0x8a4c36, 0x945640],
-    trim: [0xb0a48e],
-  },
+  stone: { wall: 'stone', hex: [0xa09684, 0x948c80], slate: [0x545860, 0x585c5c], trim: [0xbcb09c] },
+  brick: { wall: 'brick', hex: [0x94543e, 0x8c4c3a], slate: [0x8a4c36, 0x945640], trim: [0xb0a48e] },
 };
 
 /** @type {import('../../../contracts').Drawing} */

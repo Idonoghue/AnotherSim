@@ -363,14 +363,14 @@ If the game is meant to change, say so in the commit and write the new state dow
 |---|---|---|
 | `shared` | Geometry, chance: `planning/geo`, `buildings/core`, `buildings/parcels`, `world/shape` | nothing |
 | `contracts` | `contracts/`: types and nothing that runs. Its `README.md` says what each is for | nothing |
-| `core` | `record.mjs`; `core/`, a trial that the game doesn't use yet: the loader of packs, words, saves, events, and sums that are the same on every machine | shared |
+| `core` | `record.mjs`; `core/`, a trial that the game doesn't use yet: the loader of packs, words, saves, events, time (what is made anew in which year), and sums that are the same on every machine | shared |
 | `rules` | `sim/`, most of `trade/` | core, shared |
 | `land` | Most of `world/`, `planning/` | core, shared |
 | `models` | `raise.mjs`, most of `buildings/` | core, shared |
 | `picture` | `view/`, `life/`, the drawings (`world/bake`, `scape`, `things`, `far`), shaders in `buildings/` | models, land, core, shared |
 | `ui` | `page/`, the panels in `trade/` | picture, core, shared |
 | `pack` | `kits/`, the goods list, the region, everything people write | models, core, shared |
-| `mod` | `mods/`: three mods. How to write one: `mods/AGENTS.md` | its own files, and no other mod's |
+| `mod` | `mods/`: five mods. How to write one: `mods/AGENTS.md` | its own files, and no other mod's |
 | `trial` | `packs/base-1904/`: pieces of the game in the contracts' form, wrapped round the code of today. Nobody imports it but the tools | everything but hosts and tools |
 | `hosts` | `page/serve`, `page/prepare`, the saves and the server's life in `page/start/` | everything but tools |
 | `tools` | `tools/`, tests, checks, sheets to look at | everything, and nobody imports them |

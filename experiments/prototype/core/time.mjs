@@ -211,7 +211,12 @@ export function begin(G, w, how) {
   const all = x => (typeof x === 'number' ? Object.fromEntries(strandsOf(G).map(s => [s, x])) : (x ?? {}));
   if (how.on && how.on !== HISTORY) table(w).path = [{ on: how.on, began: months(w), year: how.year ?? 0, lost: {} }];
   for (const [s, y] of Object.entries(all(how.behind))) table(w).path.at(-1).lost[s] = y * 12;
-  for (const [s, y] of Object.entries(all(how.frozen))) bend(G, w, 'scenario', { at: y, strands: [s] });
+  for (const [s, y] of Object.entries(all(how.frozen))) {
+    const now = table(w).path.at(-1);
+    // it stopped before today
+    now.lost[s] = (now.lost[s] ?? 0) + Math.max(0, Math.round((reached(w, now, s) - y) * 12));
+    bend(G, w, 'scenario', { at: y, strands: [s] });
+  }
 }
 
 // ---- What can be had

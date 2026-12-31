@@ -8,6 +8,7 @@ AnotherSim is a region simulator: Marrable and five smaller places in England, f
 node tools/mod.mjs list                     what there is to look up. Look before you invent a name
 node tools/mod.mjs show trades/brewery      one entry in full
 node tools/mod.mjs check mods/yours         tells you everything a program can see. Run it early and often
+node tools/mod.mjs years mods/yours         what is chosen in which years
 node tools/mod.mjs picture mods/yours shed  a picture of one kit
 ```
 
@@ -25,7 +26,9 @@ Run them from `experiments/prototype`.
 |---|---|---|
 | A new thing to make and sell | `goods` and `trades` in `pack.json`, and an `owners` entry with `works`, or nobody will make it | cider |
 | Something grown | `land`, with a `field` that the record knows (`list world fields`: `kind`) | cider |
-| A building | `kits`: `{ "like": "kiln" }` takes everything from another, drawing too. Otherwise a card and `drawings/<name>.mjs` | cider |
+| A building | `kits`: `{ "like": "kiln" }` takes everything from another, drawing too. With `styles` it gets other numbers: walls, colours, storeys, gardens (`list family terrace`). Otherwise a card and `drawings/<name>.mjs` | skelder-1930, cider |
+| Something of another time: a surface, a form, a wording | an entry with `years`, `for` a job (`list jobs`) | tar-roads |
+| The world takes another turn | `timelines`, and an event with `parents` that `does` it | great-break |
 | Somebody writes to us when something is so | `events/<name>.mjs` with `from`; the writer in `owners`; the sentence and the voice in `words/en.json` | cider |
 | A line in the news | the same without `from` | |
 | An owner with a voice for business | `voices` in `words/en.json` (`list reasons`, `list facts`) | cider |
@@ -49,6 +52,17 @@ mods/yours/
 - First line of a script, for the types: `/** @type {import('../../../contracts').Layer} */`. The check goes by it.
 - Code is handed all it needs: `world` (the tables, to read) and `game` (questions, and for steps and acts deeds). `list game`, `list world`.
 - A script may import your own files only.
+
+## Time
+
+Everything has its years, and nothing changes overnight. `"years": { "from": 1908, "usual": 1925 }` means: from 1908 somebody who makes one anew may choose it, by 1925 most do. A road gets tar when it is next laid, a house its new look when it is next built. What stands stays.
+
+- `from` alone is enough. `fading` and `until` are for what goes out. Prices, work and what people buy may go with the years: `{ "1908": 420, "1930": 190 }`.
+- The years are those of the state of the art, which can be frozen or held up. Never compare `game.year` with a year of your own: ask `game.art('building')`.
+- Name what a thing can't be made without: `"needs": ["glass"]`. If trade is cut off, people make do with something else.
+- An entry belongs to history unless it says `"timeline": "yours"`. Then its years count from the day that timeline began. An event that turns the game to it has to say from which: `"parents": ["history"]`.
+- A sentence may have later wordings: `"rain": [{ "say": "..." }, { "say": "...", "years": { "from": 1925 } }]`.
+- The check plays 1890 to 1960, with trade cut off for ten years as well, and every timeline of yours. **Read the table**: is your entry chosen as often and as early as you meant, and does it leave a job with nothing to choose?
 
 ## What goes wrong although it passes
 
@@ -89,6 +103,7 @@ mods/yours/
 - Street along y = 0, inside 0..W by 0..D, which vary by a quarter either way: place things by W and D, not by fixed metres. `X()` and `R2()` turn the plan about for every second building.
 - The user can't bear anything that looks low-poly. Every surface wider than 10 cm has a material with grain (`list materials`); `plain` doesn't. Heaps are heaps, roofs end in eaves, nothing is exactly regular, and an idle works looks idle.
 - Dull the colours: a red apple is `0x6a2c1e`, not `0xff0000`.
+- A drawing isn't told what year it is, only how long the building has stood (`st.years`) and in which style it was built.
 - Then look at the picture beside the cottage. If yours looks like a toy next to it, it isn't done.
 
 **Chance and sums**

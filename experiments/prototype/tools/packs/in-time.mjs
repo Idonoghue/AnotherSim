@@ -312,10 +312,14 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
           mine = { ...G, events: Object.fromEntries(Object.entries(G.events).filter(([k]) => k.includes(':'))) };
         x.econ = { news: [] };
         const g = door(x, G);
+        let told = 0;
         for (; x.t < 720; x.t++) {
-          events(x, g, mine);
+          told += events(x, g, mine).length;
           T.tick(G, x);
         }
+        // Whoever has no turn is not told of either
+        if (told !== (x.time?.path.length ?? 1) - 1)
+          throw Error(`${told} told, and the path is ${JSON.stringify(x.time?.path)}`);
         return (x.time?.path ?? [{ on: 'history' }]).map(q => short(q.on)).join(' > ');
       });
     };
@@ -335,6 +339,22 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
       ash,
       turn('elm', ['history'], { from: 1910, usual: 1911 }),
       p => p.split(' > ').length === 2,
+    );
+  }
+  {
+    // What was to come in two years, and a freeze, when the world turns another way in the meantime
+    const x = day(1904);
+    T.bend(BREAK, x, 'late', { in: 24, divert: 'great-break:salvage' }, ['history']);
+    T.bend(BREAK, x, 'player', { at: 1905, strands: ['streets'] });
+    T.bend(BREAK, x, 'player', { at: 1912, strands: ['goods'] });
+    for (; x.t < 18; x.t++) T.tick(BREAK, x);
+    const G = { ...BREAK, timelines: { ...BREAK.timelines, other: {} } };
+    T.divert(G, x, 'other');
+    for (; x.t < 18 + 24; x.t++) T.tick(G, x);
+    alike(
+      'a turn that was still to come from history has no effect on another timeline, and a frozen strand stays frozen there',
+      [x.time.path.map(q => q.on), T.art(G, x, 'streets'), T.art(G, x, 'goods')],
+      [['history', 'other'], 0, 2],
     );
   }
   {
@@ -362,6 +382,72 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
       'diverted in 1940 there are motor bodies to live in',
       (late.chosen['great-break:motor-body house'] || []).length > 5,
     );
+    // How a scenario may begin, and what a timeline leaves behind
+    const own = load([
+      base,
+      {
+        manifest: {
+          id: 'own',
+          name: 'own',
+          version: '1.0.0',
+          needs: { base: '1' },
+          timelines: { moon: { alone: true }, isle: { carries: ['streets'], strands: { paper: null, speech: 5 } } },
+          surfaces: {
+            glass: { timeline: 'moon', for: ['road'], look: { pattern: 'flags', colour: '#445566' } },
+            shell: {
+              timeline: 'any',
+              years: { from: 1950, usual: 1950 },
+              for: ['path'],
+              look: { pattern: 'macadam', colour: '#c8c0b0' },
+            },
+          },
+        },
+        scripts: {},
+        words: {},
+      },
+    ]);
+    const m = day(1904),
+      i = day(1904),
+      f = day(1930);
+    T.begin(own, m, { on: 'own:moon', year: 30, behind: { streets: 4 } });
+    T.divert(own, i, 'own:isle');
+    const z = day(1904);
+    T.divert(own, z, 'own:moon');
+    i.t = 48;
+    const four = T.shows(own, i, 'speech');
+    i.t = 120;
+    T.begin(own, f, { frozen: { building: 1912 } });
+    T.tick(own, f);
+    f.t++;
+    alike(
+      'a scenario on a timeline of its own, one that is behind, one frozen; what is carried over, and what shows later or never',
+      [
+        [
+          T.on(m),
+          T.art(own, m, 'goods'),
+          T.art(own, m, 'streets'),
+          T.choose(own, m, 'road', 'x')?.id,
+          T.choose(own, m, 'lamp', 'x'),
+        ],
+        [T.choose(own, i, 'road', 'x')?.id, T.choose(own, i, 'lamp', 'x')?.id, T.choose(own, i, 'home', 'x')],
+        T.choose(own, z, 'lamp', 'x'),
+        [four, T.shows(own, i, 'speech'), T.shows(own, i, 'paper'), T.art(own, i, 'paper'), T.art(own, i, 'speech')],
+        [T.art(own, f, 'building'), +T.art(own, f, 'goods').toFixed(2)],
+        [
+          'own:shell' === T.choose(own, day(1951), 'path', 'y7')?.id ||
+            'own:shell' === T.choose(own, day(1951), 'path', 'y8')?.id,
+          T.choose(own, day(1949), 'path', 'y7')?.id,
+        ],
+      ],
+      [
+        ['own:moon', 30, 26, 'own:glass', null],
+        ['gravel', 'gas', null],
+        null,
+        ['history', 'own:isle', 'history', 1904, 10],
+        [1912, 1930.08],
+        [true, 'earth'],
+      ],
+    );
     // Real history can go on where it was left
     const x = day(1912);
     T.divert(BREAK, x, 'great-break:salvage');
@@ -372,6 +458,10 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
       [back, T.art(BREAK, x, 'goods'), Math.floor(T.calendar(x))],
       [true, 1912, 1937],
     );
+    const rubble = () => +T.stands(BREAK, x, 'streets', BREAK.surfaces['great-break:rubble']).w.toFixed(2);
+    const goes = [rubble()];
+    for (const t of [360, 600]) goes.push(((x.t = t), rubble()));
+    alike('and what was learnt on the way round goes out by and by', goes, [1, 0.67, 0.04]);
   }
 
   // ---- Does the check find what it is for?

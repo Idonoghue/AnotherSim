@@ -152,7 +152,7 @@ export interface Deed {
   year?: number;
 }
 
-/** How a scenario begins: { "frozen": 1912 }, or { "frozen": { "building": 1912 } }, or a world that is behind; or on
+/** How a scenario begins: { "frozen": 1912 }, which may lie before the day it begins or after it, or { "frozen": { "building": 1912 } }, or a world that is behind; or on
  *  another timeline, in a year of its own: { "on": "salvage", "year": 30 }. */
 export interface TimeAtStart {
   on?: Id;
