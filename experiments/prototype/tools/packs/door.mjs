@@ -123,6 +123,10 @@ export function door(w, game) {
     },
     strands: T.strandsOf(game),
     has: good => T.can(game, w, good),
+    told: id => {
+      if (!game.events[id]) throw Error(`game.told: there is no event "${id}". ${meant(id, Object.keys(game.events))}`);
+      return w.events?.[`${id}|told`]?.[0] ?? null;
+    },
     choose: (job, thing, o) => T.choose(game, w, job, thing, o)?.id ?? null,
     bend: (by, deed) => T.bend(game, w, by, deed),
     unbend: by => T.unbend(w, by),

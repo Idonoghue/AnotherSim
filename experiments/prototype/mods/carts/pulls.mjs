@@ -69,7 +69,6 @@ export function pulls(world, game) {
         pull = sound + (mud - sound) * wear + up;
       return {
         street: s,
-        plots: on[s.id] || [],
         pull,
         tone: pull >= WORST ? 'worst' : pull >= HEAVY ? 'heavy' : 'easy',
         name: s.name || whereabouts(s.pts, world.places[s.place].centre),

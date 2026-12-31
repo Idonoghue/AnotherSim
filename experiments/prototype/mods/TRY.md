@@ -1,6 +1,6 @@
 # Three requests, to try the guide with
 
-One each for an agent that has never seen the game. It gets `mods/AGENTS.md`, `contracts/`, the mods here and the command `tools/mod.mjs`. It doesn't get the game's source, nor this file: the answers are below. Give it the line and nothing more. Take the mod that answers it out of the folder first, for `pottery`, `vicar` and `concrete` are the answers of the first round to 1, 2 and 7.
+One each for an agent that has never seen the game. It gets `mods/AGENTS.md`, `contracts/`, the mods here and the command `tools/mod.mjs`. It doesn't get the game's source, nor this file: the answers are below. Give it the line and nothing more. Take the mod that answers it out of the folder first, for all these are answered there: 1 by `pottery`, 2 by `vicar`, 3 by `carts`, 7 by `concrete`, 9 by `saddler`, 10 by `no-railway`.
 
 1. **Add a pottery that needs clay and coal.**
 2. **I want a letter from the vicar when a school has been shut for a year.**
@@ -13,7 +13,7 @@ Spare ones, if the first three go too well:
 6. What if coal had been twice as dear?
 7. From about 1920 streets should be laid with concrete.
 
-For the second round:
+For the second round, of which 8 and 11 are left:
 
 8. New villas should have red tiles and white walls from about 1906.
 9. A saddler who goes out of business as motors come in.

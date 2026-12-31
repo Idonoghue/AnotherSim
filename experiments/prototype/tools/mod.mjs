@@ -2,7 +2,8 @@
 // says. Run it from experiments/prototype or from the top folder.
 //   node tools/mod.mjs check mods/cider       everything a program can see of a mod, in under a minute. Exit 1 if
 //                                             something is wrong. `quick` leaves out the ten years. With two or
-//                                             more mods it plays them together
+//                                             more mods it plays them together. --from 1912 --years 15 begins
+//                                             the games in that year and plays so many
 //   node tools/mod.mjs list                   what there is to look up: goods, trades, kits, facts, tools, tables...
 //   node tools/mod.mjs show trades/brewery    one entry in full, as it would stand in pack.json
 //   node tools/mod.mjs years mods/great-break 1912 1940      only the years, with its timelines branching off in these
@@ -29,14 +30,33 @@ if (base.faults.length) {
 }
 const folder = d => [d, path.join(PROTO, d), path.join(PROTO, 'mods', d)].find(f => fs.existsSync(f)) ?? d;
 
+const flag = name => {
+  const i = rest.indexOf(`--${name}`);
+  if (i < 0) return undefined;
+  if (!(+rest[i + 1] > 0)) {
+    console.log(`--${name} wants a number: --${name} ${name === 'from' ? 1912 : 15}`);
+    process.exit(2);
+  }
+  return +rest[i + 1];
+};
+for (const a of rest.filter(a => /^--/.test(a) && !['--from', '--years'].includes(a))) {
+  console.log(`There is no ${a}. ${meant(a, ['--from', '--years'])}`);
+  process.exit(2);
+}
+
 if (what === 'check')
   await (
     await import('./packs/check.mjs')
-  ).check([...new Set(rest.filter(a => a !== 'quick').map(folder))], {
-    base,
-    quick: rest.includes('quick'),
-    folder: id => rest.find(a => path.basename(a) === id) ?? `mods/${id}`,
-  });
+  ).check(
+    [...new Set(rest.filter((a, i) => a !== 'quick' && !/^--/.test(a) && !/^--/.test(rest[i - 1] ?? '')).map(folder))],
+    {
+      base,
+      quick: rest.includes('quick'),
+      from: flag('from'),
+      years: flag('years'),
+      folder: id => rest.find(a => path.basename(a) === id) ?? `mods/${id}`,
+    },
+  );
 else if (what === 'list')
   await (await import('./packs/list.mjs')).list(rest[0], rest.slice(1).join(' '), load([base], { scenario: '1904' }));
 else if (what === 'show') await show(rest.join(' '));
@@ -47,7 +67,7 @@ else {
     fs
       .readFileSync(import.meta.filename, 'utf8')
       .split('\n')
-      .filter((l, i) => i < 16 && l.startsWith('//'))
+      .filter((l, i) => i < 18 && l.startsWith('//'))
       .map(l => l.slice(3))
       .join('\n'),
   );

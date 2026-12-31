@@ -107,11 +107,16 @@ export interface Street extends MayGo {
   w: number;
   walk: number;
   surface: string;
+  /** 0 sound, 1 mud. In a street of a town it never moves before step 4. If it is part of a road (`road`), the road's
+   *  own wear is the true one, and that does. */
   wear: number;
   made?: import('./time').Made;
   pts: number[][];
   name?: string;
+  /** The road between two towns that it is a part of. */
   road?: Id;
+  /** Out in the fields and no part of the town. */
+  far?: boolean;
   bridge?: object;
 }
 export type Use = 'home' | 'shop' | 'inn' | 'works' | 'farm' | 'civic' | 'open';
@@ -133,6 +138,7 @@ export interface Plot extends MayGo {
   rough?: boolean;
   price?: number;
   lease?: { to: Id; until: number; bargain?: Id };
+  /** Out in the fields and no part of the town: a farmyard. */
   far?: boolean;
   farm?: Id;
 }
@@ -277,6 +283,9 @@ export interface Econ {
   brought: Goods;
   sent: Goods;
   moved: { [way: string]: number };
+  /** Pounds to cart a tonne from each place to the gate this month, by the roads there are, how worn they are and the
+   *  season. Loading at the station and what the railway asks come on top, some 7 shillings. */
+  haulNow: { [place: Id]: number };
   /** Every payment of this month as 'from>to>what': pounds. */
   flows: { [way: string]: number };
   loans: Loan[];

@@ -190,7 +190,9 @@ pour.settle = (G, w, id) => {
   if (!t) return { why: 'a use of land for a works: not tried' };
   const found = o.works.place ? { place: o.works.place, why: 'as it says', tonnes: Infinity } : placeFor(G, w, t),
     { place } = found,
-    size = o.works.size ?? Math.max(1, Math.round(Math.min(t.hands / t.work, found.tonnes)));
+    // Whole tonnes, but for somebody who makes a few hundredweight
+    most = Math.min(at(t.hands, 1904) / at(t.work, 1904), found.tonnes),
+    size = o.works.size ?? (most >= 3 ? Math.round(most) : +most.toPrecision(2));
   if (!w.places[place]) return { why: `there is no place ${place} in this region` };
   let p = R.plotsIn(w, place).find(p => !p.building && p.use === 'works' && fits(t.kit, p.poly, p.street));
   if (!p) {

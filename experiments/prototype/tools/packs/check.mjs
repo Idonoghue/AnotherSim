@@ -27,7 +27,8 @@ const INSTEAD = {
   name: 'Give the id as a fact, and put {place:name} into the sentence',
 };
 
-export async function check(dirs, { base, quick, folder }) {
+// from: the year in which the games begin, if it isn't to be found out. years: how long they last
+export async function check(dirs, { base, quick, folder, from, years = 10 }) {
   const T0 = performance.now();
   let wrong = 0;
   let look = 0;
@@ -127,7 +128,7 @@ export async function check(dirs, { base, quick, folder }) {
   }
 
   // ---- 4. What it says, by the numbers
-  const { sums } = await import('./sums-of.mjs');
+  const { sums, tonnes } = await import('./sums-of.mjs');
   if (mine.goods.length + mine.trades.length + mine.land.length + mine.surfaces.length) {
     // In a scenario of its own, by its wages and its people
     const S = scenario && G.scenarios[scenario];
@@ -183,7 +184,7 @@ export async function check(dirs, { base, quick, folder }) {
   }
   if (quick) return end();
 
-  // ---- 7. Ten years with it and without
+  // ---- 7. Ten years with it and without, or as many as are asked for
   const { play, figures, broken, reckoned, FATES } = await import('./economy.mjs');
   const counts = ECONOMY.flatMap(k => mine[k].map(e => [k, e]));
   const touches = Object.keys(G.changed).some(k => /^(goods|trades|land)\/|^kits\/.*\.(size|cost|homes)/.test(k));
@@ -191,15 +192,20 @@ export async function check(dirs, { base, quick, folder }) {
   const economic = counts.length + rules > 0 || touches;
   // The year in which most of it is there, unless it has a beginning of its own, which is played further down
   const there = y => counts.reduce((s, [k, e]) => s + (inHistory(G[k][e]) ? weight(G[k][e].years, y).w : 0), 0);
-  const year = scenario
-    ? 1904
-    : [
-        1904,
-        ...counts.map(([k, e]) => corners(G[k][e].years).usual).filter(y => Number.isFinite(y) && y > 1904 && y < 1961),
-      ]
-        .map(Math.ceil)
-        .sort((a, b) => a - b)
-        .reduce((a, b) => (there(b) > there(a) + 0.01 ? b : a));
+  const year = from
+    ? from
+    : scenario
+      ? 1904
+      : [
+          1904,
+          ...counts
+            .map(([k, e]) => corners(G[k][e].years).usual)
+            .filter(y => Number.isFinite(y) && y > 1904 && y < 1961),
+        ]
+          .map(Math.ceil)
+          .sort((a, b) => a - b)
+          .reduce((a, b) => (there(b) > there(a) + 0.01 ? b : a));
+  const months = years * 12;
   const absent = e => !inHistory(e) || !(weight(e.years, year).w > 0);
   // Whoever only tells and shows, or comes later, changes nothing and needs no game without it beside
   const compared =
@@ -217,17 +223,19 @@ export async function check(dirs, { base, quick, folder }) {
         `it was not played: the economy knows nothing of ${strange.join(' and ')} yet. Who builds, lays roads and prints forms doesn't go by the years before step 4. What is above is all that was tried`,
       );
     }
-    if (mine.layers.length + mine.sheets.length + mine.acts.length) with_.push(play(mod, ids, { months: 120 }));
+    if (mine.layers.length + mine.sheets.length + mine.acts.length) with_.push(play(mod, ids, { months, year }));
   } else {
-    head(`Ten years of the game, with ${together ? 'all of them' : 'it'}${compared ? ' and without' : ''}`);
+    head(
+      `${years === 10 ? 'Ten' : years} years of the game, with ${together ? 'all of them' : 'it'}${compared ? ' and without' : ''}`,
+    );
     if (scenario) plain('This is the region of 1904 with the mod switched on. Its own is played further down');
     if (year !== 1904)
       plain(
-        `Begun in March ${year}, when most of it is there. Its own prices are those of that year. All others, the wages and the people are still those of 1904`,
+        `Begun in March ${year}${from ? '' : ', when most of it is there'}. Its own prices are those of that year. All others, the wages and the people are still those of 1904`,
       );
     for (const dice of [1, 2, 3]) {
-      if (compared) without.push(play(plainG, [], { dice }));
-      with_.push(play(mod, ids, { dice, year }));
+      if (compared) without.push(play(plainG, [], { dice, months }));
+      with_.push(play(mod, ids, { dice, year, months }));
     }
   }
   for (const q of new Set(with_.flatMap(q => q.wrong))) no(q);
@@ -241,11 +249,20 @@ export async function check(dirs, { base, quick, folder }) {
       const F = with_.map(q => q.w.firms[who]);
       const year = (f, k) => f.books.slice(-12).reduce((a, b) => a + b[k], 0);
       const one = f =>
-        `${f.open ? '' : `shut in month ${f.closed}, `}${Math.round(year(f, 'out'))} tonnes and £${Math.round(year(f, 'profit'))} in the last year`;
-      const text = `${who} settles in ${with_[0].w.places[s.place].name}, ${s.why}, room for ${s.size} tonnes a month. Three games: ${F.map(one).join('; ')}`;
+        `${f.open ? '' : `shut in month ${f.closed}, `}${tonnes(year(f, 'out'))} and £${Math.round(year(f, 'profit'))} in the last year`;
+      const text = `${who} settles in ${with_[0].w.places[s.place].name}, ${s.why}, room for ${tonnes(s.size)} a month. Three games: ${F.map(one).join('; ')}`;
       const lost = F.filter(f => !f.open).length;
+      const never = F.every(f => !f.open && f.closed <= 24);
       (lost ? see : ok)(
-        `${text}${lost === 3 ? '. It never lives' : lost ? `. It shut in ${lost} of three games` : ''}`,
+        `${text}${
+          never
+            ? '. It never lives'
+            : lost
+              ? `. It shut in ${lost} of three games, after ${F.filter(f => !f.open)
+                  .map(f => (f.closed / 12).toFixed(0))
+                  .join(', ')} years. If that isn't what you want:`
+              : ''
+        }`,
       );
       // The figures, of the games in which it shut, or else of the first
       for (const [i, q] of with_.entries())
@@ -259,14 +276,14 @@ export async function check(dirs, { base, quick, folder }) {
     if (together)
       for (const p of P) {
         const alone = [1, 2, 3].map(dice =>
-          play(load([base, p], { scenario: '1904' }), [p.manifest.id], { dice, year }),
+          play(load([base, p], { scenario: '1904' }), [p.manifest.id], { dice, year, months }),
         );
         for (const [who, s] of Object.entries(alone[0].settled)) {
           if (!s?.firm) continue;
           const [a, b] = [alone, with_].map(L => L.filter(q => q.w.firms[who]?.open).length);
           const sold = L => mean(L.map(q => q.w.firms[who].books.slice(-12).reduce((s, x) => s + x.sold, 0)));
           (b < a ? see : ok)(
-            `${who} alone lives through ${a} of three games and sells ${num(sold(alone))} tonnes in the last year; beside the others ${b}, and ${num(sold(with_))}`,
+            `${who} alone lives through ${a} of three games and sells ${tonnes(sold(alone))} in the last year; beside the others ${b}, and ${tonnes(sold(with_))}`,
           );
         }
       }
@@ -367,11 +384,14 @@ export async function check(dirs, { base, quick, folder }) {
       }
     }
   }
+  const trials = [];
   for (const e of mine.events.filter(e => mod.events[e].does?.some(d => d.short))) {
     head(`Were ${short(e)} to come in the third year, in the real economy`);
-    const q = broken(mod, e.split(':')[0], e);
+    if (together) plain(`Played with ${ids.join(' and ')}, beside a game with neither`);
+    const q = broken(mod, plainG, ids, e, { year });
     for (const x of q.wrong) no(x);
     for (const l of q.lines) plain(l);
+    trials.push(...q.told.map(x => ({ ...x, in: `the trial in which ${short(e)} comes in the third year` })));
   }
 
   // ---- Its own region
@@ -441,6 +461,7 @@ export async function check(dirs, { base, quick, folder }) {
       );
       for (const x of q.wrong) no(`${x} (${fate})`);
     }
+    told.push(...trials);
     for (const e of mine.events) {
       const E = mod.events[e];
       let L = told.filter(q => q.event === e);
@@ -450,14 +471,22 @@ export async function check(dirs, { base, quick, folder }) {
         see(`${e}: ${E.from} has no voice in words/en.json, so the letter has no greeting and no signature`);
       const f = L[0];
       const often = with_.map(q => q.told.filter(x => x.event === e).length);
-      if (!f)
+      if (!f) {
+        const { from: first } = corners(E.years);
+        const end = year + years;
         see(
-          `${e} was never told: not in three games of ten years, not when we cannot pay anybody, not in a long slump, nor in the years. Is when() ever true?`,
+          `${e} was never told: not in three games from March ${year} to February ${end}, nor in one in which we cannot pay anybody, nor in a long slump. ${
+            Number.isFinite(first) && first >= end && inHistory(E)
+              ? `Its years begin in ${first}. Try: node tools/mod.mjs check ${dirs.join(' ')} --from ${first - 3} --years ${years}`
+              : E.when
+                ? 'Is when() ever true in those years? If it waits for something that a step of yours does, look whether the step does it'
+                : 'Is its chance very small, or do its years lie elsewhere?'
+          }`,
         );
-      else
+      } else
         ok(
           f.in
-            ? `${e}: told ${often.join(', ')} times in three games of ten years; first in month ${f.t} of ${f.in}`
+            ? `${e}: told ${often.join(', ')} times in three games of ${years} years; first in month ${f.t} of ${f.in}`
             : `${e}: told only when the years were played quickly; first in the year ${Math.floor(f.year)} of ${short(f.on)}`,
         );
       for (const x of L) {
@@ -506,7 +535,7 @@ export async function check(dirs, { base, quick, folder }) {
         plain(
           own.length
             ? `${v} wrote ${own.length} unasked in three games. The first, in month ${own[0].t}: ${own[0].text.replaceAll('\n', ' / ')}`
-            : `${v} never wrote unasked in three games of ten years`,
+            : `${v} never wrote unasked in three games of ${years} years`,
         );
         if (firm && !firm.open)
           plain(

@@ -25,22 +25,25 @@ import type { Facts } from './words';
 import type { Id, World } from './world';
 
 /** Say one of after, before and instead. If two mods want to stand instead of the same step, the later one does, and
- *  the game says so. */
+ *  the game says so. Until step 4 only `hire` can be replaced, and every other step of a mod runs after `letters`, one
+ *  after the other. */
 export interface Step {
   after?: Id;
   before?: Id;
   instead?: Id;
-  /** Tables it writes to: 'firms', 'econ.at', 'mods.mine'. A test fails if it writes to any other. */
+  /** Tables it writes to: 'firms', 'econ.at', and for your own 'mods.<id of your mod>' or only 'mods'. Whatever
+   *  game.pay() moves counts too. A test fails if it writes to any other. */
   writes: string[];
   run(world: World, month: Month, game: Game): void;
 }
 
 /** What one step leaves for the next. It is gone when the month is over, and never saved. */
 export interface Month {
-  /** People and homes in each place, counted from the record. */
+  /** People and homes in each place, counted from the record at the beginning of the step. */
   places: { [place: Id]: { people: number; homes: number; lived: number } };
   /** Between any two places: kilometres, and pounds to cart a tonne. */
   ways: { [from: Id]: { [to: Id]: { km: number; c: number; via: Id[] } } };
+  /** Only `hire` has any. For every other step the list is empty. */
   offers: Job[];
 }
 /** Work that somebody would pay for this month. */

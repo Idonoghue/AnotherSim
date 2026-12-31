@@ -17,12 +17,16 @@ export interface Layer {
   legend: { tone: string; name: string; wash: string; find?: boolean }[];
   paint(world: World, game: Ask): Patch[];
 }
-/** One thing on the land: name exactly one of building, plot, field, road, place. */
+/** One thing on the land: name exactly one of building, plot, field, road, street, place. place may stand beside any of
+ *  them, and street beside a building or a plot, for a sheet to pick them out by. */
 export interface Patch {
   building?: Id;
   plot?: Id;
   field?: Id;
+  /** A road between two towns. */
   road?: Id;
+  /** A street of a town, or a lane. It is painted as the layer Roads paints them. */
+  street?: Id;
   place?: Id;
   /** One of the legend's. A place needs none. */
   tone?: string;
