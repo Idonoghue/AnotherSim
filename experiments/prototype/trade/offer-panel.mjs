@@ -1,9 +1,9 @@
 // Offers are drafts until Send. Only the signed bargain lives on the books.
 import * as O from './offers.mjs';
 import { US, nameOf, party, ownerOf, firmsOf, cash, record, outside, ahead, lastRow } from './books.mjs';
-import { exact, like, lasts, about, live } from './terms.mjs'; import { opinion } from './garside.mjs'; import { sterling } from '../page/words.mjs'; import { unit } from '../page/units.mjs'; import { subject } from './letters.mjs'; import { filed, leads } from './gazette.mjs';
+import { like, lasts, runs, about, live, figure } from './terms.mjs'; import { roadBill, roughly, short } from './clauses.mjs'; import { opinion } from './garside.mjs'; import { unit } from '../page/units.mjs'; import { subject } from './letters.mjs'; import { filed, leads } from './gazette.mjs';
 import { books, weigh } from './mind.mjs';
-import { name, low } from './goods.mjs';
+import { name, low, many } from './goods.mjs'; import { lasting } from '../page/units.mjs';
 import { panel, passage, esc, option, button, num, pounds, signed } from './panel.mjs';
 
 const css = `
@@ -38,46 +38,48 @@ const css = `
 }
 `;
 
-function chart(w, B, months, price) {
-  const n=B.n, g=n.good, quote=outside(w,g), past=record(w,g).line.slice(-30);
+// How far the price has gone and may go. Drawn at the size it is seen, so that its lettering is as large as any other on the slip
+function chart(w, B, months) {
+  const n=B.n, g=n.good, quote=outside(w,g), past=record(w,g).line.slice(-30), W=300, R=226, H=88;
   if (!past.length) past.push(quote);
   const paths=[-1.4,0,1.4].map(z=>ahead(w,g,z,months).map(x=>x*quote));
   const even=quote*(n.goods+n.wages+n.keep/Math.max(.01,n.out))/Math.max(.01,n.p);
   const values=[...past,...paths.flat()], lo=Math.min(...values), hi=Math.max(...values), range=hi-lo || 1;
-  const x=i=>6+i*337/(past.length-1+months), y=p=>104-86*(p-lo)/range;
+  const x=i=>3+i*(R-3)/(past.length-1+months), y=p=>H-6-(H-14)*(p-lo)/range;
   const line=(arr,start)=>arr.map((p,i)=>x(start+i)+','+y(p)).join(' ');
-  const at=past.length-1, through=arr=>line([quote,...arr],at);
-  return `<svg class="chart" viewBox="0 0 400 132" role="img" aria-label="${name(g)} price record and three possible paths">
+  const at=past.length-1, through=arr=>line([quote,...arr],at), red=even>=lo && even<=hi;
+  const ends=[paths[2],paths[1],paths[0]].map(p=>({v:p.at(-1),y:y(p.at(-1))+5}));ends[1].y=Math.min(Math.max(ends[1].y,ends[0].y+17),H);ends[2].y=Math.max(ends[2].y,ends[1].y+17);{const over=ends[2].y-(H+4);if(over>0) for(const e of ends) e.y-=over;} // no figure over another
+  return {red,svg:`<svg class="chart" viewBox="0 0 ${W} ${H+20}" role="img" aria-label="${name(g)}: the price so far, and how low or high it may go">
     <polygon points="${through(paths[0])} ${through(paths[2]).split(' ').reverse().join(' ')}" fill="currentColor" opacity=".15"/>
-    <path d="M${x(at)} 6V113" fill="none" stroke="currentColor" opacity=".4"/>
-    ${even>=lo && even<=hi?`<path d="M5 ${y(even)}H344" stroke="var(--bad)" stroke-dasharray="4 4"/>`:''}
+    <path d="M${x(at)} 4V${H}" fill="none" stroke="currentColor" opacity=".4"/>
+    ${red?`<path d="M3 ${y(even)}H${R}" stroke="var(--bad)" stroke-dasharray="4 4"/>`:''}
     <polyline points="${through(paths[1])}" stroke="currentColor" stroke-dasharray="3 3" fill="none"/>
     <polyline points="${line(past,0)}" stroke="currentColor" stroke-width="2" fill="none"/>
     <circle cx="${x(at)}" cy="${y(quote)}" r="3" fill="currentColor"/>
-    ${paths.map(p=>`<text x="350" y="${y(p.at(-1))+4}">${(price||sterling)(p.at(-1))}</text>`).join('')}
-    <text x="5" y="129">${O.when(w,w.t ? -past.length : 0)}</text><text text-anchor="end" x="344" y="129">${O.when(w,months)}</text>
-  </svg><p class="muted">${(price||sterling)(quote)} now. ${past.length>1?'':''}Shaded: from bad to good.${n.out>.01?` The works needs ${(price||sterling)(even)} to cover its costs.`:''}</p>`;
+    ${ends.map(e=>`<text x="${R+6}" y="${e.y}">${price(g,e.v)}</text>`).join('')}
+    <text x="3" y="${H+16}">${brief(O.when(w,w.t ? -past.length : 0))}</text><text text-anchor="end" x="${R}" y="${H+16}">${brief(O.when(w,months))}</text>
+  </svg>`};
 }
-function estimate(w, o, B, price) {
-  // Show outcomes, never the weights, acceptance threshold or a counter.
-  const X=weigh(w,o,B), row=(s,read,fmt=signed,cls='')=>`<tr class="${cls}"><td>${s}</td>${X.got.map((r,i)=>`<td>${fmt(read(r,X.base[i]))}</td>`).join('')}</tr>`;
-  const g=B.n?.good, land=[...o.give,...o.ask].some(p=>['road','plots','let'].includes(p.k));
-  return `<h3>By ${O.when(w,o.months)}</h3>
-    <table><thead><tr><th>${g?name(g):'Trade'}</th><th>Bad</th><th>Middling</th><th>Good</th></tr></thead><tbody>
-    ${g?row('Average price',r=>r.price,price||sterling):''}
-    ${row('Without us',(_,b)=>b.own+b.theirs)}
-    ${row('Our part',(r,b)=>r.theirs-b.theirs)}
-    ${row('For them',r=>r.own+r.theirs,signed,'sum')}
-    ${row('For us',(r,b)=>r.us-b.us,signed,'sum')}
-    </tbody></table>
-    <p class="muted">At today’s wages. ${g?'Prices as far as they have moved before.':''} ${land?'Land and road building are not counted.':''}</p>
-    ${X.got.some(r=>-r.usLow>cash(w,US))?'<p class="hint">This could cost more than we have.</p>':''}
-    ${g?`<h3>${name(g)}, ${unit(g)==='ton'?'a ton':unit(g)} Outside</h3>${chart(w,B,o.months,price)}`:''}`;
+const brief=s=>s.replace(/^([A-Z][a-z]{2})[a-z]*/,'$1'), price=(g,x)=>x>=20?'£'+Math.round(x).toLocaleString('en-GB'):figure(null,null,{good:g},'price',x);
+// What the agreement would change, and nothing else: for us and for them, in pounds. Never the weights, the acceptance threshold or a counter.
+function forecast(w, o, B) {
+  if (!o.give.length && !o.ask.length) return '';
+  const X=weigh(w,o,B), road=o.give.filter(p=>p.k==='road').reduce((s,p)=>s+(roadBill(w,p)?.cost||0),0), whole=+roughly(road).replace(/\D/g,''), us=X.got.map((r,i)=>r.us-X.base[i].us), them=X.got.map((r,i)=>r.theirs-X.base[i].theirs), g=B.n?.good;
+  const varies=[us,them].some(L=>Math.max(...L)-Math.min(...L)>=1), all=us.map(x=>x-(road&&whole)), who=short(w,o), full=x=>'£'+Math.round(Math.abs(x)).toLocaleString('en-GB'), hint=X.got.some(r=>road-r.usLow>cash(w,US))?'<p class="hint">This could cost more than we have.</p>':'';
+  const row=(s,L,cls='')=>`<tr class="${cls}"><td>${s}</td>${L.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+  if (!varies) { // the same whatever prices do
+    const net=us[1];if (Math.abs(net)<.5 && !road) return '';
+    return `<h3>What it comes to</h3><table class="plain"><tbody>${road?`${Math.abs(net)<.5?'':row(net>0?'They pay us':'We pay them',[full(net)])}${row('The road costs us about',[roughly(road)])}`:''}${row(all[1]<0?'It costs us':'We gain',[full(all[1])],'sum')}</tbody></table>${hint}`;
+  }
+  const sign=x=>Math.abs(x)<.5?'£0':signed(x), end=O.when(w,o.months), C=g&&chart(w,B,o.months), [bad,,good]=[-1.4,0,1.4].map(z=>g&&ahead(w,g,z,o.months).at(-1)*outside(w,g));
+  return `<h3>What it changes in ${lasting(o.months)}</h3><table><thead><tr><th></th><th>Bad</th><th>Usual</th><th>Good</th></tr></thead><tbody>${row('To us',all.map(sign),'sum')}${row('To '+who,them.map(sign))}</tbody></table>
+    ${g?`<p class="muted">Bad is ${low(g)} at ${price(g,bad)} by ${end}, good is ${price(g,good)}. ${many(g)?'They are':'It is'} ${price(g,outside(w,g))} now.${road?` The road is counted at ${roughly(road)}.`:''}</p>`:''}${hint}
+    ${C?`<h3>${name(g)} Outside, a ${unit(g)}</h3>${C.svg}${C.red&&[...o.give,...o.ask].some(p=>['bear','share','keep'].includes(p.k))?`<p class="muted">Below the red line ${who} ${/s$/.test(who)?'lose':'loses'} money.</p>`:''}`:''}`;
 }
 export function mount(el, opts) {
   const {box,scroll,date,close:hide}=panel(el,{...opts,onClose(){lies();opts.onClose?.();}},'Letters',css);
   box.classList.add('talks');
-  const FIELD={hands:'Hands',amount:'Pounds',price:'Price',rate:'Interest',share:'Share',tonnes:'Quantity',by:'Due',n:'Plots'}, partKey=p=>['k','good','place','road','works'].map(q=>p[q]??'').join('~'); let adding=false, showBefore=false, struck={give:[],ask:[]}, own=null; // on paper, terms struck out stay to be read
+  const FIELD={hands:'Hands',amount:'Pounds',price:'Price',rate:'Interest',share:'Share',tonnes:'Quantity',by:'Due',n:'Plots'}, partKey=p=>['k','good','place','road','works'].map(q=>p[q]??'').join('~'); let adding=false, showBefore=false, struck={give:[],ask:[]}, own=null; const seq=()=>{const l=lying(),b=bargain&&!l?bargain.desk??={marks:[]}:null;return (l?desk(l):b||own).order??=[];}, wrote=(k,p)=>k+'|'+partKey(p); // on paper, terms struck out stay to be read
   let w=opts.world, draft, bargain, reply, earlier=[], advice, confirm, menus, ledger, dragging=false, pending=false;
   // opts.onSheet hears whether a letter or a contract lies open, however it was opened or put away
   let lain=false, filing='letters', leaf=0;const lies=()=>{const out=!el.hidden&&!!(draft||bargain);if(out!==lain){lain=out;opts.onSheet?.(out);}};
@@ -169,7 +171,7 @@ export function mount(el, opts) {
     const choices=menu.map((m,i)=>selected.some(p=>like(p,m.part)||(['let','plots'].includes(p.k)&&p.place===m.part.place))?'':option(i,m.name)).join('');
     return `<h3>${title}</h3>${rows}<select data-add="${k}" class="add" aria-label="Add to what ${title.toLowerCase()}"><option value="">${'Add'}</option>${choices}</select>`;
   }
-  // For the contract: what can be altered in the draft, and what they asked for; and for the slip beside it, what could be put in
+  // For the contract: what can be altered in the draft, what they asked for, and what could be put in
   const limits=k=>Object.fromEntries(draft[k].map((p,i)=>[k+'-'+i,menus[k].find(m=>like(m.part,p))?.fields||[]]));
   const asked=()=>{const l=lying(), o=reply?.terms||l?.offer, out={};if(!o)return out;for (const k of ['give','ask']) draft[k].forEach((p,i)=>{const q=o[k].find(x=>like(x,p));if(q)for (const [f,v] of Object.entries(q)) if(typeof v==='number')out[[k,i,f].join('-')]=v;});out.months=o.months;return out;};
   const could=k=>{
@@ -180,7 +182,7 @@ export function mount(el, opts) {
   // The answers in this haggle but the last, which lies on the letter; then the letters they sent before, the latest first
   const before=(id,l)=>[...(l?.desk?.rounds||own?.rounds||[]).slice(0,-1).filter(r=>r.says).reverse().map(r=>({when:when(r.t)+':',says:r.says})),...(w.trade?.letters||[]).filter(x=>x.to===id&&x!==l&&x.state!=='open').reverse().map(x=>({id:x.id,when:when(x.t),state:{taken:'agreed',declined:'declined',lapsed:'not answered'}[x.state]||x.state}))].slice(0,7);
   const contract=(l,b)=>{const base=l?.offer||b?.desk?.base||(!b&&own&&(own.sent?own.base:draft))||b, to=(l||b||draft).to, name=nameOf(w,to);return {id:l?.id||b?.id||'own-'+to,to,firm:base.firm,name,by:l?.by||name,ours:!l,base,rounds:l?.desk?.rounds||b?.desk?.rounds||own?.rounds||[],draft:b?null:draft,edit:!b&&(!l||l.state==='open'),
-    fields:b?{}:{...limits('give'),...limits('ask')},months:{key:'months',lo:6,hi:60,step:6},asked:b?{}:asked(),signed:b?{t:b.t}:null,marks:[...(l?.desk?.marks||b?.desk?.marks||[]).filter(m=>m.on),...(b||!l?[]:opts.paper.closing(l,'contract'))],close:!b&&l?.state==='open'?'data-undraft=""':b?'':'data-shut=""'};};
+    fields:b?{}:{...limits('give'),...limits('ask')},months:{key:'months',lo:6,hi:60,step:6},asked:b?{}:asked(),signed:b?{t:b.t}:null,order:(l?.desk||b?.desk||own)?.order, adding:adding&&!b&&menus?opts.paper.choices({give:could('give'),ask:could('ask')},adding):'', marks:[...(l?.desk?.marks||b?.desk?.marks||[]).filter(m=>m.on),...(b||!l?[]:opts.paper.closing(l,'contract'))],close:!b&&l?.state==='open'?'data-undraft=""':b?'':'data-shut=""'};};
   function editor() {
     const o=draft, id=o.to, fs=firmsOf(w,id), f=about(w,o), l=O.letters(w).find(x=>x.id===o.from), t=O.talk(w,id,o.firm);
     ledger=books(w,id,o.firm);
@@ -191,9 +193,9 @@ export function mount(el, opts) {
     const left=`${t.left?`${t.left} ${t.left===1?'try':'tries'} left.`:`Only their terms until ${when(t.until)}.`} We have ${pounds(cash(w,US))}.`;
     const paper=lying();
     if (opts.paper) return opts.paper.talks(w,{ letter:paper, name:nameOf(w,id), open:!!l, reply, meta, left, talk:t, purse:pounds(cash(w,US)),
-      contract:contract(paper), slip:!paper||l?opts.paper.slip({give:could('give'),ask:could('ask')},!!adding,adding):'', until:paper?when(paper.until):'', docket:paper?O.sentence(w,paper.offer):'', to:id,
+      contract:contract(paper), until:paper?when(paper.until):'', docket:paper?O.sentence(w,paper.offer):'', to:id,
       works:fs.length>1?`<select aria-label="Works" data-works>${fs.map(x=>option(x.id,x.name,o.firm)).join('')}</select>`:'',
-      trace:ledger.n && opts.onGood?button('good',ledger.n.good,'Trace '+low(ledger.n.good)):'',
+      trace:ledger.n && opts.onGood?button('good',ledger.n.good,name(ledger.n.good)+' trade'):'',
       before:before(id,paper), showBefore, advice, live:live(w,id).map(b=>button('open',b.id,'Bargain of '+when(b.t))), inbox:O.letters(w).length });
     return `<div class="row spread"><h2>${who(id)}</h2>
       ${fs.length>1?`<select aria-label="Works" data-works>${fs.map(x=>option(x.id,x.name,o.firm)).join('')}</select>`:''}</div>
@@ -225,9 +227,9 @@ export function mount(el, opts) {
     const valid=O.able(w,o), stale=['give','ask'].some(k=>o[k].some(p=>!menus[k].some(x=>like(x.part,p))));
     const press=get('[data-send]');if(press)press.disabled=!valid.ok || stale;
     if(opts.paper)opts.paper.state(box,{open:!!lying()&&lying().state==='open',fresh:!lying(),altered:altered(),counter:counter(),valid:valid.ok&&!stale&&(o.give.length+o.ask.length>0),left:O.talk(w,o.to,o.firm).left});
-    get('.hint').textContent=lying()&&lying().state!=='open'?'':stale?'Some terms are no longer available.':valid.why||'';
+    get('.hint').textContent=lying()&&lying().state!=='open'||opts.paper&&!o.give.length&&!o.ask.length?'':stale?'Some terms are no longer available.':valid.why||'';
     if(!opts.paper)get('[data-duration]').disabled=!lasts(o);
-    if(get('.estimates'))get('.estimates').innerHTML=stale?'':estimate(w,o,ledger,opts.paper?.price);keep();
+    if(get('.estimates')){const E=get('.estimates');E.innerHTML=stale?'':forecast(w,o,ledger);if(opts.paper)E.parentNode.hidden=!E.innerHTML;}keep();
     const ask=get('[data-advice]');if(ask)ask.disabled=!!advice;
   }
   function paint() {
@@ -262,7 +264,9 @@ export function mount(el, opts) {
   const release=()=>{dragging=false;if(pending){pending=false;update(w);}};
   for (const k of ['pointerup','pointercancel']) addEventListener(k,()=>{if(dragging)setTimeout(release);});
   // The contract tells what has been written on it
-  box.addEventListener('altered',e=>{const {id,v,done}=e.detail;if(!draft)return;if(id==='months')draft.months=v;else{const [k,i,f]=id.split('-');if(!draft[k]?.[i])return;draft[k][i]={...draft[k][i],[f]:v};}dragging=!done;done?paint():sums();});
+  box.addEventListener('altered',e=>{const {id,v,done}=e.detail;if(!draft)return;if(id==='months')draft.months=v;else{const [k,i,f]=id.split('-');if(!draft[k]?.[i])return;draft[k][i]={...draft[k][i],[f]:v};}reach();dragging=!done;done?paint():sums();});
+  // An agreement about a road alone has no term to be read or altered: it runs at least until the road is due
+  const reach=()=>{const by=Math.max(0,...draft.give.filter(p=>p.k==='road').map(p=>p.by));if(opts.paper&&by&&!runs(draft)) draft.months=Math.max(stands(lying()).months,Math.ceil(by/6)*6);};
   box.oninput=e=>{
     if (!e.target.dataset.slider) return;
     const id=e.target.dataset.slider,[k,i,key]=id.split('-'), p=draft[k][i];
@@ -287,7 +291,7 @@ export function mount(el, opts) {
     if (!l) { // our own letter, written first
       if (act==='agree'&&reply?.terms) draft=structuredClone(reply.terms);if (!own.sent) {own.sent=true;own.base=structuredClone(draft);}
       const ours=structuredClone(draft), result=O.send(w,draft);if (reply?.says) earlier.push(reply.says+' '+(reply.would||''));reply=result.answer||{says:result.why};reply.n=earlier.length+1;if (terms(ours)!==terms(own.base)||reply.terms||own.rounds.length) own.rounds.push({ours,theirs:reply.terms||null,says:[reply.says,reply.would].filter(Boolean).join(' '),t:w.t});
-      if (result.ok) {const b=result.bargain;b.desk={base:own.base,rounds:own.rounds,marks:own.marks||[]};delete O.trade(w).drafts?.[ourKey()];await goAway();tell('signed','Signed with '+nameOf(w,b.to)+'.',b);return;}
+      if (result.ok) {const b=result.bargain;b.desk={base:own.base,rounds:own.rounds,marks:own.marks||[],order:own.order};delete O.trade(w).drafts?.[ourKey()];await goAway();tell('signed','Signed with '+nameOf(w,b.to)+'.',b);return;}
       if (reply.terms) draft=structuredClone(reply.terms);paint();scroll.scrollTop=0;tell('refused',reply.brief||reply.says);return;
     }
     if (act==='decline') {O.decline(w,l.id);delete desk(l).draft;await goAway();tell('declined','We declined the offer from '+nameOf(w,l.to)+'.');return;}
@@ -302,7 +306,7 @@ export function mount(el, opts) {
   }
   // Drafting: the terms come out beside the letter, and go away again leaving everything as it was
   let drafting=false; const draw=on=>{drafting=on;opts.paper?.drafting?.(box,on,w);}, undraft=()=>{if(!drafting)return false;draw(false);const l=lying();setTimeout(()=>{if(!drafting&&!bargain&&l&&lying()===l&&!el.hidden){draft=stands(l);struck={give:[],ask:[]};adding=false;opts.paper.forget();paint();}},440);return true;};
-  if (opts.paper && !opts.quiet) addEventListener('keydown',e=>{if(e.key==='Escape'&&!el.hidden&&drafting&&!document.querySelector('.held')&&!document.activeElement?.matches('.typed')){e.preventDefault();e.stopImmediatePropagation();undraft();}},true);
+  if (opts.paper && !opts.quiet) addEventListener('keydown',e=>{if(e.key==='Escape'&&!el.hidden&&adding&&!document.querySelector('.held')){e.preventDefault();e.stopImmediatePropagation();adding=false;paint();get('.adds')?.focus({preventScroll:true});return;}if(e.key==='Escape'&&!el.hidden&&drafting&&!document.querySelector('.held')&&!document.activeElement?.matches('.typed')){e.preventDefault();e.stopImmediatePropagation();undraft();}},true);
   // His ticket lies on the desk beside the stamps, outside this panel
   const ask=()=>{const l=lying();if(!l||l.desk?.garside||el.hidden)return;advice=thought();desk(l).garside={t:w.t,text:advice};paint();}; if (opts.paper && !opts.quiet) document.addEventListener('click',e=>{if(e.target.closest?.('#garside.ready'))ask();});
   box.onclick=e=>{
@@ -321,13 +325,13 @@ export function mount(el, opts) {
     if (d.good) return opts.onGood?.(d.good);
     if (d.decline) {const l=O.decline(w,d.decline);open();tell('declined','We declined the offer from '+nameOf(w,l.to)+'.');return;}
     if (d.remove) {const [k,i]=d.remove.split('-');draft[k].splice(+i,1);paint();}
-    if (d.strikeout) {const [k,i]=d.strikeout.split('-'), [part]=draft[k].splice(+i,1);struck[k]=struck[k].filter(p=>!like(p,part)).concat(part);paint();return;}
-    if (d.unstrike) {const [k,id]=d.unstrike.split('|'), l=lying(), past=[...(l?.desk?.rounds||own?.rounds||[]).flatMap(r=>[r.ours,r.theirs]),stands(l)].filter(Boolean).reverse().concat(l?.offer||own.base), src=past.find(o=>o[k].some(p=>partKey(p)===id));if(src){const at=src[k].findIndex(p=>partKey(p)===id), ours=struck[k].find(p=>partKey(p)===id);draft[k].splice(Math.min(at,draft[k].length),0,structuredClone(ours||src[k][at]));paint();}return;} // it comes back with whatever we had written in it
+    if (d.strikeout) {const [k,i]=d.strikeout.split('-'), [part]=draft[k].splice(+i,1);struck[k]=struck[k].filter(p=>!like(p,part)).concat(part);reach();paint();return;}
+    if (d.unstrike) {const [k,id]=d.unstrike.split('|'), l=lying(), past=[...(l?.desk?.rounds||own?.rounds||[]).flatMap(r=>[r.ours,r.theirs]),stands(l)].filter(Boolean).reverse().concat(l?.offer||own.base), src=past.find(o=>o[k].some(p=>partKey(p)===id));if(src){const at=src[k].findIndex(p=>partKey(p)===id), ours=struck[k].find(p=>partKey(p)===id);draft[k].splice(Math.min(at,draft[k].length),0,structuredClone(ours||src[k][at]));reach();paint();}return;} // it comes back with whatever we had written in it
     if (d.rub!=null) {struck={give:[],ask:[]};draft=stands(lying());adding=false;paint();return;}
     if (d.kind) {adding=adding===d.kind?true:d.kind;paint();return;}
     if (d.more) {adding=!adding;paint();return;}
     if (d.before!=null) {showBefore=!showBefore;paint();return;}
-    if (d.tick) {const [k,i]=d.tick.split('-'), part={...menus[k][+i].part}, o=draft;b.classList.add('on');setTimeout(()=>{if (draft!==o || o[k].some(p=>like(p,part))) return;o[k].push(part);adding=false;paint();},matchMedia('(prefers-reduced-motion: reduce)').matches?0:220);}
+    if (d.tick) {const [k,i]=d.tick.split('-'), part={...menus[k][+i].part}, o=draft;b.classList.add('on');setTimeout(()=>{if (draft!==o || o[k].some(p=>like(p,part))) return;o[k].push(part);{const L=seq(),q=wrote(k,part);if(L.includes(q))L.splice(L.indexOf(q),1);L.push(q);}adding=false;reach();paint();},matchMedia('(prefers-reduced-motion: reduce)').matches?0:220);}
     if (d.take) {draft=structuredClone(reply.terms);paint();}
     if (d.advice) {
       advice=thought();const l=lying();
