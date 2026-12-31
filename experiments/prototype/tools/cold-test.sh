@@ -16,6 +16,6 @@ if [ "$3" = quick ]; then
 else # the graphics lock is the one of the folder these tools are in, so that everybody shares it
   for t in start play act days letters build layers figures paper ways panels hard works travel years; do one "$t" node "$GPU" node "page/test-$t.mjs"; done
   one absent node view/test-absent.mjs runs=4 # needs no browser, but the drawings the tests above have made
-  one standing node "$GPU" node view/test-standing.mjs
+  one standing node "$GPU" node view/test-standing.mjs; one keep node "$GPU" node view/test-keep.mjs; one jumps node "$GPU" node view/test-jumps.mjs most=9
   for t in build life works; do one "life-$t" node "$GPU" node "life/test-$t.mjs"; done
 fi
