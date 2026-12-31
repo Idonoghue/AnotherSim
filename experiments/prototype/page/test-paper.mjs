@@ -1,105 +1,104 @@
-// The two paper samples in the running game: a letter from Pallister with our answer, one from a farm, and the cash
-// book.   node ../gpu.mjs node test-paper.mjs [w h dpr] [only=letter|farm|money|check] [crop]
+// The desk's papers in the running game: letters and our answers to them, contracts, the goods, the map, the notices,
+// the
+// cards and the cash book.
+//   node tools/test.mjs paper          all parts, side by side
+//   PICTURES=1 node page/test-paper.mjs [w h dpr] [only=letter,farm,money,check ...] [crop]     by hand
 import fs from 'node:fs';
-import { spawn } from 'node:child_process';
 import path from 'node:path';
-import { drive, nap, OUT } from './drive.mjs';
-const N = process.argv
-    .slice(2)
-    .filter(a => /^\d/.test(a))
-    .map(Number),
-  [w = 1280, h = 720, dpr = 1] = N,
-  only = process.argv.find(a => a.startsWith('only='))?.slice(5),
-  crop = process.argv.includes('crop'),
-  PORT = 1987,
-  srv = spawn(
-    process.execPath,
-    [path.join(import.meta.dirname, 'serve.mjs'), '--trial', '--port', String(PORT), '--keep'],
-    { stdio: 'ignore' },
-  );
-process.on('exit', () => srv.kill());
-await nap(900);
-const d = await drive(
-    `http://127.0.0.1:${PORT}/experiments/prototype/page/index.html?at=holm${process.argv.includes('page') ? '&paper=page' : ''}`,
-    { w, h, dpr, limit: 420, quiet: true },
-  ),
-  tag = `${w}${dpr > 1 ? '@' + dpr : ''}`,
-  want = k => !only || only.split(',').includes(k);
-let bad = 0;
-const ok = (what, yes, more = '') => {
-  if (!yes) bad++;
-  console.log(yes ? 'ok   ' : 'WRONG', what, more);
+import { alone } from '../tools/test/kit.mjs';
+import { OUT } from './drive.mjs';
+const mine = process.argv[1] === import.meta.filename ? process.argv.slice(2) : [],
+  [w = 1280, h = 720, dpr = 1] = mine.filter(a => /^\d/.test(a)).map(Number),
+  crop = mine.includes('crop'),
+  tag = `${w}${dpr > 1 ? '@' + dpr : ''}`;
+
+// only: the parts to play. at: the month to play them in, for the old single run came to each after years of play
+const part = (only, { at = 6, busy = false, ...rest } = {}) => ({
+  page: 'at=holm' + (mine.includes('page') ? '&paper=page' : ''),
+  flat: true,
+  w,
+  h,
+  dpr,
+  ...rest,
+  run: t => play(t, only, at, busy),
+});
+export const tests = {
+  'paper-letters': part('letter,farm,check,all,cup,rates,long'),
+  'paper-terms': part('others,earlier,contract', { at: 34 }),
+  'paper-sweep': part('sweep'),
+  'paper-goods': part('goods,map,games,news', { at: 60 }),
+  'paper-cards': part('desk,cards,look,money,book', { at: 24 }),
+  // What needs the town behind it
+  'paper-town': part('ahead,outline,pace,leaf,glide', { flat: false, timed: true }),
 };
-const cut = async (name, sel, zoom = 2) => {
-  const b = await d.run(s => {
-      const b = document.querySelector(s).getBoundingClientRect();
-      return {
-        x: Math.max(0, b.x - 20),
-        y: Math.max(0, b.y - 20),
-        width: b.width + 40,
-        height: Math.min(innerHeight - Math.max(0, b.y - 20), b.height + 40),
-      };
-    }, sel),
-    { data } = await d.ask('Page.captureScreenshot', { format: 'png', clip: { ...b, scale: zoom / dpr } });
-  fs.writeFileSync(path.join(OUT, name + '.png'), Buffer.from(data, 'base64'));
-};
-// Months go by as they do in the game, with an Administration that does things
-const months = (n, busy) =>
-  d.run(
-    async (n, busy) => {
-      const sim = await import('../sim/index.mjs'),
-        A = await import('../sim/acts.mjs'),
-        g = window.game,
-        w = g.world;
-      for (let i = 0; i < n; i++) {
-        if (busy) {
-          const t = w.t;
-          if (t === 8) A.borrow(w, { amount: 6000, from: 'outside', months: 240 });
-          if (t === 9) A.spend(w, { roads: 210 });
-          if (t === 13) A.borrow(w, { amount: 4000, from: 'pool', months: 180 });
-          if (t === 14) A.relief(w, { place: 'holm', hands: 14, months: 9 });
-          if (t === 19) A.rates(w, { rate: 0.5 });
-          if (t === 24) A.spend(w, { roads: 120 });
-          if (t === 27) A.rates(w, { rate: 0.56 });
-          if (t === 12 || t === 20 || t === 23) {
-            const p = Object.values(w.plots).find(
-              p =>
-                p.owner === 'administration' &&
-                !p.building &&
-                !p.rough &&
-                !p.held &&
-                p.gone == null &&
-                A.quote(w, 'build', { plot: p.id, kit: 'cottage' }).ok,
-            );
-            if (p) A.build(w, { plot: p.id, kit: 'cottage' });
+async function play(t, only, at, busy) {
+  const { d, ok, calm, nap } = t,
+    want = k => only.split(',').includes(k);
+  const cut = async (name, sel, zoom = 2) => {
+    const b = await d.run(s => {
+        const b = document.querySelector(s).getBoundingClientRect();
+        return {
+          x: Math.max(0, b.x - 20),
+          y: Math.max(0, b.y - 20),
+          width: b.width + 40,
+          height: Math.min(innerHeight - Math.max(0, b.y - 20), b.height + 40),
+        };
+      }, sel),
+      { data } = await d.ask('Page.captureScreenshot', { format: 'png', clip: { ...b, scale: zoom / dpr } });
+    fs.writeFileSync(path.join(OUT, name + '.png'), Buffer.from(data, 'base64'));
+  };
+  // Months go by as they do in the game, with an Administration that does things
+  const months = (n, busy) =>
+    d.run(
+      async (n, busy) => {
+        const sim = await import('../sim/index.mjs'),
+          A = await import('../sim/acts.mjs'),
+          g = window.game,
+          w = g.world;
+        for (let i = 0; i < n; i++) {
+          if (busy) {
+            const t = w.t;
+            if (t === 8) A.borrow(w, { amount: 6000, from: 'outside', months: 240 });
+            if (t === 9) A.spend(w, { roads: 210 });
+            if (t === 13) A.borrow(w, { amount: 4000, from: 'pool', months: 180 });
+            if (t === 14) A.relief(w, { place: 'holm', hands: 14, months: 9 });
+            if (t === 19) A.rates(w, { rate: 0.5 });
+            if (t === 24) A.spend(w, { roads: 120 });
+            if (t === 27) A.rates(w, { rate: 0.56 });
+            if (t === 12 || t === 20 || t === 23) {
+              const p = Object.values(w.plots).find(
+                p =>
+                  p.owner === 'administration' &&
+                  !p.building &&
+                  !p.rough &&
+                  !p.held &&
+                  p.gone == null &&
+                  A.quote(w, 'build', { plot: p.id, kit: 'cottage' }).ok,
+              );
+              if (p) A.build(w, { plot: p.id, kit: 'cottage' });
+            }
           }
+          sim.month(w, {
+            due: w => {
+              const L = g.due?.(w) || [];
+              for (const e of L)
+                w.econ.news.push({
+                  t: e.t,
+                  text: e.text,
+                  ...(e.letter ? { letter: e.letter } : {}),
+                  ...(e.bargain ? { bargain: e.bargain } : {}),
+                });
+              return L;
+            },
+          });
         }
-        sim.month(w, {
-          due: w => {
-            const L = g.due?.(w) || [];
-            for (const e of L)
-              w.econ.news.push({
-                t: e.t,
-                text: e.text,
-                ...(e.letter ? { letter: e.letter } : {}),
-                ...(e.bargain ? { bargain: e.bargain } : {}),
-              });
-            return L;
-          },
-        });
-      }
-      g.part = 0.4;
-      g.desk.changed(true);
-      return [w.t, w.econ.history.map(h => h.got + '/' + h.gave).join(' ')];
-    },
-    n,
-    busy,
-  );
-try {
-  await d.until(() => window.game?.ready && game.cam.mode === '3d' && game.offers, 60000);
-  await d.run(() => {
-    document.querySelector('#notice').hidden = true;
-  });
+        g.part = 0.4;
+        g.desk.changed(true);
+        return [w.t, w.econ.history.map(h => h.got + '/' + h.gave).join(' ')];
+      },
+      n,
+      busy,
+    );
   console.log('once at the start, ms:', await d.run(async () => (await import('./paper/index.mjs')).stats.tiles));
   let again = false;
   const open = async (what, f, ...a) => {
@@ -123,7 +122,7 @@ try {
     );
     console.log(what, 'opened in', t[0], 'ms, words on the screen after', t[1], 'and every sheet after', t[2]);
     if (again) return;
-    await nap(2600);
+    await calm();
   };
   const fresh = to =>
     d.run(to => {
@@ -148,17 +147,18 @@ try {
     open1 = to => d.run(to => game.world.trade.letters.filter(l => l.to === to && l.state === 'open').at(-1)?.id, to);
   await open('nothing, to compare,', () => 0);
   await months(6);
-  await nap(+process.env.WAIT || 2500);
+  if (at > 6) await months(at - 6, busy);
+  await calm();
   if (want('letter') || want('farm') || want('check')) {
     if (want('letter') || want('check')) {
       await open('letter', id => game.desk.open('offers', id), await by('pallister'));
       await d.shot('paper-letter-' + tag);
       await d.run(() => game.desk.close());
-      await nap(400);
+      await calm();
       again = true;
       await open('the same letter again', id => game.desk.open('offers', id), await by('pallister'));
       again = false;
-      await nap(300);
+      await calm();
       if (crop) {
         await cut('paper-letter-crop', '.epistle');
         await cut('paper-stamps-crop', '#rail');
@@ -167,9 +167,9 @@ try {
     }
     if (want('check')) {
       await d.run(() => game.desk.close());
-      await nap(400);
+      await calm();
       await d.run(() => game.desk.open('offers'));
-      await nap(900);
+      await calm();
       await d.shot('desk-post-' + tag);
       {
         const b = await d.run(() => {
@@ -180,7 +180,7 @@ try {
         });
         await d.click(...b);
       }
-      await nap(700);
+      await calm();
       ok(
         'pressing an envelope opens its letter',
         await d.run(
@@ -190,7 +190,7 @@ try {
         ),
       );
       await d.key('Escape');
-      await nap(300);
+      await calm();
       const desk = () =>
           d.run(() => {
             const l = game.world.trade.letters.find(l => l.to === 'pallister');
@@ -220,7 +220,7 @@ try {
       );
       ok('untouched, we can agree or decline', (await can()) === 'agree:true terms:false decline:true', await can());
       await d.click(...(await mid('#garside')));
-      await nap(900);
+      await calm();
       await d.shot('desk-garside-' + tag);
       ok(
         'Garside answers on the letter',
@@ -248,24 +248,24 @@ try {
       ok('sheets hold their words', !wide.length, wide.join(' | '));
       const L = await mid('.epistle');
       await d.click(...(await mid('#rack [data-act=agree]')));
-      await nap(350);
+      await calm();
       await d.move(L[0], L[1] - 60);
-      await nap(500);
+      await calm();
       await d.shot('desk-over-' + tag);
       ok('a stamp is lifted over the letter', (await desk()).held);
       await d.key('Escape');
-      await nap(400);
+      await calm();
       const x = await desk();
       ok('Escape puts it back and nothing has happened', !x.held && !x.marks && x.open, JSON.stringify(x));
       await d.click(...(await mid('#rack [data-act=decline]')));
-      await nap(300);
+      await calm();
       await d.move(...L);
-      await nap(200);
+      await calm();
       await d.move(L[0] + 420, L[1]);
-      await nap(400);
+      await calm();
       ok('moving off the letter puts it back', !(await desk()).held && !(await desk()).marks);
       await d.click(...(await mid('.draftpad')));
-      await nap(700);
+      await calm();
       ok(
         'the draft comes out beside the letter',
         await d.run(
@@ -280,16 +280,16 @@ try {
           new CustomEvent('altered', { bubbles: true, detail: { id: g.dataset.fig, v: +g.dataset.lo, done: true } }),
         );
       });
-      await nap(700);
+      await calm();
       ok('altered, only our terms or a refusal', (await can()) === 'agree:false terms:true decline:true', await can());
       await d.shot('desk-terms-' + tag);
       L.splice(0, 2, ...(await mid('.contract')));
       await d.click(...(await mid('#rack [data-act=terms]')));
-      await nap(250);
+      await calm();
       await d.move(L[0] - 20, L[1] - 40);
-      await nap(350);
+      await calm();
       await d.click(L[0] - 20, L[1] - 40);
-      await nap(1800);
+      await calm();
       await d.shot('desk-refused-' + tag);
       ok(
         'our terms are stamped, and answered',
@@ -303,12 +303,12 @@ try {
       );
       await d.run(() => document.querySelector('#rack [data-act=agree]').focus());
       await d.key('Enter');
-      await nap(500);
+      await calm();
       ok('the keyboard lifts a stamp', (await desk()).held);
       await d.key('Enter');
-      await nap(420);
+      await calm();
       await d.shot('desk-stamped-' + tag);
-      await nap(1500);
+      await calm();
       const y = await desk();
       ok(
         'agreed on their terms, and put away',
@@ -319,7 +319,7 @@ try {
         JSON.stringify(y),
       );
       await d.run(() => game.desk.open('offers', game.world.trade.letters.find(l => l.to === 'pallister').id));
-      await nap(900);
+      await calm();
       await d.shot('desk-again-' + tag);
       ok(
         'found again, it is signed and stamped',
@@ -330,26 +330,26 @@ try {
         ),
       );
       await d.key('Escape');
-      await nap(200);
+      await calm();
       {
         let id;
         const other = () =>
           d.run(() => game.world.trade.letters.findLast(l => l.state === 'open' && l.to !== 'pallister')?.id);
         for (let i = 0; i < 12 && !(id = await other()); i++) await months(1);
-        await nap(1500);
+        await calm();
         await d.run(id => game.desk.open('offers', id), id);
-        await nap(900);
+        await calm();
         const q = await mid('.epistle');
         await d.click(...(await mid('#garside')));
-        await nap(700);
+        await calm();
         await d.click(...(await mid('#rack [data-act=agree]')));
-        await nap(250);
+        await calm();
         await d.move(q[0] + 40, q[1] + 70);
-        await nap(350);
+        await calm();
         await d.click(q[0] + 40, q[1] + 70);
-        await nap(560);
+        await calm();
         await d.shot('desk-agreed-' + tag);
-        await nap(1700);
+        await calm();
         await d.shot('desk-told-' + tag);
       }
       ok('Escape puts it away', await d.run(() => document.querySelector('#offers').hidden));
@@ -380,7 +380,7 @@ try {
           if (l) game.desk.open('offers', l.id);
           else game.desk.close();
         }, to);
-        await nap(500);
+        await calm();
         if (await d.run(() => !!document.querySelector('.epistle'))) await cut('paper-from-' + to, '.epistle', 1);
       }
     await d.key('Escape');
@@ -412,12 +412,12 @@ try {
         const a = await d.run(() => game.world.trade.letters.length);
         await months(1);
         had = await d.run(a => game.world.trade.letters.length > a, a);
-        if (had !== !!m) await nap(1500);
+        if (had !== !!m) await calm();
       }
       await quiet('just after ' + k);
     }
   }
-  if (only?.split(',').includes('late')) {
+  if (want('late')) {
     // what the page does in the 2.5 s after a month, against the same time with nothing going on
     await d.ask('Profiler.enable');
     await d.ask('Profiler.setSamplingInterval', { interval: 500 });
@@ -505,12 +505,12 @@ try {
     ]) {
       const t = await d.run(() => game.world.t);
       if (m > t) await months(m - t);
-      await nap(1500);
+      await calm();
       await open('letter with a cup mark ' + id, id => game.desk.open('offers', id), id);
       await d.shot('paper-cup-' + id + '-' + tag);
       await cut('paper-cup-' + id + '-crop', '.epistle');
       await d.key('Escape');
-      await nap(200);
+      await calm();
     }
   }
   if (want('outline')) {
@@ -550,7 +550,7 @@ try {
       const m = p.poly.reduce((a, q) => [a[0] + q[0] / p.poly.length, a[1] + q[1] / p.poly.length], [0, 0]);
       game.cam.fly({ x: m[0], y: m[1], ppm: 5 });
     });
-    await nap(2500);
+    await calm();
     const life = await d.run(() => !!game.life),
       a = await dashes();
     await d.shot('paper-outline-life');
@@ -564,13 +564,13 @@ try {
       game.life = kept;
       document.querySelector('#tomap').click();
     });
-    await nap(500);
+    await calm();
     await d.run(() => {
       const s = game.world.econ.sites.find(s => s.kind === 'building' && s.place === 'holm'),
         p = game.world.plots[s.plot].poly[0];
       game.cam.toMap(p[0], p[1], 0.9);
     });
-    await nap(900);
+    await calm();
     const c = await dashes();
     ok('Life is running', life);
     ok('no outline round a building Life draws', a === 0, a);
@@ -581,7 +581,7 @@ try {
   if (want('rates')) {
     await d.run(() => game.desk.open('money'));
     await d.run(() => document.querySelector('[data-press=rates]').click());
-    await nap(500);
+    await calm();
     const say = () => d.run(() => document.querySelector('.order').innerText.replace(/\s+/g, ' '));
     console.log(await say());
     await d.run(() => {
@@ -594,7 +594,7 @@ try {
     ok('rates are in shillings and pence', /11s 3d/.test(t) && !/\d+p\b/.test(t));
     await d.shot('paper-rates-' + tag);
     await d.run(() => document.querySelector('[data-press=yes]').click());
-    await nap(800);
+    await calm();
     ok('and so is the book', await d.run(() => /11s 3d/.test(document.querySelector('.book').innerText)));
     console.log(await d.run(() => document.querySelector('#notice').textContent));
     await d.key('Escape');
@@ -630,9 +630,9 @@ try {
         T[i ? 1 : 0],
       );
       await d.run(id => game.desk.open('offers', id), id);
-      await nap(900);
+      await calm();
       await d.run(() => document.querySelector('#garside').click());
-      await nap(900);
+      await calm();
       await d.shot('long-' + to + '-' + tag);
       const q = await d.run(() => {
         const e = document.querySelector('#offers .epistle:not(.more)'),
@@ -652,7 +652,7 @@ try {
         JSON.stringify(q),
       );
       await d.key('Escape');
-      await nap(400);
+      await calm();
       await d.run(id => {
         const L = game.world.trade.letters;
         L.splice(
@@ -669,11 +669,11 @@ try {
       stampIt = async act => {
         await d.run(act => document.querySelector('#rack [data-act=' + act + ']').focus(), act);
         await d.key('Enter');
-        await nap(500);
+        await calm();
         await d.key('Enter');
-        await nap(2300);
+        await calm();
         await away();
-        await nap(300);
+        await calm();
       },
       can = act =>
         d.run(
@@ -749,7 +749,7 @@ try {
     const go = async (name, to, give, ask, months, decline) => {
       const m = await make(to, give, ask, months);
       await d.run(id => game.desk.open('offers', id), m.id);
-      await nap(1300);
+      await calm();
       if (decline) {
         await shot(name + '-letter');
         await stampIt('decline');
@@ -759,7 +759,7 @@ try {
             (await d.run(() => document.querySelector('#offers').hidden)),
         );
         await d.run(id => game.desk.open('offers', id), m.id);
-        await nap(1000);
+        await calm();
         await shot(name + '-declined');
         ok(
           name + ' found again, stamped declined',
@@ -768,11 +768,11 @@ try {
           ),
         );
         await d.run(() => game.desk.close());
-        await nap(400);
+        await calm();
         return;
       }
       await d.run(() => document.querySelector('.draftpad').click());
-      await nap(1500);
+      await calm();
       await away();
       await shot(name + '-arrives');
       console.log(name, m.parts, JSON.stringify(await seen()));
@@ -797,15 +797,15 @@ try {
           }),
         );
       });
-      await nap(500);
+      await calm();
       await d.run(() => document.querySelector('#offers [data-more]').click());
-      await nap(400);
+      await calm();
       await d.run(() => document.querySelector('#offers .choices [data-tick]')?.click());
-      await nap(800);
+      await calm();
       await d.run(() =>
         [...document.querySelectorAll('#offers .contract .clause:not(.added) [data-strikeout]')].at(-1)?.click(),
       );
-      await nap(900);
+      await calm();
       await shot(name + '-ours');
       const a = await seen();
       console.log('  marked', JSON.stringify(a));
@@ -818,7 +818,7 @@ try {
       );
       ok(name + ' keeps its words on the sheet', !a.wide.length, a.wide.join(' | '));
       await d.run(() => document.querySelector('#offers [data-unstrike]')?.click());
-      await nap(600);
+      await calm();
       ok(
         name + ' put back with our figure in it',
         (await d.run(() => document.querySelectorAll('#offers .contract .w[data-strike=us]').length)) > 0,
@@ -835,7 +835,7 @@ try {
           if (await can('agree')) await stampIt('agree');
           else {
             await d.run(() => document.querySelector('#offers [data-rub]').click());
-            await nap(500);
+            await calm();
             if (await can('agree')) await stampIt('agree');
           }
         }
@@ -845,7 +845,7 @@ try {
       if (st === 'taken') {
         await d.run(() => game.desk.close());
         await d.run(id => game.desk.open('offers', id), m.id);
-        await nap(1300);
+        await calm();
         await shot(name + '-kept');
         const k = await seen();
         ok(
@@ -855,7 +855,7 @@ try {
         );
       }
       await d.run(() => game.desk.close());
-      await nap(400);
+      await calm();
     };
     await go('landlords', 'landlords', ['now'], ['plots'], 24);
     await go('averill', 'averill', [], ['lend'], 36);
@@ -863,13 +863,13 @@ try {
     await go('gant', 'gant-farms', ['bear'], ['keep', 'share'], 24);
     await go('broome', 'broome', ['plots'], ['now', 'keep'], 24, true);
     await d.run(() => game.desk.open('offers'));
-    await nap(700);
+    await calm();
     await d.run(() => {
       const s = document.querySelector('#offers [data-owner]');
       s.value = 'lorrimer';
       s.dispatchEvent(new Event('change', { bubbles: true }));
     });
-    await nap(1500);
+    await calm();
     await shot('own-new');
     console.log('own', JSON.stringify(await seen()));
     await d.run(() => {
@@ -878,7 +878,7 @@ try {
         new CustomEvent('altered', { bubbles: true, detail: { id: g.dataset.fig, v: +g.dataset.lo, done: true } }),
       );
     });
-    await nap(700);
+    await calm();
     console.log(
       '  own',
       JSON.stringify(
@@ -907,7 +907,7 @@ try {
         });
         console.log('  bargain', JSON.stringify(b));
         await d.run(id => game.desk.open('offers', id), b.id);
-        await nap(1300);
+        await calm();
         await shot('own-kept');
         ok(
           'ours kept, signed by both',
@@ -916,9 +916,9 @@ try {
       }
     }
     await d.key('Escape');
-    await nap(400);
+    await calm();
     await d.key('Escape');
-    await nap(300);
+    await calm();
   }
   if (want('earlier')) {
     const id = await fresh('pallister'),
@@ -941,9 +941,9 @@ try {
       };
       game.desk.open('offers', id);
     }, id);
-    await nap(1500);
+    await calm();
     await d.run(() => document.querySelector('#offers [data-before]').click());
-    await nap(900);
+    await calm();
     await d.shot('earlier-' + tag);
     const t = await d.run(() => document.querySelector('.before')?.innerText || '');
     ok(
@@ -960,15 +960,15 @@ try {
       t.replace(/\n/g, ' | '),
     );
     await d.run(old => document.querySelector('.before [data-open="' + old + '"]').click(), old);
-    await nap(900);
+    await calm();
     ok(
       'and an old letter opened from it',
       await d.run(() => /Declined/.test(document.querySelector('#offers .standing').innerText)),
     );
     await d.key('Escape');
-    await nap(300);
+    await calm();
     await d.key('Escape');
-    await nap(300);
+    await calm();
   }
   if (want('sweep')) {
     // every letter that comes in three years, opened as a draft: no errors, a figure for every term, and nothing wider
@@ -992,9 +992,9 @@ try {
           const nap = n => new Promise(r => setTimeout(r, n)),
             l = game.world.trade.letters.find(l => l.id === id);
           game.desk.open('offers', id);
-          await nap(60);
+          await T.calm();
           document.querySelector('#offers .draftpad')?.click();
-          await nap(560);
+          await T.calm();
           const hush = document.createElement('style');
           hush.textContent = '#offers canvas{display:none!important}';
           document.head.append(hush);
@@ -1086,13 +1086,13 @@ try {
                 }),
               );
             } else e.click();
-            await nap(kind === 'tick' ? pick([20, 260]) : 12);
+            await nap(kind === 'tick' ? pick([4, 40]) : 12);
           }
-          await nap(300);
+          await T.calm();
           out.oops = oops.slice(0, 2);
           if (oops.length) out.did = did.slice(-4);
           game.desk.close();
-          await nap(480);
+          await T.calm();
           return out;
         }, id);
         if (q.oops.length || q.wide.length || q.terms !== q.parts.length) ok('letter ' + id, false, JSON.stringify(q));
@@ -1101,9 +1101,39 @@ try {
     }
     console.log(count, 'letters');
   }
+  // Goods leafed through, and then a letter: how long until it lies there
+  const leaf = () =>
+    d.run(async () => {
+      const t = performance.now(),
+        id = game.world.trade.letters.filter(l => l.state === 'open').at(-1)?.id;
+      game.desk.open('goods');
+      for (const g of [
+        'coal',
+        'beer',
+        'grain',
+        'meat',
+        'iron',
+        'glass',
+        'soap',
+        'sugar',
+        'boots',
+        'cloth',
+        'flax',
+        'brick',
+      ])
+        game.goods.open(g);
+      const t1 = performance.now();
+      game.desk.open('offers', id);
+      while (
+        performance.now() - t1 < 4000 &&
+        ![...document.querySelectorAll('#offers [data-paper]')].every(e => e.dataset.laid || !e.offsetWidth)
+      )
+        await new Promise(requestAnimationFrame);
+      return Math.round(performance.now() - t1);
+    });
   if (want('goods')) {
     await d.run(() => game.desk.open('goods'));
-    await nap(1500);
+    await calm();
     await d.move(w - 4, h * 0.5);
     const names = [];
     for (const g of ['cloth', 'coal', 'flax', 'grain', 'beer', 'soap', 'leather']) {
@@ -1113,7 +1143,7 @@ try {
         await new Promise(r => requestAnimationFrame(() => setTimeout(r)));
         return Math.round(performance.now() - t);
       }, g);
-      await nap(900);
+      await calm();
       await d.shot('goods-' + g + '-' + tag);
       names.push(g + ' ' + ms);
     }
@@ -1161,7 +1191,7 @@ try {
         await d.run(() => game.desk.close());
         await months(1);
         await d.run(() => game.desk.open('goods'));
-        await nap(200);
+        await calm();
         const q = await look(true);
         if (q[1]) L.push([await d.run(() => game.world.t), ...q[2].slice(0, 3)]);
       }
@@ -1171,14 +1201,14 @@ try {
       await d.run(() => game.desk.close());
       await months(90 - (await d.run(() => game.world.t)), true);
       await d.run(() => game.desk.open('goods'));
-      await nap(600);
+      await calm();
       over = await look();
       ok('nor eight years on', !over[1], JSON.stringify(over));
       await d.run(() => game.goods.open('coal'));
-      await nap(900);
+      await calm();
       await d.shot('goods-late-' + tag);
       await d.run(() => document.querySelector('[data-others]').click());
-      await nap(700);
+      await calm();
       await d.shot('goods-others-' + tag);
       await d.run(() => document.querySelector('[data-others]').click());
     }
@@ -1186,39 +1216,12 @@ try {
       document.querySelector('.current [data-place=""]').click();
       game.desk.open('offers');
     });
-    await nap(400);
-    const quick = await d.run(async () => {
-      const t = performance.now(),
-        id = game.world.trade.letters.filter(l => l.state === 'open').at(-1)?.id;
-      game.desk.open('goods');
-      for (const g of [
-        'coal',
-        'beer',
-        'grain',
-        'meat',
-        'iron',
-        'glass',
-        'soap',
-        'sugar',
-        'boots',
-        'cloth',
-        'flax',
-        'brick',
-      ])
-        game.goods.open(g);
-      const t1 = performance.now();
-      game.desk.open('offers', id);
-      while (
-        performance.now() - t1 < 4000 &&
-        ![...document.querySelectorAll('#offers [data-paper]')].every(e => e.dataset.laid || !e.offsetWidth)
-      )
-        await new Promise(requestAnimationFrame);
-      return Math.round(performance.now() - t1);
-    });
-    ok('leafing through goods holds no letter up', quick < 700, quick + ' ms');
+    await calm();
+    const quick = await leaf();
+    ok('leafing through goods holds no letter up', quick < 3900, quick + ' ms'); // that it comes. How soon: 'leaf'
     ok('a letter opened puts the chart away', await d.run(() => document.querySelector('#goods').hidden));
     await d.key('Escape');
-    await nap(300);
+    await calm();
   }
   if (want('map')) {
     await d.run(() => {
@@ -1231,7 +1234,7 @@ try {
       game.cam.toMap(...s, 0.001);
     });
     await d.move(w - 6, 200);
-    await nap(900);
+    await calm();
     await d.shot('map-whole-' + tag);
     ok(
       'the table shows beside the sheet',
@@ -1247,48 +1250,11 @@ try {
       ['close', 5600, 4000, 0.9],
     ]) {
       await d.run((x, y, k) => game.cam.toMap(x, y, k), x, y, k);
-      await nap(300);
+      await calm();
       await d.until(() => !game.map.lacks, 9000);
-      await nap(200);
+      await calm();
       await d.shot('map-' + n + '-' + tag);
     }
-    const glide = await d.run(async () => {
-      const out = [];
-      for (const [what, f] of [
-        ['pan', i => [4200 + i * 14, 4300, 0.5]],
-        ['zoom', i => [5600, 4200, 0.13 * 1.022 ** i]],
-        ['pan close', i => [5000 + i * 7, 4100, 0.95]],
-      ]) {
-        const g = [];
-        let l = await new Promise(requestAnimationFrame);
-        for (let i = 0; i < 90; i++) {
-          game.cam.toMap(...f(i));
-          const t0 = performance.now();
-          game.map.draw(game.world);
-          const own = performance.now() - t0,
-            t = await new Promise(requestAnimationFrame);
-          g.push([t - l, own]);
-          l = t;
-        }
-        const own = g.map(x => x[1]).sort((a, b) => a - b);
-        out.push(
-          what +
-            ': own ms median ' +
-            own[45].toFixed(1) +
-            ', worst ' +
-            own[89].toFixed(1) +
-            '; frames over 20 ms ' +
-            g.filter(x => x[0] > 20).length +
-            ' of 90',
-        );
-      }
-      return out;
-    });
-    console.log('map moving', JSON.stringify(glide));
-    ok(
-      'no frame of the moving map takes 8 ms of ours',
-      glide.every(g => +g.match(/worst ([\d.]+)/)[1] < 8),
-    );
     await d.run(() => game.cam.toMap(5600, 4000, 0.5));
     console.log(
       'the map is whole again after, ms:',
@@ -1318,23 +1284,74 @@ try {
       ),
     );
     await d.run(() => game.cam.toMap(5500, 4100, 0.001));
-    await nap(300);
+    await calm();
     const q = await d.run(() => {
       const b = game.map.boxes.find(b => b[0] === 'cray');
       return [b[1] + b[3] / 2, b[2] + b[4] / 2];
     });
     await d.move(...q);
-    await nap(400);
+    await calm();
     ok('a name on the map can be pressed', (await d.run(() => game.map.hot)) === 'cray');
+  }
+  if (want('glide')) {
+    await d.run(() => {
+      game.desk.close();
+      if (game.cam.mode === '3d') document.querySelector('#tomap').click();
+    });
+    await d.until(() => game.map.art?.under && !game.map.lacks, 30000);
+    await t.judge('no frame of the moving map takes 8 ms of ours', async () => {
+      const glide = await d.run(async () => {
+        const out = [];
+        for (const [what, f] of [
+          ['pan', i => [4200 + i * 14, 4300, 0.5]],
+          ['zoom', i => [5600, 4200, 0.13 * 1.022 ** i]],
+          ['pan close', i => [5000 + i * 7, 4100, 0.95]],
+        ]) {
+          const g = [];
+          let l = await new Promise(requestAnimationFrame);
+          for (let i = 0; i < 90; i++) {
+            game.cam.toMap(...f(i));
+            const t0 = performance.now();
+            game.map.draw(game.world);
+            const own = performance.now() - t0,
+              t = await new Promise(requestAnimationFrame);
+            g.push([t - l, own]);
+            l = t;
+          }
+          const own = g.map(x => x[1]).sort((a, b) => a - b);
+          out.push(
+            what +
+              ': own ms median ' +
+              own[45].toFixed(1) +
+              ', worst ' +
+              own[89].toFixed(1) +
+              '; frames over 20 ms ' +
+              g.filter(x => x[0] > 20).length +
+              ' of 90',
+          );
+        }
+        return out;
+      });
+      return { yes: glide.every(g => +g.match(/worst ([\d.]+)/)[1] < 8), more: glide.join('; ') };
+    });
+  }
+  if (want('leaf')) {
+    if (!(await d.run(() => game.world.trade.letters.some(l => l.state === 'open')))) await fresh('pallister');
+    await t.judge('leafing through goods holds no letter up, not for 0.7 s', async () => {
+      const ms = await leaf();
+      await d.key('Escape');
+      await calm();
+      return { yes: ms < 700, more: ms + ' ms' };
+    });
   }
   if (want('games')) {
     for (const [i, n] of ['Marrable, a second bridge', 'After the bad winter', 'Before the election'].entries())
       await d.run(n => game.desk.save(n), n);
     await d.run(() => game.desk.open('games'));
-    await nap(1300);
+    await calm();
     await d.shot('games-' + tag);
     await d.run(() => document.querySelector('[data-load]').click());
-    await nap(700);
+    await calm();
     await d.shot('games-sure-' + tag);
     ok(
       'a bundle asks once before it is opened',
@@ -1346,16 +1363,16 @@ try {
     });
     ok('nothing lies under the desk', !g);
     await d.key('Escape');
-    await nap(300);
+    await calm();
   }
   if (want('news')) {
     await d.run(() => {
       const g = game;
     });
     await months(20, true);
-    await nap(1800);
+    await calm();
     await d.move(w * 0.6, h * 0.4);
-    await nap(300);
+    await calm();
     await d.shot('news-pile-' + tag);
     {
       for (
@@ -1364,7 +1381,7 @@ try {
         i++
       ) {
         await months(1);
-        await nap(900);
+        await calm();
       }
       if (!(await d.run(() => document.querySelector('#news li:last-child')?.dataset.paper.startsWith('memo')))) {
         const id = await fresh('pallister');
@@ -1373,10 +1390,10 @@ try {
           w.econ.news.push({ t: w.t, text: 'Pallister asks for help with losses.', letter: id });
           game.desk.changed(true);
         }, id);
-        await nap(900);
+        await calm();
       }
       await d.move(w * 0.6, h * 0.4);
-      await nap(600);
+      await calm();
       await d.shot('news-slip-' + tag);
       ok(
         'a letter that waits comes on a slip',
@@ -1384,7 +1401,7 @@ try {
       );
     }
     await d.run(() => document.querySelector('#news .clip').click());
-    await nap(1500);
+    await calm();
     await d.shot('news-spread-' + tag);
     console.log(
       'news',
@@ -1393,7 +1410,7 @@ try {
       ),
     );
     await d.run(() => document.querySelector('#news .clip').click());
-    await nap(700);
+    await calm();
     ok(
       'the cuttings are gathered up again',
       (await d.run(() => document.querySelectorAll('#news .cuttings li').length)) <= 4,
@@ -1414,10 +1431,10 @@ try {
           [...document.querySelectorAll('#offers .contract .clause')].map(e => e.innerText.replace(/\s+/g, ' ')),
         );
     await d.run(id => game.desk.open('offers', id), id);
-    await nap(1200);
+    await calm();
     await sheet('letter');
     await d.run(() => document.querySelector('.draftpad').click());
-    await nap(1500);
+    await calm();
     await d.move(w - 4, h * 0.5);
     await sheet('arrives');
     console.log((await clauses()).join('\n'));
@@ -1426,12 +1443,12 @@ try {
     await mouse('mousePressed', x, y);
     for (let i = 1; i <= 10; i++) {
       await mouse('mouseMoved', x - i * 4, y);
-      await nap(16);
+      await calm();
     }
-    await nap(300);
+    await calm();
     await sheet('drag');
     await mouse('mouseReleased', x - 40, y, 0);
-    await nap(700);
+    await calm();
     ok(
       'a figure drawn along is struck through and written above',
       await d.run(() => document.querySelectorAll('#offers .clause:first-child [data-strike=us]').length === 1),
@@ -1440,14 +1457,14 @@ try {
     {
       const [x, y] = await fig(2);
       await d.click(x, y);
-      await nap(300);
+      await calm();
       ok('pressed, it can be typed', await d.run(() => document.activeElement.matches('.typed')));
       await sheet('type');
       await d.run(() => {
         document.activeElement.value = '15';
       });
       await d.key('Enter');
-      await nap(700);
+      await calm();
       ok('and is taken', /15 per cent/.test((await clauses())[2]), (await clauses())[2]);
     }
     const press = await d.run(() => {
@@ -1459,38 +1476,38 @@ try {
       return [b.x + 30, b.y + b.height / 2, g.x - 8, g.y + g.height / 2];
     });
     await d.move(press[2], press[3]);
-    await nap(80);
+    await calm();
     ok('close to a figure no line shows', !(await d.run(() => document.querySelector('.clause.would'))));
     await d.move(press[0], press[1]);
-    await nap(80);
+    await calm();
     ok('over the words it does', await d.run(() => !!document.querySelector('.clause.would')));
     await d.click(press[0], press[1]);
-    await nap(700);
+    await calm();
     ok(
       'pressed, the clause is struck out',
       (await d.run(() => document.querySelectorAll('#offers .clause.out').length)) === 1,
     );
     await d.run(() => document.querySelector('#offers [data-more]').click());
-    await nap(600);
+    await calm();
     await sheet('slip');
     await d.run(() => document.querySelector('#offers .choices [data-tick]').click());
-    await nap(900);
+    await calm();
     await d.move(w - 4, h * 0.5);
-    await nap(200);
+    await calm();
     await sheet('ours');
     console.log((await clauses()).join('\n'));
     await d.run(() => document.querySelector('#offers .clause.out .nth').click());
-    await nap(500);
+    await calm();
     ok('and put back', (await d.run(() => document.querySelectorAll('#offers .clause.out').length)) === 0);
     const stampIt = async act => {
       await d.run(act => document.querySelector('#rack [data-act=' + act + ']').focus(), act);
       await d.key('Enter');
-      await nap(500);
+      await calm();
       await d.key('Enter');
-      await nap(2100);
+      await calm();
     };
     await d.run(() => document.querySelector('#offers [data-rub]').click());
-    await nap(600);
+    await calm();
     ok(
       'rubbed out, his own terms stand',
       (await d.run(() => document.querySelectorAll('#offers [data-strike]').length)) === 0,
@@ -1498,19 +1515,19 @@ try {
     const put = async (i, v) => {
       const [x, y] = await fig(i);
       await d.click(x, y);
-      await nap(250);
+      await calm();
       await d.run(v => {
         document.activeElement.value = v;
       }, v);
       await d.key('Enter');
-      await nap(600);
+      await calm();
     };
     await put(0, '5');
     await put(3, '3 years');
     await sheet('sent');
     await stampIt('terms');
     await d.move(w - 4, h * 0.5);
-    await nap(900);
+    await calm();
     await sheet('returned');
     console.log('first answer', (await clauses()).join(' / '));
     ok(
@@ -1527,7 +1544,7 @@ try {
       await sheet('again');
       await stampIt('terms');
       await d.move(w - 4, h * 0.5);
-      await nap(900);
+      await calm();
       await sheet('twice');
     }
     console.log(
@@ -1555,9 +1572,9 @@ try {
     console.log((await clauses()).join('\n'));
     if (await d.run(() => document.querySelector('#rack [data-act=agree]').getAttribute('aria-disabled') === 'false')) {
       await stampIt('agree');
-      await nap(500);
+      await calm();
       await d.run(id => game.desk.open('offers', id), id);
-      await nap(1300);
+      await calm();
       await sheet('kept');
       ok(
         'kept, it is signed by both',
@@ -1567,29 +1584,29 @@ try {
       );
     }
     await d.key('Escape');
-    await nap(500);
+    await calm();
   }
   if (want('desk')) {
-    await nap(1500);
+    await calm();
     await d.shot('desk-rest-' + tag);
     await d.move(w / 2, h - 8);
-    await nap(700);
+    await calm();
     await d.shot('desk-near-' + tag);
     await d.move(w / 2, h / 3);
     await d.run(id => game.desk.open('offers', id), await by('pallister'));
-    await nap(1200);
+    await calm();
     await d.shot('desk-letter-' + tag);
     await d.move(w / 2, h - 8);
-    await nap(700);
+    await calm();
     await d.shot('desk-drawer-' + tag);
     await d.move(w / 2, h / 3);
     await d.key('Escape');
-    await nap(400);
+    await calm();
   }
   if (want('cards')) {
     await d.key('Escape');
     if (await d.run(() => game.world.t < 30)) await months(30 - (await d.run(() => game.world.t)), true);
-    await nap(2500);
+    await calm();
     await d.shot('card-news-' + tag);
     const show = async (name, sel) => {
       const t = await d.run(async sel => {
@@ -1604,7 +1621,7 @@ try {
           if (all() || performance.now() - s > 3000) return Math.round(performance.now() - s);
         }
       }, sel);
-      await nap(900);
+      await calm();
       await d.shot('card-' + name + '-' + tag);
       console.log(name, 'on the screen after', t, 'ms');
     };
@@ -1635,16 +1652,16 @@ try {
       game.desk.open('build');
       document.querySelector('#side [data-kit=cottage]')?.click();
     });
-    await nap(900);
+    await calm();
     await d.shot('card-build-' + tag);
     await d.run(() => {
       const p = game.desk.plots('holm')[0];
       if (p) game.desk.choose(p);
     });
-    await nap(1000);
+    await calm();
     await d.shot('card-quote-' + tag);
     await d.run(() => game.desk.open('games'));
-    await nap(900);
+    await calm();
     await d.shot('card-games-' + tag);
     await d.key('Escape');
     ok(
@@ -1660,14 +1677,14 @@ try {
   if (want('look')) {
     await months(28, true);
     await d.run(() => game.desk.open('money'));
-    await nap(800);
+    await calm();
     await d
       .run(() => {
         const p = document.querySelector('.plate').getBoundingClientRect();
         return [p.x, p.y];
       })
       .then(([x, y]) => d.move(x + 180, y + 200));
-    await nap(300);
+    await calm();
     await d.shot('paper-hover-' + tag);
     await d.move(640, 70);
     ok(
@@ -1684,20 +1701,20 @@ try {
         return new Date(m[1] + ' 1, ' + m[2]).getMonth() + 12 * m[2];
       });
     await d.key('ArrowLeft');
-    await nap(100);
+    await calm();
     const m0 = await reads();
     await d.key('ArrowLeft');
-    await nap(150);
+    await calm();
     ok(
       'arrow keys read the chart, month by month',
       (await reads()) === m0 - 1,
       await d.run(() => document.querySelector('[data-read]').innerText.replace(/\s+/g, ' ')),
     );
     await d.key('Tab');
-    await nap(200);
+    await calm();
     await d.shot('paper-focus-' + tag);
     await d.key('Escape');
-    await nap(200);
+    await calm();
   }
   if (want('pace')) {
     const pace = async what => {
@@ -1720,39 +1737,39 @@ try {
       console.log('frames, ms,', what, JSON.stringify(g));
     };
     await d.run(() => game.desk.close());
-    await nap(2500);
+    await calm();
     await d.key('1', { code: 'Digit1' });
-    await nap(800);
+    await calm();
     await pace('time running, nothing open');
     await d.run(id => game.desk.open('offers', id), await by('pallister'));
-    await nap(1500);
+    await calm();
     await pace('time running, letter open');
     await d.run(() => game.desk.open('money'));
-    await nap(1500);
+    await calm();
     await pace('time running, cash book open');
     await d.key('0', { code: 'Digit0' });
     await d.run(() => game.desk.close());
-    await nap(400);
+    await calm();
   }
-  if (want('money') || want('check')) {
+  if (want('money') || want('book')) {
     await months(28, true);
-    await nap(2500);
+    await calm();
     await open('cash book', () => game.desk.open('money'));
     await d.shot('paper-money-' + tag);
     if (crop) {
       await cut('paper-money-crop', '.book');
       await cut('paper-plate-crop', '.plate', 3);
     }
-    if (want('check')) {
+    if (want('book')) {
       await d.run(() => document.querySelector('[data-press=outside]').click());
-      await nap(400);
+      await calm();
       await d.shot('paper-borrow-' + tag);
       const was = await d.run(() => game.world.parties.administration.cash);
       await d.run(() => document.querySelector('[data-press=yes]').click());
-      await nap(800);
+      await calm();
       ok('borrowing from the book works', (await d.run(() => game.world.parties.administration.cash)) > was);
       await d.key('Escape');
-      await nap(200);
+      await calm();
       ok('Escape closes the book', await d.run(() => document.querySelector('#side').hidden));
     }
   }
@@ -1765,13 +1782,9 @@ try {
     'ms',
   );
   console.log('problems', JSON.stringify(await d.run(() => game.problems)).slice(0, 1500));
-} catch (e) {
-  bad++;
-  console.error(e.message);
-  console.log(d.log.slice(-8).join('\n').slice(0, 2500));
-  await d.shot('paper-error').catch(() => {});
-  console.log(String(await d.run(() => JSON.stringify(window.game?.problems)).catch(() => '')).slice(0, 2500));
 }
-await d.close();
-srv.kill();
-process.exit(bad ? 1 : 0);
+await alone(
+  import.meta,
+  tests[mine[0]] ||
+    part(mine.find(a => a.startsWith('only='))?.slice(5) || 'letter,farm,check', { flat: !mine.includes('town') }),
+);

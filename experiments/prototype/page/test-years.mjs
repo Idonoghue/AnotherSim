@@ -1,47 +1,39 @@
-// Six years in Marrable at 1080p: which steps are ever slow?   node ../gpu.mjs node test-years.mjs
-import { spawn } from 'node:child_process';
-import path from 'node:path';
-import { drive, nap } from './drive.mjs';
-const PORT = 1998,
-  srv = spawn(
-    process.execPath,
-    [path.join(import.meta.dirname, 'serve.mjs'), '--trial', '--port', String(PORT), '--keep'],
-    { stdio: 'ignore' },
-  );
-await nap(900);
-const d = await drive(`http://127.0.0.1:${PORT}/experiments/prototype/page/index.html?go=marrable`, {
+// Six years in Marrable at 1080p: which steps are ever slow, and does anything go wrong?   node tools/test.mjs years
+// The clock is turned, a month as soon as the picture has taken in the one before, or a quarter of a second later.
+// Every
+// step that is timed runs as it does in play. How smoothly months fly is in test-hard.mjs.
+import { alone } from '../tools/test/kit.mjs';
+export const test = {
+  page: 'go=marrable',
   w: 1920,
   h: 1080,
-  limit: 200,
-  quiet: true,
-});
-try {
-  await d.until(() => window.game?.ready && game.cam.mode === '3d', 120000);
-  await nap(2500);
-  await d.run(() => {
-    game.long.length = 0;
-    game.view.stats.slow.length = 0;
-  });
-  await d.key('3', { code: 'Digit3' });
-  await nap(94000);
-  await d.key('0', { code: 'Digit0' });
-  console.log(
-    JSON.stringify(
-      await d.run(() => ({
-        t: game.world.t,
-        edits: game.view.stats.edits,
-        scale: game.view.scale,
-        slow: game.view.stats.slow,
-        long: game.long.map(l => JSON.stringify(l)).join(' '),
-        problems: game.problems,
-      })),
-      null,
-      1,
-    ),
-  );
-} catch (e) {
-  console.error(e.message);
-}
-await d.close();
-srv.kill();
-process.exit(0);
+  async run(t) {
+    const { d, ok, still } = t;
+    await still();
+    await d.run(async () => {
+      game.long.length = 0;
+      game.view.stats.slow.length = 0;
+      game.speed = 3;
+      for (let i = 0; i < 72; i++) {
+        await T.months(1);
+        const from = performance.now();
+        do await new Promise(requestAnimationFrame);
+        while (game.view.busy && performance.now() - from < 250);
+      }
+      game.speed = 0;
+    });
+    await still();
+    const r = await d.run(() => ({
+      t: game.world.t,
+      edits: game.view.stats.edits,
+      scale: game.view.scale,
+      waiting: game.view.stats.waiting,
+      slow: game.view.stats.slow,
+      long: game.long.map(l => JSON.stringify(l)).join(' '),
+    }));
+    console.log(JSON.stringify(r, null, 1));
+    ok('six years went by, and were drawn', r.t === 72 && r.edits > 300, `${r.edits} changes to the picture`);
+    await t.noProblems();
+  },
+};
+await alone(import.meta, test);

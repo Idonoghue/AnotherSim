@@ -1,5 +1,5 @@
 // Lays out new land in a world that is already there, in many spots, and checks that nothing old moved.   node
-// world/test-extend.mjs [seed]
+// world/test-extend.mjs [seed] [only=spots:1/3,grow,single,money]     only: a part of it, for several side by side
 import { load, extend, PLACES } from './make.mjs';
 import { check } from '../record.mjs';
 import { faults } from './test.mjs';
@@ -9,7 +9,13 @@ import { rng } from '../../buildings/core.mjs';
 import { overlaps } from './lay.mjs';
 import { waste, RULES } from './divide.mjs';
 import { area, inPoly, toSeg } from '../../buildings/parcels.mjs';
-const seed = +(process.argv[2] || 1),
+const only = process.argv
+    .find(a => a.startsWith('only='))
+    ?.slice(5)
+    .split(','),
+  want = k => !only || only.some(o => o.split(':')[0] === k),
+  [nth, of] = (only?.find(o => o.startsWith('spots:'))?.slice(6) || '1/1').split('/').map(Number);
+const seed = +(process.argv.slice(2).find(a => /^\d+$/.test(a)) || 1),
   base = JSON.stringify(await load(seed)),
   r = rng(7),
   rows = [];
@@ -75,8 +81,12 @@ function fields(a, b, q, at) {
     if (!b.log.some(e => e.type === 'field' && e.id === id && e.why)) wrong(`the log does not say that ${id} changed`);
 }
 const inside = ([x, y], w) => live(w).find(f => inPoly(f.poly, [x, y]));
-if (!process.argv.includes('short'))
-  for (const place of Object.keys(PLACES)) {
+if (!process.argv.includes('short') && want('spots'))
+  for (const [k, place] of Object.keys(PLACES).entries()) {
+    if (k % of !== nth - 1) {
+      for (let i = 0; i < 5; i++) r(); // the same spots for everybody, whoever plays which place
+      continue;
+    }
     const w0 = JSON.parse(base),
       C = w0.places[place].centre;
     for (let i = 0; i < 5; i++) {
@@ -180,7 +190,7 @@ if (!process.argv.includes('short'))
   }
 // More homes add to the plan: at a step of the slider hardly anything that was in it goes. And what is left of a field
 // can be divided again and again
-{
+if (want('grow')) {
   let had = 0,
     lost = 0;
   for (const place of Object.keys(PLACES)) {
@@ -208,7 +218,7 @@ if (!process.argv.includes('short'))
   if (lost > 0.03 * had) fail('the plan does not grow, it changes');
 }
 // One plot for one building, all along the streets
-{
+if (want('single')) {
   const w = JSON.parse(base),
     T = { asked: 0, got: 0, cut: 0 },
     S = Object.values(w.streets).filter(s => !s.far && s.cls !== 'steps' && s.cls !== 'path' && !s.bridge),
@@ -267,7 +277,7 @@ if (!process.argv.includes('short'))
   } else console.log('no field lies far from every street');
 }
 // Money: what the button says is what is paid, only for what is taken, and the farm reckons with what it has left
-{
+if (want('money')) {
   const { start, month, allMoney } = await import('../sim/index.mjs'),
     A = await import('../sim/acts.mjs'),
     { farms } = await import('../sim/farms.mjs'),
@@ -337,6 +347,6 @@ if (!process.argv.includes('short'))
     fail('saved and loaded after a field was divided, it goes on differently');
   if (check(w).length) fail(check(w)[0]);
 }
-console.table(rows);
+if (rows.length) console.table(rows);
 console.log(bad ? bad + ' wrong' : 'nothing wrong');
 process.exit(bad ? 1 : 0);

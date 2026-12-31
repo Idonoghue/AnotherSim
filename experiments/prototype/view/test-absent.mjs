@@ -2,6 +2,7 @@
 // code but no browser and no graphics card (dry.mjs), so it needn't wait for one. Life is on, and somebody builds, buys
 // and pulls down every month, for that is what fills the queue:
 //   node view/test-absent.mjs [runs=10] [seed=1] [fail=0] [cap=1536] [at=3] [say]
+// By a clock of its own (dry.mjs), not the machine's: a busy one plays the same journey, only later.
 // Each seed has its own luck: how slow the workers and the card are, how long between frames, when months fly and when
 // they stop. fail: how many of a hundred models the workers fail to make. at: how many journeys at a time.
 // Counted while the camera rests: a building that ought to be in the picture may be out of it for two seconds and no
@@ -23,6 +24,9 @@ if (!process.argv.includes('one')) {
   // a process for each, or they'd share one thread's time
   let bad = 0,
     next = FIRST;
+  const out = new Set(); // stopped together with whoever stops this one
+  process.on('exit', () => out.forEach(p => p.kill()));
+  for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => process.exit(1));
   const run = () =>
     new Promise(yes => {
       const seed = next++,
@@ -32,10 +36,12 @@ if (!process.argv.includes('one')) {
           { stdio: ['ignore', 'pipe', 'inherit'] },
         );
       let t = '';
+      out.add(p);
       p.stdout.on('data', d => {
         t += d;
       });
       p.on('exit', code => {
+        out.delete(p);
         if (code) bad++;
         process.stdout.write(t);
         yes();

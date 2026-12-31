@@ -1,15 +1,15 @@
 // Does every building of the record stand in the picture? Plays the journey on which they once vanished (a game some
 // years old, fast months, far out, the map, Holm Weir, by road to Marrable, winter, night), with somebody building,
 // buying and pulling down every month, and compares the two all the way.
-//   node gpu.mjs node view/test-standing.mjs [runs=1] [seed=1] [cap=1536] [slow=0] [late=0] [cpu=1] [years=2]
-//   [port=1960] [w=1280] [h=800] [shots]
+//   node tools/test.mjs standing
+//   node view/test-standing.mjs [runs=1] [seed=1] [cap=1536] [slow=0] [late=0] [cpu=1] [years=2] [w=1280] [h=800]
 // cap: megabytes the card may hold. slow: up to so many ms more for every answer of a worker. late: how often, 0 to 1,
 // the card is said to be behind. cpu: the page so many times slower. The seed sets the pauses between one step and the
-// next.
+// next. PICTURES=1: one at every step.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
-import { drive, nap, OUT } from '../page/drive.mjs';
+import { OUT } from '../page/drive.mjs';
+import { alone } from '../tools/test/kit.mjs';
 const arg = (k, or) => {
     const a = process.argv.find(a => a.startsWith(k + '='));
     return a ? +a.slice(k.length + 1) : or;
@@ -19,17 +19,12 @@ const arg = (k, or) => {
   SLOW = arg('slow', 0),
   LATE = arg('late', 0),
   CPU = arg('cpu', 1),
-  YEARS = arg('years', 2),
-  PORT = arg('port', 1960),
-  W = arg('w', 1280),
-  H = arg('h', 800),
-  SHOTS = process.argv.includes('shots');
-const HERE = path.join(import.meta.dirname, '..'),
-  GAME = 'Standing, January 1905';
+  YEARS = arg('years', 2);
+const GAME = 'Standing, January 1905';
 
 // A game that has run since March 1904, for the trial server only.
-async function oldGame() {
-  const f = path.join(OUT, 'saves-trial', GAME + '.json'),
+async function oldGame(saves) {
+  const f = path.join(saves, GAME + '.json'),
     sim = await import('../sim/index.mjs'),
     w = JSON.parse(fs.readFileSync(path.join(OUT, 'world-1.json'), 'utf8'));
   sim.start(w);
@@ -176,18 +171,18 @@ const watch = ([cap, late, seed]) => {
 const slowly = ms =>
   `{ const W = Worker; window.Worker = class extends W { constructor(u, o) { super(u, o); this.slow = /work\\.mjs|country/.test(String(u)); this.due = 0; } set onmessage(f) { super.onmessage = !this.slow ? f : e => { const n = performance.now(); this.due = Math.max(this.due, n) + Math.random() * ${ms}; setTimeout(() => f(e), this.due - n); }; } get onmessage() { return super.onmessage; } }; }`;
 
-async function journey(seed) {
+async function journey(t, seed) {
   let r = (seed * 7919) % 2147483647;
   const rnd = (a, b) => {
       r = (r * 48271) % 2147483647;
       return a + ((b - a) * r) / 2147483647;
     },
     out = [],
-    d = await drive('about:blank', { w: W, h: H, limit: 330, quiet: true });
+    { d, nap } = t;
   try {
     if (SLOW) await d.ask('Page.addScriptToEvaluateOnNewDocument', { source: slowly(SLOW) });
     if (CPU > 1) await d.ask('Emulation.setCPUThrottlingRate', { rate: CPU });
-    await d.ask('Page.navigate', { url: `http://127.0.0.1:${PORT}/experiments/prototype/page/index.html?go=marrable` });
+    await t.open('go=marrable', { there: false });
     await d.until(() => !!window.game?.view, 90000);
     await d.run(watch, [CAP, LATE, seed]);
     const say = async what => {
@@ -207,7 +202,7 @@ async function journey(seed) {
         s.n,
         s.last?.gone.length ? 'GONE ' + s.last.gone.slice(0, 6).join() : '',
       );
-      if (SHOTS) await d.shot(`standing-${seed}-${out.length}`);
+      await d.shot(`standing-${seed}-${out.length}`);
       out.push(s);
     };
     const map = async place => {
@@ -273,6 +268,17 @@ async function journey(seed) {
         },
         [from, to, ppm, pace],
       );
+    // The clock turned: a month in half a second and not in 1.3. More comes in at once than in play, never less
+    const years = n =>
+      d.run(
+        async n => {
+          for (let i = 0; i < n; i++) {
+            await T.months(1);
+            await new Promise(r => setTimeout(r, 500));
+          }
+        },
+        Math.round(n * 12),
+      );
     const load = () =>
       d.run(async name => {
         game.desk.sure = name;
@@ -286,7 +292,7 @@ async function journey(seed) {
     await arrive('marrable');
     await say('January 1905, Marrable');
     await speed(3);
-    await nap(rnd(3000, 9000));
+    await nap(rnd(2000, 5000));
     await say('months fly');
     // Far out over the country, near enough to another place that it is being fetched, and off to the map before it has
     // come.
@@ -305,7 +311,7 @@ async function journey(seed) {
     await say('Holm Weir by the map');
     await nap(rnd(500, 4000));
     await say('Holm Weir, later');
-    await nap(YEARS * 12 * 1300 * 0.5);
+    await years(YEARS / 2);
     await say('years on in Holm');
     if (rnd(0, 1) < 0.5) await speed(rnd(0, 1) < 0.5 ? 1 : 2);
     await walk('holm', 'marrable', rnd(1.4, 2.8), rnd(200, 420));
@@ -322,13 +328,13 @@ async function journey(seed) {
     await nap(3500);
     await say('the middle of Marrable');
     await speed(3);
-    await nap(YEARS * 12 * 1300 * 0.5);
-    await d.until(() => [10, 11, 0].includes((game.world.t + 2) % 12), 20000);
+    await years(YEARS / 2);
+    while (!(await d.run(() => [10, 11, 0].includes((game.world.t + 2) % 12)))) await years(1 / 12);
     await speed(0);
-    await nap(2500);
+    await nap(2200);
     await say('winter');
     await d.run(() => game.view.sky({ hour: 21 }));
-    await nap(2500);
+    await t.still();
     await say('night');
     await walk('marrable', 'holm', 1.2, 900);
     await say('by road to Holm');
@@ -337,7 +343,7 @@ async function journey(seed) {
     await say('and back to Marrable');
   } catch (e) {
     console.log('  stopped:', e.message.slice(0, 300));
-    await d.shot(`standing-${seed}-error`).catch(() => {});
+    await t.photo(`standing-${seed}-error`).catch(() => {});
     out.broken = true;
   }
   const end = await d
@@ -355,40 +361,37 @@ async function journey(seed) {
       };
     })
     .catch(e => ({ worst: -1, log: [], problems: [e.message], noted: [] }));
-  await d.close();
   return { ...end, broken: !!out.broken };
 }
 
-await oldGame();
-const srv = spawn(
-  process.execPath,
-  [path.join(HERE, 'page', 'serve.mjs'), '--trial', '--port', String(PORT), '--keep'],
-  { stdio: 'ignore' },
-);
-process.on('exit', () => srv.kill());
-await nap(1200);
-let bad = 0;
-const first = arg('seed', 1);
-for (let i = 0; i < RUNS; i++) {
-  const seed = first + i,
-    t = Date.now();
-  console.log(
-    `run ${seed}: cap ${CAP} MB, workers up to ${SLOW} ms slower, card late ${LATE}, page ${CPU} times slower`,
-  );
-  const e = await journey(seed),
-    wrong = e.broken || e.worst > 2000;
-  if (wrong) bad++;
-  fs.writeFileSync(path.join(OUT, `standing-${seed}.json`), JSON.stringify(e, null, 1));
-  const seen = new Map();
-  for (const p of e.problems) {
-    const k = p.split('\n')[0].replace(/\b[bps]\d+\b/g, '#');
-    seen.set(k, (seen.get(k) || 0) + 1);
-  }
-  console.log(
-    `${wrong ? 'WRONG' : 'ok   '} run ${seed}: longest a building was out of the picture at rest ${e.worst} ms, most at once ${e.most}, ${e.did?.build} built and ${e.did?.demolish} pulled down, most memory ${e.peak} MB, ${Math.round((Date.now() - t) / 1000)} s`,
-  );
-  for (const [k, n] of seen) console.log(`   ${n} x ${k}`);
-}
-console.log(bad ? `${bad} of ${RUNS} wrong` : 'all good');
-srv.kill();
-process.exit(bad ? 1 : 0);
+export const test = {
+  w: arg('w', 1280),
+  h: arg('h', 800),
+  async run(t) {
+    await oldGame(t.server.saves);
+    for (let seed = arg('seed', 1), i = 0; i < RUNS; i++, seed++) {
+      console.log(
+        `run ${seed}: cap ${CAP} MB, workers up to ${SLOW} ms slower, card late ${LATE}, page ${CPU} times slower`,
+      );
+      const busy = t.others(),
+        e = await journey(t, seed),
+        n = busy();
+      fs.writeFileSync(path.join(OUT, `standing-${seed}.json`), JSON.stringify(e, null, 1));
+      const seen = new Map();
+      for (const p of e.problems) {
+        const k = p.split('\n')[0].replace(/\b[bps]\d+\b/g, '#');
+        seen.set(k, (seen.get(k) || 0) + 1);
+      }
+      t.ok(`run ${seed}: the journey was made to its end`, !e.broken);
+      // Two seconds are a time: on a busy machine they say nothing. Ten say something on any
+      t.ifQuiet(
+        `run ${seed}: no building is out of the picture for more than two seconds at rest`,
+        e.worst >= 0 && e.worst <= 2000,
+        `${e.worst} ms at the longest, at most ${e.most} at once, ${e.did?.build} built and ${e.did?.demolish} pulled down, most memory ${e.peak} MB`,
+        e.worst > 10000 || e.worst < 0 ? 0 : n,
+      );
+      for (const [k, n] of seen) console.log(`   ${n} x ${k}`);
+    }
+  },
+};
+await alone(import.meta, test);
