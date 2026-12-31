@@ -342,12 +342,14 @@ Additions only; what the old pages draw must not change by default. `buildings/l
 
 ## For agents
 
-Everything here is run from the top folder of the repository. Playing needs nothing but Node; only the formatter fetches something (Prettier, one pinned version, into `tools/node_modules`).
+Everything here is run from the top folder of the repository. Playing needs nothing but Node; only the formatter and the types check fetch something (Prettier and TypeScript, pinned, into `tools/node_modules`).
 
 | Before you commit | What it does | Graphics card |
 |---|---|---|
 | `node experiments/prototype/tools/format.mjs` | Puts all code into the common layout. `--check` only says what isn't | no |
 | `node experiments/prototype/tools/parts.mjs` | Refuses imports across the parts that aren't allowed. Under a second. `knots` lists what still is | no |
+| `node experiments/prototype/tools/types.mjs` | Holds the packs and mods against the contracts. Half a second; the first run fetches TypeScript | no |
+| `node experiments/prototype/tools/packs-check.mjs` | Pieces of today's game out of the trial pack: the same numbers, triangles and words? Half a minute | no |
 | `node experiments/prototype/tools/golden.mjs check` | Is it the same game to the last bit? Sums, economy, a player who uses every act, all words, shapes, drawings, shaders. Two to four minutes; `check economy player` does only those | no |
 | `node experiments/prototype/tools/golden.mjs check pictures` | 23 fixed views, four sheets of paper and every style rule, compared with the pictures kept on this machine | yes |
 | `node experiments/prototype/tools/cold-test.mjs <unpacked copy>/experiments/prototype <log folder> quick` | The parts, the layout, and every test that needs no browser | no |
@@ -360,13 +362,16 @@ If the game is meant to change, say so in the commit and write the new state dow
 | Part | Today | May import, besides itself |
 |---|---|---|
 | `shared` | Geometry, chance: `planning/geo`, `buildings/core`, `buildings/parcels`, `world/shape` | nothing |
-| `core` | `record.mjs` | shared |
+| `contracts` | `contracts/`: types and nothing that runs. Its `README.md` says what each is for | nothing |
+| `core` | `record.mjs`; `core/`, a trial that the game doesn't use yet: the loader of packs, words, saves, events, and sums that are the same on every machine | shared |
 | `rules` | `sim/`, most of `trade/` | core, shared |
 | `land` | Most of `world/`, `planning/` | core, shared |
 | `models` | `raise.mjs`, most of `buildings/` | core, shared |
 | `picture` | `view/`, `life/`, the drawings (`world/bake`, `scape`, `things`, `far`), shaders in `buildings/` | models, land, core, shared |
 | `ui` | `page/`, the panels in `trade/` | picture, core, shared |
 | `pack` | `kits/`, the goods list, the region, everything people write | models, core, shared |
+| `mod` | `mods/`: three mods. How to write one: `mods/AGENTS.md` | its own files, and no other mod's |
+| `trial` | `packs/base-1904/`: pieces of the game in the contracts' form, wrapped round the code of today. Nobody imports it but the tools | everything but hosts and tools |
 | `hosts` | `page/serve`, `page/prepare`, the saves and the server's life in `page/start/` | everything but tools |
 | `tools` | `tools/`, tests, checks, sheets to look at | everything, and nobody imports them |
 

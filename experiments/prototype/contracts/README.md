@@ -1,0 +1,62 @@
+# The contracts
+
+Types, and nothing that runs. Start with `index.d.ts`; each file says at its head what it is about. Whoever writes a mod wants `../mods/AGENTS.md` instead.
+
+`node tools/types.mjs` holds `core/`, `packs/` and `mods/` against them. `node tools/packs-check.mjs` does everything twice, as the game of today does it and out of the pack, and compares. A contract changes in a commit of its own, with both passing.
+
+| File | What | Whose work can go on alone behind it |
+|---|---|---|
+| `world` | The tables, and who writes to which | `core`, with everybody reading |
+| `acts` | Commands, plans, quotes | rules on one side, page on the other |
+| `month` | Steps, events | each step by itself |
+| `goods`, `kit` (card) | What an economy is made of | the pack's contents, without a line of code |
+| `kit` (drawing) | What draws a building, and with what | each kit by itself |
+| `place` | Regions, scenarios, ground | `land` |
+| `picture` | All that the renderer is told | `picture`, replaceable whole |
+| `sheets` | Layers and sheets | each by itself; the page that lays them out |
+| `words` | Sentences, names, formats | languages and voices |
+| `game` | What code is handed: the public door | |
+| `pack`, `save` | Order, changes, faults, missing mods | `core`, hosts |
+| `play` | **Provisional**: letters, offers, building | nobody yet |
+
+## The 170 exceptions in `tools/parts-exceptions.mjs`
+
+Read one by one, by what each really imports. **88 go with a contract, 82 don't.**
+
+| Goes with | How many | Which |
+|---|---|---|
+| Words, formats, names | 39 | All 19 for words and units; 8 where the page or a sheet wants a name or a date; the letters' and the paper's own (12) |
+| Regions, scenarios | 20 | All 18 on `world/region.mjs`; the lists of firms and sites |
+| The card | 12 | `fits`, `homesIn`, `LAST`, `TERRACES` |
+| Goods, land, trades | 9 | Both lists of goods; 7 that ask what a trade needs |
+| Acts, and the month run by the core | 3 | `desk`, `main` and `start` calling the rules |
+| World and `Ask` | 3 | Two layers and the town's sheet |
+| Drawings registered, the feed | 2 | `raise > kits/index`, the carts |
+
+| Stays | How many | What it wants |
+|---|---|---|
+| Offers, clauses, Garside, answers, notices, building with its sketch | 38 | Play has to decide first. The offer sheet alone is 9 |
+| Materials, crops, signs, how a surface looks | 27 | A registry for them. No mod and no piece needed one, so none was written |
+| Plans that rules and drawings share | 5 | A third part of a kit between card and drawing: the market's pitches, how a farmyard lies, the station's rail |
+| What the trade sheets reckon | 4 | The rules writing the web of goods into the world, or a quote for it |
+| Hosts | 4 | A contract for files, saves and the server. Step 6 |
+| Lists and geometry in the wrong file | 4 | Moving them to `shared` |
+
+So step 4 can't end with an empty list on these contracts alone.
+
+## Left out, since none of the pieces and mods needed it
+
+Clauses, new reasons to write, new habits of owners, answers to our offers. Registries for materials, crops, signs and things on the land. Events that do something (a step does). `chart` over anything but time. Sheets about anything but a town. Changes by arithmetic ("a tenth more"). Mods that load only if another is there. A script that mends a mod's own table after an update. Hooks in every frame, sound, buttons, windows. A page for a mod's act.
+
+## Where the code of today fits badly, worst first
+
+1. **There is one region.** Its rivers, hills and roads are code that 18 files ask, and town names stand in some 40 places more. It could be made to lay out another valley only by changing the text as it loads: `tools/packs/elsewhere.mjs` does it in some thirty changes.
+2. **Hiring isn't a step.** Every offer of work carries a function that writes down who came, so nobody can hire otherwise without calling them all. The month is one function of nearly 490 lines, with the rest inside it.
+3. **Pounds of 1904 stand in the rules**: freight, what a home costs to finish, what people spend, 5.4 for a month's pay. Another year needs them as data.
+4. **Sentences are made while the sums are done.** Borrowing had to be written anew to get at its facts. `build` is only wrapped.
+5. **An id with a colon is taken for an account** (`home:cray`) by `nameOf()`, and names are guessed from ids, so the news would write "cider:cider sells".
+6. **Only what a trade makes has a price of its own.** Milk, beasts and fruit from the land cost what they cost Outside.
+7. **Orchards are drawn, and grow corn in the books.** The 66 orchards of the region count as ploughland. Fruit exists only as money that a farmer is paid.
+8. **Lists that nobody can get at**: what people buy, how prices follow the times, the owners' ages, the old works' hands. They are written down twice now, and the test holds the copies together.
+9. **The pumps in the towns are only in the picture.** The world doesn't know them, so no mod can ask how far one is.
+10. A chart has years along its foot and nothing else, and place ids can't have a dash, because roads are taken apart at it.

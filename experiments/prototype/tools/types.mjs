@@ -2,6 +2,7 @@
 // write a mod.
 //   node tools/types.mjs          check contracts/, core/, packs/ and mods/. Exit 1 if anything is wrong
 //   node tools/types.mjs --only <folder of a mod>     that mod alone
+//   node tools/types.mjs --in <folder>                another copy of the repository (its top folder)
 //   node tools/types.mjs --fix    and put the .d.ts files into the common layout (format.mjs knows only .mjs and .css)
 //
 // Files are checked as if each began with // @ts-check. What they import from the game of today is read, so that its
@@ -13,7 +14,8 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const HERE = import.meta.dirname;
-const PROTO = path.join(HERE, '..');
+const other = process.argv.indexOf('--in');
+const PROTO = other > 0 ? path.resolve(process.argv[other + 1], 'experiments', 'prototype') : path.join(HERE, '..');
 const need = createRequire(import.meta.url);
 const WANT = JSON.parse(fs.readFileSync(path.join(HERE, 'package.json'), 'utf8')).devDependencies;
 for (const [name, version] of Object.entries(WANT)) {

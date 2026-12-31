@@ -18,6 +18,7 @@ const { SHAPES } = await import('../core/shapes.mjs');
 const { load, inYear } = await import('../core/packs.mjs');
 const { keep, reopen } = await import('../core/save.mjs');
 const { fill, holes } = await import('../core/words.mjs');
+const { events } = await import('../core/events.mjs');
 const { read, unsafe } = await import('./packs/read.mjs');
 const { door, quote, TOOLS, PROMISED } = await import('./packs/door.mjs');
 const { pour, castOf } = await import('./packs/pour.mjs');
@@ -410,18 +411,14 @@ const ten = play(quick ? 60 : 120);
   const mine = [];
   const q = play(0);
   const gq = door(q, G);
-  for (let i = 0; i < ten.t; i++) {
-    let line = null;
+  for (let i = 0; i < ten.t; i++)
     S.month(q, {
       due: w => {
         due(w);
-        const e = G.events.harvest;
-        const f = (!e.month || gq.month === e.month) && e.when(w, gq);
-        if (f) line = { t: w.t, text: gq.say({ say: typeof e.tells === 'function' ? e.tells(f) : e.tells, ...f }) };
+        for (const e of events(w, gq, { harvest: G.events.harvest }))
+          mine.push({ t: w.t, text: gq.say({ say: e.tells, ...e.facts }) });
       },
     });
-    if (line) mine.push(line);
-  }
   alike(
     'the harvest is told in the same years with the same words',
     mine,
@@ -737,11 +734,11 @@ if (!quick) {
   const t = performance.now();
   for (let i = 0; i < 20; i++) load([base, cider, walks, thirties], { scenario: '1904' });
   const loading = (performance.now() - t) / 20;
-  const run = through => {
+  const run = (through, post) => {
     const w = S.start(copy(raw));
     const g = door(w, G);
-    const spent = {};
     // As the core will: each call timed, with whose it is
+    const spent = {};
     const timed = (who, f) => {
       const a = performance.now();
       f();
@@ -749,30 +746,37 @@ if (!quick) {
     };
     if (through)
       globalThis.HIRE = (w, ways, C, offers) => {
-        timed('hire', () => G.steps.hire.run(w, { places: C, ways, offers }, g));
+        timed('base', () => G.steps.hire.run(w, { places: C, ways, offers }, g));
         for (const o of offers) o.done?.(o.got, o.dry);
       };
     const T = [];
     for (let i = 0; i < 120; i++) {
       const a = performance.now();
-      S.month(w);
-      if (through)
-        for (const id in G.events)
-          timed(id, () => (!G.events[id].month || g.month === G.events[id].month) && G.events[id].when(w, g));
+      S.month(w, {
+        due: w => {
+          if (post) due(w);
+          if (through) timed('events', () => events(w, g, G.events));
+        },
+      });
       T.push(performance.now() - a);
     }
     globalThis.HIRE = undefined;
-    T.sort((a, b) => a - b);
-    return { mean: T.reduce((a, b) => a + b) / 120, worst: T.at(-1), spent };
+    return T.reduce((a, b) => a + b) / 120;
   };
-  const L = { without: [], with: [] };
-  run(false);
-  for (let i = 0; i < 4; i++) for (const k in L) L[k].push(run(k === 'with'));
-  const best = k => Math.min(...L[k].map(q => q.mean));
+  const ways = {
+    without: [false, false],
+    with: [true, false],
+    'without, and the post': [false, true],
+    'with, and the post': [true, true],
+  };
+  const L = Object.fromEntries(Object.keys(ways).map(k => [k, Infinity]));
+  for (let i = 0; i < 4; i++) for (const k in ways) L[k] = Math.min(L[k], run(...ways[k]));
   ok(
     'a month through the loader costs no more',
-    best('with') < best('without') * 1.1 + 0.1,
-    `${best('without').toFixed(2)} ms without, ${best('with').toFixed(2)} with (worst ${Math.max(...L.with.map(q => q.worst)).toFixed(1)}); loading four packs ${loading.toFixed(1)} ms`,
+    L.with < L.without * 1.1 + 0.1,
+    `${Object.entries(L)
+      .map(([k, x]) => `${x.toFixed(2)} ms ${k}`)
+      .join('; ')}. Loading four packs ${loading.toFixed(1)} ms`,
   );
 }
 

@@ -23,8 +23,9 @@ export interface Feed {
   rising: { id: Id; kind: string; plot?: Id; kit?: Id; road?: Id; seed: number; part: number; hands: number }[];
   /** Owners with an open works. Only their names are painted on walls. */
   trading: Id[];
-  /** Tonnes last month from one place to another, 'outside' being one of them. The carts follow it. */
-  carts: { from: Id; to: Id; good: Id; tonnes: number }[];
+  /** Tonnes last month from one place to another, 'outside' being one of them, and the roads they went by. The carts
+   *  follow it. */
+  carts: { from: Id; to: Id; good: Id; tonnes: number; by: Id[] }[];
   when: { year: number; month: number };
   /** What has changed since entry n. Work is done by change and never by month. */
   since(n: number): Change[];
