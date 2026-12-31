@@ -12,7 +12,7 @@
 //
 // All rectangles are x0, y0, x1, y1 in pixels, y upwards, counted from the corner of the window as it was when the picture was begun.
 
-// TO BE TUNED ON EACH CARD, all of it here. page/measure.mjs takes other numbers with --tune band=9,areas=3 and the page with ?keep=band:9,areas:3
+// TO BE TUNED ON EACH CARD, all of it here. page/measure.mjs pan compares other numbers with --ways whole,kept,band=9/areas=3, and the page takes them with ?keep=band:9,areas:3
 export const KEPT = {
   margin: 80,   // pixels the targets are larger than the window, on every side. Every 16 cost 11 MB at 1080p
   band: 11,     // the band is one part in so many of the window's height. Odd, or the same rows get the same small shift of the picture every time
