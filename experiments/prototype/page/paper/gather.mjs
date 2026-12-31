@@ -1,6 +1,8 @@
 // What is written on a sheet, and where: the browser lays the words out, this reads off every word, rule and stroke for the inkwell.
 // What it is written with comes from the style sheet: --how (pen, print, type, pencil, none), --dye (an ink of inkwell.mjs), --rule-dye for borders, --wear (0 to 1), --lines (heights of extra rules across a cell).
 import { dice, hash } from './stock.mjs';
+// Sizes for screens with few dots and for low windows, laid over paper.css before anything is measured
+try { const r = await fetch(new URL('./legible.css', import.meta.url)); if (!r.ok) throw Error(r.status); const s = new CSSStyleSheet(); s.replaceSync(await r.text()); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; } catch (e) { console.warn('legible.css is missing: ' + e.message); }
 const OURS = '.stock, .gloss, .ink, div.chart', px = s => parseFloat(s) || 0, r1 = v => Math.round(v * 10) / 10;
 
 export function gather(el) {
