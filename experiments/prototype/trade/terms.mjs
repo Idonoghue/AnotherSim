@@ -29,7 +29,9 @@ export function sure(w, id) { let s = .85; const why = []; for (const b of kept(
 
 // ---- What the parts are ----
 const amount = (hi, at, o) => { const top = Math.max(Math.floor(hi), 10), step = top > 6000 ? 100 : top > 2000 ? 50 : top > 200 ? 10 : 5, H = Math.max(step, Math.floor(top / step) * step); return { key: 'amount', lo: step, hi: H, step, at: clamp(Math.round(at / step) * step, step, H), show: v => v.toLocaleString('en-GB'), ...o }; };
-const pc = (hi, at, o) => ({ key: 'share', lo: .05, hi, step: .05, at, show: v => Math.round(v * 100) + '%', ...o }); export const nextRoad = { track: 'road', marsh: 'road', road: 'metalled' }; const ROADWORD = { road: 'a proper road', metalled: 'a hard stone road' };
+const pc = (hi, at, o) => ({ key: 'share', lo: .05, hi, step: .05, at, show: v => Math.round(v * 100) + '%', ...o }); export const nextRoad = { track: 'road', marsh: 'road', road: 'metalled' }; const ROADWORD = { road: 'a made road of gravel', metalled: 'a hard stone road' }, WAS = { track: 'dirt track', marsh: 'marsh track', road: 'made road' };
+// A road in a bargain: what it is now, and what it is to be. `was` stands in the part itself, because once the work is done the record has forgotten
+export const roadWork = (w, p) => { const r = w.roads[p.road], now = p.was || (p.mode === 'metalled' ? 'road' : nextRoad[r.mode] === p.mode ? r.mode : 'track'); return { from: `the ${WAS[now]} from ${w.places[r.a].name} to ${w.places[r.b].name}`, into: ROADWORD[p.mode] }; };
 export const roadName = (w, id) => { const r = w.roads[id]; return `the road from ${w.places[r.a].name} to ${w.places[r.b].name}`; };
 export const OWN = new Set(['buy', 'supply', 'bear', 'share', 'keep', 'rates', 'road']); // these are about a works, and end with it
 // group, what it is called on each side, how it reads after "We" / "They", and anything worth saying under the slider
@@ -43,10 +45,10 @@ export const parts = {
   share: { group: 'A share', ask: 'A share of the profit', say: (p, v) => `give ${v.them} ${share(p.share)} of the profit`, note: () => 'In any month when there is one. They have to show us their books.' },
   rates: { group: 'Money', give: 'Lower rates', say: (p, v) => p.share >= 1 ? `let ${v.them} off the rates` : `take ${share(p.share)} off ${v.their} rates` },
   keep: { group: 'Work', ask: 'Hands kept on', say: (p, v, o, w) => { const f = about(w, o), n = f ? now(w, f).hands : 0; return p.hands >= n && n ? (p.hands > n ? `have ${p.hands} hands at work, ${p.hands - n} more than now` : `keep all ${p.hands} hands on`) : `keep ${p.hands} of ${v.my} ${n} hands on`; } },
-  road: { group: 'Something built', give: 'A better road', say: (p, v, o, w) => `make ${roadName(w, p.road)} ${ROADWORD[p.mode]} by ${when(w, p.by)}`, note: () => 'We have still to make it, and to pay for it, by then. If it is late we owe them what it was worth to them.' },
-  plots: { group: 'Land', give: 'Give them land', ask: 'Land of theirs', say: (p, v, o, w) => `make over ${plural(p.n, 'plot')} at ${w.places[p.place].name} to ${v.them}`, note: () => 'Any price for it goes in as money.' },
+  road: { group: 'Something built', give: 'A better road', say: (p, v, o, w) => { const r = roadWork(w, p); return `turn ${r.from} into ${r.into} by ${when(w, p.by)}`; }, note: () => 'We have still to make it, and to pay for it, by then. If it is late we owe them what it was worth to them.' },
+  plots: { group: 'Land', give: 'Land of ours', ask: 'Land of theirs', say: (p, v, o, w) => `make over ${plural(p.n, 'plot')} at ${w.places[p.place].name} to ${v.them}`, note: () => 'Any price for it goes in as money.' },
   works: { group: 'Land', give: 'A works of ours', say: (p, v, o, w) => `make over ${w.firms[p.works]?.name || 'a works'} to ${v.them}`, note: () => 'The building, the machines and the cash in hand. Any price for it goes in as money.' },
-  let: { group: 'Land', give: 'Let them land', ask: 'Use of their land', say: (p, v, o, w) => `let ${v.them} have the use of ${plural(p.n, 'plot')} at ${w.places[p.place].name}`, note: () => 'It goes back at the end. Any rent goes in as money.' },
+  let: { group: 'Land', give: 'Use of our land', ask: 'Use of their land', say: (p, v, o, w) => `let ${v.them} have the use of ${plural(p.n, 'plot')} at ${w.places[p.place].name}`, note: () => 'It goes back at the end. Any rent goes in as money.' },
 };
 export const taken = (w, id, k, side, f, firm) => sum(live(w, id).filter(b => !firm || b.firm === firm).flatMap(b => b[side]).filter(p => p.k === k).map(f)); // already promised in bargains still running
 // What could go in an offer to them today, with a sensible start and the range of each slider. side: 'give' | 'ask'
@@ -62,7 +64,7 @@ export function options(w, id, side, firm, proposing = false) {
     for (const [g, u] of Object.entries(n.use).sort((a, b) => b[1] * outside(w, b[0]) - a[1] * outside(w, a[0]))) { const v = u * n.size - taken(w, id, 'supply', 'give', p => p.good === g ? p.tonnes : 0, f.id); if (v > .2 && u * outside(w, g) > .04 * n.p) add('supply', { good: g }, [fair(costs(w, g, f.place), .5, 1.2, g), tons(v, 1, g)]); }
     const left = 1 - taken(w, id, 'bear', 'give', p => p.share, f.id); if (left > .04) add('bear', {}, [pc(+left.toFixed(2), Math.min(.5, left))]);
     if (n.rates > .5 && taken(w, id, 'rates', 'give', p => p.share, f.id) < .01) add('rates', {}, [pc(1, .5)]);
-    for (const r of route(w, f.place).roads) if (nextRoad[r.mode] && !w.econ.sites.some(s => s.road === r.id) && !live(w).some(b => b.give.some(p => p.k === 'road' && p.road === r.id))) add('road', { road: r.id, mode: nextRoad[r.mode] }, [{ key: 'by', lo: 3, hi: 36, step: 1, at: 12, show: v => `by ${when(w, v)}` }]);
+    for (const r of route(w, f.place).roads) if (nextRoad[r.mode] && !w.econ.sites.some(s => s.road === r.id) && !live(w).some(b => b.give.some(p => p.k === 'road' && p.road === r.id))) add('road', { road: r.id, mode: nextRoad[r.mode], was: r.mode }, [{ key: 'by', lo: 3, hi: 36, step: 1, at: 12, show: v => `by ${when(w, v)}` }]);
   }
   if (side === 'ask' && open) {
     const most = Math.max(1, n.most, n.hands), low_ = most > 60 ? 5 : 1; add('keep', {}, [{ key: 'hands', lo: low_, hi: most, step: 1, at: n.hands || most, show: v => v === n.hands ? `all ${v}` : v > n.hands ? `${v}, up from ${n.hands}` : `${v} of ${n.hands}` }]);
@@ -78,8 +80,10 @@ export function options(w, id, side, firm, proposing = false) {
 export const like = (a, b) => a.k === b.k && a.good === b.good && a.place === b.place && a.road === b.road && a.works === b.works, optionFor = (w, id, side, p, O = options(w, id, side)) => O.find(o => like(o.part, p));
 const W3 = { us: { them: 'them', they: 'they', their: 'their', my: 'their' }, them: { them: 'us', they: 'they', their: 'our', my: 'their' } }, W1 = v => ({ us: { them: v.me, they: v.i, their: v.my, my: v.my }, them: { them: 'you', they: v.i, their: 'your', my: v.my } });
 const LASTS = p => !['now', 'plots', 'works'].includes(p.k); export const lasts = o => [...o.give, ...o.ask].some(LASTS);
+// Has it anything that goes on until the term is out? A road doesn't: it has a date of its own
+export const goesOn = p => LASTS(p) && p.k !== 'road', runs = o => [...o.give, ...o.ask].some(goesOn);
 // The offer as one sentence. voice 'they' reads "We lend them ... They keep ...", voice 'I' is the owner reading it back: "you lend me ... I keep ..."
-export function sentence(w, o, voice = 'they') { const v = plain(w, o.to), S = voice === 'I' ? W1(v) : W3, a = o.give.map(p => parts[p.k].say(p, S.us, o, w)), b = o.ask.map(p => parts[p.k].say(p, S.them, o, w)), end = lasts(o) ? `, until ${when(w, o.months)}` : ''; return voice === 'I' ? `${a.length ? `you ${list(a)}` : 'you give nothing'}, and ${b.length ? `${v.i} ${list(b)}` : `${v.i} promise nothing`}${end}.` : `${a.length ? `We ${list(a)}` : 'We give nothing'}. ${b.length ? `They ${list(b)}` : 'They give nothing'}${end}.`; }
+export function sentence(w, o, voice = 'they') { const v = plain(w, o.to), S = voice === 'I' ? W1(v) : W3, a = o.give.map(p => parts[p.k].say(p, S.us, o, w)), b = o.ask.map(p => parts[p.k].say(p, S.them, o, w)), end = runs(o) ? `, until ${when(w, o.months)}` : ''; return voice === 'I' ? `${a.length ? `you ${list(a)}` : 'you give nothing'}, and ${b.length ? `${v.i} ${list(b)}` : `${v.i} promise nothing`}${end}.` : `${a.length ? `We ${list(a)}` : 'We give nothing'}. ${b.length ? `They ${list(b)}` : 'They give nothing'}${end}.`; }
 
 // Can we do our side of it today?
 const handed = P => sum(P.filter(p => p.k === 'now' || p.k === 'lend').map(p => p.amount));
@@ -106,7 +110,7 @@ export function able(w, o) {
     }
   }
    if (!o.give.length && !o.ask.length) return no('There is nothing in it yet.'); if (need > c) return no(`We have only ${say(c)} in hand.`);
-  for (const p of o.give) { if ((p.k === 'plots' || p.k === 'let') && freePlots(w, US, p.place).length < p.n) return no(`We have not got ${plural(p.n, 'empty plot')} at ${w.places[p.place].name}.`); if (p.k === 'road' && p.by > o.months) return no('The road would come after the bargain ends.'); } return { ok: true };
+  for (const p of o.give) { if ((p.k === 'plots' || p.k === 'let') && freePlots(w, US, p.place).length < p.n) return no(`We have not got ${plural(p.n, 'empty plot')} at ${w.places[p.place].name}.`); if (p.k === 'road' && p.by > o.months) return no('The road must be finished before the agreement ends.'); } return { ok: true };
 }
 // What makes it impossible for them, whatever it is worth
 export function blocks(w, o, f = about(w, o)) {

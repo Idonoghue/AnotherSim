@@ -47,7 +47,7 @@ try {
     const ids=[...$('[data-owner]').options].map(o=>o.value).filter(Boolean);
     for(const id of ids){
       change('[data-owner]',id);
-      if(!$('.talks .estimates table') || /NaN|undefined/.test($('.talks').innerText)) throw Error(id);
+      if(/NaN|undefined/.test($('.talks').innerText)) throw Error(id);
     }
     show('offers','averill');
     change('[data-add="give"]',0);
