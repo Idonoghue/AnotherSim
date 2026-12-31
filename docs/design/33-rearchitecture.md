@@ -70,6 +70,7 @@ Changed in step 2, when the contracts and the three mods were written (`experime
 6. **The picture's feed.** What stands where, what changed, what moves, hour and season. The renderer imports no rules, and nothing outside it knows which graphics interface it uses. So it can be replaced whole, by one in another language if need be.
 7. **Sheets and layers.** A sheet is what it reads plus how it is laid out. A layer is `paint(world) -> tones`. The layers job now under way is the first real use of this.
 8. **Words.** All text in tables by key, with the voice of each correspondent apart from the facts. The rules hand over facts, never sentences. That also fixes the wordiness in one place, and allows other languages.
+9. **Time.** Everything changes with the years by default, and only when it is renewed. The state of the art is a clock of its own beside the calendar, by strand, and can be frozen, slowed or turned. See [35](35-time.md).
 
 ## Modding
 
