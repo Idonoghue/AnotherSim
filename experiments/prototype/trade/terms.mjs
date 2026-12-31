@@ -1,6 +1,6 @@
 // What an offer can be made of, who it can be made to, and how it reads. offers.mjs is the front door; import from there.
 // offer: { to, firm?, give: [part], ask: [part], months, from?: 'letter id' }. "give" is what we do, "ask" is what they do. firm: which of their works it is about, their biggest if left out. A part is { k, ... } from options().
-import { GOODS, wayOf, name, low } from './goods.mjs'; import { amount as weight, percent, tons as tons_, unit, each, part, lasting, count } from '../page/units.mjs'; import { sterling } from '../page/words.mjs';
+import { GOODS, wayOf, name, low } from './goods.mjs'; import { amount as weight, percent, tons as tons_, unit, each, part, lasting, count } from '../page/units.mjs'; import { sterling } from '../page/words.mjs'; import { roadBy } from './clauses.mjs';
 import { US, clamp, sum, last, hash, party, firmOf, ownerOf, rows, now, outside, route, cash, bank, rents, freePlots, price as costs } from './books.mjs';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const when = (w, months = 0) => { const n = w.t + months + 2; return `${MONTHS[((n % 12) + 12) % 12]} ${1904 + Math.floor(n / 12)}`; };
@@ -64,7 +64,7 @@ export function options(w, id, side, firm, proposing = false) {
     for (const [g, u] of Object.entries(n.use).sort((a, b) => b[1] * outside(w, b[0]) - a[1] * outside(w, a[0]))) { const v = u * n.size - taken(w, id, 'supply', 'give', p => p.good === g ? p.tonnes : 0, f.id); if (v > .2 && u * outside(w, g) > .04 * n.p) add('supply', { good: g }, [fair(costs(w, g, f.place), .5, 1.2, g), tons(v, 1, g)]); }
     const left = 1 - taken(w, id, 'bear', 'give', p => p.share, f.id); if (left > .04) add('bear', {}, [pc(+left.toFixed(2), Math.min(.5, left))]);
     if (n.rates > .5 && taken(w, id, 'rates', 'give', p => p.share, f.id) < .01) add('rates', {}, [pc(1, .5)]);
-    for (const r of route(w, f.place).roads) if (nextRoad[r.mode] && !w.econ.sites.some(s => s.road === r.id) && !live(w).some(b => b.give.some(p => p.k === 'road' && p.road === r.id))) add('road', { road: r.id, mode: nextRoad[r.mode], was: r.mode }, [{ key: 'by', lo: 3, hi: 36, step: 1, at: 12, show: v => `by ${when(w, v)}` }]);
+    for (const r of route(w, f.place).roads) if (nextRoad[r.mode] && !w.econ.sites.some(s => s.road === r.id) && !live(w).some(b => b.give.some(p => p.k === 'road' && p.road === r.id))) add('road', { road: r.id, mode: nextRoad[r.mode], was: r.mode }, [{ key: 'by', lo: 3, hi: 36, step: 1, at: Math.min(36, roadBy(w, { road: r.id, mode: nextRoad[r.mode] })), show: v => `by ${when(w, v)}` }]);
   }
   if (side === 'ask' && open) {
     const most = Math.max(1, n.most, n.hands), low_ = most > 60 ? 5 : 1; add('keep', {}, [{ key: 'hands', lo: low_, hi: most, step: 1, at: n.hands || most, show: v => v === n.hands ? `all ${v}` : v > n.hands ? `${v}, up from ${n.hands}` : `${v} of ${n.hands}` }]);

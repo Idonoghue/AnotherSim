@@ -9,6 +9,7 @@ if [ "$3" = quick ]; then
   one world node world/test.mjs 1
   one extend node world/test-extend.mjs
   for s in 1 2 3; do one "sim-$s" node sim/check.mjs $s; done
+  for s in 1 2 3; do one "builders-$s" node sim/builders-check.mjs $s; done
   one trade node trade/check.mjs
   one join node life/check-join.mjs
   one flat node kits/flat-check.mjs
