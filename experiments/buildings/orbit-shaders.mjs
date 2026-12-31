@@ -265,6 +265,10 @@ vec4 mt(int i) { return texelFetch(mats, ivec2(i % 1020, i / 1020), 0); }
 float compareDepth(sampler2DShadow t, mat4 m, vec3 p, float bias) {
   vec3 q = (m * vec4(p, 1.)).xyz * .5 + .5;
   if (any(lessThan(q, vec3(0.))) || any(greaterThan(q, vec3(1.)))) return 1.;
+#ifdef REGION
+  // Where a map ends its shadows fade out over its last few metres, never in a line.
+  float rim = smoothstep(.97, .997, max(abs(q.x - .5), abs(q.y - .5)) * 2.);
+#endif
   // A texel is finer than a pixel. A wider filter only blurs the shadow.
   float stepSize = SHADOW_STEP / float(textureSize(t, 0).x);
   float v = 0.;
@@ -275,6 +279,9 @@ float compareDepth(sampler2DShadow t, mat4 m, vec3 p, float bias) {
 #endif
   for (int i = 0; i < 4; i++)
     v += texture(t, vec3(q.xy + (vec2(i & 1, i >> 1) - .5) * stepSize, q.z - bias));
+#ifdef REGION
+  return mix(v * .25, 1., rim);
+#endif
   return v * .25;
 }
 // The static shadows bracket the time of day. The changing buildings have
