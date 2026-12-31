@@ -23,15 +23,20 @@ const MAY = {
   ui: ['picture', 'core', 'shared'],
   // the public door, as far as there is one: what a kit is built with, and the record
   pack: ['models', 'core', 'shared'],
+  // A mod imports its own files and nothing else: what it needs of the game is handed to it (contracts/game.d.ts)
+  mod: [],
+  // packs/base-1904, while it is a trial wrapped round the code of today. Nobody but the tools may import it, so the
+  // game doesn't use it yet. In step 5 the contents move in, and it becomes a mod like any other
+  trial: ['ui', 'picture', 'land', 'models', 'rules', 'pack', 'core', 'shared'],
   hosts: ['ui', 'picture', 'land', 'models', 'rules', 'pack', 'core', 'shared'], // here the game is put together
-  tools: ['hosts', 'ui', 'picture', 'land', 'models', 'rules', 'pack', 'core', 'shared'],
+  tools: ['hosts', 'ui', 'picture', 'land', 'models', 'rules', 'pack', 'mod', 'trial', 'core', 'shared'],
 };
 
 // ---- Which file is where. Paths from experiments/prototype. A folder ends in /. The longest match counts, so a file
 // goes before its folder.
 const PARTS = {
   shared: ['../planning/geo.mjs', '../buildings/core.mjs', '../buildings/parcels.mjs', 'world/shape.mjs'],
-  core: ['record.mjs'],
+  core: ['record.mjs', 'core/'],
   rules: ['sim/', 'trade/'],
   land: ['world/', '../planning/'],
   models: ['raise.mjs', '../buildings/'],
@@ -71,6 +76,8 @@ const PARTS = {
     'trade/garside.mjs',
     'trade/gazette.mjs', // what people write
   ],
+  mod: ['mods/'],
+  trial: ['packs/'],
   hosts: [
     'page/serve.mjs',
     'page/prepare.mjs',
@@ -145,6 +152,12 @@ if (path.resolve(process.argv[1] || '') === import.meta.filename) {
   for (const f of files) if (!partOf(f)) bad.push(`${f} belongs to no part: give it one in tools/parts.mjs`);
   for (const [a, b] of breaks)
     if (!listed.has(`${a} > ${b}`)) bad.push(`${a} (${partOf(a)}) may not import ${b} (${partOf(b)})`);
+  // contracts/ holds types and nothing that runs, and one mod doesn't reach into another
+  for (const f of files) if (f.startsWith('contracts/')) bad.push(`${f} runs: contracts/ is for .d.ts files alone`);
+  const folder = f => f.split('/').slice(0, 2).join('/');
+  for (const [a, b] of pairs)
+    if (partOf(a) === 'mod' && partOf(b) === 'mod' && folder(a) !== folder(b))
+      bad.push(`${a} imports another mod: ${b}`);
   const now = new Set(breaks.map(p => p.join(' > ')));
   for (const p of listed.keys())
     if (!now.has(p)) bad.push(`${p}: this exception isn't needed any more. Take it out of tools/parts-exceptions.mjs`);
@@ -155,6 +168,8 @@ if (path.resolve(process.argv[1] || '') === import.meta.filename) {
     for (const [a, b] of breaks) (K[`${partOf(a)} > ${partOf(b)}`] ||= []).push(`${a} > ${b}`);
     for (const [k, L] of Object.entries(K).sort((a, b) => b[1].length - a[1].length))
       console.log(`${k}: ${L.length}\n  ${L.join('\n  ')}`);
+    const past = pairs.filter(([a, b]) => partOf(a) === 'trial' && partOf(b) !== 'trial').map(p => p.join(' > '));
+    console.log(`what the base pack still takes past the public door: ${past.length}\n  ${past.join('\n  ')}`);
   }
   for (const b of bad) console.log(b);
   console.log(

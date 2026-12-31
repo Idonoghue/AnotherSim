@@ -1,0 +1,97 @@
+// The public door (contracts/game.d.ts) over the code of today: what a pack is handed.
+import * as R from '../../record.mjs';
+import { lit } from '../../sim/index.mjs';
+import { pay, account, free, lend, unit, nameOf } from '../../sim/money.mjs';
+import * as parts from '../../kits/works-parts.mjs';
+import { speaker } from '../../core/words.mjs';
+import { meant } from '../../core/shapes.mjs';
+
+// What a drawing is built with: what the contract promises (Tools in contracts/kit.d.ts) and no more
+export const PROMISED = [
+  'srgb',
+  'start',
+  'block',
+  'pitch',
+  'arched',
+  'hoist',
+  'pots',
+  'yard',
+  'worn',
+  'ruts',
+  'heap',
+  'barrel',
+  'lying',
+  'cart',
+  'hands',
+  'wall',
+  'tree',
+  'neglect',
+];
+export const TOOLS = new Proxy(Object.fromEntries(PROMISED.map(k => [k, parts[k]])), {
+  get(o, k) {
+    if (k in o) return o[k];
+    throw Error(`there is no tool "${String(k)}". ${meant(String(k), PROMISED)}`);
+  },
+});
+
+const ROUND = 1.25; // nobody walks as the crow flies
+const mids = new WeakMap();
+const middle = p => {
+  let m = mids.get(p);
+  if (!m) mids.set(p, (m = p.poly.reduce(([x, y], q) => [x + q[0] / p.poly.length, y + q[1] / p.poly.length], [0, 0])));
+  return m;
+};
+export function door(w, game) {
+  const name = id => {
+    if (w.places[id]) return w.places[id].name;
+    if (w.parties[id] || id === 'pool' || id.includes(':')) {
+      try {
+        return nameOf(w, id);
+      } catch {} // a colon may also be a mod's
+    }
+    if (w.firms[id]) return w.firms[id].name;
+    for (const kind of ['goods', 'trades', 'kits', 'land']) if (game[kind][id]) return game.name(kind, id);
+    return id;
+  };
+  const say = speaker(game.words, name);
+  const months = () => (w.starts ?? [1904, 3])[1] - 1 + w.t;
+  return {
+    get year() {
+      return (w.starts ?? [1904, 3])[0] + Math.floor(months() / 12);
+    },
+    get month() {
+      return (months() % 12) + 1;
+    },
+    buildings: place => R.buildingsIn(w, place),
+    plots: place => R.plotsIn(w, place),
+    trading: b => (b.firm ? !!w.firms[b.firm]?.open : lit(b)),
+    is: (b, what) => !!game.kits[b.kit]?.is?.includes(what),
+    nearest(from, to) {
+      const [x, y] = middle(w.plots[from.plot]);
+      let best = Infinity;
+      for (const b of to) {
+        const [u, v] = middle(w.plots[b.plot]),
+          d = (u - x) * (u - x) + (v - y) * (v - y);
+        if (d < best) best = d;
+      }
+      return (Math.sqrt(best) / 1000) * ROUND;
+    },
+    name,
+    get: (kind, id) => game[kind][id],
+    chance: (...about) => unit(w, w.t, ...about),
+    write: (as, x) => game.words.formats[as](x, name),
+    cash: id => account(w, id).cash,
+    pay: (from, to, amount, what) => pay(w, from, to, amount, what),
+    get savings() {
+      return free(w);
+    },
+    lend: (from, to, amount, rate, m) => lend(w, from, to, amount, rate, m),
+    tell: (key, facts, about) => w.econ.news.push({ t: w.t, text: say({ say: key, ...facts }), ...about }),
+    say, // not in the contract: only the page turns facts into words
+  };
+}
+// A plan as the page shows it
+export const quote = (game, act, w, args, g) => {
+  const { no, say, do: go, figures, ...q } = game.acts[act].plan(w, args, g);
+  return no ? { ok: false, why: g.say(no) } : { ok: true, why: g.say(say), ...q, ...figures };
+};

@@ -1,0 +1,150 @@
+// A KIT: a kind of building. It is a card and a drawing, and they never meet.
+//
+// The card is data. Rules, planning and prices read it and nothing else, so an economy can run without a single
+// drawing. The drawing is a file, drawings/<name>.mjs, and only the picture loads it.
+import type { Entry } from './goods';
+import type { Id, Use, State } from './world';
+
+export interface Card extends Entry {
+  /** Metres along the street, and back from it. */
+  size: [width: number, depth: number];
+  /** How far it may shrink and grow to fit a plot. Left out: a quarter either way. */
+  stretch?: [least: number, most: number];
+  /** It takes the whole of its plot, whatever its shape, instead of a rectangle: a market, a farmyard. */
+  whole?: boolean;
+  /** What it is for. Left out: a works. */
+  for?: Use;
+  /** What it counts as, for those who look for one: 'school', 'church', 'pump'. Ask with game.is(building, 'school'),
+   *  never by the name of a kit, or a school from another mod won't count. */
+  is?: string[];
+  /** Homes in it. Or one for so many metres of front, and no fewer than two. */
+  homes?: number | { each: number };
+  /** Months of work, tonnes of brick, pounds of everything else. For a building of `size`; a longer row costs more of
+   *  each. Works leave it out: theirs follows from what the trade needs. */
+  cost?: { work: number; brick: number; other: number };
+  /** Styles by name, with the years they were built in. Only for kits that stand in rows and have to match. */
+  styles?: { [name: string]: [from: number, until: number] };
+  /** After so many years nothing more gathers on the plot: no new shed, no taller tree. */
+  settles?: number;
+}
+
+/** Draws the building and says how high it is. Street along y = 0, everything inside 0..W by 0..D, z up, metres.
+ *
+ *  Called once for each building when it changes, in a worker, never in a frame. The same seed has to give the same
+ *  building: take chance from `r` and nowhere else. It sees one building and its state, not the world.
+ *
+ *  Limits, near: 20,000 triangles and 30 ms. The game names a drawing that is over them. */
+export type Drawing = (s: Scene, r: Chance, W: number, D: number, st: Looks, kit: Tools) => number;
+
+export interface Looks extends State {
+  year: number;
+  built: number;
+  age: number;
+  style?: string;
+  /** Walls that touch a neighbour. */
+  mid?: boolean;
+  first?: boolean;
+  [more: string]: any;
+}
+export interface Chance {
+  (): number;
+  range(a: number, b: number): number;
+  int(a: number, b: number): number;
+  pick<T>(list: T[]): T;
+  chance(part: number): boolean;
+  fork(): Chance;
+}
+/** The model being made. `material` says what things are made of: the list of types is in README.md, 'Materials'. */
+export interface Scene {
+  material(of: { type: string; c: number[]; [more: string]: any }): number;
+  box(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, mat: number, seed?: number): void;
+  quad(a: number[], b: number[], c: number[], d: number[], mat: number, seed?: number): void;
+  tri(a: number[], b: number[], c: number[], mat: number, seed?: number): void;
+  cyl(
+    x: number,
+    y: number,
+    z0: number,
+    r0: number,
+    z1: number,
+    r1: number,
+    sides: number,
+    mat: number,
+    ...more: any[]
+  ): void;
+  smooth(from: number, angle?: number): void;
+  readonly n: number;
+  [more: string]: any;
+}
+
+/** What a kit is built with. Handed to the drawing, so that a mod imports nothing from the game. Only what the first
+ *  mod needed is promised here. More are ready, and join when a second kit asks for them. */
+export interface Tools {
+  srgb(hex: number): number[];
+  start(s: Scene, r: Chance, W: number, D: number, st: Looks, looks: { [name: string]: Style }, tough?: number): Making;
+  /** Walls with windows on four sides. F: its four faces, street first, then counter-clockwise. */
+  block(c: Making, x0: number, y0: number, x1: number, y1: number, high: number, floors?: number, o?: any): Block;
+  pitch(c: Making, on: Block, o?: any): any;
+  arched(face: any, m: any, at: number, wide: number, high: number, o?: any): void;
+  hoist(c: Making, face: any, at: number, high: number, floors: number, each: number, o?: any): void;
+  pots(c: Making, x: number, y: number, z0: number, z1: number, ...o: any[]): void;
+  yard(c: Making, type?: string, hex?: number): void;
+  worn(c: Making, n?: number, hexes?: number[]): void;
+  ruts(c: Making, pts: number[][], hex?: number, wide?: number): void;
+  heap(c: Making, x: number, y: number, rx: number, ry: number, high: number, mat: number, top?: number): void;
+  barrel(c: Making, x: number, y: number, z?: number, r?: number, mat?: number): void;
+  lying(c: Making, x: number, y: number, z: number, r?: number, axis?: 'x' | 'y', mat?: number): void;
+  cart(c: Making, x: number, y: number, turn?: number, load?: number | string, o?: any): void;
+  hands(c: Making, n: number, x0: number, y0: number, x1: number, y1: number): void;
+  wall(c: Making, x0: number, y0: number, x1: number, y1: number, high: number, ...o: any[]): void;
+  tree(c: Making, x: number, y: number, high: number, form?: string): void;
+  /** Weeds, brambles and fallen slates, by the years it has stood empty. Last of all. */
+  neglect(c: Making, o?: { blocks?: Block[]; keep?: number[][] }): void;
+}
+export interface Style {
+  /** The first and the last year. */
+  built: number[];
+  wall: string;
+  hex: number[];
+  slate: number[];
+  trim: number[];
+  w?: number;
+}
+/** What start() gives you, and every other tool wants first. */
+export interface Making {
+  /** The materials of this building: wall, trim, shingle, plank, iron... and M(type, hex, settings) for another. */
+  m: { M(type: string, hex: number, settings?: any): number; [name: string]: any };
+  /** Every second building is the other way round: mx(x) and R2(a, b) turn a place and a stretch with it. */
+  mx(x: number): number;
+  R2(a: number, b: number): [number, number];
+  /** Is anybody at work, and how much of the place, 0 to 1? some(a, b) goes from a to b with it. */
+  busy: boolean;
+  work: number;
+  kept: boolean;
+  some(least: number, most: number): number;
+  /** Chance for what lies about, which may change from month to month. `r` is for the building itself. */
+  q: Chance;
+  /** Lets things gather with the years. Call it straight after start(). */
+  grow(): Making;
+  puff(x: number, y: number, z: number, amount?: number): void;
+  [more: string]: any;
+}
+export interface Block {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  h: number;
+  F: any[];
+  [more: string]: any;
+}
+
+/** A model that is done, with where it stands. What the picture makes of a building and a drawing. */
+export interface Model {
+  s: Scene;
+  kit: Id;
+  height: number;
+  at: number[];
+  a: number;
+  W: number;
+  D: number;
+}

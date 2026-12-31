@@ -86,10 +86,11 @@ const together = async list => {
 
 if (kind === 'quick') {
   await one('ready', [path.join(TOOLS, 'ready-check.mjs'), COLD]);
-  // The layout and the parts. The tools are this folder's, for Prettier isn't in an unpacked copy
+  // The layout, the parts and the types. The tools are this folder's, for Prettier isn't in an unpacked copy
   const REPO = path.join(COLD, '..', '..');
   await one('format', [path.join(TOOLS, 'format.mjs'), '--check', '--in', REPO]);
   await one('parts', [path.join(TOOLS, 'parts.mjs'), '--in', REPO]);
+  await one('types', [path.join(TOOLS, 'types.mjs'), '--in', REPO]);
   // By itself: it leaves the region the others read in out/
   await one('region', [
     '--input-type=module',
@@ -105,6 +106,8 @@ if (kind === 'quick') {
     ['trade', 'trade/check.mjs'],
     ['join', 'life/check-join.mjs'],
     ['flat', 'kits/flat-check.mjs'],
+    ['packs', 'tools/packs-check.mjs'],
+    ...['cider', 'walks', 'skelder-1930'].map(m => [`mod-${m}`, 'tools/mod.mjs', 'check', `mods/${m}`]),
   ]);
 } else {
   const page = (name, ...args) => one(name, [GPU, process.execPath, ...args]);

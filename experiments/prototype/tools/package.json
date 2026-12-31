@@ -8,6 +8,7 @@
     "check": "node format.mjs --check"
   },
   "devDependencies": {
-    "prettier": "3.10.3"
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
   }
 }
