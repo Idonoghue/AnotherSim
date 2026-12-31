@@ -1,0 +1,93 @@
+common b1507 new 276 triangles 22d510a10a21 e33a244c2548 
+common b1507 five years on 1166 triangles 30b523763169 e33a244c2548 
+common b1507 old 1166 triangles 1744931bf303 e33a244c2548 
+common b1507 as it is 1166 triangles 7f5d31131be8 e33a244c2548 
+common b1507 empty 435 triangles 73c2c1bb8cf5 e33a244c2548 
+common b1507 neglected 470 triangles afca55254fb5 e33a244c2548 
+common b1507 in bad repair 870 triangles b41156f6fef7 e33a244c2548 
+common b1507 falling down 1085 triangles 52b310aefd02 e33a244c2548 
+common b1507 light 672 triangles 974473463045 e33a244c2548 
+common b1563 new 276 triangles 04f6b2e0c25a 82347604d1cb 
+common b1563 old 1058 triangles 9300fc414624 82347604d1cb 
+common b1563 as it is 1058 triangles 4c27c00382df 82347604d1cb 
+common b1563 in bad repair 893 triangles c445fd28a9da 82347604d1cb 
+common b1563 falling down 1134 triangles e0a6314d441b 82347604d1cb 
+common b1563 light 570 triangles b42c9bc96899 82347604d1cb 
+common b1645 new 276 triangles 6cc69e768f72 8b749e3588e4 
+common b1645 old 1176 triangles 55079fab674e 8b749e3588e4 
+common b1645 as it is 1176 triangles 542cbeca6fff 8b749e3588e4 
+common b1645 in bad repair 885 triangles 1c4f3119b133 8b749e3588e4 
+common b1645 falling down 1112 triangles 223c3f1f0c79 8b749e3588e4 
+common b1645 light 672 triangles 6c42a3155bc7 8b749e3588e4 
+common another new 276 triangles 59763659fc13 e33a244c2548 
+common another old 1048 triangles e410c9305179 e33a244c2548 
+common another as it is 1048 triangles 6ea3a01df422 e33a244c2548 
+common another in bad repair 868 triangles ade34dc9b6d6 e33a244c2548 
+common another falling down 1080 triangles 480d851ab472 e33a244c2548 
+common another light 570 triangles 69e49d28944c e33a244c2548 
+market b63 new 20188 triangles be95a53b3b9a 03d87c02edb1 
+market b63 going up 0.02 cf2e65d6d4ca
+market b63 coming down 0.02 b8ea8a25a379
+market b63 going up 0.15 682a75e3771e
+market b63 coming down 0.15 9614a538118a
+market b63 going up 0.4 dbf61856cb29
+market b63 coming down 0.4 18e1990a5beb
+market b63 going up 0.7 f846b720df07
+market b63 coming down 0.7 3bdcd9150746
+market b63 going up 0.95 f574fd3e8827
+market b63 coming down 0.95 d10dfe6353a4
+market b63 five years on 20188 triangles 293559a6f1f7 03d87c02edb1 
+market b63 old 19372 triangles 9e400f5edc9d d433406d5c64 
+market b63 as it is 20188 triangles deda7e3b9a50 03d87c02edb1 
+market b63 empty 8876 triangles 3c184309461b 03d87c02edb1 
+market b63 neglected 7451 triangles 3e8ebb823f9c 03d87c02edb1 
+market b63 in bad repair 11806 triangles d9d77bebed42 03d87c02edb1 
+market b63 falling down 13039 triangles 42d7b3bf6aed 03d87c02edb1 
+market b63 light 10481 triangles f571820e0cad 03d87c02edb1 
+market b63 half 16647 triangles 5f7e2728f6a6 03d87c02edb1 
+market b63 full 22867 triangles 29e58f33c42a 03d87c02edb1 
+market another new 17561 triangles a4f721a7888c 03d87c02edb1 
+market another old 17419 triangles 4633f3eaab48 953e0ce48c6d 
+market another as it is 17561 triangles 2fd90e83c7ac 03d87c02edb1 
+market another in bad repair 11535 triangles cf3141ea137a 03d87c02edb1 
+market another falling down 12749 triangles 28f2ac3a190a 03d87c02edb1 
+market another light 9503 triangles c705975e1412 03d87c02edb1 
+market another half 14172 triangles 83f72da21c7e 03d87c02edb1 
+market another full 21042 triangles 1515429a72fd 03d87c02edb1 
+terrace b100 new 3923 triangles 11e4d352099b 282233c53d2d 
+terrace b100 going up 0.02 6e8cddee7775
+terrace b100 coming down 0.02 1160dbe37432
+terrace b100 going up 0.15 588f96a35d34
+terrace b100 coming down 0.15 3837880679a4
+terrace b100 going up 0.4 078324c2e762
+terrace b100 coming down 0.4 ec927654f2f8
+terrace b100 going up 0.7 cbe8b4ebcfb9
+terrace b100 coming down 0.7 fdcf186a82b3
+terrace b100 going up 0.95 c0791ffe2df6
+terrace b100 coming down 0.95 00702f6ff320
+terrace b100 five years on 3094 triangles 5467e5b914ef 282233c53d2d 
+terrace b100 old 3143 triangles 2b02cbec1e10 282233c53d2d 
+terrace b100 as it is 3143 triangles 69663592875c 282233c53d2d 
+terrace b100 empty 3121 triangles 071a173079c8 282233c53d2d 
+terrace b100 neglected 8543 triangles dcc829969df7 282233c53d2d 
+terrace b100 in bad repair 12941 triangles befd02000cbc 282233c53d2d 
+terrace b100 falling down 20397 triangles e22853f4f694 282233c53d2d 
+terrace b100 light 983 triangles eb248c43ccd0 282233c53d2d 
+terrace b654 new 5539 triangles 87932fa05af5 d7134d4e17aa 
+terrace b654 old 4380 triangles 249b06dde326 d7134d4e17aa 
+terrace b654 as it is 4278 triangles 8e87c58488d8 d7134d4e17aa 
+terrace b654 in bad repair 13798 triangles 324ea34f8c11 d7134d4e17aa 
+terrace b654 falling down 15971 triangles 9e9a2b65e368 d7134d4e17aa 
+terrace b654 light 2310 triangles 56db17b6f4f6 d7134d4e17aa 
+terrace b1535 new 4409 triangles 8edddd9b941d f5ebdf63a3c6 
+terrace b1535 old 3508 triangles d6ea92bee13e f5ebdf63a3c6 
+terrace b1535 as it is 3311 triangles 7f673b494b67 f5ebdf63a3c6 
+terrace b1535 in bad repair 10956 triangles 2cd3853b0039 f5ebdf63a3c6 
+terrace b1535 falling down 12993 triangles 0a3d84e878ad f5ebdf63a3c6 
+terrace b1535 light 2125 triangles bef67fc2b868 f5ebdf63a3c6 
+terrace another new 4328 triangles 50e4ab94f3d4 0e90e622d78a 
+terrace another old 3839 triangles 698c2abe6028 0e90e622d78a 
+terrace another as it is 3804 triangles 89d5e749108b 0e90e622d78a 
+terrace another in bad repair 15762 triangles a90a0aa809a5 0e90e622d78a 
+terrace another falling down 22849 triangles 912f0281e5d3 0e90e622d78a 
+terrace another light 1380 triangles 794a58a76763 0e90e622d78a 

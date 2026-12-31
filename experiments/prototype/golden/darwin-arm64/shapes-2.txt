@@ -1,0 +1,94 @@
+church b70 new 4072 triangles b9cacb227492 e012d6f06370 
+church b70 going up 0.02 e04a5c71e8b8
+church b70 coming down 0.02 c47f410e9eeb
+church b70 going up 0.15 a8b03149d985
+church b70 coming down 0.15 1027776fd7d5
+church b70 going up 0.4 268175872993
+church b70 coming down 0.4 19103a7fa903
+church b70 going up 0.7 8bebd0e5db39
+church b70 coming down 0.7 be0b6c25c39d
+church b70 going up 0.95 03e3c03a58cb
+church b70 coming down 0.95 69abd78afded
+church b70 five years on 2667 triangles 548723c4ba2b e012d6f06370 
+church b70 old 5576 triangles d2aa846a3700 e012d6f06370 
+church b70 as it is 6012 triangles 7da5880c9418 f1664f0f9b61 
+church b70 empty 6004 triangles 5c91f67cf90c f1664f0f9b61 
+church b70 neglected 11638 triangles a4280b99d128 f1664f0f9b61 
+church b70 in bad repair 19362 triangles fbc8f83a43e4 f1664f0f9b61 
+church b70 falling down 21718 triangles edb0f8b51c4b f1664f0f9b61 
+church b70 light 4724 triangles da5b36abc234 f1664f0f9b61 
+church b70 with a window 6012 triangles 7da5880c9418 f1664f0f9b61 
+church b903 new 3695 triangles 536199705b99 95391f12215e 
+church b903 old 4626 triangles 8fbaa57929b7 95391f12215e 
+church b903 as it is 5074 triangles bc9eaafc404b 4cce59d3e51d 
+church b903 in bad repair 18151 triangles e80915e30256 4cce59d3e51d 
+church b903 falling down 19404 triangles 096b90424d1f 4cce59d3e51d 
+church b903 light 3722 triangles dcbd2be16f17 4cce59d3e51d 
+church b903 with a window 5074 triangles bc9eaafc404b 4cce59d3e51d 
+church b1152 new 4085 triangles d1a12a610401 f63b34064d8d 
+church b1152 old 5410 triangles a36fb88271c9 f63b34064d8d 
+church b1152 as it is 3439 triangles 8a20ec8372e4 6826c00f6a5f 
+church b1152 in bad repair 17391 triangles 6d5ab6d8f658 6826c00f6a5f 
+church b1152 falling down 19560 triangles d6e6c386172e 6826c00f6a5f 
+church b1152 light 2213 triangles a25bf080a637 6826c00f6a5f 
+church b1152 with a window 3439 triangles 8a20ec8372e4 6826c00f6a5f 
+church another new 3589 triangles 74b947e64fb3 e4432134fde5 
+church another old 4069 triangles c108d7d110bc abf167fea290 
+church another as it is 5236 triangles c4d1e3d3dad5 b28ae1a2fa2b 
+church another in bad repair 18365 triangles a994ebf78b60 b28ae1a2fa2b 
+church another falling down 20842 triangles f04f019aaee8 b28ae1a2fa2b 
+church another light 3756 triangles 45c3dd2d4f12 b28ae1a2fa2b 
+church another with a window 5236 triangles c4d1e3d3dad5 b28ae1a2fa2b 
+kiln b1149 new 6980 triangles 9d0f2bd98a43 02e745ef1053 
+kiln b1149 going up 0.02 6fe61c71febe
+kiln b1149 coming down 0.02 e79dbc7cb231
+kiln b1149 going up 0.15 f6a20078fc1c
+kiln b1149 coming down 0.15 a0d0fe59a3e2
+kiln b1149 going up 0.4 74a5096a20e0
+kiln b1149 coming down 0.4 c94fb5175315
+kiln b1149 going up 0.7 bfa620dde0c3
+kiln b1149 coming down 0.7 87be7fee7c6d
+kiln b1149 going up 0.95 7e73df14df66
+kiln b1149 coming down 0.95 cce6b7034831
+kiln b1149 five years on 7854 triangles 6a626230e90f 02e745ef1053 
+kiln b1149 old 8869 triangles 61464dce4b68 ea9b25c4b39b 
+kiln b1149 as it is 8869 triangles 37e2b52f105a ea9b25c4b39b 
+kiln b1149 empty 6073 triangles 45a5e05531f4 ea9b25c4b39b 
+kiln b1149 neglected 6804 triangles 09cca50d2b30 ea9b25c4b39b 
+kiln b1149 in bad repair 9579 triangles 4941080d549c ea9b25c4b39b 
+kiln b1149 falling down 12789 triangles a87b19da0f7f ea9b25c4b39b 
+kiln b1149 light 5167 triangles 050dcd9bdb0b ea9b25c4b39b 
+kiln b1149 idle 6589 triangles 364cff38c271 ea9b25c4b39b 
+kiln b1149 half at work 7919 triangles 5b12d8e17ac0 ea9b25c4b39b 
+kiln another new 6954 triangles 246c6f0aa5e0 d0a65dfef3a1 
+kiln another old 8689 triangles 739e2250560b eee1a6b5f6b2 
+kiln another as it is 8699 triangles 14ec0d59b649 eee1a6b5f6b2 
+kiln another in bad repair 9814 triangles fc14ac49a132 eee1a6b5f6b2 
+kiln another falling down 12360 triangles d03a28198714 eee1a6b5f6b2 
+kiln another light 5109 triangles 9ebb0b2edb4e eee1a6b5f6b2 
+kiln another idle 6559 triangles 1cbb478b03a8 eee1a6b5f6b2 
+station b900 new 5280 triangles a5987330aa83 96a62744e95b 
+station b900 going up 0.02 c3aec13ddbb8
+station b900 coming down 0.02 ce1cb19fe26e
+station b900 going up 0.15 8044d30d03fc
+station b900 coming down 0.15 3684603c644a
+station b900 going up 0.4 a69d55d0bb8b
+station b900 coming down 0.4 8854c5bfc7d3
+station b900 going up 0.7 890f4de176f8
+station b900 coming down 0.7 c798cc6f273f
+station b900 going up 0.95 23f4228b25d7
+station b900 coming down 0.95 bca6a561b053
+station b900 five years on 3914 triangles 8b3e41dc0e21 96a62744e95b 
+station b900 old 4010 triangles 83e60d2b2fac 4c2c1455ec8b 
+station b900 as it is 4010 triangles 281158f44ad0 4c2c1455ec8b 
+station b900 empty 3357 triangles 5a2653b9bfe6 4c2c1455ec8b 
+station b900 neglected 9832 triangles 9b9538119f9f 4c2c1455ec8b 
+station b900 in bad repair 19605 triangles 681c19dd7e24 4c2c1455ec8b 
+station b900 falling down 22632 triangles 1049603c16f6 4c2c1455ec8b 
+station b900 light 1490 triangles d154a32cb87a 4c2c1455ec8b 
+station another new 5268 triangles 58c93c036b2b 4e1c9f583bc2 
+station another old 4024 triangles a94597bc62a9 4e1c9f583bc2 
+station another as it is 4024 triangles 581bfec10881 4e1c9f583bc2 
+station another in bad repair 24271 triangles bfe402700bc1 4e1c9f583bc2 
+station another falling down 29304 triangles 8b6f4b5b8282 4e1c9f583bc2 
+station another light 1552 triangles cc318b6f6e68 4e1c9f583bc2 

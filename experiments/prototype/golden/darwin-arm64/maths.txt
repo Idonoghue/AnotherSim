@@ -1,0 +1,18 @@
+# node v22.17.0, v8 12.4.254.21-node.26
+exp 45f721c19eca
+exp of little a05fbbff6ee5
+log b383a5fa9f18
+log2 8ddb6f5d15db
+sin 4b95651b42bc
+cos ed9140f4f1ef
+tan db2dd55839f1
+atan2 9ef246487b7b
+tanh e68ce360b045
+sqrt a796d1d5b1bb
+cbrt e98d410b0a81
+hypot ddefae209ce7
+to the 1.2 ee20ceed9d55
+to the 2 e7f1aa8d45d5
+to whole numbers dc15ec7c70a9
+to the .5 1d0f030371d9
+words 60a93fff67fe
