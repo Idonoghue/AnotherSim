@@ -9,7 +9,7 @@
 // test if one of these has changed, or its own script; for sums, all that its script imports as well. What a page test
 // only passes through on its way (the page that carries it, a month to pass the time) it isn't about: `all` finds that.
 // Nor do the picture's tests look into sim/ and trade/ because something they draw imports a rule from there: rules are
-// for the sums, and for the pages that show their figures.
+// for the sums, and for the pages that show their figures. -rules says the same of another test.
 import fs from 'node:fs';
 import path from 'node:path';
 const PAGE = ['page/main.mjs!', 'page/index.html!', 'page/serve.mjs!', 'page/start/']; // what carries every page
@@ -39,7 +39,7 @@ export const TESTS = [
     'sums',
     20,
     ['world/test-extend.mjs', `only=${k}`],
-    [],
+    k === 'money' ? [] : ['-rules'],
   ]),
   ['trade', 'sums', 12, ['trade/check.mjs'], []],
   ['join', 'sums', 5, ['life/check-join.mjs'], []],
@@ -51,7 +51,7 @@ export const TESTS = [
     'sums',
     45,
     ['view/test-absent.mjs', 'runs=1', `seed=${s}`],
-    ['view/', 'life/'],
+    ['view/', 'life/', '-rules'],
   ]),
 
   ['start', 'flat', 10, ['page/test-start.mjs'], [...PAGE, 'page/words.mjs']],
@@ -64,7 +64,7 @@ export const TESTS = [
     ['page/test-panels.mjs'],
     [...PAGE, ...DESK, ...GOODS, 'page/build/', 'trade/web-panel.mjs', 'trade/offer-panel.mjs', 'sim/acts.mjs!'],
   ],
-  ['ways', 'flat', 12, ['page/test-ways.mjs'], [...PAGE, ...DESK, ...MAP]],
+  ['ways', 'flat', 12, ['page/test-ways.mjs'], [...PAGE, ...DESK, ...MAP, '-rules']],
   ['paper-letters', 'flat', 12, ['page/test-paper.mjs'], [...PAGE, ...POST]],
   ['paper-terms', 'flat', 16, ['page/test-paper.mjs'], [...PAGE, ...POST]],
   ['paper-sweep', 'flat', 18, ['page/test-paper.mjs'], [...PAGE, ...POST]],

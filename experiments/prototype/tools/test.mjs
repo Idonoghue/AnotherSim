@@ -91,7 +91,7 @@ export function touched(files, repo) {
       roots = about
         .filter(a => !a.endsWith('!'))
         .flatMap(a => (a.endsWith('/') ? all.filter(f => f.startsWith(a) && partOf(f) !== 'tools') : [a]));
-    const drawn = kind === 'card' || kind === 'timed' || how[0].startsWith('view/'),
+    const drawn = kind === 'card' || kind === 'timed' || about.includes('-rules'),
       R = reach(kind === 'sums' ? [how[0], ...roots] : roots, drawn ? f => partOf(f) === 'rules' : undefined),
       why = files.find(f => own.has(f) || R.has(f) || (within.some(a => f.startsWith(a)) && partOf(f) !== 'tools'));
     // How page tests are played is a matter for all of them
