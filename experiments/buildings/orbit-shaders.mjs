@@ -125,7 +125,7 @@ uniform float still;
 uniform vec3 look;
 uniform vec2 even; // how bright to draw leaves and twigs, so that the models of a tree are alike where one takes over from another: EVEN in view/town.mjs
 #ifndef PLAIN
-uniform vec2 morph; // MORPH: something changes from one model to another. How far it has got, and which side is drawn: -1 the one that goes, 1 the one that comes, 0 nothing changes. See HOW IT CHANGES in view/town.mjs
+uniform vec3 morph; // MORPH: something changes from one model to another. How far it has got; which side is drawn: -1 the one that goes, 1 the one that comes, 0 nothing changes; and how much of the way one tree takes. See HOW IT CHANGES in view/town.mjs
 #endif
 #endif
 ${fullSeed ? 'layout(location=1) out uint wholeSeed;' : ''}
@@ -137,7 +137,7 @@ void main() {
   float S = uintBitsToFloat(leaf.x); uint I = leaf.y, object = leaf.z;
 #ifndef PLAIN
   if (morph.y != 0.) {
-    float f = clamp((morph.x * 1.15 - fract(uintBitsToFloat(leaf.w) * 97.31 + .5)) / .15, 0., 1.), c = fract(52.9829189 * fract(dot(gl_FragCoord.yx + 19.7, vec2(.06711056, .00583715))) + still * .7548777); // not the dots that cut out the leaves, or the two would go together
+    float f = clamp((morph.x * (1. + morph.z) - fract(uintBitsToFloat(leaf.w) * 97.31 + .5)) / morph.z, 0., 1.), c = fract(52.9829189 * fract(dot(gl_FragCoord.yx + 19.7, vec2(.06711056, .00583715))) + still * .7548777); // not the dots that cut out the leaves, or the two would go together
     if (morph.y > 0. ? c >= f : c < f) { discard; }
   }
 #endif
