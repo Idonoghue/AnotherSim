@@ -62,7 +62,8 @@ vec3 tilt(int c, float turn) {
 const SHADED = `
 float shaded(float light, float turn) { return (floor(light * 63.) + (turn == 0. ? .5 : .06 + .88 * fract(turn * 41.7))) / 64.; }
 `;
-export const CUT_DEPTH = F + CUT + 'flat in float whole; in vec3 card; void main() { if (whole < .5) cluster(card, .12 + .7 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))); }';
+// grain: which texel of the land the map begins with. The pattern that cuts the holes between leaves sticks to the land, or every tree would throw another shade whenever the next map takes over.
+export const CUT_DEPTH = F + CUT + 'flat in float whole; in vec3 card; uniform vec2 grain; void main() { if (whole < .5) cluster(card, .12 + .7 * fract(52.9829189 * fract(dot(gl_FragCoord.xy + grain, vec2(.06711056, .00583715))))); }';
 export const GROWN_DEPTH = V + GROWN + CORNER + `flat out float whole; out vec3 card; layout(location=0) in vec3 pos; layout(location=1) in float seed; layout(location=3) in vec4 at; uniform mat4 M;
 // The dark inside of a crown or hedge (SOLID, bit 16 of the seed) throws no shadow of its own: it is a plain polygon, and showed as squares in the shade. The cards on it do. The lump that stands for a whole tree in the rough map and for the sky is solid too, but lighter (lump() in greenery.mjs: .3 and up, cores below .2), and must stay.
 void main() { whole = 1.; card = vec3(0.); if (gone(seed) || seed < 0. && (int(-seed) & 65536) != 0 && (int(-seed) >> 12 & 15) != 2 && fract(-seed) < .24) { gl_Position = vec4(2., 2., 2., 1.); return; } if (seed < 0.) { card = cardOf(seed); whole = card.z < 0. ? 1. : 0.; } vec2 r = at.w == 0. ? vec2(1., 0.) : vec2(cos(at.w), sin(at.w)); vec3 q = pos * sized(at.w); gl_Position = M * vec4(vec3(r.x * q.x - r.y * q.y, r.y * q.x + r.x * q.y, q.z) + at.xyz, 1.); }`;

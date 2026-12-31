@@ -8,7 +8,7 @@
 // `valid` is the rectangle that holds a picture. When the window comes near its edge, a strip is added in front of it, wider than the next step needs, so that it is drawn `times` over and smooth before anybody sees it, and so that there is one strip in a frame and not two or three.
 // When a strip no longer fits into the targets, everything kept is copied once into the second set of them, further back.
 // A band of rows that walks up the picture draws all of it again little by little: whatever nobody told us about gets in that way.
-// Depths are counted from a plane that stays where it was when the picture was begun, or every kept depth would be wrong after a step up or down the slope.
+// Depths are counted from a plane that stays where it is while the camera slides, or every kept depth would be wrong after a step up or down the picture. It comes along whenever the picture is moved on, and all kept depths are put right then (sink): further off they would be too coarse, and people and land are looked for near the middle of that plane.
 //
 // All rectangles are x0, y0, x1, y1 in pixels, y upwards, counted from the corner of the window as it was when the picture was begun.
 
@@ -27,7 +27,7 @@ export const KEPT = {
   patch: .12,   // a patch larger than this part of the window is cut up, and its pieces take turns
   again: 8,     // how often a patch is drawn after the last time something changed in it
   holds: .9, lets: .72, // how much of the old picture stays when a band goes over it, and when it hurries
-  wet: .3,      // how much of the water is new in every frame
+  wet: .45,     // how much of the water is new in every frame
   rest: 10,     // frames without movement until the picture is drawn whole again, to settle
 };
 export const tuned = text => Object.fromEntries(String(text || '').split(',').map(q => q.split(/[:=]/)).filter(([k, v]) => k in KEPT && Number.isFinite(+v)).map(([k, v]) => [k, +v]));
@@ -49,7 +49,7 @@ export class Keep {
 
   move(town, cam, vw, vh, w, h) {
     const { T, from: F } = this, m = (w - vw) >> 1, { right, up, fwd, ppm, mid } = cam; this.frame++;
-    let go = !!F && F.town === town && F.vw === vw && F.vh === vh && F.w === w && F.h === h && Math.abs(F.ppm / ppm - 1) < 1e-9 && same(F.fwd, fwd) && same(F.right, right), p = [0, 0]; if (go) { const off = mid.map((v, i) => v - F.mid[i]); p = [dot(right, off) * ppm, dot(up, off) * ppm].map(v => Math.abs(v - Math.round(v)) < 1e-4 ? Math.round(v) : v); if (Math.abs(dot(fwd, off)) > 1800) go = false; } // the depths have a range of 4000 m on either side
+    let go = !!F && F.town === town && F.vw === vw && F.vh === vh && F.w === w && F.h === h && Math.abs(F.ppm / ppm - 1) < 1e-9 && same(F.fwd, fwd) && same(F.right, right), p = [0, 0]; if (go) { const off = mid.map((v, i) => v - F.mid[i]); p = [dot(right, off) * ppm, dot(up, off) * ppm].map(v => Math.abs(v - Math.round(v)) < 1e-4 ? Math.round(v) : v); }
     const still = go && p[0] === this.p[0] && p[1] === this.p[1], at = p.map(Math.round), d = [0, 1].map(k => p[k] - this.p[k]); this.rest = still ? this.rest + 1 : 0;
     this.samples = Math.min(16, (still ? this.samples : Math.min(this.samples, 3)) + 1);
     if (!go || this.all || this.fresh > 0 || still && (this.whole || this.rest >= T.rest) || Math.abs(at[0] - this.at[0]) > vw / 2 || Math.abs(at[1] - this.at[1]) > vh / 2) {
@@ -71,7 +71,12 @@ export class Keep {
       for (const [k, s] of sides) { const i = s > 0 ? k + 2 : k, end = s > 0 ? Math.min(need[i] + lead[k], this.O[k] + size[k]) : Math.max(need[i] - lead[k], this.O[k]), r = [...V]; if (s > 0) { r[k] = V[i]; r[i] = end; } else { r[k + 2] = V[i]; r[i] = end; } if (!some(r)) continue; V[i] = end; this.strips.push({ r, n: 0, k, s }); }
     }
     this.strips = this.strips.filter(q => some(q.r = cut(q.r, V))); this.patches = this.patches.filter(q => some(q.r = cut(q.r, V)));
-    this.moved = !!moved; this.valid = V; return { whole: false, moved, slip: [p[0] - at[0], p[1] - at[1]] };
+    this.moved = !!moved; this.valid = V; const slip = [p[0] - at[0], p[1] - at[1]];
+    if (moved) { // from here on everything is counted from where the camera is now
+      const base = mid.map((v, i) => v - (right[i] * slip[0] + up[i] * slip[1]) / ppm), go = r => [r[0] - at[0], r[1] - at[1], r[2] - at[0], r[3] - at[1]]; moved.sink = dot(fwd, base.map((v, i) => v - F.mid[i])); moved.base = at; this.from = { ...F, mid: base }; this.O = [this.O[0] - at[0], this.O[1] - at[1]]; this.at = [0, 0]; this.p = [...slip];
+      this.window = go(win); this.valid = go(V); this.before = go(old); for (const q of this.strips) q.r = go(q.r); for (const q of this.patches) q.r = go(q.r); if (this.row !== null) this.row -= at[1];
+    }
+    return { whole: false, moved, slip };
   }
   // What is kept reaches so many pixels beyond the window: left, below, right, above.
   get beyond() { const v = this.valid, w = this.window; return [w[0] - v[0], w[1] - v[1], v[2] - w[2], v[3] - w[3]].map(q => Math.max(0, q)); }
