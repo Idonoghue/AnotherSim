@@ -6,7 +6,7 @@
 
   "goods": {
     "apples": { "price": 2.5, "travels": "heavy" },
-    "cider": { "price": 5.5, "travels": "heavy", "bought": 0.04 }
+    "cider": { "price": 5.5, "travels": "heavy", "bought": 0.06 }
   },
   "land": {
     "orchard": { "gives": "apples", "tonnes": 8, "work": 2, "begin": 34, "bears": [4, 9], "field": "orchard" }
