@@ -1,6 +1,6 @@
 // Things that stand on the desk: the oak rail and its drawers, the telegraph that sets the pace, the calendar, the bank book, the almanac wheel, the sundial, the compass.
 // Each is drawn once by a worker for its size and state, like a sheet of paper; what is written on them goes through the inkwell too. Light comes over the left shoulder, as on the papers and in the picture.
-import { dice, canvas, tiles, pen, M } from './stock.mjs'; import { stamp, setDown } from './print.mjs';
+import { dice, canvas, tiles, pen, M } from './stock.mjs'; import { stamp, setDown } from './print.mjs'; import { rack } from './furniture.mjs';
 const TAU = Math.PI * 2, begin = (w, h, d) => { const c = canvas((w + 2 * M) * d, (h + 2 * M) * d), x = pen(c); x.scale(d, d); x.translate(M, M); return [c, x]; };
 const pat = (x, tile, sx, sy, r) => { const p = x.createPattern(tile, 'repeat'); p.setTransform(new DOMMatrix().translateSelf(r() * 500, r() * 500).scaleSelf(sx, sy)); return p; };
 const lay = (x, f, d, L) => { x.save(); for (const [b, ox, oy, a] of L) { x.shadowColor = `rgba(12,7,2,${a})`; x.shadowBlur = b * d; x.shadowOffsetX = ox * d; x.shadowOffsetY = oy * d; f(); x.fill(); } x.restore(); };
@@ -35,6 +35,7 @@ export function button(id, w, h, d, m) {
 }
 
 export const OBJECTS = {
+  rack,
   // The edge of the desk, right across the window
   rail(id, w, h, d) {
     const [c, x] = begin(w, h, d), r = dice('rail'); x.save(); x.shadowColor = 'rgba(10,6,2,.55)'; x.shadowBlur = 16 * d; x.shadowOffsetY = -3 * d; x.fillStyle = '#3b2413'; x.fillRect(-M, 3, w + 2 * M, h + M); x.restore(); oak(x, -M, 0, w + 2 * M, 9, r, d, { tone: 2 }); oak(x, -M, 9, w + 2 * M, h, r, d, { tone: 1 });
@@ -111,7 +112,7 @@ export const OBJECTS = {
   // A blue office pencil, sharpened with a knife
   pencil(id, w, h, d) { const [c, x] = begin(w, h, d), r = dice('pencil'), W = 9, cx = w / 2; x.translate(cx, h / 2); x.rotate(.1); x.translate(-cx, -h / 2); const body = () => { x.beginPath(); x.moveTo(cx - W / 2, 8); x.lineTo(cx + W / 2, 8); x.lineTo(cx + W / 2, h - 22); x.lineTo(cx, h - 1); x.lineTo(cx - W / 2, h - 22); x.closePath(); }; lay(x, () => { body(); x.fillStyle = '#23385c'; }, d, [[2.4, 1, 1.2, .55], [7, 3, 4, .35]]); const g = x.createLinearGradient(cx - W / 2, 0, cx + W / 2, 0); for (const [q, k] of [[0, '#22406e'], [.24, '#3f69a4'], [.32, '#7fa4d2'], [.4, '#3a639c'], [.68, '#2b4d80'], [.7, '#1d3558'], [1, '#16284a']]) g.addColorStop(q, k); x.fillStyle = g; x.fillRect(cx - W / 2, 4, W, h - 26); x.fillStyle = '#2a1c10'; x.fillRect(cx - W / 2, 3, W, 2); x.fillStyle = '#dcb98a'; x.beginPath(); x.moveTo(cx - W / 2, h - 23); for (let i = 0; i <= 5; i++) x.lineTo(cx - W / 2 + W * i / 5, h - 24 - r() * 4); x.lineTo(cx + 1.4, h - 6); x.lineTo(cx - 1.4, h - 6); x.closePath(); x.fill(); x.strokeStyle = 'rgba(110,70,30,.5)'; x.lineWidth = .5; for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(cx - 3 + i * 2, h - 24); x.lineTo(cx - .8 + i * .5, h - 7); x.stroke(); } x.fillStyle = '#274a86'; x.beginPath(); x.moveTo(cx - 1.5, h - 6.4); x.lineTo(cx + 1.5, h - 6.4); x.lineTo(cx, h - .4); x.fill(); x.fillStyle = 'rgba(240,214,140,.85)'; x.font = '700 5.4px "Old Standard"'; x.save(); x.translate(cx + 1.8, 44); x.rotate(Math.PI / 2); x.fillText('OFFICE BLUE', -26, 0); x.restore(); for (let i = 0; i < 5; i++) { x.fillStyle = 'rgba(222,190,146,.7)'; x.fillRect(cx - W / 2 + r() * W, 12 + r() * 40, 1.4, .8 + r()); } return { under: c }; },
   // The word a stamp has left, with the month: uneven, starved at one side, a little of the block's edge
-  mark(id, w, h, d) { const [c, x] = begin(w, h, d), [word, date] = id.split('.'), ink = { DECLINED: '#98291b', AGREED: '#1c5a40' }[word] || '#4c2f8a', size = Math.min(31, 178 / word.length * 1.34), k = Math.max(2, d), s = stamp([[word, size, .42, 2], [date, 12.5, .8, 2.4]], 'mark' + id, { w: w - 8, h: h - 8, ink, round: false, wet: 1.42, dpr: k }); setDown(x, s, w / 2, h / 2, 0, 1); return { under: c }; },
+  mark(id, w, h, d) { const [c, x] = begin(w, h, d), [word, date] = id.split('.'), ink = { DECLINED: '#98291b', AGREED: '#1c5a40', LAPSED: '#2f2a28' }[word] || '#4c2f8a', size = Math.min(31, 178 / word.length * 1.34), k = Math.max(2, d), s = stamp([[word, size, .42, 2], [date, 12.5, .8, 2.4]], 'mark' + id, { w: w - 8, h: h - 8, ink, round: false, wet: 1.42, dpr: k }); setDown(x, s, w / 2, h / 2, 0, 1); return { under: c }; },
   // The office's stamp on what comes in, never twice quite the same
   stamp(id, w, h, d) { const [c, x] = begin(w, h, d), at = id.indexOf('.'), r = dice('stamped' + id), s = stamp([['ADMINISTRATION', 7.6, .24, .8], [id.slice(0, at), 13, .5, 1.3], ['RECEIVED', 7.6, .77, 1.6]], id, { w: 110, h: 46, ink: '#6a3f8c', dpr: 2 }); setDown(x, s, w / 2 + r() * 8, h / 2 + (r() - .5) * 6, -.04 - r() * .16, .95); return { under: c }; },
   // A pad of drafting paper: a cloth-bound head, a printed title (the page's own words), blue rules, and the leaves under the top one

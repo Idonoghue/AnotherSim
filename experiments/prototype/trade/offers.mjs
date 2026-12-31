@@ -58,7 +58,7 @@ export function toBreak(w, b, who = 'us') {
 function broke(w, b, who, why) {
   const mine = who === 'us', side = mine ? 'ask' : 'give', due_ = toBreak(w, b, who), fine = Math.max(0, due_ - owing(w, b, side)), payer = mine ? US : b.to, n = nameOf(w, b.to); b.state = mine ? 'we broke' : 'they broke'; b.ended = w.t; undo(w, b); holds(w); let back = 0, lent = 0;
   const x = move(w, payer, mine ? b.to : US, fine, firmOfB(w, b), 'a broken bargain'); for (const p of b[side]) if (p.k === 'lend') { const l = loan(w, p.loan); if (l) { back += callIn(w, l); lent += l.left; p.left = l.left; } } b.owed[who] += fine - x; b.paid[who] += x + back;
-  const paid = x + back, rest = b.owed[who] + lent; return note(w, b, `${why} ${paid + rest < 1 ? 'Nothing was owed.' : mine ? `We paid ${n} ${say(paid)} for it${rest > 1 ? ` and still owe ${say(rest)}` : ''}.` : `${n} paid us ${say(paid)} for it${rest > 1 ? ` and still ${several(w, b.to) ? 'owe' : 'owes'} ${say(rest)}` : ''}.`}${mine ? ' They will not forget it.' : ''}`, 'broken');
+  const paid = x + back, rest = b.owed[who] + lent; return note(w, b, `${why} ${paid + rest < 1 ? 'Nothing was owed.' : mine ? `We paid ${n} ${say(paid)} in damages${rest > 1 ? ` and still owe ${say(rest)}` : ''}.` : `${n} paid us ${say(paid)} in damages${rest > 1 ? ` and still ${several(w, b.to) ? 'owe' : 'owes'} ${say(rest)}` : ''}.`}${mine ? ' They will not forget it.' : ''}`, 'broken');
 }
 export function leave(w, id) { const b = kept(w).find(b => b.id === id && b.state === 'running'); if (!b) return { ok: false, why: 'That bargain is over.' }; return { ok: true, event: broke(w, b, 'us', `We broke our bargain with ${nameOf(w, b.to)}.`) }; }
 
@@ -117,8 +117,8 @@ function settle(w, mail) {
   for (const l of T.letters) if (l.state === 'open') {
     const f = l.offer.firm && w.firms[l.offer.firm];
     if (w.t >= l.until || (f && (!f.open || !firmsOf(w,l.to).includes(f))) ||
-        (l.kind === 'road' && !able(w,l.offer).ok)) l.state = 'lapsed';
-  } if (mail) for (const l of hear(w)) { T.letters.push(l); ev.push({ t: w.t, kind: 'letter', letter: l.id, to: l.to, text: l.brief }); delete l.brief; } return ev;
+        (l.kind === 'road' && !able(w,l.offer).ok)) { l.state = 'lapsed'; l.ended = w.t; }
+  } if (mail) for (const l of hear(w)) { T.letters.push(l); ev.push({ t: w.t, kind: 'letter', letter: l.id, to: l.to, text: l.brief }); } return ev;
 }
 function over(w, b) { // the works is gone, or has changed hands: nobody broke their word, and there is nobody to claim from
   const f = firmOfB(w, b), n = f.name; undo(w, b); b.state = 'ended'; b.ended = w.t; holds(w); const d = b.paid.us - b.paid.them; return note(w, b, `${f.open === false ? `${n}'s works has shut` : `${n}'s works has changed hands`}, and our bargain has ended with it.${Math.abs(d) < 1 ? '' : ` We are ${say(d)} ${d > 0 ? 'the worse' : 'the better'} for it.`}`, 'broken'); }
