@@ -1,0 +1,13 @@
+{
+  "name": "anothersim-tools",
+  "private": true,
+  "description": "Only for whoever changes the code. To play, nothing but Node is needed.",
+  "type": "module",
+  "scripts": {
+    "format": "node format.mjs",
+    "check": "node format.mjs --check"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}
