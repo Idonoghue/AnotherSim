@@ -25,9 +25,9 @@ export const KEPT = {
   early: 4,     // begun so many frames before the window gets there. Drawn once in the frame in which it is begun, so that nothing that counts as kept is ever bare
   share: .3,    // strips may cover so much of the window in a frame before the oldest are left at fewer than `times`
   patch: .12,   // a patch larger than this part of the window is cut up, and its pieces take turns
-  again: 6,     // how often a patch is drawn
+  again: 8,     // how often a patch is drawn after the last time something changed in it
   holds: .9, lets: .72, // how much of the old picture stays when a band goes over it, and when it hurries
-  wet: .2,      // how much of the water is new in every frame
+  wet: .3,      // how much of the water is new in every frame
   rest: 10,     // frames without movement until the picture is drawn whole again, to settle
 };
 export const tuned = text => Object.fromEntries(String(text || '').split(',').map(q => q.split(/[:=]/)).filter(([k, v]) => k in KEPT && Number.isFinite(+v)).map(([k, v]) => [k, +v]));
@@ -41,8 +41,8 @@ export class Keep {
   // Nothing is kept any more: other targets, another place. The next two pictures are whole, so that both sets of targets have been used before anything is copied from one to the other.
   drop() { this.from = null; this.whole = true; this.fresh = 2; this.samples = 0; this.begin(); }
   begin() { this.at = [0, 0]; this.p = [0, 0]; this.speed = [0, 0]; this.rest = 0; this.strips = []; this.patches = []; this.news = []; this.all = false; this.urgent = 0; this.row = null; this.missed = 0; }
-  // Something changed everywhere, a little: the band goes over all of it three times, faster.
-  hurry() { this.urgent = 3; }
+  // Something changed everywhere, a little: the band goes over all of it so many times, faster.
+  hurry(times = 3) { this.urgent = Math.max(this.urgent, times); }
   // Something changed everywhere, and plainly: the next picture is whole.
   renew() { this.all = true; }
   changed(lo, hi) { if (this.whole || this.all) return; this.news.push([lo, hi]); if (this.news.length > 300) this.renew(); }
@@ -88,7 +88,7 @@ export class Keep {
       const u = span(L.map(q => q.r)), r = [...u]; if (s > 0) r[k] -= seam; else r[k + 2] += seam; groups.push({ r: cut(r, V), bare: L.some(q => !q.n), wait: Math.max(...L.map(q => this.frame - (q.last ?? this.frame - 99))), seam: [cut(r, V), T.holds], parts: L.map(q => [q.r, q.n / (q.n + 1)]), done: () => { for (const q of L) { q.n++; q.last = this.frame; } } });
     }
     // Patches that lie close together are drawn as one, the least finished first.
-    const P = this.patches.sort((a, b) => a.n - b.n || (a.last ?? 0) - (b.last ?? 0)); if (P.length) { const L = [P[0]]; let u = P[0].r; for (const q of P.slice(1)) { const v = span([u, q.r]); if (area(v) <= all * T.patch && area(v) <= 1.5 * (area(u) + area(q.r))) { u = v; L.push(q); } } groups.push({ r: u, bare: false, wait: this.frame - (P[0].last ?? this.frame - 50), patches: L.map(q => [q.r, Math.min(T.lets, (q.n + 1) / (q.n + 2))]), done: () => { for (const q of L) { q.n++; q.last = this.frame; } } }); }
+    const P = this.patches.sort((a, b) => a.n - b.n || (a.last ?? 0) - (b.last ?? 0)); if (P.length) { const L = [P[0]]; let u = P[0].r; for (const q of P.slice(1)) { const v = span([u, q.r]); if (area(v) <= all * T.patch && area(v) <= 1.5 * (area(u) + area(q.r))) { u = v; L.push(q); } } groups.push({ r: u, bare: false, wait: this.frame - (P[0].last ?? this.frame - 50), patches: L.map(q => [q.r, Math.min(T.holds, (q.n + 1) / (q.n + 2))]), done: () => { for (const q of L) { q.n++; q.last = this.frame; } } }); }
     const first = groups.filter(q => q.bare), more = groups.filter(q => !q.bare).sort((a, b) => b.wait - a.wait), slots = Math.max(1, T.areas - 1), take = [...first, ...more.slice(0, Math.max(0, slots - first.length))]; for (const q of take) { out.push(q.r); q.done(); }
     this.patches = this.patches.filter(q => q.n < T.again); this.strips = this.strips.filter(q => q.n < T.times);
     // The band. It stands back when more than its share has to be drawn at once, or everything was moved on, but not for long.
@@ -108,6 +108,8 @@ export class Keep {
   get inside() { const [x, y] = this.O; return { window: [this.window[0] - x, this.window[1] - y, this.window[2] - x, this.window[3] - y], valid: [this.valid[0] - x, this.valid[1] - y, this.valid[2] - x, this.valid[3] - y] }; }
   // Where the targets hold something from before this frame.
   get kept() { const [x, y] = this.O, r = cut(this.before, this.valid); return [r[0] - x, r[1] - y, r[2] - x, r[3] - y]; }
+  // The most a strip can reach beyond the window, in pixels: light, ground and models have to be there before the window is.
+  get ahead() { return 2 * this.T.margin - 2 * RIM - BACK; }
   // How far the middle of the targets lies from where the camera was when the picture was begun, in pixels.
   get middle() { const F = this.from; return [this.O[0] + F.w / 2 - F.vw / 2, this.O[1] + F.h / 2 - F.vh / 2]; }
 }
