@@ -1,24 +1,263 @@
 /* The start page, and the slip that says the server is gone. The papers themselves are page/paper/'s. */
-body.starting { --gap: max(0px, (100vh - (100vw - 440px) * .801 - 24px) / 2); background: radial-gradient(at 25% -10%, #5a4030, #3a271c 60%, #1c120c); } body.starting :is(#bar, #tools, #news, #rail, #card, #side, #compass, #saying, #tip) { visibility: hidden !important; } body.starting :is(#bar, #tools, #news, #rail, #card, #side, #compass, #saying, #tip) * { visibility: hidden !important; }
-body.starting #stage { inset: var(--gap) 0 var(--gap) -430px !important; pointer-events: none; } /* wider than the window, so that the sheet lies left of the papers; lower in a narrow one, so that all of it is seen */
-#start { position: fixed; z-index: 3; top: 0; right: 0; bottom: 0; width: 440px; overflow: hidden auto; scrollbar-width: none; display: grid; align-items: safe center; } #start .column { position: relative; padding: 26px 24px 34px 32px; }
-#start button { cursor: pointer; } #start h2 { margin: 0; font-size: 26px; line-height: 1.15; } #start .sub { margin: 3px 0 0; } #start h3 { margin: 13px 0 3px; font-size: 16px; } #start dl { display: grid; grid-template-columns: 1fr auto; gap: 1px 14px; margin: 0; } #start dd { margin: 0; text-align: right; } #start .end { display: flex; justify-content: space-between; align-items: end; margin-top: 16px; } #start .link { text-decoration: underline; } #start .link[aria-current] { text-decoration: none; font-weight: 700; }
+body.starting {
+  --gap: max(0px, (100vh - (100vw - 440px) * 0.801 - 24px) / 2);
+  background: radial-gradient(at 25% -10%, #5a4030, #3a271c 60%, #1c120c);
+}
+body.starting :is(#bar, #tools, #news, #rail, #card, #side, #compass, #saying, #tip) {
+  visibility: hidden !important;
+}
+body.starting :is(#bar, #tools, #news, #rail, #card, #side, #compass, #saying, #tip) * {
+  visibility: hidden !important;
+}
+body.starting #stage {
+  inset: var(--gap) 0 var(--gap) -430px !important;
+  pointer-events: none;
+}
+/* wider than the window, so that the sheet lies left of the papers; lower in a narrow one, so that all of it is seen */
+#start {
+  position: fixed;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 440px;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  display: grid;
+  align-items: safe center;
+}
+#start .column {
+  position: relative;
+  padding: 26px 24px 34px 32px;
+}
+#start button {
+  cursor: pointer;
+}
+#start h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.15;
+}
+#start .sub {
+  margin: 3px 0 0;
+}
+#start h3 {
+  margin: 13px 0 3px;
+  font-size: 16px;
+}
+#start dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1px 14px;
+  margin: 0;
+}
+#start dd {
+  margin: 0;
+  text-align: right;
+}
+#start .end {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-top: 16px;
+}
+#start .link {
+  text-decoration: underline;
+}
+#start .link[aria-current] {
+  text-decoration: none;
+  font-weight: 700;
+}
 
 /* On paper */
-.paper #start .office { margin: 0; padding: 22px 30px 44px 50px; font: 16px/1.4 var(--type); color: var(--print); } .paper #start .office .sub { font: italic 16px/1.3 var(--type); } .paper #start .office h3 { border-bottom: 1px solid #8a8578; --rule-dye: grey; } .paper #start .office dd { font: 14.6px/1.5 "Cutive Mono", monospace; letter-spacing: -.02em; --how: type; --dye: clerk; } .paper #start .signline { min-width: 170px; height: 46px; margin: 0; } .paper #start .end .do { margin: 0; }
-.paper #start .bundle { position: relative; display: block; width: 100%; height: 98px; margin: 0 0 9px; padding: 15px 78px 0 28px; text-align: left; color: #2b3048; --how: pen; --dye: blueblack; --manner: clerk; transition: transform .13s; } .paper #start .bundle:hover { transform: translate(4px, -3px) rotate(-.4deg); } .paper #start .bundle b { display: block; font: 400 21px/1.05 "Petit Formal", cursive; white-space: nowrap; overflow: hidden; } .paper #start .bundle span { display: block; margin-top: 21px; font: 18px/1.15 "Aurore 1", "Belle Aurore", cursive; --dye: iron; white-space: nowrap; overflow: hidden; } .paper #start .bundle small { position: absolute; right: 88px; top: 19px; font: italic 14px/1 var(--type); --how: pencil; --dye: lead; } .paper #start .bundles .bundle:nth-child(even) { transform: translateX(10px); }
-.paper #start .new { width: 210px; margin: 16px 0 26px 26px; padding: 15px 20px 21px; } .paper #start .new .do { margin: 0; font-size: 19px; }
-.paper #start .note { width: 330px; margin: 0 0 16px 10px; padding: 12px 18px; font: 18px/1.2 "Aurore 1", "Belle Aurore", cursive; --how: pen; --dye: red; }
+.paper #start .office {
+  margin: 0;
+  padding: 22px 30px 44px 50px;
+  font: 16px/1.4 var(--type);
+  color: var(--print);
+}
+.paper #start .office .sub {
+  font: italic 16px/1.3 var(--type);
+}
+.paper #start .office h3 {
+  border-bottom: 1px solid #8a8578;
+  --rule-dye: grey;
+}
+.paper #start .office dd {
+  font:
+    14.6px/1.5 'Cutive Mono',
+    monospace;
+  letter-spacing: -0.02em;
+  --how: type;
+  --dye: clerk;
+}
+.paper #start .signline {
+  min-width: 170px;
+  height: 46px;
+  margin: 0;
+}
+.paper #start .end .do {
+  margin: 0;
+}
+.paper #start .bundle {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 98px;
+  margin: 0 0 9px;
+  padding: 15px 78px 0 28px;
+  text-align: left;
+  color: #2b3048;
+  --how: pen;
+  --dye: blueblack;
+  --manner: clerk;
+  transition: transform 0.13s;
+}
+.paper #start .bundle:hover {
+  transform: translate(4px, -3px) rotate(-0.4deg);
+}
+.paper #start .bundle b {
+  display: block;
+  font:
+    400 21px/1.05 'Petit Formal',
+    cursive;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.paper #start .bundle span {
+  display: block;
+  margin-top: 21px;
+  font:
+    18px/1.15 'Aurore 1',
+    'Belle Aurore',
+    cursive;
+  --dye: iron;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.paper #start .bundle small {
+  position: absolute;
+  right: 88px;
+  top: 19px;
+  font: italic 14px/1 var(--type);
+  --how: pencil;
+  --dye: lead;
+}
+.paper #start .bundles .bundle:nth-child(even) {
+  transform: translateX(10px);
+}
+.paper #start .new {
+  width: 210px;
+  margin: 16px 0 26px 26px;
+  padding: 15px 20px 21px;
+}
+.paper #start .new .do {
+  margin: 0;
+  font-size: 19px;
+}
+.paper #start .note {
+  width: 330px;
+  margin: 0 0 16px 10px;
+  padding: 12px 18px;
+  font:
+    18px/1.2 'Aurore 1',
+    'Belle Aurore',
+    cursive;
+  --how: pen;
+  --dye: red;
+}
 
 /* On the plain page */
-body:not(.paper) #start .column > :is(.bundle, .new, .office, .note), body:not(.paper) #start .bundles .bundle { display: block; width: 100%; margin: 0 0 12px; padding: 12px 18px; text-align: left; background: var(--paper); border: 1px solid var(--ink); border-radius: 2px; box-shadow: var(--lift); } body:not(.paper) #start .bundle b { display: block; font-size: 18px; } body:not(.paper) #start .bundle small { float: right; color: var(--soft); } body:not(.paper) #start .go { width: auto; margin: 0; padding: 7px 26px; }
+body:not(.paper) #start .column > :is(.bundle, .new, .office, .note),
+body:not(.paper) #start .bundles .bundle {
+  display: block;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 12px 18px;
+  text-align: left;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  box-shadow: var(--lift);
+}
+body:not(.paper) #start .bundle b {
+  display: block;
+  font-size: 18px;
+}
+body:not(.paper) #start .bundle small {
+  float: right;
+  color: var(--soft);
+}
+body:not(.paper) #start .go {
+  width: auto;
+  margin: 0;
+  padding: 7px 26px;
+}
 
 /* The server is gone */
-#away { position: fixed; z-index: 8; top: 64px; left: 16px; width: min(430px, 60vw); } #away p { margin: 0 0 7px; } #away code { display: block; overflow-wrap: anywhere; font: 14.5px/1.4 "Cutive Mono", "Courier New", monospace; user-select: all; } #away button { text-decoration: underline; } #away aside { padding: 14px 24px 15px; background: var(--paper); border: 1px solid var(--ink); box-shadow: var(--lift); }
-.paper #away aside { background: none; border: 0; box-shadow: none; padding: 16px 28px 17px 24px; font: 15px/1.38 var(--type); color: var(--print); --how: print; --dye: soot; } .paper #away code { --how: none; color: #2b2540 !important; } /* the inkwell can't break a long path, and this has to be copied */ .paper #away button { font: italic 15px/1.3 var(--type); color: var(--print); }
+#away {
+  position: fixed;
+  z-index: 8;
+  top: 64px;
+  left: 16px;
+  width: min(430px, 60vw);
+}
+#away p {
+  margin: 0 0 7px;
+}
+#away code {
+  display: block;
+  overflow-wrap: anywhere;
+  font:
+    14.5px/1.4 'Cutive Mono',
+    'Courier New',
+    monospace;
+  user-select: all;
+}
+#away button {
+  text-decoration: underline;
+}
+#away aside {
+  padding: 14px 24px 15px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  box-shadow: var(--lift);
+}
+.paper #away aside {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 16px 28px 17px 24px;
+  font: 15px/1.38 var(--type);
+  color: var(--print);
+  --how: print;
+  --dye: soot;
+}
+.paper #away code {
+  --how: none;
+  color: #2b2540 !important;
+} /* the inkwell can't break a long path, and this has to be copied */
+.paper #away button {
+  font: italic 15px/1.3 var(--type);
+  color: var(--print);
+}
 /* Beside the layers' buttons, which stay of use over the map */
-@media (min-width: 900px) { body:not(.starting) #away { left: 340px; } }
-body.starting #away { top: 26px; }
+@media (min-width: 900px) {
+  body:not(.starting) #away {
+    left: 340px;
+  }
+}
+body.starting #away {
+  top: 26px;
+}
 /* Beside the date and not beside the name, which may be long */
-.paper #start .bundles .bundle small { top: 66px; }
-.paper #start .column, .paper #start .bundles { grid-template-columns: minmax(0, 1fr); } .paper #start .bundles .bundle b { margin-right: -14px; }
+.paper #start .bundles .bundle small {
+  top: 66px;
+}
+.paper #start .column,
+.paper #start .bundles {
+  grid-template-columns: minmax(0, 1fr);
+}
+.paper #start .bundles .bundle b {
+  margin-right: -14px;
+}

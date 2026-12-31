@@ -1,10 +1,13 @@
-// Tests an unpacked copy as somebody would find it: one line each here, the rest in the log folder. Mac, Linux and Windows.
+// Tests an unpacked copy as somebody would find it: one line each here, the rest in the log folder. Mac, Linux and
+// Windows.
 //   node cold-test.mjs <unpacked prototype folder> <log folder> quick|browser [only these names ...]
-// The quick ones go side by side, JOBS=<n> at a time (else half the processors, and no more than memory allows). Some of them also
+// The quick ones go side by side, JOBS=<n> at a time (else half the processors, and no more than memory allows). Some
+// of them also
 // time what they do, so one that fails in company is run again by itself, and that run counts.
 // Those that take the graphics card go one after another.
 // GPU=<path to another checkout's gpu.mjs> shares that one's lock, when several checkouts are at work.
-// PLAYED=<a folder of saved games> waits, before each test that takes the graphics card, while a file in it is younger than ten minutes:
+// PLAYED=<a folder of saved games> waits, before each test that takes the graphics card, while a file in it is younger
+// than ten minutes:
 // somebody is playing on this machine. Only the time of the files is looked at.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,7 +20,8 @@ if (!from || !to || !['quick', 'browser'].includes(kind)) {
   process.exit(2);
 }
 const TOOLS = import.meta.dirname;
-const GPU = path.resolve(process.env.GPU || path.join(TOOLS, '..', 'gpu.mjs')); // the lock is the one of the folder these tools are in, so that everybody shares it
+// the lock is the one of the folder these tools are in, so that everybody shares it
+const GPU = path.resolve(process.env.GPU || path.join(TOOLS, '..', 'gpu.mjs'));
 const COLD = path.resolve(from);
 const LOG = path.resolve(to);
 fs.mkdirSync(LOG, { recursive: true });
@@ -51,29 +55,43 @@ const one = async (name, args, crowd) => {
     p.on('exit', (c, signal) => done(c ?? signal));
   });
   fs.closeSync(out);
-  const last = fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(l => l.trim()).at(-1) || '';
+  const last =
+    fs
+      .readFileSync(file, 'utf8')
+      .split(/\r?\n/)
+      .filter(l => l.trim())
+      .at(-1) || '';
   const again = code !== 0 && crowd;
   if (again) crowd.push([name, args]);
   else if (code !== 0) bad++;
-  console.log(`${name}: exit ${code} | ${Math.round((Date.now() - t) / 1000)} s | ${last.slice(0, 200)}${again ? ' (once more, alone, at the end)' : ''}`);
+  console.log(
+    `${name}: exit ${code} | ${Math.round((Date.now() - t) / 1000)} s | ${last.slice(0, 200)}${again ? ' (once more, alone, at the end)' : ''}`,
+  );
 };
-const MANY = +process.env.JOBS || Math.max(1, Math.min(4, os.availableParallelism() >> 1, Math.floor(os.freemem() / 1e9)));
+const MANY =
+  +process.env.JOBS || Math.max(1, Math.min(4, os.availableParallelism() >> 1, Math.floor(os.freemem() / 1e9)));
 const together = async list => {
   const left = [...list];
   const crowd = [];
-  await Promise.all(Array.from({ length: MANY }, async () => {
-    while (left.length) {
-      const [name, ...args] = left.shift();
-      await one(name, args, crowd);
-    }
-  }));
+  await Promise.all(
+    Array.from({ length: MANY }, async () => {
+      while (left.length) {
+        const [name, ...args] = left.shift();
+        await one(name, args, crowd);
+      }
+    }),
+  );
   for (const [name, args] of crowd) await one(name, args);
 };
 
 if (kind === 'quick') {
   await one('ready', [path.join(TOOLS, 'ready-check.mjs'), COLD]);
   // By itself: it leaves the region the others read in out/
-  await one('region', ['--input-type=module', '-e', "const { load } = await import('./world/make.mjs'); console.log(Object.keys((await load(1)).plots).length, 'plots')"]);
+  await one('region', [
+    '--input-type=module',
+    '-e',
+    "const { load } = await import('./world/make.mjs'); console.log(Object.keys((await load(1)).plots).length, 'plots')",
+  ]);
   await together([
     ['world', 'world/test.mjs', '1'],
     ...['1', '2', '3'].map(s => [`sim-${s}`, 'sim/check.mjs', s]),
@@ -85,9 +103,26 @@ if (kind === 'quick') {
   ]);
 } else {
   const page = (name, ...args) => one(name, [GPU, process.execPath, ...args]);
-  for (const t of ['start', 'play', 'act', 'days', 'letters', 'build', 'layers', 'figures', 'paper', 'ways', 'panels', 'hard', 'works', 'travel', 'years'])
+  for (const t of [
+    'start',
+    'play',
+    'act',
+    'days',
+    'letters',
+    'build',
+    'layers',
+    'figures',
+    'paper',
+    'ways',
+    'panels',
+    'hard',
+    'works',
+    'travel',
+    'years',
+  ])
     await page(t, `page/test-${t}.mjs`);
-  await one('absent', ['view/test-absent.mjs', 'runs=4']); // needs no browser, but the drawings the tests above have made
+  // needs no browser, but the drawings the tests above have made
+  await one('absent', ['view/test-absent.mjs', 'runs=4']);
   await page('standing', 'view/test-standing.mjs');
   await page('keep', 'view/test-keep.mjs');
   await page('jumps', 'view/test-jumps.mjs', 'most=9');

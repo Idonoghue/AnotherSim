@@ -3,18 +3,27 @@
 import { SHADE, SCORCH } from './glsl.mjs';
 import { FALL_VERTEX, GLOW } from './fx-gl.mjs';
 import { GROUND } from './ground-gl.mjs';
-import { SIZES } from './leaf.mjs'; import { WATER } from './water.mjs'; import { CLUSTERS, CORNER, CUT, CELL } from './cluster.mjs'; export { SIZES, SORTS, leafSeed } from './leaf.mjs';
+import { SIZES } from './leaf.mjs';
+import { WATER } from './water.mjs';
+import { CLUSTERS, CORNER, CUT, CELL } from './cluster.mjs';
+export { SIZES, SORTS, leafSeed } from './leaf.mjs';
 import { PAINT as PAINT_RELIEF, RELIEF, SHAPES, SPLIT, STROKES, TAPER, TRACE } from './relief.mjs';
 
 const V = '#version 300 es\nprecision highp float; precision highp int;\n';
-const F = V + 'precision highp sampler2D; precision highp sampler2DShadow; precision highp usampler2D; precision highp sampler3D;\n';
+const F =
+  V +
+  'precision highp sampler2D; precision highp sampler2DShadow; precision highp usampler2D; precision highp sampler3D;\n';
 const SCREEN = V + 'void main(){ gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }';
 
 // The same at a chosen depth, to be tested against what SORT wrote.
-export const LAYER = V + 'uniform float layer; void main(){ gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., layer * 2. - 1., 1.); }';
-export const LAYERS = { ground: .25, leaves: .5, walls: .625, solid: .75, water: .9 };
+export const LAYER =
+  V +
+  'uniform float layer; void main(){ gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., layer * 2. - 1., 1.); }';
+export const LAYERS = { ground: 0.25, leaves: 0.5, walls: 0.625, solid: 0.75, water: 0.9 };
 
-const BUILDING = V + `
+const BUILDING =
+  V +
+  `
 layout(location=0) in vec3 pos;
 layout(location=1) in float seed;
 layout(location=2) in uint mat;
@@ -31,8 +40,10 @@ void main() {
 
 // PLANNED: turned plants, buildings at their own floor height and painted
 // ground. Every static object has a number, kept where shards have theirs.
-// REGION: the game of 1904. A plant's turn counts whole circles as well, and those say how big it is: see SIZES. A seed below nothing belongs
-// to a leaf with a tilt of its own, that of the crown or bush it is part of, so a tree has a lit side and a shaded one: see leafSeed(). It also
+// REGION: the game of 1904. A plant's turn counts whole circles as well, and those say how big it is: see SIZES. A seed
+// below nothing belongs
+// to a leaf with a tilt of its own, that of the crown or bush it is part of, so a tree has a lit side and a shaded one:
+// see leafSeed(). It also
 // says what sort of leaf it is, and show[] how many of each sort are out at this time of year.
 const GROWN = `
 uniform float show[12];
@@ -48,8 +59,11 @@ bool gone(float s) {
 }
 float sized(float a) { return SIZES[clamp(int(a * .15915494 + .0002), 0, 7)]; }
 `;
-// What a leaf's pixels work out for themselves from its seed: which way its bit of crown or bush faces, turned with the plant.
-// A corner should hand on as little as it can. On an Adreno the number of values decides how many triangles a second it draws: 900 million with none, 600 with four, 230 with twenty-four. The game's trees are millions of small triangles, few of which cover a pixel.
+// What a leaf's pixels work out for themselves from its seed: which way its bit of crown or bush faces, turned with the
+// plant.
+// A corner should hand on as little as it can. On an Adreno the number of values decides how many triangles a second it
+// draws: 900 million with none, 600 with four, 230 with twenty-four. The game's trees are millions of small triangles,
+// few of which cover a pixel.
 const TILT = `
 vec3 tilt(int c, float turn) {
   vec2 r = turn == 0. ? vec2(1., 0.) : vec2(cos(turn), sin(turn)), h = vec2(c >> 6 & 63, c & 63) / 63. * 2. - 1.;
@@ -58,16 +72,29 @@ vec3 tilt(int c, float turn) {
   return normalize(vec3(r.x * n.x - r.y * n.y, r.y * n.x + r.x * n.y, n.z));
 }
 `;
-// Each tree a shade of its own. Which one lies in the last digits of its leaves' brightness, where nobody sees it: 64 steps of light, and what is left over says whose they are. It comes from the way the tree is turned, so it costs nothing to know.
+// Each tree a shade of its own. Which one lies in the last digits of its leaves' brightness, where nobody sees it: 64
+// steps of light, and what is left over says whose they are. It comes from the way the tree is turned, so it costs
+// nothing to know.
 const SHADED = `
 float shaded(float light, float turn) { return (floor(light * 63.) + (turn == 0. ? .5 : .06 + .88 * fract(turn * 41.7))) / 64.; }
 `;
-// grain: which texel of the land the map begins with. The pattern that cuts the holes between leaves sticks to the land, or every tree would throw another shade whenever the next map takes over.
-export const CUT_DEPTH = F + CUT + 'flat in float whole; in vec3 card; uniform vec2 grain; void main() { if (whole < .5) cluster(card, .12 + .7 * fract(52.9829189 * fract(dot(gl_FragCoord.xy + grain, vec2(.06711056, .00583715))))); }';
-export const GROWN_DEPTH = V + GROWN + CORNER + `flat out float whole; out vec3 card; layout(location=0) in vec3 pos; layout(location=1) in float seed; layout(location=3) in vec4 at; uniform mat4 M;
+// grain: which texel of the land the map begins with. The pattern that cuts the holes between leaves sticks to the
+// land, or every tree would throw another shade whenever the next map takes over.
+export const CUT_DEPTH =
+  F +
+  CUT +
+  'flat in float whole; in vec3 card; uniform vec2 grain; void main() { if (whole < .5) cluster(card, .12 + .7 * fract(52.9829189 * fract(dot(gl_FragCoord.xy + grain, vec2(.06711056, .00583715))))); }';
+export const GROWN_DEPTH =
+  V +
+  GROWN +
+  CORNER +
+  `flat out float whole; out vec3 card; layout(location=0) in vec3 pos; layout(location=1) in float seed; layout(location=3) in vec4 at; uniform mat4 M;
 // The dark inside of a crown or hedge (SOLID, bit 16 of the seed) throws no shadow of its own: it is a plain polygon, and showed as squares in the shade. The cards on it do. The lump that stands for a whole tree in the rough map and for the sky is solid too, but lighter (lump() in greenery.mjs: .3 and up, cores below .2), and must stay.
 void main() { whole = 1.; card = vec3(0.); if (gone(seed) || seed < 0. && (int(-seed) & 65536) != 0 && (int(-seed) >> 12 & 15) != 2 && fract(-seed) < .24) { gl_Position = vec4(2., 2., 2., 1.); return; } if (seed < 0.) { card = cardOf(seed); whole = card.z < 0. ? 1. : 0.; } vec2 r = at.w == 0. ? vec2(1., 0.) : vec2(cos(at.w), sin(at.w)); vec3 q = pos * sized(at.w); gl_Position = M * vec4(vec3(r.x * q.x - r.y * q.y, r.y * q.x + r.x * q.y, q.z) + at.xyz, 1.); }`;
-const PLACED = region => V + (region ? '#define REGION\n' + GROWN + CORNER + TILT : '') + `
+const PLACED = region =>
+  V +
+  (region ? '#define REGION\n' + GROWN + CORNER + TILT : '') +
+  `
 layout(location=0) in vec3 pos;
 layout(location=1) in float seed;
 layout(location=2) in uint mat;
@@ -109,8 +136,12 @@ void main() {
 
 // Bits 24..30 identify a fire. Bit 31 marks flying pieces and tells the
 // resolve pass which pixels can't use history from a static surface.
-// plain: for ground, which has no leaves to cut out. A shader that may throw pixels away keeps the card from skipping what lies behind.
-const visibility = (moving, planned, fullSeed, region, plain) => F + (region ? '#define REGION\n' + TILT + SHADED + (plain ? '#define PLAIN\n' : CUT) : '') + `
+// plain: for ground, which has no leaves to cut out. A shader that may throw pixels away keeps the card from skipping
+// what lies behind.
+const visibility = (moving, planned, fullSeed, region, plain) =>
+  F +
+  (region ? '#define REGION\n' + TILT + SHADED + (plain ? '#define PLAIN\n' : CUT) : '') +
+  `
 in vec3 P;
 #ifndef REGION
 flat in float S;
@@ -655,37 +686,76 @@ void main() {
 // looking it up. fullSeed: 32-bit seeds. converge: average still frames.
 // relief: grass, brush and rock with height, see relief.mjs. nearby: how far in
 // metres to look for things that hide the sky from leaves and ground, 0 for none.
-// later: leave the noise and shape textures empty until finish() is called, so the shaders can compile side by side first.
-export function programs(g, { planned = false, exactNoise = false, fullSeed = false, converge = false, relief = planned, nearby = planned ? 1.8 : 0, quiet = false, later = false, region = false, tune = {} } = {}) {
+// later: leave the noise and shape textures empty until finish() is called, so the shaders can compile side by side
+// first.
+export function programs(
+  g,
+  {
+    planned = false,
+    exactNoise = false,
+    fullSeed = false,
+    converge = false,
+    relief = planned,
+    nearby = planned ? 1.8 : 0,
+    quiet = false,
+    later = false,
+    region = false,
+    tune = {},
+  } = {},
+) {
   const gl = g.gl;
-  // region: fbm and noise in a picture each, a byte a texel. Many passes read them far apart from pixel to pixel, and what counts then is how much
-  // of the picture fits in the card's cache: on an Adreno X1 the winter ground alone took 7 ms longer with four bytes. view/gl.mjs passes the second.
-  const smooth = (fmt, levels) => { const t = g.tex(1024, 1024, fmt, 0, true, levels); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.REPEAT); return t; };
-  const noiseTex = region ? smooth(gl.R8, 6) : smooth(gl.RGBA8), grain = region ? g.grain = smooth(gl.R8) : null;
-  const paint = g.prog(SCREEN, F + SHADE + `
+  // region: fbm and noise in a picture each, a byte a texel. Many passes read them far apart from pixel to pixel, and
+  // what counts then is how much
+  // of the picture fits in the card's cache: on an Adreno X1 the winter ground alone took 7 ms longer with four bytes.
+  // view/gl.mjs passes the second.
+  const smooth = (fmt, levels) => {
+    const t = g.tex(1024, 1024, fmt, 0, true, levels);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.REPEAT);
+    return t;
+  };
+  const noiseTex = region ? smooth(gl.R8, 6) : smooth(gl.RGBA8),
+    grain = region ? (g.grain = smooth(gl.R8)) : null;
+  const paint = g.prog(
+    SCREEN,
+    F +
+      SHADE +
+      `
     layout(location=0) out vec4 o; ${region ? 'layout(location=1) out vec4 o1;' : ''}
     void main() {
       vec2 p = gl_FragCoord.xy * .125;
       o = vec4(fbm(p.x,p.y,1.), noise(p.x,p.y,0.), 0., 1.);
       ${region ? 'o1 = o.gggg;' : ''}
-    }`);
+    }`,
+  );
   const firsts = [paint]; // the programs finish() needs
-  const draws = [() => {
-    const f = g.fbo(grain ? [noiseTex, grain] : [noiseTex]);
-    gl.disable(gl.DEPTH_TEST);
-    gl.viewport(0, 0, 1024, 1024);
-    g.quad(paint);
-    gl.deleteFramebuffer(f);
-    gl.deleteProgram(paint);
-    if (region) { // smaller copies. Every reader asks for the full size (H in view/gl.mjs), but the Adreno driver reads that twice as fast when these exist
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, noiseTex.tex);
-      gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST);
-    }
-  }];
+  const draws = [
+    () => {
+      const f = g.fbo(grain ? [noiseTex, grain] : [noiseTex]);
+      gl.disable(gl.DEPTH_TEST);
+      gl.viewport(0, 0, 1024, 1024);
+      g.quad(paint);
+      gl.deleteFramebuffer(f);
+      gl.deleteProgram(paint);
+      if (region) {
+        // smaller copies. Every reader asks for the full size (H in view/gl.mjs), but the Adreno driver reads that
+        // twice as fast when these exist
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, noiseTex.tex);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST);
+      }
+    },
+  ];
   const lookup = exactNoise ? '' : '#define CACHED_NOISE\n';
-  const defines = lookup + (region ? '#define REGION\n' : '') + '#define PER_BUILDING_BURN\n' + (planned ? '#define PLANNED\n' : '') + (planned && relief ? '#define RELIEF\n' : '') +
+  const defines =
+    lookup +
+    (region ? '#define REGION\n' : '') +
+    '#define PER_BUILDING_BURN\n' +
+    (planned ? '#define PLANNED\n' : '') +
+    (planned && relief ? '#define RELIEF\n' : '') +
     (nearby ? `#define NEARBY ${nearby.toFixed(3)}\n#define LEAF_DEPTH ${(tune.leaf ?? 3).toFixed(3)}\n` : '') +
-    (fullSeed ? '#define FULL_SEED\n' : '') + `#define SHADOW_STEP ${(tune.shadow ?? .5).toFixed(3)}\n`;
+    (fullSeed ? '#define FULL_SEED\n' : '') +
+    `#define SHADOW_STEP ${(tune.shadow ?? 0.5).toFixed(3)}\n`;
   relief &&= planned;
   let shapes, tufts;
   if (relief) {
@@ -694,15 +764,25 @@ export function programs(g, { planned = false, exactNoise = false, fullSeed = fa
     gl.bindTexture(gl.TEXTURE_2D, shapes.tex);
     gl.texStorage2D(gl.TEXTURE_2D, 10, gl.RGBA8, 512, 512); // repeats, and has smaller copies for far views
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    if (region) { tufts = g.tufts = { tex: gl.createTexture(), target: gl.TEXTURE_2D }; gl.bindTexture(gl.TEXTURE_2D, tufts.tex); gl.texStorage2D(gl.TEXTURE_2D, 10, gl.R8, 512, 512); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } // its red, for TUFTS in relief.mjs
-    const draw = g.prog(SCREEN, F + SHAPES); firsts.push(draw);
+    if (region) {
+      tufts = g.tufts = { tex: gl.createTexture(), target: gl.TEXTURE_2D };
+      gl.bindTexture(gl.TEXTURE_2D, tufts.tex);
+      gl.texStorage2D(gl.TEXTURE_2D, 10, gl.R8, 512, 512);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    } // its red, for TUFTS in relief.mjs
+    const draw = g.prog(SCREEN, F + SHAPES);
+    firsts.push(draw);
     draws.push(() => {
       const f = g.fbo([shapes]);
       gl.disable(gl.DEPTH_TEST);
       gl.viewport(0, 0, 512, 512);
       g.quad(draw);
       gl.activeTexture(gl.TEXTURE0);
-      if (tufts) { gl.bindTexture(gl.TEXTURE_2D, tufts.tex); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, 512, 512); gl.generateMipmap(gl.TEXTURE_2D); }
+      if (tufts) {
+        gl.bindTexture(gl.TEXTURE_2D, tufts.tex);
+        gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, 512, 512);
+        gl.generateMipmap(gl.TEXTURE_2D);
+      }
       gl.deleteFramebuffer(f);
       gl.deleteProgram(draw);
       gl.bindTexture(gl.TEXTURE_2D, shapes.tex);
@@ -710,35 +790,138 @@ export function programs(g, { planned = false, exactNoise = false, fullSeed = fa
     });
   }
   if (region) {
-    const T = g.cluster = { tex: gl.createTexture(), target: gl.TEXTURE_2D }, S = CELL * 4;
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.texStorage2D(gl.TEXTURE_2D, 7, gl.RGBA8, S, S); // the smallest copy still has four texels to a disc
+    const T = (g.cluster = { tex: gl.createTexture(), target: gl.TEXTURE_2D }),
+      S = CELL * 4;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, T.tex);
+    gl.texStorage2D(gl.TEXTURE_2D, 7, gl.RGBA8, S, S); // the smallest copy still has four texels to a disc
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    const draw = g.prog(SCREEN, F + CLUSTERS); firsts.push(draw); draws.push(() => { const f = g.fbo([T]); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, S, S); gl.enable(gl.SCISSOR_TEST); for (let i = 0; i < 16; i++) { gl.scissor(i % 4 * CELL, (i >> 2) * CELL, CELL, CELL); g.quad(draw); gl.flush(); } /* a disc at a time: one long drawing could be taken for a hung card */ gl.disable(gl.SCISSOR_TEST); gl.deleteFramebuffer(f); gl.deleteProgram(draw); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.generateMipmap(gl.TEXTURE_2D); });
+    const draw = g.prog(SCREEN, F + CLUSTERS);
+    firsts.push(draw);
+    draws.push(() => {
+      const f = g.fbo([T]);
+      gl.disable(gl.DEPTH_TEST);
+      gl.viewport(0, 0, S, S);
+      gl.enable(gl.SCISSOR_TEST);
+      for (let i = 0; i < 16; i++) {
+        gl.scissor((i % 4) * CELL, (i >> 2) * CELL, CELL, CELL);
+        g.quad(draw);
+        gl.flush();
+      }
+      /* a disc at a time: one long drawing could be taken for a hung card */ gl.disable(gl.SCISSOR_TEST);
+      gl.deleteFramebuffer(f);
+      gl.deleteProgram(draw);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, T.tex);
+      gl.generateMipmap(gl.TEXTURE_2D);
+    });
   }
-  const ground = extra => g.prog(SCREEN, F + lookup + (region ? '#define REGION\n' : '') + `#define RELIEF\n#define BLADES ${tune.blades ?? 1}\n` + (tune.lean === 0 ? '' : `#define LEAN ${(tune.lean ?? .6).toFixed(3)}\n`) + extra + SHADE + (exactNoise ? 'uniform sampler2D noiseTex;\n' : '') + GROUND + RELIEF + PAINT_RELIEF);
+  const ground = extra =>
+    g.prog(
+      SCREEN,
+      F +
+        lookup +
+        (region ? '#define REGION\n' : '') +
+        `#define RELIEF\n#define BLADES ${tune.blades ?? 1}\n` +
+        (tune.lean === 0 ? '' : `#define LEAN ${(tune.lean ?? 0.6).toFixed(3)}\n`) +
+        extra +
+        SHADE +
+        (exactNoise ? 'uniform sampler2D noiseTex;\n' : '') +
+        GROUND +
+        RELIEF +
+        PAINT_RELIEF,
+    );
   const place = region ? '#define REGION\n' : '';
-  // In a region the solid things are two shaders: WALLS for materials below 14 but for roofing, OTHERS for roofs, windows and goods.
+  // In a region the solid things are two shaders: WALLS for materials below 14 but for roofing, OTHERS for roofs,
+  // windows and goods.
   // As one, Direct3D took 13 seconds to get it ready. Which pixel goes where: kind() in SORT. Which code: shade().
-  const lit = (only, part = 'OTHERS') => g.prog(only ? LAYER : SCREEN, F + defines + `#define ONLY ${only}\n` + (quiet ? '#define QUIET\n' : '') + (region && only === 3 ? `#define FACING\n#define ${part}\n` : '') + SHADE + SCORCH + GLOW + g.VOL + (only === 4 ? RELIEF : '') + LIGHTING);
-  // The card's driver gets several ready at a time, in the order they were asked for. So the four slowest go first: Direct3D takes 3 to 5 seconds over each.
-  const slow = region ? { litWalls: lit(3, 'WALLS'), litSolid: lit(3), map: ground('#define MAPPING\n#define WHOLE\n'), mapColour: ground('#define MAPPING\n#define COLOUR\n') } : {};
-  const trace = relief && g.prog(SCREEN, F + place + (region ? '#define TUFTS\n' : '') + `#define SUN_STEPS ${tune.sunSteps ?? 2}\n#define STEPS ${(tune.steps ?? .8).toFixed(3)}\n#define sat(x) clamp(x, 0., 1.)\nuniform sampler2D noiseTex;\n` + RELIEF + TRACE);
-  const finish = () => { for (const draw of draws.splice(0)) draw(); };
+  const lit = (only, part = 'OTHERS') =>
+    g.prog(
+      only ? LAYER : SCREEN,
+      F +
+        defines +
+        `#define ONLY ${only}\n` +
+        (quiet ? '#define QUIET\n' : '') +
+        (region && only === 3 ? `#define FACING\n#define ${part}\n` : '') +
+        SHADE +
+        SCORCH +
+        GLOW +
+        g.VOL +
+        (only === 4 ? RELIEF : '') +
+        LIGHTING,
+    );
+  // The card's driver gets several ready at a time, in the order they were asked for. So the four slowest go first:
+  // Direct3D takes 3 to 5 seconds over each.
+  const slow = region
+    ? {
+        litWalls: lit(3, 'WALLS'),
+        litSolid: lit(3),
+        map: ground('#define MAPPING\n#define WHOLE\n'),
+        mapColour: ground('#define MAPPING\n#define COLOUR\n'),
+      }
+    : {};
+  const trace =
+    relief &&
+    g.prog(
+      SCREEN,
+      F +
+        place +
+        (region ? '#define TUFTS\n' : '') +
+        `#define SUN_STEPS ${tune.sunSteps ?? 2}\n#define STEPS ${(tune.steps ?? 0.8).toFixed(3)}\n#define sat(x) clamp(x, 0., 1.)\nuniform sampler2D noiseTex;\n` +
+        RELIEF +
+        TRACE,
+    );
+  const finish = () => {
+    for (const draw of draws.splice(0)) draw();
+  };
   if (!later) finish();
   return {
-    finish, firsts, trace, shapes, strokes: relief && g.prog(SCREEN, F + place + `#define LONG ${(tune.long ?? 4).toFixed(2)}\nuniform sampler2D noiseTex;\n#define sat(x) clamp(x, 0., 1.)\n` + RELIEF + STROKES),
-    taper: relief && g.prog(SCREEN, F + TAPER), map: slow.map || relief && ground('#define MAPPING\n'),
-    ...(region ? { mapHeight: ground('#define MAPPING\n#define HEIGHT\n'), mapColour: slow.mapColour, split: g.prog(SCREEN, F + SPLIT) } : {}),
-    noiseTex, fixed: planned ? g.prog(PLACED(region), visibility(false, true, fullSeed, region)) : g.prog(BUILDING, visibility(false)),
+    finish,
+    firsts,
+    trace,
+    shapes,
+    strokes:
+      relief &&
+      g.prog(
+        SCREEN,
+        F +
+          place +
+          `#define LONG ${(tune.long ?? 4).toFixed(2)}\nuniform sampler2D noiseTex;\n#define sat(x) clamp(x, 0., 1.)\n` +
+          RELIEF +
+          STROKES,
+      ),
+    taper: relief && g.prog(SCREEN, F + TAPER),
+    map: slow.map || (relief && ground('#define MAPPING\n')),
+    ...(region
+      ? {
+          mapHeight: ground('#define MAPPING\n#define HEIGHT\n'),
+          mapColour: slow.mapColour,
+          split: g.prog(SCREEN, F + SPLIT),
+        }
+      : {}),
+    noiseTex,
+    fixed: planned
+      ? g.prog(PLACED(region), visibility(false, true, fullSeed, region))
+      : g.prog(BUILDING, visibility(false)),
     bare: region && g.prog(PLACED(true), visibility(false, true, fullSeed, true, true)),
     moving: g.prog(FALL_VERTEX, visibility(true)),
-    resolve: g.prog(SCREEN, F + (planned ? '#define PLANNED\n' : '') + (converge ? '#define CONVERGE\n' : '') +
-      `#define STILL_LIMIT ${(tune.still ?? 2.5).toFixed(3)}\n#define TURN_LIMIT ${(tune.turn ?? 1.25).toFixed(3)}\n#define TURN_KEEP ${(tune.turnKeep ?? .7).toFixed(3)}\n` + RESOLVE),
+    resolve: g.prog(
+      SCREEN,
+      F +
+        (planned ? '#define PLANNED\n' : '') +
+        (converge ? '#define CONVERGE\n' : '') +
+        `#define STILL_LIMIT ${(tune.still ?? 2.5).toFixed(3)}\n#define TURN_LIMIT ${(tune.turn ?? 1.25).toFixed(3)}\n#define TURN_KEEP ${(tune.turnKeep ?? 0.7).toFixed(3)}\n` +
+        RESOLVE,
+    ),
     ground: relief ? ground('') : planned && g.prog(SCREEN, F + lookup + SHADE + GROUND + PAINT),
     kinds: planned && g.prog(SCREEN, F + KINDS),
     shade: planned ? null : lit(0),
     // Ground, leaves and the rest apart, for towns.
     sort: planned && g.prog(SCREEN, F + (relief ? '#define RELIEF\n' : '') + (region ? '#define REGION\n' : '') + SORT),
-    litGround: planned && lit(1), litLeaves: planned && lit(2), litSolid: slow.litSolid || planned && lit(3), litWalls: slow.litWalls, litWater: region && lit(4),
+    litGround: planned && lit(1),
+    litLeaves: planned && lit(2),
+    litSolid: slow.litSolid || (planned && lit(3)),
+    litWalls: slow.litWalls,
+    litWater: region && lit(4),
   };
 }

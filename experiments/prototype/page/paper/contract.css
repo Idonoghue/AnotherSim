@@ -1,69 +1,276 @@
-/* The contract sheet, what is written and pencilled on it, the forecast beside it, and a letter that is turned over (contract.mjs, letters.mjs, index.mjs). Loaded after paper.css */
+/* The contract sheet, what is written and pencilled on it, the forecast beside it, and a letter that is turned over
+ * (contract.mjs, letters.mjs, index.mjs). Loaded after paper.css */
 
 /* A clause, and under it what it comes to */
-.contract { line-height: calc(28px * var(--fit, 1)); }
-@media (max-height: 860px) { .contract { line-height: calc(27px * var(--fit, 1)); } }
-.contract .clause { margin: 0 0 calc(7px * var(--fit, 1)); }
-.contract .between { margin-bottom: calc(14px * var(--fit, 1)); }
-.contract .note { grid-column: 2; font: calc(18px * var(--fit, 1))/calc(19px * var(--fit, 1)) "Aurore 1", "Belle Aurore", cursive; --how: pencil; --dye: lead; --manner: clerk; color: #3e4047; }
-.contract .note.bad { --dye: red; color: var(--redink); }
+.contract {
+  line-height: calc(28px * var(--fit, 1));
+}
+@media (max-height: 860px) {
+  .contract {
+    line-height: calc(27px * var(--fit, 1));
+  }
+}
+.contract .clause {
+  margin: 0 0 calc(7px * var(--fit, 1));
+}
+.contract .between {
+  margin-bottom: calc(14px * var(--fit, 1));
+}
+.contract .note {
+  grid-column: 2;
+  font:
+    calc(18px * var(--fit, 1))/calc(19px * var(--fit, 1)) 'Aurore 1',
+    'Belle Aurore',
+    cursive;
+  --how: pencil;
+  --dye: lead;
+  --manner: clerk;
+  color: #3e4047;
+}
+.contract .note.bad {
+  --dye: red;
+  color: var(--redink);
+}
 
-/* Struck out: grey, with a line through every line of it, and the way back beside it. Where a press would strike, the line shows first, and says so */
-.contract .clause.would .says, .contract .clause.out.would .says { background: none; }
-.contract .clause.would:not(.out) .run { background: linear-gradient(rgba(58, 98, 168, .75), rgba(58, 98, 168, .75)) 0 55% / 100% 1.6px no-repeat; cursor: var(--pencil-hand, auto), pointer; }
-.contract .act { position: absolute; right: 0; bottom: -11px; z-index: 5; padding: 1px 9px 2px; background: #f4ecd4; box-shadow: 0 1px 4px rgba(30, 20, 8, .45); font: 700 14px/18px var(--type); --how: none; visibility: hidden; pointer-events: none; }
-.paper .contract.edit .clause .act { color: #2f5a9c !important; }
-.contract .clause.would .act, .contract .clause:has(.nth:focus-visible) .act { visibility: visible; }
-.contract.edit .clause.out :is(.nth, .says, .says .w), .contract.edit .clause.out .says { --dye: grey !important; }
-.contract .clause.out .figure { border-bottom-color: transparent; }
-.paper .contract .back { grid-column: 2; justify-self: start; margin: 0; padding: 0; border: 0; border-bottom: 1px solid; --rule-dye: office; background: none; font: 700 calc(15px * var(--fit, 1))/calc(18px * var(--fit, 1)) var(--type); --how: print; --dye: office; color: #2f5a9c; cursor: var(--pencil-hand, auto), pointer; }
-.paper .contract .back:hover { background: rgba(90, 130, 190, .18); }
+/* Struck out: grey, with a line through every line of it, and the way back beside it. Where a press would strike,
+ * the line shows first, and says so */
+.contract .clause.would .says,
+.contract .clause.out.would .says {
+  background: none;
+}
+.contract .clause.would:not(.out) .run {
+  background: linear-gradient(rgba(58, 98, 168, 0.75), rgba(58, 98, 168, 0.75)) 0 55% / 100% 1.6px no-repeat;
+  cursor: var(--pencil-hand, auto), pointer;
+}
+.contract .act {
+  position: absolute;
+  right: 0;
+  bottom: -11px;
+  z-index: 5;
+  padding: 1px 9px 2px;
+  background: #f4ecd4;
+  box-shadow: 0 1px 4px rgba(30, 20, 8, 0.45);
+  font: 700 14px/18px var(--type);
+  --how: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+.paper .contract.edit .clause .act {
+  color: #2f5a9c !important;
+}
+.contract .clause.would .act,
+.contract .clause:has(.nth:focus-visible) .act {
+  visibility: visible;
+}
+.contract.edit .clause.out :is(.nth, .says, .says .w),
+.contract.edit .clause.out .says {
+  --dye: grey !important;
+}
+.contract .clause.out .figure {
+  border-bottom-color: transparent;
+}
+.paper .contract .back {
+  grid-column: 2;
+  justify-self: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid;
+  --rule-dye: office;
+  background: none;
+  font: 700 calc(15px * var(--fit, 1))/calc(18px * var(--fit, 1)) var(--type);
+  --how: print;
+  --dye: office;
+  color: #2f5a9c;
+  cursor: var(--pencil-hand, auto), pointer;
+}
+.paper .contract .back:hover {
+  background: rgba(90, 130, 190, 0.18);
+}
 
 /* What has been written in since: a clause like the others, in the hand of whoever wrote it */
-.contract .added { margin: 0 0 calc(7px * var(--fit, 1)); }
-.contract .added .nth { width: auto; height: auto; font: inherit; }
+.contract .added {
+  margin: 0 0 calc(7px * var(--fit, 1));
+}
+.contract .added .nth {
+  width: auto;
+  height: auto;
+  font: inherit;
+}
 
 /* The next clause, not yet written: its number and an empty line */
-.contract .next .nth { --dye: faint; }
-.paper .contract .adds { display: block; width: 100%; height: calc(25px * var(--fit, 1)); margin: 0; padding: 0 0 0 2px; border: 0; border-bottom: 1.4px dotted #6a5a40; --rule-dye: faint; background: none; text-align: left; font: italic calc(15.5px * var(--fit, 1))/calc(23px * var(--fit, 1)) var(--type); --how: print; --dye: faint; color: var(--faint); cursor: var(--pencil-hand, auto), pointer; }
-.paper .contract .adds:hover, .paper .contract .adds[aria-expanded=true] { background: rgba(90, 130, 190, .14); }
-.contract .choices { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin: calc(5px * var(--fit, 1)) 0 0; }
-.contract .choices.which { grid-template-columns: 1fr; }
-.contract .choices h4 { margin: 0 0 1px; font: 700 calc(15px * var(--fit, 1))/calc(20px * var(--fit, 1)) var(--type); --how: print; --dye: soot; }
-.paper .contract .choices button { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; text-align: left; font: calc(15.5px * var(--fit, 1))/calc(20px * var(--fit, 1)) var(--type); --how: print; --dye: office; color: #2f5a9c; cursor: var(--pencil-hand, auto), pointer; }
-.paper .contract .choices button:hover { background: rgba(90, 130, 190, .18); }
-.contract :is(.adds, .back, .choices button):focus-visible { outline: 1.5px dotted #3a62a8; outline-offset: 1px; }
+.contract .next .nth {
+  --dye: faint;
+}
+.paper .contract .adds {
+  display: block;
+  width: 100%;
+  height: calc(25px * var(--fit, 1));
+  margin: 0;
+  padding: 0 0 0 2px;
+  border: 0;
+  border-bottom: 1.4px dotted #6a5a40;
+  --rule-dye: faint;
+  background: none;
+  text-align: left;
+  font: italic calc(15.5px * var(--fit, 1))/calc(23px * var(--fit, 1)) var(--type);
+  --how: print;
+  --dye: faint;
+  color: var(--faint);
+  cursor: var(--pencil-hand, auto), pointer;
+}
+.paper .contract .adds:hover,
+.paper .contract .adds[aria-expanded='true'] {
+  background: rgba(90, 130, 190, 0.14);
+}
+.contract .choices {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+  margin: calc(5px * var(--fit, 1)) 0 0;
+}
+.contract .choices.which {
+  grid-template-columns: 1fr;
+}
+.contract .choices h4 {
+  margin: 0 0 1px;
+  font: 700 calc(15px * var(--fit, 1))/calc(20px * var(--fit, 1)) var(--type);
+  --how: print;
+  --dye: soot;
+}
+.paper .contract .choices button {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: calc(15.5px * var(--fit, 1))/calc(20px * var(--fit, 1)) var(--type);
+  --how: print;
+  --dye: office;
+  color: #2f5a9c;
+  cursor: var(--pencil-hand, auto), pointer;
+}
+.paper .contract .choices button:hover {
+  background: rgba(90, 130, 190, 0.18);
+}
+.contract :is(.adds, .back, .choices button):focus-visible {
+  outline: 1.5px dotted #3a62a8;
+  outline-offset: 1px;
+}
 /* While one is chosen, what isn't needed for it makes room */
-.contract.adding :is(.signing, .note) { display: none; }
+.contract.adding :is(.signing, .note) {
+  display: none;
+}
 
 /* The forecast. Its lettering is measured on the slip, not in the drawing: the drawing is made as wide as the slip */
-.paper .talks .working:not(.kept) .chart { max-height: none; margin: 2px 0 0; }
-.paper .talks .working .chart text { font-size: 14.5px; letter-spacing: -.04em; }
-.paper .letterdesk .right .working:not(.kept) { padding: 24px 18px 22px 24px; }
-.paper .letterdesk .right .working[hidden] { display: none; }
-.paper .working:not(.kept) table { font-size: 15px; }
-.paper .working:not(.kept) th { font-size: 14.5px; }
-.paper .working:not(.kept) :is(td, th) { border-bottom: 0; }
-.paper .working:not(.kept) .sum td { font-weight: 700; border-top: 0; }
-.paper .working:not(.kept) .plain .sum td { border-top: 1.2px solid; --rule-dye: faint; }
-.paper .working:not(.kept) tbody tr:first-child td { border-top: 1px solid; --rule-dye: faint; }
+.paper .talks .working:not(.kept) .chart {
+  max-height: none;
+  margin: 2px 0 0;
+}
+.paper .talks .working .chart text {
+  font-size: 14.5px;
+  letter-spacing: -0.04em;
+}
+.paper .letterdesk .right .working:not(.kept) {
+  padding: 24px 18px 22px 24px;
+}
+.paper .letterdesk .right .working[hidden] {
+  display: none;
+}
+.paper .working:not(.kept) table {
+  font-size: 15px;
+}
+.paper .working:not(.kept) th {
+  font-size: 14.5px;
+}
+.paper .working:not(.kept) :is(td, th) {
+  border-bottom: 0;
+}
+.paper .working:not(.kept) .sum td {
+  font-weight: 700;
+  border-top: 0;
+}
+.paper .working:not(.kept) .plain .sum td {
+  border-top: 1.2px solid;
+  --rule-dye: faint;
+}
+.paper .working:not(.kept) tbody tr:first-child td {
+  border-top: 1px solid;
+  --rule-dye: faint;
+}
 
 /* A letter too long for its sheet goes on over the page */
-.epistle [hidden] { display: none !important; }
-.paper .epistle .turn { align-self: flex-end; margin: 6px 10px 12px 0; padding: 0 2px; border: 0; border-bottom: 1px solid; --rule-dye: faint; background: none; font: 700 15px/19px var(--type); --how: print; --dye: soot; color: var(--print); cursor: pointer; }
-.paper .epistle .turn:hover { background: rgba(150, 110, 50, .16); }
-.paper .epistle.verso .foot { display: none; }
-.epistle.snug .foot .minute:empty { min-height: 0; margin: 0; }
+.epistle [hidden] {
+  display: none !important;
+}
+.paper .epistle .turn {
+  align-self: flex-end;
+  margin: 6px 10px 12px 0;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid;
+  --rule-dye: faint;
+  background: none;
+  font: 700 15px/19px var(--type);
+  --how: print;
+  --dye: soot;
+  color: var(--print);
+  cursor: pointer;
+}
+.paper .epistle .turn:hover {
+  background: rgba(150, 110, 50, 0.16);
+}
+.paper .epistle.verso .foot {
+  display: none;
+}
+.epistle.snug .foot .minute:empty {
+  min-height: 0;
+  margin: 0;
+}
 
-/* The sheet lies a little askew under the letter and is put straight as it is drawn out. Straight at once, and only then slid: the ink is measured where the words stand, and measured askew the lines slope and the corner loses its last letter */
-.letterdesk .middle { transform: translateX(calc(var(--mid, 0px) - 100% + 46px)); rotate: 1.1deg; }
-.drafting .letterdesk .middle, .unasked .middle, .letterdesk:has(.contract:not(.edit)) .middle { transform: none; rotate: none; }
-.paper .working:not(.kept) :is(td, th) { padding-left: 9px; }
-.contract .note { margin-top: 1px; }
-.contract .between { margin-left: 0; margin-right: 0; font-size: calc(15.2px * var(--fit, 1)); }
+/* The sheet lies a little askew under the letter and is put straight as it is drawn out. Straight at once, and only
+ * then slid: the ink is measured where the words stand, and measured askew the lines slope and the corner loses its
+ * last letter */
+.letterdesk .middle {
+  transform: translateX(calc(var(--mid, 0px) - 100% + 46px));
+  rotate: 1.1deg;
+}
+.drafting .letterdesk .middle,
+.unasked .middle,
+.letterdesk:has(.contract:not(.edit)) .middle {
+  transform: none;
+  rotate: none;
+}
+.paper .working:not(.kept) :is(td, th) {
+  padding-left: 9px;
+}
+.contract .note {
+  margin-top: 1px;
+}
+.contract .between {
+  margin-left: 0;
+  margin-right: 0;
+  font-size: calc(15.2px * var(--fit, 1));
+}
 /* A farmer's own sheet is ruled, and everything on it keeps to the lines */
-.contract.farmer .clause, .contract.farmer .between { margin-bottom: 0; }
-.contract.farmer .note { margin: 0; line-height: calc(30px * var(--fit, 1)); }
-.paper .contract.farmer .back { line-height: calc(30px * var(--fit, 1) - 1px); }
-.paper .contract.farmer .adds { height: calc(30px * var(--fit, 1)); line-height: calc(29px * var(--fit, 1)); }
-.contract.farmer .added { line-height: calc(30px * var(--fit, 1)) !important; }
+.contract.farmer .clause,
+.contract.farmer .between {
+  margin-bottom: 0;
+}
+.contract.farmer .note {
+  margin: 0;
+  line-height: calc(30px * var(--fit, 1));
+}
+.paper .contract.farmer .back {
+  line-height: calc(30px * var(--fit, 1) - 1px);
+}
+.paper .contract.farmer .adds {
+  height: calc(30px * var(--fit, 1));
+  line-height: calc(29px * var(--fit, 1));
+}
+.contract.farmer .added {
+  line-height: calc(30px * var(--fit, 1)) !important;
+}

@@ -1,6 +1,9 @@
-// Foliage as clusters. A leaf triangle in the game of 1904 is a card: round its middle lies a disc with some fifty small leaves, needles or bare twigs on it, and the rest is cut
-// away. One picture holds sixteen such discs. Its red and green are how each leaf tips, blue is light against dark within the cluster, alpha is where there is anything at all.
-// From far off the alpha of many thin things averages to a part of one, and a pixel is then kept as often as that part says: over some frames that makes a soft edge, and of twigs a haze.
+// Foliage as clusters. A leaf triangle in the game of 1904 is a card: round its middle lies a disc with some fifty
+// small leaves, needles or bare twigs on it, and the rest is cut
+// away. One picture holds sixteen such discs. Its red and green are how each leaf tips, blue is light against dark
+// within the cluster, alpha is where there is anything at all.
+// From far off the alpha of many thin things averages to a part of one, and a pixel is then kept as often as that part
+// says: over some frames that makes a soft edge, and of twigs a haze.
 export const CELL = 256; // texels across one disc; four by four of them
 export const CLUSTERS = `
 out vec4 o;
@@ -65,14 +68,18 @@ void main() {
     }
   }
 }`;
-// For the vertex shader: where on its card a corner lies, and which disc it shows. Solid leaf pieces (hedge cores, lumps) have no card.
+// For the vertex shader: where on its card a corner lies, and which disc it shows. Solid leaf pieces (hedge cores,
+// lumps) have no card.
 export const CORNER = `
 const vec2 CORNERS[3] = vec2[3](vec2(0., 2.), vec2(-1.7320508, -1.), vec2(1.7320508, -1.));
 vec3 cardOf(float s) { int c = int(-s), sort = c >> 12 & 15; float pick = floor(fract(-s * 57.31 + float(c & 4095) * .37) * 4.); if (sort == 0 || sort == 6 || sort == 7) pick += .001 + .49 * (1. - show[sort]); /* how much of the tuft itself is gone, in the part after the point */ return vec3(CORNERS[gl_VertexID % 3], (c & 65536) != 0 || sort == 11 ? -1. : pick + 4. * (sort == 2 ? 1. : sort == 10 ? 2. : sort == 9 || sort == 1 || sort == 3 || sort == 4 || sort == 5 ? 3. : 0.)); }
 `;
-// For fragments. card: from CORNER. chance: another number from 0 to 1 for every pixel and frame. Where there is no leaf the answer's last
-// number is below 0, and the caller has to stop there: Direct3D works out the whole shader for a pixel that was thrown away, unless it
-// returns. All that compares with the pixels next door (the picture, the slopes) stands before the first way out, or none is a way out.
+// For fragments. card: from CORNER. chance: another number from 0 to 1 for every pixel and frame. Where there is no
+// leaf the answer's last
+// number is below 0, and the caller has to stop there: Direct3D works out the whole shader for a pixel that was thrown
+// away, unless it
+// returns. All that compares with the pixels next door (the picture, the slopes) stands before the first way out, or
+// none is a way out.
 export const CUT = `
 uniform sampler2D clusterT;
 vec4 cluster(vec3 card, float chance) {

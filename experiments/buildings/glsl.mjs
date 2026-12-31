@@ -1,8 +1,50 @@
 // shade.mjs ported to GLSL, line for line, plus the shared lighting model.
-import { PAVING, LOOSE } from './shade.mjs'; import { STUFF, UNPACK } from './stuff.mjs'; import { FACING } from './facing.mjs';
-export const TYPES = ['plain', 'brick', 'stone', 'clap', 'shingle', 'corr', 'conc', 'tar', 'walk', 'road', 'grass', 'dirt', 'leaf', 'wood', 'sign', 'glass', 'lit', 'none', 'ground', 'mud', 'macadam', 'setts', 'cobbles', 'paviour', 'flags', 'planks', 'cinder', 'earth', 'soil', 'bleach', 'water', 'canvas', 'cloth', 'bark', 'wicker', 'hide', 'heap', 'rough', 'pots'];
+import { PAVING, LOOSE } from './shade.mjs';
+import { STUFF, UNPACK } from './stuff.mjs';
+import { FACING } from './facing.mjs';
+export const TYPES = [
+  'plain',
+  'brick',
+  'stone',
+  'clap',
+  'shingle',
+  'corr',
+  'conc',
+  'tar',
+  'walk',
+  'road',
+  'grass',
+  'dirt',
+  'leaf',
+  'wood',
+  'sign',
+  'glass',
+  'lit',
+  'none',
+  'ground',
+  'mud',
+  'macadam',
+  'setts',
+  'cobbles',
+  'paviour',
+  'flags',
+  'planks',
+  'cinder',
+  'earth',
+  'soil',
+  'bleach',
+  'water',
+  'canvas',
+  'cloth',
+  'bark',
+  'wicker',
+  'hide',
+  'heap',
+  'rough',
+  'pots',
+];
 export const SHADE = `
-float h3(float x, float y, float z) { uint h = uint(int(x)) * 374761393u ^ uint(int(y)) * 668265263u ^ uint(int(z)) * ${((2147483647 ^ 0x5bd1e995) >>> 0)}u; h = (h ^ (h >> 13)) * 1274126177u; h = (h ^ (h >> 15)) * 0x85ebca6bu; return float(h ^ (h >> 16)) / 4294967296.0; }
+float h3(float x, float y, float z) { uint h = uint(int(x)) * 374761393u ^ uint(int(y)) * 668265263u ^ uint(int(z)) * ${(2147483647 ^ 0x5bd1e995) >>> 0}u; h = (h ^ (h >> 13)) * 1274126177u; h = (h ^ (h >> 15)) * 0x85ebca6bu; return float(h ^ (h >> 16)) / 4294967296.0; }
 #ifdef CACHED_NOISE
 uniform sampler2D noiseTex;
 float fbm(float x, float y, float z) { return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).r; }
@@ -127,7 +169,8 @@ float sunN(int T, float nl) { return T == 12 ? abs(nl) * .5 + .32 : nl; }
 // The newer materials (stuff.mjs) keep the way their grain runs where walls keep their years, so what comes in as age may be anything up to 7: without a limit boards lying at some angles turned black.
 float grime(int T, float age, float open) { if (T > 30) age = min(age, 1.3); return T == 12 ? 1. : 1. - .38 * age * (1. - open); }
 `;
-// Fire damage. burn: where it started and how far it has reached, in the building's own coordinates. It climbs fast and creeps down slowly.
+// Fire damage. burn: where it started and how far it has reached, in the building's own coordinates. It climbs fast and
+// creeps down slowly.
 export const SCORCH = `
 #ifdef PER_BUILDING_BURN
 vec4 burn;
@@ -140,7 +183,8 @@ void scorch(inout vec3 a, inout float win, inout int T, vec3 p, vec3 n) { float 
 `;
 // Rough colour of the light from above when a share s of the sky is open: used to pack pictures.
 export const SKYTINT = 'vec3 skyTint(float s) { return mix(vec3(.168, .152, .148), vec3(.62, .72, 1.), s); }\n';
-// One pixel in 64 bits: depth 16, coverage 3, window share 2, window number 4, open sky 6, sun 7, colour 21, reflection 5. Follows join() in gpu.mjs.
+// One pixel in 64 bits: depth 16, coverage 3, window share 2, window number 4, open sky 6, sun 7, colour 21, reflection
+// 5. Follows join() in gpu.mjs.
 export const SQUEEZE = `uniform vec2 zr; out uvec2 o; const vec3 GLASS = vec3(.5, .68, .92); uint q(float v, float n) { return uint(clamp(v, 0., 1.) * n + .5); }
 void main() { o = uvec2(0u); if (!join() || p0.w < .04) return; uint sk = q(p3.w, 63.); vec3 a = p0.rgb / p0.w, b = p1.rgb / p0.w; uvec3 k = uvec3(clamp(sqrt(clamp(b / skyTint(float(sk) / 63.), 0., 1.)) * 127. + .5, 0., 127.)); vec3 C = vec3(k) / 127.; C *= C; uint s = q(sqrt(dot(a, C) / max(dot(C, C), 1e-6)), 127.), r = q(sqrt(dot(p2.rgb / p0.w, GLASS) / dot(GLASS, GLASS)), 31.);
   o.x = q((p4 - zr.x) / zr.y, 65535.) | max(1u, q(p0.w, 7.)) << 16 | q(p1.w / p0.w, 3.) << 19 | q(p2.w, 15.) << 21 | sk << 25 | (s & 1u) << 31; o.y = k.r | k.g << 7 | k.b << 14 | r << 21 | (s >> 1) << 26; }`;
