@@ -1,9 +1,9 @@
 // GOODS, LAND, TRADES, OWNERS: what an economy is made of. All of it is data, so it fits into pack.json.
 //
 // Three things hold for every entry in every registry:
-//   years, timeline, needs   when it is made new, and what has to be to hand for it. Left out: always. See time.d.ts
+//   years, timeline, needs   when it is made new, and what has to be to hand for it. Left out: always (time.d.ts)
 //   like                     'everything I leave out is as in that one'. A kit's drawing comes with it too
-//   its name                 worked out from its id: 'motor works' is shown as 'Motor works'. Another name goes into words/
+//   its name                 worked out from its id: 'motor works' is shown as 'Motor works'. Another goes into words/
 //
 // Names of other entries are looked for in your own pack first and then in the packs it needs. So 'coal' is the base
 // game's coal, unless you have a coal of your own.

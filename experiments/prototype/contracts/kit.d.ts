@@ -30,8 +30,15 @@ export interface Card extends Entry {
   settles?: number;
 }
 
-/** `front`, `deep`: it needs so many metres. */
+/** One look of a kit. A drawing is a family: it reads the walls, the colours, the height of the rooms from the numbers
+ *  of the style, so another decade is first of all another set of numbers, and seldom a new drawing.
+ *      "styles": { "council": { "like": "plain", "years": { "from": 1919 }, "numbers": { "wall": "brick" } } }
+ *  `node tools/mod.mjs list family terrace` shows the numbers a drawing reads. */
 export interface Style extends Chosen {
+  /** Another style of the same drawing. Numbers that are left out are its. */
+  like?: string;
+  numbers?: { [name: string]: any };
+  /** It needs so many metres of front, and of depth. */
   front?: number;
   deep?: number;
 }
@@ -50,8 +57,9 @@ export interface Looks extends State {
   /** Years it has stood. */
   years: number;
   made: Parts;
-  /** Which of its styles: made.whole.look. */
+  /** Which of its styles: made.whole.look. And the numbers of it. */
   style?: string;
+  numbers?: { [name: string]: any };
   age: number;
   /** Walls that touch a neighbour. */
   mid?: boolean;

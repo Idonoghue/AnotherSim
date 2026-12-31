@@ -58,8 +58,8 @@ export interface Job {
   short?: number;
 }
 
-/** Something to be told when it happens, in the news or in a letter. It may also do something to time: slow it, cut off
- *  trade, turn to another timeline. Whatever does more is a step.
+/** Something to be told when it happens, in the news or in a letter. It may also do something to time: slow it, cut
+ *  off trade, turn to another timeline. Whatever does more is a step.
  *
  *  It is told once, and again only after it has stopped being so in between. If it can be so for several things at
  *  once, `when` gives a list; they are told apart by building, firm, plot, field, road, place or who, the first of
@@ -74,7 +74,7 @@ export interface Event {
   /** Goods without which it can't happen. */
   needs?: Id[];
   /** 'calendar' if it belongs to a date in history. Left out: it goes by the state of the art of what happens in the
-   *  world (`events`), or of the strand it names. So in a world that stands still at 1904 no motor runs anybody over. */
+   *  world (`events`), or of the strand it names. So where the world stands still at 1904 no motor kills anybody. */
   by?: 'calendar';
   strand?: Strand;
   /** How likely it is in any one month, 0 to 1. Left out: certain, as soon as it is so. */
@@ -95,4 +95,7 @@ export interface Event {
   from?: Id;
   /** What it does to time: time.d.ts. */
   does?: Deed[];
+  /** For an event that diverts, and then it must: the timelines from which it may. It can't happen on any other. So of
+   *  two mods that don't know of each other the second has no turn, unless it names the first one's timeline here. */
+  parents?: Id[];
 }

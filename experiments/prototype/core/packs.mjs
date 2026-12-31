@@ -399,6 +399,14 @@ function join(L, scenario) {
         want: 'a sentence under "say" in words/en.json',
         help: meant(e.tells, Object.keys(words.say)),
       });
+    const to = (e.does || []).map(d => d.divert).filter(Boolean);
+    if (to.length && !e.parents?.length)
+      fault(p, ...where[`events/${id}`], {
+        at: 'parents',
+        found: 'nothing',
+        want: `the timelines from which it may divert to ${to[0]}, such as "parents": ["history"]`,
+        help: 'It can happen on no other',
+      });
     if (e.from) {
       const who = [full(p.manifest.id, e.from), e.from].find(q => people.includes(q));
       if (who) G.events[id] = { ...e, from: who };

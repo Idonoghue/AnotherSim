@@ -30,7 +30,26 @@
       "like": "terrace",
       "years": { "from": 1919, "usual": 1924, "fading": 1955, "until": 1975 },
       "homes": { "each": 6.5 },
-      "cost": { "work": 60, "brick": 95, "other": 210 }
+      "cost": { "work": 60, "brick": 95, "other": 210 },
+      "styles": {
+        "council": {
+          "like": "plain",
+          "numbers": {
+            "hex": ["#9c5a44", "#a4664c", "#94523f"],
+            "floors": [2],
+            "set": 5.5,
+            "deep": 7.2,
+            "pitch": [0.85, 0.95],
+            "head": ["flat"],
+            "colour": "one",
+            "passage": 1,
+            "cope": 0,
+            "back": ["none"],
+            "hood": 1,
+            "care": 0.8
+          }
+        }
+      }
     }
   },
   "forms": {

@@ -74,49 +74,47 @@ export interface Made {
 export type Parts = { whole: Made; [part: string]: Made };
 
 /** A course that a world may take, with years of its own: "timelines": { "salvage": { "strands": { "speech": 10 } } }.
- *  History is one like any other; the base pack brings it. What belongs to it are the entries, events and wordings that
- *  say "timeline": "salvage", with windows in its years. An event turns the game to it with the deed `divert`. */
+ *  History is one like any other; the base pack brings it. What belongs to a timeline are the entries, events and
+ *  wordings that say "timeline": "salvage", with windows in its years. A game is on exactly one at a time. An event
+ *  turns it to another with the deed `divert`, and has to name its `parents`, the timelines from which it may. */
 export interface Timeline {
   name?: string;
-  /** What it branches from. Left out: history. 'nothing': it begins by itself, and nothing else is known on it. */
-  branches?: Id | 'nothing';
+  /** Where nothing is known but what is its own. Left out: what was known where it branched goes on being known. */
+  alone?: boolean;
+  /** Of which strands it goes on being known, if not of all. */
+  carries?: Strand[];
   /** Years a year. Left out: 1. */
   pace?: Curve;
-  /** The strands that turn to it later than the rest, by so many years. A strand that is null stays where it is. */
+  /** Strands that show it only from this year of it. Until then they stay as they were on the day it branched. null:
+   *  they never do. */
   strands?: { [strand: string]: number | null };
-  /** Of which strands what was known goes on being known. Left out: of all. */
-  carries?: Strand[];
   /** How likely events are on it, beside elsewhere: by name or by their `kind`. 0 rules one out. */
   chances?: { [event: string]: Curve };
 }
 
-/** world.time. Left out: every strand is in history and goes with the calendar, and everything can be had. An ordinary
- *  game has none. */
+/** world.time. Left out: the game is in history, goes with the calendar, and everything can be had. An ordinary game
+ *  has none. */
 export interface Time {
-  strands: { [strand: string]: StrandNow };
+  /** The timelines the game has been on. The last is the one it is on. */
+  path: Stretch[];
+  /** What holds a strand back. The slowest counts. Whoever put one there takes it away again, so a player's freeze and
+   *  a catastrophe don't undo each other. */
+  holds: { [strand: string]: Hold[] };
   /** What the Outside doesn't send, and doesn't take. */
   short: Short[];
-  /** Deeds that are still to come. */
-  coming: { t: number; by: Id; deed: Deed }[];
-}
-export interface StrandNow {
-  /** The timelines it has been on, the last being the one it is on now. */
-  path: Stretch[];
-  /** What holds it back. The slowest counts. Whoever put one there takes it away again, so a player's freeze and a
-   *  catastrophe don't undo each other. */
-  holds: Hold[];
+  /** Deeds that are still to come. `from`: the event's parents, if it diverts. */
+  coming: { t: number; by: Id; deed: Deed; from?: Id[] }[];
 }
 export interface Stretch {
   on: Id;
-  /** The event that turned it to this timeline. */
-  by?: Id;
-  /** The month it began, the year of the timeline's own that it began with, and the months lost since. The state of
-   *  the art is year + (months since - lost) / 12, so nothing has to be written down while it goes with the calendar. */
+  /** The month it began, and the year of its own that it began with. */
   began: number;
   year: number;
-  lost: number;
-  /** The year of its own in which it was left. What was known then stays known, as likely as it was. */
-  left?: number;
+  /** Months that a strand has lost since. The state of the art is year + (months since - lost) / 12, so nothing has to
+   *  be written down while a strand goes with the calendar. */
+  lost: { [strand: string]: number };
+  /** How far each strand had got when it was left. What was known then stays known, as likely as it was. */
+  left?: { [strand: string]: number };
 }
 export interface Hold {
   by: Id;
@@ -147,9 +145,8 @@ export interface Deed {
   at?: number;
   /** These can't be had from Outside, nor sold there. */
   short?: 'all' | Id[];
-  /** The world takes another course, from wherever it has got to. No house looks different on that day. It may be a
-   *  timeline it was on before: that is taken up where it was left, or at `year`. If another event has turned a strand
-   *  already, that one holds until it is over. */
+  /** The world takes another course, from wherever it has got to. No house looks different on that day. If it was on
+   *  that timeline before, it takes it up where it left it, or at `year`. */
   divert?: Id;
   year?: number;
 }

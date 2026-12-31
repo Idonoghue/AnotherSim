@@ -62,7 +62,7 @@ export const SHAPES = {
     'is?': each('text'),
     'homes?': 'any',
     'cost?': { work: 'number', brick: 'number', other: 'number' },
-    'styles?': { '*': { ...CHOSEN, 'front?': 'number', 'deep?': 'number' } },
+    'styles?': { '*': { ...CHOSEN, 'like?': 'text', 'numbers?': 'any', 'front?': 'number', 'deep?': 'number' } },
     'settles?': 'number',
     ...ENTRY,
   },
@@ -90,7 +90,7 @@ export const SHAPES = {
   jobs: { strand: 'text', from: 'text', lasts: 'pair', 'part?': 'flag', 'match?': 'flag' },
   timelines: {
     'name?': 'text',
-    'branches?': 'timelines|nothing',
+    'alone?': 'flag',
     'pace?': 'curve',
     'strands?': { '*': 'maybe' },
     'carries?': each('text'),
@@ -156,6 +156,7 @@ export const SHAPES = {
     tells: 'any',
     'from?': 'text',
     'does?': each(DEED),
+    'parents?': each('timelines'),
   },
 };
 export const MANIFEST = {

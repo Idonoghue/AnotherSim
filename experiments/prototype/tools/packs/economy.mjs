@@ -80,7 +80,7 @@ export function play(G, mods, { dice = 1, months = 120, fate = 'ordinary', watch
                 wrong.add(`${id} writes to ${k}, which is not in its writes`);
           }
           const b = performance.now();
-          const happened = events(w, g, heard);
+          const happened = events(w, g, { ...G, events: heard });
           spent += performance.now() - b;
           for (const e of happened) {
             const text = g.say({ say: e.tells, ...e.facts });

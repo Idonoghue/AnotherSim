@@ -7,18 +7,21 @@ import { at, bend, calendar, on, stands, throwOf, yearOn } from './time.mjs';
 const THING = ['building', 'firm', 'plot', 'field', 'road', 'place', 'who']; // tells two of a kind apart
 // How likely it is this month: by its years, its chance, and what the timeline we are on makes of it
 export function likely(G, w, id, e) {
+  // It can divert from its parents and happens nowhere else
+  if (e.parents && !e.parents.includes(on(w))) return 0;
   const s = e.strand ?? 'events',
     q = e.by === 'calendar' ? stands(G, w, s, { ...e, timeline: 'any' }) : stands(G, w, s, e);
   if (!q?.w) return 0;
   const year = e.by === 'calendar' ? calendar(w) : yearOn(G, w, s, e.timeline),
-    chances = G.timelines[on(w, s)]?.chances ?? {},
-    more = at(chances[id] ?? chances[e.kind] ?? 1, yearOn(G, w, s, on(w, s)));
+    chances = G.timelines[on(w)]?.chances ?? {},
+    more = at(chances[id] ?? chances[e.kind] ?? 1, yearOn(G, w, s, on(w)));
   // Without a chance of its own it is certain in its years, and only another timeline can rule it out
   return e.chance == null ? (more > 0 ? 1 : 0) : Math.min(1, at(e.chance, year) * q.w * more);
 }
-export function events(w, game, G) {
+// some: G has only some of the events, and what is remembered of the others stays
+export function events(w, game, G, some = false) {
   const was = w.events || {},
-    now = {},
+    now = some ? Object.fromEntries(Object.entries(was).filter(([k]) => !(k.split('|')[0] in G.events))) : {},
     out = [],
     wrote = new Set();
   for (const [id, e] of Object.entries(G.events)) {
@@ -39,7 +42,7 @@ export function events(w, game, G) {
       if (p < 1 && throwOf(w.seed, 'event', key, w.t) >= p) continue;
       if (e.when) now[key][1] = 1;
       if (e.once) now[once] = [w.t, 1];
-      for (const deed of e.does || []) bend(G, w, id, deed);
+      for (const deed of e.does || []) bend(G, w, id, deed, e.parents);
       // Nobody writes twice in a month. What falls due with it is told by the one letter
       if (e.from && wrote.has(e.from)) continue;
       if (e.from) wrote.add(e.from);

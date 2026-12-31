@@ -5,6 +5,7 @@ import { pay, account, free, lend, unit, nameOf } from '../../sim/money.mjs';
 import * as parts from '../../kits/works-parts.mjs';
 import { speaker } from '../../core/words.mjs';
 import { meant } from '../../core/shapes.mjs';
+import * as T from '../../core/time.mjs';
 
 // What a drawing is built with: what the contract promises (Tools in contracts/kit.d.ts) and no more
 export const PROMISED = [
@@ -27,7 +28,38 @@ export const PROMISED = [
   'tree',
   'neglect',
 ];
-export const TOOLS = new Proxy(Object.fromEntries(PROMISED.map(k => [k, parts[k]])), {
+// What a drawing is told of its building (Looks). Not today's year, nor the calendar's year in which it was built:
+// asked
+// for one of them it says why not. The kits of today are told both and use them only for how long it has stood
+const real = new WeakMap();
+export const looks = st => {
+  const more = {
+    years: st.year - st.built,
+    made: st.made ?? { whole: { at: st.built, ...(st.style ? { look: st.style } : {}) } },
+  };
+  const p = new Proxy(st, {
+    get(o, k) {
+      if (k === 'year' || k === 'built')
+        throw Error(
+          `a drawing isn't told st.${String(k)}, or it would change overnight when the year does. st.years is how long it has stood, st.made.whole.at the state of the art when it was made`,
+        );
+      return k in more ? more[k] : o[k];
+    },
+  });
+  real.set(p, st);
+  return p;
+};
+const start = (s, r, W, D, st, table, tough) =>
+  parts.start(
+    s,
+    r,
+    W,
+    D,
+    real.get(st) ?? st,
+    Object.fromEntries(Object.entries(table).map(([k, x]) => [k, { w: 1, built: [1, 9999], ...x }])),
+    tough,
+  );
+export const TOOLS = new Proxy(Object.fromEntries(PROMISED.map(k => [k, k === 'start' ? start : parts[k]])), {
   get(o, k) {
     if (k in o) return o[k];
     throw Error(`there is no tool "${String(k)}". ${meant(String(k), PROMISED)}`);
@@ -53,15 +85,26 @@ export function door(w, game) {
     for (const kind of ['goods', 'trades', 'kits', 'land']) if (game[kind][id]) return game.name(kind, id);
     return id;
   };
-  const say = speaker(game.words, name);
-  const months = () => (w.starts ?? [1904, 3])[1] - 1 + w.t;
+  // The paper writes as its editor learnt to
+  const say = speaker(game.words, name, (key, L) =>
+    T.wording(game, w, 'editor', w.office?.editor ?? { at: T.starts(w)[0] })(key, L),
+  );
   return {
     get year() {
-      return (w.starts ?? [1904, 3])[0] + Math.floor(months() / 12);
+      return Math.floor(T.calendar(w));
     },
     get month() {
-      return (months() % 12) + 1;
+      return ((T.starts(w)[1] - 1 + w.t) % 12) + 1;
     },
+    art: strand => T.art(game, w, strand),
+    get timeline() {
+      return T.on(w);
+    },
+    strands: T.strandsOf(game),
+    has: good => T.can(game, w, good),
+    choose: (job, thing, o) => T.choose(game, w, job, thing, o)?.id ?? null,
+    bend: (by, deed) => T.bend(game, w, by, deed),
+    unbend: by => T.unbend(w, by),
     buildings: place => R.buildingsIn(w, place),
     plots: place => R.plotsIn(w, place),
     trading: b => (b.firm ? !!w.firms[b.firm]?.open : lit(b)),

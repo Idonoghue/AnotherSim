@@ -1,6 +1,7 @@
 // The state of the art, the timelines, what can be had, and the one way in which anything is chosen. The contract is
 // contracts/time.d.ts, the reasons are in docs/design/35-time.md. A trial for step 3, like the rest of core/.
-//   art(w, strand)  on(w, strand)          how far a strand has got, and on which timeline
+//   on(w)                                  the timeline the game is on. There is exactly one
+//   art(G, w, strand)                      how far a strand has got, in the years of the timeline it shows
 //   at(curve, year)                        a number that may go with the years
 //   choose(G, w, job, thing, how)          what a job is done with
 //   bend(G, w, by, deed)  unbend(w, by)    a freeze, a slowing, trade cut off, another timeline; and taking it back
@@ -27,7 +28,7 @@ export const at = (x, year) => {
       const [[a, u], [b, v]] = [P[i - 1], P[i]];
       return u + ((v - u) * (year - a)) / (b - a);
     }
-  return P.at(-1)[1];
+  return P[P.length - 1][1];
 };
 // All four corners of a window, with the soft ends that weren't given
 export function corners(y = {}) {
@@ -50,25 +51,36 @@ export function weight(years, y) {
   return { w: Math.min(up, down) };
 }
 
-// ---- Strands and timelines
-const here = (w, s) => w.time?.strands[s]?.path.at(-1);
-export const on = (w, s) => here(w, s)?.on ?? HISTORY;
-const reached = (w, q) => q.year + (months(w) - q.began - q.lost) / 12;
-export const art = (w, s) => {
-  const q = here(w, s);
-  return q ? reached(w, q) : calendar(w);
-};
-// In which of its own years a timeline is, for this strand, or was when it was left. null if it never was on it, or
-// if what was known on it is lost
+// ---- The timeline, and how far each strand has got on it
+const START = { on: HISTORY, began: 0, year: 0, lost: {} }; // history began with the year 0 and has lost nothing
+const pathOf = w => w.time?.path ?? [START];
+export const on = w => pathOf(w).at(-1).on;
+const reached = (w, q, s) => q.year + (months(w) - q.began - (q.lost[s] ?? 0)) / 12;
+// Which stretch a strand shows today. A timeline may say that it shows one later; until then that strand is where it
+// was on the day the timeline branched
+function shown(G, w, s) {
+  const path = pathOf(w);
+  let i = path.length - 1;
+  while (i > 0) {
+    const from = G.timelines[path[i].on]?.strands?.[s];
+    if (from === undefined || (from !== null && (path[i].left?.[s] ?? reached(w, path[i], s)) >= from)) break;
+    i--;
+  }
+  return i;
+}
+// The state of the art of a strand, in the years of the timeline that it shows
+export const art = (G, w, s) => yearAt(w, shown(G, w, s), s);
+export const shows = (G, w, s) => pathOf(w)[shown(G, w, s)].on;
+const yearAt = (w, i, s) => pathOf(w)[i].left?.[s] ?? reached(w, pathOf(w)[i], s);
+// In which of its own years a timeline is for this strand, or was when it was left. null if it never was on it, or if
+// what was known on it is lost
 export function yearOn(G, w, s, timeline = HISTORY) {
   if (timeline === 'any') return calendar(w);
-  const path = w.time?.strands[s]?.path;
-  if (!path) return timeline === HISTORY ? calendar(w) : null;
-  const last = path.length - 1;
-  for (let i = last; i >= 0; i--) {
-    if (path[i].on === timeline) return i === last ? reached(w, path[i]) : path[i].left;
+  const path = pathOf(w);
+  for (let i = shown(G, w, s); i >= 0; i--) {
+    if (path[i].on === timeline) return yearAt(w, i, s);
     const T = G.timelines[path[i].on];
-    if (T?.branches === 'nothing' || (T?.carries && !T.carries.includes(s))) return null;
+    if (T?.alone || (T?.carries && !T.carries.includes(s))) return null;
   }
   return null;
 }
@@ -82,120 +94,122 @@ export function stands(G, w, s, e) {
 export const strandsOf = G => [
   ...new Set(['events', 'goods', 'works', 'transport', 'speech', ...Object.values(G.jobs).map(j => j.strand)]),
 ];
+const table = w => (w.time ??= { path: [{ ...START, lost: {} }], holds: {}, short: [], coming: [] });
 
-const strand = (w, s) => {
-  w.time ??= { strands: {}, short: [], coming: [] };
-  return (w.time.strands[s] ??= { path: [{ on: HISTORY, began: months(w), year: calendar(w), lost: 0 }], holds: [] });
-};
-export function divert(G, w, by, to, { strands, year } = {}) {
-  const T = G.timelines[to];
-  if (!T) throw Error(`there is no timeline ${to}`);
-  for (const s of strands ?? strandsOf(G)) {
-    const later = T.strands?.[s];
-    if (later === null || on(w, s) === to) continue;
-    if (later && !strands) {
-      strand(w, s); // it goes on as it is until then
-      w.time.coming.push({ t: w.t + Math.round(later * 12), by, deed: { divert: to, strands: [s], year: later } });
-      continue;
+// Only from one of the event's parents. false if the game is on none of them, and then nothing happens
+/** @param {any} G @param {any} w @param {string} to @param {{ year?: number, from?: string[] }} [how] */
+export function divert(G, w, to, { year, from } = {}) {
+  if (!G.timelines[to]) throw Error(`there is no timeline ${to}`);
+  if (from && !from.includes(on(w))) return false;
+  if (on(w) === to) return true;
+  const T = table(w),
+    now = T.path.at(-1),
+    all = strandsOf(G);
+  // What a strand had reached: of the timeline it showed, which may be the one before
+  const was = Object.fromEntries(all.map(s => [s, reached(w, now, s)])),
+    before = T.path.findLast(q => q.on === to);
+  now.left = was;
+  const back = before?.left ? Math.max(...Object.values(before.left)) : 0,
+    next = { on: to, began: months(w), year: year ?? back, lost: {} };
+  // A strand that had fallen behind on it is as far behind when it is taken up again
+  if (before?.left && year == null)
+    for (const s of all) if (before.left[s] < back) next.lost[s] = Math.round((back - before.left[s]) * 12);
+  T.path.push(next);
+  // A freeze goes on, at the year with which the new course begins
+  for (const s in T.holds)
+    for (const h of T.holds[s]) {
+      if (h.at == null) continue;
+      if (was[s] >= h.at) h.at = reached(w, next, s);
+      else delete h.at; // it hadn't come to that yet, and these are other years
     }
-    const q = strand(w, s),
-      now = q.path.at(-1),
-      event = G.events?.[by];
-    // Two events want the same strand: the first holds until it is over. But a timeline may lead on by an event of its
-    // own, and whoever turned it may turn it back
-    if (now.by && now.by !== by && (event?.timeline ?? HISTORY) !== now.on) continue;
-    now.left = reached(w, now);
-    const was = q.path.findLast(p => p.on === to);
-    q.path.push({ on: to, by: was ? undefined : by, began: months(w), year: year ?? was?.left ?? 0, lost: 0 });
-    // A freeze goes on, at the year with which the new course begins
-    for (const h of q.holds) if (h.at != null) h.at = now.left >= h.at ? q.path.at(-1).year : Infinity;
-  }
+  return true;
 }
 
 // ---- Bending it
-export function bend(G, w, by, deed) {
+// from: the parents of the event that does it
+export function bend(G, w, by, deed, from) {
   if (deed.in) {
-    w.time ??= { strands: {}, short: [], coming: [] };
     const { in: wait, ...rest } = deed;
-    w.time.coming.push({ t: w.t + wait, by, deed: rest });
+    table(w).coming.push({ t: w.t + wait, by, deed: rest, ...(from ? { from } : {}) });
     return;
   }
-  const until = deed.months == null ? undefined : w.t + deed.months;
-  if (deed.divert) divert(G, w, by, deed.divert, deed);
+  const until = deed.months == null ? {} : { until: w.t + deed.months };
+  if (deed.divert) divert(G, w, deed.divert, { year: deed.year, from });
   if (deed.pace != null || deed.at != null)
     for (const s of deed.strands ?? strandsOf(G)) {
-      const h = { by };
+      /** @type {any} */
+      const h = { by, ...until };
       if (deed.pace != null) h.pace = deed.pace;
-      if (deed.at != null) h.at = Math.max(deed.at, art(w, s)); // no clock is turned back
-      if (until != null) h.until = until;
-      strand(w, s).holds.push(h);
+      if (deed.at != null) h.at = Math.max(deed.at, reached(w, pathOf(w).at(-1), s)); // no clock is turned back
+      (table(w).holds[s] ??= []).push(h);
     }
-  if (deed.short) {
-    w.time ??= { strands: {}, short: [], coming: [] };
-    w.time.short.push({ by, goods: deed.short, ...(until != null ? { until } : {}) });
-  }
+  if (deed.short) table(w).short.push({ by, goods: deed.short, ...until });
 }
 export function unbend(w, by) {
   if (!w.time) return;
   const others = L => L.filter(h => h.by !== by);
-  for (const q of Object.values(w.time.strands)) q.holds = others(q.holds);
+  for (const s in w.time.holds) w.time.holds[s] = others(w.time.holds[s]);
   w.time.short = others(w.time.short);
   w.time.coming = others(w.time.coming);
   tidy(w);
 }
-// A strand that is in history, on the calendar's day and held by nothing has no need of a row
+// A world in history, on the calendar's day, held by nothing, has no need of a table
 const tidy = w => {
   const T = w.time;
-  for (const [s, { path, holds }] of Object.entries(T.strands))
-    if (
-      path.length === 1 &&
-      path[0].on === HISTORY &&
-      !path[0].lost &&
-      !holds.length &&
-      Math.abs(art(w, s) - calendar(w)) < 1e-6
-    )
-      delete T.strands[s];
-  if (!Object.keys(T.strands).length && !T.short.length && !T.coming.length) delete w.time;
+  for (const s in T.holds) if (!T.holds[s].length) delete T.holds[s];
+  const [q] = T.path;
+  if (T.path.length > 1 || q.on !== HISTORY || q.began !== q.year * 12 || Object.values(q.lost).some(x => x)) return;
+  if (!Object.keys(T.holds).length && !T.short.length && !T.coming.length) delete w.time;
 };
 // Before the month moves on
 export function tick(G, w) {
   if (!w.time) return;
   const T = w.time;
-  for (const { by, deed } of T.coming.filter(c => c.t <= w.t)) bend(G, w, by, deed);
+  const due = T.coming.filter(c => c.t <= w.t);
   T.coming = T.coming.filter(c => c.t > w.t);
+  for (const { by, deed, from } of due) bend(G, w, by, deed, from);
   const over = h => h.until != null && h.until <= w.t;
   T.short = T.short.filter(h => !over(h));
-  for (const q of Object.values(T.strands)) {
-    q.holds = q.holds.filter(h => !over(h));
-    const now = q.path.at(-1),
-      y = reached(w, now),
-      pace = at(G.timelines[now.on]?.pace ?? 1, y) * Math.min(1, ...q.holds.map(h => h.pace ?? 1)),
-      room = Math.min(Infinity, ...q.holds.map(h => (h.at ?? Infinity) - y)) * 12;
-    now.lost += 1 - Math.max(0, Math.min(pace, room));
+  for (const s in T.holds) T.holds[s] = T.holds[s].filter(h => !over(h));
+  const now = T.path.at(-1),
+    own = G.timelines[now.on]?.pace;
+  for (const s of own == null ? Object.keys(T.holds) : strandsOf(G)) {
+    const y = reached(w, now, s),
+      H = T.holds[s] ?? [],
+      pace = at(own ?? 1, y) * Math.min(1, ...H.map(h => h.pace ?? 1)),
+      room = Math.min(Infinity, ...H.map(h => (h.at ?? Infinity) - y)) * 12,
+      lost = 1 - Math.max(0, Math.min(pace, room));
+    if (lost) now.lost[s] = (now.lost[s] ?? 0) + lost;
   }
   tidy(w);
 }
 export function begin(G, w, how) {
   if (!how) return;
   const all = x => (typeof x === 'number' ? Object.fromEntries(strandsOf(G).map(s => [s, x])) : (x ?? {}));
-  if (how.on && how.on !== HISTORY)
-    for (const s of strandsOf(G)) strand(w, s).path = [{ on: how.on, began: months(w), year: how.year ?? 0, lost: 0 }];
-  for (const [s, y] of Object.entries(all(how.behind))) strand(w, s).path.at(-1).year -= y;
+  if (how.on && how.on !== HISTORY) table(w).path = [{ on: how.on, began: months(w), year: how.year ?? 0, lost: {} }];
+  for (const [s, y] of Object.entries(all(how.behind))) table(w).path.at(-1).lost[s] = y * 12;
   for (const [s, y] of Object.entries(all(how.frozen))) bend(G, w, 'scenario', { at: y, strands: [s] });
 }
 
 // ---- What can be had
 // From Outside, unless trade is cut off or nobody makes it yet. Here, if somebody makes it and can have what it takes
-export function can(G, w, good, way = []) {
+const known = new WeakMap(); // only a memory, for this month and this shortage
+export function can(G, w, good) {
+  const now = `${w.t}|${w.time?.short.length ?? 0}|${w.time?.path.length ?? 0}`;
+  let m = known.get(w);
+  if (m?.now !== now || m.G !== G) known.set(w, (m = { now, G, at: {} }));
+  return (m.at[good] ??= had(G, w, good, []));
+}
+function had(G, w, good, way) {
   const g = G.goods[good];
   if (!g || way.includes(good)) return false;
   const short = (w.time?.short ?? []).some(h => h.goods === 'all' || h.goods.includes(good)),
-    known = stands(G, w, 'goods', g);
-  if (!short && g.travels !== 'local' && known?.w > 0) return true;
+    q = stands(G, w, 'goods', g);
+  if (!short && g.travels !== 'local' && q && q.w > 0) return true;
   return Object.values(w.firms).some(f => {
     const t = f.open && (G.trades[f.way] ?? G.land[f.way]);
     if (!t || ((t.makes ?? t.gives) !== good && !t.also?.[good])) return false;
-    return needs(t).every(q => can(G, w, q, [...way, good]));
+    return needs(t).every(q => had(G, w, q, [...way, good]));
   });
 }
 export const needs = e => [...(e.needs || []), ...Object.keys(e.uses || {})];
@@ -223,10 +237,13 @@ export function throwOf(seed, ...about) {
 // The first pack's entries share one throw, as the game has always thrown. Every other entry throws for itself whether
 // it takes the place of what has been chosen so far. So a mod that is added changes only what turns to the mod's own,
 // and a road that has once gone over to tar doesn't go back while tar grows more usual.
+/** @param {any} G @param {any} w @param {any} table @param {string} thing @param {any} [how] */
 export function pick(G, w, table, thing, how = {}) {
   const s = how.strand;
-  const open = [],
-    gone = [];
+  /** @type {any[]} */
+  const open = [];
+  /** @type {any[]} */
+  const gone = [];
   for (const id in table) {
     const e = table[id],
       q = stands(G, w, s, e);
@@ -276,13 +293,33 @@ export function choose(G, w, job, thing, how = {}) {
   if (!G.jobs[job]) throw Error(`there is no job ${job}`);
   return pick(G, w, forJob(G, job), thing, { strand: G.jobs[job].strand, ...how });
 }
+// Which wording somebody uses. m: when they learnt to write (Made). The last in the list whose time had come by then,
+// and while it wasn't usual yet only some of them
+export function wording(G, w, who, m) {
+  const path = pathOf(w),
+    mine = path.findLastIndex(q => q.on === (m.on ?? HISTORY));
+  const year = t =>
+    t === 'any'
+      ? calendar(w)
+      : t === (m.on ?? HISTORY)
+        ? m.at
+        : path.slice(0, Math.max(0, mine)).findLast(q => q.on === t)?.left?.speech;
+  return (key, L) => {
+    for (let i = L.length - 1; i > 0; i--) {
+      const y = year(L[i].timeline ?? HISTORY),
+        q = y == null ? null : weight(L[i].years, y);
+      if (q && q.w > throwOf(w.seed, 'says', who, key, i)) return L[i].say;
+    }
+    return L[0].say;
+  };
+}
 // How long a thing lasts until it is made anew, in years
 export const life = (G, w, job, thing, n = 0) => {
   const [a, b] = G.jobs[job].lasts;
   return a + (b - a) * throwOf(w.seed, 'life', job, thing, n);
 };
 // What is written down with a thing on the day it is made
-export const made = (w, s, look) => {
-  const t = on(w, s);
-  return { at: Math.round(art(w, s) * 100) / 100, ...(t === HISTORY ? {} : { on: t }), ...(look ? { look } : {}) };
+export const made = (G, w, s, look) => {
+  const t = shows(G, w, s);
+  return { at: Math.round(art(G, w, s) * 100) / 100, ...(t === HISTORY ? {} : { on: t }), ...(look ? { look } : {}) };
 };

@@ -23,6 +23,10 @@ export default {
       '{amount:pounds} from {from:lender} at {rate:percent}, to be paid back over {months:years}[. We have missed {missed:payments} in five years]',
     'harvest.poor': 'The harvest was poor: {harvest:hundred} of a usual one',
     'harvest.good': 'The harvest was good: {harvest:hundred} of a usual one',
+    slump: 'Buyers Outside are ordering less. Prices are falling',
+    'freeze.no-year': 'Say at which year',
+    'freeze.done': 'Nothing new is taken up[ after {year}]. The years go on',
+    'let-go.done': 'New things are taken up again, from where they had got to',
   },
   formats: {
     number: W.num,
