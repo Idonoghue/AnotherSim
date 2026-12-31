@@ -46,6 +46,8 @@ export class Keep {
   hurry(times = 3) { this.urgent = Math.max(this.urgent, times); }
   // Does the light creep, so that a band at its usual pace is enough, if only it takes over more of what is new?
   creeps = false;
+  // Did the camera slide when it last moved, rather than zoom or turn?
+  slid = false;
   // Something changed everywhere, and plainly: the next picture is whole.
   renew() { this.all = true; }
   changed(lo, hi) { if (this.whole || this.all) return; this.news.push([lo, hi]); if (this.news.length > 300) this.renew(); }
@@ -60,10 +62,10 @@ export class Keep {
     this.samples = Math.min(16, (still ? this.samples : Math.min(this.samples, 3)) + 1);
     if (!go || this.all || this.fresh > 0 || still && (this.whole || this.rest >= T.rest) || Math.abs(at[0] - this.at[0]) > vw / 2 || Math.abs(at[1] - this.at[1]) > vh / 2) {
       // Whole, and the window in the middle of the targets again, exactly where the camera is.
-      if (this.fresh) this.fresh--; const rest = this.rest; this.begin(); this.rest = rest; this.whole = true; if (!still || p[0] || p[1]) this.from = { town, fwd: [...fwd], right: [...right], up: [...up], ppm, mid: [...mid], vw, vh, w, h };
+      if (!still) this.slid = false; if (this.fresh) this.fresh--; const rest = this.rest; this.begin(); this.rest = rest; this.whole = true; if (!still || p[0] || p[1]) this.from = { town, fwd: [...fwd], right: [...right], up: [...up], ppm, mid: [...mid], vw, vh, w, h };
       this.O = [-m, -m]; this.window = [0, 0, vw, vh]; this.valid = m ? grow(this.window, RIM) : [...this.window]; return { whole: true, moved: null, slip: [0, 0] };
     }
-    if (this.whole && this.samples < 8) this.hurry(); this.whole = false; this.p = p; this.at = at; this.speed = this.speed.map((v, k) => Math.abs(v) < .3 ? d[k] : v * .75 + d[k] * .25);
+    if (this.whole && this.samples < 8) this.hurry(); this.whole = false; if (!still) this.slid = true; this.p = p; this.at = at; this.speed = this.speed.map((v, k) => Math.abs(v) < .3 ? d[k] : v * .75 + d[k] * .25);
     const win = this.window = [at[0], at[1], at[0] + vw, at[1] + vh], need = grow(win, RIM), size = [w, h], old = this.before = [...this.valid]; let V = this.valid, moved = null;
     // What lies where the camera isn't going is given up but for a little, or it would be drawn again for nothing, or be old by the time the camera turns round.
     V = cut(V, [0, 1, 2, 3].map(i => { const k = i % 2, s = i < 2 ? -1 : 1; return this.speed[k] * s > .3 ? s * 1e9 : need[i] + s * T.least; }));
