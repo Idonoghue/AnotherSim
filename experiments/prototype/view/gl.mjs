@@ -102,8 +102,8 @@ float skyAt(vec3 p, vec3 n) { // E
 };
 
 const easing = f => { // I
-  f = swap(f, 'uniform float weight;', 'uniform float weight, soften;');
-  return swap(f, '      now = mix(now, clamp(past(at)', '      if (soften > 0. && travel < .02) { keep = max(weight, soften); limit = 1e4; }\n      now = mix(now, clamp(past(at)');
+  f = swap(f, 'uniform float weight;', 'uniform float weight;\nuniform vec2 soften; // how much to keep, and how far from what lies round about the average may be');
+  return swap(f, '      now = mix(now, clamp(past(at)', '      if (soften.x > 0. && travel < .02) { keep = max(weight, soften.x); limit = max(limit, soften.y); }\n      now = mix(now, clamp(past(at)');
 };
 
 const SAMPLERS = 16;
@@ -144,7 +144,7 @@ export class LiveGpu extends Gpu {
   fences = []; mark() { const { gl } = this; this.fences.push(gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)); gl.flush(); if (this.fences.length > 12) gl.deleteSync(this.fences.shift()); }
   get behind() { const { gl, fences } = this; while (fences.length && gl.getSyncParameter(fences[0], gl.SYNC_STATUS) === gl.SIGNALED) gl.deleteSync(fences.shift()); return fences.length > 2; }
   show = new Float32Array(12).fill(1); leafy = 0; bare = false; // leafy: which leaves are out, in steps, so that shadows know when to change
-  light(L) { return { Lsun: L.sun, Lsky: L.sky, Lx: [L.refl, L.lamp || 0, L.win || 0, L.occ || 0], rooms: L.rooms || [0, 0, 0, 0], lampHue: STREET.hue }; }
+  light(L) { return { Lsun: L.sun, Lsky: L.sky, Lx: [L.refl, L.lamp || 0, L.win || 0, L.occ || 0], rooms: L.rooms || [0, 0, 0, 0], lampHue: STREET.hue, hazy: L.low ?? 0 }; }
   // Something the picture may still be using: index.mjs puts it by until it isn't.
   toss(...items) { this.free(...items); }
   geometry(bytes) {

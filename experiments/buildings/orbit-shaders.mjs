@@ -222,6 +222,7 @@ uniform vec3 sun, sun1, eye, right, vup, fwd, org, lo, sz, Lsun, Lsky;
 uniform vec4 Lx, burns[12];
 #ifdef REGION
 uniform vec4 rooms;
+uniform float hazy;
 #endif
 #ifdef REGION
 uniform vec4 winter; // how far the ground has gone into winter, hoar frost, snow, and how wet it lies: view/season.mjs
@@ -471,7 +472,7 @@ void main() {
 #ifdef REGION
 #if ONLY == 2
   // Leaves in the sun are warm; the shaded side takes the blue of the sky.
-  if (leafy) c *= mix(vec3(.86, .97, 1.08), vec3(1.02, 1.02, .92), sat(direct * 1.9));
+  if (leafy) c *= mix(vec3(.86, .97, 1.08), vec3(1.02, 1.02, .92), sat(direct * 1.9) * sat(dot(Lsun, vec3(2.)))); // none of it while neither sun nor moon shines
   c += a * vec3(.62, .54, .16) * through * Lsun;
 #endif
 #if ONLY == 3
@@ -523,8 +524,8 @@ void main() {
   c += (a + .01) * firelight(p, n);
 #endif
 #ifdef REGION
-  // A little warm haze, further off.
-  { float low = smoothstep(.5, .16, sun.z); if (low > 0.) c = mix(c, (Lsun * .16 + Lsky * vec3(.2, .22, .26)), low * .26 * smoothstep(0., 900., dot(p.xy - eye.xy, normalize(fwd.xy)) + 60.)); }
+  // A little warm haze, further off. hazy: L.low in view/sky.mjs, and not the height of whatever shines, which jumps from sun to moon.
+  { float low = hazy; if (low > 0.) c = mix(c, (Lsun * .16 + Lsky * vec3(.2, .22, .26)), low * .26 * smoothstep(0., 900., dot(p.xy - eye.xy, normalize(fwd.xy)) + 60.)); }
 #endif
   colour = vec4(c, 1.);
 }`;

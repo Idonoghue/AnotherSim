@@ -50,7 +50,7 @@ try {
   if (ONLY.includes('steps')) tell('the same in steps, wood', await zoom(...WOOD, 10000, 8));
   if (ONLY.includes('town')) tell('zoom 1 to 12 to 1, town', await zoom(mx, my, 9000));
   if (ONLY.includes('fly')) { await at(mx, my, 5, 3000); await speed(3); await nap(3000); const r = await record(13000); tell('months flying, 5 px', r); const go = record(5000); await speed(0); tell('and time stopped', await go); }
-  if (ONLY.includes('day')) { await at(mx, my, 5, 3000); await d.run(() => game.view.sky({ hour: 4.5 })); await nap(4000); await speed(1); tell('the day going round, 5 px', await record(60000)); await speed(0); }
+  if (ONLY.includes('day')) { await at(mx, my, 5, 3000); await d.run(h => game.view.sky({ hour: h }), +arg('hour', 4.5)); await nap(4000); await speed(1); tell('the day going round, 5 px', await record(+arg('ms', 60000))); console.log('  hour', await d.run(() => [game.view.sky().hour, game.view.stats.ticks, game.view.stats.frame])); await speed(0); }
   console.log('faults', JSON.stringify(await d.run(() => game.problems)).slice(0, 600));
 } catch (e) { bad++; console.error(e.stack); await d.shot(NAME + '-error').catch(() => {}); }
 fs.writeFileSync(path.join(OUT, NAME + '.json'), JSON.stringify(all)); await d.close(); srv.kill(); process.exit(bad ? 1 : 0);
