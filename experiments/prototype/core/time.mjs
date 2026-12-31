@@ -51,6 +51,14 @@ export function weight(years, y) {
   return { w: Math.min(up, down) };
 }
 
+// What there is of a table in a year of history, for whoever has no world to ask
+export const inYear = (table, year) =>
+  Object.fromEntries(
+    Object.entries(table).filter(
+      ([, e]) => [undefined, HISTORY, 'any'].includes(e.timeline) && weight(e.years, year).w > 0,
+    ),
+  );
+
 // ---- The timeline, and how far each strand has got on it
 const START = { on: HISTORY, began: 0, year: 0, lost: {} }; // history began with the year 0 and has lost nothing
 const pathOf = w => w.time?.path ?? [START];
@@ -74,22 +82,37 @@ export const shows = (G, w, s) => pathOf(w)[shown(G, w, s)].on;
 const yearAt = (w, i, s) => pathOf(w)[i].left?.[s] ?? reached(w, pathOf(w)[i], s);
 // In which of its own years a timeline is for this strand, or was when it was left. null if it never was on it, or if
 // what was known on it is lost
-export function yearOn(G, w, s, timeline = HISTORY) {
+export const yearOn = (G, w, s, timeline = HISTORY) => {
   if (timeline === 'any') return calendar(w);
+  const i = legOf(G, w, s, timeline);
+  return i < 0 ? null : yearAt(w, i, s);
+};
+function legOf(G, w, s, timeline) {
   const path = pathOf(w);
   for (let i = shown(G, w, s); i >= 0; i--) {
-    if (path[i].on === timeline) return yearAt(w, i, s);
+    if (path[i].on === timeline) return i;
     const T = G.timelines[path[i].on];
-    if (T?.alone || (T?.carries && !T.carries.includes(s))) return null;
+    if (T?.alone || (T?.carries && !T.carries.includes(s))) break;
   }
-  return null;
+  return -1;
 }
+// Somebody is on the leg `now` in the year y of it. If that is a timeline the world had been on before, what was learnt
+// on the way round (leg i) goes out in fifteen years, as anything does that has no future
+const detour = (path, i, now, y) =>
+  i < now && path.slice(0, i).some(q => q.on === path[now].on)
+    ? Math.max(SELDOM, 1 - (y - path[now].year) / SOFT.fall)
+    : 1;
 // How a chosen thing stands today: { w } { early } { late }, or null if it isn't on this course at all
 export function stands(G, w, s, e) {
   const y = yearOn(G, w, s, e.timeline);
   if (y === null) return null;
   for (const [t, least] of Object.entries(e.known || {})) if ((yearOn(G, w, s, t) ?? -Infinity) < least) return null;
-  return weight(e.years, y);
+  const q = weight(e.years, y);
+  if (q.w && w.time?.path.length > 2 && e.timeline !== 'any') {
+    const now = shown(G, w, s);
+    q.w *= detour(pathOf(w), legOf(G, w, s, e.timeline ?? HISTORY), now, yearAt(w, now, s));
+  }
+  return q;
 }
 export const strandsOf = G => [
   ...new Set(['events', 'goods', 'works', 'transport', 'speech', ...Object.values(G.jobs).map(j => j.strand)]),
@@ -200,12 +223,13 @@ export function can(G, w, good) {
   if (m?.now !== now || m.G !== G) known.set(w, (m = { now, G, at: {} }));
   return (m.at[good] ??= had(G, w, good, []));
 }
+// Cut off: the Outside neither sends it nor takes it
+export const short = (w, good) => (w.time?.short ?? []).some(h => h.goods === 'all' || h.goods.includes(good));
 function had(G, w, good, way) {
   const g = G.goods[good];
   if (!g || way.includes(good)) return false;
-  const short = (w.time?.short ?? []).some(h => h.goods === 'all' || h.goods.includes(good)),
-    q = stands(G, w, 'goods', g);
-  if (!short && g.travels !== 'local' && q && q.w > 0) return true;
+  const q = stands(G, w, 'goods', g);
+  if (!short(w, good) && g.travels !== 'local' && q && q.w > 0) return true;
   return Object.values(w.firms).some(f => {
     const t = f.open && (G.trades[f.way] ?? G.land[f.way]);
     if (!t || ((t.makes ?? t.gives) !== good && !t.also?.[good])) return false;
@@ -297,19 +321,19 @@ export function choose(G, w, job, thing, how = {}) {
 // and while it wasn't usual yet only some of them
 export function wording(G, w, who, m) {
   const path = pathOf(w),
-    mine = path.findLastIndex(q => q.on === (m.on ?? HISTORY));
-  const year = t =>
-    t === 'any'
-      ? calendar(w)
-      : t === (m.on ?? HISTORY)
-        ? m.at
-        : path.slice(0, Math.max(0, mine)).findLast(q => q.on === t)?.left?.speech;
+    mine = Math.max(
+      0,
+      path.findLastIndex(q => q.on === (m.on ?? HISTORY)),
+    );
+  // How likely somebody is to have learnt it so
+  const learnt = ({ timeline: t = HISTORY, years }) => {
+    if (t === 'any') return weight(years, calendar(w)).w;
+    if (t === (m.on ?? HISTORY)) return weight(years, m.at).w;
+    const i = path.slice(0, mine).findLastIndex(q => q.on === t);
+    return i < 0 ? 0 : weight(years, path[i].left.speech).w * detour(path, i, mine, m.at);
+  };
   return (key, L) => {
-    for (let i = L.length - 1; i > 0; i--) {
-      const y = year(L[i].timeline ?? HISTORY),
-        q = y == null ? null : weight(L[i].years, y);
-      if (q && q.w > throwOf(w.seed, 'says', who, key, i)) return L[i].say;
-    }
+    for (let i = L.length - 1; i > 0; i--) if (learnt(L[i]) > throwOf(w.seed, 'says', who, key, i)) return L[i].say;
     return L[0].say;
   };
 }

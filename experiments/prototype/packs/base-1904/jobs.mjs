@@ -1,9 +1,7 @@
-// What is done again and again, and how long it lasts. Today's game knows no such lives: a road is mended for ever and
-// a
-// house stands until nobody lives in it. The years are from general knowledge, but for the made road's. There the road
-// men put back a twenty-fifth of what is wrong each month (sim/index.mjs), and after six to nine years that comes to
-// the
-// whole road.
+// What is done again and again, and how long it lasts. Today's game knows no such lives: a road is mended for ever, and
+// a house stands until nobody lives in it. The years are from general knowledge, but for the road's. The road men put
+// back a twenty-fifth of what is wrong each month (sim/index.mjs), and measured over ten years that comes to the whole
+// road in six to nine. For a surface the years are those of one that wears like gravel.
 /** @type {import('../../contracts').Table<import('../../contracts').Task>} */
 export default {
   home: { strand: 'building', from: 'kits', lasts: [70, 140], match: true },
@@ -17,8 +15,8 @@ export default {
   paint: { strand: 'building', from: 'materials', lasts: [5, 12], part: true },
   sign: { strand: 'building', from: 'signs', lasts: [8, 20], part: true },
   road: { strand: 'streets', from: 'surfaces', lasts: [6, 9] },
-  'hard road': { strand: 'streets', from: 'surfaces', lasts: [18, 30] },
-  main: { strand: 'streets', from: 'surfaces', lasts: [15, 30] },
+  'hard road': { strand: 'streets', from: 'surfaces', lasts: [6, 9] },
+  main: { strand: 'streets', from: 'surfaces', lasts: [8, 14] },
   street: { strand: 'streets', from: 'surfaces', lasts: [10, 25] },
   lane: { strand: 'streets', from: 'surfaces', lasts: [12, 30] },
   steps: { strand: 'streets', from: 'surfaces', lasts: [40, 90] },

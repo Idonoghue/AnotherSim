@@ -4,6 +4,7 @@
 //                                             something is wrong. `quick` leaves out the ten years
 //   node tools/mod.mjs list                   what there is to look up: goods, trades, kits, facts, tools, tables...
 //   node tools/mod.mjs show trades/brewery    one entry in full, as it would stand in pack.json
+//   node tools/mod.mjs years mods/great-break 1912 1940      only the years, with its timelines branching off in these
 //   node tools/mod.mjs picture mods/cider press [file.png]      one kit by itself, beside a cottage
 //
 //   ok      it was looked at and is right
@@ -20,6 +21,7 @@ const T0 = performance.now();
 const { read } = await import('./packs/read.mjs');
 const { load } = await import('../core/packs.mjs');
 const { SHAPES, KINDS, meant } = await import('../core/shapes.mjs');
+const { corners } = await import('../core/time.mjs');
 const base = await read(path.join(PROTO, 'packs', 'base-1904'), { trusted: true });
 if (base.faults.length) {
   console.log(`The base game's own pack can't be read, so nothing can be said about a mod. It isn't the mod's fault:`);
@@ -32,13 +34,14 @@ if (what === 'check') await check(folder(rest.find(a => a !== 'quick') ?? ''), r
 else if (what === 'list')
   await (await import('./packs/list.mjs')).list(rest[0], rest.slice(1).join(' '), load([base], { scenario: '1904' }));
 else if (what === 'show') show(rest.join(' '));
+else if (what === 'years') await years(folder(rest[0] ?? ''), rest.slice(1).map(Number));
 else if (what === 'picture') await draw(folder(rest[0]), rest[1], rest[2]);
 else {
   console.log(
     fs
       .readFileSync(import.meta.filename, 'utf8')
       .split('\n')
-      .filter((l, i) => i < 13 && l.startsWith('//'))
+      .filter((l, i) => i < 14 && l.startsWith('//'))
       .map(l => l.slice(3))
       .join('\n'),
   );
@@ -55,6 +58,16 @@ function show(at) {
   console.log(JSON.stringify({ [id]: e }, (_, v) => (typeof v === 'function' ? 'code' : v), 2));
 }
 
+async function years(dir, forks) {
+  const p = await read(dir);
+  const G = load([base, p], { scenario: '1904' });
+  for (const q of G.told.filter(q => q.kind !== 'note')) console.log(`WRONG ${q.text}`);
+  if (!G.packs.some(q => q.id === p.manifest.id)) process.exit(1);
+  const TAG = { ok: 'ok', no: 'WRONG', see: 'LOOK', plain: '' };
+  for (const [tag, text] of (await import('./packs/years.mjs')).says(G, p, forks).says)
+    console.log(`${TAG[tag].padEnd(6)}${text}`);
+}
+
 async function draw(dir, kit, file) {
   const p = await read(dir);
   const G = load([base, p]);
@@ -65,11 +78,11 @@ async function draw(dir, kit, file) {
   const { picture } = await import('./packs/kits.mjs');
   const to = path.resolve(file ?? path.join(PROTO, 'out', `${id.replace(':', '-')}.png`));
   fs.mkdirSync(path.dirname(to), { recursive: true });
-  const undo = pour(G, [p.manifest.id]);
-  await picture(G, id, to);
+  const undo = pour(G, [p.manifest.id], { all: true });
+  const { measure, styles } = await picture(G, id, to);
   undo();
   console.log(
-    `${to}\nIn front: at work, from behind, and a cottage of ours as the measure. Below: at its largest, at its smallest and idle, in bad repair.`,
+    `${to}\nIn front: at work, from behind, and a ${measure} of ours as the measure. Below: at its largest, at its smallest and idle${styles > 1 ? ', both in its last style' : ''}, in bad repair.`,
   );
 }
 
@@ -115,6 +128,20 @@ async function check(dir, quick) {
   );
   if (!Object.values(mine).some(L => L.length) && !p.manifest.changes) see('This mod does nothing yet');
 
+  const heavy = p.files.filter(f => !f.rules);
+  const kB = n => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${(n / 1e3).toFixed(1)} kB`);
+  const sum = L => L.reduce((s, f) => s + f.packed, 0);
+  (sum(p.files) > 2e6 ? see : ok)(
+    `it weighs ${kB(sum(p.files))}, compressed${
+      heavy.length
+        ? `, and ${kB(sum(heavy))} of it are files that aren't rules: ${heavy
+            .map(f => f.name)
+            .slice(0, 5)
+            .join(', ')}`
+        : ', all of it rules'
+    }`,
+  );
+
   // ---- 2. Types
   const t = spawnSync(process.execPath, [path.join(import.meta.dirname, 'types.mjs'), '--only', path.resolve(dir)], {
     encoding: 'utf8',
@@ -155,6 +182,7 @@ async function check(dir, quick) {
     const its = own && {
       wage: own.wage,
       people: Object.values(G.regions[own.region].places).reduce((s, q) => s + 4.7 * q.homes, 0),
+      year: own.starts?.[0],
     };
     head('Goods, trades and land by the numbers');
     for (const [tag, text] of sums(G, mine, its)) ({ ok, no, see, plain })[tag](text);
@@ -166,10 +194,10 @@ async function check(dir, quick) {
   if (mine.kits.length) {
     head('Kits');
     const { tryKit } = await import('./packs/kits.mjs');
-    const undo = pour(G, [id]);
+    const undo = pour(G, [id], { all: true });
     for (const k of mine.kits) {
-      if (G.drawn[k] !== k) {
-        plain(`${k}: drawn as ${G.drawn[k]}, so nothing to try`);
+      if (G.drawn[k] !== k && !Object.values(G.kits[k].styles || {}).some(q => q.numbers)) {
+        plain(`${k}: looks like ${G.drawn[k]}, so nothing to try`);
         continue;
       }
       const q = tryKit(G, k);
@@ -180,10 +208,20 @@ async function check(dir, quick) {
     }
     undo();
   }
+
+  // ---- 6. The years
+  const timed = e => e.years || e.timeline || e.needs;
+  let lived = [];
+  if (KINDS.some(k => mine[k].some(e => timed(G[k][e]))) || Object.keys(G.changed).length || mine.timelines.length) {
+    head('The years, played quickly and without the economy');
+    const q = (await import('./packs/years.mjs')).says(load([base, p], { scenario: '1904' }), p);
+    for (const [tag, text] of q.says) ({ ok, no, see, plain })[tag](text);
+    lived = q.told.filter(e => mine.events.includes(e.event));
+  }
   if (quick) return end();
 
-  // ---- 6. Ten years with it and without
-  const { play, figures, FATES } = await import('./packs/economy.mjs');
+  // ---- 7. Ten years with it and without
+  const { play, figures, broken, FATES } = await import('./packs/economy.mjs');
   head('Ten years of the game, with it and without');
   if (scenario) plain('This is the region of 1904 with the mod switched on. Its own is played further down');
   // Another region takes the longest, so it is begun at once and read at the end
@@ -253,13 +291,19 @@ async function check(dir, quick) {
     see(
       `shut with it and open without: ${[...new Set(shut)].map(f => `${f} (in ${shut.filter(x => x === f).length} of 3 games)`).join(', ')}`,
     );
-  for (const way of mine.trades.filter(way => !(G.trades[way].from > 1904)))
+  const later = e => (e.timeline ?? 'history') !== 'history' || corners(e.years).from > 1904;
+  for (const way of mine.trades.filter(way => !later(G.trades[way])))
     if (!Object.values(with_[0].settled).some(s => s?.firm?.way === way))
       see(
         `nobody has a ${way} on the first day, so it was not tried. Give one of your owners "works": { "trade": "${way.split(':').at(-1)}" }, unless only the player is to build it`,
       );
   const late = KINDS.flatMap(k =>
-    mine[k].filter(e => G[k][e].from > 1904).map(e => `${e.split(':').at(-1)} (${G[k][e].from})`),
+    mine[k]
+      .filter(e => k !== 'events' && later(G[k][e]))
+      .map(e => {
+        const { timeline = 'history', years } = G[k][e];
+        return `${e.split(':').at(-1)} (${timeline === 'history' ? years.from : timeline.split(':').at(-1)})`;
+      }),
   );
   if (late.length) see(`the game that was played begins in 1904, so these were not in it: ${late.join(', ')}`);
   for (const k of mine.steps) {
@@ -278,6 +322,13 @@ async function check(dir, quick) {
     `a month takes ${ms(with_).toFixed(1)} ms with it, ${ms(without).toFixed(1)} without. Its own steps and events: ${spent.toFixed(2)} ms (0.3 each is the most)`,
   );
 
+  for (const e of mine.events.filter(e => mod.events[e].does?.some(d => d.short))) {
+    head(`Were ${e.split(':').at(-1)} to come in the third year, in the real economy`);
+    const q = broken(mod, id, e);
+    for (const x of q.wrong) no(x);
+    for (const l of q.lines) plain(l);
+  }
+
   // ---- Its own region
   if (region) {
     head(`Ten years of ${p.manifest.scenarios[scenario].name}`);
@@ -293,7 +344,7 @@ async function check(dir, quick) {
       ok(q.roads.map(([k, km, m]) => `${k} ${km} km, ${m}`).join('; '));
       const gone = q.first < 0.85 * q.lived;
       (gone ? see : ok)(
-        `there is room for ${q.lived} people, and ${q.first} are there on the first day${gone ? '. The others had no work and went before it. Give the owners larger works, or the towns fewer homes' : ''}`,
+        `the homes are meant for ${q.lived} people, and ${q.first} are there on the first day${gone ? '. The others had no work and went before it. Give the owners larger works, or the towns fewer homes' : ''}`,
       );
       ok(
         `every other year: people ${q.years.map(y => y.people).join(', ')}; out of work ${q.years.map(y => per(y.jobs, y.want)).join(', ')}; a month's pay £${q.years.map(y => y.wage).join(', £')}`,
@@ -305,7 +356,7 @@ async function check(dir, quick) {
     }
   }
 
-  // ---- 7. What it says and shows
+  // ---- 8. What it says and shows
   const w = with_[0].w;
   const { door } = await import('./packs/door.mjs');
   const undo = pour(mod, [id]);
@@ -324,17 +375,23 @@ async function check(dir, quick) {
       for (const x of q.wrong) no(`${x} (${fate})`);
     }
     for (const e of mine.events) {
-      const L = told.filter(q => q.event === e);
       const E = mod.events[e];
+      let L = told.filter(q => q.event === e);
+      const quickly = !L.length || lived.some(q => q.event === e && q.on !== 'history');
+      if (quickly) L = [...L, ...lived.filter(q => q.event === e)];
       if (!L.length) {
         see(
-          `${e} was never told: not in three games of ten years, not when we cannot pay anybody, not in a long slump. Is when() ever true?`,
+          `${e} was never told: not in three games of ten years, not when we cannot pay anybody, not in a long slump, nor in the years. Is when() ever true?`,
         );
         continue;
       }
       const f = L[0];
       const often = with_.map(q => q.told.filter(x => x.event === e).length);
-      ok(`${e}: told ${often.join(', ')} times in three games of ten years; first in month ${f.t} of ${f.in}`);
+      ok(
+        f.in
+          ? `${e}: told ${often.join(', ')} times in three games of ten years; first in month ${f.t} of ${f.in}`
+          : `${e}: told only when the years were played quickly; first in the year ${Math.floor(f.year)} of ${f.on.split(':').at(-1)}`,
+      );
       const v = mod.words.voices[E.from];
       const seen = new Set();
       for (const x of L) {
@@ -360,7 +417,8 @@ async function check(dir, quick) {
   const tells = mine.events.map(e => mod.events[e].tells);
   if (tells.every(x => typeof x === 'string') && !mine.steps.length && !mine.acts.length)
     for (const k of Object.keys(p.words?.en?.say || {}))
-      if (!tells.includes(k)) see(`words/en.json: say.${k} is never told by any event`);
+      if (!tells.includes(k) && !(k in (base.words.en?.say ?? {})))
+        see(`words/en.json: say.${k} is never told by any event`);
   const voices = Object.keys(p.words?.en?.voices || {}).map(v => `${id}:${v}`);
   if (voices.length) {
     head('Letters');

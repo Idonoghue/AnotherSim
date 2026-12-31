@@ -53,7 +53,8 @@ export interface Task {
   strand: Strand;
   /** Where to look for what can do it: 'kits', 'surfaces', 'materials', 'signs', 'lamps', 'forms'. */
   from: string;
-  /** Years until it is done again, the shortest and the longest. Each thing has its own, by the seed. */
+  /** Years until it is done again, the shortest and the longest. Each thing has its own, by the seed. A surface that
+   *  wears half as fast lasts twice as long. */
   lasts: [number, number];
   /** A part of a building that is renewed by itself. If nothing is there for the job, the kit draws it as it likes. */
   part?: boolean;

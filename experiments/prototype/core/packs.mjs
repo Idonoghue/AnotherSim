@@ -442,6 +442,3 @@ function plainest(G, id) {
     .filter(k => G.drawings[k] && !G.kits[k].whole && use(k) === use(id))
     .sort((a, b) => Math.abs(area(a) - area(id)) - Math.abs(area(b) - area(id)))[0];
 }
-// What there is of a kind in this year
-export const inYear = (table, year) =>
-  Object.fromEntries(Object.entries(table).filter(([, e]) => year >= (e.from ?? -1e9) && year <= (e.until ?? 1e9)));

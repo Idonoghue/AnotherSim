@@ -39,7 +39,7 @@
   },
 
   "goods": {
-    "scrap": { "price": 1.2, "travels": "heavy", "timeline": "salvage" }
+    "scrap": { "price": 1.2, "travels": "heavy", "timeline": "salvage", "bought": 0.05 }
   },
   "trades": {
     "breaker's yard": {
@@ -47,7 +47,7 @@
       "years": { "from": 0, "usual": 2, "fading": 25, "until": 40 },
       "makes": "scrap",
       "work": 0.14,
-      "hands": 9,
+      "hands": 3,
       "kit": "barn"
     }
   },
@@ -65,7 +65,20 @@
       "like": "cottage",
       "timeline": "salvage",
       "years": { "from": 1, "usual": 5 },
-      "cost": { "work": 30, "brick": 4, "other": 0 }
+      "cost": { "work": 30, "brick": 4, "other": 0 },
+      "styles": {
+        "patched": {
+          "like": "brick",
+          "numbers": {
+            "hex": ["#8c6a58", "#7d6a60", "#94705c"],
+            "roof": ["#7a5244", "#6a6e6c", "#75705f"],
+            "porch": ["none", "box"],
+            "fence": ["board", "rail", "none"],
+            "sag": 0.9,
+            "care": 0.1
+          }
+        }
+      }
     },
     "motor-body house": {
       "like": "cottage",
@@ -73,12 +86,23 @@
       "known": { "history": 1925 },
       "years": { "from": 0, "usual": 4, "fading": 20, "until": 30 },
       "often": 0.6,
-      "cost": { "work": 9, "brick": 1, "other": 0 }
+      "cost": { "work": 9, "brick": 1, "other": 0 },
+      "styles": {
+        "body": {
+          "like": "iron",
+          "numbers": {
+            "hex": ["#3c4a3c", "#2e3a48", "#4a2c26"],
+            "pitch": [0.22, 0.3],
+            "porch": ["none", "box"],
+            "front": 0.5,
+            "care": 0.1
+          }
+        }
+      }
     }
   },
   "changes": {
     "kits/terrace": { "needs": ["glass", "planks"] },
-    "kits/villa": { "needs": ["glass", "planks"] },
-    "surfaces/setts": { "needs": ["stone"] }
+    "kits/villa": { "needs": ["glass", "planks"] }
   }
 }

@@ -32,8 +32,9 @@ export const PROMISED = [
 // asked
 // for one of them it says why not. The kits of today are told both and use them only for how long it has stood
 const real = new WeakMap();
-export const looks = st => {
+export const looks = (st, numbers) => {
   const more = {
+    numbers,
     years: st.year - st.built,
     made: st.made ?? { whole: { at: st.built, ...(st.style ? { look: st.style } : {}) } },
   };
