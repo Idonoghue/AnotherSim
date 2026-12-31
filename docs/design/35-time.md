@@ -15,7 +15,7 @@ One date can't do it. A frozen world still has birthdays, and after a collapse t
 | **What can be had** | Whether the parts, goods and skills are there today | Whatever needs them, to be made and to go on working |
 | **A thing's own date** | The state of the art on the day it was made | How it looks and what it can do, for as long as it stands |
 
-The state of the art is kept by strand, because they don't move together: building, streets, transport, works, goods, paper, speech. A mod may add one. Each has a place (`at: 1912.4`), a pace (1 is the calendar's) and a line, explained below.
+The state of the art is kept by strand, because they don't move together: building, streets, transport, works, goods, paper, speech. A mod may add one. Each has a place (`at: 1912.4`), a pace (1 is the calendar's) and the timeline it is on, explained below.
 
 ## How a thing changes
 
@@ -57,13 +57,34 @@ Three levers, and an event may use any of them:
 
 1. **Pace.** The state of the art slows or stands still, for a time or for good.
 2. **What can be had.** This is the usual one, and it needs no special rule. Trade stops, so there is no motor spirit, no cement, no parts. What needs them falls idle, and whoever builds takes the newest thing that can still be made. So the world falls back, unevenly, without anybody turning back a clock. When supply returns, so does the rest. As in [10](10-the-long-game.md): knowledge isn't lost, supply is.
-3. **Another line.** The world goes on, but elsewhere. A line forks from another at a moment: `salvage`, from 1931. What was known before the fork stays open to it. What the old line would have brought later doesn't come. New things belong to the line and count from the fork: `"line": "salvage", "from": 5`. A line may join again.
+3. **Another timeline.** The world goes on, but elsewhere: see the next section.
 
-The base game uses the first two. Lines are there for scenarios and mods, and one test mod proves them.
+The base game uses the first two. A timeline may come with any mod.
+
+## Timelines
+
+The user's idea, 31 December: a mod or a scenario can define **a timeline of its own**, and an event may divert the game to it from wherever real history had got to. A timeline is a world's whole course and not a list of parts:
+
+| It has | For example, `salvage` |
+|---|---|
+| What it branches from, if anything | `history`. A scenario may also start on a timeline that branches from nothing |
+| Its own years | They count from the fork: year 5 of salvage. Its pace is its own |
+| Its own entries | Buildings, surfaces, goods, trades, forms, each with a window in its years |
+| Its own chances | How likely each event is in which of its years. Those of history can be raised, lowered or ruled out by name or kind |
+| Its own language | Wording and manners that drift over its years, from the speech of the moment it branched |
+| What carries over | What was known at the fork stays open, all of it or by kind. What history would have brought later doesn't come |
+| Which strands go with it, and when | Building at once, speech a generation later |
+
+- **History is a timeline like any other.** It is the one the base pack brings, and gets nothing that others don't have.
+- **What diverts the game** is an event with a deed, `divert('salvage')`. A timeline may lead on to a third, or join the one it left, at the year it left or a later one.
+- **It matters when it happens.** Diverted in 1912 or in 1960, the same timeline begins with different things in hand. An entry may ask for that: `"after": { "history": 1935 }`.
+- **Nothing pops here either.** On the day of the fork not one house looks different. The new course shows as things are renewed, and in what people write.
+- **Mods that don't know of each other.** An entry belongs to history unless it says otherwise, so it carries over like the rest of history. One that fits any course says `"timeline": "any"`. If two events would divert the same strand, the first one holds until it is over.
+- **Freezing and pace** work on every timeline alike.
 
 ## What has to hold
 
-- **There is always something to choose.** For every job (a home, a shop, a road surface, a lamp, a form) some entry fits in every year, on every line and with trade cut off. The check plays the years through and names the gaps. If one opens in a game, the last thing that fitted goes on, and the game says so.
+- **There is always something to choose.** For every job (a home, a shop, a road surface, a lamp, a form) some entry fits in every year, on every timeline and with trade cut off. The check plays the years through and names the gaps. If one opens in a game, the last thing that fitted goes on, and the game says so.
 - **Nothing pops.** The check compares each month with the last. A thing may change only if it was renewed.
 - **Chance comes from the seed**, so the same game takes the same turn.
 - **Styles are data.** The laptop's graphics card pays seconds for every new case in a shader. A new surface or roof is a set of numbers and patterns for the shader there is, not another branch in it.
