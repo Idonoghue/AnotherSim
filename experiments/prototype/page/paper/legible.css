@@ -1,0 +1,15 @@
+/* So that every word can be read. gather.mjs lays these rules over paper.css; the weight of the ink on such screens is in inkwell.mjs (FAT). */
+
+/* A letter or a contract that must be taller than the room above the desk never fits, and was squeezed to the smallest type with half the sheet empty. In a low window the empty sheet gives way instead of the words. In a window of 700 px or more nothing changes. */
+.paper .letterdesk .epistle:not(.more) { min-height: min(clamp(560px, 74vh, 800px), 100vh - var(--desk, 90px) - 44px); } /* 14 of it because the sheet is still sliding up when it is measured */
+.paper .letterdesk .contract { min-height: min(540px, 100vh - var(--desk, 90px) - 22px); }
+@media (min-height: 861px) { .paper .letterdesk .contract { min-height: min(560px, 74vh); } }
+
+/* The smallest faces, where the screen has fewer than two dots to a pixel */
+@media (max-resolution: 1.99dppx) {
+  .paper .card .form { font-size: 13px; }
+  .paper #side .card th { font-size: 15px; }
+  .paper #news time { font-size: 13.5px; }
+  .paper :is(.corner, .turnback) { font-size: 13.5px; }
+  .paper .plate :is(.pf-foot, .pf-t3) { font-size: 13.5px; }
+}
