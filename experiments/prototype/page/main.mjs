@@ -1,7 +1,7 @@
 // The page. It holds the world, lets time pass, and shows it: the 3D picture of one place, the flat map of all six, and a few sheets of paper.
 // The record is only ever changed by sim/, sim/acts.mjs and trade/. Everything here reads it.
 import * as R from '../record.mjs'; import * as sim from '../sim/index.mjs'; import { open as openView } from '../view/index.mjs'; import { BOUNDS } from '../world/region.mjs';
-import { Camera, ENTER } from './camera.mjs'; import { RegionMap } from './map.mjs'; import { inspect } from './inspect.mjs'; import { paper as printed, leads } from '../trade/gazette.mjs'; import { holding, putBy } from './pace.mjs'; import { Desk } from './desk.mjs'; import { link } from './start/link.mjs'; import { begin } from './start/index.mjs'; import { esc, num, pounds, when, dayOf, middle, buildingName, shillings, US } from './words.mjs';
+import { Camera, ENTER } from './camera.mjs'; import { RegionMap } from './map.mjs'; import { inspect } from './inspect.mjs'; import { paper as printed, leads } from '../trade/gazette.mjs'; import { holding, putBy } from './pace.mjs'; import { Desk } from './desk.mjs'; import { link } from './start/link.mjs'; import { begin } from './start/index.mjs'; import { esc, num, pounds, when, dayOf, middle, buildingName, shillings, US } from './words.mjs'; import { Layers } from './layers/draw/layers.mjs';
 const $ = s => document.querySelector(s), stage = $('#stage'), over = $('#over'), octx = over.getContext('2d'), side = $('#side'), tip = $('#tip'), nap = ms => new Promise(r => setTimeout(r, ms));
 const game = window.game = { world: null, view: null, speed: 0, played: 2, part: 0, place: null, sel: null, baked: null, bare: new Set(), problems: [] };
 const SPEED = [0, 45000, 5200, 1300]; // milliseconds a month. The first is slow enough to watch the days go by.
@@ -24,18 +24,18 @@ const map = game.map = new (paper ? paper.survey(RegionMap) : RegionMap)($('#map
 function showMap(x, y, ppm) { const l = cam.spot(); cam.toMap(x ?? l.x, y ?? l.y, ppm ?? cam.fit()); document.body.classList.remove('three'); mapDirty = overDirty = true; setHover(null); wayfind(); }
 let entering = null, entered = 0;
 function tryEnter(x, y, ppm, px, py) { // zoomed in on the map: is there a place under the cursor that can be drawn?
-  const w = game.world, near = Object.values(w.places).map(p => [p, Math.hypot(Math.max(p.at[0] - x, 0, x - p.at[0] - p.W), Math.max(p.at[1] - y, 0, y - p.at[1] - p.D))]).sort((a, b) => a[1] - b[1])[0]; if (!near || near[1] > 60) return false; if (entering || performance.now() - entered < 600) return true; go(near[0].id, { x, y, ppm: Math.max(ppm, ENTER) }); return true;
+  const w = game.world, near = Object.values(w.places).map(p => [p, Math.hypot(Math.max(p.at[0] - x, 0, x - p.at[0] - p.W), Math.max(p.at[1] - y, 0, y - p.at[1] - p.D))]).sort((a, b) => a[1] - b[1])[0]; if (!near || near[1] > 60) return false; if (entering?.id === near[0].id || performance.now() - entered < 600) return true; go(near[0].id, { x: cam.flat[0], y: cam.flat[1], ppm: Math.max(ppm, ENTER) }); return true;
 }
 // Go to a place in 3D, drawing it first if it isn't ready. Without 3D, or while waiting, the map is what you see.
 async function go(id, o = {}) {
   const p = game.world.places[id], mid = p.centre || [p.at[0] + p.W / 2, p.at[1] + p.D / 2], to = { x: o.x ?? mid[0], y: o.y ?? mid[1], ppm: o.ppm ?? 2.6 }; if (cam.mode === '3d' && game.place === id) { cam.fly(to); return true; }
-  const ask = entering = { id }; const mine = () => entering === ask; if (cam.mode === '3d') showMap(...(({ x, y }) => [x, y, .5])(cam.spot()));
+  const ask = entering = { id }, hand = cam.hands, stray = () => cam.hands !== hand && !cam.over(p); const mine = () => entering === ask && !stray(); /* whoever has gone elsewhere on the map meanwhile is not fetched back */ if (cam.mode === '3d') showMap(...(({ x, y }) => [x, y, .5])(cam.spot()));
   try {
     if (!game.view) { if (game.noView) { notice(game.noView); return false; } if (!await link.state(mine, p.name)) return false; await startView(); }
     for (let n = 0; ; n++) { const s = await link.state(mine, p.name); if (!s) return false; const st = s.places[id]; if (st === 'ready') break; if (String(st).startsWith('failed')) { notice(`${p.name} can't be shown in 3D. ${st.slice(8)}`, 9000); return false; } if (n % 9 === 0) fetch('/want/' + id).catch(() => {}); if (mine()) notice(`${p.name} hasn't been drawn before. ${s.say}`, 0); await nap(700); if (!mine()) return false; }
     if (!mine()) return false; cam.fly({ x: to.x, y: to.y, ppm: 1.1 }, 1100); if (!game.view.sites.get(id)?.live) notice(`Opening ${p.name}`, 0); const view = game.view; await view.show(id, to); if (view !== game.view) return false; if (!mine()) return false;
-    notice(''); if (polyOf(game.sel) && polyOf(game.sel).place !== id) select(null); game.place = id; entered = performance.now(); cam.toPlace(view, to); document.body.classList.add('three'); overDirty = true; wayfind(); return true;
-  } catch (e) { problem(e.stack || e.message); if (mine() && await link.again(e, o) && mine()) { notice(''); return go(id, { ...o, again: true }); } if (mine()) notice(`${p.name} can't be shown in 3D: ${e.message}`, 9000); return false; } finally { if (mine()) entering = null; }
+    if (cam.hands !== hand) Object.assign(to, { x: cam.flat[0], y: cam.flat[1] }); notice(''); if (polyOf(game.sel) && polyOf(game.sel).place !== id) select(null); game.place = id; entered = performance.now(); cam.toPlace(view, to); document.body.classList.add('three'); overDirty = true; wayfind(); return true;
+  } catch (e) { problem(e.stack || e.message); if (mine() && await link.again(e, o) && mine()) { notice(''); return go(id, { ...o, again: true }); } if (mine()) notice(`${p.name} can't be shown in 3D: ${e.message}`, 9000); return false; } finally { if (entering === ask) { if (stray() && cam.mode === 'map') notice(''); entering = null; } }
 }
 // The 3D view, on a canvas of its own. If the graphics card drops it, the canvas is thrown away and a new one is made.
 let losses = 0, starting = null, asked = 0;
@@ -51,7 +51,7 @@ async function lost() {
   const id = game.place, was = cam.mode === '3d' ? { ...cam.spot() } : null, old = game.view; game.view = null; losses++; problem('The graphics card dropped the picture'); if (was) showMap(was.x, was.y, .6); try { old.close(); } catch {}
   if (losses > 4) { game.noView = 'The graphics card keeps stopping. Map only. Reload to try again.'; notice(game.noView, 0); return; } notice('The graphics card stopped. Starting it again', 0); await nap(700); if (was && id) await go(id, { x: was.x, y: was.y, ppm: was.ppm });
 }
-const wayfind = () => { const three = cam.mode === '3d'; $('#compass').hidden = !three; $('#tomap').classList.toggle('on', !three); bar(); };
+const wayfind = () => { const three = cam.mode === '3d'; $('#compass').hidden = false; $('#tomap').classList.toggle('on', !three); bar(); };
 
 // ---- What is under the cursor ----
 const polyOf = sel => { const w = game.world, p = sel?.field ? w.fields[sel.field] : sel?.building ? w.plots[w.buildings[sel.building]?.plot] : sel?.plot ? w.plots[sel.plot] : sel?.firm ? w.plots[w.buildings[w.firms[sel.firm]?.building]?.plot] : null; return p || null; };
@@ -102,6 +102,7 @@ function drawOver() {
   const line = (P, col, wide, dash = []) => { if (!trace(P)) return; octx.setLineDash(dash); octx.lineJoin = 'round'; octx.strokeStyle = 'rgba(30, 22, 10, .55)'; octx.lineWidth = wide + 2.5; octx.stroke(); octx.strokeStyle = col; octx.lineWidth = wide; octx.stroke(); }, w = game.world, here = three ? game.place : null;
   const drawn = three && game.life && game.view.stage.movers; // Life shows a building going up in stages, so in 3D it needs no outline
   if (three || cam.ppm > .3) for (const s of w.econ.sites || []) if ((!here || s.place === here) && !(drawn && s.kind === 'building')) for (const id of s.kind === 'building' ? [s.plot] : s.kind === 'streets' ? s.plots : []) if (w.plots[id]) line(w.plots[id].poly, '#f3d9a0', 1.6, [5, 4]);
+  game.layers.over(octx, W, H, three);
   for (const id of game.about || []) if (w.plots[id]) line(w.plots[id].poly, '#fbf5e4', 3); // several places one notice is about
   const h = polyOf(hover), s = polyOf(game.sel); if (h && h !== s) line(h.poly, 'rgba(251, 245, 228, .95)', 1.6); if (s) line(s.poly, '#fbf5e4', 3);
   desk.draw({ c: octx, at, three, here, hover, hoverAt, W, H });
@@ -115,7 +116,8 @@ function frame(now) {
   try {
     timed('camera', () => cam.update(dt)); const moving = cam.dirty; if (cam.dirty) { mapDirty = overDirty = true; cam.dirty = false; }
     if (hoverAt && !cam.grab && now - lastHover > 90 && (game.hoverWas !== hoverAt || moving)) { lastHover = now; game.hoverWas = hoverAt; timed('hover', () => setHover(under(...hoverAt))); }
-    if (cam.mode === '3d') { if (game.view) { game.view.run(game.speed); timed('picture', () => game.view.frame(now)); } if (wasTurn !== cam.view?.cam.turn) { wasTurn = cam.view?.cam.turn; const { right, up } = game.view.basis(); $('#compass :is(g, .rose)').style.transform = `rotate(${Math.atan2(right[1], up[1])}rad)`; } } else if (mapDirty) { mapDirty = false; timed('map', () => map.draw(game.world)); }
+    if (cam.mode === '3d') { if (game.view) { game.view.run(game.speed); timed('picture', () => game.view.frame(now)); } } else if (mapDirty) { mapDirty = false; timed('map', () => map.draw(game.world)); }
+    if (wasTurn !== cam.heading) { wasTurn = cam.heading; $('#compass :is(g, .rose)').style.transform = `rotate(${wasTurn}rad)`; }
     if (overDirty) { overDirty = false; drawOver(); }
     if (game.speed && !document.hidden) { game.part += Math.min(dt, 200) / SPEED[game.speed]; if (game.part >= 1) { game.part = 0; timed('month', month); } else today(); }
   } catch (e) { if (game.problems.at(-1) !== e.stack) problem(e.stack); }
@@ -130,6 +132,7 @@ addEventListener('keydown', e => { if (e.target.closest('input, textarea, select
 addEventListener('keyup', e => cam.key(e.code, false)); addEventListener('resize', () => { mapDirty = overDirty = true; if (cam.mode === 'map') { cam.want.ppm = Math.max(cam.want.ppm, cam.fit()); cam.hold(); } game.view?.wake(); news(); });
 
 const desk = game.desk = new Desk({ game, sheets: paper, select, jump, changed, adopt, notice, problem, paperwork, stir: () => { overDirty = true; }, optional });
+game.layers = new Layers(game, { names: fetch('/layers').then(r => r.ok ? r.json() : null), sheets: paper, stir: () => { mapDirty = overDirty = true; }, problem });
 let parts; async function mountPanels(w) { parts ||= Promise.all([optional('../trade/web-panel.mjs'), optional('../trade/offer-panel.mjs'), optional('../trade/offers.mjs')]); const [web, offer, offers] = await parts; game.due = offers?.due; game.letters = offers?.letters; const onJump = o => { desk.close(); jump(o); }, onClose = () => { desk.lit(); news(); }, onSheet = out => pace.sheet(out), onLead = go => { desk.close(); jumpTo(go); }; try { if (web && !game.goods) game.goods = web.mount($('#goods'), { world: w, paper: paper?.goods, onJump, onClose, onOffer: id => desk.open('offers', id) }); } catch (e) { problem('Goods panel: ' + e.stack); } try { if (offer && !game.offers) game.offers = offer.mount($('#offers'), { world: w, paper: paper?.offers, onJump, onClose, onSheet, onLead, onChange: m => { if (m?.text && !(m.kind === 'refused' && $('#offers').classList.contains('lying'))) notice(m.text); changed(); }, onGood: g => desk.open('goods', g) }); } catch (e) { problem('Offers panel: ' + e.stack); } game.goods?.update(w); game.offers?.update(w); bar(); paper?.ahead(w, desk); }
 
 // ---- Begin ---- in start/index.mjs: the start page, or straight into a place with ?go=marrable. Saving by itself is in start/keep.mjs

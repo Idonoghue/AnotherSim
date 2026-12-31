@@ -1,0 +1,9 @@
+/* The layers' buttons and legend: a slip from the drawing office under the name of the place. On the plain page it is a sheet like the others there */
+#layers { position: fixed; left: 18px; top: 72px; z-index: 0; width: max-content; padding: 3px 5px; background: #f1e7ce; border: 1px solid #4a3c2a; color: #33291d; font: 15px/1.3 "Old Standard", "Iowan Old Style", Georgia, serif; box-shadow: 0 1px 2px rgba(30, 22, 10, .35), 0 4px 12px rgba(30, 22, 10, .28); }
+#layers::before { content: ''; position: absolute; inset: 2px; border: 1px solid rgba(74, 60, 42, .45); pointer-events: none; }
+.paper #layers { left: 20px; top: 62px; }
+#layers .row { display: flex; } #layers .row button { padding: 4px 11px 4px; border: 0; background: none; font: 400 15.5px/1.2 "Old Standard", Georgia, serif; color: inherit; cursor: pointer; } #layers .row button + button { border-left: 1px solid rgba(74, 60, 42, .35); }
+#layers .row button:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } #layers .row button[aria-pressed=true] { font-weight: 700; box-shadow: inset 0 -2px 0 #33291d; } #layers button:focus-visible { outline: 2px solid #27578f; outline-offset: -2px; }
+#layers dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 18px; margin: 5px 0 0; padding: 7px 11px 6px; border-top: 1px solid rgba(74, 60, 42, .5); } #layers dt { display: flex; align-items: center; gap: 9px; } #layers dt canvas { flex: none; display: block; } #layers dd { margin: 0; text-align: right; font-variant-numeric: lining-nums tabular-nums; } #layers dd.unit { font-style: italic; font-size: 13.5px; line-height: 1; } #layers dt.unit { height: 0; }
+body:has(.lying:not(.ahead):not([hidden])) #layers { display: none; }
+@media (max-width: 700px) { #layers .row button { padding: 4px 7px; font-size: 14px; } }
