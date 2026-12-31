@@ -185,6 +185,8 @@ Every step leaves a game that plays, and a gate decides whether the next one beg
 
 **Step 3 begins with what a house looks like.** Today that is worked out anew each time it is drawn. First it is written on every building, those of the first day and of old saves included, by the function that draws it now. The pictures stay the same to the triangle, the recorded world gets one more field. Only then may a pack with other years be loaded, or houses that have stood for years would change. Second, the one way of choosing takes the place of the five there are: style, sign, surface, the landlords' choice, and what joins a row. Freezing and timelines come along at no cost, since an ordinary game has no table for them. Cutting off trade waits for step 4.
 
+What eleven test mods found missing stands in `experiments/prototype/contracts/README.md`, in order of weight: "Step 3 has to bring" and "Step 4 has to bring".
+
 Steps 1 and 2 don't depend on play and can follow straight after 0. The contracts for letters, offers and building wait until you've played again.
 
 ## What could go wrong

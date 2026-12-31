@@ -99,12 +99,15 @@ export async function check(dirs, { base, quick, folder, from, years = 10 }) {
     const t = spawnSync(
       process.execPath,
       [path.join(import.meta.dirname, '..', 'types.mjs'), '--only', path.resolve(d)],
-      { encoding: 'utf8' },
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }, // what npm says goes past, on the first run
     );
     if (t.status === 0) ok(together ? `types of ${path.basename(d)}` : 'types');
     else if (/all keep|wrong/.test(t.stdout))
       for (const l of t.stdout.trim().split('\n').slice(0, -1)) l.startsWith(' ') ? plain(l) : no(l);
-    else see(`the types could not be checked: ${(t.stderr || t.stdout).trim().split('\n').at(-1)}`);
+    else
+      see(
+        `the types could not be checked. What stands above, or here, says why: ${t.stdout.trim().split('\n').at(-1)}`,
+      );
   }
 
   // ---- 3. Beside the other packs
