@@ -253,7 +253,7 @@ export async function check(dirs, { base, quick, folder }) {
           plain(`${lost ? `Before it shut in game ${i + 1}` : 'In its last year in game 1'} ${reckoned(q, F[i])}`);
       if (lost)
         plain(
-          'What Outside asks and pays for a tonne leaves a works about a seventh of its price. Cheaper goods where it stands, less work, a larger sale or a dearer thing help. "plant" decides what repairs cost',
+          'Whatever a trade leaves on paper, duty, office and waste take all but about a seventh of the price. What helps is cheaper goods where it stands, less work in a tonne, a larger sale, or less "plant" to repair',
         );
     }
     if (together)
