@@ -5,27 +5,60 @@
   "needs": { "base": "1" },
 
   "goods": {
-    "petrol": { "from": 1905, "price": 12, "travels": "light", "bought": 0.05 },
-    "motors": { "from": 1908, "price": 190, "travels": "light", "bought": 0.003 },
-    "wireless": { "from": 1923, "price": 800, "travels": "light", "bought": 0.0004 }
+    "petrol": { "price": 12, "travels": "light", "years": { "from": 1905 }, "bought": { "1905": 0, "1930": 0.05 } },
+    "motors": {
+      "price": { "1908": 420, "1930": 190 },
+      "travels": "light",
+      "years": { "from": 1908, "usual": 1925 },
+      "bought": { "1908": 0, "1930": 0.003 }
+    },
+    "wireless": { "price": 800, "travels": "light", "years": { "from": 1923 }, "bought": 0.0004 }
   },
   "trades": {
     "motor works": {
-      "from": 1908,
+      "years": { "from": 1908, "usual": 1920 },
       "makes": "motors",
       "uses": { "steel": 0.9, "castings": 0.25, "glass": 0.03, "leather": 0.01, "coal": 0.6 },
-      "work": 11,
+      "work": { "1908": 30, "1930": 11, "1950": 6 },
       "hands": 140,
       "kit": "motor works"
     }
   },
   "kits": {
-    "motor works": { "like": "foundry", "from": 1908 },
+    "motor works": { "like": "foundry", "years": { "from": 1908, "usual": 1920 } },
     "council houses": {
       "like": "terrace",
-      "from": 1919,
+      "years": { "from": 1919, "usual": 1924, "fading": 1955, "until": 1975 },
       "homes": { "each": 6.5 },
-      "cost": { "work": 60, "brick": 95, "other": 210 }
+      "cost": { "work": 60, "brick": 95, "other": 210 },
+      "styles": {
+        "council": {
+          "like": "plain",
+          "numbers": {
+            "hex": ["#9c5a44", "#a4664c", "#94523f"],
+            "floors": [2],
+            "set": 5.5,
+            "deep": 7.2,
+            "pitch": [0.85, 0.95],
+            "head": ["flat"],
+            "colour": "one",
+            "mix": 0,
+            "passage": 1,
+            "cope": 0,
+            "back": ["none"],
+            "hood": 1,
+            "care": 0.8
+          }
+        }
+      }
+    }
+  },
+  "forms": {
+    "typed letter": {
+      "for": ["letter"],
+      "years": { "from": 1905, "usual": 1925 },
+      "hand": "typed",
+      "head": "The Administration"
     }
   },
   "regions": {
@@ -82,8 +115,8 @@
         "goods/steel": { "price": 9 },
         "goods/cycles": { "price": 240 },
         "land/grain": { "work": 0.9 },
-        "trades/cartwright": { "until": 1928 },
-        "kits/villa": { "until": 1914 }
+        "trades/cartwright": { "years": { "fading": 1912, "until": 1928 } },
+        "kits/villa": { "years": { "fading": 1905, "until": 1914 } }
       }
     }
   }

@@ -5,6 +5,7 @@
 // All points are [x, y] in metres from the south-west corner, x east, y north.
 import type { Changes } from './pack';
 import type { Owner } from './goods';
+import type { TimeAtStart } from './time';
 import type { Id, Road } from './world';
 
 export interface Region {
@@ -57,6 +58,8 @@ export interface Scenario {
   /** An ordinary month's pay, and interest Outside, per cent. */
   wage: number;
   bank: number;
+  /** A world that stands still at a year, or is behind: time.d.ts. */
+  time?: TimeAtStart;
   /** What the player begins with. */
   us: { cash: number; debt: number };
   /** Who is here on the first day, besides whoever a mod brings. */

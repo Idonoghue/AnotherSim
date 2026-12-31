@@ -38,6 +38,11 @@ export interface World {
   /** What changed, in order. The picture follows it. Ids are never used twice, and nothing is taken out. */
   log: Change[];
   econ: Econ;
+  /** Where the state of the art has parted from the calendar, which timeline it is on, and what can't be had. Left
+   *  out: nowhere, history, nothing. */
+  time?: import('./time').Time;
+  /** The Administration's own things and habits, each with the day it was made: the paper, the clerk's hand, a form. */
+  office?: Table<import('./time').Made>;
   /** Letters and bargains: see play.d.ts. */
   trade?: import('./play').Post;
   /** Since when something has been so, and whether it has been told: the game's own notes about events. */
@@ -88,7 +93,10 @@ export interface Road {
   mode: 'track' | 'marsh' | 'road' | 'metalled' | 'rail';
   /** 0 sound, 1 mud. */
   wear: number;
+  /** What it is laid with, since when, and how much of it has been mended since: at 1 all of it has been laid anew. */
   surface: string;
+  made?: import('./time').Made;
+  mended?: number;
   pts: Point[];
   shut?: boolean;
 }
@@ -100,6 +108,7 @@ export interface Street extends MayGo {
   walk: number;
   surface: string;
   wear: number;
+  made?: import('./time').Made;
   pts: number[][];
   name?: string;
   road?: Id;
@@ -136,6 +145,8 @@ export interface Building extends MayGo {
   seed: number;
   built: number;
   style?: string;
+  /** The day it was made, whole and by part. Left out in older games: all of it in the year `built`. */
+  made?: import('./time').Parts;
   state: State;
   owner: Id;
   use: Use;
@@ -216,8 +227,9 @@ export interface Firm {
   out: number;
   hands: number;
   open: boolean;
-  /** Pounds of buildings and machines. */
+  /** Pounds of buildings and machines, and when the machines were made. */
   plant?: number;
+  made?: import('./time').Made;
   stock: Goods;
   /** What a tonne takes of each good, and how many months of work. */
   use: Goods;

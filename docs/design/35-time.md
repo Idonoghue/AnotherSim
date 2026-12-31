@@ -2,7 +2,7 @@
 
 The user's rule, 31 December 2026: **everything in the game changes with time by default**, and nothing pops. Roads, buildings, goods, works, businesses, the paper on the desk and the words on it all move on, each when it is renewed. Mods plug into that. The advance can be frozen at a year. Great catastrophes may slow it, stop it or turn it another way.
 
-**Status:** direction from the user, form proposed. It goes with [33](33-rearchitecture.md) and [34](34-modding.md), and keeps to what [06](06-eras-and-art.md#history-as-a-price) and [10](10-the-long-game.md) say about technology.
+**Status:** direction from the user. The form is written down in `contracts/time.d.ts` and tried in `core/time.mjs`, on two small mods, tar roads and a great break. The running game doesn't use it yet. What the trial changed on this page stands [at the end](#what-the-trial-changed). It goes with [33](33-rearchitecture.md) and [34](34-modding.md), and keeps to what [06](06-eras-and-art.md#history-as-a-price) and [10](10-the-long-game.md) say about technology.
 
 ## Four things kept apart
 
@@ -15,7 +15,7 @@ One date can't do it. A frozen world still has birthdays, and after a collapse t
 | **What can be had** | Whether the parts, goods and skills are there today | Whatever needs them, to be made and to go on working |
 | **A thing's own date** | The state of the art on the day it was made | How it looks and what it can do, for as long as it stands |
 
-The state of the art is kept by strand, because they don't move together: building, streets, transport, works, goods, paper, speech. A mod may add one. Each has a place (`at: 1912.4`), a pace (1 is the calendar's) and the timeline it is on, explained below.
+The state of the art is kept by strand, because they don't move together: building, streets, transport, works, goods, paper, speech, and events, for what happens in the world. A mod may add one. Only what a strand has lost against the calendar is written down. A game in which nothing is frozen or broken has no table for time at all.
 
 ## How a thing changes
 
@@ -23,7 +23,7 @@ The state of the art is kept by strand, because they don't move together: buildi
 
 | Thing | Renewed when |
 |---|---|
-| Road, street, lamp | It is worn out, or the Administration orders it |
+| Road, street, lamp | As much has been mended as there is of it, or the Administration orders it. The road men come round in six to nine years |
 | Roof, windows, paint, sign | Each after its own life, or when the building changes hands |
 | Building | It is pulled down and built again |
 | Machines and trades | The owner invests. An old works goes on beside a new one until it can't pay |
@@ -33,6 +33,8 @@ The state of the art is kept by strand, because they don't move together: buildi
 
 A row that has to match its neighbours goes on matching them.
 
+**What it looks like is chosen once, on the day it is made, and written down.** Worked out again later, a new mod or a year gone by would change houses that have stood for years.
+
 ## What a pack writes
 
 **A window with soft ends**, for anything that can be chosen: a building, surface, good, trade, form or wording.
@@ -41,15 +43,15 @@ A row that has to match its neighbours goes on matching them.
 "years": { "from": 1908, "usual": 1920, "fading": 1955, "until": 1970 }
 ```
 
-From 1908 it can be chosen, seldom at first. From 1920 it is as likely as it gets, from 1955 less so, and after 1970 nobody makes it new. What stands goes on standing. `from` alone is enough.
+From 1908 it can be chosen, seldom at first. From 1920 it is as likely as it gets, from 1955 less so, and after 1970 nobody makes it new, unless nothing later can be had. What stands goes on standing. `from` alone is enough: then it is usual after twelve years. With `until` alone it fades for fifteen years before.
 
 - **A number may be a curve** instead: a price, the work in a tonne, how much people buy: `{ "1904": 11, "1925": 6 }`.
-- **`needs`** names what has to be to hand: `["electricity"]`. If it fails, the thing stops working, and nobody chooses it new.
+- **`needs`** names goods that have to be to hand: `["glass", "planks"]`. What a thing uses it needs anyway. If one fails, the thing stops working, and nobody chooses it new.
 - **An event** has a window too, a chance a month that may be a curve, and a trigger of its own if it wants one. It goes by the state of the art. The few that belong to a date in history say so: `"by": "calendar"`.
 
 ## Freezing
 
-A setting or a scenario holds the state of the art at a year, for the whole world or for one strand. The calendar goes on: people age, things wear out and are renewed, and all that is new looks like 1912. After a lifetime everything does. Let go again, it moves on from 1912 and doesn't jump.
+A setting or a scenario holds the state of the art at a year, for the whole world or for one strand. The calendar goes on: people age, things wear out and are renewed, and all that is new looks like 1912. After a lifetime everything does. Let go again, it moves on from 1912 and doesn't jump. Whoever froze it lets it go: a player's freeze and a catastrophe don't undo each other.
 
 ## When the world breaks
 
@@ -60,6 +62,8 @@ Three levers, and an event may use any of them:
 3. **Another timeline.** The world goes on, but elsewhere: see the next section.
 
 The base game uses the first two. A timeline may come with any mod.
+
+**Today's economy can't stand the second one yet.** Played for real, with all trade cut off for nine years, the region goes from 4,300 people to under 500. They leave for an Outside that pays as well as ever, although it has broken down too. When trade returns, half of them come back. So a break has to say as well where people can go and what is paid there. That belongs to step 4, when the month is taken apart.
 
 ## Timelines
 
@@ -77,8 +81,8 @@ The user's idea, 31 December: a mod or a scenario can define **a timeline of its
 
 - **History is a timeline like any other.** It is the one the base pack brings, and gets nothing that others don't have.
 - **A game is on one timeline at a time.** A hard rule, the user's. There is never a mixture.
-- **An event that diverts names the timelines it may divert from**, `"parents": ["history"]`, and must. It can't happen on any other. So a second one comes about only if the timeline the game is on by then is among its parents. That settles what two mods do that don't know of each other, and lets one build on another's on purpose. A timeline may lead back to the one it left in the same way, at the year it left or a later one.
-- **It matters when it happens.** Diverted in 1912 or in 1960, the same timeline begins with different things in hand. An entry may ask for that: `"after": { "history": 1935 }`.
+- **An event that diverts names the timelines it may divert from**, `"parents": ["history"]`, and must. It can't happen on any other. So a second one comes about only if the timeline the game is on by then is among its parents. That settles what two mods do that don't know of each other, and lets one build on another's on purpose. A timeline may lead back to the one it left in the same way, by an event of its own, at the year it left or a later one. What was learnt on the way round goes out within fifteen years.
+- **It matters when it happens.** Diverted in 1912 or in 1960, the same timeline begins with different things in hand. An entry may ask for that: `"known": { "history": 1925 }`, houses made of old motor bodies, only where there were motors.
 - **Nothing pops here either.** On the day of the fork not one house looks different. The new course shows as things are renewed, and in what people write.
 - **Mods that don't know of each other.** An entry belongs to history unless it says otherwise, so it carries over like the rest of history. One that fits any course says `"timeline": "any"`.
 - **Freezing and pace** work on every timeline alike.
@@ -86,17 +90,19 @@ The user's idea, 31 December: a mod or a scenario can define **a timeline of its
 ## What has to hold
 
 - **There is always something to choose.** For every job (a home, a shop, a road surface, a lamp, a form) some entry fits in every year, on every timeline and with trade cut off. The check plays the years through and names the gaps. If one opens in a game, the last thing that fitted goes on, and the game says so.
-- **Nothing pops.** The check compares each month with the last. A thing may change only if it was renewed.
+- **Nothing pops.** A thing may change only if it was renewed. The check looks where that could go wrong: at drawings, which aren't told today's year, and at the real month, in which no step may turn a house into another.
 - **Chance comes from the seed**, so the same game takes the same turn.
 - **Styles are data.** The laptop's graphics card pays seconds for every new case in a shader. A new surface or roof is a set of numbers and patterns for the shader there is, not another branch in it.
 
 ## Where today's game stands
 
 - Everything is 1904, for good. Goods, prices and hands are one table for one year.
-- `raise()` hands each kit today's year beside the year it was built. A kit that draws by today's year would pop.
+- `raise()` hands each kit today's year beside the year it was built. Tried on all 17 from 1904 to 1960: none draws by it, only by how long the house has stood. What would pop is the style, which is worked out anew each time a house is drawn.
+- The styles end with 1904. After 1907 every new terrace has bays, and after 1918 every new cottage is of corrugated iron.
+- A road is mended for ever and never laid anew. What the road men put back comes to a whole road in six to nine years, so that is when it changes.
 - `sim/acts.mjs` writes the surface of a new road down as setts or gravel, whatever the year.
 - A building is mended whole and has one date. Roof, windows and sign have none of their own.
-- Materials, surfaces, crops and signs have no registry yet. This rule needs one.
+- Surfaces, materials, signs, lamps and forms have a registry in the trial pack now. Crops have none. What a shader can't do from them stands in `contracts/README.md`.
 
 ## What all those assets weigh
 
@@ -117,6 +123,19 @@ What does grow, and what to do about it:
 - **Graphics memory** goes by what is in sight, not by what there is to choose from.
 - **Shaders.** Here it does bite. A new kind of surface as a new case costs seconds at every start on the laptop. So surfaces are data for a few general shaders.
 - **Files that can't be worked out:** typefaces, some 60 kB each, and sound, if it is recorded. A pack that brings pictures or models of its own is as heavy as they are. It may, and the check says how heavy.
-- **Making them well.** This is the true cost. Each kind has to be drawn up, looked at beside its neighbours and mended. So kinds come in families that share walls, roofs, windows and yards, and a decade is first of all another set of numbers for a family, and only then a new shape.
+- **Making them well.** This is the true cost. Each kind has to be drawn up, looked at beside its neighbours and mended. So kinds come in families that share walls, roofs, windows and yards, and a decade is first of all another set of numbers for a family, and only then a new shape. Tried: the council houses of Skelder Vale are our terrace with a dozen numbers changed: two storeys, front gardens, a steeper roof. The five test mods weigh between 0.4 and 2.6 kB each.
 
 **It is mostly content.** The mechanism is a small part. Every decade wants its own houses, shops, vehicles, forms and words. So: the mechanism goes into step 3 and the base pack stays open-ended, which plays exactly like today. Then the content comes strand by strand. For the demo, which ends with 1913, the change from horse to first motor and from gas to first electric light is enough.
+
+## What the trial changed
+
+| Here it said | Now | Because |
+|---|---|---|
+| Each strand has a place, a pace and a timeline | One timeline for the game; for a strand only the months it has lost | One value can't disagree with itself, and an ordinary game needs nothing |
+| After `until` nobody makes it new | Unless nothing later can be had. Then what was given up last comes back | Otherwise a break leaves roads that can't be laid. It is supply that is lost, not knowledge |
+| `after: { history: 1935 }` | `known` | Events and steps have an `after` already, which means something else |
+| A road is renewed when worn out | When as much has been mended as there is of it | No road ever wears out today: it is mended each month |
+| `needs: ["electricity"]` | Goods only | There is no good called electricity. When there is, it works |
+| The check compares each month with the last | It looks at drawings and at the real month | In a quick play nothing but a renewal writes a look, so the comparison could never fail |
+| | A mod's entries each throw for themselves, those of the base game share one throw | So a new mod changes only what turns to its own, and a road that has gone over to tar doesn't go back |
+| | Who goes by the money takes the best of what is on offer; everybody else goes by what is usual | Landlords do so today |

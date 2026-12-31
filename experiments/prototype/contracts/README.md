@@ -17,6 +17,7 @@ Types, and nothing that runs. Start with `index.d.ts`; each file says at its hea
 | `words` | Sentences, names, formats | languages and voices |
 | `game` | What code is handed: the public door | |
 | `pack`, `save` | Order, changes, faults, missing mods | `core`, hosts |
+| `time` | Years, timelines, freezing, what is chosen when; surfaces, materials, signs, lamps, forms | the content of other decades |
 | `play` | **Provisional**: letters, offers, building | nobody yet |
 
 ## The 170 exceptions in `tools/parts-exceptions.mjs`
@@ -36,7 +37,7 @@ Read one by one, by what each really imports. **88 go with a contract, 82 don't.
 | Stays | How many | What it wants |
 |---|---|---|
 | Offers, clauses, Garside, answers, notices, building with its sketch | 38 | Play has to decide first. The offer sheet alone is 9 |
-| Materials, crops, signs, how a surface looks | 27 | A registry for them. No mod and no piece needed one, so none was written |
+| Materials, crops, signs, how a surface looks | 27 | Surfaces, materials and signs have a registry now, for the sake of time. Most of these files ask for the shader's own numbers though, and that is a matter for `picture`. Crops have none |
 | Plans that rules and drawings share | 5 | A third part of a kit between card and drawing: the market's pitches, how a farmyard lies, the station's rail |
 | What the trade sheets reckon | 4 | The rules writing the web of goods into the world, or a quote for it |
 | Hosts | 4 | A contract for files, saves and the server. Step 6 |
@@ -44,9 +45,19 @@ Read one by one, by what each really imports. **88 go with a contract, 82 don't.
 
 So step 4 can't end with an empty list on these contracts alone.
 
+## What the shaders can't do from data
+
+The registries of surfaces, materials, signs and lamps feed tables that the shaders have. No branch was added. So a mod can bring another colour, size or mixture of what is there, and not more:
+
+- **Surfaces.** The length of the table is written as the number 11 in `../buildings/ground-gl.mjs`, for three tables. It has to come from the registry before a twelfth can be drawn. The number of a surface has four bits, so sixteen is the end, and fourteen for a footway. Tracks and verges are known by their numbers, 9 and 10. There are three kerbs.
+- **Patterns.** Nothing but the fourteen there are (`node tools/mod.mjs list fields surfaces`). Asphalt with white lines, tramlines and joints in concrete would be new ones.
+- **Materials.** 39 kinds with colours and settings. Pantiles, pebbledash and curtain walls would be new ones. A house's walls and roof are numbers of its style and not entries, so a roof can't be renewed by itself yet.
+- **Signs.** 49 at most, three lines of twelve letters, one alphabet, painted. Enamel, neon and hoardings would be new.
+- **Lamps.** One kind for the whole region, compiled into the shader of `view/night.mjs`. Gas and electric light side by side need a table there.
+
 ## Left out, since none of the pieces and mods needed it
 
-Clauses, new reasons to write, new habits of owners, answers to our offers. Registries for materials, crops, signs and things on the land. Events that do something (a step does). `chart` over anything but time. Sheets about anything but a town. Changes by arithmetic ("a tenth more"). Mods that load only if another is there. A script that mends a mod's own table after an update. Hooks in every frame, sound, buttons, windows. A page for a mod's act.
+Clauses, new reasons to write, new habits of owners, answers to our offers. Registries for crops and things on the land. Events that do anything but to time (a step does). `chart` over anything but time. Sheets about anything but a town. Changes by arithmetic ("a tenth more"). Mods that load only if another is there. A script that mends a mod's own table after an update. Hooks in every frame, sound, buttons, windows. A page for a mod's act.
 
 ## Where the code of today fits badly, worst first
 
@@ -59,4 +70,5 @@ Clauses, new reasons to write, new habits of owners, answers to our offers. Regi
 7. **Orchards are drawn, and grow corn in the books.** The 66 orchards of the region count as ploughland. Fruit exists only as money that a farmer is paid.
 8. **Lists that nobody can get at**: what people buy, how prices follow the times, the owners' ages, the old works' hands. They are written down twice now, and the test holds the copies together.
 9. **The pumps in the towns are only in the picture.** The world doesn't know them, so no mod can ask how far one is.
-10. A chart has years along its foot and nothing else, and place ids can't have a dash, because roads are taken apart at it.
+10. **The Outside can't be cut off.** Freight, loans and people go on as if nothing had happened: see [35](../../../docs/design/35-time.md#when-the-world-breaks).
+11. A chart has years along its foot and nothing else, and place ids can't have a dash, because roads are taken apart at it.

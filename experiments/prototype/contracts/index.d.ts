@@ -3,6 +3,7 @@
 //   /** @type {import('../../../contracts').Layer} */
 // Checked by `node tools/types.mjs`. A contract changes in a commit of its own, with the three mods in mods/ passing.
 export * from './pack';
+export * from './time';
 export * from './goods';
 export * from './kit';
 export * from './place';

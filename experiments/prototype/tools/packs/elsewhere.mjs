@@ -209,7 +209,8 @@ if (!raw) {
 const took = (performance.now() - t0) / 1000;
 
 const { read } = await import('./read.mjs');
-const { load, inYear } = await import('../../core/packs.mjs');
+const { load } = await import('../../core/packs.mjs');
+const { inYear, at: on } = await import('../../core/time.mjs');
 const { start, month: next, BASKET, OLD } = await import('../../sim/index.mjs');
 const { allMoney } = await import('../../sim/money.mjs');
 const { GOODS, WAYS, GUESS, EATS, LAND } = await import('../../../../docs/design/models/goods-1900.mjs');
@@ -222,21 +223,22 @@ const goods = inYear(G.goods, year);
 const trades = inYear(G.trades, year);
 for (const g in GOODS) if (!goods[g]) delete GOODS[g];
 for (const [g, e] of Object.entries(goods)) {
-  GOODS[g] = [e.price, e.travels];
-  if (e.bought && !BASKET.includes(g) && g.includes(':')) [EATS[g]] = [e.bought, BASKET.push(g)];
+  GOODS[g] = [on(e.price, year), e.travels];
+  if (on(e.bought, year) && !BASKET.includes(g) && g.includes(':')) [EATS[g]] = [on(e.bought, year), BASKET.push(g)];
 }
 const worth = o => Object.entries(o || {}).reduce((s, [g, q]) => s + q * GOODS[g][0], 0);
 for (const t in WAYS) if (!trades[t]) delete WAYS[t];
 for (const [id, t] of Object.entries(trades)) {
   if (t.digs) continue;
   WAYS[id] = [t.makes, t.uses || {}, t.also || {}];
-  GUESS[id] = [(t.work * 5.4) / (GOODS[t.makes][0] + worth(t.also)), t.hands];
+  GUESS[id] = [(on(t.work, year) * 5.4) / (GOODS[t.makes][0] + worth(t.also)), on(t.hands, year)];
 }
-for (const [id, l] of Object.entries(G.land)) if (LAND[id]) LAND[id] = [l.tonnes, l.work];
+for (const [id, l] of Object.entries(G.land)) if (LAND[id]) LAND[id] = [on(l.tonnes, year), on(l.work, year)];
 for (const k in OLD) delete OLD[k];
 for (const f of Object.values(raw.firms)) {
   const { trade, size } = G.scenarios[`${pack.id}:${name}`].owners[f.id].works;
-  Object.assign(f, { way: trade, size: size ?? trades[trade].hands / trades[trade].work });
+  const t = G.trades[trade]; // it goes on, even if nobody would begin one now
+  Object.assign(f, { way: trade, size: size ?? on(t.hands, year) / on(t.work, year) });
 }
 const w = start(JSON.parse(J(raw)));
 const first = Rec.totals(w).people;

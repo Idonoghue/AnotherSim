@@ -1,0 +1,27 @@
+{
+  "say": {
+    "break": "Nothing has come from Outside this month, and the railway takes no goods. It is not known for how long",
+    "taken-up-again": "Goods and letters come from Outside as they used to, and the old catalogues are being asked for",
+    "fever": "There is fever in several houses, and the doctor asks that nobody visit",
+    "barter": [
+      { "say": "In the markets goods are given for goods, and no money changes hands" },
+      {
+        "say": "Swapping in the markets. No coin about",
+        "timeline": "salvage",
+        "years": { "from": 10, "usual": 14 }
+      }
+    ],
+    "harvest.poor": [
+      {
+        "say": "Thin harvest. {harvest:hundred} of a fair one",
+        "timeline": "salvage",
+        "years": { "from": 10, "usual": 20 }
+      },
+      {
+        "say": "Thin year. Eat last year's first",
+        "timeline": "salvage",
+        "years": { "from": 25, "usual": 35 }
+      }
+    ]
+  }
+}
