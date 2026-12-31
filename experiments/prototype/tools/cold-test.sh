@@ -1,7 +1,8 @@
 #!/bin/bash
 # Tests an unpacked copy as somebody would find it: one line each here, the rest in the log folder.
 #   bash cold-test.sh <unpacked prototype folder> <log folder> quick|browser        Mac and Linux
-TOOLS=$(cd "$(dirname "$0")" && pwd); COLD=$(cd "$1" && pwd) || exit 1; mkdir -p "$2"; LOG=$(cd "$2" && pwd); cd "$COLD" || exit 1
+# GPU=<path to another checkout's gpu.mjs> shares that one's lock, when several checkouts are at work
+TOOLS=$(cd "$(dirname "$0")" && pwd); GPU=${GPU:-$TOOLS/../gpu.mjs}; COLD=$(cd "$1" && pwd) || exit 1; mkdir -p "$2"; LOG=$(cd "$2" && pwd); cd "$COLD" || exit 1
 one() { local name=$1; shift; "$@" > "$LOG/$name.log" 2>&1; local r=$?; echo "$name: exit $r | $(grep -v '^$' "$LOG/$name.log" | tail -1 | cut -c1-200)"; }
 if [ "$3" = quick ]; then
   one ready node "$TOOLS/ready-check.mjs" "$COLD"
@@ -12,6 +13,6 @@ if [ "$3" = quick ]; then
   one join node life/check-join.mjs
   one flat node kits/flat-check.mjs
 else # the graphics lock is the one of the folder these tools are in, so that everybody shares it
-  for t in play act days paper ways panels hard works travel years; do one "$t" node "$TOOLS/../gpu.mjs" node "page/test-$t.mjs"; done
-  for t in build life works; do one "life-$t" node "$TOOLS/../gpu.mjs" node "life/test-$t.mjs"; done
+  for t in start play act days letters build layers paper ways panels hard works travel years; do one "$t" node "$GPU" node "page/test-$t.mjs"; done
+  for t in build life works; do one "life-$t" node "$GPU" node "life/test-$t.mjs"; done
 fi

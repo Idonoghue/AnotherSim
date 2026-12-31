@@ -16,4 +16,6 @@ body:not(.paper) #start .column > :is(.bundle, .new, .office, .note), body:not(.
 /* The server is gone */
 #away { position: fixed; z-index: 8; top: 64px; left: 16px; width: min(430px, 60vw); } #away p { margin: 0 0 7px; } #away code { display: block; overflow-wrap: anywhere; font: 14.5px/1.4 "Cutive Mono", "Courier New", monospace; user-select: all; } #away button { text-decoration: underline; } #away aside { padding: 14px 24px 15px; background: var(--paper); border: 1px solid var(--ink); box-shadow: var(--lift); }
 .paper #away aside { background: none; border: 0; box-shadow: none; padding: 16px 28px 17px 24px; font: 15px/1.38 var(--type); color: var(--print); --how: print; --dye: soot; } .paper #away code { --how: none; color: #2b2540 !important; } /* the inkwell can't break a long path, and this has to be copied */ .paper #away button { font: italic 15px/1.3 var(--type); color: var(--print); }
+/* Beside the layers' buttons, which stay of use over the map */
+@media (min-width: 900px) { body:not(.starting) #away { left: 340px; } }
 body.starting #away { top: 26px; }

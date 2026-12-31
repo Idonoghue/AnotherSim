@@ -2,7 +2,7 @@
 //   node ../gpu.mjs node test-layers.mjs [quick]     Pictures: out/layers-*.png
 import { spawn } from 'node:child_process'; import path from 'node:path'; import { drive, nap } from './drive.mjs';
 const PORT = 1930, srv = spawn(process.execPath, [path.join(import.meta.dirname, 'serve.mjs'), '--trial', '--port', String(PORT), '--keep'], { stdio: 'ignore' }); process.on('exit', () => srv.kill()); await nap(900); let bad = 0; const ok = (what, yes, more = '') => { if (!yes) bad++; console.log(yes ? 'ok   ' : 'WRONG', what, more); }, quick = process.argv.includes('quick');
-const d = await drive(`http://127.0.0.1:${PORT}/`, { limit: 330, quiet: true });
+const d = await drive(`http://127.0.0.1:${PORT}/?go=marrable`, { limit: 330, quiet: true });
 // The record, counted here once more and not through the layers. place: only there
 const TRUE = place => { const w = game.world, here = o => o.gone == null && (!place || o.place === place), P = Object.values(w.plots).filter(here), B = Object.values(w.buildings).filter(here), sum = (L, f) => L.reduce((s, x) => s + f(x), 0), F = Object.values(w.firms).filter(f => !place || f.place === place), len = L => sum(L.slice(1).map((p, i) => Math.hypot(p[0] - L[i][0], p[1] - L[i][1])), x => x) / 1609.34, wear = [...Object.values(w.roads).filter(r => r.mode !== 'rail' && (!place || r.a === place || r.b === place)).map(r => [r.wear, r.km * .62137]), ...Object.values(w.streets).filter(s => here(s) && !s.road).map(s => [s.wear, len(s.pts)])], ways = (a, b) => sum(wear.filter(q => q[0] >= a && q[0] < b), q => q[1]);
   const want = f => Math.max(f.hands, f.wanted * f.work) + (f.office || 0), has = f => f.hands + (f.office || 0), short = f => f.open && Math.round(has(f)) < Math.round(want(f)) * .97 - .5;
