@@ -9,7 +9,7 @@
 import { viewMat } from '../../buildings/gpu.mjs'; import { dot } from '../../buildings/camera.mjs'; import { LIGHT } from '../../buildings/light.mjs'; import { programs, LAYERS, LAYER } from '../../buildings/orbit-shaders.mjs'; import { SHADE } from '../../buildings/glsl.mjs'; import { WAVES } from '../../buildings/water.mjs'; import { Fx } from '../../buildings/fx-gl.mjs'; import { ALL } from './town.mjs'; import { Night } from './night.mjs'; import { until, rehearse } from './warm.mjs'; import { dressOf } from './season.mjs'; import { Land, programs as lightPrograms, warmLight } from './light.mjs';
 const DAY = LIGHT.day, ZERO = new Uint32Array(4), ONE = new Float32Array([1]), NONE = new Float32Array(4), JITTER = Array.from({ length: 16 }, (_, i) => [.7548776662, .5698402910].map(v => ((i * v + .5) % 1 - .5) * .75)); // as orbit-gl.mjs
 const V = '#version 300 es\nprecision highp float; precision highp int;\n', SCREEN = V + 'void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }';
-export const STROKES = 2.6;
+export const STROKES = 2.6, REST = 30; // REST: frames after such a change until what is left of the old picture can't be seen
 
 // Chimney smoke. Nothing is stepped or stored: each puff works out from the time alone where it is, how big and how thin. A
 // chimney is one instance, its puffs drawn youngest first, because older ones have risen nearer the eye. A stack's smoke
@@ -76,6 +76,11 @@ export class Stage {
     if (old && this.last) { g.blit(old.t, this.hist[1 - this.frames % 2].t, [0, 0, ...from], [0, 0, w, h], undefined, undefined, true); this.steps = Math.min(this.steps, 3); } this.owned = [this.depthT, this.ident, this.z, this.paint, this.strokes, this.rgb, this.raw, this.hist.map(q => [q.t, q.f]), Object.values(this.F)].flat(3); g.free(was);
   }
   reset() { this.last = null; this.steps = 0; }
+  // Something in the scene has changed. Under a still camera the picture goes over to it a little in every frame, whatever it was: a shadow, a colour, a house. At first so evenly that no frame changes by more than one part in `n` of the way, then as always.
+  // A moving camera needs its frames fresh, and what changes under it is eased by itself: the lights in index.mjs, the models in town.mjs.
+  easing = 0; soften(n = 36) { this.easing = Math.max(this.easing, n + REST); }
+  // The next place has taken over: the same land, counted from another corner.
+  move(dx, dy) { if (!this.last) return; const M = [...this.last]; for (let i = 0; i < 4; i++) M[12 + i] += M[i] * dx + M[4 + i] * dy; this.last = M; this.soften(); }
   // now: seconds, going on only while the game's time runs (view.run). Everything that moves by itself reads this and no other clock, so a pause stops it all and play goes on from there.
   now = 0;
   wear = dressOf(5.5); // what the land wears just now: view.sky() sets it
@@ -111,11 +116,12 @@ export class Stage {
   // The camera is still: put what moves over the settled picture again, without drawing the scene.
   breathe() { const { g, w, h, F } = this, gl = g.gl; if (!this.seen || !this.last) return false; this.layers(); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, F.rgb); gl.viewport(0, 0, w, h); g.quad(this.againP, { t: this.hist[1 - this.frames % 2].t }); this.over(); this.out = g.post(this.rgb, w, h, 1, this.L); return true; }
   // cam: { right, up, fwd, ppm, mid } with ppm in pixels of this picture and mid in the place's frame. near: a Light round the camera or null. whole: the Light of the whole place.
-  // over: uniforms that stand in for some of the light sets' own.
-  draw(town, cam, near, whole, sun, detail, over_) {
+  // lights: the uniforms of the two lights and how they are mixed, from index.mjs.
+  draw(town, cam, lights, sun, detail) {
     town.settle(); this.p.finish(); // nothing to do after warm()
-    const { g, p, w, h, F } = this, gl = g.gl, { right, up: vup, fwd, ppm, mid } = cam, view = { u0: dot(right, mid) - w / 2 / ppm, v1: dot(vup, mid) + h / 2 / ppm, w, h }, curr = viewMat(cam, view, mid, 4000), [jx, jy] = JITTER[this.frames % 16]; view.u0 += jx / ppm; view.v1 += jy / ppm; const M = viewMat(cam, view, mid, 4000), org = [(jx - w / 2) / ppm, (jy - h / 2) / ppm, ppm], close = near ? 1 : 0, L = near || whole, maps = { ...L.uniforms(), ...whole.uniforms('2'), ...over_, ...this.lamps(town, cam, w, h), ...this.land.update(town, cam, w, h), close };
+    const { g, p, w, h, F } = this, gl = g.gl, { right, up: vup, fwd, ppm, mid } = cam, view = { u0: dot(right, mid) - w / 2 / ppm, v1: dot(vup, mid) + h / 2 / ppm, w, h }, curr = viewMat(cam, view, mid, 4000), [jx, jy] = JITTER[this.frames % 16]; view.u0 += jx / ppm; view.v1 += jy / ppm; const M = viewMat(cam, view, mid, 4000), org = [(jx - w / 2) / ppm, (jy - h / 2) / ppm, ppm], maps = { ...lights, ...this.lamps(town, cam, w, h), ...this.land.update(town, cam, w, h) };
     gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, F.vis); gl.viewport(0, 0, w, h); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clearBufferuiv(gl.COLOR, 0, ZERO); gl.clearBufferfv(gl.DEPTH, 0, ONE); const work = town.draw(M, ALL, detail, { p: p.fixed, bare: p.bare, look: fwd, mid, still: this.frames % 64, least: 1.1 / ppm, around: [mid[0], mid[1], Math.hypot(w, h / fwd[2]) / (2 * ppm) + 450] });
+    if (this.land.did || town.more) this.soften(); /* new ground, or a model that came or is on its way */ const soften = this.easing > 0 ? Math.max(.92, 1 - 1 / Math.max(1, this.easing - REST)) : 0; if (this.easing) this.easing--;
     gl.disable(gl.DEPTH_TEST); const strokes = ppm > STROKES, over = { ident: this.ident, eye: mid, org, right, vup, fwd, noiseTex: p.noiseTex, lod: Math.max(0, Math.log2(32 / ppm) - .7), spacing: Math.max(.2, 2.6 / ppm), shapesT: p.shapes, ...maps };
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.traced); gl.clearBufferfv(gl.COLOR, 0, NONE); g.quad(p.trace, { ...over, sunward: sun, still: this.frames % 16 });
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.strokes); gl.clearBufferfv(gl.COLOR, 0, NONE); if (strokes) g.quad(p.strokes, { ...over, traced: this.traced });
@@ -133,7 +139,7 @@ export class Stage {
     g.quad(p.litSolid, { ...light, layer: LAYERS.solid });
     if (town.wet(curr)) g.quad(p.litWater, { ...light, layer: LAYERS.water, past: prev.t, lastM: this.last || curr, hasPast: this.last ? 1 : 0 });
     gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
-    this.steps = this.last ? (this.steps || 0) + 1 : 0; this.seen = { town, curr, org, cam: { ...cam, mid: [...mid] }, sun, light: shine, maps }; this.layers(); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, next.f); g.quad(p.resolve, { depthT: this.depthT, ident: this.ident, raw: this.raw, history: prev.t, nowM: curr, lastM: this.last || curr, eye: mid, org, right, vup, fwd, size: [w, h], weight: this.last ? Math.min(.92, this.steps / (this.steps + 1)) : 0 });
+    this.steps = this.last ? (this.steps || 0) + 1 : 0; this.seen = { town, curr, org, cam: { ...cam, mid: [...mid] }, sun, light: shine, maps }; this.layers(); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, next.f); g.quad(p.resolve, { depthT: this.depthT, ident: this.ident, raw: this.raw, history: prev.t, nowM: curr, lastM: this.last || curr, eye: mid, org, right, vup, fwd, size: [w, h], soften: this.last ? soften : 0, weight: this.last ? Math.min(.92, this.steps / (this.steps + 1)) : 0 });
     this.last = curr; this.frames++; this.over(); this.out = g.post(this.rgb, w, h, 1, this.L); return work;
   }
   present(W, H, bare = [.71, .72, .66]) { const g = this.g, gl = g.gl; this.out.t.smooth ||= (gl.bindTexture(gl.TEXTURE_2D, this.out.t.tex), gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR), gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR), true); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.viewport(0, 0, W, H); g.quad(this.show, { t: this.out.t, size: [this.w, this.h], onto: [W, H], bare }); }

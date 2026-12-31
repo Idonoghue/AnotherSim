@@ -42,10 +42,9 @@ export class Quick {
   // The same in strips, for a map that is meant to stay: shadows for the widest views, which run far past any place's own light.
   *build(town, sun, at, R) { const gl = this.g.gl, S = this.size, Z = R * 1.25 + 200, rows = 8; Object.assign(this, { at: [...at], R, sun, leafy: this.g.leafy, sunM: lightMat(sun, at, R, Z, S), sunBias: 1.5 * R / S / Z });
     for (let q = 0; q < rows; q++) { yield 'wide'; const y0 = Math.floor(S * q / rows), y1 = Math.floor(S * (q + 1) / rows); gl.bindFramebuffer(gl.FRAMEBUFFER, this.sunF); gl.viewport(0, 0, S, S); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, S, y1 - y0); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); lean(gl, sun); town.draw(this.sunM, [-1, y0 / S * 2 - 1, 1, y1 / S * 2 - 1], 'far', { around: [at[0], at[1], R + 60] }); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.POLYGON_OFFSET_FILL); } return this; }
-  beyond() { return { sunT2: this.sunT, sunM2: this.sunM, sunBias2: this.sunBias }; } // in place of the whole place's map
-  // In place of both light sets' own.
-  uniforms() { const { sunT, sunM, sunBias } = this; return { sunT, sunM, sunBias, sunT2: sunT, sunM2: sunM, sunBias2: sunBias }; }
-  dispose() { this.g.free(this.sunF, this.sunT); }
+  // Its sunT, sunM and sunBias stand in for those of a light set: see lights() in index.mjs.
+  get parts() { return [this.sunF, this.sunT]; }
+  dispose() { this.g.free(...this.parts); }
 }
 
 export class Light {
@@ -88,10 +87,10 @@ export class Light {
     const { g } = this, was = { sunT: this.sunT, sunF: this.sunF }, M = lightMat(sun, this.mid, this.sunR, this.sunZ, this.sunSize), t = over ? this : { sunT: null }; let done = false;
     if (over) { this.sun = null; this.sunM = M; } else { t.sunM = M; t.sunT = g.tex(this.sunSize, this.sunSize, g.gl.DEPTH_COMPONENT16, 0, true); t.sunF = g.fbo([], t.sunT); }
     try { yield* this.sunlight(ALL, null, { sun, ...(over ? { sunM: M, sunF: this.sunF } : t) }); done = true; } finally { if (!done && !over) g.free(t.sunF, t.sunT); }
-    this.sun = sun; this.leafy = g.leafy; if (!over) { Object.assign(this, t); g.free(was.sunF, was.sunT); }
+    this.sun = sun; this.leafy = g.leafy; if (!over) { Object.assign(this, t); g.toss(was.sunF, was.sunT); }
   }
   // All the sky light again, beside the old: when the woods have come into leaf, or lost it.
-  *resky() { const g = this.g, bare = g.bare, r = yield* this.sky([0, 0, 0], this.n, null); g.free(this.t, this.k); this.t = r.t; this.k = r.k; this.bare = bare; }
+  *resky() { const g = this.g, bare = g.bare, r = yield* this.sky([0, 0, 0], this.n, null); g.toss(this.t, this.k); this.t = r.t; this.k = r.k; this.bare = bare; }
   resun(boxes) { if (!this.sun) return; /* being turned under the hand: the map is drawn again anyway, and index.mjs asks once more when it is done */ const r = spanOf(boxes, this.sunM); for (const x of this.sunlight(r)) ; }
 
   // Sky light for a box of cells: from `at`, `n` of them. into: { t, k } to fill, or none to make new ones.
@@ -118,8 +117,9 @@ export class Light {
   // The ground changed inside a box. Both light sets are told; one is enough.
   reground(box) { if (this.kind !== 'near') this.g.land?.touch(this.town, box); }
 
-  uniforms(end = '') { const o = { sunT: this.sunT, sunM: this.sunM, sunBias: this.sunBias, sk: this.t, ok: this.k, lo: this.lo, sz: this.sz, cell: this.cell }; return end ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k + end, v])) : o; }
-  dispose() { this.g.free(this.sunF, this.sunT, this.t, this.k); }
+  uniforms() { return { sunT: this.sunT, sunM: this.sunM, sunBias: this.sunBias, sk: this.t, ok: this.k, lo: this.lo, sz: this.sz, cell: this.cell }; }
+  get parts() { return [this.sunF, this.sunT, this.t, this.k]; }
+  dispose() { this.g.free(...this.parts); }
 }
 
 // The stored ground: how high grass, brush and rock stand, the height and slope of the land under them, and its colour.
