@@ -137,7 +137,7 @@ void main() {
   float S = uintBitsToFloat(leaf.x); uint I = leaf.y, object = leaf.z;
 #ifndef PLAIN
   if (morph.y != 0.) {
-    float f = clamp((morph.x * 1.3 - fract(uintBitsToFloat(leaf.w) * 97.31 + .5)) / .3, 0., 1.), c = fract(52.9829189 * fract(dot(gl_FragCoord.yx + 19.7, vec2(.06711056, .00583715))) + still * .7548777); // not the dots that cut out the leaves, or the two would go together
+    float f = clamp((morph.x * 1.15 - fract(uintBitsToFloat(leaf.w) * 97.31 + .5)) / .15, 0., 1.), c = fract(52.9829189 * fract(dot(gl_FragCoord.yx + 19.7, vec2(.06711056, .00583715))) + still * .7548777); // not the dots that cut out the leaves, or the two would go together
     if (morph.y > 0. ? c >= f : c < f) { discard; }
   }
 #endif
