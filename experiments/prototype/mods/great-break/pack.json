@@ -1,0 +1,108 @@
+{
+  "id": "great-break",
+  "name": "The great break",
+  "version": "1.0.0",
+  "needs": { "base": "1" },
+
+  "timelines": {
+    "salvage": {
+      "name": "Salvage",
+      "strands": { "speech": 10, "paper": 10 },
+      "chances": { "slump": 0, "fever": { "0": 1, "3": 4, "15": 2 } }
+    }
+  },
+  "events": {
+    "break": {
+      "parents": ["history"],
+      "years": { "from": 1931, "usual": 1931, "until": 1948 },
+      "chance": 0.02,
+      "once": true,
+      "tells": "break",
+      "does": [{ "short": "all", "months": 108 }, { "pace": 0, "months": 18 }, { "divert": "salvage" }]
+    },
+    "taken-up-again": {
+      "parents": ["salvage"],
+      "timeline": "salvage",
+      "years": { "from": 12, "usual": 25 },
+      "chance": 0.01,
+      "once": true,
+      "tells": "taken-up-again",
+      "does": [{ "divert": "history" }]
+    },
+    "barter": {
+      "timeline": "salvage",
+      "years": { "from": 0, "usual": 2, "fading": 6, "until": 14 },
+      "chance": 0.06,
+      "tells": "barter"
+    },
+    "fever": { "chance": 0.004, "tells": "fever" }
+  },
+
+  "goods": {
+    "scrap": { "price": 1.2, "travels": "heavy", "timeline": "salvage", "bought": 0.05 }
+  },
+  "trades": {
+    "breaker's yard": {
+      "timeline": "salvage",
+      "years": { "from": 0, "usual": 2, "fading": 25, "until": 40 },
+      "makes": "scrap",
+      "work": 0.14,
+      "hands": 3,
+      "kit": "barn"
+    }
+  },
+  "surfaces": {
+    "rubble": {
+      "timeline": "salvage",
+      "for": ["road", "hard road", "street", "main"],
+      "years": { "from": 0, "usual": 3 },
+      "wears": 1.3,
+      "look": { "pattern": "macadam", "colour": "#8c6a58", "ruts": 0.8, "rank": 4 }
+    }
+  },
+  "kits": {
+    "patched house": {
+      "like": "cottage",
+      "timeline": "salvage",
+      "years": { "from": 1, "usual": 5 },
+      "cost": { "work": 30, "brick": 4, "other": 0 },
+      "styles": {
+        "patched": {
+          "like": "brick",
+          "numbers": {
+            "hex": ["#8c6a58", "#7d6a60", "#94705c"],
+            "roof": ["#7a5244", "#6a6e6c", "#75705f"],
+            "porch": ["none", "box"],
+            "fence": ["board", "rail", "none"],
+            "sag": 0.9,
+            "care": 0.1
+          }
+        }
+      }
+    },
+    "motor-body house": {
+      "like": "cottage",
+      "timeline": "salvage",
+      "known": { "history": 1925 },
+      "years": { "from": 0, "usual": 4, "fading": 20, "until": 30 },
+      "often": 0.6,
+      "cost": { "work": 9, "brick": 1, "other": 0 },
+      "styles": {
+        "body": {
+          "like": "iron",
+          "numbers": {
+            "hex": ["#3c4a3c", "#2e3a48", "#4a2c26"],
+            "pitch": [0.22, 0.3],
+            "porch": ["none", "box"],
+            "front": 0.5,
+            "care": 0.1
+          }
+        }
+      }
+    }
+  },
+  "changes": {
+    "kits/terrace": { "needs": ["glass", "planks"] },
+    "kits/villa": { "needs": ["glass", "planks"] }
+  }
+}

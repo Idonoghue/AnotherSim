@@ -1,0 +1,19 @@
+{
+  "id": "concrete",
+  "name": "Concrete streets",
+  "version": "1.0.0",
+  "needs": { "base": "1" },
+
+  "surfaces": {
+    "concrete": {
+      "for": ["street", "main"],
+      "years": { "from": 1919, "usual": 1923 },
+      "often": 20,
+      "uses": { "cement": 250 },
+      "wears": 0.45,
+      "footway": "flags",
+      "kerb": "stone",
+      "look": { "pattern": "conc", "colour": "#8b877e", "rank": 8 }
+    }
+  }
+}

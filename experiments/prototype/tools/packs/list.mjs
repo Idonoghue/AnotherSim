@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SHAPES, meant } from '../../core/shapes.mjs';
+import { corners, strandsOf } from '../../core/time.mjs';
 const PROTO = path.join(import.meta.dirname, '..', '..');
 const contract = f => fs.readFileSync(path.join(PROTO, 'contracts', f + '.d.ts'), 'utf8');
 const num = x => String(+(+x).toPrecision(3));
@@ -10,6 +11,17 @@ const amounts = o =>
   Object.entries(o || {})
     .map(([k, n]) => `${num(n)} ${k}`)
     .join(', ');
+// From 1908, usual by 1925, until 1970; of salvage
+const window_ = ({ years, timeline }) => {
+  const { from, usual, fading, until } = corners(years),
+    some = [
+      Number.isFinite(from) && `from ${from}`,
+      Number.isFinite(usual) && usual !== from && `usual by ${Math.round(usual)}`,
+      Number.isFinite(fading) && until - fading > 1 && `fading from ${Math.round(fading)}`,
+      Number.isFinite(until) && `until ${Math.round(until)}`,
+    ].filter(Boolean);
+  return `${some.join(', ') || 'always'}${timeline ? `, of ${timeline}` : ''}`;
+};
 const table = (rows, heads) => {
   const wide = heads.map((h, i) => Math.min(60, Math.max(h.length, ...rows.map(r => String(r[i] ?? '').length))));
   for (const r of [heads, ...rows])
@@ -45,7 +57,7 @@ const LISTS = {
       table(
         Object.entries(G.goods).map(([id, e]) => [
           id,
-          e.price,
+          typeof e.price === 'object' ? JSON.stringify(e.price) : e.price,
           e.travels,
           e.bought ?? '',
           Object.entries({ ...G.trades, ...G.land })
@@ -99,6 +111,107 @@ const LISTS = {
         ]),
         ['kit', 'metres', 'for', 'is', 'homes', 'cost'],
       );
+    },
+  ],
+  family: [
+    'the numbers a drawing of ours goes by, for "styles": list family terrace',
+    async (G, word) => {
+      const { ADDED } = await import('../../kits/index.mjs');
+      const all = Object.keys(ADDED);
+      if (!ADDED[word]) return console.log(`Of which kit? ${meant(word || 'x', all)} There are ${all.join(', ')}`);
+      const T = ADDED[word].styles,
+        names = [...new Set(Object.values(T).flatMap(Object.keys))].filter(k => !['built', 'odds', 'w'].includes(k));
+      const write = x =>
+        Array.isArray(x)
+          ? `[${x.map(write).join(', ')}]`
+          : typeof x === 'number' && x > 0xffff
+            ? `#${x.toString(16).padStart(6, '0')}`
+            : typeof x === 'function'
+              ? 'code'
+              : typeof x === 'object' && x
+                ? '{...}'
+                : String(x);
+      for (const [id, S] of Object.entries(T)) {
+        console.log(`${id}   (${window_(G.kits[word].styles[id])})`);
+        const at = names.filter(k => S[k] !== undefined);
+        console.log(at.map(k => `  ${k}: ${write(S[k]).slice(0, 90)}`).join('\n'));
+      }
+      console.log(
+        `\nA kit of yours: "like": "${word}", "styles": { "a name": { "like": "${Object.keys(T)[0]}", "years": { "from": 1919 }, "numbers": { ... } } }.\nNumbers that are left out are those of the style it is like. Colours as "#9c5a44". What each does shows in the picture:\nnode tools/mod.mjs picture mods/<yours> <kit>`,
+      );
+    },
+  ],
+  jobs: [
+    'what is made new again and again, how long it lasts, and what there is for it',
+    G => {
+      table(
+        Object.entries(G.jobs).map(([id, j]) => [
+          id,
+          j.strand,
+          j.from,
+          j.lasts.join(' to '),
+          Object.entries(G[j.from] ?? {})
+            .filter(([, e]) => j.from !== 'words' && [e.for ?? 'works'].flat().includes(id))
+            .map(q => q[0])
+            .join(', '),
+        ]),
+        ['job (for "for")', 'strand', 'from', 'years', 'there is'],
+      );
+      console.log(
+        `\nRoads and streets, by what the record says of them (world.roads, world.streets):
+  road       a road between two towns, and every stretch of street that is part of one (street.road)
+  hard road  the same, once it has been laid with hard stone (road.mode is metalled)
+  main       a street of cls road that is part of no road: a town's own main street
+  street     a street of cls street        lane  one of cls lane: back lanes, yards, tracks
+For streets in a town alone, and no country road: "for": ["street", "main"].
+A works gets the kit of its trade, and only its style is chosen.`,
+      );
+    },
+  ],
+  surfaces: [
+    'what roads, streets and yards are laid with, and the patterns there are',
+    G => {
+      table(
+        Object.entries(G.surfaces).map(([id, s]) => [
+          id,
+          s.for.join(', '),
+          s.look.pattern,
+          s.look.colour,
+          s.look.rank,
+          s.wears ?? 1,
+          [s.footway, s.kerb].filter(Boolean).join(', '),
+          window_(s),
+        ]),
+        ['surface', 'for', 'pattern', 'colour', 'rank', 'wears', 'footway, kerb', 'years'],
+      );
+      console.log(
+        '\nA new one is a pattern from this list with another colour, for whatever job: list jobs. Write it, though the picture\nin the game has no row for a twelfth yet: that comes with step 3, and sixteen will be the most. How it looks new:\nnode tools/mod.mjs picture mods/<yours> <surface>',
+      );
+    },
+  ],
+  signs: [
+    'words painted on walls',
+    G =>
+      table(
+        Object.entries(G.signs).map(([id, s]) => [id, s.for.join(', '), s.lines.join(' / '), s.owner]),
+        ['sign', 'for', 'lines', 'only while this owner has a works'],
+      ),
+  ],
+  timelines: [
+    'the courses the world may take, the strands, and the events that divert',
+    G => {
+      table(
+        Object.entries(G.timelines).map(([id, t]) => [
+          id,
+          t.name,
+          Object.entries(G.events)
+            .filter(([, e]) => e.does?.some(d => d.divert === id))
+            .map(([k, e]) => `${k} (from ${e.parents.join(', ')})`)
+            .join(', '),
+        ]),
+        ['timeline', 'name', 'comes about by'],
+      );
+      console.log(`\nstrands: ${strandsOf(G).join(', ')}`);
     },
   ],
   owners: [
@@ -226,6 +339,18 @@ const LISTS = {
       );
     },
   ],
+  voices: [
+    'who writes how: list voices, and one in full: show voices/tolley',
+    G =>
+      table(
+        Object.entries(G.words.voices).map(([id, v]) => {
+          const L = [v.fall, v.road, v.short, v.idle, v.works].flat().filter(Boolean),
+            text = L.map(x => String(x.say ?? x).match(/^\(?\w*\)?\s*=>\s*['"]([^'"]{20,})['"]$/)?.[1]).find(Boolean);
+          return [id, v.by, v.open, v.close, (text ?? '').slice(0, 60)];
+        }),
+        ['voice', 'signs', 'begins', 'ends', 'writes such as'],
+      ),
+  ],
   reasons: [
     'what an owner may write about, for the lines of a voice',
     () => {
@@ -340,14 +465,28 @@ const LISTS = {
         acts: ['acts', 'Act'],
         steps: ['month', 'Step'],
         events: ['month', 'Event'],
+        surfaces: ['time', 'Surface'],
+        materials: ['time', 'Material'],
+        signs: ['time', 'Sign'],
+        lamps: ['time', 'Lamp'],
+        forms: ['time', 'Form'],
+        jobs: ['time', 'Task'],
+        timelines: ['time', 'Timeline'],
+        styles: ['kit', 'Style'],
+        years: ['time', 'Years'],
         voices: ['play', 'Voice'],
         drawings: ['kit', 'Drawing'],
         pack: ['pack', 'Pack'],
       };
       if (!NAME[word]) return console.log(`Of what? ${meant(word || 'x', Object.keys(NAME))}`);
       console.log(block(...NAME[word]));
-      if (['goods', 'land', 'trades', 'kits'].includes(word))
-        console.log('\nand from, until (years) and like (everything left out is as in that entry)');
+      if (/extends (Chosen|Entry)/.test(block(...NAME[word])))
+        console.log(
+          `\nand these, as anything that can be chosen:\n\n${block('time', 'Chosen')}\n\nand like: everything left out is as in that entry. More about years: list fields years`,
+        );
+      if (word === 'events') console.log(`\n${block('time', 'Deed')}`);
+      if (word === 'scenarios') console.log(`\n${block('time', 'TimeAtStart')}`);
+      if (word === 'kits') console.log(`\n${block('kit', 'Style')}`);
       if (word === 'sheets') console.log(`\n${block('sheets', 'Page')}\n\n${block('sheets', 'Figure')}`);
       if (word === 'layers') console.log(`\n${block('sheets', 'Patch')}`);
     },
@@ -365,7 +504,7 @@ export async function list(what, word, G) {
     );
   }
   if (!LISTS[what]) return console.log(`There is no list of "${what}". ${meant(what, Object.keys(LISTS))}`);
-  if (!word || what === 'world' || what === 'fields') return LISTS[what][1](G, word);
+  if (!word || ['world', 'fields', 'family'].includes(what)) return LISTS[what][1](G, word);
   // Only the lines with the word, and the heading
   const lines = [];
   const log = console.log;

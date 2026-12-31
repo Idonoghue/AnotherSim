@@ -15,7 +15,8 @@ const quick = process.argv.includes('quick');
 const T0 = performance.now();
 const { SUMS } = await import('../core/sums.mjs');
 const { SHAPES } = await import('../core/shapes.mjs');
-const { load, inYear } = await import('../core/packs.mjs');
+const { load } = await import('../core/packs.mjs');
+const { inYear, at } = await import('../core/time.mjs');
 const { keep, reopen } = await import('../core/save.mjs');
 const { fill, holes } = await import('../core/words.mjs');
 const { events } = await import('../core/events.mjs');
@@ -36,6 +37,8 @@ const { answer, tally } = await import('../page/layers/index.mjs');
 const layerNow = (await import('../page/layers/homes.mjs')).default;
 const { TABS } = await import('../page/figures/read.mjs');
 const { flat } = await import('../kits/flat-check.mjs');
+const { inTime } = await import('./packs/in-time.mjs');
+const { forAgents } = await import('./packs/for-agents.mjs');
 
 // ---- Saying it
 let bad = 0;
@@ -97,7 +100,8 @@ head('Sums that are the same on every machine');
 head('Loading');
 const base = await read(path.join(PROTO, 'packs', 'base-1904'), { trusted: true });
 const MODS = {};
-for (const m of ['cider', 'walks', 'skelder-1930']) MODS[m] = await read(path.join(PROTO, 'mods', m));
+for (const m of ['cider', 'walks', 'skelder-1930', 'tar-roads', 'great-break', 'pottery', 'vicar', 'concrete'])
+  MODS[m] = await read(path.join(PROTO, 'mods', m));
 const { cider, walks } = MODS;
 const thirties = MODS['skelder-1930'];
 const G = load([base, cider, walks, thirties], { scenario: '1904' });
@@ -115,17 +119,20 @@ const G = load([base, cider, walks, thirties], { scenario: '1904' });
   );
   ok('only packs with code need the warning', cider.code && walks.code && !thirties.code);
   // The shapes the loader goes by, against the contracts
-  const text = ['goods', 'kit', 'place', 'sheets', 'month', 'acts']
+  const text = ['goods', 'kit', 'place', 'sheets', 'month', 'acts', 'time']
     .map(f => fs.readFileSync(path.join(PROTO, 'contracts', f + '.d.ts'), 'utf8'))
     .join('\n');
   const TYPE = { goods: 'Good', land: 'LandUse', trades: 'Trade', kits: 'Card', owners: 'Owner', regions: 'Region' };
   Object.assign(TYPE, { scenarios: 'Scenario', layers: 'Layer', sheets: 'Sheet', steps: 'Step', events: 'Event' });
+  Object.assign(TYPE, { surfaces: 'Surface', materials: 'Material', signs: 'Sign', lamps: 'Lamp', forms: 'Form' });
+  Object.assign(TYPE, { jobs: 'Task', timelines: 'Timeline' });
   const off = [];
   for (const [kind, type] of Object.entries(TYPE)) {
     const [, body] = text.match(new RegExp(`export interface ${type}\\b[^{]*\\{\\n([\\s\\S]*?)\\n\\}`));
     const fields = [...body.matchAll(/^ {2}(\w+)(\??)[:(]/gm)].map(m => m[1] + m[2]);
-    if (/extends Entry/.test(text.match(new RegExp(`export interface ${type}\\b.*`))[0]))
-      fields.push('from?', 'until?', 'like?');
+    const [, more] = text.match(new RegExp(`export interface ${type}\\b(.*)`));
+    if (/extends (Entry|Chosen)/.test(more)) fields.push('years?', 'timeline?', 'known?', 'needs?', 'often?');
+    if (/extends Entry/.test(more)) fields.push('like?');
     const mine = Object.keys(SHAPES[kind]);
     if (!same(fields.sort(), mine.sort()))
       off.push(`${type}: ${fields.filter(f => !mine.includes(f))} | ${mine.filter(f => !fields.includes(f))}`);
@@ -415,7 +422,7 @@ const ten = play(quick ? 60 : 120);
     S.month(q, {
       due: w => {
         due(w);
-        for (const e of events(w, gq, { harvest: G.events.harvest }))
+        for (const e of events(w, gq, { ...G, events: { harvest: G.events.harvest } }))
           mine.push({ t: w.t, text: gq.say({ say: e.tells, ...e.facts }) });
       },
     });
@@ -599,6 +606,9 @@ head('Skelder Vale, 1930');
   );
 }
 
+inTime({ head, ok, alike, base, MODS, raw, w, triangles: model });
+forAgents({ head, ok, base, MODS, w });
+
 // ---- Breaking it
 head('Faults, clashes and missing mods');
 {
@@ -621,7 +631,7 @@ head('Faults, clashes and missing mods');
     'a wrong field',
     [tar({ price: 'dear', pirce: 3 })],
     [
-      /a\/pack\.json: goods\.tar\.price: found "dear", expected a number above 0/,
+      /a\/pack\.json: goods\.tar\.price: found "dear", expected a number, or how it goes with the years/,
       /found a field "pirce", expected one of .*Did you mean "price"\?/,
     ],
   );
@@ -721,7 +731,7 @@ head('Faults, clashes and missing mods');
     found.length === 2,
     found.map(q => `line ${q.line}: ${q.found}, write ${q.want}`).join(' | '),
   );
-  const words = Object.values(G.words.say);
+  const words = Object.values(G.words.say).flatMap(q => (Array.isArray(q) ? q.map(x => x.say) : q));
   ok(
     'sentences with a fact missing are not said',
     fill('It cost {x}', {}) === null && fill('Done[ for {x}]', {}) === 'Done' && words.every(t => holes(t)),
@@ -755,7 +765,7 @@ if (!quick) {
       S.month(w, {
         due: w => {
           if (post) due(w);
-          if (through) timed('events', () => events(w, g, G.events));
+          if (through) timed('events', () => events(w, g, G));
         },
       });
       T.push(performance.now() - a);

@@ -17,6 +17,7 @@
 import type { Good, LandUse, Owner, Trade } from './goods';
 import type { Card } from './kit';
 import type { Building, Id, Loan, Plot } from './world';
+import type { Deed, Strand } from './time';
 import type { Facts, Format } from './words';
 
 /** What everybody may ask. It is about the world as it is now, and nothing in it changes anything. */
@@ -24,15 +25,16 @@ export interface Ask {
   readonly year: number;
   /** 1 for January. */
   readonly month: number;
-  /** What stands now, in one place or everywhere. */
-  buildings(place?: Id): Building[];
-  plots(place?: Id): Plot[];
+  /** What stands now, in one place or everywhere. It costs nothing to ask again. Everybody gets the same list, so copy
+   *  it before you sort it. */
+  buildings(place?: Id): readonly Building[];
+  plots(place?: Id): readonly Plot[];
   /** Is anybody working or selling there? */
   trading(b: Building): boolean;
   /** Does it count as a school, a church...? Says the card, so it holds for the kits of other mods. */
   is(b: Building, what: string): boolean;
   /** Kilometres from a building to the nearest of the others, on foot. Infinity if there is none. */
-  nearest(from: Building, to: Building[]): number;
+  nearest(from: Building, to: readonly Building[]): number;
   /** What a person, works, place, good, trade or kit is called. */
   name(id: Id): string;
   /** An entry of a registry, with every change that mods have made to it. */
@@ -41,6 +43,17 @@ export interface Ask {
   get(kind: 'trades', id: Id): Trade;
   get(kind: 'kits', id: Id): Card;
   get(kind: 'owners', id: Id): Owner;
+  /** The state of the art, as a year: art('streets') may be 1912.4 in 1930, or 5 on the timeline salvage. */
+  art(strand: Strand): number;
+  /** The timeline the game is on: 'history', if nothing has turned it. */
+  readonly timeline: Id;
+  /** All strands there are. */
+  readonly strands: Strand[];
+  /** Can this good be had today, from Outside or from somebody here? */
+  has(good: Id): boolean;
+  /** What a job is done with today: choose('road', road.id). By the years, the line and what can be had, and by the
+   *  seed. `like`: a neighbour's, to go on matching. Null if there is nothing for it. */
+  choose(job: string, thing: Id, o?: { like?: Id; fits?: (id: Id) => boolean }): Id | null;
   /** 0 to 1. The same question in the same month of the same game has the same answer, so ask with words of your own:
    *  chance('storm', place). */
   chance(...about: (string | number)[]): number;
@@ -58,6 +71,9 @@ export interface Game extends Ask {
   /** What the savings bank could lend today. */
   readonly savings: number;
   lend(from: Id, to: Id, amount: number, rate: number, months: number): Loan | null;
+  /** Does something to time, under a name by which it can be taken back: a player's freeze, a catastrophe. */
+  bend(by: Id, deed: Deed): void;
+  unbend(by: Id): void;
   /** A line of news. The words are in words/, under this key. */
   tell(key: string, facts?: Facts, about?: { [kind: string]: Id }): void;
 }

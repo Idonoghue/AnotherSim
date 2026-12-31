@@ -1,30 +1,31 @@
 // GOODS, LAND, TRADES, OWNERS: what an economy is made of. All of it is data, so it fits into pack.json.
 //
 // Three things hold for every entry in every registry:
-//   from, until   the first and the last year it can be had. Left out: always
-//   like          'everything I leave out is as in that one'. A kit's drawing comes with it too
-//   its name      worked out from its id: 'motor works' is shown as 'Motor works'. Another name goes into words/
+//   years, timeline, needs   when it is made new, and what has to be to hand for it. Left out: always (time.d.ts)
+//   like                     'everything I leave out is as in that one'. A kit's drawing comes with it too. What you do
+//                            give takes the place of the other's whole: styles, uses, owners aren't mixed with its
+//   its name                 worked out from its id: 'motor works' is shown as 'Motor works'. Another goes into words/
 //
 // Names of other entries are looked for in your own pack first and then in the packs it needs. So 'coal' is the base
 // game's coal, unless you have a coal of your own.
 //
-// Prices are pounds a tonne, work is one person's months. Give what a tonne costs in the year the pack is about.
+// Prices are pounds a tonne, work is one person's months. A Curve is a number or how it goes with the years:
+// { "1904": 11, "1925": 6 }. A works keeps the numbers of the year its machines were made.
+import type { Chosen, Curve } from './time';
 import type { Goods, Id } from './world';
 
-export interface Entry {
-  from?: number;
-  until?: number;
+export interface Entry extends Chosen {
   like?: Id;
 }
 
 export interface Good extends Entry {
   /** What a tonne fetches Outside. */
-  price: number;
+  price: Curve;
   /** heavy: every town has its own price, because carting it costs so much. light: one price. local: it can't leave
    *  the town it is made in. */
   travels: 'heavy' | 'light' | 'local';
   /** Tonnes that a person buys in a year. Left out: people don't buy it, only works and builders do. */
-  bought?: number;
+  bought?: Curve;
   /** How far its price follows good and bad times Outside. 0 not at all, 1 as cloth does. Left out: 0.5. */
   swings?: number;
 }
@@ -33,8 +34,8 @@ export interface Good extends Entry {
 export interface LandUse extends Entry {
   gives: Id;
   /** A hectare in a year: tonnes, and months of work. */
-  tonnes: number;
-  work: number;
+  tonnes: Curve;
+  work: Curve;
   /** Pounds a hectare to begin with. */
   begin?: number;
   /** Years from planting to the first crop, and to a full one. Left out: the first year. */
@@ -49,9 +50,10 @@ export interface Trade extends Entry {
   uses?: Goods;
   also?: Goods;
   /** Months of work a tonne. A works of the usual size makes hands / work tonnes a month. */
-  work: number;
-  hands: number;
-  /** Pounds of buildings and machines for each tonne a month. Left out: ten months' sales. */
+  work: Curve;
+  hands: Curve;
+  /** Pounds of buildings and machines for each tonne a month. Left out: ten months' sales. Repairs, rates and interest
+   *  go by it, and what the works is worth. */
   plant?: number;
   /** What has to lie in the ground: 'a seam', 'clay'. */
   digs?: string;
@@ -68,6 +70,8 @@ export interface Owner {
   /** person, company or farm. Left out: a person. */
   kind?: string;
   age?: number;
+  /** Pounds of their own to begin with. Left out: none, but for the little that people with such a works have. The
+   *  works itself begins with a few months' costs in any case. */
   cash?: number;
   works?: {
     trade: Id;

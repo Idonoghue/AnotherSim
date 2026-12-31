@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { KINDS, DATA, meant } from '../../core/shapes.mjs';
 
 const slash = f => f.replaceAll('\\', '/');
@@ -101,7 +102,22 @@ export async function read(dir, { trusted = false } = {}) {
       );
     }
   };
-  if (!fs.existsSync(full)) return { manifest, scripts, words, faults, notes, text, dir: slash(dir), code: false };
+  if (!fs.existsSync(full))
+    return { manifest, scripts, words, faults, notes, text, files: [], dir: slash(dir), code: false };
+  // How heavy it is, and what of it isn't rules: pictures, models, sounds
+  const files = fs
+    .readdirSync(full, { recursive: true, withFileTypes: true })
+    .filter(e => e.isFile() && !/\.md$/.test(e.name))
+    .map(e => {
+      const f = path.join(e.parentPath, e.name),
+        whole = fs.readFileSync(f);
+      return {
+        name: slash(path.relative(full, f)),
+        bytes: whole.length,
+        packed: gzipSync(whole).length,
+        rules: /\.(json|mjs)$/.test(e.name),
+      };
+    });
   for (const e of fs.readdirSync(full, { withFileTypes: true })) {
     const [kind, end] = e.name.split('.'),
       at = path.join(full, e.name);
@@ -150,6 +166,7 @@ export async function read(dir, { trusted = false } = {}) {
     faults,
     notes,
     text,
+    files,
     dir: slash(path.relative(process.cwd(), full)) || '.',
     code: Object.keys(scripts).length > 0,
   };

@@ -15,32 +15,97 @@ import { CAST } from '../../trade/letters.mjs';
 import { extend } from '../../world/extend.mjs';
 import { fits } from '../../raise.mjs';
 import { fill, holes } from '../../core/words.mjs';
-import { TOOLS } from './door.mjs';
+import { at, pick, weight } from '../../core/time.mjs';
+import { TOOLS, looks } from './door.mjs';
 
-export function pour(G, mods) {
+// "#9c5a44" as the drawings want it
+const numbers = x =>
+  typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x)
+    ? parseInt(x.slice(1), 16)
+    : Array.isArray(x)
+      ? x.map(numbers)
+      : x && typeof x === 'object'
+        ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, numbers(v)]))
+        : x;
+
+// A drawing knows its styles by name: only a 'bottle' kiln has bottles. So a style of another name, or with other
+// numbers, is drawn as the one it is like, with its numbers put in the place of that one's for as long as it takes.
+// What a style of a card comes to: { like: a style that the drawing has, numbers }
+function resolved(G, id, name, seen = []) {
+  const from = G.drawn[id],
+    q = G.kits[id].styles?.[name],
+    born = BORN[from] ?? new Set(Object.keys(G.kits[from]?.styles || {}));
+  if (!q || seen.includes(name)) return { like: born.has(name) ? name : [...born][0], numbers: {} };
+  const under =
+    q.like && q.like !== name && G.kits[id].styles[q.like]
+      ? resolved(G, id, q.like, [...seen, name])
+      : { like: born.has(q.like) ? q.like : born.has(name) ? name : [...born][0], numbers: {} };
+  return { like: under.like, numbers: { ...under.numbers, ...numbers(q.numbers ?? {}) } };
+}
+function dressed(G, id) {
+  const from = G.drawn[id],
+    own = from.includes(':');
+  return (s, r, W, D, st) => {
+    const name = Object.keys(G.kits[id].styles || {}).find(k => styled(G, id, k) === st.style),
+      is = name && resolved(G, id, name),
+      was = st.style;
+    if (!own) {
+      // One of ours is told what it always was
+      if (!is) return G.drawings[from](s, r, W, D, st);
+      const T = ADDED[from].styles,
+        row = T[is.like];
+      try {
+        T[is.like] = { ...row, ...is.numbers };
+        st.style = is.like;
+        return G.drawings[from](s, r, W, D, st);
+      } finally {
+        T[is.like] = row;
+        st.style = was;
+        if (s.info) s.info.name = was;
+      }
+    }
+    // One of a mod is told what the contract says
+    if (is) st.style = is.like;
+    const h = G.drawings[from](s, r, W, D, looks(st, is?.numbers), TOOLS);
+    st.style = was;
+    if (s.info && is) s.info.name = was;
+    return h;
+  };
+}
+// By what name a building has it written down
+export const styled = (G, id, name) => {
+  const from = G.drawn[id],
+    q = G.kits[id].styles?.[name];
+  return q && from !== id && !from.includes(':') && (q.numbers || !BORN[from]?.has(name)) ? `${id}/${name}` : name;
+};
+const BORN = Object.fromEntries(Object.entries(ADDED).map(([k, x]) => [k, new Set(Object.keys(x.styles))]));
+
+// year: of the prices, and of what there is. all: everything, whenever it may come, for trying the drawings
+export function pour(G, mods, { year = 1904, all = false } = {}) {
   const back = [];
   const put = (T, k, v) => {
     const was = T[k];
     T[k] = v;
     back.push(() => (was === undefined ? delete T[k] : (T[k] = was)));
   };
-  // The game that is played begins in 1904, so what comes later isn't there
-  const ours = T =>
-    Object.entries(T).filter(([id, e]) => mods.includes(id.split(':')[0]) && id.includes(':') && !(e.from > 1904));
+  const open = e =>
+      all || (!(e.years && weight(e.years, year).early != null) && (e.timeline ?? 'history') === 'history'),
+    ours = T => Object.entries(T).filter(([id, e]) => mods.includes(id.split(':')[0]) && id.includes(':') && open(e)),
+    n = x => at(x, year);
   for (const [id, e] of ours(G.goods)) {
-    put(GOODS, id, [e.price, e.travels]);
-    if (!e.bought || BASKET.includes(id)) continue;
-    put(EATS, id, e.bought);
+    put(GOODS, id, [n(e.price), e.travels]);
+    if (!n(e.bought) || BASKET.includes(id)) continue;
+    put(EATS, id, n(e.bought));
     BASKET.push(id);
     back.push(() => BASKET.splice(BASKET.indexOf(id), 1));
   }
   const worth = o => Object.entries(o || {}).reduce((s, [g, q]) => s + q * GOODS[g][0], 0);
   for (const [id, t] of ours(G.trades)) {
     put(WAYS, id, [t.makes, t.uses || {}, t.also || {}]);
-    put(GUESS, id, [(t.work * 5.4) / (GOODS[t.makes][0] + worth(t.also)), t.hands]);
+    put(GUESS, id, [(n(t.work) * 5.4) / (GOODS[t.makes][0] + worth(t.also)), n(t.hands)]);
   }
   for (const [id, c] of ours(G.kits)) {
-    const draw = (...a) => G.drawings[G.drawn[id]](...a, TOOLS);
+    const draw = dressed(G, id);
     put(KITS, id, [draw, ...c.size]);
     put(ADDED, id, { make: draw, W: c.size[0], D: c.size[1], stretch: c.stretch, uses: [c.for ?? 'works'] });
     put(TABLES, id, {});
@@ -53,26 +118,27 @@ export function pour(G, mods) {
     .filter(([, id]) => !id.includes(':'));
   const of = kind => touched.filter(([k]) => k === kind).map(([, id]) => id);
   for (const id of of('goods')) {
-    put(GOODS, id, [G.goods[id].price, G.goods[id].travels, GOODS[id]?.[2]]);
-    if (G.goods[id].bought) put(EATS, id, G.goods[id].bought);
+    put(GOODS, id, [n(G.goods[id].price), G.goods[id].travels, GOODS[id]?.[2]]);
+    if (G.goods[id].bought) put(EATS, id, n(G.goods[id].bought));
   }
   if (of('goods').length || of('trades').length)
     for (const [id, t] of Object.entries(G.trades)) {
       if (id.includes(':')) continue;
       if (t.digs) {
-        put(DIG, id, [t.work, t.digs]);
+        put(DIG, id, [n(t.work), t.digs]);
         continue;
       }
       put(WAYS, id, [t.makes, t.uses || {}, t.also || {}]);
-      put(GUESS, id, [(t.work * 5.4) / (GOODS[t.makes][0] + worth(t.also)), t.hands]);
+      put(GUESS, id, [(n(t.work) * 5.4) / (GOODS[t.makes][0] + worth(t.also)), n(t.hands)]);
     }
-  for (const id of of('land')) put(LAND, id, [G.land[id].tonnes, G.land[id].work]);
+  for (const id of of('land')) put(LAND, id, [n(G.land[id].tonnes), n(G.land[id].work)]);
   for (const id of of('kits')) {
     const c = G.kits[id];
     if (HOUSE[id] && c.cost) put(HOUSE, id, { ...HOUSE[id], ...c.cost });
     if (ADDED[id])
       put(ADDED, id, { ...ADDED[id], W: c.size[0], D: c.size[1], stretch: c.stretch ?? ADDED[id].stretch });
     if (KITS[id]) put(KITS, id, [KITS[id][0], ...c.size]);
+    if (KITS[id] && Object.values(c.styles).some(q => q.numbers || q.like)) put(KITS, id, [dressed(G, id), ...c.size]);
   }
   const forget = () => {
     for (const k in made) delete made[k];
@@ -81,6 +147,10 @@ export function pour(G, mods) {
   // nobody would know that there is fruit to be had here
   forget();
   for (const [, l] of ours(G.land)) recipe('grain').also[l.gives] = 0;
+  // Pounds of buildings and machines for each tonne a month, where the trade says so
+  for (const [id, t] of Object.entries(G.trades))
+    if (t.plant && (id.includes(':') ? WAYS[id] && mods.includes(id.split(':')[0]) : of('trades').includes(id)))
+      recipe(id).plant = n(t.plant);
   back.unshift(forget); // the last thing to be undone
   return () => back.reverse().forEach(f => f());
 }
@@ -143,7 +213,13 @@ pour.settle = (G, w, id) => {
     books: [],
     open: true,
   };
-  w.firms[id].building = R.build(w, p.id, { kit: t.kit, firm: id, built: 1874 }).id;
+  const b = R.build(w, p.id, { kit: t.kit, firm: id, built: 1874 });
+  // Which of its looks it has is chosen now, for the year in which it went up, and written down
+  const look = pick(G, { seed: w.seed, starts: [1874, 1], t: 0, firms: w.firms }, G.kits[t.kit].styles || {}, b.id, {
+    strand: 'works',
+  });
+  if (look) b.style = styled(G, t.kit, look.id);
+  w.firms[id].building = b.id;
   return { firm: w.firms[id], place, size, why: found.why };
 };
 // A month's crop of every use of land that names its fields

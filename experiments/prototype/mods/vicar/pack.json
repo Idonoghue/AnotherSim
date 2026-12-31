@@ -1,0 +1,10 @@
+{
+  "id": "vicar",
+  "name": "The vicar and the schools",
+  "version": "1.0.0",
+  "needs": { "base": "1" },
+
+  "owners": {
+    "vicar": { "name": "The vicar", "age": 58, "cash": 0 }
+  }
+}

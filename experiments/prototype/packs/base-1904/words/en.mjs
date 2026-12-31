@@ -23,6 +23,10 @@ export default {
       '{amount:pounds} from {from:lender} at {rate:percent}, to be paid back over {months:years}[. We have missed {missed:payments} in five years]',
     'harvest.poor': 'The harvest was poor: {harvest:hundred} of a usual one',
     'harvest.good': 'The harvest was good: {harvest:hundred} of a usual one',
+    slump: 'Buyers Outside are ordering less. Prices are falling',
+    'freeze.no-year': 'Say at which year',
+    'freeze.done': 'Nothing new is taken up[ after {year}]. The years go on',
+    'let-go.done': 'New things are taken up again, from where they had got to',
   },
   formats: {
     number: W.num,
@@ -43,9 +47,9 @@ export default {
   },
   // What a letter may name, from trade/facts.mjs: words ready to be written down, or nothing if it isn't so
   facts: (
-    'amount at cash coal cut debt dues empty ends far fixed good goods hands heap helped idle is last losses made ' +
-    'matter month off offered old owes plots price price0 profit proper rate rateNow rateWas reply save sold stalls ' +
-    'term tonnes top topMonth was within works wrote year yearly'
+    'amount at cash coal coal0 cut debt drained dues empty ended ends far fixed good goods hands hands0 heap helped idle is last losses low made ' +
+    'matter month off offered old otherRoad owes plots price price0 profit proper rate rateNow rateWas rates reply save shut sold stalls ' +
+    'term times tonnes top topMonth vacant was within works wrote year yearly'
   ).split(' '),
   names: Object.fromEntries(
     Object.keys(GOODS)

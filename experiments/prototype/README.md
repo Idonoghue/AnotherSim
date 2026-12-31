@@ -363,7 +363,7 @@ Everything here is run from the top folder of the repository. Playing needs noth
 
 **Writing a test.** `tools/test/kit.mjs` says how, and `page/test-panels.mjs` is a short one to copy. Each test begins in a page and a storage of its own and with an empty shelf of saved games, though they share a browser and a server. Never wait for a time: `calm()` waits until the sheets lie and nothing glides, `still()` until the picture shows what the record says, `rest()` until nothing at all is to come, `d.until()` for anything else, `months(3)` turns the page's own clock. What needs no 3D picture says `flat: true`, and then needs no card. What judges a time does it through `t.judge()`. Then give it a line in `tools/test/list.mjs`. `PICTURES=1` makes the pictures nobody compares.
 
-If the game is meant to change, say so in the commit and write the new state down with `golden.mjs record`, only the parts that changed. The records lie in `golden/`, one set for each kind of machine, because the last digit of a power or a logarithm isn't the same everywhere and after a month nothing is.
+If the game is meant to change, say so in the commit and write the new state down with `golden.mjs record`, only the parts that changed. The records lie in `golden/`, one set for each kind of machine, because the last digit of a power or a logarithm isn't the same everywhere. Mac and Windows open the same world and part after two to four years, first in the prices outside.
 
 **The parts**, told apart by `tools/parts.mjs` while the files still lie where they did:
 
@@ -371,14 +371,14 @@ If the game is meant to change, say so in the commit and write the new state dow
 |---|---|---|
 | `shared` | Geometry, chance: `planning/geo`, `buildings/core`, `buildings/parcels`, `world/shape` | nothing |
 | `contracts` | `contracts/`: types and nothing that runs. Its `README.md` says what each is for | nothing |
-| `core` | `record.mjs`; `core/`, a trial that the game doesn't use yet: the loader of packs, words, saves, events, and sums that are the same on every machine | shared |
+| `core` | `record.mjs`; `core/`, a trial that the game doesn't use yet: the loader of packs, words, saves, events, time (what is made anew in which year), and sums that are the same on every machine | shared |
 | `rules` | `sim/`, most of `trade/` | core, shared |
 | `land` | Most of `world/`, `planning/` | core, shared |
 | `models` | `raise.mjs`, most of `buildings/` | core, shared |
 | `picture` | `view/`, `life/`, the drawings (`world/bake`, `scape`, `things`, `far`), shaders in `buildings/` | models, land, core, shared |
 | `ui` | `page/`, the panels in `trade/` | picture, core, shared |
 | `pack` | `kits/`, the goods list, the region, everything people write | models, core, shared |
-| `mod` | `mods/`: three mods. How to write one: `mods/AGENTS.md` | its own files, and no other mod's |
+| `mod` | `mods/`: eight mods. How to write one: `mods/AGENTS.md` | its own files, and no other mod's |
 | `trial` | `packs/base-1904/`: pieces of the game in the contracts' form, wrapped round the code of today. Nobody imports it but the tools | everything but hosts and tools |
 | `hosts` | `page/serve`, `page/prepare`, the saves and the server's life in `page/start/` | everything but tools |
 | `tools` | `tools/`, tests, checks, sheets to look at | everything, and nobody imports them |

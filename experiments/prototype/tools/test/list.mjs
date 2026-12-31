@@ -8,9 +8,12 @@
 // What it is about: files and folders. `changed` runs a test if one of these, or anything they import, or the test
 // itself, has changed. What it only passes through on its way (the page that carries it, a month to pass the time) it
 // isn't about.
+import fs from 'node:fs';
+import path from 'node:path';
 const PAGE = ['page/main.mjs', 'page/index.html', 'page/serve.mjs', 'page/start/']; // what carries every page
 const DESK = ['page/paper/', 'page/desk.mjs', 'page/words.mjs', 'page/style.css'];
-const mods = ['cider', 'walks', 'skelder-1930'];
+const MODS = path.join(import.meta.dirname, '..', '..', 'mods'),
+  mods = fs.readdirSync(MODS).filter(m => fs.existsSync(path.join(MODS, m, 'pack.json')));
 export const TESTS = [
   ['ready', 'sums', 1, ['tools/ready-check.mjs', '{in}'], ['*']],
   ['format', 'sums', 12, ['tools/format.mjs', '--check', '--in', '{repo}'], ['*']],
