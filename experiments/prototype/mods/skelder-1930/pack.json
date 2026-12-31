@@ -14,13 +14,13 @@
       "from": 1908,
       "makes": "motors",
       "uses": { "steel": 0.9, "castings": 0.25, "glass": 0.03, "leather": 0.01, "coal": 0.6 },
-      "work": 7,
+      "work": 11,
       "hands": 140,
       "kit": "motor works"
     }
   },
   "kits": {
-    "motor works": { "like": "mill", "from": 1908 },
+    "motor works": { "like": "foundry", "from": 1908 },
     "council houses": {
       "like": "terrace",
       "from": 1919,
@@ -38,34 +38,36 @@
       "hills": [[3000, 8200, 190, 5000, 1700], [7600, 6800, 110, 1500, 1300], [1500, 1500, 90, 1800, 1400], [5500, 500, 60, 2500, 900]],
       "marsh": [[6900, 1500, 900, 500]],
       "places": {
-        "aldwick": { "name": "Aldwick", "at": [4250, 3620], "homes": 380, "town": true },
-        "thorsby": { "name": "Thorsby Mills", "at": [1800, 5120], "homes": 190 },
+        "aldwick": { "name": "Aldwick", "at": [4250, 3620], "homes": 330, "town": true },
+        "thorsby": { "name": "Thorsby Mills", "at": [1800, 5120], "homes": 180 },
         "rigg": { "name": "Rigg End", "at": [3700, 6300], "homes": 90 },
         "halt": { "name": "Skelder Halt", "at": [7850, 3250], "homes": 80, "station": true },
-        "cold-skelder": { "name": "Cold Skelder", "at": [6900, 5500], "homes": 45 }
+        "coldside": { "name": "Cold Skelder", "at": [6900, 5500], "homes": 45 }
       },
       "roads": [
         ["aldwick", "thorsby", "metalled"],
         ["aldwick", "rigg", "road"],
         ["aldwick", "halt", "metalled"],
-        ["aldwick", "cold-skelder", "road"],
-        ["cold-skelder", "halt", "track"]
+        ["aldwick", "coldside", "road"],
+        ["coldside", "halt", "track"]
       ]
     }
   },
   "scenarios": {
     "1930": {
       "name": "Skelder Vale, 1930",
-      "about": "The mill is on short time, the motor works is not, and the town owes money for its new houses.",
+      "about": "A mill and a motor works feed the valley, corn hardly pays, and the town owes money for its new houses.",
       "region": "skelder",
       "starts": [1930, 3],
       "wage": 9.6,
       "bank": 4.5,
       "us": { "cash": 6000, "debt": 95000 },
       "owners": {
-        "ambler": { "name": "Ambler", "kind": "company", "works": { "trade": "woollen mill", "place": "thorsby", "size": 20 } },
-        "rigg-coal": { "name": "Rigg Main", "kind": "company", "works": { "trade": "coal", "place": "rigg", "size": 900 } },
-        "varley": { "name": "Varley", "kind": "company", "works": { "trade": "motor works", "place": "aldwick", "size": 14 } }
+        "ambler": { "name": "Ambler", "kind": "company", "works": { "trade": "woollen mill", "place": "thorsby", "size": 60 } },
+        "rigg-main": { "name": "Rigg Main", "kind": "company", "works": { "trade": "coal", "place": "rigg", "size": 1800 } },
+        "varley": { "name": "Varley", "kind": "company", "works": { "trade": "motor works", "place": "aldwick", "size": 32 } },
+        "oldroyd": { "name": "Oldroyd", "works": { "trade": "brewery", "place": "aldwick", "size": 200 } },
+        "sugden": { "name": "Sugden", "works": { "trade": "brickworks", "place": "halt", "size": 150 } }
       },
       "changes": {
         "goods/grain": { "price": 8.2 },
@@ -73,12 +75,13 @@
         "goods/wool": { "price": 90 },
         "goods/cloth": { "price": 290 },
         "goods/clothes": { "price": 520 },
-        "goods/beer": { "price": 14 },
+        "goods/beer": { "price": 9 },
         "goods/meat": { "price": 80 },
         "goods/butter": { "price": 135 },
         "goods/brick": { "price": 2.4 },
         "goods/steel": { "price": 9 },
         "goods/cycles": { "price": 240 },
+        "land/grain": { "work": 0.9 },
         "trades/cartwright": { "until": 1928 },
         "kits/villa": { "until": 1914 }
       }

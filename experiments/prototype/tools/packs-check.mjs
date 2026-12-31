@@ -470,13 +470,16 @@ head('Cider');
 {
   // Its entries poured into the lists of today, for this test alone, and then ten years of the real game
   const undo = pour(G, ['cider']);
-  const [home] = [raw];
-  const w = pour.settle(G, copy(home), 'cider:hollis');
-  const f = w.firms['cider:hollis'];
-  ok('Hollis finds the place with the most orchards', !!f, f && `${w.places[f.place].name}, ${f.size} tonnes a month`);
+  const w = copy(raw);
+  const { firm: f, why } = pour.settle(G, w, 'cider:hollis');
+  ok(
+    'Hollis finds the place with the most orchards',
+    !!f,
+    `${w.places[f.place].name}, ${why}, ${f.size} tonnes a month`,
+  );
   S.start(w);
   for (let i = 0; i < (quick ? 36 : 120); i++) {
-    pour.orchards(G, w);
+    pour.crops(G, w, ['cider']);
     S.month(w, { due });
   }
   const year = f.books.slice(-12);

@@ -1,6 +1,7 @@
 // Do the packs keep to the contracts? tsc over plain .mjs, for whoever changes the code; nobody needs it to play or to
 // write a mod.
 //   node tools/types.mjs          check contracts/, core/, packs/ and mods/. Exit 1 if anything is wrong
+//   node tools/types.mjs --only <folder of a mod>     that mod alone
 //   node tools/types.mjs --fix    and put the .d.ts files into the common layout (format.mjs knows only .mjs and .css)
 //
 // Files are checked as if each began with // @ts-check. What they import from the game of today is read, so that its
@@ -34,8 +35,8 @@ for (const [name, version] of Object.entries(WANT)) {
 }
 const ts = need('typescript');
 const slash = f => f.replaceAll('\\', '/');
-const under = (...d) => {
-  const dir = path.join(PROTO, ...d);
+const under = d => {
+  const dir = path.resolve(PROTO, d);
   if (!fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir, { recursive: true, withFileTypes: true })
@@ -43,8 +44,17 @@ const under = (...d) => {
     .map(e => slash(path.join(e.parentPath, e.name)))
     .sort();
 };
+const flag = process.argv.indexOf('--only');
+const only = flag > 0 && slash(path.resolve(process.argv[flag + 1]));
 const contracts = under('contracts').filter(f => f.endsWith('.d.ts'));
-const ours = ['core', 'packs', 'mods'].flatMap(d => under(d));
+// The packs, each with its files: all of them, or the one that was asked for
+const dirs = d =>
+  fs
+    .readdirSync(path.join(PROTO, d), { withFileTypes: true })
+    .filter(e => e.isDirectory())
+    .map(e => path.join(PROTO, d, e.name));
+const roots = only ? [only] : [...dirs('packs'), ...dirs('mods')];
+const ours = [...(only ? [] : under('core')), ...roots.flatMap(under)];
 const wrong = [];
 
 // ---- The layout of the contracts. The settings are those of format.mjs
@@ -56,7 +66,7 @@ for (const f of contracts) {
   if (long >= 0) wrong.push(`${path.relative(PROTO, f)}:${long + 1} is longer than 120 characters`);
   if (was === is) continue;
   if (process.argv.includes('--fix')) fs.writeFileSync(f, is);
-  else wrong.push(`${path.relative(PROTO, f)} isn't in the common layout: node tools/types.mjs --fix`);
+  else if (!only) wrong.push(`${path.relative(PROTO, f)} isn't in the common layout: node tools/types.mjs --fix`);
 }
 
 // ---- One file in memory that holds every entry against its contract
@@ -74,10 +84,9 @@ const CHECK = slash(path.join(PROTO, 'every-entry.ts')); // never written
 const lines = [`import type * as C from './contracts';`];
 const from = ['contracts/index.d.ts']; // which file each line is about
 ours.forEach((f, i) => {
-  const at = path.relative(PROTO, f).replaceAll('\\', '/');
-  const [, , , folder, file, deeper] = /^((packs|mods)\/[^/]+)\/()(.*)$/.test(at)
-    ? ['', '', '', ...at.split('/').slice(2)]
-    : [];
+  const at = slash(path.relative(PROTO, f)),
+    root = roots.find(r => f.startsWith(slash(r) + '/')),
+    [folder, file, deeper] = root ? slash(path.relative(root, f)).split('/') : [];
   const says = text => {
     lines.push(text);
     from.push(at);
@@ -116,6 +125,7 @@ const program = ts.createProgram([CHECK, ...contracts, ...mjs], options, host);
 const judged = new Set([CHECK, ...contracts, ...mjs]);
 for (const file of program.getSourceFiles()) {
   if (!judged.has(slash(file.fileName))) continue;
+  if (only && slash(file.fileName) !== CHECK && !slash(file.fileName).startsWith(only + '/')) continue;
   for (const d of [...program.getSyntacticDiagnostics(file), ...program.getSemanticDiagnostics(file)]) {
     const text = ts.flattenDiagnosticMessageText(d.messageText, '\n  ');
     const { line } = file.getLineAndCharacterOfPosition(d.start ?? 0);

@@ -49,12 +49,20 @@ export default function press(s, r, W, D, st, kit) {
     if (c.q.chance(c.some(0.3, 0.95))) kit.lying(c, X(2.4) - 0.5, y, 0, 0.44, 'x');
 
   // Heaps of fruit waiting for the mill, and what is left of it afterwards
-  const fruit = [0x8e3322, 0xa8842e, 0x7d7a30].map(hex =>
-      m.M('heap', hex, { c2: kit.srgb(0x9a5a2a), size: 0.08, round: 80, plant: 1 }),
+  const fruit = [0x6a2c1e, 0x75602a, 0x5c5c2c].map(hex =>
+      m.M('heap', hex, { c2: kit.srgb(0x6e4a26), size: 0.08, round: 80, plant: 1 }),
     ),
     pomace = m.M('heap', 0x5e4224, { c2: kit.srgb(0x7a5c34), size: 0.05, long: 0.6, plant: 1 });
   for (let i = 0; i < Math.round(c.some(0, 5)); i++)
-    kit.heap(c, X(W - 4 - (i % 2) * 4.4), 4 + i * 2.1, 1.9, 1.3, 0.8, fruit[i % 3]);
+    kit.heap(
+      c,
+      X(W - 4 - (i % 2) * 4.4 + c.q.range(-0.6, 0.6)),
+      4 + i * 2.1,
+      c.q.range(1.4, 2.1),
+      1.3,
+      0.8,
+      fruit[i % 3],
+    );
   kit.heap(c, X(5.6), back - deep - 2, 1.6, 1.1, c.kept ? 0.7 : 0.3, pomace);
 
   if (busy) {
