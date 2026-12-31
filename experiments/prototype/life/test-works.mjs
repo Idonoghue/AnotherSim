@@ -57,7 +57,7 @@ export const test = {
   async run(t) {
     const { d, ok, look, nap } = t,
       swapped = swappedIn(d);
-    await d.until(() => window.life?.works, 30000);
+    await d.until(() => !!window.life?.works, 30000);
     await d.run(() => {
       game.view.run(true);
       window.realRun = game.view.run;
@@ -167,7 +167,7 @@ export const test = {
       L.gap = L.both = 0;
     });
     for (const ppm of [3, 1.6, 0.9, 5]) {
-      await look({ ...there, ppm }, 5000);
+      await look({ ...there, ppm }, 3000);
       await nap(300);
     }
     const z = await d.run(() => [L.gap, L.both, L.frames]);

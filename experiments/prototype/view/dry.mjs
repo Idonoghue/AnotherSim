@@ -8,7 +8,8 @@
 // same luck again.
 // The time in here is not the machine's. It stands still while anybody works, the workers too, and goes on to whatever
 // is due next once all is done: so a busy machine changes nothing, a seed gives the same journey every time, and
-// nobody waits for a clock. A look at the watch costs LOOK, or work that is done a slice at a time would never see its
+// nobody waits for a clock. A look at the watch costs `look` ms (0.05 plays a quiet machine, 0.2 one that has a quarter
+// of its strength to spare), or work that is done a slice at a time would never see its
 // slice end; an answer of a worker costs WORK, and what `slow` adds.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,9 +54,8 @@ if (!isMainThread && workerData?.dry) {
   early.splice(0).forEach(tell);
 }
 
-const LOOK = 0.2,
-  WORK = 12;
-function clock() {
+const WORK = 12;
+function clock(LOOK) {
   const soon = setImmediate,
     later = setTimeout,
     due = [];
@@ -113,9 +113,10 @@ export async function dry({
   fail = 0,
   month = 10,
   baked,
+  look = 0.05,
 } = {}) {
   const live = new Set(),
-    C = clock();
+    C = clock(look);
   let hired = 0,
     heard = 0;
   globalThis.Worker = class {

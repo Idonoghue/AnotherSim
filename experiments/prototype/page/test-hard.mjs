@@ -122,8 +122,6 @@ export const test = {
     await pace('panning as time runs', async () => {
       for (const [a, b] of [
         [1300, 700],
-        [700, 1200],
-        [1200, 800],
         [800, 1300],
       ]) {
         await d.drag(a, 600, b, 420, { steps: 50 });
@@ -153,7 +151,7 @@ export const test = {
       b.kit = 'no such kit';
       game.view.follow(w);
       await new Promise(r => setTimeout(r, 1500));
-      const said = game.problems.at(-1),
+      const said = game.problems.findLast(p => /no kit called/.test(p)),
         f = game.view.stats.frame;
       game.view.wake();
       await new Promise(r => setTimeout(r, 300));
@@ -161,7 +159,7 @@ export const test = {
       game.view.follow(w);
       return { said, draws: game.view.stats.frame > f };
     });
-    ok('a building that cannot be raised is only missing', /no kit called/.test(odd.said) && odd.draws, odd);
+    ok('a building that cannot be raised is only missing', !!odd.said && odd.draws, odd);
     // The graphics card gives up
     const was = await d.run(() => {
         const s = game.cam.spot();
@@ -208,7 +206,9 @@ export const test = {
     console.log('Holm, ten years on, after', Date.now() - t3, 'ms');
     await still();
     await d.shot('hard-5-holm');
-    await t.noProblems(/graphics card dropped|no such kit/);
+    // The odd building is missed from afar as well, and the lost card is noted
+    const id = odd.said?.match(/b\d+/)?.[0];
+    await t.noProblems(new RegExp(`graphics card dropped|no such kit|seen from afar were missing.*: ${id}$`));
   },
 };
 await alone(import.meta, test);

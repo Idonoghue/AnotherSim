@@ -9,7 +9,7 @@ const pictures = process.argv.includes('pictures');
 export const test = {
   page: 'at=marrable&paper=0',
   async run(t) {
-    const { d, ok, look, still, nap } = t,
+    const { d, ok, look, nap } = t,
       strip = stripOf(d),
       key = n => d.key(String(n), { code: 'Digit' + n });
     await d.run(RIG);
@@ -55,7 +55,7 @@ export const test = {
     const a = await where();
     // The picture goes on sharpening in a pause, and models still come in from the country: that isn't movement. It has
     // to come to rest, though, and then stay the same.
-    await still();
+    await t.rest();
     ok('the picture comes to rest', await d.run(REST, 2000, 60000));
     const p1 = fs.readFileSync(await t.photo('life-pause-1'));
     await nap(1500);

@@ -19,6 +19,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fork, spawn, execFileSync } from 'node:child_process';
 import { TESTS } from './test/list.mjs';
+import { others, TOO_BUSY } from './test/load.mjs';
 import { imports } from './parts.mjs';
 import { whilePlaying } from './golden/common.mjs';
 
@@ -97,7 +98,7 @@ export async function run(names, { repo = path.join(here, '..', '..'), log, stop
   const proto = path.join(repo, 'experiments', 'prototype'),
     gpu = lockOf(proto),
     LOG = path.resolve(log || path.join(here, 'out', 'tests')),
-    left = TESTS.filter(t => names.has(t[0])).map(([name, kind, s, how]) => ({ name, kind, s, how })),
+    left = TESTS.filter(t => names.has(t[0])).map(([name, kind, s, how, , time]) => ({ name, kind, s, how, time })),
     done = [],
     began = Date.now(),
     children = new Set();
@@ -125,7 +126,9 @@ export async function run(names, { repo = path.join(here, '..', '..'), log, stop
     return i < 0 ? null : left.splice(i, 1)[0];
   };
   // Those that are sums: a process each. Its reasons are the lines it calls wrong, or its last ones
-  const sums = async t => {
+  const again = [];
+  const sums = async (t, alone) => {
+    const busy = alone && others();
     const file = path.join(LOG, t.name + '.log'),
       out = fs.openSync(file, 'w'),
       from = Date.now(),
@@ -135,6 +138,9 @@ export async function run(names, { repo = path.join(here, '..', '..'), log, stop
     const code = await new Promise(yes => {
       const p = spawn(process.execPath, args, { cwd: proto, stdio: ['ignore', out, out], windowsHide: true });
       children.add(p);
+      try {
+        os.setPriority(p.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); // the pages go first
+      } catch {}
       p.on('error', e => yes(e.message));
       p.on('exit', (c, signal) => {
         children.delete(p);
@@ -146,12 +152,23 @@ export async function run(names, { repo = path.join(here, '..', '..'), log, stop
       .readFileSync(file, 'utf8')
       .split(/\r?\n/)
       .filter(l => l.trim());
-    const wrong = L.filter(l => /\b(WRONG|FAULT|BAD)\b|Error:|^STALE/.test(l)).map(l => l.trim());
+    const wrong = L.filter(l => /\b(WRONG|FAULT|BAD)\b|Error:|^STALE/.test(l)).map(l => l.trim()),
+      real = wrong.filter(l => !/^\d+ (checks|wrong)/.test(l)), // the last line often only counts them
+      slow = code !== 0 && t.time && real.length > 0 && real.every(l => t.time.test(l));
+    if (slow && !alone && !over) {
+      again.push(t);
+      console.log(
+        `${t.name.padEnd(WIDTH)} only a time was wrong: once more at the end, when nothing else of ours runs`,
+      );
+      return;
+    }
+    const n = busy ? busy() : 0,
+      off = slow && n > TOO_BUSY;
     told({
       name: t.name,
       kind: t.kind,
-      faults: code === 0 ? [] : wrong.length ? wrong : [`exit ${code}: ${L.slice(-3).join(' / ')}`],
-      unjudged: [],
+      faults: code === 0 || off ? [] : wrong.length ? wrong : [`exit ${code}: ${L.slice(-3).join(' / ')}`],
+      unjudged: off ? real.map(l => `${l.slice(0, 160)}: not judged, load ${n} %`) : [],
       ms: { all: Date.now() - from },
     });
   };
@@ -232,6 +249,7 @@ export async function run(names, { repo = path.join(here, '..', '..'), log, stop
       card(),
     ]);
   await judges();
+  for (const t of again) await sums(t, true);
   for (let t; (t = next('hand'));) {
     left.unshift({ ...t, kind: 'card' });
     await card();

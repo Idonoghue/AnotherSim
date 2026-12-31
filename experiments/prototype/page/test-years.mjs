@@ -1,5 +1,6 @@
 // Six years in Marrable at 1080p: which steps are ever slow, and does anything go wrong?   node tools/test.mjs years
-// The clock is turned, a month as soon as the picture has taken in the one before, or a quarter of a second later.
+// The clock is turned (T.months), a month as soon as the picture has taken in the one before, or a quarter of a second
+// later.
 // Every
 // step that is timed runs as it does in play. How smoothly months fly is in test-hard.mjs.
 import { alone } from '../tools/test/kit.mjs';
@@ -14,12 +15,7 @@ export const test = {
       game.long.length = 0;
       game.view.stats.slow.length = 0;
       game.speed = 3;
-      for (let i = 0; i < 72; i++) {
-        await T.months(1);
-        const from = performance.now();
-        do await new Promise(requestAnimationFrame);
-        while (game.view.busy && performance.now() - from < 250);
-      }
+      await T.months(72);
       game.speed = 0;
     });
     await still();

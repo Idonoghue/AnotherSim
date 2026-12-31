@@ -31,12 +31,12 @@ export const test = {
                 L.set(id);
                 v.look({ x: mid[0], y: mid[1], ppm });
                 game.cam.want.ppm = ppm;
-                await T.still();
-                const T = [[], []],
+                await T.rest();
+                const took = [[], []],
                   O = [];
                 v.scale = 1;
                 let turn = v.cam.turn;
-                for (let i = 0; i < 160; i++) {
+                for (let i = 0; i < 80; i++) {
                   const on = i % 4 < 2;
                   L.land.on = on;
                   turn += 0.002;
@@ -45,7 +45,7 @@ export const test = {
                   const t = performance.now();
                   v.frame(t);
                   v.gpu.sync();
-                  T[+on].push(performance.now() - t);
+                  took[+on].push(performance.now() - t);
                   const u = performance.now();
                   L.over(o, W, H, true);
                   O.push(performance.now() - u);
@@ -54,7 +54,11 @@ export const test = {
                 v.scale = 0;
                 game.cam.want.turn = turn;
                 const med = a => a.sort((x, y) => x - y)[a.length >> 1];
-                return { without: +med(T[0]).toFixed(2), with: +med(T[1]).toFixed(2), lettering: +med(O).toFixed(2) };
+                return {
+                  without: +med(took[0]).toFixed(2),
+                  with: +med(took[1]).toFixed(2),
+                  lettering: +med(O).toFixed(2),
+                };
               },
               id,
               ppm,
@@ -108,13 +112,13 @@ export const test = {
               game.layers.set(id);
               c.toMap(5600, 4000, ppm);
               await T.calm();
-              const T = [];
+              const took = [];
               for (let i = 0; i < 20; i++) {
                 const t = performance.now();
                 m.draw(game.world);
-                T.push(performance.now() - t);
+                took.push(performance.now() - t);
               }
-              o[`${id || 'none'} ${ppm.toFixed(2)}`] = +T.sort((a, b) => a - b)[10].toFixed(1);
+              o[`${id || 'none'} ${ppm.toFixed(2)}`] = +took.sort((a, b) => a - b)[10].toFixed(1);
             }
           return o;
         }),

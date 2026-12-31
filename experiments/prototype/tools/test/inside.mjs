@@ -3,7 +3,8 @@
 // and
 // fetch do what they did, and are only counted.
 //   T.calm(ms)      until the sheets lie, nothing glides, no short timer runs and nothing is being fetched
-//   T.still(ms)     the same, and the 3D picture is finished: nothing queued, painted, lit or still coming
+//   T.still(ms)     the same, and the 3D picture shows what the record says: nothing queued, no ground being painted
+//   T.rest(ms)      the same, and nothing at all is to come: the next light, the country round about
 //   T.ticks(ms, n)  what the page does every ms, n times over, now
 //   T.on(ms)        the page's watch put on by so much
 //   T.months(n)     the page's own months, one a frame, and not a sleep through them
@@ -72,16 +73,22 @@ export const INSIDE = () => {
     const now = c.mode === '3d' ? c.view?.cam.ppm : c.ppm;
     if (c.glide || c.push.some(v => v) || Math.abs(Math.log(c.want.ppm / now)) > 0.002) return 'the camera';
     if (c.mode === '3d' && Math.abs(c.want.turn - c.view.cam.turn) > 0.001) return 'the camera, still turning';
-    if (c.mode === 'map' && game.map?.lacks) return 'the map';
+    if (c.mode === 'map' && game.map?.lacks && !game.map.failed) return 'the map';
     return '';
   };
   const picture = () => {
     const v = window.game?.view;
     if (!v || game.cam.mode !== '3d') return '';
-    const s = v.sites.get(v.here),
-      c = v.gpu.country;
+    const s = v.sites.get(v.here);
     if (v.busy) return `the picture's queue (${s?.queue.size} buildings, ${v.stats.did || 'light'})`;
     if (v.stage.painting) return 'the painting of the ground';
+    return '';
+  };
+  const coming = () => {
+    const v = window.game?.view;
+    if (!v || game.cam.mode !== '3d') return '';
+    const s = v.sites.get(v.here),
+      c = v.gpu.country;
     if (s?.next) return 'the next light';
     if (c?.coming || c?.jobs.length || c?.stale) return 'the country round about';
     return '';
@@ -112,8 +119,12 @@ export const INSIDE = () => {
       for (let i = 0; i < n; i++) for (const f of often.get(ms) || []) f();
     },
     calm: (most = 20000) => wait(sheets, most, 2),
-    still: (most = 60000) => wait(() => sheets() || picture(), most, 20),
-    // The page's clock put on to the end of its month in every frame. The month itself is the page's own
+    still: (most = 60000) => wait(() => sheets() || picture(), most, 6),
+    rest: (most = 60000) => wait(() => sheets() || picture() || coming(), most, 20),
+    drawn: (most = 9000) => wait(picture, most, 6),
+    // The page's clock put on to the end of its month. The month itself is the page's own. In 3D the picture gets up to
+    // a
+    // quarter of a second to take each one in: a fifth of what it has when months fly
     async months(n) {
       const w = game.world,
         to = w.t + n,
@@ -123,6 +134,8 @@ export const INSIDE = () => {
       while (w.t < to) {
         game.part = 1;
         await frame();
+        if (game.cam.mode === '3d')
+          for (const t = performance.now(); picture() && performance.now() - t < 250;) await frame();
         if (performance.now() - from > 20000 + n * 2000) throw Error(`the month did not turn: still ${w.t}, not ${to}`);
       }
       game.speed = was;

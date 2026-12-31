@@ -164,7 +164,7 @@ export const test = {
   w: +arg('w', 1280),
   h: +arg('h', 720),
   async run(t) {
-    const { d, ok, still, nap } = t,
+    const { d, ok, rest, nap } = t,
       all = {};
     let busy = t.others();
     const tell = (what, rows) => {
@@ -205,7 +205,7 @@ export const test = {
           c.want.tilt = 0;
           c.push = [0, 0];
           game.view.look({ x, y, ppm, tilt: 0 });
-          await T.still();
+          await T.rest();
         },
         x,
         y,
@@ -243,7 +243,7 @@ export const test = {
           };
           game.view.look({ x, y });
           set(1);
-          await T.still();
+          await T.rest();
           J.start(true);
           const gaps = [],
             sizes = {},
@@ -288,7 +288,7 @@ export const test = {
           .join(', ')}; ${rest} pictures while it stands`,
       });
     };
-    await still();
+    await rest();
     await speed(0);
     await d.run(meter);
     if (arg('scale'))
@@ -316,7 +316,7 @@ export const test = {
         while ((game.world.t + 2) % 12 !== 8) sim.month(game.world, {});
         game.view.follow(game.world);
       });
-      await still();
+      await rest();
       await d.run(() => {
         game.part = 0.985;
       });

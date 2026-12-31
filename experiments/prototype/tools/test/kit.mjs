@@ -1,9 +1,8 @@
 // What a browser test is written with. A test is a file that exports
-//   test = { page: 'go=marrable', flat: true, w, h, dpr, timed, run: async t => { ... } }
+//   test = { page: 'go=marrable', flat: true, w, h, dpr, run: async t => { ... } }
 // page: where it begins. flat: it needs no 3D picture, so Chrome is started without one, the page says "Map only" as it
-// does for a player whose browser has none, and nothing of it touches the graphics card. timed: it judges times, and
-// runs when nothing else of ours does.
-// t: { d (page/drive.mjs), ok, open, calm, still, months, judge, problems, server, flat }
+// does for a player whose browser has none, and nothing of it touches the graphics card.
+// t: { d (page/drive.mjs), ok, open, calm, still, rest, look, months, judge, problems, server, flat }
 // One Chrome and one server serve many tests. Each begins in a page and a storage of its own and with an empty shelf of
 // saved games: as clean as a browser nobody has used.
 // OF=<another prototype folder> plays that one's game. WHY=1 says at the end what was waited for.
@@ -121,7 +120,8 @@ export class Stage {
       unjudged = [],
       from = Date.now(),
       napped = spent.nap;
-    let load = 0;
+    let load = 0,
+      since = from;
     // A limit is for what never comes. While others keep the machine busy it is four times as long
     const patient = async (ms, f) => {
       const busy = others();
@@ -157,10 +157,13 @@ export class Stage {
       ok(what, yes, more = '') {
         more = typeof more === 'string' ? more : JSON.stringify(more);
         if (!yes) faults.push(`${what}${more ? ': ' + more : ''}`);
-        console.log(yes ? 'ok   ' : 'WRONG', what, more);
+        const s = (Date.now() - since) / 1000;
+        since = Date.now();
+        console.log(yes ? 'ok   ' : 'WRONG', what, more, s > 1 ? `[${s.toFixed(1)} s]` : ''); // since the one before
         return !!yes;
       },
       calm: ms => patient(ms || 20000, ms => d.run(ms => T.calm(ms), ms)),
+      rest: ms => patient(ms || 60000, ms => d.run(ms => T.rest(ms), ms)),
       still: ms => patient(ms || 60000, ms => d.run(ms => T.still(ms), ms)),
       // Looks at a spot in 3D and waits for the picture, though not for ever: while time runs it is never quite done
       look: (o, most = 9000) =>
@@ -174,7 +177,8 @@ export class Stage {
             v.look(o);
             game.cam.toPlace?.(v, v.look());
             v.wake();
-            await T.still(most).catch(() => {});
+            await new Promise(r => setTimeout(r, 300));
+            await T.drawn(most).catch(() => {});
           },
           o,
           most,
@@ -238,8 +242,10 @@ export class Stage {
       do server.empty();
       while ((await (await fetch(`http://127.0.0.1:${server.port}/saves`)).json()).length);
       if (flat) {
+        // Not in 3D, where the picture reckons with the same watch how much work a frame has room for.
         // The page's frames say that ten times as much time has gone by: sheets glide in, the camera flies and the
-        // days pass as they do for a player, only sooner. No test without 3D judges how fast any of it goes
+        // days pass as they do for a player, only sooner. No test without 3D judges how fast any of it goes, nor does
+        // one that calls itself brisk
         await d.ask('Animation.enable');
         await d.ask('Animation.setPlaybackRate', { playbackRate: 10 });
       }

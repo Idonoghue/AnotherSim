@@ -1,4 +1,5 @@
 // Every test there is, for tools/test.mjs. A line: [name, kind, seconds on a quiet Mac, how, what it is about]
+// A sixth, if it judges a time among its sums: which of its lines do. If only those are wrong it is played again, alone
 // kind: sums   needs no browser, and goes side by side with everything. how: the script and its arguments
 //       flat   a page without its 3D picture (tools/test/kit.mjs): no graphics card, side by side
 //       card   a page with it: one at a time, each with the card's lock
@@ -17,7 +18,7 @@ export const TESTS = [
   ['types', 'sums', 4, ['tools/types.mjs', '--in', '{repo}'], ['contracts/', 'packs/', 'mods/', 'core/']],
   ...[1, 2, 3, 4].map(n => [`keep-${n}`, 'sums', 26, ['view/test-keep.mjs', `of=${n}/4`], ['view/keep.mjs']]),
   ['world', 'sums', 36, ['world/test.mjs', '1'], []],
-  ...['1', '2', '3'].map(s => [`sim-${s}`, 'sums', 25, ['sim/check.mjs', s], []]),
+  ...['1', '2', '3'].map(s => [`sim-${s}`, 'sums', 25, ['sim/check.mjs', s], [], /a month is quick/]),
   ...['1', '2', '3'].map(s => [`builders-${s}`, 'sums', 12, ['sim/builders-check.mjs', s], []]),
   ...['spots:1/3', 'spots:2/3', 'spots:3/3', 'grow', 'single', 'money'].map(k => [
     `extend-${k.replace(/:(\d).*/, '-$1')}`,
@@ -29,7 +30,7 @@ export const TESTS = [
   ['trade', 'sums', 12, ['trade/check.mjs'], []],
   ['join', 'sums', 5, ['life/check-join.mjs'], []],
   ['flat', 'sums', 12, ['kits/flat-check.mjs'], []],
-  ['packs', 'sums', 28, ['tools/packs-check.mjs'], []],
+  ['packs', 'sums', 28, ['tools/packs-check.mjs'], [], /costs no more/],
   ...mods.map(m => [`mod-${m}`, 'sums', 15, ['tools/mod.mjs', 'check', `mods/${m}`], [`mods/${m}/`]]),
   ...[1, 2, 3, 4].map(s => [
     `absent-${s}`,

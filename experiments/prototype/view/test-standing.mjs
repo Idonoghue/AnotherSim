@@ -268,13 +268,14 @@ async function journey(t, seed) {
         },
         [from, to, ppm, pace],
       );
-    // The clock turned: a month in half a second and not in 1.3. More comes in at once than in play, never less
+    // The clock turned: a month in a quarter to half a second and not in 1.3. More comes in at once than in play, never
+    // less
     const years = n =>
       d.run(
         async n => {
           for (let i = 0; i < n; i++) {
             await T.months(1);
-            await new Promise(r => setTimeout(r, 500));
+            await new Promise(r => setTimeout(r, 250));
           }
         },
         Math.round(n * 12),

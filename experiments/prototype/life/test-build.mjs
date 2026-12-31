@@ -7,7 +7,7 @@ export const test = {
   page: 'at=marrable&paper=0',
   async run(t) {
     const { d, ok, look, nap } = t;
-    await d.until(() => window.life?.sites, 30000);
+    await d.until(() => !!window.life?.sites, 30000);
     const at = await d.run(async () => {
       const w = game.world,
         { fits } = await import('/experiments/prototype/raise.mjs'),
