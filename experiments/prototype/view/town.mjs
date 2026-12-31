@@ -24,7 +24,7 @@ const BIGGEST = 1.42, weights = q => [q.few || q.crown, q.canopy, q.far, q.near]
 // All of a wood at once would show. There are some fifty models of trees and bushes, five of the oak alone, and each has its own moment, within SPREAD of that on either side as a power of e. So a wood changes by a fiftieth at a time, and however long the camera stays between two weights, every tree is drawn once.
 // It was once every tree by itself, those in between drawn with both models all the time: four times as many draws at 1.4 pixels a metre, and on an Adreno under Direct3D it is the number of draws that costs, up to 6 ms a frame.
 // When its moment comes a model takes MELTS milliseconds, and only so long are both drawn: each dot of the picture shows one of them, another in every frame, and some trees go before others. See MORPH in buildings/orbit-shaders.mjs. RUSH: how much of that time one tree takes, against the time by which the first goes before the last.
-const STEPS = [1.4, 3.2, 6.6].map(Math.log), SPREAD = .13, RUSH = 1, MELTS = 500, LASTS = 400; // LASTS: milliseconds a building takes
+const STEPS = [1.4, 3.2, 6.6].map(Math.log), SPREAD = .13, RUSH = 1, MELTS = 500, QUICK = 2, LASTS = 400; // LASTS: milliseconds a building takes
 const momentOf = i => (i * .618034 + .5) % 1 * 2 - 1, levelAt = (u, moment) => STEPS.filter(s => u > s + moment * SPREAD).length; // neighbours on the list, such as two oaks, lie far apart
 // Side by side the lighter and the heavier model of the same trees are not quite equally bright: a wood would light up as it changes. EVEN: how much brighter the heavier one is at each step, leaves in June and bare twigs in January, by the mean colour of a wood drawn wholly with one and wholly with the other. As a step comes near, both go half of the way to meet, and are themselves again a little further on.
 const EVEN = [[.932, .94], [1.12, .944], [1.062, 1.02]], evenAt = u => [0, 1, 2, 3].map(l => [0, 1].map(k => { let g = 1; for (const [i, side] of [[l - 1, -.5], [l, .5]]) if (EVEN[i]) { const x = Math.max(0, Math.min(1, (Math.abs(u - STEPS[i]) - SPREAD) / .3)); g *= EVEN[i][k] ** (side * (1 - x * x * (3 - 2 * x))); } return g; }));
@@ -180,9 +180,12 @@ export class Town {
     return tris;
   }
 
+  // Is a hand zooming so quickly that nobody sees a tree change? Then the models change at once, for most of them would come due together, and drawn twice they hold up the end of the zoom. true from QUICK on, as a power of e a second, and for a quarter of a second after.
+  // The speed is the camera's own (g.country.eye). Not that of ppm, which counts the pixels of the picture as it is drawn: that leaps by a third when a movement begins and the picture is drawn smaller, and a whole wood would flip at a step nobody zoomed through.
+  hurried(ppm) { const u = Math.log(this.g.country?.eye?.[2] ?? ppm), ms = Math.max(1, Math.min(50, this.clock - (this.zoomAt ?? -1e9))), now = this.clock !== this.zoomAt; if (now) { this.pace = (this.pace || 0) + ((u - (this.zoom ?? u)) / ms * 1000 - (this.pace || 0)) * (1 - Math.exp(-ms / 25)) /* one notch of a wheel stays below QUICK */; this.zoom = u; this.zoomAt = this.clock; if (Math.abs(this.pace) > QUICK) this.quickAt = this.clock; } return this.clock - (this.quickAt ?? -1e9) < 250; }
   // Which weight each model of tree is drawn with, once a frame. stand: 0 to 3, a whole number but while it changes. Whoever is far behind, after a quick zoom, hurries, or heavy trees would be drawn from far off.
   zoomed(ppm) {
-    const u = Math.log(ppm); this.evens = evenAt(u); let i = 0; for (const q of this.plants) { if (!q.weights) continue; const to = this.forced ?? levelAt(u, momentOf(i++)); if (q.stand === undefined || this.forced !== undefined) q.stand = to; const d = to - q.stand; if (!d) continue;
+    const u = Math.log(ppm), hurry = this.hurried(ppm); this.evens = evenAt(u); let i = 0; for (const q of this.plants) { if (!q.weights) continue; const to = this.forced ?? levelAt(u, momentOf(i++)); if (q.stand === undefined || this.forced !== undefined) q.stand = to; const d = to - q.stand; if (!d) continue; if (hurry) { q.stand = to; this.more = true; continue; }
       const step = this.beat / MELTS * Math.max(1, Math.abs(d)); q.stand = Math.abs(d) > 1.3 ? to - 1.3 * Math.sign(d) : Math.abs(d) <= step ? to : q.stand + Math.sign(d) * step; this.more = true; }
   }
   // The trees of one model, n of them from the given place in the lists: on the list as ever, or, while they change, among the mixed with both weights.
