@@ -86,6 +86,10 @@ const together = async list => {
 
 if (kind === 'quick') {
   await one('ready', [path.join(TOOLS, 'ready-check.mjs'), COLD]);
+  // The layout and the parts. The tools are this folder's, for Prettier isn't in an unpacked copy
+  const REPO = path.join(COLD, '..', '..');
+  await one('format', [path.join(TOOLS, 'format.mjs'), '--check', '--in', REPO]);
+  await one('parts', [path.join(TOOLS, 'parts.mjs'), '--in', REPO]);
   // By itself: it leaves the region the others read in out/
   await one('region', [
     '--input-type=module',
@@ -93,6 +97,7 @@ if (kind === 'quick') {
     "const { load } = await import('./world/make.mjs'); console.log(Object.keys((await load(1)).plots).length, 'plots')",
   ]);
   await together([
+    ['keep', 'view/test-keep.mjs'], // the longest, so first. It is about the picture, but it is all sums
     ['world', 'world/test.mjs', '1'],
     ...['1', '2', '3'].map(s => [`sim-${s}`, 'sim/check.mjs', s]),
     ...['1', '2', '3'].map(s => [`builders-${s}`, 'sim/builders-check.mjs', s]),
@@ -124,7 +129,6 @@ if (kind === 'quick') {
   // needs no browser, but the drawings the tests above have made
   await one('absent', ['view/test-absent.mjs', 'runs=4']);
   await page('standing', 'view/test-standing.mjs');
-  await page('keep', 'view/test-keep.mjs');
   await page('jumps', 'view/test-jumps.mjs', 'most=9');
   for (const t of ['build', 'life', 'works']) await page(`life-${t}`, `life/test-${t}.mjs`);
 }

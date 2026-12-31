@@ -31,19 +31,26 @@ Already right, and kept: the world is plain data with a change log, the picture 
 
 ## The parts
 
-Each part may import only from parts above it. A check refuses anything else.
+A check refuses any import that isn't in the last column (`experiments/prototype/tools/parts.mjs`).
 
-| Part | Holds | Knows nothing of |
-|---|---|---|
-| `contracts/` | Types, and nothing that runs | Everything |
-| `core/` | The world's tables, change log, commands, chance, saves, registries, loading packs | 1904, money, drawing, browser |
-| `rules/` | The machinery of a month: hiring, markets, transport, building, moving | Names of goods, places or buildings |
-| `land/` | Terrain, roads, planning, plots | Which period it is |
-| `models/` | Scenes, materials, tools for kits | The economy |
-| `picture/` | The renderer, light, seasons, things that move | How anything is decided. It gets a feed |
-| `ui/` | Desk, sheets, map, layers, input | How anything is worked out. It reads and sends commands |
-| `packs/base-1904/` | Goods, trades, kits, letters, words, region, start | Reaches the rest only through the public door |
-| `hosts/web`, `hosts/desktop` | Files, saves, windows, loading packs | The game |
+| Part | Holds | Knows nothing of | May import |
+|---|---|---|---|
+| `contracts/` | Types, and nothing that runs | Everything | Nothing |
+| `shared/` | Geometry and chance | Everything | Nothing |
+| `core/` | The world's tables, change log, commands, saves, registries, loading packs | 1904, money, drawing, browser | shared |
+| `rules/` | The machinery of a month: hiring, markets, transport, building, moving | Names of goods, places or buildings | core, shared |
+| `land/` | Terrain, roads, planning, plots | Which period it is | core, shared |
+| `models/` | Scenes, materials, tools for kits | The economy | core, shared |
+| `picture/` | The renderer, light, seasons, things that move, the drawings of places | How anything is decided. It gets a feed | models, land, core, shared |
+| `ui/` | Desk, sheets, map, layers, input | How anything is worked out. It reads and sends commands | picture, core, shared |
+| `packs/base-1904/` | Goods, trades, kits, letters, words, region, start | Reaches the rest only through the public door | models, core, shared |
+| `hosts/web`, `hosts/desktop` | Files, saves, windows, loading packs | The game | All of them: here it is put together |
+
+Changed in step 1, when the check was written:
+
+- **`shared/` is new.** Points, polygons and seeded chance are used by the rules, the land, the kits and the picture alike. In `core` they would have opened `core` to everybody who measures a distance.
+- **"Only from parts above it" is now a list for each part.** By the order alone the picture could have imported the rules, and the page as well, which the third column forbids.
+- **Tests and tools** may import everything, and nothing may import them.
 
 ## The contracts
 

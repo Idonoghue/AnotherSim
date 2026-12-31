@@ -30,9 +30,10 @@ Roofs of slate, tile, shingle and corrugated iron; brick; market stalls; winter 
 ## Testing and pushing
 
 1. Freeze: put the files into a tree with an index of their own (`GIT_INDEX_FILE`, `git read-tree HEAD`, `git add`, `git write-tree`) and unpack it with `git archive` into an empty folder. Nothing shared is touched.
-2. `node experiments/prototype/tools/cold-test.mjs <unpacked folder>/experiments/prototype <log folder> quick`, then the same with `browser`, on Mac, Linux and Windows. 34 checks. `test-hard` reports two problems on purpose. From nothing, the first browser test also draws the six places.
+2. `node experiments/prototype/tools/cold-test.mjs <unpacked folder>/experiments/prototype <log folder> quick`, then the same with `browser`, on Mac, Linux and Windows. 36 checks. `test-hard` reports two problems on purpose. From nothing, the first browser test also draws the six places.
 3. Commit exactly that tree, push, then copy the new drawings into `out/`.
 
+- Before every commit: `node experiments/prototype/tools/format.mjs`, then `parts.mjs` and `golden.mjs check` beside it. README.md, "For agents", says what they do.
 - After changing a file listed in `world/stamp.mjs`: `node world/make.mjs 1 ready`, or every new machine surveys the region again (`tools/ready-check.mjs` finds out).
 - Everything that opens Chrome goes through `node gpu.mjs`, one at a time.
 - Windows rules are in `SPEED-WINDOWS.md`, measurements in `SPEED-REPORT.md`. The Windows laptop has slow Qualcomm graphics: at most sixteen pictures a shader, and long shaders cost starting time.

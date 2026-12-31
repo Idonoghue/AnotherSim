@@ -339,3 +339,49 @@ The first round is committed on the branch `first-playable`. Five jobs follow. T
 ## Old files somebody may edit
 
 Additions only; what the old pages draw must not change by default. `buildings/land.mjs`, `parcels.mjs`: `world/`'s owner. `buildings/glsl.mjs`, `ground-gl.mjs`, `shade.mjs`: `kits/land.mjs`'s owner. Every other old file: nobody.
+
+## For agents
+
+Everything here is run from the top folder of the repository. Playing needs nothing but Node; only the formatter fetches something (Prettier, one pinned version, into `tools/node_modules`).
+
+| Before you commit | What it does | Graphics card |
+|---|---|---|
+| `node experiments/prototype/tools/format.mjs` | Puts all code into the common layout. `--check` only says what isn't | no |
+| `node experiments/prototype/tools/parts.mjs` | Refuses imports across the parts that aren't allowed. Under a second. `knots` lists what still is | no |
+| `node experiments/prototype/tools/golden.mjs check` | Is it the same game to the last bit? Sums, economy, a player who uses every act, all words, shapes, drawings, shaders. Two to four minutes; `check economy player` does only those | no |
+| `node experiments/prototype/tools/golden.mjs check pictures` | 23 fixed views, four sheets of paper and every style rule, compared with the pictures kept on this machine | yes |
+| `node experiments/prototype/tools/cold-test.mjs <unpacked copy>/experiments/prototype <log folder> quick` | The parts, the layout, and every test that needs no browser | no |
+| The same with `browser` | All page tests, about 45 minutes on the Windows laptop | yes |
+
+If the game is meant to change, say so in the commit and write the new state down with `golden.mjs record`, only the parts that changed. The records lie in `golden/`, one set for each kind of machine, because the last digit of a power or a logarithm isn't the same everywhere and after a month nothing is.
+
+**The parts**, told apart by `tools/parts.mjs` while the files still lie where they did:
+
+| Part | Today | May import, besides itself |
+|---|---|---|
+| `shared` | Geometry, chance: `planning/geo`, `buildings/core`, `buildings/parcels`, `world/shape` | nothing |
+| `core` | `record.mjs` | shared |
+| `rules` | `sim/`, most of `trade/` | core, shared |
+| `land` | Most of `world/`, `planning/` | core, shared |
+| `models` | `raise.mjs`, most of `buildings/` | core, shared |
+| `picture` | `view/`, `life/`, the drawings (`world/bake`, `scape`, `things`, `far`), shaders in `buildings/` | models, land, core, shared |
+| `ui` | `page/`, the panels in `trade/` | picture, core, shared |
+| `pack` | `kits/`, the goods list, the region, everything people write | models, core, shared |
+| `hosts` | `page/serve`, `page/prepare`, the saves and the server's life in `page/start/` | everything but tools |
+| `tools` | `tools/`, tests, checks, sheets to look at | everything, and nobody imports them |
+
+Imports that break this today stand in `tools/parts-exceptions.mjs`, each with its reason. The list only gets shorter: a new one fails, and so does one that isn't needed any more. A new file gets its part from its folder, or a line in `parts.mjs`.
+
+**Code that reads code.** `page/serve.mjs` cuts `import … from 'node:…'` out of what it sends to the browser. `world/bake.mjs` and `world/stamp.mjs` make their marks from the text of the source, so after a change of layout all drawings are made anew, and the shipped region needs `node world/make.mjs 1 ready`. `view/gl.mjs` changes lines inside the shaders of `buildings/`. `buildings/land.mjs` patches three files of the old planner by their exact text: `planning/world.mjs`, `cover.mjs` and `cast.mjs`. So those three keep their old layout, as do all old experiments the game doesn't import.
+
+**Bringing a branch over from before the formatting.** Don't merge straight across it. PLAIN is the last commit in the old layout (`7aeef95`), FORMATTED the one that only changed the layout (`091986c`):
+
+```
+git merge 7aeef95                                 # conflicts as ever, in the old layout
+node experiments/prototype/tools/format.mjs
+git commit -am "Into the common layout"
+git merge -s ours 091986c                         # the same change on the other side: nothing in it is new
+git merge origin/rearch                           # what has happened since
+```
+
+`git config blame.ignoreRevsFile .git-blame-ignore-revs` keeps the formatting out of `git blame`.
