@@ -76,6 +76,8 @@ Changed in step 1, when the check was written:
 - **Chance comes only from `core`**, so a modded game can still be replayed.
 - **Script mods are trusted code.** A real sandbox around kits and sheets would cost much and still leak. The game says so before switching one on. The web demo loads none.
 
+**Most mods will be written by agents** (the user, 31 December). So a mod is easy if an agent who has never seen the game gets it right with only the guide, the contracts, a list of what there is and one command that checks it. Faults are found early and say what would be right. The last proof is just that: fresh agents with a request of one line each.
+
 **The proof is three small mods, written before the contracts are called done:** a cider trade (good, orchard use, works, kit, a letter), a new layer with a sheet, and a scenario with another region starting in 1930. If one of them has to touch the game's own files, the contract is wrong.
 
 ## Work by many agents
@@ -165,7 +167,7 @@ Every step leaves a game that plays, and a gate decides whether the next one beg
 |---|---|---|---|
 | 0 | Finish the playtest fixes. Then the two drawing tests | Yes, running now | You play again, and friction is no longer what stops you |
 | 1 | Record the fixed playthrough. Format everything. Switch on the import check, with today's wrong imports listed as exceptions | No, one agent alone | The same world and the same pictures as before |
-| 2 | Contracts as types, and the three test mods, written against them | Two or three agents | You read the three mods and find them easy |
+| 2 | Contracts as types, the three test mods written against them, a command that checks a mod | One or two agents | Fresh agents write three more mods from the guide alone. You take a quick look |
 | 3 | `core`: tables, commands, registries, saves | No | Fixed playthrough unchanged, old saves open |
 | 4 | Take apart: words out of the rules; kit cards; month steps; picture's feed; page's shell; hosts | Yes, six owners | The list of exceptions is empty |
 | 5 | Move 1904 into its pack | By kind of content | The three mods run without touching the game |
