@@ -73,13 +73,14 @@ The user's idea, 31 December: a mod or a scenario can define **a timeline of its
 | Its own chances | How likely each event is in which of its years. Those of history can be raised, lowered or ruled out by name or kind |
 | Its own language | Wording and manners that drift over its years, from the speech of the moment it branched |
 | What carries over | What was known at the fork stays open, all of it or by kind. What history would have brought later doesn't come |
-| Which strands go with it, and when | Building at once, speech a generation later |
+| Which strands show it later | Building at once, speech only after a generation. Until then speech stays as it was at the fork: the game is on the new timeline all the same |
 
 - **History is a timeline like any other.** It is the one the base pack brings, and gets nothing that others don't have.
-- **What diverts the game** is an event with a deed, `divert('salvage')`. A timeline may lead on to a third, or join the one it left, at the year it left or a later one.
+- **A game is on one timeline at a time.** A hard rule, the user's. There is never a mixture.
+- **An event that diverts names the timelines it may divert from**, `"parents": ["history"]`, and must. It can't happen on any other. So a second one comes about only if the timeline the game is on by then is among its parents. That settles what two mods do that don't know of each other, and lets one build on another's on purpose. A timeline may lead back to the one it left in the same way, at the year it left or a later one.
 - **It matters when it happens.** Diverted in 1912 or in 1960, the same timeline begins with different things in hand. An entry may ask for that: `"after": { "history": 1935 }`.
 - **Nothing pops here either.** On the day of the fork not one house looks different. The new course shows as things are renewed, and in what people write.
-- **Mods that don't know of each other.** An entry belongs to history unless it says otherwise, so it carries over like the rest of history. One that fits any course says `"timeline": "any"`. If two events would divert the same strand, the first one holds until it is over.
+- **Mods that don't know of each other.** An entry belongs to history unless it says otherwise, so it carries over like the rest of history. One that fits any course says `"timeline": "any"`.
 - **Freezing and pace** work on every timeline alike.
 
 ## What has to hold
@@ -96,5 +97,26 @@ The user's idea, 31 December: a mod or a scenario can define **a timeline of its
 - `sim/acts.mjs` writes the surface of a new road down as setts or gravel, whatever the year.
 - A building is mended whole and has one date. Roof, windows and sign have none of their own.
 - Materials, surfaces, crops and signs have no registry yet. This rule needs one.
+
+## What all those assets weigh
+
+Hardly anything, because they are rules and not files. Measured on 31 December:
+
+| | Size, compressed |
+|---|---|
+| Every building, yard and thing on the land there is today: 17 kinds of building, no two alike | 0.27 MB |
+| All other code | 1.5 MB |
+| Typefaces, 13 files | 0.8 MB |
+| Images | none: brick, slate, bark and paper are worked out as well |
+
+A house takes some 10 ms to make and a works 100 to 250. A kind of building is about 10 kB of rules. Twenty timelines of a hundred kinds each would come to some 20 MB.
+
+What does grow, and what to do about it:
+
+- **What is made from the rules.** The six towns, finished for the graphics card, are 409 MB on the player's disk. That is a store of finished work and not an asset, is never sent to anybody, and doesn't grow with the number of decades, only with the size of the region. It can be made smaller, or anew each time.
+- **Graphics memory** goes by what is in sight, not by what there is to choose from.
+- **Shaders.** Here it does bite. A new kind of surface as a new case costs seconds at every start on the laptop. So surfaces are data for a few general shaders.
+- **Files that can't be worked out:** typefaces, some 60 kB each, and sound, if it is recorded. A pack that brings pictures or models of its own is as heavy as they are. It may, and the check says how heavy.
+- **Making them well.** This is the true cost. Each kind has to be drawn up, looked at beside its neighbours and mended. So kinds come in families that share walls, roofs, windows and yards, and a decade is first of all another set of numbers for a family, and only then a new shape.
 
 **It is mostly content.** The mechanism is a small part. Every decade wants its own houses, shops, vehicles, forms and words. So: the mechanism goes into step 3 and the base pack stays open-ended, which plays exactly like today. Then the content comes strand by strand. For the demo, which ends with 1913, the change from horse to first motor and from gas to first electric light is enough.
