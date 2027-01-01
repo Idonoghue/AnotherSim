@@ -149,7 +149,9 @@ export const test = {
     await calm();
     ok(
       'the last game is the one that was played',
-      (await d.run(() => document.querySelector('#start [data-open="0"]').textContent)).includes('190'),
+      (await d.run(() => document.querySelector('#start [data-open="0"]').textContent)).includes(
+        String(1904 + Math.floor((t4 + 2) / 12)),
+      ),
       await d.run(() => document.querySelector('#start [data-open="0"]').textContent),
     );
     ok('the named game is still as it was', fs.readFileSync(MINE, 'utf8') === named);
