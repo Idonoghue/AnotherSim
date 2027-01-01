@@ -22,12 +22,13 @@
       "uses": { "leather": 0.9 },
       "work": 22,
       "hands": 5,
-      "kit": "saddlery"
+      "kit": "saddlery",
+      "front": "saddler"
     }
   },
   "kits": { "saddlery": { "like": "shop", "for": "works" } },
   "signs": {
-    "saddler": { "for": ["saddlery"], "lines": ["BIRKETT", "SADDLER"], "owner": "birkett" }
+    "saddler": { "for": ["saddler"], "lines": ["BIRKETT", "SADDLER"], "owner": "birkett" }
   },
   "owners": {
     "birkett": { "name": "Birkett", "age": 55, "works": { "trade": "saddlery", "size": 0.25 } }

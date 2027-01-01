@@ -240,7 +240,7 @@ export function can(G, w, good) {
   return (m.at[good] ??= had(G, w, good, []));
 }
 // Cut off: the Outside neither sends it nor takes it
-export const short = (w, good) => (w.time?.short ?? []).some(h => h.goods === 'all' || h.goods.includes(good));
+export const short = (w, good) => !!w.time?.short.some(h => h.goods === 'all' || h.goods.includes(good));
 function had(G, w, good, way) {
   const g = G.goods[good];
   if (!g || way.includes(good)) return false;

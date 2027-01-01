@@ -251,6 +251,8 @@ export interface Firm {
   /** A row a month, the last eleven years. price, goods and wages for each tonne; keep and profit for the month. */
   books: Book[];
   closed?: number;
+  /** Months after it opened in which it pays no rates: promised to whoever was asked to come. */
+  free?: number;
   [more: string]: any;
 }
 export interface Book {
@@ -363,6 +365,8 @@ export interface Site {
   other: number;
   paid: number;
   held?: boolean;
+  /** Nobody comes before this month: the office isn't ready with the papers. */
+  ready?: number;
   /** What the head of Works said that it would cost, and who that was: only if they were not to be relied on. */
   said?: number;
   by?: string;

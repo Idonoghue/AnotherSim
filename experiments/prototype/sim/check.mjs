@@ -391,6 +391,19 @@ const run = (w, from, to, act = true, each) => {
     return e?.owner && (e.owner !== f.owner || !f.open);
   });
   ok("no works has somebody else's name on it, and none that is shut", !wrong.length, wrong.map(f => f.id).join(', '));
+  const shops = Object.values(w.firms)
+    .map(f => [f, w.buildings[f.building]])
+    .filter(([f, b]) => b?.kit === 'shop' && G.trades[f.way]?.front);
+  ok(
+    'a works in a shop has the front and the sign of its trade',
+    shops.length > 0 &&
+      shops.every(([f, b]) => {
+        const { front } = G.trades[f.way],
+          e = G.signs[b.made.sign?.look];
+        return b.made.front?.look === front && (!e || e.for.includes(front));
+      }),
+    shops.map(([f, b]) => `${f.way} in ${b.id}: ${b.made.front?.look}, ${b.made.sign?.look ?? 'no sign'}`).join('; '),
+  );
   const roads = Object.values(w.roads).filter(l => l.mode !== 'rail');
   ok(
     'every road is laid anew once or twice in ten years, and with what it was',

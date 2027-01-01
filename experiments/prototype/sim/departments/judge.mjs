@@ -14,21 +14,28 @@
 import { exp } from '../../core/sums.mjs';
 import { bell, clamp, sum } from '../money.mjs';
 
-const US = 'administration';
+const US = 'administration',
+  FROM = US + '>';
 
 // Pounds a month for income, outgo (everybody and everything we pay month by month, without loans and building) and
 // service (loans, with their interest, and what has to be put by for bonds). left: what the work that is under way for
-// us will still cost, and what should have been put by for bonds until now
+// us will still cost, what has been signed for and can't be begun yet (w.departments.promised), and what should have
+// been put by for bonds until now. Once we have works of our own, income is the average of a year: they pay out in
+// March
+// what they have cleared in twelve months, and E.income takes that for a good April
 const ONCE = /loan|interest|plot|building|works|farmland|gift|bargain|ground|pulling down|timber, slate|brick|to start/;
 export function books(w) {
   const E = w.econ,
     mine = E.loans.filter(l => l.to === US),
-    ours = E.sites.filter(s => s.payer === US);
+    ours = E.sites.filter(s => s.payer === US),
+    H = E.history.slice(-12);
   let gave = 0;
-  for (const k in E.flows) if (k.startsWith(US + '>') && !ONCE.test(k.slice(k.lastIndexOf('>')))) gave += E.flows[k];
+  // Asked many times a month, and there are hundreds of payments
+  for (const k in E.flows) if (k.startsWith(FROM) && !ONCE.test(k.slice(k.lastIndexOf('>') + 1))) gave += E.flows[k];
   return {
     cash: w.parties[US].cash,
-    income: E.income,
+    income:
+      H.length > 11 && Object.values(w.firms).some(f => f.owner === US) ? sum(H.map(h => h.got)) / H.length : E.income,
     outgo: Math.max(0, gave - sum(ours.map(s => (s.at || 0) * E.wage * 1.05))),
     service: sum(
       mine.map(l => l.each + (l.left * l.rate) / 1200 + (l.due ? l.left / Math.max(1, l.due - l.since) : 0)),
@@ -40,7 +47,9 @@ export function books(w) {
           s =>
             s.work * E.wage * 1.05 + (s.other || 0) + (s.brick || 0) * (E.prices[s.place]?.brick ?? 0) + (s.start || 0),
         ),
-      ) + sum(mine.map(l => (l.due ? (l.left * (w.t - l.since)) / Math.max(1, l.due - l.since) : 0))),
+      ) +
+      sum((w.departments?.promised ?? []).map(p => p.cost)) +
+      sum(mine.map(l => (l.due ? (l.left * (w.t - l.since)) / Math.max(1, l.due - l.since) : 0))),
   };
 }
 
@@ -65,7 +74,8 @@ export function sound(w, me, { key, cost, brings = 0, after = 6, worth = 0, loan
     month = Math.max(1, B.outgo + B.service + pays);
   let cash = B.cash + (loan?.amount ?? 0),
     low = Infinity;
-  for (let t = 1; t <= 48; t++) {
+  // Until a year after it is running, however long that takes: what is still to pay then has to be there too
+  for (let t = 1; t <= Math.max(48, after + 12); t++) {
     cash += spare - pays + (t > after ? b : 0) - (t <= 12 ? left / 12 : 0) - (t <= after ? c / Math.max(1, after) : 0);
     low = Math.min(low, cash);
   }

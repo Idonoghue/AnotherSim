@@ -52,6 +52,7 @@ export const SHAPES = {
     'digs?': 'text',
     kit: 'kits',
     'small?': 'kits',
+    'front?': 'text',
     ...ENTRY,
   },
   kits: {

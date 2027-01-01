@@ -1,6 +1,5 @@
 // On what terms the Administration borrows, and how much of its rates it gets in. Whoever gives the command, a player
-// or
-// a department, has the terms of whoever sits in Finance. Facts only: sim/acts.mjs and finance-acts.mjs make the
+// or a department, has the terms of whoever sits in Finance. Facts only: sim/acts.mjs and finance-acts.mjs make the
 // sentences.
 //   lenders(w)            what lenders make of us: { base, most, service, interest, income, marks, parts, ... }
 //   room(w, L, o)         how much more they would lend, and what would move it

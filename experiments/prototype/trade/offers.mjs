@@ -132,9 +132,12 @@ const letter = (w, o) => {
   const l = o.from && trade(w).letters.find(l => l.id === o.from && l.state === 'open');
   return l && same(o, whole(l.offer)) ? l : null;
 }; // their own words, unchanged: they stand by them
-export function decline(w, id) {
+// all: it is not for sale to anybody, and for three years nobody else need write about it
+export function decline(w, id, all) {
   const l = trade(w).letters.find(l => l.id === id);
   if (l?.state === 'open') {
+    const p = all && l.offer.give.find(p => p.k === 'works');
+    if (p) (w.trade.notForSale ??= {})[p.works] = w.t + 36;
     l.state = 'declined';
     l.ended = w.t;
   }
@@ -763,6 +766,7 @@ function causes(w, id, firm, first) {
     }
     if (q.kind === 'works') {
       const g = w.firms[q.works];
+      if (w.trade.notForSale?.[g.id] > w.t) continue;
       for (const part of [0.75, 0.6, 0.45]) {
         const amount = tidy(Math.min(q.spare * 0.8, worksWorth(g) * part));
         const l =
@@ -828,7 +832,7 @@ acts({
       w.trade?.letters.some(l => l.id === letter && l.state === 'open')
         ? { ok: true, why: 'They are told that we will not' }
         : none('There is no such letter to answer'),
-    does: (w, { letter }) => decline(w, letter) ?? none('There is no such letter'),
+    does: (w, { letter, all }) => decline(w, letter, all) ?? none('There is no such letter'),
   },
   leave: {
     ...planning,

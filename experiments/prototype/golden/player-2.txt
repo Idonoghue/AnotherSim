@@ -61,98 +61,98 @@ month 17 633258284a10
 month 18 101ae6bed843
   t18 layOut {"place":"holm","homes":10} refused bcc01988f777 bcc01988f777 There is only room for about 1 homes there. Ask for fewer, or choose more open ground
   t18 build {"plot":"p243","way":"bakery","size":4,"name":"Our own"} done d11dfbe11af9 f45ddb818e6a A bakery at Marrable, to make 4 tons of bread a month. About £629, to be paid over five months
-month 19 84f48c81eab6
+month 19 9d9527f08523
   t19 layOut {"place":"holm","homes":10} refused bcc01988f777 bcc01988f777 There is only room for about 1 homes there. Ask for fewer, or choose more open ground
-month 20 3f93ad860b85
+month 20 557a3985cae4
   t20 layOut {"place":"holm","homes":10} refused bcc01988f777 bcc01988f777 There is only room for about 1 homes there. Ask for fewer, or choose more open ground
   t20 buyWorks {"firm":"lorrimer"} done 09ff9cad6c6b fdda90087dde Lorrimer, as it stands, for £3,330. It owes £22
   t20 closeWorks {"firm":"lorrimer"} done ebc85d7a19d8 3da9839fee84 Lorrimer to be closed, and four hands put off. What money it has comes to us
   t21 letter l8 works landlords alter b4b1606d7571
   t21 sent back l8 9f80493e4a68
   t21 signed their terms of l8 5c5cacf5c4b2
-month 21 030a7a3303b4
+month 21 6bf186fbfaad
   t21 reopen {"firm":"lorrimer"} done 09e3dba37ab2 06f70406a614 Lorrimer to be opened again at half its size, with £66 to begin upon
   t22 letter l10 road broome sign 5479f01d0a02
   t22 signed l10 c9b7b7d46250
-month 22 856603e5f1bc
+month 22 5a64484a3b09
   t23 letter l12 works averill sign 8a4097dc2510
   t23 signed l12 4ea73f86ab55
-month 23 d4b4be51c95b
+month 23 86b72f21dae0
   t24 letter l14 works lowmere-farms alter 2245b5c813fb
   t24 sent back l14 3661805af14a
   t24 signed their terms of l14 a1397744769f
-month 24 c299c2b96a37
-year 2 people 4459 jobs 1873 homes 949 wage 4.996037538445938 cash 93345.39811006367 works 12 log 3594 seed:da4b92 t:4d134b next:0adf29 places:2d2e7b plots:0dfc5f buildings:29f7cb parties:a2e486 firms:787fdd roads:bb2ce6 streets:eb5b0e fields:c5229d things:625019 log:70cc9f farms:6e4371 trade:a96d32 econ.wage:edaab0 econ.bank:4de92e econ.rates:8c320c econ.harvest:585716 econ.gate:e88e0f econ.world:889933 econ.prices:a531c7 econ.stock:125490 econ.made:4d899e econ.used:9e898f econ.brought:be5b94 econ.sent:3bbbca econ.need:2d61ea econ.short:95736b econ.links:2d9f6b econ.at:4096cc econ.rent:adac83 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:096443 econ.bankTold:1b6453 econ.pool:ce1e0f econ.loans:1d0ac0 econ.nextLoan:b1d578 econ.sites:3826f6 econ.nextSite:af3e13 econ.relief:97d170 econ.slump:9b7f62 econ.flows:208782 econ.news:9661fb econ.history:b66e48 econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:480e20 econ.haulNow:8a6eb7 econ.soil:612301 econ.crewTold:bf21a9 econ.done:356a19 econ.market:ef0e41 econ.broke:b6589f econ.lately:1b96e3 econ.opened:89e67f econ.income:d822a1 econ.builders:f02ac7 econ.ease:0c9271 econ.owners:32ac01 econ.cuttings:e22738 econ.printed:667be5 econ.paperSince:b6589f econ.farms:1e8543
+month 24 7822efb2eba6
+year 2 people 4459 jobs 1873 homes 949 wage 4.996037538445938 cash 93345.39811006367 works 12 log 3596 seed:da4b92 t:4d134b next:0adf29 places:2d2e7b plots:0dfc5f buildings:a40d43 parties:a2e486 firms:787fdd roads:bb2ce6 streets:eb5b0e fields:c5229d things:625019 log:5ee0a3 farms:6e4371 trade:a96d32 econ.wage:edaab0 econ.bank:4de92e econ.rates:8c320c econ.harvest:585716 econ.gate:e88e0f econ.world:889933 econ.prices:a531c7 econ.stock:125490 econ.made:4d899e econ.used:9e898f econ.brought:be5b94 econ.sent:3bbbca econ.need:2d61ea econ.short:95736b econ.links:2d9f6b econ.at:4096cc econ.rent:adac83 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:096443 econ.bankTold:1b6453 econ.pool:ce1e0f econ.loans:1d0ac0 econ.nextLoan:b1d578 econ.sites:3826f6 econ.nextSite:af3e13 econ.relief:97d170 econ.slump:9b7f62 econ.flows:208782 econ.news:9661fb econ.history:b66e48 econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:480e20 econ.haulNow:8a6eb7 econ.soil:612301 econ.crewTold:bf21a9 econ.done:356a19 econ.market:ef0e41 econ.broke:b6589f econ.lately:1b96e3 econ.opened:89e67f econ.income:d822a1 econ.builders:f02ac7 econ.ease:0c9271 econ.owners:32ac01 econ.cuttings:e22738 econ.printed:667be5 econ.paperSince:b6589f econ.farms:1e8543
   t24 wrote to Stennet shopkeepers 288d2862fde4
   t24 took the terms of Stennet shopkeepers 0708d713dcca
   t25 letter l17 fall ockenden decline 3bda1bc5ce2b
-month 25 5678d59db780
+month 25 7d326e6c7d28
   t26 letter l18 road tolley leave 87c9a9af4afa
-month 26 e0270ae84bcf
-month 27 5d919701cdc5
-month 28 33caa623edaf
-month 29 9df5f16e99ee
-month 30 1dd14ed339fc
+month 26 e04fb2f91a78
+month 27 99fd554328ac
+month 28 30a7206ba9f6
+month 29 587d930017a6
+month 30 5246730eebb2
   t30 repay {"amount":500} done d7c250543e90 bc85f571adf9 £155 to be paid to the savings bank, which clears the loan
-month 31 d09972f2482f
+month 31 39ebcdaa2bd2
   t31 wrote to Averill 8ec89defec2a
-month 32 ad1c071a2f5d
+month 32 ed296f1020bb
   t32 road {"road":"marrable-gant"} done 7809d0e0a467 641d09be3915 The road from Marrable to Gant's End, 2¾ miles, to be laid with hard stone. About £5,238, to be paid over 14 months
-month 33 03fe74ccb5ac
-month 34 c0d3d6a1f18c
+month 33 c9b707969d0c
+month 34 ab7e70d27ed3
   t34 build {"plot":"p343","kit":"villa"} done be7612443999 fd4a2145c27f A villa at Marrable. About £686, to be paid over ten months
-month 35 302fd07a560b
-month 36 9fa5a00b9932
-year 3 people 4589 jobs 1914 homes 967 wage 5.0047070414659895 cash 93735.96166046055 works 12 log 3853 seed:da4b92 t:fc074d next:4f2935 places:2d2e7b plots:8bf688 buildings:e6f0e1 parties:84c32a firms:580c10 roads:717ad6 streets:3427f1 fields:c5229d things:625019 log:d47fe5 farms:6e4371 trade:42d093 econ.wage:5e9c69 econ.bank:1640d8 econ.rates:8c320c econ.harvest:dd3e8f econ.gate:e88e0f econ.world:1a57aa econ.prices:28e9d4 econ.stock:a1f025 econ.made:3ba82b econ.used:e2f5ff econ.brought:a79211 econ.sent:e64858 econ.need:da5e49 econ.short:ab3231 econ.links:de85d1 econ.at:af1ca9 econ.rent:2b19c0 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:096443 econ.bankTold:1b6453 econ.pool:7dbfbb econ.loans:aa7dac econ.nextLoan:b1d578 econ.sites:ceb6fe econ.nextSite:e6c3dd econ.relief:97d170 econ.slump:9b7f62 econ.flows:f16390 econ.news:40bcf9 econ.history:0e8da7 econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:59aa93 econ.haulNow:d08cb9 econ.soil:612301 econ.crewTold:bf21a9 econ.done:356a19 econ.market:3c81ca econ.broke:b6589f econ.lately:b4cc02 econ.opened:89e67f econ.income:02713b econ.builders:f76d3c econ.ease:7f2444 econ.owners:25a151 econ.cuttings:ab4076 econ.printed:1f1362 econ.paperSince:b6589f econ.farms:515147
+month 35 fc34d1c47da4
+month 36 ff0e997078be
+year 3 people 4589 jobs 1914 homes 967 wage 5.0047070414659895 cash 93735.96166046055 works 12 log 3856 seed:da4b92 t:fc074d next:4f2935 places:2d2e7b plots:8bf688 buildings:35a9e2 parties:84c32a firms:580c10 roads:717ad6 streets:3427f1 fields:c5229d things:625019 log:28e8d1 farms:6e4371 trade:42d093 econ.wage:5e9c69 econ.bank:1640d8 econ.rates:8c320c econ.harvest:dd3e8f econ.gate:e88e0f econ.world:1a57aa econ.prices:28e9d4 econ.stock:a1f025 econ.made:3ba82b econ.used:e2f5ff econ.brought:a79211 econ.sent:e64858 econ.need:da5e49 econ.short:ab3231 econ.links:de85d1 econ.at:af1ca9 econ.rent:2b19c0 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:096443 econ.bankTold:1b6453 econ.pool:7dbfbb econ.loans:aa7dac econ.nextLoan:b1d578 econ.sites:ceb6fe econ.nextSite:e6c3dd econ.relief:97d170 econ.slump:9b7f62 econ.flows:f16390 econ.news:40bcf9 econ.history:0e8da7 econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:59aa93 econ.haulNow:d08cb9 econ.soil:612301 econ.crewTold:bf21a9 econ.done:356a19 econ.market:3c81ca econ.broke:b6589f econ.lately:b4cc02 econ.opened:89e67f econ.income:02713b econ.builders:f76d3c econ.ease:7f2444 econ.owners:25a151 econ.cuttings:ab4076 econ.printed:1f1362 econ.paperSince:b6589f econ.farms:515147
   t36 rates {"rate":0.3} done ac47d5f8caf1 b24a0785ddfa 6s in the pound. It is 9s now. Homes, shops and works all pay
-month 37 d28605f0f3d2
-month 38 306e28701d97
+month 37 2e942f26a1aa
+month 38 8abf95cf5bb3
   t38 layOut {"place":"stennet","homes":14,"few":true} done 4672ffec7794 c5165c3c3b82 7 plots, room for about 14 homes: 2 for rows of houses, 5 for one house each. About £236, to be paid over one month
   t38 wrote to Tolley de72640cc6d8
   t39 letter l19 ahead ockenden alter 69d573418c6c
   t39 sent back l19 d3ae794a6b10
-month 39 e46a336273c4
-month 40 3ad6e3cd54cc
+month 39 ca7c7d77d3dd
+month 40 862df6c89cb6
   t40 dues {"due":1.25} done 6c2fc1d2bdda f72f3d3ebce7 £1 5s a month for a pitch. It is 10s now, and some traders will stay away
-month 41 ca5eb0b1ec63
+month 41 beacdd316314
   t42 letter l21 ahead pallister sign 1de571fd98e9
   t42 signed l21 2ce696327f55
-month 42 77095b66a184
+month 42 55c79d3c5d8e
   t43 letter l23 plots broome sign 687bd7969393
   t43 signed l23 666261b4e935
-month 43 1106b199fcff
-month 44 e6d01a2a836d
+month 43 87167f50707e
+month 44 1bd51a716e57
   t44 build {"plot":"p1922","kit":"school"} done 8ea2bbb8ba2f 0dacb4fa9c9a A school at Stennet. About £2,140, to be paid over twelve months
-month 45 c36b62a27f56
+month 45 a8110f395597
   t45 wrote to Stennet farms 6d1c448bd076
-month 46 642a556eafb2
-month 47 e915698ea744
-month 48 f01a56fb7bf8
-year 4 people 4680 jobs 1872 homes 976 wage 4.986772329493774 cash 89198.28758905674 works 12 log 4088 seed:da4b92 t:64e095 next:8f787f places:2d2e7b plots:14c8fd buildings:a5e283 parties:36fe14 firms:388a62 roads:c15a40 streets:3d99bd fields:c5229d things:625019 log:616b69 farms:6e4371 trade:352679 econ.wage:ea774b econ.bank:b496f9 econ.rates:982502 econ.harvest:897363 econ.gate:e88e0f econ.world:aa4619 econ.prices:8a6dbb econ.stock:2e48ea econ.made:1815d3 econ.used:461f55 econ.brought:47c5a8 econ.sent:361e74 econ.need:7f93ae econ.short:1f83ac econ.links:fd65ab econ.at:a0cb9a econ.rent:7c18e2 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:096443 econ.bankTold:1b6453 econ.pool:022d15 econ.loans:a11b66 econ.nextLoan:b1d578 econ.sites:96301a econ.nextSite:b7103c econ.relief:97d170 econ.slump:9b7f62 econ.flows:06fa68 econ.news:c63eed econ.history:57f5c1 econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:b29f7f econ.haulNow:10770d econ.soil:612301 econ.crewTold:bf21a9 econ.done:356a19 econ.market:75580a econ.broke:b6589f econ.lately:639273 econ.opened:89e67f econ.income:70198d econ.builders:199e38 econ.ease:19b325 econ.owners:c73674 econ.cuttings:5862ff econ.printed:78a8ef econ.paperSince:b6589f econ.farms:7988da
+month 46 c3e6ce46ac39
+month 47 637676a6ae6d
+month 48 7589c14f65ea
+year 4 people 4680 jobs 1872 homes 976 wage 4.986772329493774 cash 89198.28758905674 works 12 log 4091 seed:da4b92 t:64e095 next:8f787f places:2d2e7b plots:14c8fd buildings:0ca91e parties:36fe14 firms:388a62 roads:c15a40 streets:3d99bd fields:c5229d things:625019 log:c14c28 farms:6e4371 trade:352679 econ.wage:ea774b econ.bank:b496f9 econ.rates:982502 econ.harvest:897363 econ.gate:e88e0f econ.world:aa4619 econ.prices:8a6dbb econ.stock:2e48ea econ.made:1815d3 econ.used:461f55 econ.brought:47c5a8 econ.sent:361e74 econ.need:7f93ae econ.short:1f83ac econ.links:fd65ab econ.at:a0cb9a econ.rent:7c18e2 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:096443 econ.bankTold:1b6453 econ.pool:022d15 econ.loans:a11b66 econ.nextLoan:b1d578 econ.sites:96301a econ.nextSite:b7103c econ.relief:97d170 econ.slump:9b7f62 econ.flows:06fa68 econ.news:c63eed econ.history:57f5c1 econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:b29f7f econ.haulNow:10770d econ.soil:612301 econ.crewTold:bf21a9 econ.done:356a19 econ.market:75580a econ.broke:b6589f econ.lately:639273 econ.opened:89e67f econ.income:70198d econ.builders:199e38 econ.ease:19b325 econ.owners:c73674 econ.cuttings:5862ff econ.printed:78a8ef econ.paperSince:b6589f econ.farms:7988da
   t48 spend {"roads":0} done e3364dacaa84 7bf7cae811f7 The roads will get worse, and carting will cost more
   t49 letter l25 idle averill alter 7af25c9c867b
   t49 sent back l25 447f41a01972
   t49 signed their terms of l25 7222a706a761
-month 49 2686ed725257
-month 50 6629ac2ae43f
+month 49 d83aa83ccc43
+month 50 7e38ee9c93b2
   t50 repay {} done 8e6b4467717a 65245429627a £1,592 to be paid to lenders Outside, which clears the loan
-month 51 8c2730003461
-month 52 fb6e47c28079
+month 51 98130698cb52
+month 52 cb8f9aa42673
   t52 wrote to Gant's End shopkeepers 281ad370d59d
-month 53 66e31ce614a1
-month 54 8c34ea874a34
-month 55 3b534a14c1b8
-month 56 abb435e9f057
+month 53 e59d1bbf25d8
+month 54 47bc66fe2065
+month 55 ebf93090d135
+month 56 2d18bd350609
   t57 letter l27 ahead ockenden decline 61892aa67cb6
-month 57 66d053de3a7e
-month 58 0783343661d6
-month 59 c98719aca6b0
+month 57 1b59d1ffb8ab
+month 58 0e1c15989ada
+month 59 62a3eb29239b
   t59 wrote to Pallister 91864e82b04f
   t59 took the terms of Pallister 77734c4f9db1
-month 60 e33f279a3bdf
-year 5 people 4619 jobs 1824 homes 988 wage 4.96445073128984 cash 88165.36221194614 works 11 log 4285 seed:da4b92 t:e6c3dd next:5b17ad places:2d2e7b plots:c91e46 buildings:14d0d1 parties:02fd55 firms:9d3df5 roads:1193bc streets:1451f5 fields:9b410d things:625019 log:269569 farms:6e4371 trade:e884c9 econ.wage:cb0d87 econ.bank:1fba02 econ.rates:982502 econ.harvest:b58f1f econ.gate:e88e0f econ.world:4833b4 econ.prices:1e8cac econ.stock:b3632d econ.made:d37b1d econ.used:df175e econ.brought:9268f0 econ.sent:d6a93f econ.need:4acff3 econ.short:56445f econ.links:af190d econ.at:b0f99f econ.rent:c3aa7b econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:2df9bd econ.bankTold:1b6453 econ.pool:3622d8 econ.loans:974c19 econ.nextLoan:7b5200 econ.sites:42e00b econ.nextSite:16b06b econ.relief:97d170 econ.slump:9b7f62 econ.flows:3aecca econ.news:ccc06f econ.history:428601 econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:2b7a89 econ.haulNow:e3024a econ.soil:612301 econ.crewTold:bf21a9 econ.done:356a19 econ.market:d86a80 econ.broke:b6589f econ.lately:720b9e econ.opened:89e67f econ.income:1205b4 econ.builders:ec2ddf econ.ease:4478ba econ.owners:3dcaba econ.cuttings:db96e4 econ.printed:008451 econ.paperSince:b6589f econ.farms:ef06c3
+month 60 fcdcbf70859d
+year 5 people 4619 jobs 1824 homes 988 wage 4.96445073128984 cash 88165.36221194614 works 11 log 4287 seed:da4b92 t:e6c3dd next:5b17ad places:2d2e7b plots:c91e46 buildings:8543ad parties:02fd55 firms:9d3df5 roads:1193bc streets:1451f5 fields:9b410d things:625019 log:3e00eb farms:6e4371 trade:e884c9 econ.wage:cb0d87 econ.bank:1fba02 econ.rates:982502 econ.harvest:b58f1f econ.gate:e88e0f econ.world:4833b4 econ.prices:1e8cac econ.stock:b3632d econ.made:d37b1d econ.used:df175e econ.brought:9268f0 econ.sent:d6a93f econ.need:4acff3 econ.short:56445f econ.links:af190d econ.at:b0f99f econ.rent:c3aa7b econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:2df9bd econ.bankTold:1b6453 econ.pool:3622d8 econ.loans:974c19 econ.nextLoan:7b5200 econ.sites:42e00b econ.nextSite:16b06b econ.relief:97d170 econ.slump:9b7f62 econ.flows:3aecca econ.news:ccc06f econ.history:428601 econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:2b7a89 econ.haulNow:e3024a econ.soil:612301 econ.crewTold:bf21a9 econ.done:356a19 econ.market:d86a80 econ.broke:b6589f econ.lately:720b9e econ.opened:89e67f econ.income:1205b4 econ.builders:ec2ddf econ.ease:4478ba econ.owners:3dcaba econ.cuttings:db96e4 econ.printed:008451 econ.paperSince:b6589f econ.farms:ef06c3
 acts done {"rates":2,"spend":2,"dues":2,"borrow":2,"build":6,"putFirst":1,"stopWork":1,"relief":1,"goOn":1,"road":2,"give":2,"lend":1,"buyLand":3,"mend":1,"demolish":1,"layOut":4,"offerLand":2,"buyWorks":1,"closeWorks":1,"reopen":1,"repay":2} all of them
 letters {"taken":9,"lapsed":3,"declined":3} bargains {"kept":7,"ended":1,"we broke":1,"running":4}
 money out of nothing none
-end e33f279a3bdf
+end fcdcbf70859d
 words ce164d235ccb 977 sheets

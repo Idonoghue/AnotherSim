@@ -20,7 +20,7 @@
 import { acts } from '../../core/door.mjs';
 import { exp } from '../../core/sums.mjs';
 import { date } from '../../core/time.mjs';
-import { clamp, pay, sum, unit } from '../money.mjs';
+import { clamp, news, pay, sum, unit } from '../money.mjs';
 import {
   age,
   candidates,
@@ -38,7 +38,7 @@ import {
 } from './heads.mjs';
 import { department, departments, office, usual } from './index.mjs';
 import { books, guess } from './judge.mjs';
-import { costs } from './staff-clerks.mjs';
+import { costs, payroll } from './staff-clerks.mjs';
 import { few } from './staff-lives.mjs';
 
 const US = 'administration',
@@ -51,6 +51,12 @@ const pounds = x => '£' + Math.round(x).toLocaleString('en-GB'),
   theirs = id => (id === 'staff' ? 'This office' : nameOf(id)),
   clerks = n => `${few(n)} clerk${n === 1 ? '' : 's'}`,
   yearly = (w, p) => p.pay * w.econ.wage * 12;
+
+// Pounds a month that go out beyond what comes in
+const loses = w => {
+  const B = books(w);
+  return B.outgo + B.service - B.income;
+};
 
 // ---- What can be done
 const no = why => ({ ok: false, why }),
@@ -78,9 +84,14 @@ acts({
     }
     const now = Object.fromEntries(Object.entries(D.of).map(([id, d]) => [id, d.want])),
       pays = costs(w, { ...now, ...want }),
-      more = pays - costs(w, now);
+      more = pays - costs(w, now),
+      over = loses(w) + more;
     return {
       ...{ ok: true, cost: 0, 'a month': Math.round(more), pays: Math.round(pays) },
+      // Finance can say so, and can't forbid it
+      ...(more > 1 && over > 0
+        ? { against: { dept: 'finance', why: `We should pay out ${pounds(over)} a month more than comes in` } }
+        : {}),
       why: `${L.map(([id, n]) => `${nameOf(id)} ${n} in place of ${D.of[id].want}`).join(', ')}. ${
         Math.abs(more) < 1
           ? 'The pay comes to the same'
@@ -305,8 +316,8 @@ function sizes(w, me) {
     month = Math.max(1, B.outgo + B.service + gone),
     // It is running out, and anybody can see that there is a year left. A bold one waits for some months more. The
     // last cut has to show in the books before there is another
-    loses = month - B.income,
-    pinched = loses > 0 && B.cash < month + loses * (12 - 4 * bold) && w.t - (N.cut ?? -99) > 5,
+    runs = month - B.income,
+    pinched = runs > 0 && B.cash < month + runs * (12 - 4 * bold) && w.t - (N.cut ?? -99) > 5,
     usually = date(w).month === 2 || (me.head && w.t - me.head.since === 3) || let_go;
   N.held = Object.keys(D.of).filter(id => D.of[id].fixed);
   if (!free.length || !(usually || pinched)) return;
@@ -336,7 +347,7 @@ function sizes(w, me) {
   const keep = clamp(3 - 2.5 * bold, 0.5, 5.5) * month,
     months = clamp(24 - 14 * bold, 8, 40),
     spare = me.guess('comes in', B.income, { spread: 0.15, rosy: 1 }) - month - B.left / months,
-    most = pinched ? -loses : spare + (B.cash - keep) / months,
+    most = pinched ? -runs : spare + (B.cash - keep) / months,
     more = costs(w, want) - costs(w, now);
   let saving = false;
   if (more > most && more > 0) {
@@ -396,6 +407,23 @@ function sizes(w, me) {
   if (r.asked) N.laid = w.t;
 }
 
+// On the first day the offices take a quarter of what comes in. Finance says so once when it is over a third and more
+// goes out than comes in, whoever wanted so many, and again if it has been put right in between
+function tooDear(w, N) {
+  const pays = payroll(w),
+    over = loses(w),
+    { income } = w.econ;
+  if (over > 0 && pays > 0.35 * income) {
+    if (N.dear == null)
+      news(
+        w,
+        `Finance says that the offices take ${pounds(pays)} of the ${pounds(income)} a month that comes in, and that ${pounds(over)} a month more goes out than we get`,
+        { who: US, dept: 'finance' },
+      );
+    N.dear = w.t;
+  } else if (w.t - (N.dear ?? w.t) > 11) delete N.dear;
+}
+
 function busyWith(w) {
   const D = office(w),
     empty = Object.keys(D.of).filter(id => !D.of[id].head),
@@ -417,6 +445,7 @@ department('staff', {
     fill(w, me);
     sizes(w, me);
     turnOut(w, me);
+    tooDear(w, me.notes);
     live(w);
     const doing = busyWith(w);
     if (doing) me.dept.doing = doing;

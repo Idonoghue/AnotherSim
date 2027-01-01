@@ -16,9 +16,8 @@
 //   anew      May and November: a loan that could be had cheaper today
 //   forUse    each quarter: what we build here pays better than money costs, and what is in hand won't go far
 //   early     money that has lain too long pays off what we owe
-// Daring (thrift, if it is less than nothing) is how much is kept in hand, how long money may lie, and whether it is
-// the
-// rates that go up or the debt. Ability is how far ahead a thing is seen, and how truly.
+// Daring (thrift, if it is less than nothing) is how much is kept in hand, how long money may lie, and whether the
+// rates go up or the debt does. Ability is how far ahead a thing is seen, and how truly.
 import { date } from '../../core/time.mjs';
 import { say } from '../acts.mjs';
 import { back, houseCost } from '../index.mjs';
@@ -151,9 +150,8 @@ function short(w, me, S) {
   const bonds = F.dates.find(d => d.what === 'bonds' && d.t <= w.t + k),
     gap = -S.over;
   let did = false;
-  // What a careful head fears is met with the rates, and so is a hole that opens a little more every month. A loan is
-  // for
-  // what they really expect. A daring head takes one for all of it
+  // What a careful head fears is met with the rates, and so is a hole that opens a little more every month. They take
+  // a loan for what they really expect, and a daring head takes one for all of it
   if (bold < 0.3 && k > 1) did = rates(w, me, S, true);
   const likely = bold < 0.3 ? F.lines.findIndex(r => r.cash[1] < floor) : k,
     need = 1.6 * floor - Math.min(...line.slice(0, Math.min(24, k + 13)));
