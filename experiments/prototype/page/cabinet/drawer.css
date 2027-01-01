@@ -93,7 +93,7 @@
 }
 .folder .photo {
   height: 5.05em;
-  --near: 1.28;
+  --near: 1.38;
 }
 .paper #side .folder p {
   margin: 0;
@@ -518,6 +518,9 @@
 .dossier .photo {
   width: 5em;
   height: 6.2em;
+}
+:is(.files5, .dossier.short) .photo {
+  --near: 1.25;
 }
 .dossier .photo.nobody {
   background: #cfcbbd;
