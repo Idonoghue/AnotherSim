@@ -116,10 +116,11 @@ const LOOK = {
   shut: (m, w) => {
     const f = w.firms[m.go.firm];
     return (
-      (f.closed !== w.t - 1 && 'it did not shut last month') ||
+      // An office closes one when the month is over
+      (f.closed < w.t - 1 && 'it did not shut last month') ||
       (f.open && 'it is open') ||
       (w.places[f.place].name !== m.place && 'it is elsewhere') ||
-      (!w.econ.news.some(e => e.firm === f.id && e.t === w.t - 1 && e.text.includes(` ${n(m.hands)} people worked`)) &&
+      (!w.econ.news.some(e => e.firm === f.id && e.t >= w.t - 1 && e.text.includes(` ${n(m.hands)} people worked`)) &&
         'not so many worked there')
     );
   },
@@ -195,7 +196,8 @@ function dearest(m, w, way) {
   const H = w.econ.history,
     years = n(m.long.split(' ')[0]) || (/^a /.test(m.long) ? 1 : 0),
     now = H.at(-1).world[m.of];
-  return H.slice(-1 - 12 * years, -1).some(h => way * (h.world[m.of] - now) > 1e-9) && 'it has been so since';
+  // That long ago it may have been so, and not since
+  return H.slice(-12 * years, -1).some(h => way * (h.world[m.of] - now) > 1e-9) && 'it has been so since';
 }
 
 const look = (s, m, c) => {
