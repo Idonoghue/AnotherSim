@@ -7,6 +7,7 @@
 //   road(o, pts, how)             along the road there is
 //   street(o, pts, w, how)        one that isn't laid out yet
 //   spread(o, near, homes, how)   streets somewhere about here, nothing measured yet
+//   quarter(o, m, how)            streets as the surveyor has drawn them: { area, streets, plots }
 //   spot(o, p, how)               from far off: a small hatched square
 //   labels(o, L, keep)            the labels, clear of each other and of everything in keep
 import { lay } from '../build/pencil.mjs';
@@ -145,6 +146,29 @@ export function spread(o, near, homes, how) {
     ])
       pencil(o, lay(o, L) ?? L.map(q => o.at(q)), false, how, { wide: 3.8 });
 }
+export function quarter(o, m, how) {
+  const { c } = o,
+    Q = lay(o, m.area, true),
+    k = size(o);
+  if (!Q) return;
+  if (across(Q) < LEAST * 1.5 * k) return spread(o, middleOf(m.area), 1, how);
+  trace(c, Q, true);
+  c.fillStyle = `rgba(${PALE}, ${how.lit ? 0.6 : 0.36})`;
+  c.fill();
+  if (!how.off) {
+    c.beginPath();
+    for (const P of m.plots) {
+      P.forEach((p, i) => (i ? c.lineTo(...o.at(p)) : c.moveTo(...o.at(p))));
+      c.closePath();
+    }
+    c.setLineDash([]);
+    c.strokeStyle = colour(how);
+    c.lineWidth = (o.three ? 2.4 : 1.3) * k;
+    c.stroke();
+  }
+  pencil(o, Q, true, how, { wide: 3.6, dash: [9, 6] });
+  for (const s of m.streets) street(o, s.pts, s.w, how);
+}
 // at: in pixels, for two of them may have been moved apart
 export function spot(o, [x, y], how) {
   const { c } = o,
@@ -176,7 +200,8 @@ export function spot(o, [x, y], how) {
 }
 
 // ---- The labels
-// L: [{ id, at: [x, y] in pixels, edge: how far from there its mark reaches, lines: [{ n?, text, col }], sub, col, lit,
+// L: [{ id, at: [x, y] in pixels, edge: how far from there its mark reaches, across and down, lines: [{ n?, text, col
+// }], sub, col, lit,
 // off }]. Each is given the box it got: box
 // keep: [[x0, y0, x1, y1, weight], ...] what shouldn't be covered, and how much it matters. room: [x0, y0, x1, y1]
 // where
@@ -202,19 +227,20 @@ export function labels(o, L, keep, room) {
   for (const t of L) {
     const [x, y] = t.at;
     t.box = null;
-    if (x < -20 || y < -20 || x > o.W + 20 || y > o.H + 20) continue;
+    if (x < room[0] - 4 || y < -20 || x > room[2] + 20 || y > o.H + 20) continue; // out of sight, or under a paper
     c.font = fonts[0];
     const wide = t.lines.map(l => c.measureText(l.text).width + (l.n ? big * 1.15 : 0));
     c.font = fonts[1];
     const w = Math.ceil(Math.max(...wide, t.sub ? c.measureText(t.sub).width : 0) + 18 * k),
       h = Math.ceil(t.lines.length * big * 1.2 + (t.sub ? small * 1.24 : 0) + 7 * k),
+      [ex, ey] = t.edge ?? [6, 4],
       was = last.get(t.id);
     let best = null;
     for (const [i, d] of AWAY.entries())
       for (const [j, [u, v]] of ROUND.entries()) {
         // The nearest edge of the label lies so far away from what it is about
-        const X = x + u * (d + w / 2 + (t.edge ?? 6)) - w / 2,
-          Y = y + v * (d + h / 2 + (t.edge ?? 2)) - h / 2,
+        const X = x + u * (d + w / 2 + ex) - w / 2,
+          Y = y + v * (d + h / 2 + ey) - h / 2,
           b = [X, Y, X + w, Y + h],
           out = w * h - common(b, room);
         let cost = i * 0.16 + (Math.abs(v) > 0.9 ? 0.1 : 0) + (out / (w * h)) * 9 - (was === i * 12 + j ? 0.22 : 0);
@@ -237,8 +263,10 @@ export function labels(o, L, keep, room) {
       X = Math.max(a, Math.min(e, x)),
       Y = Math.max(b, Math.min(f, y));
     const far = Math.hypot(X - x, Y - y),
-      off = Math.min(1, (t.edge ?? 0) / Math.max(1, far));
-    if (far - (t.edge ?? 0) < 12 * k) continue;
+      [ex, ey] = t.edge ?? [0, 0],
+      // From the edge of the mark, whichever side of it that is
+      off = Math.min(1, ex / Math.max(1e-6, Math.abs(X - x)), ey / Math.max(1e-6, Math.abs(Y - y)));
+    if (far * (1 - off) < 12 * k) continue;
     trace(
       c,
       [

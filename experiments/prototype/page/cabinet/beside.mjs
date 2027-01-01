@@ -5,7 +5,8 @@
 //   b.show(root)        once a sheet is in the page: finds out how much of the window it leaves free, and goes there
 //   b.leave()           the cabinet's papers are put away
 //   b.visit(place)      down to the ground, with the plan drawn there. page() is a slip of paper meanwhile
-//   b.back()            the sheet again. False if nobody is on a visit
+//   b.back()            the sheet again. False if nobody is on a visit. surfaced(): the same, for whoever comes up to
+//                       the map by themselves
 //   b.near(n)           closer to one of the places, and back to all of them
 //   b.drawing(o)        what plans.mjs is to draw of the paper, or null if none lies there
 //   b.click(h)          a press on the map. True if that is all it does
@@ -62,6 +63,7 @@ export class Beside {
       sheet = root.querySelector('.cab.proposal > .minute'),
       id = L.length && sheet && this.desk.sheets ? this.cabinet.at : '';
     if (this.visiting) return;
+    this.edge = sheet ? sheet.offsetLeft + sheet.offsetWidth : 0;
     if (!id) return this.leave();
     const stage = $('#stage').getBoundingClientRect(),
       slid = root.getBoundingClientRect().top - root.offsetTop, // it is still sliding in
@@ -97,7 +99,7 @@ export class Beside {
       L = this.closer ? this.placed.filter(r => r.n === this.closer) : this.placed,
       ground =
         cam.mode === '3d' &&
-        this.from?.three &&
+        game.place === this.from?.three &&
         this.placed.every(r => r.place === game.place && !r.marks.some(m => m.road));
     this.desk.stir();
     if (ground) {
@@ -186,11 +188,16 @@ export class Beside {
     this.cover = [0, 0];
     const to = L.length ? this.frame(L, 0.5, GROUND) : { x: c[0], y: c[1], ppm: 2.6 };
     this.cover = cover;
-    const there = await desk.go(id, to);
+    this.going = true; // the way there may lead over the map
+    const there = await desk.go(id, to).finally(() => (this.going = false));
     if (!there && this.visiting === id) this.back();
+  }
+  surfaced() {
+    return !this.going && this.back();
   }
   back() {
     if (!this.visiting) return false;
+    if (this.going) this.desk.stay();
     this.visiting = null;
     this.was = '';
     this.again = true;
@@ -224,18 +231,41 @@ export class Beside {
     if (on || this.onMap) this.light(on ? +on[1] : 0);
     this.onMap = !!on;
     const [l, foot] = this.visiting ? [0, 70] : this.cam.cover;
-    return { rows: this.placed, lit: this.lit, off: this.cabinet.off, room: [l + 8, 8, o.W - 8, o.H - foot - 8] };
+    const numbers = !!this.cabinet.clip || this.cabinet.proposal?.act === 'project'; // where the sheet has a list
+    return {
+      rows: this.placed,
+      numbers,
+      lit: this.lit,
+      off: this.cabinet.off,
+      room: [l + 8, 8, o.W - 8, o.H - foot - 8],
+    };
   }
   draw(o) {
     const w = this.desk.w,
       paper = this.drawing(o),
       R = this.keyBox;
-    draw({ ...o, room: paper?.room ?? this.room(o), keep: paper || !R ? [] : [[...R, 6]] }, w, paper);
+    draw(
+      { ...o, room: paper?.room ?? this.room(o), keep: paper || !R ? [] : [[...R, 6]] },
+      this.hidden ? null : w,
+      paper,
+    );
     this.told(paper, colours());
   }
-  // Where labels may lie while no paper does: not under the slips at the left
+  // Under the cash book, a letter or the cabinet's own sheets there is no plan to be seen, only the ends of some
+  get hidden() {
+    const { desk, cabinet: c } = this,
+      { goods, offers } = desk.game;
+    if (!desk.sheets) return false;
+    return (
+      !!(goods?.isOpen || offers?.isOpen) ||
+      ['money', 'games'].includes(desk.what) ||
+      (desk.what === 'cabinet' && !c.proposal && !c.clip)
+    );
+  }
+  // Where labels may lie while no paper has a place of its own: not under the slips at the left, or a sheet
   room(o) {
-    const left = this.desk.sheets && !o.three && !$('#news')?.hidden ? 336 : 8,
+    const { desk } = this,
+      left = desk.what === 'cabinet' ? this.edge + 8 : desk.sheets && !o.three ? 336 : 8,
       side = $('#side');
     return [left, 8, (side.hidden || side.classList.contains('lying') ? o.W : side.offsetLeft) - 8, o.H - 16];
   }
@@ -257,8 +287,9 @@ export class Beside {
     if (i) desk.open('cabinet', i.go.replace(/^(proposal|dept):/, ''));
     return true;
   }
+  // While something is being built, the hand goes through the plans to the ground under them
   over(x, y) {
-    const id = hit(x, y);
+    const id = this.desk.what !== 'build' && hit(x, y);
     return id && { plan: id };
   }
 
@@ -284,9 +315,10 @@ export class Beside {
     document.body.append(e);
   }
   told(paper, { red, violet }) {
-    const lie = [!paper && (red || violet), red, violet, !!paper].join();
+    const lie = [red, violet, !!paper, $('#side').hidden].join();
     if (lie === this.lay) return;
     this.lay = lie;
+    this.held = false;
     this.card.hidden = !!paper || !(red || violet);
     for (const s of this.card.children) s.hidden = !{ red, violet }[s.dataset.of];
     const b = this.card.hidden ? null : this.card.getBoundingClientRect(),

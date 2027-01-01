@@ -87,7 +87,7 @@ export function minute(desk, p, { never, upTo, marks = '', ways = [] }) {
     ${marks}</section>
     <aside class="beside">${O.map(a => `<section class="objection" data-paper="objection:${esc(a.dept)}.${esc(p.id)}" aria-label="${esc(departments()[a.dept]?.name ?? a.dept)}, ${a.stand.toLowerCase()}"><header>${who(w, a.dept)}<b class="stand ${a.stand.toLowerCase()}">${a.stand}</b></header><p class="says ${hand(headOf(w, a.dept)?.id ?? 'clerk')}">${esc(oldMoney(dot(a.why)))}</p></section>`).join('')}${
       q.life
-        ? `<section class="indexcard head" data-paper="index:head.${esc(p.args.who ?? p.id)}"><h2>${esc(q.name ?? '')}</h2>${q.age ? `<p class="facts">Aged ${q.age}</p>` : ''}${[
+        ? `<section class="indexcard head" data-paper="index:head.${esc(p.args.who ?? p.id)}"><span class="mount">${portrait({ id: p.args.who ?? p.id, name: q.name ?? '' })}</span><h2>${esc(q.name ?? '')}</h2>${q.age ? `<p class="facts">Aged ${q.age}</p>` : ''}${[
             q.life,
           ]
             .flat()

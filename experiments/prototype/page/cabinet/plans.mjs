@@ -6,16 +6,18 @@
 //                          - what waits for our signature, unless it is one of those plans
 //                          - ground that is kept for a firm from Outside
 //                        marks: as in steps.mjs. go: what it leads to when it is pressed
-//   draw(o, w, paper)    over the picture, as desk.draw() has it. paper: { rows, off, lit, room } when a paper lies
-//                        beside the map (beside.mjs): then only what that one is about is drawn, with its numbers
+//   draw(o, w, paper)    over the picture, as desk.draw() has it. paper: { rows, numbers, off, lit, room } when one
+//   lies
+//                        beside the map (beside.mjs): then only what that one is about is drawn, with its numbers.
+//                        Without w nothing is drawn
 //   hit(x, y)            the plan whose label or mark is there, or null
-//   colours()            which of the two are on the map now, for the key: { red, violet }
+//   colours()            which of the two are on the map now, for the key: { red, violet }, and where the labels lie
 //   at(w, h)             what is intended for the plot, field or road under the hand, or for { plan }, in words
 import { middle, pounds } from '../words.mjs';
 import { departments, office } from './read.mjs';
 import { label, placeOf, spot } from './steps.mjs';
 import { told } from './words.mjs';
-import { ground, labels, RED, road, spot as square, spread, street, VIOLET } from './marks.mjs';
+import { ground, labels, quarter, RED, road, spot as square, spread, street, VIOLET } from './marks.mjs';
 
 const MOST = 14, // more than that is no plan to be read. What waits for us goes first
   NEAR = 0.3, // pixels a metre: further off, the plans of a town stand in one square with one label
@@ -103,10 +105,16 @@ const half = P => {
 };
 // The middle of a mark, in metres
 export const mid = (w, m) =>
-  m.poly ? middle(m) : m.near ? m.near : m.town ? centreOf(w, m.town) : half(m.road ? w.roads[m.road].pts : m.street);
+  m.poly || m.area
+    ? middle({ poly: m.poly ?? m.area })
+    : m.near
+      ? m.near
+      : m.town
+        ? centreOf(w, m.town)
+        : half(m.road ? w.roads[m.road].pts : m.street);
 // Every point of it, to find out how much room it needs
 export const points = (w, m) =>
-  m.poly ?? m.street ?? (m.road ? w.roads[m.road].pts : [m.near ?? centreOf(w, m.town)].filter(Boolean));
+  m.poly ?? m.area ?? m.street ?? (m.road ? w.roads[m.road].pts : [m.near ?? centreOf(w, m.town)].filter(Boolean));
 const mean = L => [0, 1].map(k => L.reduce((s, p) => s + p[k], 0) / L.length);
 
 // ---- Drawing
@@ -122,7 +130,8 @@ const box = (Q, more = 0) => {
 function marked(o, w, marks, how) {
   const many = marks.length > 3;
   for (const m of marks)
-    if (m.road) road(o, w.roads[m.road].pts, how);
+    if (m.area) quarter(o, m, how);
+    else if (m.road) road(o, w.roads[m.road].pts, how);
     else if (m.street) street(o, m.street, m.w, how);
   for (const m of marks)
     if (m.poly) ground(o, m.poly, how, { faint: many });
@@ -130,6 +139,8 @@ function marked(o, w, marks, how) {
     else if (m.town) square(o, o.at(centreOf(w, m.town)), how);
 }
 export function draw(o, w, paper) {
+  seen = { boxes: [] };
+  if (!w) return;
   const a = o.at([0, 0]),
     b = o.at([1000, 0]),
     near = o.three || Math.hypot(b[0] - a[0], b[1] - a[1]) > NEAR * 1000,
@@ -138,24 +149,30 @@ export function draw(o, w, paper) {
     keep = (o.names ?? []).map(([, x, y, w, h]) => [x, y, x + w, y + h, 3]),
     seize = (id, Q) => {
       const q = box(Q, 4);
-      hits.push([id, ...q]);
+      // A whole field is pressed as the field it is
+      if (paper || Math.max(q[2] - q[0], q[3] - q[1]) < 60) hits.push([id, ...q]);
       keep.push([...q, 1.2]);
       return q;
     },
     // Gives back how far they reach from where the label belongs
     onMarks = (i, marks, how) => {
       const at = anchor(marks);
-      let edge = 4;
+      let edge = [4, 4];
       marked(o, w, marks, how);
       for (const m of marks) {
-        const Q = points(w, m).map(p => o.at(p.slice(0, 2)));
+        const P = points(w, m);
         // A road is long and thin: its box would be half the map
-        if (m.road || m.street) Q.forEach((q, n) => n % 3 || keep.push([q[0] - 9, q[1] - 9, q[0] + 9, q[1] + 9, 0.25]));
+        if (m.road || m.street)
+          for (let n = 0; n < P.length; n += Math.ceil(P.length / 24)) {
+            const [x, y] = o.at(P[n]);
+            keep.push([x - 9, y - 9, x + 9, y + 9, 0.25]);
+          }
         else {
-          const least = m.near ? 22 : 14,
+          const Q = P.map(p => o.at(p)),
+            least = m.near ? 22 : 14,
             c = mean(Q),
             q = seize(i, [...Q, [c[0] - least, c[1] - least], [c[0] + least, c[1] + least]]);
-          if (mid(w, m).join() === at.join()) edge = Math.min(64, Math.max(q[2] - q[0], q[3] - q[1]) / 2);
+          if (mid(w, m).join() === at.join()) edge = [q[2] - q[0], q[3] - q[1]].map(v => Math.min(64, v / 2));
         }
       }
       let p = o.at(at);
@@ -186,7 +203,7 @@ export function draw(o, w, paper) {
       if (!r.n) continue;
       const how = { col: RED, open: true, lit: paper.lit === r.n, off: !!paper.off?.has(r.id) },
         line = {
-          ...(paper.rows.length > 1 ? { n: String(r.n) } : {}),
+          ...(paper.numbers ? { n: String(r.n) } : {}),
           text: r.label + (r.cost > 0.5 ? `, ${pounds(r.cost)}` : ''),
         },
         t = { id: 'n' + r.n, lines: [line], sub: r.note, ...how },
@@ -281,10 +298,14 @@ export function draw(o, w, paper) {
       [p[0] + 11, p[1] + 11],
     ]);
   }
-  for (const t of L) if (t.from) Object.assign(t, { at: t.from.p, edge: 14 });
+  for (const t of L) if (t.from) Object.assign(t, { at: t.from.p, edge: [14, 14] });
   labels(o, L, [...keep, ...(o.keep ?? [])], o.room ?? [6, 6, o.W - 6, o.H - 14]);
   for (const t of L) if (t.box) hits.push([t.id, ...t.box]);
-  seen = { boxes: hits, red: L.some(t => t.box && (t.lines.some(l => l.col === RED) || t.col === RED)) };
+  seen = {
+    boxes: hits,
+    labels: L.filter(t => t.box).map(t => t.box),
+    red: L.some(t => t.box && (t.lines.some(l => l.col === RED) || t.col === RED)),
+  };
   seen.violet = L.some(t => t.box && (t.lines.some(l => l.col === VIOLET) || t.col === VIOLET));
 }
 

@@ -4,7 +4,8 @@
 //   rows(w, p)         [{ id, act, do, at, cost, terms, offer, n, place, marks, label, note }] the steps of a proposal;
 //                      several alike are one row. n: its number, if it has a place. marks: as at the head of
 //                      sim/departments/planning.mjs, with the ground itself: { poly } { road } { street, w }
-//                      { near, homes } { town }, and what it is of (plot, field)
+//                      { near, homes } { town }, and what it is of (plot, field). Streets that the surveyor has drawn
+//                      are { area, streets, plots }: the ground they take, and what is on it
 //   places(w, L)       the same for several proposals in one clip, numbered through: one row to a proposal
 //   spot(w, act, args) the marks of one act
 //   label(w, act, a)   in a word or two: 'Brewery', 'Streets', 'Hard stone'
@@ -77,6 +78,26 @@ export const placeOf = (w, a) =>
   w.buildings[a.building]?.place ??
   w.econ.callers?.find(c => c.id === a.caller)?.place;
 
+// The ground that new streets take, as one shape round all of it
+function area({ streets, plots }) {
+  const P = [...plots.flatMap(q => q.poly), ...streets.flatMap(s => s.pts)]
+      .map(p => [p[0], p[1]])
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1]),
+    side = L => {
+      const H = [];
+      for (const p of L) {
+        while (H.length > 1) {
+          const [a, b] = H.slice(-2);
+          if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break;
+          H.pop();
+        }
+        H.push(p);
+      }
+      return H.slice(0, -1);
+    };
+  return { area: [...side(P), ...side(P.reverse())], streets, plots: plots.map(q => q.poly) };
+}
+
 // What is worth knowing at the place itself, out of the words of its quote
 function noteOf(w, { act, args }, say = '') {
   if (act === 'layOut') return args.homes ? `Room for ${num(args.homes)} homes` : '';
@@ -101,11 +122,7 @@ function rowsOf(w, p) {
       t = told(w, act, args),
       place = ref ? steps[ref[1]]?.args.place : placeOf(w, args),
       poly = ref && drawn[ref[1]]?.plots[ref[2]]?.poly,
-      marks = plan?.streets.length
-        ? plan.streets.map(s => ({ street: s.pts, w: s.w, homes: args.homes }))
-        : poly
-          ? [{ poly }]
-          : spot(w, act, args),
+      marks = plan?.plots.length ? [area(plan)] : poly ? [{ poly }] : spot(w, act, args),
       own = q.steps?.[i] ?? (steps.length > 1 ? alone(w, { act, args }) : q),
       cost = own?.cost ?? 0,
       key = act === 'build' ? t.do + place : String(i),

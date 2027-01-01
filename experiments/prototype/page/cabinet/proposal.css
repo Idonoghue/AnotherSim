@@ -412,8 +412,15 @@ body:not(.paper) .proposal .band,
   line-height: 1.24;
 }
 .paper #side .proposal .beside .head {
-  width: 18em;
+  width: 20em;
   margin: 0;
+}
+.proposal .beside .head .mount {
+  float: right;
+  width: 4.2em;
+  height: 5.2em;
+  margin: 0.1em 0 0.3em 0.6em;
+  rotate: 1.5deg;
 }
 .paper #side .proposal .slips {
   flex-basis: 100%;
