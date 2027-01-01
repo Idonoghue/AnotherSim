@@ -247,6 +247,7 @@ export class Proposals {
           ? desk.q.args.seed
           : seedFor(w, own?.plot || plot, desk.way ? G.trades[desk.way].kit : kit),
       homes: f.homes,
+      ...(desk.way ? { way: desk.way } : {}),
       use: desk.way ? 'works' : { shop: 'shop', inn: 'inn', church: 'civic', school: 'civic' }[kit] || 'home',
       ...row(own ? { ...w, plots: { ...w.plots, [plot]: own.plot } } : w, plot, kit),
       state: { empty: f.homes ? 0.1 : 0, settled: 0 },

@@ -211,7 +211,11 @@ export const clear = (w, id, why) => {
 // Which style it has
 export const lookOf = b => b.made?.whole.look ?? b.style;
 // All of a building that the picture shows, as one word: another mark, another model
-export const mark = b => JSON.stringify([b.kit, lookOf(b), b.seed, b.built, b.state, b.made?.sign?.look]);
+export const mark = b =>
+  JSON.stringify([
+    ...[b.kit, lookOf(b), b.seed, b.built, b.state, b.made?.sign?.look],
+    ...(b.made?.front ? [b.made.front.look] : []),
+  ]);
 // Do two plots stand side by side on one street? street: flags per edge.
 export const beside = (a, b) => {
   const ends = q => q.poly.flatMap((p, i) => (q.street[i] ? [p, q.poly[(i + 1) % q.poly.length]] : [])),

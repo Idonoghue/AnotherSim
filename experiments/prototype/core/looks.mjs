@@ -1,10 +1,11 @@
 // What a building looks like: chosen on the day it goes up, and written down as `made` (record.mjs). Everything it
 // takes is on the card of its kit and in the list of signs.
 //   chosen(w, b)        { at, look } for one that goes up now
+//   begun(w, b)         the same as `made`, with the front of a shop if somebody is going to follow a trade in it
 //   remember(w, b?)     writes it down for whatever has nothing written, and paints the signs
 //   repaint(w, b)       paints its wall anew, with what is usual by now, or paints it out
 //   row(w, plot, kit)   { style } of the neighbour that it has to match, or {}
-//   kindOf(b)           what is sold in it: a shop is one of the kinds on its card, by its seed
+//   kindOf(b)           what is sold in it: a shop is one of the kinds on its card, by its front or else by its seed
 import { rng } from '../../buildings/core.mjs';
 import { G } from './game.mjs';
 import { dated, made, pick, throwOf } from './time.mjs';
@@ -43,6 +44,14 @@ const roomOf = (w, b) => () => {
 };
 // What is usual by now, or `style` if that can still be made
 export const chosen = (w, b) => made(G, w, strandOf(b.kit), styleFor(w, { ...b, room: roomOf(w, b), like: b.style }));
+// A bakery has a baker's front, and so a baker's sign. Which that is stands with the trade (`front`). A shop in which
+// nobody has a works of their own is whatever its seed says, and that isn't written down
+const frontOf = (w, b, at) => {
+  const look = G.trades[b.way ?? w.firms?.[b.firm]?.way]?.front;
+  if (!look || !(look in (G.kits[b.kit]?.kinds ?? {}))) return {};
+  return { front: at ? { at, look } : made(G, w, strandOf(b.kit), look) };
+};
+export const begun = (w, b) => ({ whole: chosen(w, b), ...frontOf(w, b) });
 // For one that stands and has nothing written down, in an older save or just put in the record: what it has been drawn
 // with up to now, which goes by the year it was built
 const stood = (w, b) => ({ at: b.built, look: b.style ?? styleFor(dated(b.built), { ...b, room: roomOf(w, b) }) });
@@ -60,7 +69,8 @@ const signed = kind => {
   if (painted.of !== G.signs) painted = { of: G.signs, kinds: new Set(Object.values(G.signs).flatMap(e => e.for)) };
   return painted.kinds.has(kind);
 };
-export function kindOf({ kit, seed }) {
+export function kindOf({ kit, seed, made: m }) {
+  if (m?.front) return m.front.look;
   const kinds = G.kits[kit]?.kinds;
   if (!kinds) return kit;
   const r = dice(kit, seed);
@@ -97,7 +107,7 @@ export function remember(w, only) {
   const L = only ? [only] : Object.values(w.buildings).filter(b => !b.made),
     when = b => (only ? made(G, w, strandOf(b.kit)).at : b.built);
   for (const b of L) {
-    b.made ??= { whole: stood(w, b) };
+    b.made ??= { whole: stood(w, b), ...frontOf(w, b, b.built) };
     // Not deleted: an object that loses a field is slow to read ever after. No save has it
     if (b.style !== undefined) b.style = undefined;
   }
@@ -109,9 +119,13 @@ export function remember(w, only) {
   }
 }
 export function repaint(w, b) {
+  // Another trade has moved in, or nobody had written down what its front was
+  const { front } = frontOf(w, b);
+  const turned = front && front.look !== b.made.front?.look;
+  if (turned) b.made = { ...b.made, front };
   const was = b.made.sign?.look,
     look = signFor(w, b, { throw: throwOf(w.seed, 'paint', b.id, w.t) });
-  if (!look && !b.made.sign) return; // there never was anything on it
-  b.made = { ...b.made, sign: made(G, w, 'building', look) };
-  if (was !== b.made.sign.look) alter(w, b.id, {}, 'the wall painted anew');
+  // Nothing is written of a wall on which there never was anything
+  if (look || b.made.sign) b.made = { ...b.made, sign: made(G, w, 'building', look) };
+  if (turned || was !== b.made.sign?.look) alter(w, b.id, {}, 'the wall painted anew');
 }

@@ -5,7 +5,7 @@
 // Money moves only through pay() in money.mjs. Nothing here looks at how the player is doing.
 import * as R from '../record.mjs';
 import { fits, holds, homesIn } from '../core/room.mjs';
-import { chosen, remember, row } from '../core/looks.mjs';
+import { begun, remember, row } from '../core/looks.mjs';
 import { tillage, sideline } from './farms.mjs';
 import { fortunes, pinched, finish, yieldOf, startMoney, promised, temper } from './owners.mjs';
 import { settling } from './settling.mjs';
@@ -2238,7 +2238,7 @@ export function site(w, s) {
   };
   // What it will look like is settled when it is begun: it rises as the house that will stand there
   if (S.kind === 'building') {
-    S.made = { whole: chosen(w, S) };
+    S.made = begun(w, S);
     S.style = undefined; // it was only asked for
   }
   S.workAll = S.work;

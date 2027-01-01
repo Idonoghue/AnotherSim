@@ -73,7 +73,7 @@ export interface Made {
   /** What was chosen: a style, a surface, a material, a form. */
   look?: Id;
 }
-/** 'whole', and the parts that have been renewed since: roof, windows, paint, sign. */
+/** 'whole', and the parts that were chosen by themselves or renewed since: the front of a shop, its sign, a roof. */
 export type Parts = { whole: Made; [part: string]: Made };
 
 /** A course that a world may take, with years of its own: "timelines": { "salvage": { "strands": { "speech": 10 } } }.
