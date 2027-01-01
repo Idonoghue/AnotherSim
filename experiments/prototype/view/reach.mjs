@@ -38,23 +38,25 @@ export function shadowReach(L, at, own, whole, n = 12) {
 
 // By which shadow maps is the spot p lit, as sunlight() in gl.mjs shares them out? fine: by a light round the camera,
 // coarse: by any other, bare: by none, so that nothing throws a shadow there. Together they are 1.
+// sharp: by maps fine enough for the shadow of a trunk, whichever they are. is: says so of a map.
 const step = (a, b, x) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
-export function litBy(L, p, own, whole) {
+export function litBy(L, p, own, whole, is = () => false) {
   const one = far(L.sunM, p),
     two = far(L.sunM2, p),
     a = L.rims[0] > 0 ? 1 - step(0.9, 0.97, one) : 1,
     b = L.rims[1] > 0 && L.close < 1 ? 1 - step(0.9, 0.97, two) : 1,
     k = L.close >= 1 ? a : L.close > 0 ? (a * L.close) / Math.max(a * L.close + b * (1 - L.close), 1e-4) : 0,
     both = L.back ? Math.max(a, b) : 1,
-    v = { fine: 0, coarse: 0, bare: 0 },
+    v = { fine: 0, coarse: 0, bare: 0, sharp: 0 },
     add = (T, rim, e, w) => {
       const knows = T !== whole || (p[0] > own[0] && p[1] > own[1] && p[0] < own[2] && p[1] < own[3]),
         on = knows ? w * (1 - step(0.97, 0.997, e)) : 0;
       v[rim > 0 ? 'fine' : 'coarse'] += on;
       v.bare += w - on;
+      if (is(T)) v.sharp += on;
     };
   add(L.sunT, L.rims[0], one, k * both);
   add(L.sunT2, L.rims[1], two, (1 - k) * both);
