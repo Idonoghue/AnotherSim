@@ -3,6 +3,7 @@
 // for themselves (docs/design/36-departments.md, "What they aim at").
 //   books(w)                          how we stand: true figures, and no opinion. { cash, income, outgo, service, owed,
 //                                     left }
+//   purse(w, me)                      the same as a daring head looks at it: without what should be put by for bonds
 //   guess(w, me, what, truth, o)      what the head takes a true figure for. The same head gives the same answer to the
 //                                     same question for a year. rosy: 1 for what it brings, -1 for what it costs
 //   sound(w, me, project)             would this head do it? contracts/departments.d.ts, Project and Verdict
@@ -52,6 +53,19 @@ export function books(w) {
       sum(mine.map(l => (l.due ? (l.left * (w.t - l.since)) / Math.max(1, l.due - l.since) : 0))),
   };
 }
+// The same to somebody daring, who doesn't put by for the day on which bonds fall due: new ones will be taken up by then.
+// Nine times in ten they are right
+export const NOT_BY = 0.4;
+export function purse(w, me, B = books(w)) {
+  if (!(me.leans.daring > NOT_BY)) return B;
+  const bonds = w.econ.loans.filter(l => l.to === US && l.due && l.due - w.t > 12),
+    each = l => l.left / Math.max(1, l.due - l.since);
+  return {
+    ...B,
+    service: B.service - sum(bonds.map(each)),
+    left: B.left - sum(bonds.map(l => each(l) * (w.t - l.since))),
+  };
+}
 
 export function guess(w, me, what, truth, { spread = 0.6, rosy } = {}) {
   const who = me.head?.id ?? 'clerk',
@@ -62,15 +76,14 @@ export function guess(w, me, what, truth, { spread = 0.6, rosy } = {}) {
 
 // Plays the next years through in a few steps, with the figures as the head sees them
 export function sound(w, me, { key, cost, brings = 0, after = 6, worth = 0, loan }) {
-  const B = books(w),
+  const B = purse(w, me),
     bold = me.leans.daring,
     c = guess(w, me, key + ':cost', cost, { rosy: -1 }),
     b = guess(w, me, key + ':brings', brings, { rosy: 1 }),
     // A poor head forgets part of what is promised already
     left = B.left * (me.able >= 0.6 ? 1 : 0.4 + me.able),
     spare = B.income - B.outgo - B.service,
-    // Bonds are paid back all at once, in ten years or more. A bold head doesn't put by for that day
-    each = loan?.bond && bold > 0.4 ? 0 : loan ? loan.amount / loan.months : 0,
+    each = loan?.bond && bold > NOT_BY ? 0 : loan ? loan.amount / loan.months : 0,
     pays = loan ? each + (loan.amount * loan.rate) / 1200 : 0,
     // Everything we pay in a month. What is in hand is counted in these
     month = Math.max(1, B.outgo + B.service + pays);

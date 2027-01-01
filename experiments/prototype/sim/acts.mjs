@@ -37,6 +37,7 @@ import {
   shut,
   shutPrice,
   shopLet,
+  scale,
 } from './index.mjs';
 import { takes } from './builders.mjs';
 import { doubt, load, reckon, terms } from './departments/works-terms.mjs';
@@ -229,7 +230,13 @@ function survey(w, ask) {
   if (!drawn.has(k)) {
     const W2 = structuredClone(w);
     if (drawn.size > 8) drawn.delete(drawn.keys().next().value);
-    const x = extend(W2, ask);
+    let x;
+    try {
+      x = extend(W2, ask);
+    } catch (e) {
+      // Streets that close on themselves are more than planning/survey.mjs can cut up now and then. It was only a copy
+      x = { ok: false, why: 'The surveyor can make nothing of the ground there' };
+    }
     drawn.set(k, { x, W2: { plots: W2.plots, streets: W2.streets, fields: W2.fields } });
   }
   return drawn.get(k);
@@ -250,9 +257,11 @@ const readyBy = (w, months) => (n => (n ? { ready: w.t + n } : {}))(papers(w, mo
 export function setUp(w, way, place, size) {
   const E = w.econ,
     r = recipe(w, way),
-    s = suited(w, way, place),
-    q = num(size) ? size : Math.max(1, r.usual / s.work),
-    plant = r.plant * q,
+    as = suited(w, way, place),
+    q = num(size) ? size : Math.max(1, r.usual / as.work),
+    big = scale(w, way, q),
+    s = { ...as, work: as.work * big.work },
+    plant = r.plant * big.plant * q,
     start =
       q * (s.work * E.wage + s.other + sum(Object.entries(s.use).map(([g, n]) => n * E.prices[place][g]))) * 2.5 +
       plant * 0.02;

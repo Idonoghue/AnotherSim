@@ -29,6 +29,7 @@ import {
   promise,
   begin,
   shutPrice,
+  scale,
   shopLet,
   landRent,
   letIn,
@@ -900,7 +901,8 @@ function trade(x) {
     if ((rival && !told(way)) || (r.usual || 99) > (rival ? 120 : 60) || !offered(w, way, id)) continue;
     for (const p of new Set([x.place, E.main])) {
       if (Object.keys(r.use).some(g => travels(g) === 'local')) continue;
-      const y = promise(w, x.D, way, p);
+      // A shed, as most begin
+      const y = promise(w, x.D, way, p, undefined, 12 / r.work);
       if (y < 0.1) continue;
       const s = suited(w, way, p),
         size = r2(
@@ -923,7 +925,8 @@ function trade(x) {
     kit = kitOf(way, hands),
     P = plot(x, p, ['works', 'home', 'shop'], [kit])[0];
   if (!P) return null;
-  const plant = r.plant * size,
+  const big = scale(w, way, size),
+    plant = r.plant * big.plant * size,
     start =
       size * (s.work * E.wage + s.other + sum(Object.entries(s.use).map(([g, q]) => q * E.prices[p][g]))) * 2.5 +
       plant * 0.02,
@@ -966,8 +969,8 @@ function trade(x) {
         local: true,
         use: s.use,
         other: s.other,
-        work: s.work,
-        work0: s.work,
+        work: s.work * big.work,
+        work0: s.work * big.work,
         plan: 0.5,
         pay: 1,
         stock: {},

@@ -117,7 +117,14 @@ export function ours(x) {
     if (!always || me.ours(key)) continue;
     const y = outlook(x, f);
     // Given up at once by somebody who looks at the money, late by somebody who looks at the people
-    if (y < 0.02 && f.lean > 9 + 9 * me.leans.care + 4 * me.leans.daring && me.setting('closeWorks') !== 'hand') {
+    // No works is given up before it has shown what it can do, unless nobody can pay for it any longer
+    const young = f.books.length < 30 && x.B.cash > 2 * x.month;
+    if (
+      y < 0.02 &&
+      !young &&
+      f.lean > 9 + 9 * me.leans.care + 4 * me.leans.daring &&
+      me.setting('closeWorks') !== 'hand'
+    ) {
       x.put(
         'closeWorks',
         { firm: f.id },

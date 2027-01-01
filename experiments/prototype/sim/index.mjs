@@ -2525,6 +2525,15 @@ function landlords(w, C, D) {
   }
 }
 
+// One engine drives ten machines as well as two, and one clerk writes the letters of both. A large works costs less for
+// each tonne that it makes, and takes fewer hands to it; a shed for six costs more and takes more. So whoever can fill
+// a large one does better than several small ones, and whoever can't has all of it standing there.
+//   scale(w, way, size) -> { plant, work }    against a works of middling size, 1 each
+const MIDDLING = 12000; // pounds
+export const scale = (w, way, size) => {
+  const x = Math.max(200, recipe(w, way).plant * size) / MIDDLING;
+  return { plant: clamp(pow(x, -0.1), 0.8, 1.25), work: clamp(pow(x, -0.06), 0.88, 1.14) };
+};
 // How well a trade is understood here. Hands who have never made a boot spoil leather and take their time over it. After
 // some years they know their trade, their children grow up in it, and buyers Outside know the name of the place. It
 // belongs to the region and not to a works: whoever sets up beside the first one finds the hands there. The more people
@@ -2561,9 +2570,12 @@ function learn(w) {
 // What a works of this kind would clear in a year at today's prices here, for each pound put into it. size: tonnes a
 // month. more: how many of them are new to the market, which is what moves the price of what it makes and of what it
 // takes. All, unless it is at work already; whoever doesn't think of that says 0
-export function promise(w, D, way, place, work = suited(w, way, place).work, size = 0, more = size) {
+export function promise(w, D, way, place, was, size = 0, more = size) {
   const E = w.econ,
     r = recipe(w, way),
+    big = size ? scale(w, way, size) : { plant: 1, work: 1 },
+    // One that is there already has the hands it has
+    work = was ?? suited(w, way, place).work * big.work,
     { use, other } = suited(w, way, place, work),
     P = E.prices[place],
     kind = travels(r.out),
@@ -2584,7 +2596,11 @@ export function promise(w, D, way, place, work = suited(w, way, place).work, siz
       sum(Object.entries(r.also).map(([g, q]) => q * E.world[g] * moves(g, q) * 0.9)),
     near = Math.max(out, out + 0.5 * (P[r.out] * off - out));
   // what is bought here fetches more, and the rest has to go Outside. Then its upkeep, and the rates on it
-  return (12 * good * (here * (near - cost) + (1 - here) * Math.max(0, out - cost))) / r.plant - 0.071 - RV * E.rates;
+  return (
+    (12 * good * (here * (near - cost) + (1 - here) * Math.max(0, out - cost))) / (r.plant * big.plant) -
+    0.071 -
+    RV * E.rates
+  );
 }
 function reopen(w, D) {
   // a shut works, or a plot laid out for one, is looked at by people with money

@@ -15,7 +15,7 @@ import { allGoods, bare, costOf, deals, homesOn, houseCost, promise, toLet, tren
 import { bell, clamp, sum, unit } from '../money.mjs';
 import { low, many } from '../../trade/goods.mjs';
 import { keyOf } from './index.mjs';
-import { books } from './judge.mjs';
+import { purse } from './judge.mjs';
 
 export const US = 'administration',
   WALK = 6, // km, as far as somebody goes to work
@@ -40,7 +40,7 @@ export function look(w, me) {
     H = E.history.at(-1),
     N = me.notes,
     keep = me.brief?.aim === 'keep' ? me.brief.place : null,
-    B = books(w),
+    B = purse(w, me),
     at = {};
   for (const p in w.places) {
     const h = H?.places[p],

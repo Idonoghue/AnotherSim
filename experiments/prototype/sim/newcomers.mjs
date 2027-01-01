@@ -8,7 +8,7 @@ import { G, called } from '../core/game.mjs';
 import { fits } from '../core/room.mjs';
 import { fieldPrice, surveyor } from './acts.mjs';
 import { acre, kitOf, known, recipe } from './goods.mjs';
-import { plotPrice, site, suited } from './index.mjs';
+import { plotPrice, scale, site, suited } from './index.mjs';
 import { news, pay, sum } from './money.mjs';
 import { startMoney } from './owners.mjs';
 
@@ -61,8 +61,10 @@ function settle(w, id) {
   if (!G.trades[way] || !known(w, way)) return { id, why: `nobody knows yet how to run a ${called(way)}` };
   const { place, size } = seat(w, o);
   if (!w.places[place]) return { id, why: `there is no place ${place} here` };
-  const s = suited(w, way, place),
-    plant = recipe(w, way).plant * size,
+  const as = suited(w, way, place),
+    big = scale(w, way, size),
+    s = { ...as, work: as.work * big.work },
+    plant = recipe(w, way).plant * big.plant * size,
     kit = kitOf(way, size * s.work),
     busy = new Set(w.econ.sites.map(s => s.plot)),
     free = p => !p.building && !p.lease && !p.rough && !p.held && !busy.has(p.id) && p.use === 'works';

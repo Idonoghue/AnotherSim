@@ -137,8 +137,10 @@ function sizes(x, way) {
     const first = clamp(usual * (d < 0.2 && patient(x) ? 0.9 : 0.75 + 0.6 * d), 5, 170);
     return some(first, [1, 0.72, 0.5, 0.34, 0.22]);
   }
-  const one = setUp(w, way, x.E.main, 1),
-    most = (x.means * (0.8 + 0.3 * d)) / (one.cost / one.s.work);
+  // What a hand costs in a works of middling size
+  const q = 12000 / recipe(w, way).plant,
+    S = setUp(w, way, x.E.main, q),
+    most = (x.means * (0.8 + 0.3 * d)) / (S.cost / (q * S.s.work));
   return some(clamp(Math.max(most, 0.5 * usual), 5, 400), [1, 0.8, 0.62, 0.45, 0.3]);
 }
 const some = (first, L) =>
@@ -238,8 +240,8 @@ function look(x) {
     nearly = [],
     hold = (o, j) => (j.v.ok ? sound : nearly).push({ o, j, s: score(x, o, j) });
   const builds = me.setting('build') !== 'hand',
-    // What a bold one doesn't get up for: less than we take in three months
-    trifle = me.leans.daring > BOLD ? 3 * x.B.income : 0;
+    // What a bold one doesn't get up for: less than we take in five months
+    trifle = me.leans.daring > BOLD ? 5 * x.B.income : 0;
   if (builds && !x.steady)
     for (const { way } of trades(x)) {
       const r = recipe(w, way);
