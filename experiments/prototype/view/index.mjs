@@ -32,13 +32,13 @@ export const NEAREST = 15,
   ]; // NEAR: half width in metres, size of a sky cell, step of the relief map
 // COST: milliseconds on an M1 (out/speed2/slices.mjs), only to share work out. KEPT_WORK: how much of it goes into a
 // frame while the picture is kept. Such a frame is short, and a new light that filled it up would make it twice as long
-// as the one before; so the light round the camera is begun earlier instead: MAKING, the seconds it then takes. SETTLE:
-// frames until a still picture stops changing
+// as the one before; so the light round the camera is begun earlier instead, and gets as much of a frame as the speed
+// of the pan asks for: see making(). NEAR_COSTS: all of one. SETTLE: frames until a still picture stops changing
 const WIDE = 2,
   SCALES = [1, 0.85, 0.72, 0.6, 0.5, 0.42],
-  COST = { sun: 3.2, sky: 2.6, skypatch: 0.7, add: 1.8, relief: 0.5, wide: 0.8 },
+  COST = { sun: 3.2, sky: 2.6, skypatch: 0.7, add: 1.8, relief: 0.5, broad: 2.4, wide: 0.8, back: 1.2 },
   KEPT_WORK = 5,
-  MAKING = 0.95,
+  NEAR_COSTS = 230,
   SETTLE = 44;
 const FADE = 450; // milliseconds in which one light takes over from another
 // THE DAY GOES ROUND. ROUND is the switch: does the hour go on by itself while time runs? ?day=1 or ?day=0 in the
@@ -376,16 +376,14 @@ export async function open(
       g.toss(...s.wide.parts);
       s.wide = null;
     }
-    /* zoomed out past its edge: a rough map drawn at once stands in for a few frames */ const w = new Quick(
-      g,
-      stage.keep ? 3392 : 3072,
-    );
-    /* as fine as without the lead */ let done = false;
+    /* zoomed out past its edge: a rough map drawn at once stands in for a few frames */ const w = new Quick(g, 3072),
+      kept = stage.keep && slid;
+    let done = false;
     s.edits = stats.edits;
     try {
       const at = local(s),
         v = cam.speed,
-        k = stage.keep ? Math.min(0.6, ((R - reach() - lead()) * 0.7) / (Math.hypot(...v) + 1e-6)) : 0;
+        k = kept ? Math.min(0.6, ((R - reach() - lead()) * 0.7) / (Math.hypot(...v) + 1e-6)) : 0;
       at[0] += v[0] * k;
       at[1] += v[1] * k;
       /* where the camera will be in .6 s, or it has outrun the map by the time that is ready */ yield* w.build(
@@ -393,6 +391,7 @@ export async function open(
         aim.sun,
         at,
         R,
+        ...(kept ? [24, 'wide'] : []),
       );
       done = true;
     } finally {
@@ -419,7 +418,9 @@ export async function open(
       m = local(s);
     return !!w && w.R > reach() * more + lead() + Math.max(Math.abs(m[0] - w.at[0]), Math.abs(m[1] - w.at[1]));
   };
-  const soon = () => (stage.keep ? 1.2 : 1.14); // while the picture is kept, it is made a slice a frame
+  let slid = false,
+    stood = ''; // slid: did the camera slide when it last moved, rather than zoom or turn?
+  const soon = () => (stage.keep && slid ? 1.2 : 1.14); // while the picture is kept, it is made a slice a frame
   // the next step of the day's shadows is made while the last is still coming in, and never two before one is on show
   const narrow = s => {
       if (!broad(s)) return false;
@@ -440,7 +441,8 @@ export async function open(
         (!before || way > 0.8));
   // here_: only what town.tell() and the tiles of ground name looks different, and a kept picture needn't be gone over
   // for it.
-  // lead: how much further a kept picture is drawn while the camera pans, in metres
+  // lead: how much further a kept picture is drawn while the camera pans, in metres. Not while it zooms or turns: those
+  // pictures are whole
   const wake = (n = SETTLE, here_ = false) => {
       awake = Math.max(awake, n);
       stage.soften();
@@ -453,7 +455,7 @@ export async function open(
     local = s => [cam.mid[0] - s.at[0], cam.mid[1] - s.at[1], cam.mid[2]],
     reach = (more = 0) =>
       Math.hypot(W + 2 * more, (H + 2 * more) / Math.abs(basis(cam.ppm, cam.turn, cam.tilt).fwd[2])) / 2 / cam.ppm,
-    lead = () => (stage.keep ? reach(stage.keep.ahead) - reach() : 0);
+    lead = () => (stage.keep && slid ? reach(stage.keep.ahead) - reach() : 0);
 
   // The rough map, for a hand on the clock, and for the first moments of a wide view. The second kind serves for as
   // long as it reaches: drawn again for every frame of zooming out it cost as much as the picture.
@@ -479,6 +481,67 @@ export async function open(
     drawn(s, m, R).of = { town: s.town, edits: stats.edits, leafy: g.leafy, sun: aim.sun, at: [...m], R };
     return quick;
   };
+
+  // ---- What lies beyond the light round the camera ----
+  // A quick hand outruns that light, and where it ended the country lay without a shadow, along a straight line. So a
+  // second map stands behind it: coarse, two pixels or so to a texel, but of the sun alone, over a wide stretch of land
+  // and made in a few frames. The shaders go over from the one to the other within some metres.
+  // It is made as soon as the first light round the camera stands, and again when the camera nears its end, so that it
+  // is there before anybody needs it. Its sun may be a little behind.
+  const BACK = 2048,
+    reachesOn = (w, s, ahead = 0) => {
+      const m = local(s),
+        v = cam.speed;
+      return w.R > reach() + lead() + Math.max(...[0, 1].map(k => Math.abs(m[k] + v[k] * ahead - w.at[k])));
+    },
+    slidFast = () => slid && Math.hypot(...cam.speed) > 1;
+  function* behindIt(s) {
+    const R = reach() * 2.2 + 120,
+      at = local(s),
+      v = cam.speed,
+      k = Math.min(1.5, ((R - reach() - lead()) * 0.6) / (Math.hypot(...v) + 1e-6));
+    at[0] += v[0] * k;
+    at[1] += v[1] * k;
+    const w = new Quick(g, BACK);
+    w.edits = stats.edits;
+    let done = false;
+    try {
+      yield* w.build(s.town, aim.sun, at, R, 10, 'back');
+      done = true;
+    } finally {
+      if (!done) w.dispose();
+    }
+    if (s.back) g.toss(...s.back.parts);
+    s.back = w;
+  }
+  function shelter(s) {
+    // once a frame, a slice at the most. Returns how many
+    if (!s.town.country || !closest(s) || !s.near || rough) {
+      if (s.backing) {
+        s.backing.return();
+        s.backing = null;
+      }
+      if (s.back && !closest(s)) {
+        g.toss(...s.back.parts);
+        s.back = null;
+      }
+      return 0;
+    }
+    const w = s.back,
+      fast = slidFast();
+    if (
+      !s.backing &&
+      (!w ||
+        !reachesOn(w, s, fast ? 0.7 : 0) ||
+        w.R > reach() * 5 + 400 ||
+        ((fast || !s.task) &&
+          (off(w.sun) > apartBy(3 * DAY.step) || w.leafy !== g.leafy || (w.edits !== stats.edits && !s.queue.size))))
+    )
+      s.backing = behindIt(s);
+    if (!s.backing) return 0;
+    if (s.backing.next().done) s.backing = null;
+    return 1;
+  }
 
   // ---- One light for another ----
   // Light sets and shadow maps are made beside the ones on show, and nothing may be seen of the moment the new ones
@@ -556,10 +619,19 @@ export async function open(
     stats.light = `${shown.rim ? 'near' : shown.u.sunT === s.wide?.sunT ? 'wide' : shown.u.sunT === quick?.sunT ? 'rough' : 'whole'}${before ? ' ' + Math.round(way * 100) + '%' : ''}`;
     if (rough) stage.keep?.renew();
     if (before && !before.slow) wake(SETTLE, before.like);
-    const b = before || (shown.rim ? lightOf(s, s.whole) : shown);
+    const c = s.back || null,
+      b = before || (shown.rim ? lightOf(s, s.whole, c) : shown),
+      d = (c || s.whole).uniforms?.() || c;
     return {
       ...shown.u,
       ...second(b.u),
+      sunT3: d.sunT,
+      sunM3: d.sunM,
+      sunBias3: d.sunBias,
+      back: before && shown.rim && b.rim ? 1 : 0,
+      ...(before && shown.rim && before.u.sk === shown.u.sk
+        ? (({ sk, ok, lo, sz, cell }) => ({ sk2: sk, ok2: ok, lo2: lo, sz2: sz, cell2: cell }))(s.whole.uniforms())
+        : {}),
       close: before ? way : shown.rim,
       lift: [shown.lift, b.lift],
       rims: [shown.rim, b.rim],
@@ -832,8 +904,10 @@ export async function open(
       s.task.return();
       s.task = null;
     }
-    for (const l of [s.whole, s.near, s.next, s.wide]) l?.dispose();
-    s.wide = null;
+    s.backing?.return();
+    s.backing = null;
+    for (const l of [s.whole, s.near, s.next, s.wide, s.back]) l?.dispose();
+    s.wide = s.back = null;
     s.town?.dispose();
     s.whole = s.near = s.next = s.town = s.doing = null;
     s.live = false;
@@ -1464,9 +1538,21 @@ export async function open(
   }
   // In a small window a kept frame is quicker still, so it carries less, and the light takes longer. Full HD is what
   // KEPT_WORK was found for.
-  const kept_ = () => {
-    const k = Math.max(0.6, Math.min(1, Math.sqrt((stage.vw * stage.vh) / 2e6)));
-    return { work: KEPT_WORK * k, making: MAKING / k };
+  // While the camera slides the next light is made for where it will be when that is ready, so the slower it is made
+  // the further ahead it lies. Each serves for as long as the camera takes from its one side to the other, and in that
+  // time the next must be made: that says how much of it a frame has to carry. If that is more than 1.8 times
+  // KEPT_WORK, none is begun: it would be late anyway, and shelter() has a map behind it.
+  // work: in a frame. takes: seconds until it stands. outrun: too quick for it.
+  let beatMs = 17,
+    given = false;
+  const making = spare => {
+    const k = Math.max(0.6, Math.min(1, Math.sqrt((stage.vw * stage.vh) / 2e6))),
+      v = slid ? Math.hypot(...cam.speed) : 0,
+      asked = (NEAR_COSTS * v * beatMs) / 1000 / Math.max(5, 1.7 * (spare - lead())),
+      most = KEPT_WORK * k * 1.8;
+    given = asked > most * (given ? 0.8 : 1);
+    const work = Math.max(KEPT_WORK * k, Math.min(most, asked));
+    return { v, work, takes: ((NEAR_COSTS / work) * beatMs) / 1000, outrun: given };
   };
   let owed = 0;
   function toil(s, now, idle, spent = 0) {
@@ -1477,16 +1563,23 @@ export async function open(
       wake();
     }
     const spare = q.level < 0 ? 0 : NEAR[q.level][0] - q.r,
-      pan = stage.keep ? Math.hypot(...cam.speed) : 0,
-      early = Math.min(spare * 0.95, lead() + pan * kept_().making),
+      make = making(spare),
+      pan = stage.keep ? make.v : 0,
+      early = Math.min(spare * 0.97, lead() + pan * make.takes * 1.1),
       /* a kept picture is drawn that much further, and must find the light there */ due =
         q.level >= 0 && (!s.near || q.slack < Math.max(spare * 0.55, pan ? early : 0) || s.near.level > q.level + 1),
       urgent = q.level >= 0 && s.near && q.slack < spare * 0.25;
     // A set begun for somewhere the camera has since left is no use.
     if (s.next) {
       const m = local(s),
-        off = Math.max(Math.abs(m[0] - s.next.at[0]), Math.abs(m[1] - s.next.at[1]));
-      if (q.level < 0 || s.next.R - q.r - off < 0 || s.next.level > q.level + 1) {
+        left = pan ? make.takes * Math.max(0, 1 - s.made / NEAR_COSTS) : 0,
+        off = Math.max(...[0, 1].map(k => Math.abs(m[k] + cam.speed[k] * left - s.next.at[k])));
+      /* where the camera will be when it is ready */ if (
+        q.level < 0 ||
+        (pan && make.outrun) ||
+        s.next.R - q.r - off < 0 ||
+        s.next.level > q.level + 1
+      ) {
         s.task.return();
         s.task = null;
       }
@@ -1498,7 +1591,7 @@ export async function open(
       wake();
     }
     // the light the camera is about to run out of goes before the sun's next step
-    const first = pan > 0 && due && s.near && !rough && q.slack < early;
+    const first = pan > 0 && due && s.near && !rough && !make.outrun && q.slack < early;
     if (
       !s.task &&
       !first &&
@@ -1523,13 +1616,16 @@ export async function open(
     }
     if (!s.task) {
       s.gently = false;
-      if (due && now - moved > (s.near && !urgent ? 0 : 60)) {
+      if (due && !(pan && s.near && make.outrun) && ((slid && s.near) || now - moved > (s.near && !urgent ? 0 : 60))) {
+        /* a steady pan never stands still: this used to wait until it did, and no light was begun as long as it went
+         * on */
         const v = cam.speed,
           m = local(s),
           l = Math.hypot(...v),
-          k = stage.keep
-            ? Math.min(spare * 0.9, l * kept_().making + Math.max(0, spare - lead()) * 0.5) / (l + 1e-6)
+          k = pan
+            ? make.takes + ((Math.max(0, spare - lead()) * 0.8) / (l + 1e-6)) * Math.min(1, (l * 2) / (spare + 1e-6))
             : 1.2 * Math.min(1, (spare * 0.5) / (l * 1.2 + 1e-6));
+        s.made = 0;
         s.task = recentre(s, q.level, [Math.round(m[0] + v[0] * k), Math.round(m[1] + v[1] * k)]);
       } else if (s.town.cut.news) s.task = recut(s);
       else if (s.unlit.length && (!s.ready.length || now - s.unlitAt > 1500)) s.task = relight(s);
@@ -1544,7 +1640,7 @@ export async function open(
       most = Math.max(1, (idle ? 9 : 6) - spent);
     const wait = q.level >= 0 && (!s.near || urgent),
       rate = Math.min(
-        stage.keep && !stage.keep.whole ? kept_().work : 1e9,
+        stage.keep && !stage.keep.whole ? make.work : 1e9,
         (stage.land.next ? 0.4 : 1) * pace * (urgent ? 3 : wait ? 2 : idle ? 1.6 : 1),
       );
     let left =
@@ -1583,6 +1679,7 @@ export async function open(
       }
       if (r.value === 'rest') break;
       left -= COST[r.value] || 1;
+      s.made += COST[r.value] || 1;
       n++;
       if (
         r.value === 'wide' &&
@@ -1893,6 +1990,15 @@ export async function open(
     box();
     const dt = now - lastAt;
     lastAt = now;
+    if (dt > 4 && dt < 100) beatMs += (dt - beatMs) * 0.1;
+    {
+      const at = [cam.ppm, cam.turn, cam.tilt].join(),
+        to = cam.mid.join();
+      if (stood !== at + '|' + to) {
+        slid = stood.startsWith(at + '|');
+        stood = at + '|' + to;
+      }
+    }
     adapt(dt, now);
     share(dt);
     if (hush) hush--;
@@ -1959,7 +2065,7 @@ export async function open(
     const task = s.task ? (s.near && s.next ? 'light' : s.next ? 'first light' : 'change') : '',
       glide = Math.min(1, (now - ticked) / DAY.every),
       tick = awake === 0 && !stage.painting && turning() && glide > 0.5 && !(stage.waits && glide < 1),
-      slices = hush || tick || (g.late && s.near) || stage.keep?.moves ? 0 : toil(s, now, idle, spent);
+      slices = hush || tick || (g.late && s.near) || stage.keep?.moves ? 0 : shelter(s) + toil(s, now, idle, spent);
     stats.did = `${task} ${slices}`;
     stats.waiting = s.queue.size;
     stats.slices = slices;
@@ -2050,6 +2156,10 @@ export async function open(
       here.near = null;
       here.wide?.dispose();
       here.wide = null;
+      here.backing?.return();
+      here.backing = null;
+      here.back?.dispose();
+      here.back = null;
       shown = before = null;
     }
     here = s;

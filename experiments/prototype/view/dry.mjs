@@ -1,8 +1,8 @@
 // The live view without a graphics card or a browser: the real view/ code in Node, its real workers and its real
 // reckoning of memory, over a WebGL that does nothing. For tests of what is loaded, queued and drawn, never of how it
 // looks or how fast it is.
-//   const { view, world, tick, faults } = await dry({ w, h, beat, slow, cap, rnd });   needs out/world-1.json and the
-//   six drawings
+//   const { view, world, tick, faults } = await dry({ w, h, beat, slow, cap, rnd, open });   open: whatever else open()
+//   in index.mjs should be told   needs out/world-1.json and the six drawings
 // beat: milliseconds between frames. slow: up to so many ms more for every answer of a worker. fail: how often, 0 to 1,
 // a worker fails to make a model. cap: megabytes the card may hold. rnd: a number from 0 to 1, so that a seed gives the
 // same luck again.
@@ -113,6 +113,7 @@ export async function dry({
   fail = 0,
   month = 10,
   baked,
+  open: more = {},
   look = 0.05,
 } = {}) {
   const live = new Set(),
@@ -211,6 +212,7 @@ export async function dry({
   sim.start(world);
   while (world.t < month) sim.month(world, {});
   const view = await open(canvas, world, {
+      ...more,
       baked,
       tell: m => {
         if (m.problem) faults.push(m.problem);
