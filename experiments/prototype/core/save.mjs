@@ -1,6 +1,6 @@
 // A saved game: contracts/save.d.ts. One line of JSON, with the seed and the month at its head, so that whoever only
 // wants to know how far a game has got reads no further (page/serve.mjs):
-//   { seed, t, format, scenario, packs, lent, world }
+//   { seed, t, format, scenario, packs, lent, since, commands, world }
 //   write(world) -> text                  with the packs it is being played with (core/game.mjs)
 //   open(text) -> save                    an Error says in words for the player why it can't be opened
 //   reopen(save, game) -> { game, told }  the game to go on with: what the player has switched on, and what the save
@@ -14,6 +14,7 @@
 // missing
 // until it is back. A kit that has one of our drawings keeps it (lent.drawings); another looks like the plainest of its
 // size.
+import { list } from './door.mjs';
 import { G } from './game.mjs';
 import { DATA } from './shapes.mjs';
 import { check } from '../record.mjs';
@@ -22,7 +23,9 @@ export const FORMAT = 7;
 export const write = (w, game = G) =>
   JSON.stringify({
     ...{ seed: w.seed, t: w.t, format: FORMAT, scenario: game.scenario },
-    ...{ packs: game.packs.map(({ id, name, version }) => ({ id, name, version })), lent: lend(w, game), world: w },
+    ...{ packs: game.packs.map(({ id, name, version }) => ({ id, name, version })), lent: lend(w, game) },
+    ...list(w),
+    world: w,
   });
 export function open(text) {
   const x = JSON.parse(text),
@@ -31,7 +34,8 @@ export function open(text) {
   if (x.format > FORMAT) throw Error('a newer version of the game saved it');
   const [bad] = check(world);
   if (bad) throw Error(bad);
-  return { packs: [], lent: {}, ...(x.world ? x : {}), world };
+  // A game from before the list of commands was kept has one from here on
+  return { packs: [], lent: {}, since: world.t, commands: [], ...(x.world ? x : {}), world };
 }
 
 // What only opens a region, or happens by itself, is no part of a world that is under way

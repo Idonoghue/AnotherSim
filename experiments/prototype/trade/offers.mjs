@@ -56,6 +56,7 @@ import { write, docket, brief } from './letters.mjs';
 import { roadBy } from './clauses.mjs';
 import { answer } from './replies.mjs';
 import { print } from './gazette.mjs';
+import { acts } from '../core/door.mjs';
 export { when, parts, options, optionFor, sentence, habits, sure, plain, able, trade, roadName } from './terms.mjs';
 export { reckon } from './mind.mjs';
 export { owners } from './books.mjs';
@@ -315,6 +316,15 @@ export function due(w, { mail = true } = {}) {
   } finally {
     w.t = clock;
   }
+}
+// The same as the page and everybody else plays it: what happened stands among the news
+export function post(w) {
+  for (const e of due(w))
+    w.econ.news.push({
+      ...{ t: e.t, text: e.text },
+      ...(e.letter ? { letter: e.letter } : {}),
+      ...(e.bargain ? { bargain: e.bargain } : {}),
+    });
 }
 function settle(w, mail) {
   const T = trade(w),
@@ -782,3 +792,40 @@ function causes(w, id, firm, first) {
   }
   return L;
 }
+
+// ---- At the desk
+// -------------------------------------------------------------------------------------------------------------
+// What the player does with the post, through the door (core/door.mjs). The last three are how the papers lie: stamps,
+// what was written back and forth, Garside's minute, a draft, and what has been read. No rule asks for them, but they
+// are kept with the letter, so they belong to the game as it was played.
+const papers = (o, change) => {
+  for (const k in change)
+    if (change[k] === null) delete o[k];
+    else o[k] = change[k];
+  return o;
+};
+acts({
+  send: { does: (w, { offer }) => send(w, offer) },
+  decline: { does: (w, { letter }) => decline(w, letter) },
+  leave: { does: (w, { bargain }) => leave(w, bargain) },
+  // { letter }, or a notice by its place in the news or among the cuttings
+  read: {
+    does(w, { letter, news, cutting }) {
+      const e = letter ? trade(w).letters.find(l => l.id === letter) : (w.econ.news[news] ?? w.econ.cuttings[cutting]);
+      e.read ??= w.t;
+    },
+  },
+  // { letter } or { bargain }, and change: what is otherwise now. null takes a thing away
+  desk: {
+    does(w, { letter, bargain, change }) {
+      const o = letter ? trade(w).letters.find(l => l.id === letter) : kept(w).find(b => b.id === bargain);
+      o.desk = papers(o.desk ?? { marks: [] }, change);
+    },
+  },
+  // What we are writing first, by whom it is for. null: it is sent, or thrown away
+  draft: {
+    does(w, { to, paper }) {
+      papers((trade(w).drafts ??= {}), { [to]: paper });
+    },
+  },
+});

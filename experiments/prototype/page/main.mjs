@@ -562,13 +562,7 @@ let dueBroken = false;
 const due = w => {
   if (!game.due || dueBroken) return;
   try {
-    for (const e of game.due(w) || [])
-      w.econ.news.push({
-        t: e.t,
-        text: e.text,
-        ...(e.letter ? { letter: e.letter } : {}),
-        ...(e.bargain ? { bargain: e.bargain } : {}),
-      });
+    game.due(w);
   } catch (e) {
     dueBroken = true;
     problem('Bargains have stopped being carried out: ' + e.message);
@@ -865,7 +859,7 @@ async function mountPanels(w) {
     optional('../trade/offers.mjs'),
   ]);
   const [web, offer, offers] = await parts;
-  game.due = offers?.due;
+  game.due = offers?.post;
   game.letters = offers?.letters;
   const onJump = o => {
       desk.close();

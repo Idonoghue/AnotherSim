@@ -5,7 +5,13 @@
 // bill.
 //
 // A game is its packs, its seed and the list of its commands. Played again they give the same game, and that is what a
-// replay, a bug report and a test are.
+// replay, a bug report and a test are. So nothing else may change the world but the month itself: the page has no other
+// way in than core/door.mjs, which does a command and writes it down.
+//
+// What the list holds beside the acts: letters sent, declined and bargains broken off (send, decline, leave); how the
+// papers lie on the desk, which no rule asks for (read, desk, draft); and packs that have come or gone (packs). Those
+// of the post are PROVISIONAL, like everything in play.d.ts: the door doesn't know what is in them, and a list with
+// other ones in it is still a list.
 import type { Game } from './game';
 import type { Id, World } from './world';
 import type { Said } from './words';
@@ -14,7 +20,10 @@ export interface Command {
   /** Months since the first day, and which act with what. */
   t: number;
   act: Id;
+  /** Plain data: what JSON keeps of it is what is done. */
   args: { [name: string]: any };
+  /** It was refused, or broke off. It stands in the list all the same, and has to be refused again in a replay. */
+  no?: true;
 }
 
 export interface Act<Args = any> {

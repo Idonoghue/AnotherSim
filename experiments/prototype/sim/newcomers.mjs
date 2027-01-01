@@ -3,6 +3,7 @@
 // They bring their money from Outside, buy ground and have a works built like anybody else: it opens when it is
 // finished. Whoever finds no place for it, or has a trade that nobody knows yet, doesn't come.
 import * as R from '../record.mjs';
+import { acts } from '../core/door.mjs';
 import { G, called } from '../core/game.mjs';
 import { fits } from '../core/room.mjs';
 import { fieldPrice, surveyor } from './acts.mjs';
@@ -101,3 +102,5 @@ export const arrive = (w, pack) =>
   Object.keys(G.owners)
     .filter(id => id.startsWith(pack + ':') && !w.parties[id])
     .map(id => settle(w, id));
+// Other packs are played with from here on. new: those that this game has never had
+acts({ packs: { does: (w, { new: L = [] }) => ({ ok: true, came: L.flatMap(pack => arrive(w, pack)) }) } });

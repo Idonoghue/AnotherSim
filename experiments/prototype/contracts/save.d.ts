@@ -35,6 +35,8 @@ export interface Save {
    *  one of our own kits only the styles that a mod has given it. Under `drawings`, whose drawing a mod's kit had, if
    *  that was one of ours: { 'pottery:pottery': 'kiln' }. */
   lent: { [registry: string]: { [id: Id]: Entry | Id } };
+  /** Everything that was done, from the month `since` on: 0, or later for a game from before there was a list. */
+  since: number;
   commands: Command[];
   world: World;
 }

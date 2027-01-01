@@ -320,7 +320,7 @@ export class Proposals {
   draw(o) {
     const { desk, w } = this;
     this.slip.hidden = true;
-    if (desk.what !== 'build' || !desk.acts) return;
+    if (desk.what !== 'build') return;
     const eye = this.eye(o);
     if (desk.tab === 'streets') {
       if (!desk.q) this.hovering(this.point(o), { homes: this.homes || 16, few: true });

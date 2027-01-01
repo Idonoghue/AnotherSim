@@ -374,6 +374,7 @@ export const test = {
         return w.trade.letters[0].read != null && w.econ.cuttings.some(c => c.read != null);
       }),
     );
+    await t.replays();
     ok(
       'no problems',
       !(await d.run(() => game.problems)).length,

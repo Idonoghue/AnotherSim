@@ -28,6 +28,8 @@ Object.assign(globalThis, {
 const { load } = await import('../../world/make.mjs');
 const { start, month, allMoney } = await import('../../sim/index.mjs');
 const A = await import('../../sim/acts.mjs');
+const { act: through, quote } = await import('../../core/door.mjs');
+const { deeds, first, less } = await import('./deeds.mjs');
 const R = await import('../../record.mjs');
 const O = await import('../../trade/offers.mjs');
 const { person, docket, brief } = await import('../../trade/letters.mjs');
@@ -89,169 +91,14 @@ const words = (title, x) => {
 // ---- What is done
 const used = {};
 const act = (k, args) => {
-  const q = A.quote(w, k, args);
+  const q = quote(w, k, args);
   words(`quote ${k}`, q);
-  const r = A[k](w, args);
+  const r = through(w, k, args);
   say(`  t${w.t} ${k}`, JSON.stringify(args), r.ok ? 'done' : 'refused', hash(q), hash(r), r.why || '');
   if (r.ok) used[k] = (used[k] || 0) + 1;
   return r;
 };
-const cash = () => w.parties[US].cash;
-const ours = () => w.econ.sites.filter(s => s.payer === US);
-const free = (kit, more = {}) =>
-  Object.values(w.plots).find(
-    p => p.gone == null && !p.building && p.owner === US && A.quote(w, 'build', { plot: p.id, kit, ...more }).ok,
-  );
-const standing = f => R.buildingsIn(w).find(f);
-const centre = p =>
-  w.places[p].centre || [w.places[p].at[0] + w.places[p].W / 2, w.places[p].at[1] + w.places[p].D / 2];
-const HOUSES = new Set(['cottage', 'terrace', 'villa', 'shop', 'inn']);
-let shopId = null;
-// [from which month, act, its arguments or nothing if it can't be yet]. Tried every month until it is done, nine times
-// at the most
-const todo = [
-  [0, 'rates', () => ({ rate: 0.45 })],
-  [0, 'spend', () => ({ roads: 90 })],
-  [0, 'dues', () => ({ due: 0.5 })],
-  [1, 'borrow', () => ({ amount: 2000, months: 240 })],
-  [1, 'borrow', () => ({ amount: 300, months: 60, from: 'pool' })],
-  [2, 'build', () => ({ plot: free('terrace')?.id, kit: 'terrace' })],
-  [2, 'build', () => ({ plot: free('cottage')?.id, kit: 'cottage', seed: 4711 })],
-  [3, 'build', () => ({ plot: free('shop')?.id, kit: 'shop' })],
-  [3, 'putFirst', () => ours().length > 1 && { site: ours().at(-1).id, before: ours()[0].id }],
-  [4, 'stopWork', () => ours().length && { site: ours()[0].id }],
-  [6, 'goOn', () => ({ site: ours().find(s => s.held)?.id })],
-  [5, 'relief', () => ({ place: 'marrable', hands: 20, months: 4 })],
-  [6, 'road', () => ({ road: 'lowmere-gant', mode: 'road' })],
-  [7, 'give', () => ({ place: 'stennet', amount: 120 })],
-  [8, 'give', () => ({ firm: 'pallister', amount: 250 })],
-  [
-    8,
-    'lend',
-    () => {
-      const f = Object.values(w.firms)
-        .filter(f => A.quote(w, 'lend', { firm: f.id, amount: 400, rate: 1, months: 36 }).ok)
-        .sort((a, b) => a.cash - b.cash)[0];
-      return f && { firm: f.id, amount: 400, rate: 1, months: 36 };
-    },
-  ],
-  [
-    9,
-    'buyLand',
-    () => {
-      const f = Object.values(w.fields).find(f => f.gone == null && f.owner !== US);
-      return f && { field: f.id };
-    },
-  ],
-  [
-    9,
-    'buyLand',
-    () => {
-      const b = standing(
-        b => b.owner !== US && HOUSES.has(b.kit) && !b.firm && !b.people && (b.state.ruin > 0 || b.state.vac),
-      );
-      return b && { plot: b.plot };
-    },
-  ],
-  [
-    10,
-    'mend',
-    () => {
-      const b = standing(b => b.owner === US && HOUSES.has(b.kit) && (b.state.ruin > 0 || b.state.vac));
-      return b && { building: b.id };
-    },
-  ],
-  [
-    10,
-    'buyLand',
-    () => {
-      const b = standing(b => b.owner !== US && b.kit === 'cottage' && !b.people);
-      return b && { plot: b.plot };
-    },
-  ],
-  [
-    11,
-    'demolish',
-    () => {
-      const b = standing(b => b.owner === US && b.kit === 'cottage' && !b.people);
-      return b && { building: b.id };
-    },
-  ],
-  [12, 'layOut', () => ({ place: 'holm', homes: 10 })],
-  [
-    14,
-    'layOut',
-    () => {
-      const place = Object.keys(w.places).find(place => A.quote(w, 'layOut', { place, use: 'works' }).ok);
-      return place && { place, use: 'works' };
-    },
-  ],
-  [
-    15,
-    'layOut',
-    () => {
-      // one plot for one building, beside a street where there is still room
-      for (const p of Object.values(w.plots)
-        .filter(p => p.place === 'holm' && p.gone == null)
-        .slice(0, 240)
-        .filter((_, i) => i % 12 === 0)) {
-        const a = { place: 'holm', kit: 'cottage', near: p.poly[0].slice(0, 2).map(Math.round) };
-        if (A.quote(w, 'layOut', a).ok) return a;
-      }
-    },
-  ],
-  [15, 'layOut', () => ({ place: 'cray', homes: 6, near: centre('cray').map(Math.round) })],
-  [
-    16,
-    'offerLand',
-    () => {
-      const p = Object.values(w.plots).find(p => p.gone == null && p.owner === US && !p.building);
-      return p && { plot: p.id, price: 30 };
-    },
-  ],
-  [
-    17,
-    'offerLand',
-    () => {
-      const p = Object.values(w.plots).findLast(p => p.gone == null && p.owner === US && !p.building);
-      return p && { plot: p.id, held: true };
-    },
-  ],
-  [
-    18,
-    'build',
-    () => {
-      for (const way of ['bakery', 'printworks', 'joinery']) {
-        const p = free(undefined, { way, size: 4 });
-        if (p) return { plot: p.id, way, size: 4, name: 'Our own' };
-      }
-    },
-  ],
-  [
-    20,
-    'buyWorks',
-    () => {
-      const f = Object.values(w.firms)
-        .filter(f => f.open && f.owner !== US)
-        .map(f => [f, A.quote(w, 'buyWorks', { firm: f.id })])
-        .filter(([, q]) => q.ok)
-        .sort((a, b) => a[1].cost - b[1].cost)[0]?.[0];
-      shopId = f?.id || null;
-      return f && { firm: f.id };
-    },
-  ],
-  [20, 'closeWorks', () => shopId && { firm: shopId }],
-  [21, 'reopen', () => shopId && { firm: shopId }],
-  [30, 'repay', () => ({ amount: 500 })],
-  [32, 'road', () => ({ road: 'marrable-gant' })],
-  [34, 'build', () => ({ plot: free('villa')?.id, kit: 'villa' })],
-  [36, 'rates', () => ({ rate: 0.3 })],
-  [38, 'layOut', () => ({ place: 'stennet', homes: 14, few: true })],
-  [40, 'dues', () => ({ due: 1.25 })],
-  [44, 'build', () => ({ plot: free('school')?.id || free('inn')?.id, kit: free('school') ? 'school' : 'inn' })],
-  [48, 'spend', () => ({ roads: 0 })],
-  [50, 'repay', () => ({})],
-];
+const { todo, ours } = deeds(w);
 
 // ---- Letters
 const sheetOf = (o, more = {}) => ({
@@ -265,16 +112,6 @@ const sheetOf = (o, more = {}) => ({
   draft: null,
   ...more,
 });
-// Half of what they ask, and something off every other figure
-const less = o => {
-  const x = copy(o);
-  for (const p of x.give)
-    for (const k of ['amount', 'share', 'tonnes'])
-      if (p[k]) p[k] = k === 'share' ? Math.max(0.05, Math.round(p[k] * 10) / 20) : Math.max(1, Math.round(p[k] * 0.6));
-  for (const p of x.ask) if (p.amount) p.amount = Math.round(p.amount * 1.3);
-  if (x.months > 12) x.months -= 6;
-  return x;
-};
 const answer = (title, r) => {
   words(title, {
     ok: r.ok,
@@ -291,14 +128,14 @@ const answer = (title, r) => {
 };
 const signed = [];
 const send = (title, o) => {
-  const r = O.send(w, o);
+  const r = through(w, 'send', { offer: o });
   answer(title, r);
   if (r.ok) signed.push(r.bargain.id);
   return r;
 };
 let turn = 0;
 const open = l => {
-  l.read ??= w.t;
+  through(w, 'read', { letter: l.id });
   const name = nameOf(w, l.to);
   page(`letter ${l.id} from ${name}`, letter(w, l, name, 0, docket(w, l, name)));
   words(`letter ${l.id} in brief`, [
@@ -313,7 +150,7 @@ const open = l => {
   const way = ['sign', 'alter', 'decline', 'leave', 'alter', 'sign'][turn++ % 6];
   say(`  t${w.t} letter ${l.id}`, l.kind, l.to, way, hash(l));
   if (way === 'sign') send(`signed ${l.id}`, l.offer);
-  if (way === 'decline') O.decline(w, l.id);
+  if (way === 'decline') through(w, 'decline', { letter: l.id });
   if (way !== 'alter') return;
   const mine = less(l.offer);
   page(`contract with ${l.id}, altered by us`, contract(w, sheetOf(l.offer, { id: l.id, draft: mine, edit: true })));
@@ -328,23 +165,12 @@ const open = l => {
 };
 // Where we write first: somebody else every time, with one thing given and one asked
 const propose = n => {
-  const all = O.owners(w);
-  const id = all[(n * 5) % all.length];
-  const firm = Object.values(w.firms).find(f => f.open && (f.owner === id || 'firm:' + f.id === id))?.id;
-  const give = O.options(w, id, 'give', firm);
-  const ask = O.options(w, id, 'ask', firm);
+  const { id, give, ask, offer: o } = first(w, n);
   words(
     `what we could write to ${nameOf(w, id)}`,
     [give, ask].map(L => L.map(o => o.part)),
   );
-  if (!give.length || !ask.length) return;
-  const o = {
-    to: id,
-    ...(firm ? { firm } : {}),
-    months: 12 + (n % 3) * 6,
-    give: [give[n % give.length].part],
-    ask: [ask[(n * 3) % ask.length].part],
-  };
+  if (!o) return;
   words(`reckoned by ${nameOf(w, id)}`, O.reckon(w, o));
   page(
     `our contract for ${nameOf(w, id)}`,
@@ -374,7 +200,6 @@ const desk = new Desk({
   },
   optional: u => import(new URL(u, new URL('../../page/desk.mjs', import.meta.url))),
 });
-await desk.ready;
 const round = () => {
   for (const id in w.places) for (const [k, f] of Object.entries(TABS)) words(`${id}, ${k}`, f(w, id));
   for (const id in w.places) page(`sheet of ${id}`, inspect(w, { place: id }));
@@ -432,7 +257,7 @@ for (let t = 0; t < 60; t++) {
     const running = O.bargains(w).find(b => b.state === 'running');
     if (running) {
       words('what leaving would cost', [O.toBreak(w, running)]);
-      words('we left a bargain', O.leave(w, running.id).event);
+      words('we left a bargain', through(w, 'leave', { bargain: running.id }).event);
     }
   }
   if (ours().length) page('work in hand', list(w));

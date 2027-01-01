@@ -42,6 +42,7 @@ export const TESTS = [
     ['world/test-extend.mjs', `only=${k}`],
     k === 'money' ? [] : ['-rules'],
   ]),
+  ['again', 'sums', 20, ['tools/replay-check.mjs'], []],
   ['older', 'sums', 5, ['sim/older-check.mjs'], ['sim/older.json.br']],
   ['trade', 'sums', 12, ['trade/check.mjs'], []],
   ['join', 'sums', 5, ['life/check-join.mjs'], []],
@@ -58,6 +59,7 @@ export const TESTS = [
 
   ['start', 'flat', 10, ['page/test-start.mjs'], [...PAGE, 'page/words.mjs']],
   ['letters', 'flat', 10, ['page/test-letters.mjs'], [...PAGE, ...POST]],
+  ['replay', 'flat', 18, ['page/test-replay.mjs'], [...PAGE, ...POST, 'core/', 'sim/acts.mjs!', 'tools/replay.mjs!']],
   ['figures', 'flat', 10, ['page/test-figures.mjs'], [...PAGE, ...DESK, ...LEDGER, 'page/figures/', 'page/layers/']],
   [
     'panels',

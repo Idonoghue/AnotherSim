@@ -42,6 +42,7 @@ import { stalls } from './market.mjs';
 import { acres, miles, yards, feet, tons, amount as weight, percent } from '../page/units.mjs';
 import { sterling, shillings } from '../page/words.mjs';
 import { hypot } from '../core/sums.mjs';
+import { acts } from '../core/door.mjs';
 import { G, called } from '../core/game.mjs';
 import { choose } from '../core/time.mjs';
 let extend = null;
@@ -971,3 +972,9 @@ export const build = act('build'),
   stopWork = act('stopWork'),
   goOn = act('goOn'),
   putFirst = act('putFirst');
+// The page, a test and a replay go through the door
+acts(
+  Object.fromEntries(
+    ACTS.map(k => [k, { quote: (w, args) => quote(w, k, args), does: (w, args) => carryOut(w, k, args) }]),
+  ),
+);
