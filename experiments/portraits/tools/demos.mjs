@@ -60,7 +60,7 @@ for (const w of what.filter((v) => v !== 'places')) {
           const b = await sitter(k),
             o = y ? older(b, a, y) : b,
             X = 40 + j * 452 + n * 142;
-          if (!j || true) s.say(y ? `${PEOPLE[k].age + y}` : `${PEOPLE[k].name}, ${PEOPLE[k].age}`, X, 92, y ? '19px OSI' : '17px OSI');
+          if (!j || true) s.say(y ? `${PEOPLE[k].age + y}` : `${PEOPLE[k].name.split(' ')[0]}, ${PEOPLE[k].age}`, X, 92);
           for (const [r, st] of row.entries()) s.put(await STYLES[st].draw(o, 132, 168, 1), X, 104 + r * 182);
         }
       s.say('From numbers alone: silhouette, and the made-up head cut in wood', 40, 862);
@@ -119,7 +119,7 @@ if (what.includes('places')) {
     const ink = (g) => paint(g.w, g.h, (x, y, i) => [0.11, 0.1, 0.09, g.d[i] * 0.93]);
     await save('pics/places/works-cut.png', ink(engrave(await sitter('works'), 150, 186, { px: 1, pitch: 2.5, over: 4 })));
     await save('pics/places/staff-dots.png', ink(dots(await sitter('staff'), 130, 160, 1, { pitch: 2.7 })));
-    for (const [k, w, h] of [['planning', 62, 76], ['works', 62, 76], ['finance', 62, 76], ['finance', 118, 148], ['planning', 138, 172]]) await save(`pics/places/${k}-${w}x${h}.png`, await STYLES.cabinet.draw(await sitter(k), w, h, 1));
+    for (const [k, w, h] of [['planning', 62, 76], ['works', 62, 76], ['finance', 62, 76], ['finance', 82, 102], ['finance', 118, 148], ['planning', 138, 172]]) await save(`pics/places/${k}-${w}x${h}.png`, await STYLES.cabinet.draw(await sitter(k), w, h, 1));
   });
   const shot = async (b, name, change = '') => {
     await p.ask('Page.navigate', { url: `${p.url}/experiments/prototype/out/mock-portraits/mock.html?style=places#${b}` });

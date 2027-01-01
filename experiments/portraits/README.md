@@ -28,7 +28,7 @@ All sit in `styles/` and are asked for in the same way: `STYLES[id].draw(sitter,
 1. Find a photograph. `tools/harvest.mjs` goes through the open collection of the Rijksmuseum and keeps only what the museum marks as free, 1880 to 1909, of somebody whose name isn't known. `tools/fetch.mjs` gets it in full size and writes down its source.
 2. `tools/measure.swift` finds the eyes, nose, mouth and jaw and cuts the person from the ground. It uses what macOS has built in, offline. Only a Mac can do this step.
 3. `tools/prepare.mjs` cuts all to one measure.
-4. For a print, a halftone or an engraving that's all: `rough(key)`. For flat colours, somebody draws the areas by hand in `areas.mjs`, about fifty points on a picture with a grid.
+4. For a print, a halftone or an engraving that's all: `rough(key)`. For flat colours, somebody draws the areas by hand in `areas.mjs`, about a hundred points on a picture with a grid.
 
 ```
 node experiments/portraits/tools/try.mjs woodcut 2 finance,staff     a quick look
@@ -40,19 +40,21 @@ node experiments/portraits/tools/demos.mjs overview people older     the compari
 
 ## Where the five come from
 
-All from the Rijksmuseum, Amsterdam, which marks each with the Public Domain Mark 1.0. They are studio portraits on card, older than 1909. The museum knows no name for any sitter. The studio's name was cut off and a made-up one put under the print.
+All from the Rijksmuseum, Amsterdam, which marks each with the Public Domain Mark 1.0. They are studio portraits on small cards (cartes de visite), none later than 1908. The museum knows no name for any sitter. The studio's name was cut off and a made-up one put under the print.
 
-| Here | Number | Date | Museum's title | Record |
+| Here | Number | Date | Photographer, as the museum has it | Record |
 |---|---|---|---|---|
-| Finance | RP-F-F23161 | 1891 to 1908 | Portret van een onbekende man met een bril | https://id.rijksmuseum.nl/200330150 |
-| Works | RP-F-F27061 | about 1884 to 1900 | Portret van een onbekende man | https://id.rijksmuseum.nl/200654847 |
-| Economic Planning | RP-F-F27049 | about 1888 to 1896 | Portret van een onbekende man | https://id.rijksmuseum.nl/200654683 |
-| Chief of Staff | RP-F-F23169 | 1882 to 1902 | Portret van een onbekende vrouw | https://id.rijksmuseum.nl/200330158 |
-| Candidate | RP-F-F27042 | about 1888 to 1896 | Portret van een onbekende vrouw | https://id.rijksmuseum.nl/200654662 |
+| Finance | RP-F-F23161 | 1891 to 1908 | Edouard Fabronius, born 1847 | https://id.rijksmuseum.nl/200330150 |
+| Works | RP-F-F27061 | about 1884 to 1900 | August F. H. Harms, 1845 to 1916 | https://id.rijksmuseum.nl/200654847 |
+| Economic Planning | RP-F-F27049 | about 1888 to 1896 | C. J. L. Vermeulen, 1861 to 1936 | https://id.rijksmuseum.nl/200654683 |
+| Chief of Staff | RP-F-F23169 | 1882 to 1902 | Georges Raynaud, born 1847 | https://id.rijksmuseum.nl/200330158 |
+| Candidate | RP-F-F27042 | about 1888 to 1896 | C. J. L. Vermeulen, 1861 to 1936 | https://id.rijksmuseum.nl/200654662 |
+
+**Why they are free:** in Europe a photograph is free 70 years after its maker's death. Two of the makers died in 1916 and 1936. For the two born in 1847 the museum gives no year of death, but they would have had to live to 109 for it to matter.
 
 The donors for the composites come from the same place; `out/portraits/src/rijks/sources.json` lists them with date, number and licence.
 
-**Look out for:** the museum dates framed pictures by their frame, and some sitters in old frames are plainly from the 1920s. Use loose cards only. A few cards carry an advertisement or a name written on them: leave those.
+**Look out for:** `harvest.mjs` trusts the museum's mark and the years in the record. Before one is used in the game, look up its photographer as above, and look at the sitter: children are only kept out by the title, and somebody called "man" may be very young (RP-F-F22224, among the donors, is such a one and should be replaced). Leave out cards with an advertisement or a name on them.
 
 ## What was learnt
 

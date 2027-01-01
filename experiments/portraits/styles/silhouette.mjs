@@ -165,6 +165,9 @@ function cut(x, q, ink, fine) {
     x.fill();
     path(x, locks([[300, 130], [312, 62], [380, 24], [452, 44], [470, 110], [400, 150]], 11, roll));
     x.fill();
+    x.save();
+    path(x, hull.map(([a, b]) => [mix(a, 440, 0.05), mix(b, 420, 0.05)]));
+    x.clip();
     gold();
     for (let i = 0; i < 64; i++) {
       const a = 2.25 + roll() * 3.6,
@@ -183,6 +186,7 @@ function cut(x, q, ink, fine) {
       x.lineWidth = (1.6 + roll() * 1.5) * fine;
       x.stroke();
     }
+    x.restore();
     x.globalAlpha = 1;
     dark();
   }
