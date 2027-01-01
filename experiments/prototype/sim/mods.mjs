@@ -1,39 +1,26 @@
-// What mods do while the game runs. The base game does all of this in its own way, in sim/index.mjs, and until the
-// month is taken apart into steps (contracts/README.md, "Step 4 has to bring") a mod's part comes at its end, after the
-// post.
-//   first(w)          a game begins: whoever a mod brings is settled, the books are opened, and the list of commands
-//   turn(w)           for month(w, { due: turn }): the post, and then the mods: their steps, what has happened, and
-//                     their crops
-// What is given and told in turn() was decided from the world, so it comes about again when the game is played again.
-// A step that fails is left out for that month and told of once (trouble()); the others go on.
-import { act, begin } from '../core/door.mjs';
+// What mods do while the game runs, for the month (month.mjs). Its steps stand among ours there.
+//   doorOf(w), mine(w, id)   what the code of a mod is handed (handed.mjs), and the same in the hands of the mod of
+//   `id`
+//   happened(w, watch)       the events are asked whether they are so, and told
+//   crops(w)                 a month's crop of every use of land that a mod brings
+//   trouble(f), sorry(id, e) who hears of a step or an event that failed. Each is told of once, and the others go on
+// What is given and told here was decided from the world, so it comes about again when the game is played again.
 import { events } from '../core/events.mjs';
 import { G } from '../core/game.mjs';
-import { post } from '../trade/offers.mjs';
 import { acre } from './goods.mjs';
 import { door, handed } from './handed.mjs';
-import { census, start, ways } from './index.mjs';
 import { nameOf } from './money.mjs';
-import { fields, settle, stays } from './newcomers.mjs';
 
 const ours = table => Object.entries(table ?? {}).filter(([id]) => id.includes(':')),
   packOf = id => id.split(':')[0];
-const these = () => G.packs.map(({ id, version }) => ({ id, version }));
 
-export function first(w) {
-  const not = ours(G.owners).flatMap(([id]) => {
-    const why = settle(w, id)?.why;
-    return why && !w.parties[id] ? [[id, why]] : [];
-  });
-  start(w);
-  begin(w);
-  for (const [id, why] of not) stays(w, id, why);
-  // With which mods it began stands at the head of the list
-  if (G.packs.length > 1) act(w, 'packs', { packs: these() });
-  crops(w);
-  return w;
-}
-
+// Hectares of each place that have been put to this use already
+export const fields = (w, use) => {
+  const ha = Object.fromEntries(Object.keys(w.places).map(p => [p, 0]));
+  if (use?.field)
+    for (const f of Object.values(w.fields)) if (f.gone == null && f.kind === use.field) ha[f.place] += f.ha;
+  return ha;
+};
 // A month's crop of every use of land that names its fields, in the yards of the farms there
 export function crops(w) {
   for (const [id, use] of ours(G.land)) {
@@ -76,39 +63,20 @@ export const trouble = f => {
   complain = f;
   told = new Set();
 };
-const sorry = (id, e) => {
+export const sorry = (id, e) => {
   if (told.has(id)) return;
   told.add(id);
   complain(id, e);
 };
 
-// watch: for tools that look on. step(id, run, g): runs it, run(g), with what it is handed. happened(events, ask, g):
-// asks them, ask(events, g). event(e, g): what was told
-/** @param {any} w @param {{ step?: (id: string, run: (g?: any) => void, g: any) => void, event?: (e: any, g: any) => void,
- * happened?: (events: any, ask: (L: any, g?: any) => any[], g: any) => any[] }} [watch] */
-export function mods(
-  w,
-  { step = (id, run) => run(), happened = (L, ask) => ask(L), event = (e, g) => tell(w, e, g) } = {},
-) {
-  if (G.packs.length < 2) return;
-  const g = doorOf(w);
-  for (const [id, s] of ours(G.steps)) {
-    if (s.instead) continue; // in place of a step of the game's own: when the month has steps
-    try {
-      const mine = handed(w, g, packOf(id)),
-        month = { places: census(w), ways: ways(w), offers: [] };
-      step(id, (q = mine) => s.run(w, month, q), mine);
-    } catch (e) {
-      sorry(id, e);
-    }
-  }
-  // All of them together, for nobody writes twice in a month
+// What the steps and events of one mod are handed
+export const mine = (w, id) => handed(w, doorOf(w), packOf(id));
+
+// Every event is asked whether it is so, all of them together, for nobody writes twice in a month.
+// For tools that look on: happened(events, ask, g) asks them, ask(events, g). event(e, g): what was told
+export function happened(w, { happened: look = (L, ask) => ask(L), event = (e, g) => tell(w, e, g) } = {}) {
   const heard = Object.fromEntries(ours(G.events));
-  if (Object.keys(heard).length)
-    for (const q of happened(heard, (L, q = g) => events(w, q, { ...G, events: L }, true, sorry), g)) event(q, g);
-  crops(w);
+  if (!Object.keys(heard).length) return;
+  const g = doorOf(w);
+  for (const q of look(heard, (L, q = g) => events(w, q, { ...G, events: L }, true, sorry), g)) event(q, g);
 }
-export const turn = w => {
-  post(w);
-  mods(w);
-};

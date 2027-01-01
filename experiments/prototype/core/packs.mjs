@@ -137,12 +137,13 @@ function join(L, scenario) {
     }
   }
   const has = (kind, id) => `${kind}/${id}` in from,
-    // Your own first, then those of the packs you need
-    find = (kind, name, p) => {
+    // Your own first, then those of the packs you need. me: the entry that says it, which never means itself: a step
+    // called hire may stand for hire
+    find = (kind, name, p, me) => {
       if (typeof name !== 'string') return name;
       if (name.includes(':')) return bare(name);
       const own = full(p.manifest.id, name);
-      if (has(kind, own)) return own;
+      if (has(kind, own) && own !== me) return own;
       for (const id of Object.keys(p.manifest.needs || {})) {
         const got = packs[id] && find(kind, name, packs[id]);
         if (got && has(kind, got)) return got;
@@ -150,11 +151,11 @@ function join(L, scenario) {
       return name;
     };
   // 2. Every name in an entry becomes the whole name. Whoever wrote it decides where it is looked for
-  const whole = (kind, s, x, p) => {
+  const whole = (kind, s, x, p, me) => {
     if (s?.['#'])
       return plain(x) ? Object.fromEntries(Object.entries(x).map(([id, n]) => [find(s['#'], id, p), n])) : x;
-    if (s?.['[]']) return Array.isArray(x) ? x.map(y => whole(kind, s['[]'], y, p)) : x;
-    if (s === 'same') return find(kind, x, p);
+    if (s?.['[]']) return Array.isArray(x) ? x.map(y => whole(kind, s['[]'], y, p, me)) : x;
+    if (s === 'same') return find(kind, x, p, me);
     if (typeof s === 'string') {
       const name = s
         .split('|')
@@ -163,15 +164,15 @@ function join(L, scenario) {
         .find(([q, id]) => has(q, id));
       return name ? name[1] : x;
     }
-    return plain(s) ? read(kind, x, p, s) : x;
+    return plain(s) ? read(kind, x, p, me, s) : x;
   };
-  const read = (kind, e, p, shape = SHAPES[kind]) => {
+  const read = (kind, e, p, me, shape = SHAPES[kind]) => {
     if (!plain(e) || !plain(shape)) return e;
     return Object.fromEntries(
-      Object.entries(e).map(([k, x]) => [k, whole(kind, shape[k] ?? shape[k + '?'] ?? shape['*'], x, p)]),
+      Object.entries(e).map(([k, x]) => [k, whole(kind, shape[k] ?? shape[k + '?'] ?? shape['*'], x, p, me)]),
     );
   };
-  for (const [kind, id, e, p] of raw) G[kind][id] = read(kind, e, p);
+  for (const [kind, id, e, p] of raw) G[kind][id] = read(kind, e, p, id);
 
   // 3. Changes, in order. Who set which field, one after the other
   const changed = {};
@@ -196,7 +197,7 @@ function join(L, scenario) {
         other = name.includes(':') && name.split(':')[0];
       if (other && other !== 'base' && !packs[other]) continue; // for a mod that isn't here
       const id = find(kind, name, p);
-      if (has(kind, id)) G[kind][id] = change(G[kind][id], read(kind, x, p), p.manifest.id, `${kind}/${id}`);
+      if (has(kind, id)) G[kind][id] = change(G[kind][id], read(kind, x, p, id), p.manifest.id, `${kind}/${id}`);
       else {
         const all = Object.keys(from),
           help = KINDS.includes(kind)
@@ -231,7 +232,7 @@ function join(L, scenario) {
         kind: 'clash',
         pack: who.at(-1),
         at: `steps/${step}`,
-        text: `${who.map(called).join(' and ')} both replace the step ${step}. ${called(who.at(-1))} is later in the list, so its own holds`,
+        text: `${who.map(called).join(' and ')} both stand for the step ${step}. ${called(who.at(-1))} is later in the list, so it is asked first, and decides whether the other has its turn`,
       });
 
   // 4. 'As in that one', and a kit's drawing along with it

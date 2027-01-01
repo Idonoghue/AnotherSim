@@ -290,7 +290,7 @@ A works gets the kit of its trade, and only its style is chosen.`,
     () =>
       console.log(
         contract('month')
-          .match(/\/\/ The base game's steps[\s\S]*?belongs\./)[0]
+          .match(/\/\/ The base game's steps[\s\S]*?yours belongs\./)[0]
           .replaceAll(/^\/\/ ?/gm, ''),
       ),
   ],

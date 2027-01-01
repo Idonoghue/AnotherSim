@@ -6,14 +6,15 @@ import { G } from '../../core/game.mjs';
 import { open, reopen, write } from '../../core/save.mjs';
 import { play } from '../../kits/index.mjs';
 import { ready } from '../../sim/index.mjs';
-import { doorOf, first as firstDay, trouble, turn } from '../../sim/mods.mjs';
+import { doorOf, trouble } from '../../sim/mods.mjs';
 import '../../sim/clock.mjs'; // what can be done: to time, and when packs come and go
-import '../../sim/newcomers.mjs';
+import { first as firstDay } from '../../sim/newcomers.mjs';
 import '../../sim/departments/all.mjs';
+import { post } from '../../trade/offers.mjs';
 import { voices } from '../../trade/voices.mjs';
 import { link } from './link.mjs';
 import { packs } from './packs.mjs';
-export { packs, trouble, turn };
+export { packs, post, trouble };
 import { stale, slot } from './rounds.mjs';
 
 // ---- Beginning a game, and opening one

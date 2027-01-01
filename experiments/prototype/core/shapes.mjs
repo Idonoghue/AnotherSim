@@ -142,7 +142,7 @@ export const SHAPES = {
   },
   sheets: { of: ['place'], name: 'text', 'layer?': 'layers', read: 'code' },
   acts: { 'dept?': 'text', plan: 'code' },
-  steps: { 'after?': 'text', 'before?': 'text', 'instead?': 'text', writes: each('text'), run: 'code' },
+  steps: { 'after?': 'same', 'before?': 'same', 'instead?': 'same', writes: each('text'), run: 'code' },
   events: {
     'years?': YEARS,
     ...TIMELINE,

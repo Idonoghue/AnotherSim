@@ -1,14 +1,11 @@
 // Who works for whom this month. Best pay chooses first, and people take the nearest work within a walk. Builders have
-// been told off to their jobs before (crew). Written anew after hireAll() in sim/index.mjs, which nobody outside that
-// file can get at.
-const WANT = 0.42, // of all people, how many want paid work
-  KM = 6, // how far somebody walks to it, there and back every day
-  US = 'administration';
+// been told off to their jobs before (crew).
+import { KM, WANT } from '../index.mjs';
+const US = 'administration';
 
-/** @type {import('../../../contracts').Step} */
+/** @type {import('../../contracts').Step} */
 export default {
-  after: 'offer',
-  writes: ['firms', 'parties', 'econ.pool', 'econ.at', 'econ.flows', 'econ.unpaid'],
+  writes: ['econ.at', 'econ.flows', 'econ.pool', 'econ.unpaid', 'firms', 'parties'],
   run(world, { places, ways, offers }, game) {
     const at = world.econ.at,
       ids = Object.keys(world.places),

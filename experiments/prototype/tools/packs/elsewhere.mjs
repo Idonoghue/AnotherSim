@@ -135,10 +135,10 @@ const CUTS = {
     swap('    wage: 5,\n    bank: 4,', `    wage: ${S.wage},\n    bank: ${S.bank},`),
     // what an ordinary month's pay is worth elsewhere goes with the wage. It stands there in pounds of 1904
     swap('elsewhere: 4.28', `elsewhere: ${4.28 * (S.wage / 5)}`),
-    swap('E.elsewhere = 4.28', `E.elsewhere = ${4.28 * (S.wage / 5)}`),
-    swap('Math.max(3.2, E.wage)', `Math.max(${3.2 * (S.wage / 5)}, E.wage)`),
     t => t + '\nexport { OLD };\n',
   ],
+  'sim/steps/outside.mjs': [swap('E.elsewhere = 4.28', `E.elsewhere = ${4.28 * (S.wage / 5)}`)],
+  'sim/steps/settle.mjs': [swap('Math.max(3.2, E.wage)', `Math.max(${3.2 * (S.wage / 5)}, E.wage)`)],
   'sim/owners.mjs': [t => t + '\nexport { AGE };\n'],
   // what works Outside pay their hands, when it is reckoned what a tonne costs besides
   'sim/goods.mjs': [swap('export const PAY = 5.4;', `export const PAY = ${S.wage};`)],

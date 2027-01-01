@@ -5,8 +5,9 @@
 //   await packs.choose(L)     switches on these mods, by their folders and in this order, and loads again
 //   packs.game                what is switched on, loaded: for core/save.mjs and kits/index.mjs
 //   packs.all                 every mod there is, those that are on first and in their order:
-//                             { folder, id, name, brings, code, example, on, wrong }. code: it has files that are run.
-//                             example: one of ours, to look at. wrong: what is the matter with it
+//                             { folder, id, name, brings, code, example, on, played, wrong }. code: it has files that
+//                             are run. example: one of ours, to look at. played: on, and without a fault. wrong:
+//                             what is the matter with it
 //   packs.nameOf('cider:press')      whose that is, by name
 // A mod that is off is not run, and nothing of it is read but pack.json and the names of its files.
 import { load } from '../../core/packs.mjs';
@@ -85,7 +86,12 @@ async function make(on) {
     const g = glance(q),
       i = on.indexOf(q.name);
     // A fault in full, and what else the loader has to say of it
-    return { ...g, on: i >= 0, wrong: game.told.filter(t => t.pack === g.id && t.kind !== 'note').map(t => t.text) };
+    return {
+      ...g,
+      on: i >= 0,
+      played: game.packs.some(p => p.id === g.id),
+      wrong: game.told.filter(t => t.pack === g.id && t.kind !== 'note').map(t => t.text),
+    };
   };
   packs.all = [...mine, ...there.mods.filter(q => !mine.includes(q))].map(row);
 }

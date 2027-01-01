@@ -26,14 +26,16 @@ const { door, quote } = await import('../sim/handed.mjs');
 const { TOOLS, PROMISED } = await import('../kits/tools.mjs');
 const { castOf } = await import('../trade/voices.mjs');
 const { pour } = await import('./packs/pour.mjs');
-const { crops } = await import('../sim/mods.mjs');
+const { crops, trouble } = await import('../sim/mods.mjs');
+const { STEPS, inOrder } = await import('../sim/month.mjs');
+const { tables } = await import('./packs/economy.mjs');
 const { settle } = await import('../sim/newcomers.mjs');
 const R = await import('../record.mjs');
 const S = await import('../sim/index.mjs');
 const M = await import('../sim/money.mjs');
 const A = await import('../sim/acts.mjs');
 const { AGE } = await import('../sim/owners.mjs');
-const { due } = await import('../trade/offers.mjs');
+const { due, post } = await import('../trade/offers.mjs');
 const { write, CAST } = await import('../trade/letters.mjs');
 const { load: region, OWNERS } = await import('../world/make.mjs');
 const { raise } = await import('../raise.mjs');
@@ -347,46 +349,131 @@ head('Acts');
   ok(`build, ${k} ways`, !off.length, off.slice(0, 2).join('; ') || `${said.size} different answers`);
 }
 
-head('A step of the month');
+head('The month in steps');
 {
-  // Ours in the place of hireAll(), in the real month: if one person went to another works, everything after would
-  // differ
-  const [a, b] = [S.start(copy(raw)), S.start(copy(raw))];
-  const gb = door(b, G);
-  const hire = (w, ways, C, offers) => {
-    G.steps.hire.run(w, { places: C, ways, offers }, gb);
-    for (const o of offers) o.done?.(o.got, o.dry); // today every offer carries a function that writes down who came
-  };
-  const top = w => ({
-    ...Object.fromEntries(
-      Object.entries(w)
-        .filter(([k]) => k !== 'econ')
-        .map(([k, v]) => [k, JSON.stringify(v)]),
-    ),
-    ...Object.fromEntries(Object.entries(w.econ).map(([k, v]) => ['econ.' + k, JSON.stringify(v)])),
+  // Only those that neither ask for homes after some were built nor write to buildings: then the month counts anew
+  const SAME = ['outside', 'prices', 'hire', 'decide'];
+  const mod = (id, steps) => ({
+    manifest: { id, name: id, version: '1.0.0', needs: { base: '1' } },
+    scripts: Object.fromEntries(Object.entries(steps).map(([k, s]) => [`steps/${k}`, s])),
+    words: {},
+    dir: id,
   });
-  const wrote = new Set();
-  const N = quick ? 12 : 60;
-  let off = '';
-  for (let i = 0; i < N && !off; i++) {
-    globalThis.HIRE = undefined;
-    S.month(a);
-    globalThis.HIRE = (w, ways, C, offers) => {
-      if (i % 12 === 5) {
-        const was = top(w);
-        G.steps.hire.run(w, { places: C, ways, offers }, gb);
-        const is = top(w);
-        for (const k in is) if (was[k] !== is[k]) wrote.add(k);
-        for (const o of offers) o.done?.(o.got, o.dry);
-      } else hire(w, ways, C, offers);
-    };
-    S.month(b);
-    if (!same(a, b)) off = `month ${i + 1}: ${parted(a, b)}`;
-  }
-  globalThis.HIRE = undefined;
-  ok(`hiring out of the pack, ${N} months of the real game`, !off, off || `the same world to the last bit, ${hash(b)}`);
-  const more = [...wrote].filter(k => !G.steps.hire.writes.includes(k));
-  ok('it writes only where it says', !more.length, more.length ? more.join(', ') : [...wrote].join(', '));
+  const N = quick ? 8 : 40;
+  const say = { told: [] };
+  // The same months with these mods and without
+  const run = (packs, watch, months = N) => {
+    const L = load([base, ...packs], { scenario: '1904' });
+    const undo = packs.length ? use(L) : () => {};
+    say.told = L.told;
+    say.sorry = [];
+    trouble((id, e) => say.sorry.push(`${id}: ${e.message}`));
+    try {
+      const w = S.start(copy(raw));
+      w.seed = 3;
+      for (let i = 0; i < months; i++) S.month(w, { due: post, watch });
+      return w;
+    } finally {
+      undo();
+    }
+  };
+  const plainly = run([]);
+  const alikeNow = (what, w, more) => ok(what, same(plainly, w), same(plainly, w) ? more : parted(plainly, w));
+  const order = L => inOrder(L).map(s => s.id);
+
+  // Each of ours lets itself be stood for, and writes only where it says
+  const wrote = {};
+  let now = 0;
+  const all = Object.fromEntries(
+    Object.keys(STEPS).map(id => [
+      id,
+      {
+        instead: id,
+        writes: [],
+        run(w, m, g, theirs) {
+          if (id === 'outside') now++;
+          if (now % 5 !== 2) return theirs();
+          const was = tables(w);
+          theirs();
+          const is = tables(w);
+          for (const k of Object.keys({ ...was, ...is })) if (was[k] !== is[k]) (wrote[id] ??= new Set()).add(k);
+        },
+      },
+    ]),
+  );
+  alikeNow(`a mod stands for all ${Object.keys(all).length} and lets each go on, ${N} months`, run([mod('all', all)]));
+  const more = Object.entries(wrote).flatMap(([id, L]) =>
+    // What the post and the departments do they do by acts, and what an act writes to is its own affair
+    ['letters', 'departments'].includes(id)
+      ? []
+      : [...L].filter(k => !STEPS[id].writes.includes(k)).map(k => `${id}: ${k}`),
+  );
+  ok(
+    'each of ours writes only where it says',
+    !more.length && Object.keys(wrote).length > 15,
+    more.join(', ') || Object.keys(wrote).join(', '),
+  );
+
+  // Somebody else's in its place: our own again, by another hand
+  const again = Object.fromEntries(
+    SAME.map(id => [id, { instead: id, writes: STEPS[id].writes, run: (w, m, g) => STEPS[id].run(w, m, g) }]),
+  );
+  alikeNow(`${SAME.join(', ')} done by a mod`, run([mod('again', again)]));
+
+  // Two that stand for the same one, a step that fails, and one that leaves out what the month can't do without
+  const heard = [];
+  const two = id =>
+    mod(id, { hire: { instead: 'hire', writes: [], run: (w, m, g, theirs) => (heard.push(id), theirs()) } });
+  alikeNow('two mods stand for hire, and both have their turn', run([two('one'), two('two')], undefined, N));
+  ok(
+    'the later one first, and the list says so',
+    heard.slice(0, 4).join() === 'two,one,two,one' &&
+      /one and two both stand for the step hire/.test(say.told.map(q => q.text).join()),
+    say.told.map(q => q.text).join('; '),
+  );
+  const fails = { instead: 'hire', writes: [], run: () => null.x };
+  alikeNow('one that fails is left out, and ours is done', run([mod('fails', { hire: fails })]));
+  ok('which is told once', say.sorry.length === 1 && /^fails:hire: /.test(say.sorry[0]), say.sorry.join('; '));
+  alikeNow(
+    'one that leaves out the shops has them all the same',
+    run([mod('lazy', { shops: { instead: 'shops', writes: [], run() {} } })]),
+  );
+  ok('and hears of it', /can't do without the step shops/.test(say.sorry[0]), say.sorry.join('; '));
+
+  // Where they stand
+  const at = (o = {}) => ({ writes: [], run() {}, ...o });
+  const P = [
+    mod('a', { late: at({ after: 'b:toll' }), toll: at({ after: 'make' }), early: at({ before: 'prices' }) }),
+    mod('b', { toll: at({ after: 'make' }), none: at({}) }),
+  ];
+  P[0].manifest.needs.b = '1';
+  const G2 = load([base, ...P], { scenario: '1904' }),
+    L = order(G2.steps).filter(
+      id => id.includes(':') || ['outside', 'prices', 'make', 'bills', 'letters', 'events'].includes(id),
+    );
+  ok(
+    'each has its place, by the list of mods',
+    L.join() === 'outside,a:early,prices,make,b:toll,a:late,a:toll,bills,letters,b:none,events',
+    L.join(', '),
+  );
+  const wrong = load([base, mod('c', { x: at({ after: 'mke' }) })], { scenario: '1904' }).told.map(q => q.text);
+  ok('a step after one that is not there', /after: found "mke".*Did you mean "make"/.test(wrong[0]), wrong[0]);
+
+  // What a mod puts among the offers is work like any other
+  let got;
+  const pays = {
+    ask: at({
+      after: 'offer',
+      writes: [],
+      run: (w, { offers }) => void offers.push({ payer: 'outside', place: 'marrable', n: 5, wage: 20 }),
+    }),
+    see: at({ after: 'hire', run: (w, { offers }) => void (got = offers.find(o => o.wage === 20).got) }),
+  };
+  run([mod('pays', pays)], undefined, 2);
+  ok('somebody else who pays for work finds people', got === 5, `${got} months of work`);
+  trouble((id, e) => {
+    throw e;
+  });
 }
 
 head('Letters and an event');
@@ -488,10 +575,8 @@ head('Cider');
     `${w.places[f.place].name}, ${why}, ${f.size} tonnes a month`,
   );
   S.start(w);
-  for (let i = 0; i < (quick ? 36 : 120); i++) {
-    crops(w);
-    S.month(w, { due });
-  }
+  crops(w);
+  for (let i = 0; i < (quick ? 36 : 120); i++) S.month(w, { due });
   const year = f.books.slice(-12);
   const sum = k => year.reduce((s, b) => s + b[k], 0);
   ok(
@@ -712,45 +797,22 @@ if (!quick) {
   const t = performance.now();
   for (let i = 0; i < 20; i++) load([base, cider, walks, thirties], { scenario: '1904' });
   const loading = (performance.now() - t) / 20;
-  const run = (through, post) => {
-    const w = S.start(copy(raw));
-    const g = door(w, G);
-    // As the core will: each call timed, with whose it is
-    const spent = {};
-    const timed = (who, f) => {
+  // Somebody stands for every step of the month, and lets it go on
+  const through = Object.fromEntries(
+      Object.keys(STEPS).map(id => [`x:${id}`, { instead: id, writes: [], run: (w, m, g, theirs) => theirs() }]),
+    ),
+    run = steps => {
+      const undo = use({ ...GAME, steps });
+      const w = S.start(copy(raw));
       const a = performance.now();
-      f();
-      spent[who] = (spent[who] || 0) + performance.now() - a;
+      for (let i = 0; i < 120; i++) S.month(w, { due: post });
+      undo();
+      return (performance.now() - a) / 120;
     };
-    if (through)
-      globalThis.HIRE = (w, ways, C, offers) => {
-        timed('base', () => G.steps.hire.run(w, { places: C, ways, offers }, g));
-        for (const o of offers) o.done?.(o.got, o.dry);
-      };
-    const T = [];
-    for (let i = 0; i < 120; i++) {
-      const a = performance.now();
-      S.month(w, {
-        due: w => {
-          if (post) due(w);
-          if (through) timed('events', () => events(w, g, G));
-        },
-      });
-      T.push(performance.now() - a);
-    }
-    globalThis.HIRE = undefined;
-    return T.reduce((a, b) => a + b) / 120;
-  };
-  const ways = {
-    without: [false, false],
-    with: [true, false],
-    'without, and the post': [false, true],
-    'with, and the post': [true, true],
-  };
-  const L = Object.fromEntries(Object.keys(ways).map(k => [k, Infinity]));
-  for (let i = 0; i < 4; i++) for (const k in ways) L[k] = Math.min(L[k], run(...ways[k]));
+  const L = { without: Infinity, with: Infinity };
+  for (let i = 0; i < 5; i++) for (const k in L) L[k] = Math.min(L[k], run(k === 'with' ? through : {}));
   ok(
-    'a month through the loader costs no more',
+    'a month in which mods stand for every step takes no longer',
     L.with < L.without * 1.1 + 0.1,
     `${Object.entries(L)
       .map(([k, x]) => `${x.toFixed(2)} ms ${k}`)

@@ -3,11 +3,11 @@
 import * as R from '../../record.mjs';
 import * as S from '../../sim/index.mjs';
 import { allMoney, pay } from '../../sim/money.mjs';
-import { due } from '../../trade/offers.mjs';
+import { post } from '../../trade/offers.mjs';
 import { load as region } from '../../world/make.mjs';
 import * as T from '../../core/time.mjs';
 import { begin, list } from '../../core/door.mjs';
-import { crops, doorOf, mods as modsTurn, trouble } from '../../sim/mods.mjs';
+import { crops, doorOf, trouble } from '../../sim/mods.mjs';
 import { settle } from '../../sim/newcomers.mjs';
 import { pour } from './pour.mjs';
 import { tonnes } from './sums-of.mjs';
@@ -30,7 +30,7 @@ export const FATES = {
 // What game.pay() writes to, by whose money it is
 const PAYS = ['parties', 'firms', 'econ.at', 'econ.pool', 'econ.flows'];
 // Tables a step wrote to, by name
-const tables = w => {
+export const tables = w => {
   const o = {};
   for (const k in w) if (k !== 'econ' && k !== 'mods') o[k] = JSON.stringify(w[k]);
   for (const k in w.mods) o['mods.' + k] = JSON.stringify(w.mods[k]);
@@ -141,33 +141,42 @@ export function play(
         told.push({ event: by, from: E.from, tells, facts, t: w.t, text: g.say({ say: tells, ...facts }), fate });
       }
       const a = performance.now();
+      // What the step that is running wrote to so far, unless an act did it, which is the act's affair
+      let look = null;
+      const begun = id => {
+          look = { id, was: i % 6 === 1 && tables(w), given: list(w).commands.length, b: performance.now() };
+        },
+        ended = () => {
+          const { id, was, given, b } = look,
+            { writes } = G.steps[id];
+          mineOnly += performance.now() - b;
+          const is = was && list(w).commands.length === given && tables(w);
+          for (const k in is)
+            if (was[k] !== is[k] && !writes.includes(k) && !(k.startsWith('mods.') && writes.includes('mods')))
+              (beyond[id] ??= new Set()).add(k);
+        };
       S.month(w, {
-        due: w => {
-          due(w);
-          modsTurn(w, {
-            step(id, run, g) {
-              const s = G.steps[id],
-                was = i % 6 === 1 && tables(w),
-                given = list(w).commands.length,
-                b = performance.now();
-              timed(id, g, run);
-              mineOnly += performance.now() - b;
-              // What an act writes to is the act's affair
-              const is = was && list(w).commands.length === given && tables(w);
-              for (const k in is)
-                if (was[k] !== is[k] && !s.writes.includes(k) && !(k.startsWith('mods.') && s.writes.includes('mods')))
-                  (beyond[id] ??= new Set()).add(k);
-            },
-            happened(heard, ask, g) {
-              const b = performance.now(),
-                L = calls
-                  ? Object.keys(heard).flatMap(id => timed(id, g, g => ask({ [id]: heard[id] }, g)))
-                  : ask(heard);
-              mineOnly += performance.now() - b;
-              return L;
-            },
-            event: (e, g) => void told.push({ ...e, t: w.t, text: g.say({ say: e.tells, ...e.facts }), fate }),
-          });
+        due: post,
+        watch: {
+          step(id, run, g) {
+            begun(id);
+            timed(id, g, run);
+            ended();
+          },
+          // The step that it stands for, in the midst of it
+          theirs(f) {
+            const { id } = look;
+            ended();
+            f();
+            begun(id);
+          },
+          happened(heard, ask, g) {
+            const b = performance.now(),
+              L = calls ? Object.keys(heard).flatMap(id => timed(id, g, g => ask({ [id]: heard[id] }, g))) : ask(heard);
+            mineOnly += performance.now() - b;
+            return L;
+          },
+          event: (e, g) => void told.push({ ...e, t: w.t, text: g.say({ say: e.tells, ...e.facts }), fate }),
         },
       });
       took.push(performance.now() - a);

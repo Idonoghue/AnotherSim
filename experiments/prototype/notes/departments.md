@@ -6,10 +6,10 @@ For the agents who build them. Read first: [36 Departments](../../../docs/design
 
 | Part | Its own files | May change besides |
 |---|---|---|
-| **finance** | `sim/departments/finance*.mjs`, `sim/money.mjs` | In `sim/acts.mjs`: borrow, repay, rates, dues. In `sim/index.mjs`: `paidUp`, `collect`, `court` |
+| **finance** | `sim/departments/finance*.mjs`, `sim/money.mjs` | In `sim/acts.mjs`: borrow, repay, rates, dues. In `sim/steps/`: `paidUp` and `collect` in `bills.mjs`, `court` in `prices.mjs` |
 | **planning** | `sim/departments/planning*.mjs`, `trade/offers.mjs`, `trade/garside.mjs` | In `sim/acts.mjs`: build, layOut, buyLand, offerLand, lend, give, buyWorks, reopen, closeWorks, relief |
 | **works** | `sim/departments/works*.mjs`, `sim/builders.mjs`, `sim/renewal.mjs` | In `sim/acts.mjs`: spend, road, mend, demolish, stopWork, goOn, putFirst |
-| **staff** | `sim/departments/staff*.mjs`, `heads.mjs` | In `sim/index.mjs`: the clerks (`staff` in the hiring, `bills`, `crewed`) |
+| **staff** | `sim/departments/staff*.mjs`, `heads.mjs` | In `sim/steps/`: the clerks (`staff` in `offer.mjs`, `crewed` in `bills.mjs`), and `bills` in `start()` |
 | **page** | `page/cabinet/`, and what it needs in `page/` | Nothing in `sim/`, `trade/` or `core/` |
 
 New acts go into files of your own part, entered with `acts()` and with their `dept`. The frame (`index.mjs`, `judge.mjs`, `all.mjs`, `tools/unattended.mjs`, the contract) belongs to the coordinator. If you need something of it, make the change small, in a commit of its own, and name it in your report. Don't build a way round it.

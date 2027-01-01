@@ -3,7 +3,7 @@
 import { mark } from '../../view/index.mjs';
 import { esc, when, num } from '../words.mjs';
 import { link } from './link.mjs';
-import { begun, keep, opened, packs, shown, trouble, turn } from './keep.mjs';
+import { begun, keep, opened, packs, post, shown, trouble } from './keep.mjs';
 import { REGIONS } from './regions.mjs';
 import { facts } from './facts.mjs';
 const nap = ms => new Promise(r => setTimeout(r, ms)),
@@ -50,7 +50,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     .catch(e => console.warn('No page for when the server is gone: ' + e.message));
   cover('Opening the books', 0.3);
   await packs.open();
-  game.due = turn;
+  game.due = post;
   trouble((id, e) => {
     console.error(e);
     desk.notice(`${packs.nameOf(id)} has stopped: ${e.message}`, 12000);
@@ -147,7 +147,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
   // what it brings, and of one with code that it can do whatever the game can; what is wrong with one stands under it,
   // and the game goes without
   const switched = () => {
-      const on = packs.all.filter(q => q.on && !q.wrong.length).length;
+      const on = packs.all.filter(q => q.played).length;
       return packs.all.length
         ? `<p class="links"><button type="button" class="do" data-mods="">Mods</button>${on ? ` ${on} on` : ''}</p>`
         : '';

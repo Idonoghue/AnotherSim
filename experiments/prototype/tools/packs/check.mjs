@@ -350,11 +350,11 @@ export async function check(dirs, { base, quick, folder, from, years = 10 }) {
       );
   }
   for (const k of mine.steps) {
-    const { after, before, instead } = mod.steps[k];
-    if (instead && instead !== 'hire') no(`${k} stands instead of ${instead}. Only hire can be replaced so far`);
-    else if (!instead && after !== 'letters')
-      see(
-        `${k} belongs ${after ? `after ${after}` : `before ${before}`}. Here it ran at the end of the month: the others are not steps of their own yet`,
+    const { after, before, instead } = mod.steps[k],
+      said = Object.entries({ after, before, instead }).filter(q => q[1]);
+    if (said.length !== 1)
+      no(
+        `${k} says ${said.length ? said.map(q => q.join(' ')).join(' and ') : 'nowhere'} where in the month it belongs. Say one of after, before and instead: node tools/mod.mjs list steps`,
       );
   }
   for (const u of mine.land)

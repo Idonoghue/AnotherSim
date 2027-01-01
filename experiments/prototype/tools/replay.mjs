@@ -18,10 +18,10 @@ import { FORMAT, open, reopen, write } from '../core/save.mjs';
 import { mend } from '../core/sums.mjs';
 import { date } from '../core/time.mjs';
 import { month, ready } from '../sim/index.mjs';
-import { first, turn } from '../sim/mods.mjs';
 import '../sim/clock.mjs';
-import '../sim/newcomers.mjs'; // and with it sim/acts.mjs
+import { first } from '../sim/newcomers.mjs'; // and with it sim/acts.mjs
 import '../sim/departments/all.mjs';
+import { post } from '../trade/offers.mjs';
 import { load } from '../world/make.mjs';
 import { pour } from './packs/pour.mjs';
 import { read } from './packs/read.mjs';
@@ -47,7 +47,7 @@ const mods = L => (L ?? []).map(p => p.id).filter(id => id !== 'base');
 // save, earlier: as open() gives them. due(w): what the month does with the post, and whoever else decides in it.
 // folder: where the mods lie
 /** @param {any} save @param {any} [earlier] @param {(w: any) => void} [due] @param {string} [folder] */
-export async function replay(save, earlier, due = turn, folder = path.join(PROTO, 'mods')) {
+export async function replay(save, earlier, due = post, folder = path.join(PROTO, 'mods')) {
   const began = save.commands[0],
     at = [...(earlier?.commands ?? [])].reverse().find(c => c.act === 'packs')?.args.packs;
   let undo = () => {};

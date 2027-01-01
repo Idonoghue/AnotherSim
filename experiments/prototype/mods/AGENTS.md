@@ -41,8 +41,9 @@ To see it in the game: start it as always, press **Mods** on the start page and 
 | Another price, another year, something forbidden | `changes`: `{ "goods/coal": { "price": 2 } }` | skelder-1930 |
 | Another time or place | `scenarios` and `regions` | skelder-1930 |
 | Something can't be had from Outside any more, nor sold there | an event that `does` it: `{ "short": ["coal"], "months": 12 }`, or `"all"` | no-railway, great-break |
-| It can be had, but costs more to bring in | no such thing before step 4. Meanwhile a step that takes the cartage from whoever sends or uses it | no-railway |
-| Something that does something each month | `steps/<name>.mjs` | saddler, no-railway |
+| It can be had, but costs more to bring in | no such thing yet. Meanwhile a step that takes the cartage from whoever sends or uses it | no-railway |
+| Something that does something each month | `steps/<name>.mjs`, with its place in the month: `after: 'make'`, `before: 'hire'` (`list steps`) | saddler, no-railway |
+| Something of ours that goes otherwise, always or in some months | a step with `instead: 'hire'`. It is handed ours as `theirs`, and calls it when ours is right | `contracts/month.d.ts` |
 
 **Can't be done yet**, so say so instead of working round it: a button or a sheet of your own design, new clauses in agreements, new reasons for business letters, new habits of owners, people walking about, sounds, anything in every frame.
 
@@ -51,7 +52,6 @@ To see it in the game: start it as always, press **Mods** on the start page and 
 | Not yet | From | Meanwhile |
 |---|---|---|
 | What people buy that depends on something in the world. With the years it does go: `"bought": { "1904": 0.0014, "1920": 0.0004 }` | step 4 | A curve that says how it will have gone by then, as the saddler has |
-| Your step in its place among the others: it runs at the end of the month | step 4 | Write `after` as it ought to be, and say in the README what changes then |
 | Streets of a town that wear and are laid again. Only roads between towns do (`world.roads`) | step 4 | Judge streets by surface and slope. A stretch with `road` has that road's wear |
 | Somebody who pays for a surface | step 4 | |
 | People who stay because it is no better Outside either | step 4 | Don't cut off everything: with `"all"` the region empties |

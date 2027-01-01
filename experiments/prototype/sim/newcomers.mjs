@@ -1,4 +1,5 @@
 // Owners whom a mod brings.
+//   first(w)               a game begins: they are settled, the books are opened, and the list of commands
 //   settle(w, id) -> { firm?, place?, size?, why? }     before the first day: their works has stood for thirty years.
 //                                                       null for somebody without one
 //   arrive(w, pack) -> [{ id, place?, why? }]    everybody of that pack who isn't here yet, into a game that is under
@@ -7,23 +8,17 @@
 // finished. Without ground in the best place they try the next. Whoever finds none at all, or has a trade that nobody
 // knows yet, doesn't come, and the news says so.
 import * as R from '../record.mjs';
-import { acts } from '../core/door.mjs';
+import { act, acts, begin } from '../core/door.mjs';
 import { G, called } from '../core/game.mjs';
 import { fits } from '../core/room.mjs';
 import { pick } from '../core/time.mjs';
 import { fieldPrice, surveyor } from './acts.mjs';
 import { acre, kitOf, known, recipe } from './goods.mjs';
-import { plotPrice, scale, site, suited } from './index.mjs';
+import { plotPrice, scale, site, start, suited } from './index.mjs';
+import { crops, fields } from './mods.mjs';
 import { news, pay, sum } from './money.mjs';
 import { startMoney } from './owners.mjs';
 
-// Hectares of each place that have been put to this use already
-export const fields = (w, use) => {
-  const ha = Object.fromEntries(Object.keys(w.places).map(p => [p, 0]));
-  if (use?.field)
-    for (const f of Object.values(w.fields)) if (f.gone == null && f.kind === use.field) ha[f.place] += f.ha;
-  return ha;
-};
 const ranked = o =>
   Object.keys(o)
     .filter(k => o[k] > 0)
@@ -160,5 +155,20 @@ export const arrive = (w, pack) =>
     .filter(id => id.startsWith(pack + ':') && !w.parties[id])
     .map(id => come(w, id))
     .map(q => (q.why && stays(w, q.id, q.why), q));
+export function first(w) {
+  const mods = Object.keys(G.owners).filter(id => id.includes(':')),
+    not = mods.flatMap(id => {
+      const why = settle(w, id)?.why;
+      return why && !w.parties[id] ? [[id, why]] : [];
+    });
+  start(w);
+  begin(w);
+  for (const [id, why] of not) stays(w, id, why);
+  // With which mods it began stands at the head of the list
+  if (G.packs.length > 1) act(w, 'packs', { packs: G.packs.map(({ id, version }) => ({ id, version })) });
+  crops(w);
+  return w;
+}
+
 // Other packs are played with from here on. new: those that this game has never had
 acts({ packs: { does: (w, { new: L = [] }) => ({ ok: true, came: L.flatMap(pack => arrive(w, pack)) }) } });

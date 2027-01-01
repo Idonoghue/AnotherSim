@@ -1,21 +1,26 @@
 // THE MONTH: named steps, one after the other, and then the events are told.
 //
-// The base game's steps, in the order in which the present code does them:
-//   outside   prices, trade and money Outside, and the harvest
-//   prices    what everything costs in each place
-//   offer     whoever has money says how many hands they will pay for
-//   hire      people take the work
-//   buy       works and builders buy what they need
-//   live      rent, rates, and what people spend
-//   shops     shops stock up; what nobody here wants is sent out
-//   make      this month's goods go into the yard, to be sold next month
-//   bills     repairs, interest, our own people, wear of the roads
-//   books     every works closes its month
-//   decide    works, owners and landlords decide
-//   build     building goes on
-//   move      people come and go
-//   letters   the post
-// Only `hire` has been written as a step so far. The others stand here so that you can say where yours belongs.
+// The base game's steps, in their order (sim/steps/, one file each):
+//   outside      prices, trade and money Outside, and the harvest
+//   prices       what everything costs in each place
+//   offer        whoever has money says how many hands they will pay for
+//   hire         people take the work
+//   buy          works and builders buy what they need
+//   live         rent, rates, and what people spend
+//   shops        shops stock up; what nobody here wants is sent out
+//   make         this month's goods go into the yard, to be sold next month
+//   bills        repairs, interest, our own people, wear of the roads
+//   books        every works closes its month
+//   decide       works and owners decide
+//   build        building goes on
+//   move         people come and go
+//   settle       builders learn, landlords build, wages, rents and fortunes follow
+//   letters      the post
+//   events       what has happened is told
+//   renew        what is worn out is made anew
+//   accounts     the month goes into the books, and the next one begins: world.t is one more from here on
+//   departments  the Administration's departments decide, and stand where the player does
+// Say where yours belongs.
 //
 // One file is one step (steps/<name>.mjs) or one event (events/<name>.mjs). An event without `when` is only data and
 // may stand in pack.json.
@@ -24,26 +29,37 @@ import type { Curve, Deed, Strand, Years } from './time';
 import type { Facts } from './words';
 import type { Id, World } from './world';
 
-/** Say one of after, before and instead. If two mods want to stand instead of the same step, the later one does, and
- *  the game says so. Until step 4 only `hire` can be replaced, and every other step of a mod runs after `letters`, one
- *  after the other. */
+/** Say one of after, before and instead, with the name of one of ours or of a mod's ("cider:press").
+ *
+ *  instead: yours has the place of that step, and is handed it as `theirs`. Call theirs() and it is done as ever; so
+ *  you may do something before it or after it, only in some months, or leave it out. If two mods stand for the same
+ *  step both hold: the later one in the list is asked first, and its `theirs` is the earlier one. offer, buy, live,
+ *  shops, make, bills, books and accounts leave something that later steps can't do without. Whoever stands for one
+ *  of them has to call theirs(), or the game does and says so.
+ *
+ *  A step that fails is left out for that month, and the player is told once. If it stood for another, that one is
+ *  done. The years before the first day have only ours. */
 export interface Step {
   after?: Id;
   before?: Id;
   instead?: Id;
   /** Tables it writes to: 'firms', 'econ.at', and for your own 'mods.<id of your mod>' or only 'mods'. Whatever
-   *  game.pay() moves counts too. A test fails if it writes to any other. */
+   *  game.pay() moves counts too, and what theirs() writes doesn't. A test fails if it writes to any other. After a
+   *  step that writes to 'buildings' or 'roads' the month counts people and distances anew. */
   writes: string[];
-  run(world: World, month: Month, game: Game): void;
+  run(world: World, month: Month, game: Game, theirs: () => void): void;
 }
 
-/** What one step leaves for the next. It is gone when the month is over, and never saved. */
+/** What one step leaves for the next. It is gone when the month is over, and never saved. Our own steps leave each
+ *  other more than this (sim/month.mjs says what). You may look at it, but it isn't promised: any version may have
+ *  it otherwise. */
 export interface Month {
-  /** People and homes in each place, counted from the record at the beginning of the step. */
+  /** People and homes in each place, counted from the record when you ask. */
   places: { [place: Id]: { people: number; homes: number; lived: number } };
   /** Between any two places: kilometres, and pounds to cart a tonne. */
   ways: { [from: Id]: { [to: Id]: { km: number; c: number; via: Id[] } } };
-  /** Only `hire` has any. For every other step the list is empty. */
+  /** Empty until `offer`. Between `offer` and `hire` you may add to it: somebody else who pays for work. After
+   *  `hire` it says who came. */
   offers: Job[];
 }
 /** Work that somebody would pay for this month. */
@@ -55,7 +71,8 @@ export interface Job {
   wage: number;
   /** Builders told off to the job already, from each place. */
   crew?: { [place: Id]: number };
-  /** Written by `hire`: who came, for how many there was no money, and how many could not be found. */
+  /** Written by `hire`, or by whoever stands for it: who came, for how many there was no money, and how many could
+   *  not be found. */
   got?: number;
   dry?: number;
   short?: number;

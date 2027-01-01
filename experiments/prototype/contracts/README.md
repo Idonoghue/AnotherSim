@@ -70,8 +70,8 @@ In order of weight. After each stands who needed it: a mod in `mods/`, or this w
 
 ## Step 4 has to bring
 
-1. **The month in steps, and a mod's step in its place among them.** Today every one of them runs after the letters, so the saddler's price holds a month late. *saddler, no-railway, cider.*
-2. **People who don't leave for an Outside that has broken down as well.** What a month's pay is worth elsewhere is one number in the rules (`E.elsewhere`), and nothing can change it. With all trade cut off 25 to 480 people are left of 4,300. Loans from Outside and wages there belong to it. *great-break, no-railway.*
+1. **Done: the month in steps, and a mod's step in its place among them** (`sim/month.mjs`, and a file for each of ours in `sim/steps/`). It stands before or after any of them, or for one, and may let that one go on (`theirs`). *saddler, no-railway, cider.*
+2. **People who don't leave for an Outside that has broken down as well.** What a month's pay is worth elsewhere is one number in the rules (`econ.elsewhere`). A step after `outside` can change it now, and nobody has tried. With all trade cut off 25 to 480 people are left of 4,300. Loans from Outside and wages there belong to it. *great-break, no-railway.*
 3. **A cost of bringing goods in and out that can be changed, and that owners reckon with.** Freight, handling and loading are three constants in `sim/index.mjs`. As a deed it would stand beside `short`: `{ "dearer": 2, "goods": "all" }`. Taken by a step afterwards, as now, it only makes people poorer, and nobody decides otherwise for it. *no-railway.*
 4. **Demand that depends on something in the world**: harness by the horses there are, petrol by the motors. What people buy is one number a head. *saddler.*
 5. **Town streets that wear and are laid again**, with what is right by then. When one is, the picture shows it (`view/paving.mjs`). Today a street's wear is 0.3 or 0.5 for ever, so nothing would ever turn to concrete. For a road it is known when: once as much has been mended as there is of it. *carts, concrete, tar-roads.*
@@ -90,7 +90,7 @@ Clauses, new reasons to write, new habits of owners, answers to our offers. Regi
 ## Where the code of today fits badly, worst first
 
 1. **There is one region.** So the list of mods on the start page says nothing of the regions and beginnings that a mod brings. Its rivers, hills and roads are code that 18 files ask, and town names stand in some 40 places more. It could be made to lay out another valley only by changing the text as it loads: `tools/packs/elsewhere.mjs` does it in some thirty changes.
-2. **Hiring isn't a step.** Every offer of work carries a function that writes down who came, so nobody can hire otherwise without calling them all. The month is one function of nearly 490 lines, with the rest inside it.
+2. **What our steps leave for each other is theirs alone.** A mod gets people, distances and offers of work, and may look at the rest (`sim/month.mjs` says what it is), but nothing promises it. So it can put something before or after the shops, but hardly run them otherwise.
 3. **Pounds of 1904 stand in the rules**: freight, what a home costs to finish, what people spend, 5.4 for a month's pay. Another year needs them as data.
 4. **Sentences are made while the sums are done.** Borrowing had to be written anew to get at its facts. `build` is only wrapped.
 5. **Names are guessed from ids.** An owner with a colon is known now, and a good or a building of a mod is called what `names` in its `words/` says, or else the last part of its name. In the sentences of the rules it is always the last part.
