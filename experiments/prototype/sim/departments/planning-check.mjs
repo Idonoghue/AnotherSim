@@ -8,10 +8,13 @@ import { load } from '../../world/make.mjs';
 import { post } from '../../trade/offers.mjs';
 import { allMoney, bare, month, start } from '../index.mjs';
 import { drawnAs } from '../acts.mjs';
-import { departments, office } from './index.mjs';
-import './planning.mjs';
+import finance from './finance.mjs';
+import { department, departments, office } from './index.mjs';
+import planning from './planning.mjs';
 import { books } from './judge.mjs';
 
+department('finance', finance);
+department('planning', planning);
 let bad = 0;
 const ok = (what, right, more = '') => {
   if (!right) bad++;

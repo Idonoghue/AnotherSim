@@ -44,6 +44,9 @@ To see it in the game: start it as always, press **Mods** on the start page and 
 | It can be had, but costs more to bring in | no such thing yet. Meanwhile a step that takes the cartage from whoever sends or uses it | no-railway |
 | Something that does something each month | `steps/<name>.mjs`, with its place in the month: `after: 'make'`, `before: 'hire'` (`list steps`) | saddler, no-railway |
 | Something of ours that goes otherwise, always or in some months | a step with `instead: 'hire'`. It is handed ours as `theirs`, and calls it when ours is right | `contracts/month.d.ts` |
+| A department that looks after something | `departments/<name>.mjs`: its name, its clerks, whose `acts` it takes over, and what it decides each month with `me.put(...)` | relief-office |
+| One of our departments thinks otherwise | a department with `instead: 'finance'`, handed ours as `theirs` | dear-money |
+| Something new that can be done, and what it costs | `acts/<name>.mjs`. Departments and steps do it, and the player when a department proposes it. It has no button of its own | relief-office |
 
 **Can't be done yet**, so say so instead of working round it: a button or a sheet of your own design, new clauses in agreements, new reasons for business letters, new habits of owners, people walking about, sounds, anything in every frame.
 
@@ -91,6 +94,15 @@ Everything has its years, and nothing changes overnight. `"years": { "from": 190
 - `world.roads` join two towns. `world.streets` lie inside them, and some belong to a road (`road`). `wear` goes from 0, sound, to 1, mud. Points are `[x, y, height]`.
 - Tonnes, hectares, kilometres and decimal pounds everywhere. Only words turn them into tons, acres, miles and shillings: `{x:tons}`, `game.write('miles', km)`.
 - In a quiet game some things never happen: schools shut only when we can't pay the teachers. The check also plays a game in which we can't pay and one with a long slump, and says in which your event was told.
+
+**Departments**
+- It changes the world by `me.put(act, args, { why })` alone. Whether that is done, proposed or left depends on the player, so it may come to nothing for years. What it has to remember it keeps in `me.notes`.
+- `why` is read by the player: one plain sentence, what it has seen and not what it thinks of it.
+- It begins by asking. `run` in an entry is a fault: only the player leaves something to a department.
+- A figure that somebody has to judge goes through `me.guess('idle:cray', figure)`, or an able head is worth no more than a poor one. `me.books` are true figures.
+- Give `put` a `key` of your own if the act has no road, place, firm or the like in its arguments, or a refusal of one is a refusal of all.
+- `list acts` has all that can be done and what it takes, `list departments` what ours are made of. The numbers of ours can be changed without code: `"changes": { "departments/works": { "terms": { "craft": 1 } } }`.
+- The check leaves everything to it and prints what it did and why. **Read it.**
 
 **Events**
 - What can happen on any course of the world says `"timeline": "any"`. Left out, it belongs to history.

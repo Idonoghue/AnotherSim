@@ -20,6 +20,8 @@ export type ActSetting = Setting | { set: 'run'; upTo: number };
 /** world.departments */
 export interface Departments {
   of: { [dept: Id]: Dept };
+  /** Those whose mod isn't here at present. They are paid, and wait for it. */
+  away?: { [dept: Id]: Dept };
   /** What the player wants of all of them: a word from BRIEFS in sim/departments/index.mjs. Left out: they go by their
    *  own leanings. */
   brief?: Brief;
@@ -58,6 +60,8 @@ export interface Dept {
    *  `want` and the money for the roads are the same thing, and nobody sets one without the other (sim/gangs.mjs,
    *  setGangs). */
   staff: number;
+  /** What it was called last month, if it came with a mod or its name goes with the years. */
+  name?: string;
   want: number;
   /** The clerks of a department that is made of gangs. Overhead: in the bill, and shown nowhere. */
   office?: number;
@@ -152,22 +156,6 @@ export interface Done extends Deed {
   made?: { [what: string]: any };
 }
 
-/** One department, as sim/departments/<id>.mjs enters it. */
-export interface Department {
-  name: string;
-  /** Clerks for each thousand people in the region, as a rule. */
-  clerks: number;
-  /** It is made of gangs, and its clerks are overhead. */
-  gangs?: true;
-  /** Settings when a game begins. */
-  set: Setting;
-  sets?: { [act: Id]: ActSetting };
-  /** Who heads it on the first day. */
-  first?(w: World): Head;
-  /** Once a month. Looks at a handful of possibilities and no more: 0.3 ms. */
-  decide(w: World, me: Me): void;
-}
-
 /** What a department is handed. */
 export interface Me {
   id: Id;
@@ -226,11 +214,10 @@ export interface Verdict {
   left: number;
 }
 
-// ---- PROPOSED: a department as an entry of a pack. Nothing reads this yet
+// ---- A department as an entry of a pack
 //
 // One file is one entry, departments/<name>.mjs, and its name is the file's: harbour:harbour. The four of the base game
-// become such files as they are (`Department` above is the same but for what is marked new), and get nothing that a
-// mod's doesn't.
+// are such entries (packs/base-1904/departments.mjs) and get nothing that a mod's doesn't.
 //
 //     /** @type {import('../../../contracts').Departments.Entry} */
 //     export default {
@@ -244,7 +231,7 @@ export interface Verdict {
 //     };
 //
 // WHOSE ACTS. An act says whose it is (`dept` in acts.d.ts). A department may also name acts that belonged to somebody
-// else: so Housing takes `build homes` from Economic Planning, which then no longer does it, for to whoever isn't
+// else: so a Relief Office takes `relief` from Economic Planning, which then no longer does it, for to whoever isn't
 // asked me.setting() says 'hand'. Of two that name the same act the later pack has it, and the list of mods says so.
 //
 // ANOTHER WAY OF THINKING. `instead: 'finance'` takes the place of one that is there: same chair, same clerks, same
@@ -263,40 +250,55 @@ export interface Verdict {
 //
 // THE PLAYER'S SETTINGS hold for a mod's department as for ours, for each act. `set` and `sets` of an entry are only
 // what a game begins with, and a mod's may not begin on 'run': it is for the player to leave something to a department.
-// So an entry with 'run' in it is a fault, but in the base game, whose few are the user's own choice.
+// So an entry with 'run' in it is a fault, but in the base game, whose few are the user's own choice. Nor can code
+// sign, refuse, leave something to a department or give a directive: such an act is refused, and what code has written
+// to the settings by itself is put back.
 //
-// WITHOUT ITS MOD a department is an empty room: its head and clerks stay in the world and are paid, its papers lapse,
-// its acts can't be had, and the page says whose mod is missing. Code isn't lent (save.d.ts).
+// WITHOUT ITS MOD a department is an empty room (`away`): its head and clerks stay in the world and are paid, its
+// papers lapse, its acts can't be had, and the page says whose mod is missing. Code isn't lent (save.d.ts). With the
+// mod back they go on where they were.
+//
+// WHEN IT COMES. With years it is set up in the first of them, as a Housing Department in 1919, and the news says so.
+// Once there it stays. One that stands for ours does so only in its years, but its numbers hold all the time. Years are
+// those of what happens in the world (`events`), so where time stands still at 1904 nobody thinks of one. Switched on
+// in the middle of a game it is there from then on.
+//
+// WHAT FAILS. A decide() that breaks off is left out for that month and told of once; if it stood for another, that one
+// decides. It changes the world by me.put() alone, or by game.act(), and keeps in me.notes what it has to remember.
+// me.dept.doing is what its sheet says it is at.
 import type { Ask, Game } from './game';
 import type { Chosen, Curve } from './time';
 
 export interface Entry extends Pick<Chosen, 'years' | 'timeline' | 'known'> {
-  /** New. What stands on the door, by the year if it changes. */
+  /** What stands on the door, by the year if it changes. */
   name?: string | { [from: number]: string };
-  /** New: by the years too, since offices grow. */
+  /** Clerks that are usual for each thousand people, by the years too, since offices grow. Left out: 1. */
   clerks?: Curve;
-  /** New. Which of the four its heads and clerks are like: what trades they come from, and how their lives are told.
+  /** It is made of gangs, and its clerks are overhead. Only Works is. */
+  gangs?: boolean;
+  /** Which of the four its heads and clerks are like: what trades they come from, and how their lives are told.
    *  Left out: 'staff'. */
+
   people?: Id;
   /** 'hand' or 'ask'. Never 'run' in a mod: see THE PLAYER'S SETTINGS. */
   set?: Setting;
   sets?: { [act: Id]: ActSetting };
-  /** New. Acts that are its own, whoever had them. Those that name it in their `dept` needn't stand here. */
+  /** Acts that are its own, whoever had them. Those that name it in their `dept` needn't stand here. */
   acts?: Id[];
-  /** New. Decides after this one. Left out: after the four, which go staff, finance, works, planning. */
+  /** Decides after this one. Left out: after the four, which go staff, finance, works, planning. */
   after?: Id;
-  /** New. It stands for one that is there. */
+  /** It stands for one that is there. */
   instead?: Id;
-  /** New. What ability and clerks do, by names that the acts and rules ask for. Of the four, today constants in
-   *  finance-terms.mjs and works-terms.mjs: interest 2, share .4; craft .8, out 1. */
+  /** What ability and clerks do, by names that the acts and rules ask for. Finance has interest 2 and share .5, Works
+   *  has craft .8 and out 1: what they mean stands in finance-terms.mjs and works-terms.mjs. */
   terms?: { [name: string]: number };
   /** Who heads it on the first day. Left out: somebody middling from the office, as with the four. */
   first?(world: World, game: Ask): Head;
-  /** New: `game`, the public door, in the hands of its mod, and `theirs`. */
+  /** Once a month. `game` is the public door in the hands of its mod. */
   decide?(world: World, me: Me & Seen, game: Game, theirs: () => void): void;
 }
 
-/** What a department's own code needs besides Me. All four import it from the rules today. */
+/** What a department's own code needs besides Me. */
 export interface Seen {
   /** What we have, get, pay and owe, and what is promised already. Facts that every head knows (books() in
    *  judge.mjs). */
@@ -312,7 +314,7 @@ export interface Seen {
   readonly terms: { [name: string]: number };
 }
 
-/** On what terms things are done while this head and these clerks are there, whoever gives the order. New in `Ask`, as
+/** On what terms things are done while this head and these clerks are there, whoever gives the order. In `Ask`, as
  *  game.office('finance'): for an act's plan, a step and a sheet. Null if there is no such department. */
 export type Office = (dept: Id) => {
   /** 0 to 1, and clerks against what is usual: as in Me. */

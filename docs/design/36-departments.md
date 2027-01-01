@@ -108,7 +108,7 @@ At most one proposal at a time asks for attention. The others wait in the pile.
 
 ## How it is made
 
-- **A department is an entry in a pack**, like a good or a kit: names with their years, its actions, what ability and staff do to each. A mod may bring one, or change how one thinks.
+- **A department is an entry in a pack**, like a good or a kit: names with their years, its actions, what ability and staff do to each. A mod may bring one, or change how one thinks. Done on 1 January 2027: the shape is at the end of `contracts/departments.d.ts`, and two examples are in `mods/` (`relief-office`, `dear-money`).
 - **An act says which department it belongs to. A command says who gave it.** Both come with step 3 of [33](33-rearchitecture.md).
 - **Departments decide inside the month**, from the world and its seed and nothing else. A game played again takes the player's commands only, and the departments decide the same again.
 - **They go through quotes**, so their costs and refusals are the player's.

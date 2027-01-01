@@ -193,7 +193,12 @@ function staff(desk) {
         const c = crew(w, id);
         return `<tr><th scope="row"><button type="button" class="lead" data-cab="dept" data-dept="${esc(id)}">${mark(id)}${esc(e.name)}</button></th><td class="men"><canvas data-clerks="${esc(id)}" aria-hidden="true"></canvas></td><td>${esc(c.heard)}</td><td class="${c.fixed ? 'sign' : 'even'}">${c.fixed ? 'You' : esc(departments().staff.name)}</td></tr>`;
       },
-    ).join('')}</table><p class="rest">The offices and the gangs cost ${pounds(costs(w))} a month.</p>`,
+    ).join('')}${Object.entries(D.away ?? {})
+      .map(
+        ([id, d]) =>
+          `<tr><th scope="row">${mark(id)}${esc(d.name ?? short(id, 24))}</th><td class="sign">Its mod is missing</td><td>${count(d.staff, 'clerk')}</td><td><button type="button" class="link" data-cab="notice" data-dept="${esc(id)}">Give notice</button></td></tr>`,
+      )
+      .join('')}</table><p class="rest">The offices and the gangs cost ${pounds(costs(w))} a month.</p>`,
     side: `${head('Heads')}<table class="heads5">${L.map(([id, e]) => {
       const h = D.of[id].head,
         a = h && abilitiesOf(w, h).find(q => q.dept === id);

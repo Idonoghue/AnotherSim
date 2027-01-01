@@ -40,6 +40,7 @@ const WORDS = [
   ['timelines', 'timeline', 'timelines'],
   ['events', 'event', 'events'],
   ['steps', 'monthly rule', 'monthly rules'],
+  ['departments', 'department', 'departments'],
   ['acts', 'action', 'actions'],
   ['layers', 'layer', 'layers'],
   ['sheets', 'sheet', 'sheets'],

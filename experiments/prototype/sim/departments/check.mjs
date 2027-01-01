@@ -8,15 +8,17 @@ import { load } from '../../world/make.mjs';
 import { month, start } from '../index.mjs';
 import '../acts.mjs';
 import { pay } from '../money.mjs';
+import finance from './finance.mjs';
 import { department, handed, keyOf, office, settingOf } from './index.mjs';
-import './finance.mjs';
-import './works.mjs';
+import works from './works.mjs';
 
 let bad = 0;
 const ok = (what, right, more = '') => {
   if (!right) bad++;
   console.log(`  ${right ? 'ok   ' : 'WRONG'} ${what}${more !== '' ? `: ${more}` : ''}`);
 };
+department('finance', finance);
+department('works', works);
 acts({ gift: { does: (w, { much }) => void pay(w, 'outside', 'administration', much, 'a gift for a trial') } });
 // Wants to borrow a little every month, by Finance's setting
 let wants = () => null;

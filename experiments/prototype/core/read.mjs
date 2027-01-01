@@ -11,8 +11,9 @@
 import { KINDS, DATA, meant } from './shapes.mjs';
 
 // Whatever gives another result from one machine to the next, or from one day to the next, and can't be put right by
-// core/sums.mjs. Looked for in the files of a pack that rules run: acts, steps, events, and what they import
-const RULES = ['acts', 'steps', 'events'];
+// core/sums.mjs. Looked for in the files of a pack that rules run: acts, steps, events, departments, and what
+// they import
+const RULES = ['acts', 'steps', 'events', 'departments'];
 export const POWER = /\*\*(?!\s*2(?![\w.]))(?![/*])/;
 /** @type {[RegExp, string, string][]} */
 const NEVER = [

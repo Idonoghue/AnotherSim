@@ -119,11 +119,13 @@ export function reopen(save, game, off = []) {
     }
   }
   for (const p of missing) {
-    const bare = Object.keys(plain).some(id => packOf(id) === p.id);
+    const bare = Object.keys(plain).some(id => packOf(id) === p.id),
+      // sim/departments/index.mjs, opened()
+      office = Object.keys(save.world.departments?.of ?? {}).some(id => id.includes(':') && packOf(id) === p.id);
     tell(
       'missing',
       p.id,
-      `The mod ${p.name} ${off.includes(p.id) ? 'is switched off' : "isn't here"}. What it has brought stays and goes on${bare ? ', but its buildings look plain' : ''}`,
+      `The mod ${p.name} ${off.includes(p.id) ? 'is switched off' : "isn't here"}. What it has brought stays and goes on${bare ? ', but its buildings look plain' : ''}${office ? '. Its department does nothing until it is back' : ''}`,
     );
   }
   return { game: { ...out, changed, plain }, told };

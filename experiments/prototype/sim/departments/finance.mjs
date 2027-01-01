@@ -24,9 +24,8 @@ import { back, houseCost } from '../index.mjs';
 import { clamp, sum } from '../money.mjs';
 import { meet } from './finance-acts.mjs';
 import { foresee, keepBooks, laidOut, ratesIn } from './finance-sight.mjs';
-import { aside, interest } from './finance-terms.mjs';
-import { plain } from './heads.mjs';
-import { department, handed } from './index.mjs';
+import { aside, interest, TERMS } from './finance-terms.mjs';
+import { handed } from './index.mjs';
 import { books } from './judge.mjs';
 
 const US = 'administration',
@@ -401,13 +400,14 @@ const doing = (w, me, S) => {
         : 'Keeping the accounts';
 };
 
-department('finance', {
+/** @type {import('../../contracts').Departments.Entry} */
+export default {
   name: 'Finance',
   clerks: 2.2,
+  terms: TERMS,
   set: 'ask',
   // What falls due is paid without anybody's asking: the month sees to that. This is paying back before it is due
   sets: { repay: { set: 'run', upTo: 500 } },
-  first: w => plain(w, 'finance'),
   decide(w, me) {
     const B = books(w);
     keepBooks(w, me, B);
@@ -421,4 +421,4 @@ department('finance', {
     if (month % 3 === 0 && forUse(w, me, S)) return;
     early(w, me, S);
   },
-});
+};

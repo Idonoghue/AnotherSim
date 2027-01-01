@@ -12,21 +12,24 @@ import { clamp, sum } from '../money.mjs';
 import { departments, handed, usual } from './index.mjs';
 
 const US = 'administration';
-const HEAD = 2, // the best head there is has it 1 per cent a year cheaper than a middling one, the worst 1 dearer
-  SHARE = 0.5, // of our income may go on loans. Enough to build a mill with, and enough to be ruined by it
-  SHORT = 0.85; // one or two clerks short of the usual are made up for by the others
+// `terms` of the department, which a mod may have otherwise
+export const TERMS = {
+  interest: 2, // the best head there is has it 1 per cent a year cheaper than a middling one, the worst 1 dearer
+  share: 0.5, // of our income may go on loans. Enough to build a mill with, and enough to be ruined by it
+};
+const SHORT = 0.85; // one or two clerks short of the usual are made up for by the others
 // Savers look at the whole of what we owe besides, since with bonds all of it falls due one day: so many years' income
 export const YEARS = 8;
 const full = s => (s < 1 ? Math.min(1, s / SHORT) : s),
   reach = s => clamp(Math.sqrt(full(s)), 0.5, 1.75);
 
 // Who sits there. Without departments: as it always was
-const PLAIN = { able: 0.5, strength: 1, staff: 0, usual: 0, head: null, known: false };
+const PLAIN = { able: 0.5, strength: 1, staff: 0, usual: 0, head: null, known: false, terms: TERMS };
 function seat(w) {
   const d = w.departments?.of.finance;
   if (!d || !departments().finance) return PLAIN;
-  const { able, strength } = handed(w, 'finance');
-  return { able, strength, staff: d.staff, usual: usual(w, 'finance'), head: d.head?.name ?? null, known: true };
+  const { able, strength, terms } = handed(w, 'finance');
+  return { able, strength, terms, staff: d.staff, usual: usual(w, 'finance'), head: d.head?.name ?? null, known: true };
 }
 
 export const interest = l => (l.left * l.rate) / 1200;
@@ -45,13 +48,13 @@ export function lenders(w, but) {
     marks = E.marks.length,
     trust = Math.max(0.2, 1 - 0.05 * marks),
     missed = Math.min(3, 0.15 * marks),
-    head = HEAD * (0.5 - S.able);
+    head = S.terms.interest * (0.5 - S.able);
   return {
     ...{ ...S, mine, marks, missed, trust, headAdds: head, money: E.bank + 0.5, income: E.income },
     late: mine.some(l => l.late || l.court),
     base: E.bank + 0.5 + missed + head,
-    share: SHARE * trust * reach(S.strength),
-    most: SHARE * trust * reach(S.strength) * E.income,
+    share: S.terms.share * trust * reach(S.strength),
+    most: S.terms.share * trust * reach(S.strength) * E.income,
     service: sum(stay.map(burden)),
     // What savers look at who take up bonds: only the interest of those there are
     lighter: sum(stay.map(l => l.each + interest(l))),
@@ -68,7 +71,7 @@ export function room(w, L, { each, service = L.service }) {
     out = { pounds: now, by: L.trust < 0.8 ? 'marks' : L.strength < 0.9 ? 'clerks' : 'income' };
   if (!L.known) return out;
   for (const clerks of [1, 2, 3, 5]) {
-    const more = pounds(SHARE * L.trust * reach(Math.max(0.25, (L.staff + clerks) / L.usual))) - now;
+    const more = pounds(L.terms.share * L.trust * reach(Math.max(0.25, (L.staff + clerks) / L.usual))) - now;
     if (more >= 1000 || (clerks === 5 && more >= 250)) return { ...out, clerks, more };
   }
   return out;

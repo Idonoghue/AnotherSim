@@ -14,6 +14,7 @@
 //   a step or event   0.3 ms a month        a layer    30 ms when it is switched on or the month turns
 //   an act's plan     10 ms                 a sheet    30 ms when it is opened or the month turns
 //   a drawing         30 ms in a worker     a voice    nothing, it is only words
+import type { Office } from './departments';
 import type { Good, LandUse, Owner, Trade } from './goods';
 import type { Card } from './kit';
 import type { Building, Id, Loan, Plot } from './world';
@@ -61,6 +62,8 @@ export interface Ask {
   /** 0 to 1. The same question in the same month of the same game has the same answer, so ask with words of your own:
    *  chance('storm', place). */
   chance(...about: (string | number)[]): number;
+  /** Who sits in a department, how able they are and with how many clerks: for whatever depends on that. */
+  office: Office;
   /** A number as people here would write it: write('miles', 0.8) is '½ mile'. */
   write(as: Format, x: number): string;
 }

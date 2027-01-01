@@ -2,7 +2,7 @@
 //
 //   pack.json              who it is, what it needs, and all entries that are only data
 //   drawings/<name>.mjs    what the kit of that name looks like
-//   layers/ sheets/ acts/ steps/ events/ regions/     one file, one entry; its name is the file's
+//   layers/ sheets/ acts/ steps/ events/ departments/ regions/     one file, one entry; its name is the file's
 //   (events that are only data, and everything below in `Pack`, stand in pack.json)
 //   words/en.json          sentences, names, voices
 //   anything else          yours, for your own files to import

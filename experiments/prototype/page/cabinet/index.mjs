@@ -310,6 +310,11 @@ export class Cabinet {
         this.panel = d.want === '' ? '' : 'size';
         this.again();
       },
+      // To the people of a department whose mod isn't here
+      notice: () => {
+        this.act('size', { dept: d.dept, want: 0 });
+        this.again();
+      },
       sift: () => {
         this.book = { of: d.dept, leaf: 0 };
         this.again();

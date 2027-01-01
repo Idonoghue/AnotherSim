@@ -2,13 +2,15 @@
 //   doorOf(w), mine(w, id)   what the code of a mod is handed (handed.mjs), and the same in the hands of the mod of
 //   `id`
 //   happened(w, watch)       the events are asked whether they are so, and told
+//   (and with them come the acts of mods: whoever loads this can give them through the door, core/door.mjs)
 //   crops(w)                 a month's crop of every use of land that a mod brings
 //   trouble(f), sorry(id, e) who hears of a step or an event that failed. Each is told of once, and the others go on
 // What is given and told here was decided from the world, so it comes about again when the game is played again.
+import { lent } from '../core/door.mjs';
 import { events } from '../core/events.mjs';
 import { G } from '../core/game.mjs';
 import { acre } from './goods.mjs';
-import { door, handed } from './handed.mjs';
+import { door, handed, quote } from './handed.mjs';
 import { nameOf } from './money.mjs';
 
 const ours = table => Object.entries(table ?? {}).filter(([id]) => id.includes(':')),
@@ -80,3 +82,28 @@ export function happened(w, { happened: look = (L, ask) => ask(L), event = (e, g
   const g = doorOf(w);
   for (const q of look(heard, (L, q = g) => events(w, q, { ...G, events: L }, true, sorry), g)) event(q, g);
 }
+
+// ---- What mods bring that can be done. A plan is made twice, for the quote and for the deed, as with ours; one that
+// fails is a refusal, and told of once
+const NOT = 'That cannot be done at present',
+  deed = (id, e) => ({
+    ...(e.dept ? { dept: e.dept } : {}),
+    quote(w, args) {
+      try {
+        return quote(G, id, w, args, mine(w, id));
+      } catch (x) {
+        sorry(id, x);
+        return { ok: false, why: NOT };
+      }
+    },
+    does(w, args) {
+      const q = this.quote(w, args);
+      return q.ok ? { ok: true, why: q.why, ...e.plan(w, args, mine(w, id)).do() } : q;
+    },
+  }),
+  known = new WeakMap(); // by the table of acts, for it changes only with the mods
+lent(() => {
+  let L = known.get(G.acts);
+  if (!L) known.set(G.acts, (L = Object.fromEntries(ours(G.acts).map(([id, e]) => [id, deed(id, e)]))));
+  return L;
+});

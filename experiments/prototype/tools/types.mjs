@@ -80,9 +80,18 @@ const ONE = {
   acts: 'Act',
   steps: 'Step',
   events: 'Event',
+  departments: 'Departments.Entry',
   regions: 'Region',
 };
-const MANY = { goods: 'Good', land: 'LandUse', trades: 'Trade', kits: 'Card', owners: 'Owner', scenarios: 'Scenario' };
+const MANY = {
+  goods: 'Good',
+  land: 'LandUse',
+  trades: 'Trade',
+  kits: 'Card',
+  owners: 'Owner',
+  scenarios: 'Scenario',
+  departments: 'Departments.Entry',
+};
 const CHECK = slash(path.join(PROTO, 'every-entry.ts')); // never written
 const lines = [`import type * as C from './contracts';`];
 const from = ['contracts/index.d.ts']; // which file each line is about

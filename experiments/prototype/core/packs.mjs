@@ -6,6 +6,7 @@
 // told: what the player should know: { kind, pack, text }, and of a fault also { file, line, at, found, want, help }
 //   fault    the pack is left out      missing  left out because another isn't there
 //   clash    two mods want different things      lost   a change to something that isn't there      note
+import { can } from './door.mjs';
 import { SHAPES, KINDS, DATA, MANIFEST, faults, meant, nearest } from './shapes.mjs';
 import { holes } from './words.mjs';
 
@@ -173,6 +174,10 @@ function join(L, scenario) {
     );
   };
   for (const [kind, id, e, p] of raw) G[kind][id] = read(kind, e, p, id);
+  // What a department says of each act, by the act's whole name
+  for (const [kind, id, e, p] of raw)
+    if (kind === 'departments' && plain(e?.sets))
+      G[kind][id].sets = Object.fromEntries(Object.entries(e.sets).map(([k, v]) => [find('acts', k, p), v]));
 
   // 3. Changes, in order. Who set which field, one after the other
   const changed = {};
@@ -223,16 +228,34 @@ function join(L, scenario) {
         text: `${who.map(called).join(' and ')} both change ${at}: ${L.map(q => JSON.stringify(q.is)).join(', then ')}. ${called(last.by)} is later in the list, so ${JSON.stringify(last.is)} holds`,
       });
   }
-  const instead = {};
-  for (const id in G.steps)
-    if (G.steps[id].instead) (instead[bare(G.steps[id].instead)] ??= []).push(from[`steps/${id}`]);
-  for (const [step, who] of Object.entries(instead))
-    if (who.length > 1)
+  for (const [kind, what] of [
+    ['steps', 'step'],
+    ['departments', 'department'],
+  ]) {
+    const instead = {};
+    for (const id in G[kind])
+      if (G[kind][id].instead) (instead[bare(G[kind][id].instead)] ??= []).push(from[`${kind}/${id}`]);
+    for (const [it, who] of Object.entries(instead))
+      if (who.length > 1)
+        told.push({
+          kind: 'clash',
+          pack: who.at(-1),
+          at: `${kind}/${it}`,
+          text: `${who.map(called).join(' and ')} both stand for the ${what} ${it}. ${called(who.at(-1))} is later in the list, so it is asked first, and decides whether the other has its turn`,
+        });
+  }
+  // Two departments that both look after the same thing
+  const claims = {};
+  for (const id in G.departments)
+    for (const act of Array.isArray(G.departments[id].acts) ? G.departments[id].acts : [])
+      (claims[act] ??= []).push(from[`departments/${id}`]);
+  for (const [act, who] of Object.entries(claims))
+    if (new Set(who).size > 1)
       told.push({
         kind: 'clash',
         pack: who.at(-1),
-        at: `steps/${step}`,
-        text: `${who.map(called).join(' and ')} both stand for the step ${step}. ${called(who.at(-1))} is later in the list, so it is asked first, and decides whether the other has its turn`,
+        at: `acts/${act}`,
+        text: `Departments of ${[...new Set(who)].map(called).join(' and ')} both look after ${act}. ${called(who.at(-1))} is later in the list, so it is theirs`,
       });
 
   // 4. 'As in that one', and a kit's drawing along with it
@@ -292,9 +315,16 @@ function join(L, scenario) {
       });
     }
 
-  // 5. What is wrong
+  // 5. What is wrong. The game's own acts are entered by its rules (sim/acts.mjs), and where those aren't loaded
+  // nobody can say whether there is such an act
+  const ours = can().map(a => a.name),
+    names = k => (k === 'acts' ? [...new Set([...Object.keys(G.acts), ...ours])] : Object.keys(G[k]));
   for (const [kind, id, , p] of raw)
-    for (const q of faults(kind, G[kind][id], k => Object.keys(G[k]))) {
+    for (const q of [
+      ...faults(kind, G[kind][id], names),
+      ...(kind === 'departments' ? atOnce(id, G[kind][id], p, changed) : []),
+    ]) {
+      if (!ours.length && kind === 'departments' && q.at.startsWith('acts[')) continue;
       const by = changed[`${kind}/${id}.${q.at}`]?.at(-1).by; // or whoever changed it so
       if (by && by !== p.manifest.id) fault(packs[by], 'pack.json', ['changes', `${kind}/${id}`], q);
       else fault(p, ...where[`${kind}/${id}`], q);
@@ -460,5 +490,19 @@ function join(L, scenario) {
     packs: L.map(({ manifest: m }) => ({ id: m.id, name: m.name, version: m.version })),
   };
 }
+// It is for the player to leave something to a department. Of the base game's own a few begin so, by the user's choice,
+// and no mod may add to them: told of whoever wrote it, in an entry or in a change to one
+const atOnce = (id, e, p, changed) =>
+  [['set', e.set], ...Object.entries(plain(e.sets) ? e.sets : {}).map(([k, v]) => [`sets.${k}`, v])]
+    .filter(([, v]) => (v?.set ?? v) === 'run')
+    .map(([at, v]) => {
+      const here = `departments/${id}.${at}`,
+        by = Object.keys(changed).find(k => k === here || k.startsWith(here + '.'));
+      return {
+        ...{ at: by ? by.slice(`departments/${id}.`.length) : at, found: JSON.stringify(v), want: '"ask" or "hand"' },
+        ...{ help: 'Only the player may leave something to a department', by },
+      };
+    })
+    .filter(q => q.by || p.manifest.id !== 'base');
 // Every plain line of a voice, however deep it lies
 const texts = v => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(texts) : []);

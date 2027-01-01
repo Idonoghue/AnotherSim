@@ -159,6 +159,15 @@ const G = load([base, cider, walks, thirties], { scenario: '1904' });
     if (!same(fields.sort(), mine.sort()))
       off.push(`${type}: ${fields.filter(f => !mine.includes(f))} | ${mine.filter(f => !fields.includes(f))}`);
   }
+  // A department's has the name of another in time.d.ts, and is looked up in its own file
+  const office = fs
+      .readFileSync(path.join(PROTO, 'contracts', 'departments.d.ts'), 'utf8')
+      .match(/export interface Entry extends Pick<Chosen, ([^>]*)>[^{]*\{\n([\s\S]*?)\n\}/),
+    its = [
+      ...[...office[1].matchAll(/'(\w+)'/g)].map(m => m[1] + '?'),
+      ...[...office[2].matchAll(/^ {2}(\w+)(\??)[:(]/gm)].map(m => m[1] + m[2]),
+    ];
+  if (!same(its.sort(), Object.keys(SHAPES.departments).sort())) off.push(`Departments.Entry: ${its.join()}`);
   const [, tools] = text.match(/export interface Tools \{\n([\s\S]*?)\n\}/);
   alike(
     'a drawing is handed what the contract promises',

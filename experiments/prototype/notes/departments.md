@@ -33,7 +33,7 @@ Somebody else is working in the same minutes on the core (freezing, timelines, c
 - **Whose terms.** `handed(w, 'finance').able` and `.strength` are the terms on which anything of Finance's is done, by whomever. The same for the others.
 - **Money that is promised** is in `books(w).left`. Whoever promises money in another way adds it there.
 - **Who sits there.** `D.of[id].head` may be anybody, or nobody, in any month, and may change. Keep nothing about a head in your notes but by their `id`.
-- **What the page reads:** `w.departments`, `can()`, `quote`, `settingOf`, `departments()`. If it needs a figure that only you know, such as the ceiling for loans and what would raise it, give it in the quote.
+- **What the page reads:** `w.departments`, `can()`, `quote`, `settingOf`, `departments(w)`. Which there are, and what they are called, goes with the game and its year: a mod may bring one, another may stand for one of ours. Whose an act is says `deptOf(w, act)`, and `deeds(w)` lists them all; `can()` alone doesn't know that a department has taken one over. In the cabinet `read.mjs` has both, for the game that is on the page. If it needs a figure that only you know, such as the ceiling for loans and what would raise it, give it in the quote.
 
 ## How to work
 

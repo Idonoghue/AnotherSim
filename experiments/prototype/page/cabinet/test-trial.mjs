@@ -199,11 +199,9 @@ export const intend = w =>
 
 const MORE = ['Harbour Board', 'Schools', 'Health', 'Forests', 'Railways', 'Police'];
 export function others(w, n) {
-  const first = departments().works.first;
   for (const name of MORE.slice(0, n)) {
     const id = name.toLowerCase().replace(/ .*/, '');
-    department(id, { name, clerks: 0.6, set: 'ask', sets: {}, first, decide: () => {} });
-    Object.assign((office(w).of[id].head ??= first(w)), { id: 'h:' + id });
+    department(id, { name, clerks: 0.6, set: 'ask', sets: {}, decide: () => {} });
     office(w).of[id].doing = 'The quay at Holm Weir, half built';
   }
 }

@@ -57,6 +57,7 @@ export const TESTS = [
   ['packs', 'sums', 28, ['tools/packs-check.mjs'], [], /costs no more/],
   ['lending', 'sums', 15, ['tools/lending-check.mjs'], ['mods/']],
   ['clock', 'sums', 25, ['tools/clock-check.mjs'], ['mods/great-break/']],
+  ['offices', 'sums', 15, ['tools/offices-check.mjs'], ['mods/relief-office/', 'mods/dear-money/']],
   ...mods.map(m => [`mod-${m}`, 'sums', 15, ['tools/mod.mjs', 'check', `mods/${m}`], [`mods/${m}/`]]),
   ...[1, 2, 3, 4].map(s => [
     `absent-${s}`,
@@ -95,6 +96,13 @@ export const TESTS = [
 
   ['back', 'card', 8, ['page/test-back.mjs'], PAGE],
   ['days', 'card', 15, ['page/test-days.mjs'], [...PAGE, 'page/words.mjs', 'view/']],
+  [
+    'offices-page',
+    'flat',
+    30,
+    ['page/test-offices.mjs'],
+    [...PAGE, 'page/cabinet/', 'mods/relief-office/', 'sim/departments/index.mjs!'],
+  ],
   ['mods', 'card', 40, ['page/test-mods.mjs'], [...PAGE, 'core/', 'kits/index.mjs!', 'sim/mods.mjs!', 'mods/cider/']],
   ['lent', 'card', 20, ['page/test-lent.mjs'], [...PAGE, 'core/', 'kits/index.mjs!', 'raise.mjs!', 'view/work.mjs!']],
   [

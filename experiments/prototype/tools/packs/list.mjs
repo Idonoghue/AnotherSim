@@ -2,8 +2,12 @@
 // it can't go out of date.   node tools/mod.mjs list [what] [a word to look for]
 import fs from 'node:fs';
 import path from 'node:path';
+import { can } from '../../core/door.mjs';
 import { SHAPES, meant } from '../../core/shapes.mjs';
 import { corners, strandsOf } from '../../core/time.mjs';
+import '../../sim/acts.mjs'; // what can be done
+import '../../sim/departments/index.mjs';
+import '../../trade/offers.mjs';
 const PROTO = path.join(import.meta.dirname, '..', '..');
 const contract = f => fs.readFileSync(path.join(PROTO, 'contracts', f + '.d.ts'), 'utf8');
 const num = x => String(+(+x).toPrecision(3));
@@ -276,14 +280,40 @@ A works gets the kit of its trade, and only its style is chosen.`,
       ),
   ],
   acts: [
-    'what the player can do',
-    G => {
+    'all that can be done, by the player, a department or a mod: game.act(...), me.put(...)',
+    () => {
+      // What each takes stands above it in the rules
+      const text = fs.readFileSync(path.join(PROTO, 'sim', 'acts.mjs'), 'utf8'),
+        takes = {};
+      for (const [, note, name] of text.matchAll(/\n((?: {2}\/\/ .*\n)+) {2}(\w+)\(w, \{/g))
+        takes[name] = note.replaceAll(/\n? {2}\/\/ /g, ' ').trim();
       table(
-        Object.keys(G.acts).map(id => [id]),
-        ['act'],
+        can().map(({ name, dept }) => [name, dept]),
+        ['act', 'whose'],
       );
-      console.log("\nOnly these have been brought over from today's game so far.");
+      console.log('\nWhat they take:\n');
+      for (const [name, note] of Object.entries(takes)) console.log(`${name.padEnd(12)}${note}`);
+      console.log(
+        '\nThose not in this list are of letters, papers and heads, and are used by our own departments only.',
+      );
     },
+  ],
+  departments: [
+    'the departments there are, with their own numbers',
+    G =>
+      table(
+        Object.entries(G.departments).map(([id, e]) => [
+          id,
+          typeof e.name === 'object' ? JSON.stringify(e.name) : e.name,
+          typeof e.clerks === 'object' ? JSON.stringify(e.clerks) : e.clerks,
+          amounts(e.terms),
+          can()
+            .filter(a => a.dept === id)
+            .map(a => a.name)
+            .join(', '),
+        ]),
+        ['department', 'name', 'clerks per 1,000', 'terms', 'acts'],
+      ),
   ],
   steps: [
     'the steps of a month, for after, before and instead',
@@ -482,6 +512,7 @@ A works gets the kit of its trade, and only its style is chosen.`,
         acts: ['acts', 'Act'],
         steps: ['month', 'Step'],
         events: ['month', 'Event'],
+        departments: ['departments', 'Entry'],
         surfaces: ['time', 'Surface'],
         materials: ['time', 'Material'],
         signs: ['time', 'Sign'],

@@ -20,13 +20,15 @@
 // slower to somebody known not to pay. A large office of the Chief of Staff finds them sooner.
 import { clamp, sum, unit } from '../money.mjs';
 import { each } from '../gangs.mjs';
-import { clerksFor, departments, office, usual } from './index.mjs';
+import { clerksFor, departments, office, perThousand, usual } from './index.mjs';
 
 const CLERK = 0.85; // in wages of an ordinary hand
 const salary = d => (d.head ? (d.head.pay ?? 1.6) : 0);
+// With those whose mod isn't here at present (away): they are paid and wait
+const rooms = D => ({ ...D.of, ...D.away });
 const offices = (w, want = {}) =>
   w.econ.wage *
-  sum(Object.entries(office(w).of).map(([id, d]) => CLERK * (d.office ?? want[id] ?? d.staff) + salary(d)));
+  sum(Object.entries(rooms(office(w))).map(([id, d]) => CLERK * (d.office ?? want[id] ?? d.staff) + salary(d)));
 export const costs = (w, want = {}) =>
   offices(w, want) +
   each(w) * sum(Object.entries(office(w).of).map(([id, d]) => (d.office == null ? 0 : (want[id] ?? d.staff))));
@@ -41,7 +43,7 @@ export function manned(w, { got, all }) {
     N = (D.of.staff ?? { notes: {} }).notes,
     posts = (N.posts ??= {}),
     bill = d => E.wage * (CLERK * (d.office ?? d.staff) + salary(d)),
-    whole = sum(Object.values(D.of).map(bill)),
+    whole = sum(Object.values(rooms(D)).map(bill)),
     first = D.of.finance ? Math.min(1, (got * whole) / (bill(D.of.finance) || 1)) : 1,
     // Of what is over, everybody else gets the same part
     rest = D.of.finance ? whole - bill(D.of.finance) : whole,
@@ -52,7 +54,7 @@ export function manned(w, { got, all }) {
     sooner = D.of.staff && known.staff ? clamp(D.of.staff.staff / usual(w, 'staff', all), 0.5, 1.6) : 1,
     // A tenth of all that are usual here in a month, as it was before. Word gets about that we don't pay, and the
     // collectors, who are paid first, hear less of it
-    come = (0.1 * sum(Object.keys(D.of).map(id => known[id]?.clerks ?? 1)) * all * found * sooner) / 1000,
+    come = (0.1 * sum(Object.keys(D.of).map(id => perThousand(w, id))) * all * found * sooner) / 1000,
     trust = id => 1 / (1 + (id === 'finance' ? 0.03 : 0.12) * E.marks.length),
     taken = id => id === 'finance' || !little,
     open = sum(

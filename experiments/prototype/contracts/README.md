@@ -81,7 +81,7 @@ In order of weight. After each stands who needed it: a mod in `mods/`, or this w
 9. **What a trade leaves.** The rules take away nearly all of its margin (11 below). It should be decided whether that is meant, for a mod's numbers mean little until then. *pottery.*
 10. **The things that aren't works or homes.** `civic` is one job for church, school, station and market, so a chapel could take the place of a school. Roofs, windows and paint are numbers of a style and not yet parts with a life of their own. *This work, for time.*
 11. **A fact that letters ask for and nobody gives.** Some of our owners' lines name another who has written (`F.other`), and nothing sets it, so they are never said. *This work.*
-12. **Proposed: a department as an entry of a pack** (the end of `departments.d.ts`). The four can stay as they are. It takes a registry with its folder in the loader, which `departments()` reads; `people` in place of `FOUR` in `heads.mjs`; the constants of `finance-terms.mjs` and `works-terms.mjs` in their entries; a name by the year in the cabinet; and `game.office()`. To be proved by a small mod that brings a department and one that changes how Finance thinks. *This work.*
+12. **Done: a department as an entry of a pack** (the end of `departments.d.ts`): a new one, or one that stands for one of ours and is handed it as `theirs`. With it came the acts of mods, which the door knows now and which departments, steps and the player can do. `tools/offices-check.mjs` tries it. *relief-office, dear-money.*
 
 ## Left out, since none of the pieces and mods needed it
 
