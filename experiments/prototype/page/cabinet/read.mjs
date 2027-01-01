@@ -5,3 +5,4 @@ export { books } from '../../sim/departments/judge.mjs';
 export { foreseen } from '../../sim/departments/finance-sight.mjs';
 export { nameOf } from '../../trade/books.mjs';
 export { sentence } from '../../trade/terms.mjs';
+export { drawnAs } from '../../sim/acts.mjs';

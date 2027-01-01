@@ -120,9 +120,12 @@ const map = (game.map = new (paper ? paper.survey(RegionMap) : RegionMap)($('#ma
   mapDirty = true;
 }));
 
-function showMap(x, y, ppm) {
+// cover: what papers lie on meanwhile (camera.mjs)
+function showMap(x, y, ppm, cover) {
+  // From a visit to a place that is proposed, one comes back to the paper
+  if (cam.mode === '3d' && desk.cabinet.beside.back()) return;
   const l = cam.spot();
-  cam.toMap(x ?? l.x, y ?? l.y, ppm ?? cam.fit());
+  cam.toMap(x ?? l.x, y ?? l.y, ppm ?? cam.fit(), cover);
   document.body.classList.remove('three');
   mapDirty = overDirty = true;
   setHover(null);
@@ -320,6 +323,8 @@ const polyOf = sel => {
   return p || null;
 };
 function under(px, py) {
+  const plan = desk.cabinet.beside.over(px, py);
+  if (plan) return plan;
   if (cam.mode === '3d') {
     const h = game.view?.pick(px, py);
     if (!h) return null;
@@ -817,6 +822,7 @@ side.addEventListener('submit', e => {
 addEventListener('keydown', e => {
   if (e.target.closest('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'Escape') {
+    if (desk.cabinet.beside.back()) return;
     if (!desk.close()) select(null);
     return;
   }
@@ -863,6 +869,8 @@ const desk = (game.desk = new Desk({
   select,
   jump,
   visit,
+  go,
+  showMap,
   changed,
   adopt,
   notice,
