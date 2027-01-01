@@ -891,7 +891,7 @@ function trade(x) {
   if (x.spare < 600 || T.restless + T.building + T.generous < 1.1) return null;
   const credit = T.careful < 0.6 && !x.o.owes ? Math.min(x.spare * 0.8, free(w) * 0.3, 2500) : 0,
     been = new Set(Object.values(w.firms).map(f => recipe(w, f.way).out)),
-    // What somebody here does very well by already, whoever it is (planning-firms.mjs): a foreman leaves, and takes
+    // What somebody here does very well by already, whoever it is (talk() in index.mjs): a foreman leaves, and takes
     // the trade with him. One works at a time
     told = way => (E.talk?.[way] ?? 0) > 2 && !E.sites.some(s => s.firm && w.firms[s.firm]?.way === way);
   let best = null;

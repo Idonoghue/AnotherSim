@@ -138,7 +138,7 @@ function sizes(x, way) {
     return some(first, [1, 0.72, 0.5, 0.34, 0.22]);
   }
   // What a hand costs in a works of middling size
-  const q = 12000 / recipe(w, way).plant,
+  const q = 15000 / recipe(w, way).plant,
     S = setUp(w, way, x.E.main, q),
     most = (x.means * (0.8 + 0.3 * d)) / (S.cost / (q * S.s.work));
   return some(clamp(Math.max(most, 0.5 * usual), 5, 400), [1, 0.8, 0.62, 0.45, 0.3]);
@@ -240,6 +240,8 @@ function look(x) {
     nearly = [],
     hold = (o, j) => (j.v.ok ? sound : nearly).push({ o, j, s: score(x, o, j) });
   const builds = me.setting('build') !== 'hand',
+    // What a careful one will put into one thing: as much as could be paid twice over
+    most = me.leans.daring < -0.4 ? 0.55 * (x.B.cash - x.B.left) : Infinity,
     // What a bold one doesn't get up for: less than we take in five months
     trifle = me.leans.daring > BOLD ? 5 * x.B.income : 0;
   if (builds && !x.steady)
@@ -258,7 +260,7 @@ function look(x) {
         }
         const L = places
           .map(p => worksIdea(x, way, p, at[p] ?? null, hands))
-          .filter(o => o.after < (patient(x) ? 60 : 44) + 14 * me.leans.daring && o.cost > trifle)
+          .filter(o => o.after < (patient(x) ? 60 : 44) + 14 * me.leans.daring && o.cost > trifle && o.cost < most)
           .map(o => ({ o, gain: o.brings * (168 - o.after) + o.worth - o.cost }))
           // The place we are to keep alive, if it is anything like as good
           .map(q => ({ ...q, gain: q.gain + (x.at[q.o.place].heed > 1 ? 0.7 * Math.abs(q.gain) + 500 : 0) }))

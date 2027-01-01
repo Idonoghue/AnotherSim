@@ -309,26 +309,11 @@ function answered(w, q) {
   letter(w, c);
   return c;
 }
-// What a trade clears here gets about: a commercial traveller needs no books to see who is building on. It takes a year
-// or two of very good years until somebody comes of it, and five or six of fairly good ones
-const USUAL = 0.14,
-  ENOUGH_TALK = 4;
-function talk(w) {
+// Who comes of what is talked of (talk() in sim/index.mjs)
+const ENOUGH_TALK = 4;
+function drawn(w) {
   const E = w.econ,
-    T = (E.talk ??= {}),
-    of = {},
-    // They hear sooner of a place that carriers and travellers like to come to
-    road = 0.03 * Math.max(0, ...Object.keys(w.places).map(p => reached(w, p)));
-  for (const f of Object.values(w.firms))
-    if (f.open && G.trades[f.way] && recipe(w, f.way).kind === 'works' && f.books.length > 11)
-      (of[f.way] ??= []).push(f);
-  for (const way of new Set([...Object.keys(T), ...Object.keys(of)])) {
-    const F = of[way] ?? [],
-      plant = F.reduce((a, f) => a + f.plant, 0),
-      y = plant ? F.reduce((a, f) => a + f.books.slice(-12).reduce((s, b) => s + b.profit, 0), 0) / plant : 0;
-    T[way] = Math.round(100 * clamp((T[way] ?? 0) + Math.min(y, 0.8) + road - USUAL, 0, 9)) / 100;
-    if (!T[way]) delete T[way];
-  }
+    T = E.talk ?? {};
   if (w.t % 3 || E.asked || E.callers) return;
   const way = Object.keys(T)
     .filter(way => T[way] >= ENOUGH_TALK && known(w, way))
@@ -336,7 +321,7 @@ function talk(w) {
   if (!way) return;
   const busy = new Set(E.sites.map(s => s.plot)),
     hands = recipe(w, way).usual,
-    first = of[way][0].place,
+    first = Object.values(w.firms).find(f => f.open && f.way === way)?.place,
     p = Object.values(w.plots)
       .filter(
         p =>
@@ -358,7 +343,7 @@ function talk(w) {
 }
 export function come(w) {
   const E = w.econ;
-  talk(w);
+  drawn(w);
   for (const q of [...(E.asked ?? [])]) {
     if (q.due > w.t) continue;
     E.asked = E.asked.filter(o => o !== q);

@@ -1283,6 +1283,7 @@ function turn(w, opts = {}) {
     train(w, G, C);
     landlords(w, C, D);
     reopen(w, D);
+    talk(w);
     fortunes(w, C, D);
     wages(w, C);
     leases(w);
@@ -1996,7 +1997,7 @@ const dearer = (w, f) => {
 // bills (ways). Besides, people like to live where they can get to and from (moving), and pay for it (landlords). The
 // country comes to shop where the road is good (shopping), from beyond the region too. And whoever looks for a place for
 // a works asks for the road first
-const ROAD = { metalled: 1, road: 0, track: -0.5, marsh: -0.9 };
+export const ROAD = { metalled: 1, road: 0, track: -0.5, marsh: -0.9 };
 const stands = (w, p) => {
   const L = Object.values(w.roads).filter(l => l.mode !== 'rail' && (l.a === p || l.b === p));
   return L.length ? sum(L.map(l => (l.shut ? -1.5 : (ROAD[l.mode] ?? 0) - 1.4 * Math.max(0, (l.wear || 0) - 0.4)))) / L.length : 0;
@@ -2194,8 +2195,8 @@ function moving(w, C, D) {
       near = a.open;
     for (const q in w.places) if (q !== p && D[p][q].km <= KM) near += E.at[q].open * 0.25;
     near = Math.max(0, near - Math.max(0, a.idle));
-    // Who looks for work asks what the rates are, and how one gets there
-    const look = (near / WANT) * 0.3 * clamp(1 - 0.5 * steep + 0.35 * road, 0.2, 1.8);
+    // Who looks for work asks what is left of a month's pay there, what the rates are, and how one gets there
+    const look = (near / WANT) * 0.3 * clamp(1 - 2 * gap, 0.5, 2) * clamp(1 - 0.5 * steep + 0.35 * road, 0.2, 1.8);
     let come = Math.min(room, look);
     a.turned = Math.max(0, Math.round(look - room));
     if (come > 0) a.drift += come;
@@ -2529,7 +2530,7 @@ function landlords(w, C, D) {
 // each tonne that it makes, and takes fewer hands to it; a shed for six costs more and takes more. So whoever can fill
 // a large one does better than several small ones, and whoever can't has all of it standing there.
 //   scale(w, way, size) -> { plant, work }    against a works of middling size, 1 each
-const MIDDLING = 12000; // pounds
+const MIDDLING = 7000; // pounds
 export const scale = (w, way, size) => {
   const x = Math.max(200, recipe(w, way).plant * size) / MIDDLING;
   return { plant: clamp(pow(x, -0.1), 0.8, 1.25), work: clamp(pow(x, -0.06), 0.88, 1.14) };
@@ -2565,6 +2566,25 @@ function learn(w) {
         place: f.place,
       });
     }
+  }
+}
+// What a trade clears here gets about: a commercial traveller needs no books to see who is building on. It takes a year
+// or two of very good years until somebody comes of it, and five or six of fairly good ones. Whoever owns the works
+const USUAL = 0.14;
+function talk(w) {
+  const E = w.econ,
+    T = (E.talk ??= {}),
+    of = {},
+    // They hear sooner of a place that carriers and travellers like to come to
+    road = 0.03 * Math.max(0, ...Object.keys(w.places).map(p => reached(w, p)));
+  for (const f of Object.values(w.firms))
+    if (f.open && recipe(w, f.way).kind === 'works' && f.books.length > 11) (of[f.way] ??= []).push(f);
+  for (const way of new Set([...Object.keys(T), ...Object.keys(of)])) {
+    const F = of[way] ?? [],
+      plant = sum(F.map(f => f.plant)),
+      y = plant ? sum(F.map(f => sum(f.books.slice(-12).map(b => b.profit)))) / plant : 0;
+    T[way] = r2(clamp((T[way] ?? 0) + Math.min(y, 0.8) + road - USUAL, 0, 9));
+    if (!T[way]) delete T[way];
   }
 }
 // What a works of this kind would clear in a year at today's prices here, for each pound put into it. size: tonnes a

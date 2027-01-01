@@ -164,7 +164,7 @@ export interface Project {
   /** What it is worth besides money, in pounds: a town that doesn't empty. Each head weighs it by `care`. */
   worth?: number;
   /** A loan that goes with it. */
-  loan?: { amount: number; months: number; rate: number };
+  loan?: { amount: number; months: number; rate: number; /** Nothing is paid back until the last month. */ bond?: boolean };
 }
 export interface Verdict {
   ok: boolean;
