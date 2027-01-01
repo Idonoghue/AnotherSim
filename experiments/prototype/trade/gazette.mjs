@@ -1,24 +1,22 @@
 // The Marrable Advertiser. When a month is over and everybody has decided, an issue is made from what the month has
-// left
-// in the record, and laid by in econ.issues, with the telegrams of that day in econ.wires. The page shows them
+// left in the record, and laid by in econ.issues, with the telegrams of that day in econ.wires. The page shows them
 // (page/news/); nothing it does can change a word. notes/news.md says how it is put together.
 //   press(w, look)   makes the issue of the month that is over, as the last thing in it (post.paper in offers.mjs).
-//   look:
-//                    for a test, told of every piece with the facts it was written from
-//   issues(w)        every issue there is, the oldest first: { t, n, day: [year, month, day], size, lead, pieces,
-//   small,
-//                    works, offices, market, letter, adverts, notes, read? }
+//                    look: for a test, told of every piece with the facts it was written from
+//   issues(w)        every issue there is, the oldest first. What is in one:
+//        t, n, day   the month, its number, and [year, month, day] of the first Monday.  size  'great' to 'modest'
 //        lead, pieces   { kind, size, head, bank?, line?, text: [...], and what it is about }
-//        small          [{ place?, items: [{ text, and what it is about }] }]
-//        works          { rows: [{ what, part, by? | why?, late? }], more }     notes: what only we should know
+//        small       [{ place?, items: [{ text, and what it is about }] }]
+//        works       { rows: [{ what, part, by? | why?, late? }], more }
+//        offices, market, letter?, adverts?, read?      notes?  what only we should know
 //   wires(w)         the telegrams: { t, kind, text, from, clock, read? }
 //   title(w)         its name.  leads(e, w)   where a piece leads, as 'building:b63', or ''
 //   unread(w)        the issues nobody has opened.  seen(w, e)   an issue, a telegram or an old cutting has been read
 //   filed(w)         for the file in the drawer of letters: every issue, and the cuttings of a game from before there
-//                    were issues.   paper(w)   every piece of every issue as a line of its own, for the plain page
+//                    were issues
+//   paper(w)         every piece of every issue as a line of its own, for the plain page
 // What it may say, and how, is in .claude/skills/period-letters, "Local news". The words are in tables that a mod can
-// add
-// to (packs/base-1904/paper/index.mjs), the matters in press/rules.mjs and press/standing.mjs, the telegrams in
+// add to (packs/base-1904/paper/index.mjs), the matters in press/rules.mjs and press/standing.mjs, the telegrams in
 // press/wires.mjs. Only this file looks things up in the world.
 import { nameOf } from './books.mjs';
 import { lasting } from './facts.mjs';
@@ -355,8 +353,9 @@ function matters(w, c, P) {
         ...about(e),
         ...(e.letter || e.bargain ? { letter: e.letter ?? e.bargain } : {}),
       });
-    else if (m.sum) (sums[m.kind] ??= []).push([m, e]);
-    else put(m, e);
+    else if (m.sum && w.places[e.place]) (sums[m.kind] ??= []).push([m, e]);
+    // In a line that doesn't say where there is nothing to gather
+    else if (!m.sum) put(m, e);
   }
   for (const [kind, X] of Object.entries(sums))
     put(together(w, kind, X), { ...X[0][1], ...(X.length > 1 ? gather(X.map(x => x[1])) : {}) });
@@ -725,12 +724,8 @@ export function press(w, look) {
     I = (E.issues ??= []),
     P = (E.press ??= { mood: 0, site: E.nextSite ?? 0, loan: E.nextLoan ?? 0, roads: E.budget?.roads }),
     // A game from before there were issues: nothing that lies further back than last month is news
-    from =
-      E.printed ??
-      Math.max(
-        0,
-        E.news.findIndex(e => e.t >= w.t - 1),
-      ),
+    lately = E.news.findIndex(e => e.t >= w.t - 1),
+    from = E.printed ?? (lately < 0 ? E.news.length : lately),
     L = E.news.slice(from),
     c = known(w, P, L),
     F = { cross: P.mood < -0.22, pleased: P.mood > 0.22 },

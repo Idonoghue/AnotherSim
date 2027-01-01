@@ -15,7 +15,6 @@ import { callerOf, callers } from './cabinet/caller.mjs';
 import { link } from './start/link.mjs';
 import { begin } from './start/index.mjs';
 import { esc, num, pounds, show, when, dayOf, middle, buildingName, US } from './words.mjs';
-import { news as press } from './news/index.mjs';
 import { Layers } from './layers/draw/layers.mjs';
 import { wire } from './figures/index.mjs';
 const $ = s => document.querySelector(s),
@@ -56,12 +55,15 @@ const address = new URLSearchParams(location.search),
     location.replace('?' + address);
     return new Promise(() => {});
   };
+// The newspaper comes with the desk, and not without it
+let press = null;
 const paper =
   address.get('paper') === '0'
     ? null
     : await import('./paper/index.mjs')
         .then(async p => {
           await p.start();
+          press = (await import('./news/index.mjs')).news;
           p.desk(game);
           return p;
         })
