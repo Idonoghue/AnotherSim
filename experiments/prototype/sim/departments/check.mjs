@@ -68,6 +68,14 @@ ok('and may come again after it', w.departments.proposals.length === 1);
 wants = () => null;
 on(w, 3);
 ok('unsigned, it lapses', !w.departments.proposals.length);
+wants = () => borrow();
+on(w);
+p = w.departments.proposals[0];
+ok('brought again, it says when it lapsed', p?.again < p?.t, `${p?.again}, now ${p?.t}`);
+act(w, 'refuse', { id: p.id });
+ok('and that is forgotten once it is answered', !Object.keys(w.departments.lapsed).length);
+act(w, 'handBack', { key: p.key });
+wants = () => null;
 
 wants = () => borrow(700);
 act(w, 'leaveTo', { dept: 'finance', act: 'borrow', set: { set: 'run', upTo: 500 } });
