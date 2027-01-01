@@ -127,7 +127,7 @@ export const works = (w, cost, job, say, needs, act, first = 0) => {
         now: r2(first),
         say,
         needs,
-        why: `${say}. About ${pounds(cost)}, to be paid over ${few(months)} month${months > 1 ? 's' : ''}${begins ? `. ${late ? 'The papers will not be ready before, and it' : dug ? 'No gang is free before, and it' : 'The builders are busy, and'} could begin in ${few(begins)} month${begins > 1 ? 's' : ''}` : ''}${have < cost ? `. We have ${pounds(have)} of it at present` : ''}${R.more ? `. ${doubt(R)}` : ''}`,
+        why: `${say}. ${cost < 0.5 ? 'It costs nothing beside the gang, and takes' : `About ${pounds(cost)}, to be paid over`} ${few(months)} month${months > 1 ? 's' : ''}${begins ? `. ${late ? 'The papers will not be ready before, and it' : dug ? 'No gang is free yet, and it' : 'The builders are busy, and'} could begin in ${few(begins)} month${begins > 1 ? 's' : ''}` : ''}${have < cost ? `. We have ${pounds(have)} of it at present` : ''}${R.more ? `. ${doubt(R)}` : ''}`,
         ...(R.by ? { reckoned: { by: R.by, more: r2(R.more) } } : {}),
         ...(dug ? { gangs: { all: w.econ.gangs?.length ?? 0, most: forJobs(w) } } : {}),
         do() {
@@ -634,7 +634,7 @@ const plans = {
       w,
       toPay(work, pace) * w.econ.wage * 1.05,
       { kind: 'down', payer: US, place: b.place, building, work, pace },
-      `To be pulled down by a gang of ours`,
+      'To be pulled down by a gang of ours',
       [{ what: 'months of work', n: Math.round(work) }],
       () => ({
         plot: b.plot,

@@ -234,7 +234,7 @@ const all = w => w.econ.gangs,
   const q = quote(three.w, 'relay', { road: 'marrable-holm' });
   three.w.roads['marrable-holm'].wear = 0.7;
   const later = quote(three.w, 'relay', { road: 'marrable-holm' });
-  ok('and the quote says so', /No gang is free before/.test(later.why) && later.begins > 3, later.why || q.why);
+  ok('and the quote says so', /No gang is free yet/.test(later.why) && later.begins > 3, later.why || q.why);
   // One of them is sent to help
   const s = two.J.find(j => j.gangs).site,
     idle = all(two.w).find(g => g.at.site !== s.id),
