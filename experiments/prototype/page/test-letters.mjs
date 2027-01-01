@@ -283,7 +283,8 @@ export const test = {
       'a letter declined leaves the stack, and takes the stamps with it',
       (await letter(id)).state === 'declined' &&
         !(await open()) &&
-        !(await stack()).letters.length &&
+        // What a department lays before us lies in the same stack, and stays there
+        !(await stack()).letters.some(t => !/^(Chief of Staff|Finance|Economic Planning|Works) /.test(t)) &&
         (await tools()) === 'hidden,hidden',
       JSON.stringify([await stack(), await tools()]),
     );

@@ -11,7 +11,7 @@
 import { acts } from '../../core/door.mjs';
 import { clamp, free, lend, news, pay, r2, sum } from '../money.mjs';
 import { say } from '../acts.mjs';
-import { interest, lenders, room } from './finance-terms.mjs';
+import { interest, lenders, room, YEARS } from './finance-terms.mjs';
 
 const US = 'administration',
   LEAST = 2000, // below that nobody prints bonds
@@ -30,7 +30,18 @@ function bond(w, { amount, months = 180 } = {}) {
     monthly = r => (amount * r) / 1200,
     share = (T.lighter + monthly(base)) / Math.max(1, T.income),
     rate = r2(base + 3 * share),
-    most = room(w, T, { each: rate / 1200, service: T.lighter });
+    // What falls due within the year is what these are to repay
+    owes = sum(T.mine.filter(l => !l.due || l.due - w.t > 12).map(l => l.left)),
+    whole = Math.max(0, 12 * YEARS * T.income * T.trust - owes),
+    could = room(w, T, { each: rate / 1200, service: T.lighter }),
+    most = could.pounds > whole ? { pounds: whole, by: 'income' } : could;
+  if (amount > whole && T.lighter + monthly(rate) <= T.most)
+    return {
+      ...no(
+        `Savers would take up ${whole < LEAST ? 'no bonds of ours at present' : `no more than ${pounds(whole)}`}. We owe ${pounds(owes)}, and that is ${(owes / 12 / Math.max(1, T.income)).toFixed(1)} times what comes in in a year${say.missed(T)}`,
+      ),
+      limits: say.limits(most),
+    };
   if (T.lighter + monthly(rate) > T.most)
     return {
       ...no(

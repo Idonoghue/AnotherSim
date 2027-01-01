@@ -31,7 +31,7 @@ const copy = x => JSON.parse(JSON.stringify(x)),
     const h = w.departments.of.finance.head;
     h.able.finance = able;
     h.stays = true;
-    Object.assign(h.leans, leans);
+    h.leans = { daring: 0, public: 0, care: 0, ...leans };
     return w;
   },
   clerks = (w, k) => {

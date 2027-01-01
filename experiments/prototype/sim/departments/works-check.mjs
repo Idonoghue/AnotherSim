@@ -44,7 +44,7 @@ const first = JSON.stringify(start(await load(1))),
     });
     D.of.works.head.able.works = able;
     D.of.works.head.stays = true;
-    Object.assign(D.of.works.head.leans, leans);
+    D.of.works.head.leans = { daring: 0, public: 0, care: 0, ...leans };
     if (cash != null) pay(w, US, 'outside', w.parties[US].cash - cash, 'for a trial');
     return w;
   },
@@ -365,7 +365,11 @@ const pinched = able => {
     project = works(bold.w).find(d => d.act === 'project'),
     // Finance pays off what it can: what is in hand, less what is owed
     stands = x => Math.round(x.w.parties[US].cash - owed(x.w, US));
-  ok('a bold head has several roads made up at once on a loan', project?.args.steps[0].act === 'borrow', project?.why);
+  ok(
+    'a bold head has several roads made up at once on a loan, or on bonds',
+    ['borrow', 'bond'].includes(project?.args.steps[0].act),
+    project?.why,
+  );
   ok(
     'and leaves another region than a thrifty one',
     kinds(bold) > kinds(thrifty) && stands(bold) < stands(thrifty) - 3000,

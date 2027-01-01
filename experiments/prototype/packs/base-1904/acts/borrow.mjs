@@ -15,7 +15,7 @@ export default {
     if (ours.some(l => l.late || l.court)) return no('behind', { from });
     if (from === 'pool' && game.savings < amount) return no('too-little', { most: game.savings });
     // What our loans take of our income, with this one. The more it is, the dearer; and lenders remember
-    const most = 0.4 * Math.max(0.2, 1 - 0.05 * missed) * E.income,
+    const most = 0.5 * Math.max(0.2, 1 - 0.05 * missed) * E.income,
       service = ours.reduce((s, l) => s + (l.each + (l.left * l.rate) / 1200), 0),
       first = rate => amount / months + (amount * rate) / 1200,
       usual = E.bank + 0.5 + Math.min(3, 0.15 * missed),

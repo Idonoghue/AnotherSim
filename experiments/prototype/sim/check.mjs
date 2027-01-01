@@ -232,7 +232,9 @@ const run = (w, from, to, act = true, each) => {
   for (let i = 0; i < 3; i++) month(w);
   const got = E.lately.got,
     asked = () => A.quote(w, 'borrow', { amount: 500 }),
-    before = asked().rate,
+    // Against what money costs anybody that month
+    dear = q => q.rate - E.bank,
+    before = dear(asked()),
     c = w.parties[US].cash;
   for (let i = 0; i < 4; i++) {
     const x = w.parties[US].cash;
@@ -251,7 +253,7 @@ const run = (w, from, to, act = true, each) => {
   const q = asked();
   ok(
     'they come back when there is money, and lenders remember',
-    E.crew.staff > 0.95 && E.marks.length > 2 && (!q.ok || q.rate > before + 0.3),
+    E.crew.staff > 0.95 && E.marks.length > 2 && (!q.ok || dear(q) > before + 0.3),
     q.why,
   );
 }

@@ -84,7 +84,7 @@ export function wouldRaise(w, { amount, months = 240, ...project }) {
   const v = me.sound({
       ...project,
       cost: project.cost + (q['printing and brokers'] || 0),
-      loan: { amount: args.amount, months: terms.months, rate: q.rate },
+      loan: { amount: args.amount, months: terms.months, rate: q.rate, bond: act === 'bond' },
     }),
     B = books(w);
   return { ...v, ...terms, says: SAYS[v.why]({ ...v, month: B.outgo + B.service }) };
@@ -204,15 +204,24 @@ function rates(w, me, S, urgent) {
   if (!got || (urgent && w.t - (N.rated ?? -99) < 6)) return false;
   // What is to be over each month: thrift puts by, and whoever wants to do things here wants the means
   const margin = 0.02 - 0.04 * bold + 0.08 * pub - 0.05 * care + ({ debt: 0.08, grow: -0.02 }[aim] ?? 0),
+    // What is over beyond that is kept too, by whoever has something in mind for it. It is the next works, and not a
+    // present to those who pay rates, unless it has lain there for two years
+    means = N.idle >= 24 ? 0 : 0.35 * Math.max(0, bold) + 0.1 * Math.max(0, pub) + 0.1 * me.able,
     idle = Math.max(0, S.free) * (N.idle >= 12 ? 1 : 0),
     // Money that nobody has a use for goes back to those who paid it: a kind head does that, and one who hopes that low
     // rates will bring people here
     give = (idle * (0.5 * Math.max(0, care) + Math.max(0, bold))) / 84,
     // In need, what is wanting is to be got in within the year as well
     hole = urgent ? Math.max(0, 1.5 * S.pays - Math.min(...S.line.slice(0, 12))) / 12 : 0,
-    want = (S.got - S.over) * margin - S.over - give + hole,
-    cap = first * clamp(1.25 + 0.3 * pub + 0.2 * bold - 0.25 * care + (aim === 'debt' ? 0.15 : 0), 1.05, 1.8),
-    most = urgent ? cap * 1.3 : cap,
+    lacks = (S.got - S.over) * margin - S.over - give + hole,
+    want = lacks >= 0 ? lacks : Math.min(0, lacks + (S.got - S.over) * means),
+    // People and firms go where the rates are lower. An able head has seen it happen, a poor one sees only what comes
+    // in
+    // next month
+    cap =
+      first *
+      clamp(1.35 - 0.3 * me.able + 0.3 * pub + 0.2 * bold - 0.25 * care + (aim === 'debt' ? 0.15 : 0), 1.05, 1.8),
+    most = urgent ? cap * (1.35 - 0.2 * me.able) : cap,
     step = clamp(want / got, -0.15, urgent ? 0.3 : 0.11),
     to = Math.round(120 * clamp(now * (1 + step), Math.min(now, first * 0.6), Math.max(now, most))) / 120;
   if (Math.abs(to - now) < 0.014 || (urgent && to < now)) return false;
@@ -317,25 +326,30 @@ function forUse(w, me, S) {
   const U = uses(w),
     spare = S.B.cash - S.B.left - S.keep,
     amount = down(Math.min(U.amount, S.laid * (18 + 18 * bold)) - Math.max(0, spare), 250);
-  // Not while what is in hand lasts for a year of building yet
-  if (amount < 1000 || spare > S.laid * 12) return false;
+  // Not while what is in hand lasts for a year of building yet, and not in driblets: each of them takes a little of
+  // what
+  // lenders will still give us, until there is nothing left for anything large
+  if (amount < 2000 || spare > S.laid * 12 || w.t - (me.notes.used ?? -99) < 18) return false;
   const R = raise(w, me, { amount, months: 12 * Math.round(25 + 5 * bold), part: true });
   if (R.no) return false;
-  const much = R.args.amount,
-    v = me.sound({
-      key: 'use:' + U.place,
-      cost: much,
-      brings: (much * U.pays) / 1200,
-      after: 12,
-      loan: { amount: much, months: R.q.months, rate: R.q.rate },
-    });
+  const much = R.args.amount;
+  if (much < 2000) return false;
+  const v = me.sound({
+    key: 'use:' + U.place,
+    cost: much,
+    brings: (much * U.pays) / 1200,
+    after: 12,
+    loan: { amount: much, months: R.q.months, rate: R.q.rate },
+  });
   if (!v.ok) return false;
-  return me.put(R.act, R.args, {
+  const r = me.put(R.act, R.args, {
     why: `Houses are full in ${w.places[U.place].name}, and what we build there pays better than ${percent(+R.q.rate.toFixed(1))}. What is in hand will not go far`,
     expects: `About ${pounds(v.brings)} a month in rents and rates, once it is built`,
     cost: much,
     key: 'borrow',
-  }).ok;
+  });
+  if (r.ok) me.notes.used = w.t;
+  return r.ok;
 }
 
 // ---- Money that lies there, while we pay interest

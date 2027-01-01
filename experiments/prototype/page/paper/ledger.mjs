@@ -18,6 +18,8 @@ const held = L =>
 // Where the right page's last line would end if there were no entries at all. In a large window the book lies lower
 const last = () => (innerWidth >= 1700 ? 419 : 373);
 function room() {
+  // Read without a window, as tools/golden/player.mjs does: everything has room
+  if (typeof getComputedStyle === 'undefined') return { entries: Infinity, loans: Infinity };
   const at = s => document.querySelector(s)?.offsetTop ?? 0,
     desk = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--desk')) || 90,
     edge = innerHeight - desk + Math.min(at('#almanac'), at('#sundial'), at('#north'));

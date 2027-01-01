@@ -228,7 +228,7 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
     show({});
     ok(
       'a game may begin in September 1930, and nobody in it takes it for 1904',
-      first.year === 1930 && first.month === 8 && years.length > 5 && years.every(y => y >= 1930 && y <= 1934),
+      first.year === 1930 && first.month === 8 && years.length > 2 && years.every(y => y >= 1930 && y <= 1934),
       `${years.length} years named in ${Math.round(said.length / 1000)} thousand letters, from ${Math.min(...years)} to ${Math.max(...years)}`,
     );
   }

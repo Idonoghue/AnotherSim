@@ -25,7 +25,9 @@ import { load, terms } from './departments/works-terms.mjs';
 
 export const OVER = 1.05; // a builder's month is paid a twentieth more than the going rate
 const PART = { engine: 0.4, refit: 0.6, bore: 0.25, streets: 0.2, road: 0.15, drain: 0.1 },
-  part = s => PART[s.kind] ?? 1; // the men on a house, hodmen too, all belong to the trade
+  // the men on a house, hodmen too, all belong to the trade. On a works half of them are labourers and the fitters who
+  // come with the machines
+  part = s => PART[s.kind] ?? (s.kind === 'building' && s.firm ? 0.5 : 1);
 // the years that made the trade what it is; how much of their time its men had work, for nobody has it every month;
 // people to each builder a place can always keep; and no more than this part of the people
 const YEARS = 10,

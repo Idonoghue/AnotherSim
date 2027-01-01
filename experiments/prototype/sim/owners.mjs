@@ -15,6 +15,7 @@ import { choose, starts } from '../core/time.mjs';
 import { row } from '../core/looks.mjs';
 import { farms, farmName, changes, dry, poorest, turn } from './farms.mjs';
 import {
+  above,
   bare,
   costOf,
   houseCost,
@@ -28,6 +29,7 @@ import {
   promise,
   begin,
   shutPrice,
+  scale,
   shopLet,
   landRent,
   letIn,
@@ -168,6 +170,8 @@ const spend = (x, to, amount, what, from) => {
   gather(x, from, amount);
   return pay(x.w, from, to, amount, what);
 };
+// Who pays two shillings in the pound more than others do elsewhere puts in less here
+const steep = w => Math.max(0, above(w));
 const ago = (x, k) => x.w.t - (x.o.last[k] ?? -999);
 const usual = (w, g) => {
   const H = w.econ.history
@@ -266,7 +270,7 @@ function options(x) {
         ret = ((edge * f.size * more * 12) / cost - 0.09) * 100;
       add('grow', 24, {
         cost,
-        u: pays(x, ret, 0.35) + 0.8 * T.building + 0.2 * T.restless - (short || idle < 2 ? 0.7 : 0),
+        u: pays(x, ret, 0.35) + 0.8 * T.building + 0.2 * T.restless - (short || idle < 2 ? 0.7 : 0) - 2 * steep(w),
         why: heavy ? `it has more orders than it can fill` : `every tonne clears ${P$(edge)} and the works is full`,
         text: `built on for ${P$(cost)}, room for ${Math.round(100 * more)} per cent more`,
         do: () => {
@@ -881,19 +885,24 @@ function trade(x) {
   const { w, E, T, id } = x;
   if (x.spare < 600 || T.restless + T.building + T.generous < 1.1) return null;
   const credit = T.careful < 0.6 && !x.o.owes ? Math.min(x.spare * 0.8, free(w) * 0.3, 2500) : 0,
-    been = new Set(Object.values(w.firms).map(f => recipe(w, f.way).out));
+    been = new Set(Object.values(w.firms).map(f => recipe(w, f.way).out)),
+    // What somebody here does very well by already, whoever it is (talk() in index.mjs): a foreman leaves, and takes
+    // the trade with him. One works at a time
+    told = way => (E.talk?.[way] ?? 0) > 2 && !E.sites.some(s => s.firm && w.firms[s.firm]?.way === way);
   let best = null;
   for (const way of allWorks()) {
-    const r = recipe(w, way);
-    if (been.has(r.out) || (r.usual || 99) > 60 || !offered(w, way, id)) continue;
+    const r = recipe(w, way),
+      rival = been.has(r.out);
+    if ((rival && !told(way)) || (r.usual || 99) > (rival ? 120 : 60) || !offered(w, way, id)) continue;
     for (const p of new Set([x.place, E.main])) {
       if (Object.keys(r.use).some(g => travels(g) === 'local')) continue;
-      const y = promise(w, x.D, way, p);
+      // A shed, as most begin
+      const y = promise(w, x.D, way, p, undefined, 12 / r.work);
       if (y < 0.1) continue;
       const s = suited(w, way, p),
         size = r2(
           Math.min(
-            16 / s.work,
+            (rival ? 30 : 16) / s.work,
             (x.spare * 0.6 + credit) /
               (r.plant * 1.05 +
                 2.5 * (s.work * E.wage + s.other + sum(Object.entries(s.use).map(([g, q]) => q * E.prices[p][g])))),
@@ -903,15 +912,16 @@ function trade(x) {
       if (hands < 5) continue;
       const v = y * 100 + (p === x.place ? 4 * T.rooted : 0) + 12 * unit(w, 'trade', id, way);
       /* what they or their sons know something about */ if (!best || v > best.v)
-        best = { v, y, way, p, s, r, size, hands };
+        best = { v, y, way, p, s, r, size, hands, rival };
     }
   }
   if (!best) return null;
-  const { way, p, s, r, size, hands, y } = best,
+  const { way, p, s, r, size, hands, y, rival } = best,
     kit = kitOf(way, hands),
     P = plot(x, p, ['works', 'home', 'shop'], [kit])[0];
   if (!P) return null;
-  const plant = r.plant * size,
+  const big = scale(w, way, size),
+    plant = r.plant * big.plant * size,
     start =
       size * (s.work * E.wage + s.other + sum(Object.entries(s.use).map(([g, q]) => q * E.prices[p][g]))) * 2.5 +
       plant * 0.02,
@@ -922,8 +932,10 @@ function trade(x) {
     name = `${x.p.name.replace(/ farms$/, '')} ${called(way)}`;
   return {
     cost,
-    u: pays(x, y * 100, 0.7) + 0.7 * T.restless + 0.4 * T.generous + 0.3 * T.building - 0.3,
-    why: `nobody here made ${called(r.out)}, and it was all brought in`,
+    u: pays(x, y * 100, 0.7) + 0.7 * T.restless + 0.4 * T.generous + 0.3 * T.building - 0.3 - 2 * steep(w),
+    why: rival
+      ? `others here did very well by ${called(r.out)}`
+      : `nobody here made ${called(r.out)}, and it was all brought in`,
     text: `set up ${who} in ${w.places[p].name} with ${A(YARD[way] || way)}, ${few(hands)} hands${loan > 1 ? `, borrowing ${P$(loan)} of it` : ''}`,
     about: { place: p, plot: P.q.id },
     do: () => {
@@ -952,8 +964,8 @@ function trade(x) {
         local: true,
         use: s.use,
         other: s.other,
-        work: s.work,
-        work0: s.work,
+        work: s.work * big.work,
+        work0: s.work * big.work,
         plan: 0.5,
         pay: 1,
         stock: {},

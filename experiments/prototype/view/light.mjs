@@ -150,8 +150,8 @@ export class Quick {
     return this;
   }
   // The same in strips, for a map that is meant to stay: shadows for the widest views, which run far past any place's
-  // own light.
-  *build(town, sun, at, R, rows = 8, name = 'broad') {
+  // own light. kind: how much of a tree throws its shadow, see weigh() in town.mjs.
+  *build(town, sun, at, R, rows = 8, name = 'broad', kind = 'far') {
     const gl = this.g.gl,
       S = this.size,
       Z = R * 1.25 + 200;
@@ -176,7 +176,7 @@ export class Quick {
       gl.depthMask(true);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       lean(gl, sun);
-      town.draw(this.sunM, [-1, (y0 / S) * 2 - 1, 1, (y1 / S) * 2 - 1], 'far', { around: [at[0], at[1], R + 60] });
+      town.draw(this.sunM, [-1, (y0 / S) * 2 - 1, 1, (y1 / S) * 2 - 1], kind, { around: [at[0], at[1], R + 60] });
       gl.disable(gl.SCISSOR_TEST);
       gl.disable(gl.POLYGON_OFFSET_FILL);
     }

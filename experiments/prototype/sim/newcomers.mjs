@@ -13,7 +13,7 @@ import { fits } from '../core/room.mjs';
 import { pick } from '../core/time.mjs';
 import { fieldPrice, surveyor } from './acts.mjs';
 import { acre, kitOf, known, recipe } from './goods.mjs';
-import { plotPrice, site, suited } from './index.mjs';
+import { plotPrice, scale, site, suited } from './index.mjs';
 import { news, pay, sum } from './money.mjs';
 import { startMoney } from './owners.mjs';
 
@@ -118,13 +118,15 @@ function come(w, id) {
   if (!G.trades[way] || !known(w, way)) return { id, why: `nobody knows yet how to run a ${called(way)}` };
   const seated = seat(w, o),
     { size } = seated,
-    kitAt = at => kitOf(way, size * suited(w, way, at).work),
+    big = scale(w, way, size),
+    kitAt = at => kitOf(way, size * suited(w, way, at).work * big.work),
     busy = new Set(w.econ.sites.map(s => s.plot)),
     free = p => !p.building && !p.lease && !p.rough && !p.held && !busy.has(p.id),
     { p, place, kit, fields: sold, why } = ground(w, id, kitAt, seated, free);
   if (why) return { id, place: seated.place, why };
-  const s = suited(w, way, place),
-    plant = recipe(w, way).plant * size,
+  const as = suited(w, way, place),
+    s = { ...as, work: as.work * big.work },
+    plant = recipe(w, way).plant * big.plant * size,
     owes = sold
       ? sold.map(f => w.fields[f]).map(f => [f.owner, fieldPrice(w, f)])
       : [[p.owner, p.price ?? plotPrice(w, p)]],
