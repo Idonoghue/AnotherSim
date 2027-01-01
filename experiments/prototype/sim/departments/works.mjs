@@ -442,7 +442,11 @@ function large(w, me, V, L, why, shares = [0]) {
   me.notes.large = w.t;
   // Finance won't have any of it. It is laid before the player with what they say, or left
   if (!says.ok && me.setting('project', amount) !== 'ask') return false;
-  const steps = [{ act: 'borrow', args: { amount, months } }, ...L.map(({ act, args }) => ({ act, args }))],
+  // Finance says how the money is best raised. If they won't, it is an ordinary loan that the player may sign for
+  const steps = [
+      says.step ?? { act: 'borrow', args: { amount, months } },
+      ...L.map(({ act, args }) => ({ act, args })),
+    ],
     say = `${Cap(few(L.length))} roads to be ${L.every(x => x.act === 'relay') ? 'laid afresh' : 'made up'}`,
     against = says.ok ? {} : { against: { dept: 'finance', why: `${OBJECT[says.why] ?? 'It is not sound'}.` } };
   return bring(

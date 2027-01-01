@@ -137,11 +137,13 @@ export const copyDebts = w => {
   for (const p of Object.values(w.parties)) p.debt = d[p.id] || 0;
   for (const f of Object.values(w.firms)) f.debt = d['firm:' + f.id] || 0;
 };
-export function lend(w, from, to, amount, rate, months, why = 'a loan') {
+// more: what else is to be written on it. { each: 0, due } is paid back all at once in the month `due`: a bond
+export function lend(w, from, to, amount, rate, months, why = 'a loan', more) {
   if (from === 'pool') recall(w, amount);
   amount = pay(w, from, to, amount, why);
   if (!amount) return null;
   const l = { id: 'l' + w.econ.nextLoan++, from, to, left: amount, rate, each: amount / months, since: w.t, late: 0 };
+  if (more) Object.assign(l, more);
   w.econ.loans.push(l);
   copyDebts(w);
   return l;

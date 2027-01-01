@@ -37,7 +37,9 @@ export function books(w) {
     income:
       H.length > 11 && Object.values(w.firms).some(f => f.owner === US) ? sum(H.map(h => h.got)) / H.length : E.income,
     outgo: Math.max(0, gave - sum(ours.map(s => (s.at || 0) * E.wage * 1.05))),
-    service: sum(mine.map(l => l.each + (l.left * l.rate) / 1200 + (l.due ? l.left / Math.max(1, l.due - w.t) : 0))),
+    service: sum(
+      mine.map(l => l.each + (l.left * l.rate) / 1200 + (l.due ? l.left / Math.max(1, l.due - l.since) : 0)),
+    ),
     owed: sum(mine.map(l => l.left)),
     left:
       sum(

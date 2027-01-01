@@ -5,7 +5,7 @@
 // Money moves only through pay() in money.mjs. Nothing here looks at how the player is doing.
 import * as R from '../record.mjs';
 import { fits, holds, homesIn } from '../core/room.mjs';
-import { begun, remember, row } from '../core/looks.mjs';
+import { begun as looksWhenBegun, remember, row } from '../core/looks.mjs';
 import { tillage, sideline } from './farms.mjs';
 import { fortunes, pinched, finish, yieldOf, startMoney, promised, temper } from './owners.mjs';
 import { settling } from './settling.mjs';
@@ -57,6 +57,7 @@ import { within } from '../core/door.mjs';
 import { choose, short, tick } from '../core/time.mjs';
 import { decideAll, opened } from './departments/index.mjs';
 import { terms } from './departments/works-terms.mjs';
+import { gathers } from './departments/finance-terms.mjs';
 import { exp, log, pow } from '../core/sums.mjs';
 export { pay, flows, account, accounts, allMoney, lend, news, nameOf, owed, free };
 export * from './goods.mjs';
@@ -791,7 +792,8 @@ function turn(w, opts = {}) {
     ids = Object.keys(w.places),
     firms = Object.values(w.firms),
     C = census(w),
-    X = { need: {}, took: {}, cut: {} };
+    X = { need: {}, took: {}, cut: {} },
+    calls = gathers(w);
   E.flows = {};
   E.still = !!still;
   E.unpaid = false;
@@ -1016,7 +1018,7 @@ function turn(w, opts = {}) {
       can = Math.min(1, (a.cash * 0.5) / (rent * (1 + E.rates) + 0.01));
     let paid = 0;
     for (const o in c.rent) paid += pay(w, me, o, c.rent[o] * E.rent[p] * can, 'rent');
-    paid += pay(w, me, adm, rent * E.rates * can * paidUp(E), 'rates');
+    paid += pay(w, me, adm, rent * E.rates * can * paidUp(E, calls), 'rates');
     /* nobody calls for them where there is no collector, and they can't be asked for afterwards */ a.behind = 1 - can;
     let budget = Math.max(c.people * 0.7, a.inc * 0.96 - paid);
     if (a.cash < budget) draw(w, me, budget - a.cash);
@@ -1031,7 +1033,7 @@ function turn(w, opts = {}) {
   for (const p of ids) {
     const S = E.at[p].shops;
     S.takings += (X.took[p] - S.takings) * 0.5;
-    shopRent(w, C, p);
+    shopRent(w, C, p, calls);
     const G = Math.max(0, S.cash - S.fund - 0.15 * S.takings),
       P = E.prices[p],
       heads = (all * X.took[p]) / took,
@@ -1115,7 +1117,7 @@ function turn(w, opts = {}) {
     if (f.open) {
       f.m.upkeep += pay(w, me, 'outside', (f.plant * 0.012) / 12, 'parts and repairs');
       const off = f.free && t - f.since < f.free ? 0 : 1; // promised to whoever was asked to come
-      f.m.rates = pay(w, me, adm, ((f.plant * RV) / 12) * E.rates * paidUp(E) * off, 'rates');
+      f.m.rates = pay(w, me, adm, ((f.plant * RV) / 12) * E.rates * paidUp(E, calls) * off, 'rates');
       if (isLand(f.way) && land[f.place])
         for (const [o, ha] of Object.entries(land[f.place].of))
           if (o !== f.owner) f.m.upkeep += pay(w, me, o, (ha * landRent(w, f.way)) / 12, 'rent for land');
@@ -1134,7 +1136,7 @@ function turn(w, opts = {}) {
     B.roads * 0.2 * E.crew.roads + B.schools * 0.15 * all * E.crew.schools,
     'stone and books',
   );
-  marketDay(w, { D, land, C, paid: paidUp(E) });
+  marketDay(w, { D, land, C, paid: paidUp(E, calls) });
   for (const l of [...E.loans]) if (!l.court) collect(w, l);
   E.loans = E.loans.filter(l => l.left > 0.01);
   {
@@ -1322,17 +1324,31 @@ function rutted(w, l, D) {
   }
 }
 // A lender's monthly bill. What isn't paid is still owed: missed interest is added to the debt, and missed repayments
-// fall due next time.
+// fall due next time. Of bonds only the interest is paid, until the month in which the whole of them is due.
 function collect(w, l) {
   const E = w.econ,
     bill = (l.left * l.rate) / 1200,
-    due = Math.min((l.back || 0) + l.each, l.left),
+    ripe = l.due != null && w.t >= l.due,
+    due = ripe ? l.left : Math.min((l.back || 0) + l.each, l.left),
     x = pay(w, l.to, l.from, bill, 'interest'),
     k = pay(w, l.to, l.from, due, 'loan repaid'),
     about = { who: l.to, ...(l.to.startsWith('firm:') ? { firm: l.to.slice(5) } : {}) };
   l.left += bill - x - k;
   l.back = due - k;
   if (l.to.startsWith('firm:')) w.firms[l.to.slice(5)].m.interest += x;
+  if (ripe && (l.left < 0.01 || w.t === l.due)) {
+    const rest = sum(E.loans.filter(o => o.bond === l.bond && o.due <= w.t).map(o => o.left));
+    if (l.left >= 0.01 || rest < 0.01)
+      tell(
+        w,
+        'bonds ' + l.bond,
+        () =>
+          l.left >= 0.01
+            ? `The bonds of ${R.date(w, l.since).year} fell due, and the Administration could not repay them`
+            : `The Administration has repaid its bonds of ${R.date(w, l.since).year}, ${pounds(l.whole)} in all`,
+        about,
+      );
+  }
   if (x + k < (bill + due) * 0.98) {
     if (l.to === 'administration' && E.marks.at(-1) !== w.t) E.marks.push(w.t);
     if (!l.late++)
@@ -1353,7 +1369,9 @@ function collect(w, l) {
     }
   }
 }
-const paidUp = E => 0.3 + 0.7 * E.crew.staff; // three in ten come to the office and pay without being called on
+// Three in ten come to the office and pay without being called on. The others are called on by whoever is paid and at
+// work, and the more clerks Finance has the better: calls is 1 with as many as usual (departments/finance-terms.mjs)
+const paidUp = (E, calls) => 0.3 + 0.7 * E.crew.staff * calls;
 // Clerks, water men, teachers and road men. Half of those who aren't paid are gone the next month, and half stay on in
 // hope; what the others did stops. New ones come slowly, slower to somebody known not to pay. E.crew is the part of
 // each at work, E.marks the months somebody went unpaid, us or a lender, and people remember those for five years
@@ -1401,7 +1419,7 @@ function court(w) {
 export const shopLet = (w, p) => (w.econ.rent[p] * houseCost(w, p, 'shop')) / houseCost(w, p, 'cottage');
 // the rent is in the price of the goods, the same for every shop. The rates come out of what the keeper and the hands
 // would have had
-function shopRent(w, C, p) {
+function shopRent(w, C, p, calls) {
   const E = w.econ,
     S = E.at[p].shops,
     me = 'shops:' + p,
@@ -1415,7 +1433,7 @@ function shopRent(w, C, p) {
     w,
     me,
     'administration',
-    Math.min(open.length * each * E.rates * paidUp(E), 0.6 * Math.max(0, S.fund)),
+    Math.min(open.length * each * E.rates * paidUp(E, calls), 0.6 * Math.max(0, S.fund)),
     'rates',
   );
   S.fund -= x;
@@ -2244,7 +2262,7 @@ export function site(w, s) {
   };
   // What it will look like is settled when it is begun: it rises as the house that will stand there
   if (S.kind === 'building') {
-    S.made = begun(w, S);
+    S.made = looksWhenBegun(w, S);
     S.style = undefined; // it was only asked for
   }
   S.workAll = S.work;

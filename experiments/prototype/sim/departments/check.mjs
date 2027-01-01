@@ -32,6 +32,8 @@ const first = JSON.stringify(await load(1)),
     const w = start(JSON.parse(first));
     // Works has papers of its own, and here they are counted
     Object.assign(office(w).of.works, { set: 'hand', sets: {} });
+    // Nothing is paid back early while loans are counted here
+    office(w).of.finance.sets.repay = 'hand';
     begin(w);
     return w;
   },
@@ -39,6 +41,9 @@ const first = JSON.stringify(await load(1)),
     for (let i = 0; i < n; i++) month(w, {});
   },
   loans = w => w.econ.loans.filter(l => l.to === 'administration').length,
+  // Finance may have something of its own to lay before us in the same months
+  papers = w => w.departments.proposals.filter(p => p.dept === 'trial'),
+  lately = w => w.departments.done.filter(d => d.dept === 'trial').at(-1),
   borrow = (amount = 300) => ({ act: 'borrow', args: { amount, months: 60 } });
 
 let w = fresh(),
@@ -46,43 +51,43 @@ let w = fresh(),
 wants = () => borrow();
 act(w, 'leaveTo', { dept: 'finance', set: 'hand' });
 on(w);
-ok('by hand nothing is done and nothing proposed', loans(w) === had && !w.departments.proposals.length);
+ok('by hand nothing is done and nothing proposed', loans(w) === had && !papers(w).length);
 act(w, 'leaveTo', { dept: 'finance', set: 'ask' });
 on(w, 2);
-ok('on asking it is proposed, and once', loans(w) === had && w.departments.proposals.length === 1);
-let p = w.departments.proposals[0];
+ok('on asking it is proposed, and once', loans(w) === had && papers(w).length === 1);
+let p = papers(w)[0];
 ok('a proposal has its quote', quote(w, 'sign', { id: p.id }).rate > 0, quote(w, 'sign', { id: p.id }).why);
 const before = list(w).commands.length;
 act(w, 'sign', { id: p.id });
 ok(
   'signed, it is done, and is one line in the list',
-  loans(w) === had + 1 && list(w).commands.length === before + 1 && w.departments.done.at(-1).signed,
+  loans(w) === had + 1 && list(w).commands.length === before + 1 && lately(w).signed,
 );
 on(w);
-p = w.departments.proposals[0];
+p = papers(w)[0];
 act(w, 'refuse', { id: p.id });
 on(w, 11);
-ok('refused, it stays away for a year', loans(w) === had + 1 && !w.departments.proposals.length);
+ok('refused, it stays away for a year', loans(w) === had + 1 && !papers(w).length);
 on(w, 2);
-ok('and may come again after it', w.departments.proposals.length === 1);
+ok('and may come again after it', papers(w).length === 1);
 wants = () => null;
 on(w, 3);
-ok('unsigned, it lapses', !w.departments.proposals.length);
+ok('unsigned, it lapses', !papers(w).length);
 
 wants = () => borrow(700);
 act(w, 'leaveTo', { dept: 'finance', act: 'borrow', set: { set: 'run', upTo: 500 } });
 ok('a limit', settingOf(w, 'borrow', 400).set === 'run' && settingOf(w, 'borrow', 600).set === 'ask');
 on(w);
-ok('above it, it asks', w.departments.proposals.length === 1);
+ok('above it, it asks', papers(w).length === 1);
 had = loans(w);
 act(w, 'borrow', { amount: 250, months: 60 });
-ok('the player does it themselves: the proposal is answered', !w.departments.proposals.length && loans(w) === had + 1);
+ok('the player does it themselves: the proposal is answered', !papers(w).length && loans(w) === had + 1);
 act(w, 'leaveTo', { dept: 'finance', act: 'borrow', set: 'run' });
 on(w, 5);
 ok('and for a year it is theirs', loans(w) <= had + 1);
 act(w, 'handBack', { key: 'borrow' });
 on(w);
-ok('handed back, it runs', w.departments.done.at(-1).act === 'borrow' && !w.departments.done.at(-1).signed);
+ok('handed back, it runs', lately(w).act === 'borrow' && !lately(w).signed);
 ok('a key says what it is about', keyOf('road', { road: 'cray-gant', mode: 'metalled' }) === 'road:cray-gant');
 act(w, 'size', { dept: 'finance', want: 3 });
 ok('a size stays fixed', w.departments.of.finance.fixed && w.departments.of.finance.want === 3);
