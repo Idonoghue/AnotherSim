@@ -677,7 +677,18 @@ function drawOver() {
     s = polyOf(game.sel);
   if (h && h !== s) line(h.poly, 'rgba(251, 245, 228, .95)', 1.6);
   if (s) line(s.poly, '#fbf5e4', 3);
-  desk.draw({ c: octx, at, three, here, hover, hoverAt, W, H, names: three ? [] : map.boxes });
+  desk.draw({
+    c: octx,
+    at,
+    three,
+    here,
+    hover,
+    hoverAt,
+    W,
+    H,
+    names: three ? [] : map.boxes,
+    edge: three ? W : cam.toScreen(BOUNDS[2], 0)[0],
+  });
 }
 
 // ---- One frame ----

@@ -408,7 +408,7 @@ export const pencilled = {
       ]) {
         const b = [x + dx - 4, y + dy - 17, x + dx + w + 4, y + dy + 6],
           hit = put.filter(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]).length,
-          out = b[0] < 8 || b[2] > o.W - 8 || b[1] < 8 || b[3] > o.H - 100 ? 2 : 0;
+          out = b[0] < 8 || b[2] > Math.min(o.W, o.edge ?? o.W) - 8 || b[1] < 8 || b[3] > o.H - 100 ? 2 : 0;
         if (!best || hit + out < best.cost) best = { cost: hit + out, b, dx, dy };
       }
       put.push(best.b);

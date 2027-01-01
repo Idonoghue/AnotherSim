@@ -136,16 +136,10 @@ export function lay(w) {
           { act: 'build', args: { plot: big, way: 'brewery', size: 110 } },
           { act: 'layOut', args: { place: 'holm', homes: 24, near: near(w, 'holm') } },
         ],
-        against: [
-          {
-            dept: 'finance',
-            why: 'With this, loans would take more than a third of what comes in, and for thirty years. Nobody has asked what Tolley will do.',
-          },
-        ],
       },
       {
         key: 'place:holm',
-        why: 'Barley goes out of this country by the cart and comes back as beer. Sixty hands walk in to Holm Weir every day, and would live there if there were houses.',
+        why: 'Barley goes out of this country by the cart and comes back as beer. Sixty hands walk in to Holm Weir every day, and would live there if there were houses. Finance is against it: with this, loans would take more than a third of what comes in, and for thirty years.',
         expects: 'Work for forty, and £70 a month when it is running.',
         months: 5,
       },

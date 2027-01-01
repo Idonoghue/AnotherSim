@@ -15,7 +15,7 @@
 | The quote: `say`, `months`, `cost`, `a month at first` | The line under the heading, and the bars | `why` |
 | The quote of a project: `steps: [{ cost }]`, `raises`, `rate` | The steps and the month of its loan | Each step is asked for its own price |
 | `args.say` of a project | Its heading | Made from its steps |
-| **`against: { dept, why }`**, one or a list, in the quote or in the arguments of the act | The objection, pinned on | No objection is shown. **Nobody writes this yet** |
+| *Finance is against it: ...* in the reason, as Economic Planning writes it, or `against: { dept, why }` in the quote or the arguments | The objection, taken out of the reason and pinned on | No objection is shown |
 | `life`, `name`, `age` in a quote (`appoint`) | A card beside the proposal | Left out |
 
 **A new act** is called by its own name until `words.mjs` has better words: one line in `SAY`, with the group it stands in and whether it has an amount. Groups are what keeps the list of settings short.
