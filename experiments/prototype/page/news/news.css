@@ -293,7 +293,7 @@
 .newspaper footer button[hidden] {
   display: none;
 }
-.newspaper .tickbox {
+.newspaper .check {
   position: relative;
   display: inline-block;
   width: 0.95em;
@@ -302,14 +302,14 @@
   border: 1.3px solid #1c1a17;
   vertical-align: -0.1em;
 }
-.newspaper .tickbox svg {
+.newspaper .check svg {
   position: absolute;
   left: -0.05em;
   top: -0.35em;
   width: 1.2em;
   overflow: visible;
 }
-.newspaper .tickbox path {
+.newspaper .check path {
   fill: none;
   stroke: #27357a;
   stroke-width: 3;
@@ -483,12 +483,11 @@
   display: inline;
   margin-left: 0.5em;
   font-size: 1em;
+  white-space: nowrap;
 }
 .answers.tight .ask .what {
-  overflow: hidden;
-  font-size: 1.12em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 1.08em;
+  line-height: 1.06;
 }
 .answers.tight .ask .says {
   font-size: 1.04em;

@@ -747,10 +747,14 @@ There is no such work in hand
 0 | 90 | 94 | The roads will stay as they are
 == quote dues | 5cecc9ac249c
 0 | 0.5 | 77 | 77 | 38.5 | 38.5 | 10s a month for a pitch. It is 10s now
-== a cutting | 839068fe0ed1
-The Rates | The Administration has fixed the rate at 9s in the pound. It was 7s 5d.
-== a cutting | 9776997f8ab5
-Marrable Market | Every pitch in the market is now taken, and there are others who would come if room could be found for them.
+== in the newspaper | 5d29a94da227
+THE SAVINGS BANK | Lends upon good security, and to good characters. At 4 per cent
+== in the newspaper | 4c045761a006
+COUGHS | Ought not to be neglected. Horehound drops, in tins. Of all grocers
+== in the newspaper | 81dc9d718156
+Full from end to end | Every pitch in Marrable market is taken, and there are sixty who would come if somebody would move over. You can buy a goose there, and a bootlace, and an opinion.
+== in the newspaper | 1311ec9f7b4b
+Up go the rates | 9s in the pound, from 7s 5d | The Offices are sorry. They always are | There will be some plain speaking when the next demand notes go out. The rate is 9s in the pound. It was 7s 5d. It may be that it could not be helped. Then let the figures be printed, and we will print them. A rate is fair when it can be seen: in a road, in a pump that works, in a school with a teacher in it. We shall go round and look.
 == told by the bargains | 8bf3664330f8
 Ockenden asks for help with losses
 == letter l1 from Ockenden | 82b1aa7943cd
@@ -782,6 +786,10 @@ Very well, I accept it. | | Ockenden has signed | 3 | We bear half of their loss
 0 | 5.41 | 240 | 17.35 | £2,000 from lenders Outside at 5.4 per cent, to be paid back over 20 years
 == quote borrow | 26bd3415f8bc
 0 | 5.45 | 60 | 6.36 | £300 from the savings bank at 5½ per cent, to be paid back over five years
+== in the newspaper | c18544d4ec60
+TOLLEY ALES | Brewed at Marrable, and drunk everywhere else as well. Ask for them by name, and ask again
+== in the newspaper | 3b01b91334b8
+Nothing doing at Marrable | We are asked why we go on about Marrable. It is because about fifty persons there go on without work. Some have gone already, and sixty-eight houses stand empty behind them.
 == told by the bargains | e745380d4294
 Broome asks for a proper road from Marrable to Gant's End
 == letter l3 from Broome | 67d4533a3e5b
@@ -836,6 +844,14 @@ Stop
 Oct 1904 Cottage Marrable [0% done] 0% done, 5 builders, £48 a month
 Sooner
 Stop
+== in the newspaper | d7d29ebe7cd2
+Marrable | The Administration has given the word for a house, to be done by October.
+== in the newspaper | e2473f012c40
+LINEN BY THE PIECE | Sheetings and towellings, a little faulty, to be had at the mill. Messrs Pallister, Holm Weir
+== in the newspaper | b6ddfd944b60
+Work begun at Marrable | Another order has gone from the Offices to the builders: a row of six houses, at Marrable. We are told March 1905.
+== in the newspaper | ab39fa7fcd64
+Turned away for want of a bed | Do not come to Cray unless you have an aunt there. All its 74 houses are let. Something is being done: the private landlords are building a row of 4 houses.
 == told by the bargains | da39a3ee5e6b
 
 == quote build | e43c640bb861
@@ -872,8 +888,16 @@ Stop
 Apr 1905 Cottage Marrable [21% done] 21% done No builders until November 1904
 Sooner
 Stop
-== a cutting | ebcc884598d9
-Marrable Market | Prices this month. | Corn | £6 18s 3d | | Flour | £11 15s 5d | | Meat | £53 7s | | Butter | £106 6s | | Coal | £2 1s 6d | | Brick | £2 7s 2d |
+== in the newspaper | faf728bb26c0
+Marrable | Put back from October to April 1905: the house at Marrable.
+== in the newspaper | 9e394e129242
+Marrable | The Administration is putting up a shop. The date given is December.
+== in the newspaper | 1f47ada1e87c
+BEFORE THE FROST | Lay in your coal. Apply to Broome Colliery, at Stennet. Short weight is not known there. £1 16s 2d the ton
+== in the newspaper | 4549dea6f29e
+THE PERFECT MANGLE | It does not bite. May be seen at work at any ironmonger’s
+== in the newspaper | fd43c2e1bee8
+A street with its blinds down | There are sixty-nine houses standing empty at Marrable, out of 426. There are about forty-five persons there without work, and that may be the reason for it.
 == told by the bargains | da39a3ee5e6b | as before
 == quote stopWork | 29c6985c2018
 0 | A shop at Marrable to stand still. What is done stays done. Taken up again, it goes behind the work agreed by then
@@ -888,6 +912,12 @@ Stop
 Nov 1904 Cottage Marrable [21% done] 21% done, 5 builders, £48 a month
 Sooner
 Stop
+== in the newspaper | 9e1bc6df53a6
+BRICK, BRICK, BRICK | Hard, red, and delivered whole. Messrs Lorrimer, Lowmere. £2 5s 2d the ton
+== in the newspaper | ad687865899c
+Talk about the mill | A rumour goes about concerning Messrs Pallister's mill: that the books there have been in red ink for some months. Nobody at the mill would say that it was so, and nobody would say that it was not. There are 294 hands who would like to know.
+== in the newspaper | df3dccad1c11
+£31,950 to be paid back | The Administration owes £31,950. That is about £7 9s for every man, woman and child among us, the baby included. £185 a month goes to the lenders before anything else is thought of.
 == told by the bargains | da39a3ee5e6b | as before
 == quote relief | dd2bddcaf698
 339.1 | 4 | 84.77 | Work on the roads round Marrable for 20 people, for four months, at £4 5s a month each. There are about 54 out of work there
@@ -902,12 +932,16 @@ Stop
 Nov 1904 Cottage Marrable [42% done] 42% done, 5 builders, £47 a month
 Sooner
 Stop
-== a cutting | 09784a9cd7e0
-Marrable | Work has been found on the roads for 20 persons who were unemployed.
-== a cutting | 8ee8d1d9aa1c
-To be Sold | Five houses at Holm Weir, let to tenants. Price £708. Apply to Messrs Pallister.
-== a cutting | d91e87ffc6cf
-Marrable | Two shops have been closed here since March for want of custom.
+== in the newspaper | ac6eedc935a3
+Marrable | There is talk about Messrs Ockenden's foundry, and it is not cheerful talk.
+== in the newspaper | 81e0ecafea86
+Three shops (two at Marrable, one at Gant's End) have put up the shutters.
+== in the newspaper | a76d59d338d1
+FOR SALE | Five houses at Holm Weir, with the rents that go with them. Messrs Pallister will treat with any serious buyer. £708
+== in the newspaper | e22a261db2f6
+TEETH | Drawn without regret. Market days, at the sign of the brass plate
+== in the newspaper | c05f6c254e5f
+Twenty set to work at Marrable | And thirty still without | A list was opened at Marrable on Monday morning for those who would work on the roads, and twenty names were put down in it before the clerk had his coat off. The work is to last three months. After that, three months from now, they will be where they were, unless trade has mended.
 == told by the bargains | 58eb070efbf0
 Pallister asks for help with losses
 == letter l4 from Pallister | 5ae43a5d8f11
@@ -952,12 +986,26 @@ Stop
 Apr 1906 Road Lowmere to Gant's End [0% done] 0% done No builders until March 1905
 Sooner
 Stop
-== a cutting | 203f17ffd21c
-The Harvest | The corn is now in, and the yield is about 15 per cent below that of a usual year. It was making £6 15s 9d a ton at Marrable this month.
-== a cutting | ae7264ad673c
-Marrable | The place is to have a reading-room, which will be built by Mr Averill. At present there is nowhere to sit but the inn.
-== a cutting | 34c004d8b75a
-Stennet | A house is to be built by the owners of Broome Colliery for their hands, there being none to let in the place.
+== in the newspaper | cf2a5f79a004
+Marrable | The Offices now say May 1905 for the shop at Marrable. They had said December.
+== in the newspaper | 10883e6f5716
+Marrable | About forty-five acres at Warren Farm are to be made dry at last.
+== in the newspaper | 253d1d83b0e2
+Lowmere | Fen End is in part to be a dairy. About eighty-five acres go to it.
+== in the newspaper | 4921507dcacf
+Gant's End | Pipes are going in at Green Farm, under about thirty-five acres that grew more rushes than corn.
+== in the newspaper | 3f5c96400808
+IRON WORK OF ALL KINDS | Grates, gates, pans and drain covers, from Messrs Ockenden, Marrable. Old iron taken in part payment
+== in the newspaper | 690280769bfd
+Somewhere to sit | And nothing to pay at the door | There has never been anywhere to sit at Marrable of an evening but the inn, and the inn expects you to drink. Mr Averill is to give the place a reading room, and pays for all of it. Books will be welcome, if the last page is still in them.
+== in the newspaper | b05475b2e7cb
+The Gant's End road to be made | The road from Lowmere to Gant's End is to be made good from end to end. We have been told September 1906, and have written it down. About 120 tons went over it last month, such as it is.
+== in the newspaper | e287748e0084
+Room wanted at the brewery | The place is too small for what is asked of it, and so Messrs Tolley are building on. It will cost £685, and the brewery will be able to make about seventeen per cent more.
+== in the newspaper | 6798beba5108
+Built by the firm | Those who work for the owners of Broome Colliery at Stennet are to have a roof from the same place as their wages. A house is to be built for them, as there is nothing to let.
+== in the newspaper | f8487c5bf97b
+Little to carry | Fifteen per cent under a usual year | Rent day comes round all the same | A farmer showed us an ear of corn in the palm of his hand, and did not say anything. The crop is about fifteen per cent short, and the price is £6 15s 10d the ton. It is felt beyond the farm gate. A farmer who has had a bad year does not buy boots, or a cart, or give to the reading room.
 == told by the bargains | da39a3ee5e6b | as before
 == quote give | 28be7c15c75d
 120 | £120 to people in Stennet, not to be paid back
@@ -976,12 +1024,14 @@ Stop
 Sep 1906 Road Lowmere to Gant's End [0% done] 0% done No builders until August 1905
 Sooner
 Stop
-== a cutting | bd9c2f5c23dc
-The Administration | The sum of £120 has been given by the Administration to people in Stennet.
-== a cutting | c5c053b4db46
-Marrable | A house has been completed here for the Administration.
-== a cutting | 2e815083badb
-Cray | The tenant of Beacon Farm has given up the farm after the poor harvest. About 40 acres of it have been let for grass, and the remainder has been taken by a neighbour.
+== in the newspaper | e30f429883dd
+Marrable | A house is finished.
+== in the newspaper | e1abd4140e78
+MONEY TO LEND | In sums large and small. The Savings Bank. No fee for asking. At 4¼ per cent
+== in the newspaper | fdaf80f99d8e
+UMBRELLAS | Re-covered while you shelter
+== in the newspaper | fbb6657ee822
+Beacon Farm given up | The tenant goes after the bad harvest | The tenant of Beacon Farm has given it up. The harvest was the end of it. About forty acres are let for grass and a neighbour takes the rest, and the house stands with its shutters to. We have known farmers leave for a better farm. That is not what this was.
 == told by the bargains | da39a3ee5e6b | as before
 == quote give | b7bfdf802b74
 250 | £250 to Pallister, not to be paid back
@@ -999,12 +1049,12 @@ Stop
 Sep 1906 Road Lowmere to Gant's End [0% done] 0% done No builders until August 1905
 Sooner
 Stop
-== a cutting | f1a1e4669d6a
-The Administration | The sum of £250 has been given by the Administration to Messrs Pallister's mill.
-== a cutting | b4278a6fe3b9
-The Administration | The sum of £400 has been lent by the Administration to Messrs Lorrimer's brickworks.
-== a cutting | aeccca0298aa
-Lowmere | No builders have come yet for the road to Gant's End in Lowmere. They are busy on work agreed earlier.
+== a note | 9c83a5696e48
+No builders have come yet for the road to Gant's End in Lowmere. They are busy on work agreed earlier.
+== in the newspaper | ec13e8c7ad73
+Marrable | Promised for December and not done: the shop at Marrable. The month is now May 1905.
+== in the newspaper | bfb2804f9a3b
+Grass on the scaffolding | We walked out to see how they were getting on with the road from Lowmere to Gant's End. They are not getting on. There was a barrow, and nobody to push it. What is wanting is builders. It was ordered three months ago.
 == told by the bargains | da39a3ee5e6b | as before
 == quote buyLand | db04686bcb7a
 588.64 | 24.32 | 21 acres from the Cray farms, for £589. The farm stays on and pays us rent
@@ -1022,12 +1072,16 @@ Stop
 Sep 1906 Road Lowmere to Gant's End [0% done] 0% done No builders until August 1905
 Sooner
 Stop
-== a cutting | 5a49cba17bfe
-House Property | Eight houses which had been allowed to get out of repair are being put in order by the private landlords, at a cost of £440.
-== a cutting | b8bdadbee6fe
-Lowmere | Messrs Lorrimer's brickworks is to be enlarged at a cost of £125, there being more orders than can be executed.
-== a cutting | ae4e57203d57
-Marrable Market | Coal and brick dearer. Corn easier. Other things much as before. | Corn | £6 4s 1d | £6 18s 3d | Flour | £11 17s | £11 15s 5d | Meat | £55 9s | £53 7s | Butter | £106 14s | £106 6s | Coal | £2 4s 5d | £2 1s 6d | Brick | £2 9s 5d | £2 7s 2d
+== in the newspaper | c97e95aacd86
+Lowmere | Messrs Lorrimer are to build on at the brickworks, for £125.
+== in the newspaper | 421a6f8183a6
+Marrable | Tenants had begun to look elsewhere, and the landlords have found £440 to mend eight houses.
+== in the newspaper | d6f84541cc49
+HOUSES TO LET | At Marrable, a choice of several. Dry, and near the pump. Keys next door, where next door is let
+== in the newspaper | 89526f240b52
+YOUR NAME HERE | Would be seen by everybody who can read, and heard of by everybody else. Terms at this office
+== in the newspaper | 4c6302a31b29
+Not a house to be had | Every one of the 67 houses at Stennet is taken. We know of a man with steady work there who walks in every morning from where he can find a bed. The landlords are bearing it bravely.
 == told by the bargains | da39a3ee5e6b | as before
 == quote mend | 9f81a04b82ea
 17.94 | 8 | 7 | 17.94 | 0 | The house to be put in repair | months of work | 2 | tons of brick | 2 | pounds of timber, slate and glass from Outside | 2 | The house to be put in repair. About £18, to be paid over one month. The builders are busy, and could begin in seven months
@@ -1069,8 +1123,10 @@ Stop
 Sep 1905 Repairs Marrable [0% done] 0% done No builders until August 1905
 Sooner
 Stop
-== a cutting | 56082f235db5
-Holm Weir | It is noticed that less is being spent on the repair of houses here. The owners say that the rents do not allow of it.
+== in the newspaper | 681cadb1f421
+Holm Weir | There are slates missing, and landlords who do not mean to put them back.
+== in the newspaper | 03d4f85e3ac1
+What a month’s work brings | We hear a good deal of grumbling about wages, and so we have asked elsewhere. They pay about £4 6s a month. We pay about £4 19s. What is left of it on Monday is another matter.
 == told by the bargains | da39a3ee5e6b | as before
 == quote demolish | 3495992d9361
 Work is going on there
@@ -1089,8 +1145,12 @@ Stop
 Sep 1905 Repairs Marrable [0% done] 0% done No builders until August 1905
 Sooner
 Stop
-== a cutting | 0cac6be4c5d7
-Holm Weir | The houses which Messrs Pallister had advertised have been bought by a person Outside for £531.
+== in the newspaper | 7fd86b90b533
+The houses that were advertised have been sold to a buyer from Outside for £531.
+== in the newspaper | b1518bf551a8
+TOLLEY STOUT | Recommended to nursing mothers and to those who sit up with them. Marrable
+== in the newspaper | 2e30ba5157dc
+What goes out by the train | We are not all farmers and we are not all weavers, and so it may be as well to say what the district sells. First corn: 344 tons in the month, for about £2,450. Then cloth. On the way back the trucks bring coal, chiefly.
 == told by the bargains | da39a3ee5e6b | as before
 == marrable, work | ed7939ed61f3
 work | Work | work | idle | Unemployed | 12% | 81 people | open | Places unfilled | 0 | wage | Month’s pay | £4 19s 2d | 0 | 0.127772 | 1 | 0.0717321 | 2 | 0.056558 | 3 | 0.0622562 | 4 | 0.0747074 | 5 | 0.041625 | 6 | 0.0444 | 7 | 0.0779727 | 8 | 0.132275 | 9 | 0.120661 | 10 | 0.106946 | 11 | 0.1154 | Unemployed | 12% | red | 0.05 | Hands employed | shops | 64 shops | 331 | 331 | 64 | trade | open | marrable | marrable-farms | Marrable farms | 122 | 122 | 1 | work | marrable-farms | marrable | firm:marrable-farms | ockenden | Ockenden foundry | 42 | 42 | 1 | work | ockenden | marrable | firm:ockenden | rest | Public, building | 41 | 41 | tolley | Tolley brewery | 35 | 35 | 1 | work | tolley | marrable | firm:tolley | carters | Carters | 11 | 11 | relief | Relief work | Mends the roads. £4 4s 4d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
@@ -1960,12 +2020,20 @@ Stop
 Dec 1905 New streets Holm Weir [0% done] 0% done No builders until August 1905
 Sooner
 Stop
-== a cutting | 2116d2a37039
-Holm Weir | Pallister is moving some of its machines to where the rates are lower. They are 45p in the pound here, and about 37p in other towns.
-== a cutting | 88d75f9934c3
-Marrable | Tolley is moving some of its machines to where the rates are lower. They are 45p in the pound here, and about 37p in other towns.
-== a cutting | cc9fb644c7d7
-Marrable | A row of six houses has been completed here for the Administration.
+== a note | eb63c4f93b3a
+No builders have come yet for an old building in Marrable. They are busy on work agreed earlier.
+== in the newspaper | 7297379d2d84
+Marrable | The rates have driven some of the machines out of Messrs Tolley's brewery.
+== in the newspaper | 08f5d6d06609
+Marrable | The last slate is on a row of six houses.
+== in the newspaper | e56fb38a01a9
+Marrable | It is rumoured that Messrs Ockenden's foundry is losing money.
+== in the newspaper | ce3a2f1bcf6f
+Holm Weir | New streets: ordered by the Administration, and wanted by December.
+== in the newspaper | 0c3d83fcbbc9
+THE HOUSEHOLD CHEST | Is never full. Cloth of all weights at Holm Weir. Messrs Pallister
+== in the newspaper | ea932d26467f
+Machines go, and the rates stay | Who is to pay when they are gone? | Messrs Pallister make no speech about it, but part of the plant at the mill has gone to where a ratepayer is let off with 7s 5d in the pound. Here it is 9s. 215 hands are left at Messrs Pallister's mill, and they can count machines. Roads and pumps are not to be had for nothing. But there is a point at which more rates bring in less, and here is somebody who has found it.
 == told by the bargains | da39a3ee5e6b | as before
 == quote demolish | 3495992d9361 | as before
 == work in hand | 4f222853e9e0
@@ -1983,10 +2051,12 @@ Stop
 Dec 1905 New streets Holm Weir [0% done] 0% done No builders until August 1905
 Sooner
 Stop
-== a cutting | af13da627a6b
-Marrable | A shop has been completed here for the Administration.
-== a cutting | 476959f39eac
-Marrable | Some of the houses here are being allowed to fall out of repair, the owners finding that the rents do not pay for the work.
+== in the newspaper | d02ca7623d00
+BUILDERS! | Before you pay carriage on somebody else’s, look at the brick made by Messrs Lorrimer at Lowmere. £2 4s 5d the ton
+== in the newspaper | bb9bc0dd870e
+Is all well at the foundry? | It is whispered in Marrable that Messrs Ockenden are losing money. We do not say it. We say that it is whispered, and by people who are not fools.
+== in the newspaper | d03716c3a1aa
+A shop for Marrable | A shop has been finished at Marrable, for the Administration. Every child in the place had been through it by the evening, and some of the grandmothers. It was wanted, and here it is.
 == told by the bargains | 6fa80f192151
 Broome asks for ground at Stennet to build on
 == letter l6 from Broome | c541956a0edb
@@ -2032,8 +2102,12 @@ Stop
 Feb 1906 New streets Stennet [0% done] 0% done No builders until September 1905
 Sooner
 Stop
-== a cutting | 414dbe5e2a99
-Holm Weir | No builders have come yet for new streets in Holm Weir. They are busy on work agreed earlier.
+== a note | e47efc6904b5
+No builders have come yet for new streets in Holm Weir. They are busy on work agreed earlier.
+== in the newspaper | 8ce47a2207bf
+COAL | Best house coal, well screened. Broome Colliery, Stennet. £1 17s 5d the ton
+== in the newspaper | 0ff98f790f6e
+New streets for Stennet | There is to be building at Stennet: new streets, out of the public purse. If all goes well it will be standing by February 1906.
 == told by the bargains | da39a3ee5e6b | as before
 == quote demolish | 3495992d9361 | as before
 == quote layOut | c448a01d9f5b
@@ -2058,17 +2132,23 @@ Stop
 Oct 1905 New streets Cray [0% done] 0% done No builders until September 1905
 Sooner
 Stop
-== a cutting | bc6805ba0fe4
-Marrable | The new reading-room was opened this month. It is the gift of Mr Averill.
-== a cutting | 8d8b4a699464
-Marrable Market | Corn dearer. Coal and brick easier. Other things much as before. | Corn | £6 15s 7d | £6 4s 1d | Flour | £11 13s 2d | £11 17s | Meat | £55 12s | £55 9s | Butter | £108 4s | £106 14s | Coal | £1 18s 1d | £2 4s 5d | Brick | £2 6s | £2 9s 5d
+== in the newspaper | 27dcb54dd4cd
+Cray | The Administration is to build new streets. It should be done by October.
+== in the newspaper | f1d48f9c855e
+THE SAVINGS BANK | Lends upon good security, and to good characters. At 4½ per cent
+== in the newspaper | d3b220d92c09
+Quiet, please | Marrable has somewhere to sit in the evening. The reading room is open, by the kindness of Mr Averill, and whoever has an hour and clean hands may go in. It cost less than a mile of bad road, and will be more used.
 == told by the bargains | da39a3ee5e6b | as before
 == quote demolish | 3495992d9361 | as before
 == quote offerLand | 53efb802eeb0
 0 | 39.5 | For sale at £30
 == work in hand | e331908cd78f | as before
-== a cutting | 04b4377cd293
-Stennet | No builders have come yet for new streets in Stennet. They are busy on work agreed earlier.
+== a note | 6b0de3b42f41
+No builders have come yet for new streets in Stennet. They are busy on work agreed earlier.
+== in the newspaper | 45367915ddb3
+WHY SHARE? | Houses may be had at Marrable. Apply to the landlords’ agent on market day
+== in the newspaper | 82c5cc0cf6a1
+Houses let go | A wet week finds out a bad roof, and there are twelve houses at Marrable that it will find out first. A roof that is mended in time costs less than a doctor.
 == told by the bargains | da39a3ee5e6b | as before
 == quote demolish | 3495992d9361 | as before
 == quote offerLand | 22ca9dc965b0
@@ -2110,12 +2190,18 @@ Stop
 Oct 1905 New streets Cray [0% done] 0% done No builders until September 1905
 Sooner
 Stop
-== a cutting | 54bf6c20ac5e
-Holm Weir | It is reported that the owners of Pallister's mill, who are Outside, are considering whether it shall be carried on. There has been a loss of £987 in eight months. 290 hands are employed there.
-== a cutting | 4f0a7b8a98e9
-To be Sold | Five houses at Holm Weir, let to tenants. Price £740. Apply to Messrs Pallister.
-== a cutting | 3d8753c698f2
-Marrable | Five shops have been closed here since March for want of custom.
+== a note | 9a5c70702625
+No builders have come yet for new streets in Cray. They are busy on work agreed earlier.
+== in the newspaper | 8937a2080f9e
+Marrable | Messrs Tolley's brewery has been built on to, and the scaffolding is down.
+== in the newspaper | 45c889fa07b6
+Six shops have shut (five at Marrable, one at Cray) for want of custom.
+== in the newspaper | f50a703c665e
+HOUSE PROPERTY | At Holm Weir: five houses, tenanted. Apply to Messrs Pallister. £740
+== in the newspaper | d4699bb13bd9
+What they say at the market | There is talk, and it is only talk, that Messrs Pallister's mill has not been paying its way. We give it as we have it. The chimney smokes, and the wages have been paid.
+== in the newspaper | 5d77c87f48a7
+Holm Weir's bread in the balance | £987 lost in eight months | The question is being put by people who do not live here | We have it that the future of Messrs Pallister's mill hangs by a thread. Its owners, who are Outside, have had losses for eight months, £987 in all, and are considering whether they can bear any more. 290 hands are employed there. It wants orders, or money, or a partner with patience. We hear of none of these. If the Administration has ever a word to say in such a matter, this is the month to say it.
 == told by the bargains | da39a3ee5e6b | as before
 == quote demolish | 2d92d4fc0554
 8.71 | To be pulled down, at a cost of £9
@@ -2139,12 +2225,26 @@ Stop
 Mar 1906 Shop Marrable [0% done] 0% done, 4 builders, 4 labourers, £117 a month
 Sooner
 Stop
-== a cutting | 9994e1f3650b
-Cray | The new streets have been laid out, and six plots are ready for building.
-== a cutting | 5793d1ae67d9
-Marrable | The church has been enriched by the gift of a coloured window from one of the landlords.
-== a cutting | 98c231e79b2e
-Cray | The church has been enriched by the gift of a coloured window from the farmers of Cray.
+== in the newspaper | 2bbc6235277d
+Cray | The church has a new window, from the farmers of Cray.
+== in the newspaper | 298b3ab87a0d
+Cray | The new streets are made up, with six plots along them.
+== in the newspaper | d29d2b314023
+Marrable | The builders have orders from the Offices for a bakery.
+== in the newspaper | 0eb9642a8f8b
+Marrable | The hill at Bleak House Farm has beaten the plough at last. About thirty acres are down to grass.
+== in the newspaper | 354d4fc279a0
+Gant's End | About forty acres at Lane End are given over to cows.
+== in the newspaper | add3728fdc8a
+Lowmere | Draining has begun at Lower Farm, on about fifty acres.
+== in the newspaper | 86a3c4e45770
+FOR HARVEST, HEARTH AND HOLIDAY | Ale and stout in cask from Messrs Tolley, Marrable. Orders by the carrier
+== in the newspaper | 09f883f18f00
+The harvest is in | The corn is carried, and it is an honest middling crop, much as in any other year. It is making £7 0s 5d the ton at Marrable. The harvest hymns were sung, and meant.
+== in the newspaper | aab723321680
+In glass and lead | The private landlords have given the church at Marrable a coloured window. Some hold that the saint has too much beard. We think it very handsome.
+== in the newspaper | 4c6747b68a35
+No room at Gant's End | A house fell vacant at Gant's End last week. It was let before the removing cart had turned the corner, and that makes 84 out of 84. Something is being done: the private landlords are building a row of 5 houses.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | 4fb716f4eaa4
 53 builders in the region: 10 on our work, 27 on others’, 16 free.
@@ -2161,6 +2261,11 @@ Stop
 Mar 1906 Shop Marrable [18% done] 18% done, 4 builders, 4 labourers, £116 a month
 Sooner
 Stop
+== in the newspaper | e2473f012c40 | as before
+== in the newspaper | 40c75e56cd2e
+LITTLE LIVER PILLS | For the liver, the temper and the small of the back. Of all chemists
+== in the newspaper | 24cc5a0358de
+A month without news | There is a smell of bonfires and there is very little else. We print the prices, and wish everybody a good night.
 == told by the bargains | da39a3ee5e6b | as before
 == quote buyWorks | 39da5b5693c9
 3345.48 | Lorrimer, as it stands, for £3,345. It owes £289
@@ -2181,12 +2286,16 @@ Stop
 Mar 1906 Shop Marrable [36% done] 36% done, 4 builders, 4 labourers, £116 a month
 Sooner
 Stop
-== a cutting | 7b5d301d80a1
-Lowmere | The brickworks of Messrs Lorrimer is now the property of the Administration. Four hands are employed there.
-== a cutting | 96f84680b882
-Lowmere | The brickworks belonging to the Administration was closed this month by order of the Administration, and four hands have been discharged.
-== a cutting | 55472ca0d507
-Holm Weir | The new streets have been laid out, and five plots are ready for building.
+== in the newspaper | 0fe9f086cd62
+Holm Weir | Five new plots are ready to build on.
+== in the newspaper | 28821cbbe56e
+GRANDMOTHER’S EMBROCATION | Good for man and horse. Shake the bottle, and not the patient
+== in the newspaper | 8d96512a2252
+The brickworks bought by the Administration | Messrs Lorrimer's brickworks now belongs to the Administration, which is to say to everybody who pays a rate. Four hands are employed there. They have a new master this week, and the same foreman.
+== in the newspaper | adf0dc0cf67c
+Will the Administration sell? | There is a story going round that the private landlords have made the Administration an offer for the Lorrimer brickworks. It comes from somebody who saw the envelope.
+== in the newspaper | 40e36244e1aa
+The Administration's brickworks shut | Nothing left to go on with | The door of the Lorrimer brickworks has a board across it. Trade had been poor, and the four who still worked there have been told to look about them. There is not another works in Lowmere. Those who want a place must walk for it, or take the train. It was worth the trying, and it has failed. Let the Administration say so plainly, and tell us what the trial cost.
 == told by the bargains | ee3a9f60f529
 We lost £22 on the loan to Lorrimer. | Lorrimer's works has shut, and our bargain has ended with it. We are £31 the worse for it. | Private landlords ask to buy the Lorrimer brickworks
 == letter l8 from Private landlords | fe78aeef389c
@@ -2251,12 +2360,14 @@ Stop
 Mar 1906 Shop Marrable [54% done] 54% done, 4 builders, 4 labourers, £116 a month
 Sooner
 Stop
-== a cutting | 8f5ea731249e
-Lowmere | The brickworks, lately the property of the Administration, has passed to the private landlords.
-== a cutting | fa452f15be4b
-Lowmere | The brickworks lately belonging to Messrs Lorrimer has been taken over by the Administration, and work has begun there again with about half the machinery.
-== a cutting | 2c610aadefd0
-Marrable Market | Coal and corn dearer. Butter and meat easier. | Corn | £7 6s | £6 15s 7d | Flour | £12 1s 7d | £11 13s 2d | Meat | £53 5s | £55 12s | Butter | £102 14s | £108 4s | Coal | £2 1s 3d | £1 18s 1d | Brick | £2 9s 1d | £2 6s
+== in the newspaper | 257fb2458866
+THE ADMINISTRATION BRICKS | Sound, square and well burnt. £2 7s 5d the ton at the kiln, Lowmere
+== in the newspaper | 6ea79e6e1bac
+What 1905 brought | We have been through the figures for 1905, so that our readers need not. On the last day of it there were 4,159 people in the district, which is 98 fewer than a year before. There are twenty-three more houses to live in than there were. The Administration owes £30,900. We mention it in the spirit of the season.
+== in the newspaper | 8c8e29925356
+The Administration sells | The Administration has parted with the Lorrimer brickworks. The private landlords have it now, and will have the worry of it. We shall see whether private owners can do with it what the Offices could not.
+== in the newspaper | 53e2dbd530ae
+Lowmere has its brickworks back | After two months of silence | A beginning, if a small one | Somebody has swept the floor at the old brickworks, and oiled what was rusty, and lit the fires. The Lorrimer brickworks is open again, after two months. Those who were put off when it shut have had the first asking.
 == told by the bargains | 6c9c2434ac1b
 Averill asks to buy the Lorrimer brickworks
 == letter l10 from Averill | cd4bfa75d970
@@ -2294,12 +2405,17 @@ Stop
 Mar 1906 Shop Marrable [72% done] 72% done, 4 builders, 4 labourers, £115 a month
 Sooner
 Stop
-== a cutting | 7d67aad28814
-Lowmere | The brickworks, lately the property of the Administration, has passed to Mr Averill.
-== a cutting | c0a6e48aa756
-Stennet | The new streets have been laid out, and one plots are ready for building.
-== a cutting | bb9f9353c1d5
-Population | The number of persons in the district at the end of the year was 4,159, being 98 fewer than a year ago.
+== in the newspaper | 58306a23ea2b
+Stennet | Room for the builder: one plots, all pegged out.
+== in the newspaper | ee4576874cc4
+Lowmere | Lower Farm has its new drains, under about fifty acres.
+== in the newspaper | 03fe0d5b025e
+Holm Weir | Houses are being let go. Their owners say that it does not pay to mend them.
+== in the newspaper | 3f5c96400808 | as before
+== in the newspaper | 6434419db343
+New masters at the brickworks | Messrs Lorrimer's brickworks is no longer the public’s. It has passed to Mr Averill, and the public is the richer by the price and the poorer by a brickworks. The hands go with the building, and had it from the foreman like everybody else.
+== in the newspaper | 26052fba1cbb
+Messrs Pallister at full stretch | Messrs Pallister have gone in a year from 215 hands to 290. It is cloth that is wanted, and they cannot send enough. The shops of Holm Weir keep open late on pay nights.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | 5d1ff13f62c3
 54 builders in the region: 5 on our work, 7 on others’, 42 free.
@@ -2310,12 +2426,16 @@ Stop
 Mar 1906 Shop Marrable [90% done] 90% done, 3 builders, 2 labourers, £57 a month
 Sooner
 Stop
-== a cutting | 6488a208ea44
-Marrable | The bakery belonging to the Administration was opened this month.
-== a cutting | 241cec590039
-Marrable | A shop has been closed for want of custom.
-== a cutting | cead64a88046
-Marrable | Two new shops have been opened here since September.
+== in the newspaper | 921350366340
+Marrable | Two new shops, and somebody in an apron on the step.
+== in the newspaper | 2e467368582a
+Marrable | One shopkeeper fewer. Another has sold the scales and the counter.
+== in the newspaper | fb77a4fcc212
+MONEY TO LEND | In sums large and small. The Savings Bank. No fee for asking. At 4 per cent
+== in the newspaper | 69d7bd7d9990
+Somebody wants the bakery | It is rumoured that the Our own bakery, which the public owns, may not be the public’s for much longer. Messrs Tolley are spoken of. We have had no answer from the Offices, except that there was no answer.
+== in the newspaper | 7b72e75f6b71
+New work for Marrable | Put up by the Administration | They have begun at the Our own bakery. Everybody within a mile found some reason to walk past it on the first day, and the editor was no better than the rest. There are about forty-five in Marrable without work. They will have been at the gate already. A public works has many owners and no master. We shall watch the books.
 == told by the bargains | 8fd895f97a22
 Tolley asks to buy Our own
 == letter l12 from Tolley | 122abaefd178
@@ -3290,12 +3410,14 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Sep 1906 Road Lowmere to Gant's End [55% done] 55% done, 2 builders, 10 labourers, £82 a month
 Stop
-== a cutting | 3f8b7562ffc7
-Marrable | The bakery, lately the property of the Administration, has passed to Messrs Tolley.
-== a cutting | f0a43f432a1b
-Lowmere | Lorrimer is moving some of its machines to where the rates are lower. They are 45p in the pound here, and about 37p in other towns.
-== a cutting | 06cda001e824
-Marrable | Our own is moving some of its machines to where the rates are lower. They are 45p in the pound here, and about 37p in other towns.
+== in the newspaper | 865cb4de85c0
+Marrable | Messrs Our own are moving machinery away from the bakery, and give the rates as the cause.
+== in the newspaper | b326a44f5a59
+Marrable | Messrs Our own's bakery has passed from the Administration to Messrs Tolley.
+== in the newspaper | 5ba35f9c2c88
+BEFORE THE FROST | Lay in your coal. Apply to Broome Colliery, at Stennet. Short weight is not known there. £1 19s 5d the ton
+== in the newspaper | 7c6035005247
+More machines leave Lowmere | Machinery sent away from Lowmere | There are bare places on the floor at Messrs Lorrimer's brickworks, with the bolts still in them. The machines that stood there are at work in another town, where the rate is about 7s 5d in the pound and not 9s. A works that is half empty pays half the rates, and the rest of us pay the other half. Let whoever fixes the rate go and look at the marks on that floor.
 == told by the bargains | 846fc04aabe5
 The bargain with Ockenden has run its time, and both sides kept to it. We are £115 the worse for it. | Ockenden asks for help with losses
 == letter l15 from Ockenden | 9b5680382f25
@@ -3337,6 +3459,10 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Sep 1906 Road Lowmere to Gant's End [63% done] 63% done, 2 builders, 10 labourers, £82 a month
 Stop
+== in the newspaper | e4d8f4018587
+THE ADVERTISER | Every month, for a penny. Kept and read in the best kitchens
+== in the newspaper | 0d4d65b98b73
+Up goes the price of iron | Nobody has paid so much for iron these two years. The price is £5 16s 10d the ton, and it was £5 11s 5d a year ago. It is no comfort to Messrs Ockenden, who cannot do without it.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | 63ff69536e21
 54 builders in the region: 2 on our work, 6 on others’, 46 free.
@@ -3344,6 +3470,11 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Sep 1906 Road Lowmere to Gant's End [71% done] 71% done, 2 builders, 10 labourers, £82 a month
 Stop
+== in the newspaper | 0c3d83fcbbc9 | as before
+== in the newspaper | a4c2e36de4e8
+Talk about the foundry | They shake their heads over Messrs Ockenden's foundry at the market. It may be nothing. It has been nothing before, and it has also been something.
+== in the newspaper | 1b92e8512ee5
+Still no work at Marrable | Marrable has hands to spare, about sixty-five pairs of them. We say it again, for it is still true. An employer who wants steady people need not advertise.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | 135ed5e60c1c
 54 builders in the region: 2 on our work, 6 on others’, 46 free.
@@ -3351,6 +3482,11 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Sep 1906 Road Lowmere to Gant's End [78% done] 78% done, 2 builders, 10 labourers, £62 a month
 Stop
+== in the newspaper | c18544d4ec60 | as before
+== in the newspaper | 83e6dc33745f
+SPECTACLES | If you cannot read this, come and see us. Sight tested on market days
+== in the newspaper | 82e347bb64b6
+To let, to let, to let | We walked down one side of Marrable and up the other, and saw more boards than curtains. Ninety-one houses are to let there, and 433 is all that there are. A house that is not lived in goes damp, and after that it goes altogether.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | a1354600fe36
 54 builders in the region: 2 on our work, 6 on others’, 46 free.
@@ -3358,6 +3494,10 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Sep 1906 Road Lowmere to Gant's End [86% done] 86% done, 2 builders, 10 labourers, £62 a month
 Stop
+== in the newspaper | f569baf85af6
+BRICK, BRICK, BRICK | Hard, red, and delivered whole. Messrs Lorrimer, Lowmere. £2 1s the ton
+== in the newspaper | 9b07145edb8e
+Borrowed in our name | £30,250 is what has been borrowed in all our names and not yet paid back, and a year ago it was £31,000. For a family of any size that is a number of times £7 7s. It is going down, and we are glad to say so.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | 7de916b51f97
 53 builders in the region: 2 on our work, 6 on others’, 45 free.
@@ -3365,17 +3505,23 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Sep 1906 Road Lowmere to Gant's End [94% done] 94% done, 2 builders, 8 labourers, £46 a month
 Stop
-== a cutting | c41b1c6f3aa8
-The Roads | The new road from Lowmere to Gant's End has been completed and is open to traffic.
-== a cutting | eebef3281fb1
-Holm Weir | About seven acres at Little Warren Farm have been planted with apples and plums. The fruit is intended for the towns, to which it can be sent by the morning train.
+== in the newspaper | 453e26d08bcc
+Marrable | The private landlords are putting twelve neglected houses in order, at a cost of £616.
+== in the newspaper | e1bc279b67a2
+Holm Weir | Fruit trees are going in at Little Warren Farm, on about seven acres. Boys are asked to be patient.
+== in the newspaper | e52702dbb333
+SPRING CLEANING? | Soap in bars, soda by the pound, and a new brush. At any good shop
+== in the newspaper | 25b38cd7ecc4
+Done, and when they said | Finished in good time | Let those who called it folly walk on it | A cheer went up when a waggon with a load of coal on it went over the new road from Lowmere to Gant's End without a wheel sinking. It is hard stone the whole way, and it is open to everybody. The price of a load goes by the state of the road, and every shop will feel the difference. It wants looking after now. A road is like a roof, and the Offices are apt to forget a thing when it is finished.
 == told by the bargains | da39a3ee5e6b | as before
 == quote repay | b1d093a366d9
 155 | £155 to be paid to the savings bank, which clears the loan
-== a cutting | c27831066880
-The Harvest | The corn is now in, and the yield is about 18 per cent above that of a usual year. It was making £7 5s 2d a ton at Marrable this month.
-== a cutting | 1349297c04cf
-Marrable Market | Butter dearer. Coal and brick easier. Other things much as before. | Corn | £7 5s 2d | £7 6s | Flour | £12 8s | £12 1s 7d | Meat | £50 15s | £53 5s | Butter | £106 | £102 14s | Coal | £1 14s 4d | £2 1s 3d | Brick | £2 2s 7d | £2 9s 1d
+== in the newspaper | fda095312cde
+Lowmere | They are to have a barn at Barley Farm.
+== in the newspaper | 5d29a94da227 | as before
+== in the newspaper | 4c045761a006 | as before
+== in the newspaper | d06a2f312b4d
+More corn than barn | Corn at £7 5s 2d the ton | And still the farmers find something to shake their heads at | The reapers went home by moonlight, and the horses walked in their sleep. It is a splendid crop, about eighteen per cent over the usual, and corn is making £7 5s 2d the ton. The harvest suppers were loud. We were at one of them, and are still hearing it.
 == told by the bargains | da39a3ee5e6b | as before
 == what we could write to Averill | 0cf80394edc9
 now | 10 | lend | 50 | 5 | month | 5 | buy | brick | 2 | 14 | supply | coal | 1.8 | 5.5 | bear | 0.5 | road | lowmere-gant | metalled | road | 24 | plots | marrable | 1 | let | marrable | 1 | plots | holm | 1 | let | holm | 1 | plots | stennet | 1 | let | stennet | 1 | plots | gant | 1 | let | gant | 1 | plots | cray | 1 | let | cray | 1 | plots | lowmere | 1 | let | lowmere | 1 | now | 10 | lend | 60 | 4 | month | 5 | keep | 4 | share | 0.25
@@ -3396,6 +3542,10 @@ For Mr Averill
 For the Administration
 == wrote to Averill | fa34e72a2378
 I must decline your proposal. I consider £5 a month to be too much. | | Averill has refused | 2
+== in the newspaper | d6f84541cc49 | as before
+== in the newspaper | 89526f240b52 | as before
+== in the newspaper | 2e6d5fb67ac9
+Nothing to alarm anybody | The evenings are drawing in, and people sit at home and do nothing that can be reported.
 == told by the bargains | 026fee801c15
 Broome asks for a hard stone road from Marrable to Stennet
 == letter l17 from Broome | bd097a04ed4a
@@ -3429,6 +3579,10 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Jan 1908 Road Marrable to Gant's End [0% done] 0% done, 9 builders, 45 labourers, £408 a month
 Stop
+== in the newspaper | 4ca2c2a8032b
+HANDS WANTED | At Lowmere, where there is more work than people. Apply at the gates
+== in the newspaper | a2653a6a62ec
+Carters, take heart | From Marrable to Gant's End, the whole way | It has been decided, and it has been signed: the road from Marrable to Gant's End is to be made anew. It will take until January 1908.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | d4c2472bcb56
 52 builders in the region: 9 on our work, 23 on others’, 20 free.
@@ -3436,10 +3590,13 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Jan 1908 Road Marrable to Gant's End [7% done] 7% done, 9 builders, 45 labourers, £408 a month
 Stop
-== a cutting | fc50a2efa412
-Stennet | Boring has been begun at Broome Colliery, to ascertain whether there is more coal below the seam now being worked. The owners have set aside £1,620 for the purpose.
-== a cutting | 9d42c46d8deb
-Marrable Market | Coal and meat dearer. Flour and corn easier. Other things much as before. | Corn | £6 19s | £7 5s 2d | Flour | £11 14s 2d | £12 8s | Meat | £52 15s | £50 15s | Butter | £105 14s | £106 | Coal | £1 18s 8d | £1 14s 4d | Brick | £2 2s 11d | £2 2s 7d
+== in the newspaper | eb276512bcdd
+Marrable | Another wet corner: owners find the rents too low to mend for.
+== in the newspaper | e2473f012c40 | as before
+== in the newspaper | 0e33c2065d7c
+The rods go down | The owners of Broome Colliery are boring for more coal under Stennet, and have put £1,620 to it. They will find a fortune or a very deep hole.
+== in the newspaper | 968efb42e288
+The accounts of 1906 | New works: Messrs Our own's bakery | So that was 1906. It leaves 4,121 of us, or 38 fewer than it found. Eleven houses were built. To its credit stands Messrs Our own's bakery. Make of it what you please. We shall be here again in January to add it up.
 == told by the bargains | da39a3ee5e6b | as before
 == quote build | 757220088b4f
 654.11 | 10 | 0 | 65.41 | 0 | A villa at Marrable | months of work | 70 | tons of brick | 85 | pounds of timber, slate and glass from Outside | 110 | A villa at Marrable. About £654, to be paid over ten months
@@ -3452,10 +3609,15 @@ Stop
 Nov 1907 Villa Marrable [0% done] 0% done, 7 builders, £68 a month
 Sooner
 Stop
-== a cutting | cb6e8c9947bc
-Cray | The plough has been given up on the hill at High Farm, and about 60 acres are now in grass for sheep and cattle.
-== a cutting | eb5b69e8ed4e
-Population | The number of persons in the district at the end of the year was 4,121, being 38 fewer than a year ago.
+== in the newspaper | b5e437960d1f
+Marrable | The Administration has given the word for a villa, to be done by November.
+== in the newspaper | 63415d881366
+Cray | The plough is given up on about sixty acres at High Farm, which are laid down to grass.
+== in the newspaper | 866b60c03cab
+COAL | Best house coal, well screened. Broome Colliery, Stennet. £1 16s the ton
+== in the newspaper | 4549dea6f29e | as before
+== in the newspaper | 6d8868803404
+They are coming to Lowmere | There are now 296 people at Lowmere, and a year ago there were 248. You can tell by the washing on a Monday. They will want water, and schooling, and somewhere to buy a candle after dark.
 == told by the bargains | 58eb070efbf0 | as before
 == letter l18 from Pallister | 4f1f50f3ef56
 [Letter from Pallister]
@@ -3489,10 +3651,13 @@ Stop
 Nov 1907 Villa Marrable [10% done] 10% done, 7 builders, £68 a month
 Sooner
 Stop
-== a cutting | a1e565540ab5
-Marrable | Less is being made at Messrs Ockenden's foundry, where it is said that present prices do not cover the cost.
-== a cutting | 017a5298c081
-Marrable | Four new shops have been opened here since September.
+== in the newspaper | 15bbdcfd7fc4
+Marrable | Look in at four new shops. Civility costs nothing in an opening week.
+== in the newspaper | 32d737eaf23b
+Marrable | Less is being made at Messrs Ockenden's foundry. At these prices there is nothing to be got by it.
+== in the newspaper | b1518bf551a8 | as before
+== in the newspaper | 184a44d3af39
+Forty-four roofs to mend | You need not go inside. At Marrable there are forty-four houses of which one can see from the road that nobody has laid out a penny on them for years. It begins with a slate, and it ends with the housebreakers.
 == told by the bargains | da39a3ee5e6b | as before
 == marrable, work | 5ec875fd582b
 work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 11d | 0 | 0.127772 | 1 | 0.0717321 | 2 | 0.056558 | 3 | 0.0622562 | 4 | 0.0747074 | 5 | 0.041625 | 6 | 0.0444 | 7 | 0.0779727 | 8 | 0.132275 | 9 | 0.120661 | 10 | 0.106946 | 11 | 0.114728 | 12 | 0.113785 | 13 | 0.136869 | 14 | 0.167814 | 15 | 0.156223 | 16 | 0.113587 | 17 | 0.0555409 | 18 | 0.0686954 | 19 | 0.103774 | 20 | 0.0997565 | 21 | 0.0574611 | 22 | 0.0515677 | 23 | 0.0677746 | 24 | 0.069248 | 25 | 0.079759 | 26 | 0.0992681 | 27 | 0.0922043 | 28 | 0.0892299 | 29 | 0.0849808 | 30 | 0.0567605 | 31 | 0.0448109 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | shops | 65 shops | 334 | 334 | 65 | trade | open | marrable | marrable-farms | Marrable farms | 121 | 121 | 1 | work | marrable-farms | marrable | firm:marrable-farms | rest | Public, building | 84 | 84 | ockenden | Ockenden foundry | 42 | 42 | 1 | work | ockenden | marrable | firm:ockenden | tolley | Tolley brewery | 41 | 41 | 1 | work | tolley | marrable | firm:tolley | carters | Carters | 13 | 13 | our-own | Our own bakery | 1 | 1 | 1 | work | our-own | marrable | firm:our-own | relief | Relief work | Mends the roads. £4 4s 1d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
@@ -4481,10 +4646,11 @@ Stop
 Nov 1907 Villa Marrable [20% done] 20% done, 7 builders, £68 a month
 Sooner
 Stop
-== a cutting | 30fb67512272
-The Rates | The Administration has fixed the rate at 6s in the pound. It was 9s.
-== a cutting | 46c1ed2ac016
-Lowmere | A house is being built here by Mr Averill, to let. There is at present no house empty in the place.
+== in the newspaper | bd10da98c104
+Lowmere | Mr Averill is putting up a house, and will not want for tenants.
+== in the newspaper | e22a261db2f6 | as before
+== in the newspaper | dcdff5ab6fd6
+Something for the ratepayer | Read it again, it is no misprint | The Offices have surprised everybody | The rates are to come down. It will be 6s in the pound where it was 9s, and we have had the figure read over to us to be certain of it. There are works that were looking over the hedge at cheaper towns. They may now look back. We hope that it has been reckoned out to the end, and that we shall not be asked for it back.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | 2a55d786f3c0
 52 builders in the region: 16 on our work, 14 on others’, 22 free.
@@ -4495,6 +4661,9 @@ Stop
 Nov 1907 Villa Marrable [30% done] 30% done, 7 builders, £68 a month
 Sooner
 Stop
+== in the newspaper | 3f5c96400808 | as before
+== in the newspaper | 2c18216aad0d
+Fifty-five houses, and all of them full | There is not a house empty at Lowmere. There are 55, and somebody lives in every one of them, and in some of them somebody else’s family as well. The landlords are bearing it bravely.
 == told by the bargains | da39a3ee5e6b | as before
 == quote layOut | 1b63ddeb564c
 1j7wljl1y6ge97 | | | 529.34 | 7 | 0 | 37.84 | 264.45 | 7 plots, room for about 14 homes: 2 for rows of houses, 5 for one house each | months of work | 40 | pounds of stone, pipe and fencing | 56 | pounds for the ground | 264 | 7 plots, room for about 14 homes: 2 for rows of houses, 5 for one house each. About £529, to be paid over seven months
@@ -4529,6 +4698,13 @@ Stop
 Dec 1907 New streets Stennet [0% done] 0% done, 2 builders, 5 labourers, £40 a month
 Sooner
 Stop
+== in the newspaper | 19348cd5e2f7
+Stennet | The Administration is putting up new streets. The date given is December.
+== in the newspaper | 3b24dc6b9bb0
+BUILDERS! | Before you pay carriage on somebody else’s, look at the brick made by Messrs Lorrimer at Lowmere. £2 0s 10d the ton
+== in the newspaper | fdaf80f99d8e | as before
+== in the newspaper | e60cbc7aa3f2
+Who wants cloth? | It is a buyer’s month for cloth: £133 the ton, and there has been nothing like it for two years. It is hard upon Messrs Pallister, who have to live by it.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | f04332382aff
 50 builders in the region: 18 on our work, 26 on others’, 6 free.
@@ -4542,6 +4718,8 @@ Stop
 Dec 1907 New streets Stennet [15% done] 15% done, 2 builders, 5 labourers, £40 a month
 Sooner
 Stop
+== in the newspaper | 28a9f2b89646
+What we sell | We asked at the station what goes away from here in a month. Corn comes first: 485 tons last month, worth about £3,900 where it is sold. After that it is cloth. If the trains stopped we should have a great deal of it, and very little of anything else.
 == told by the bargains | da39a3ee5e6b | as before
 == quote dues | cd497e81ab60
 0 | 1.25 | 77 | 77 | 38.5 | 96.25 | £1 5s a month for a pitch. It is 10s now, and some traders will stay away
@@ -4557,8 +4735,13 @@ Stop
 Dec 1907 New streets Stennet [30% done] 30% done, 2 builders, 5 labourers, £40 a month
 Sooner
 Stop
-== a cutting | 5d61ddacba89
-Marrable Market | The charge for a pitch in the market has been raised from 10s to £1 5s a month.
+== in the newspaper | e6da65e8121c
+Marrable | Repairs are being put off. The landlords plead low rents.
+== in the newspaper | 45367915ddb3 | as before
+== in the newspaper | 31d7a2070534
+The stallholders are not pleased | From 10s to £1 5s a month: that is what has happened to the price of a pitch in Marrable market, and the stallholders had it from the man with the book. Some of the smaller ones will reckon whether it is worth the walk.
+== in the newspaper | 28e6ad859e38
+The Gant's End road, a year on | The road from Lowmere to Gant's End has now been open for a year. Before it was made about 100 tons went that way in a month. Last month it was about 105. It is a better road than it has loads, so far.
 == told by the bargains | c278fdd6a90b
 The bargain with Holm farms has run its time, and both sides kept to it. We are £135 the worse for it.
 == what leaving would cost | 8ed2a1962712
@@ -4577,12 +4760,13 @@ Stop
 Dec 1907 New streets Stennet [45% done] 45% done, 2 builders, 5 labourers, £40 a month
 Sooner
 Stop
-== a cutting | ccfc658e73b7
-Marrable | Two new shops have been opened here since March.
-== a cutting | c70c60f1208e
-Stennet | Some of the houses here are being allowed to fall out of repair, the owners finding that the rents do not pay for the work.
-== a cutting | cdb126357255
-Cray | A house is being built here by Messrs Ockenden, to let. There is at present no house empty in the place.
+== in the newspaper | 437861934ac4
+Marrable | Trade is thought good enough for two new shops.
+== in the newspaper | 9e511e40e447
+Cray | A house to let is being built by Messrs Ockenden.
+== in the newspaper | fb77a4fcc212 | as before
+== in the newspaper | 591109f8829b
+The price of a pair of hands | A month’s work is paid with about £4 19s here. In other towns it is about £4 6s. Nobody has yet been heard to complain of the difference. What is left of it on Monday is another matter.
 == told by the bargains | 8bf3664330f8 | as before
 == letter l19 from Ockenden | 187bed34a2f8
 [Letter from Ockenden]
@@ -4650,12 +4834,13 @@ Stop
 Dec 1907 New streets Stennet [60% done] 60% done, 2 builders, 5 labourers, £40 a month
 Sooner
 Stop
-== a cutting | 05906bff700f
-The Harvest | The corn is now in, and the yield is about 15 per cent above that of a usual year. It was making £7 6s 6d a ton at Marrable this month.
-== a cutting | 8d415a61a552
-Lowmere | About 55 acres of wet land at Ditch End are being drained.
-== a cutting | 3a32b0e0df5f
-Marrable Market | Corn dearer. Coal and meat easier. Other things much as before. | Corn | £7 6s 6d | £6 19s | Flour | £11 13s 5d | £11 14s 2d | Meat | £49 9s | £52 15s | Butter | £108 6s | £105 14s | Coal | £1 14s | £1 18s 8d | Brick | £2 3s 3d | £2 2s 11d
+== in the newspaper | fc67eddc9080
+Marrable | The drainers are at Walnut Farm, where about thirty-five acres have stood in water every winter.
+== in the newspaper | a284c18197d8
+Lowmere | About fifty-five acres of wet land at Ditch End are being drained.
+== in the newspaper | 0c3d83fcbbc9 | as before
+== in the newspaper | 068b36fa477f
+A harvest to remember | Fifteen per cent over a usual year | Waggons late into the evening | They were still carrying by lamplight, and nobody complained of it. It is a great crop, about fifteen per cent over a usual one, and corn stands at £7 6s 7d the ton. The millers will pay the less for it. There is no pleasing everybody in a cornfield.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | 452170d9efb5
 50 builders in the region: 18 on our work, 25 on others’, 7 free.
@@ -4669,10 +4854,11 @@ Stop
 Dec 1907 New streets Stennet [75% done] 75% done, 2 builders, 5 labourers, £40 a month
 Sooner
 Stop
-== a cutting | fcf40c898ac4
-Marrable | A villa has been completed here for the Administration.
-== a cutting | 532b6abb4105
-Holm Weir | About 65 acres of hill land at Far Farm have been laid down to grass. It is said never to have paid for ploughing.
+== in the newspaper | 6f5b63b0af9e
+Holm Weir | More grass: about sixty-five acres at Far Farm, where there was corn.
+== in the newspaper | 40c75e56cd2e | as before
+== in the newspaper | cd9980934df6
+Open to all | A villa has been finished at Marrable, for the Administration. Every child in the place had been through it by the evening, and some of the grandmothers. It was wanted, and here it is.
 == told by the bargains | 6fa80f192151 | as before
 == letter l21 from Broome | 18bd22512790
 [Letter from Broome]
@@ -4715,8 +4901,16 @@ Stop
 Oct 1908 School Holm Weir [0% done] 0% done, 10 builders, £144 a month
 Sooner
 Stop
-== a cutting | 6b68b98074a8
-Stennet | The new streets have been laid out, and seven plots are ready for building.
+== in the newspaper | 922619171833
+Stennet | The new streets are made up, with seven plots along them.
+== in the newspaper | 87a095a23722
+Marrable | The draining at Walnut Farm is finished, and about thirty-five acres should bear the better for it.
+== in the newspaper | 86a3c4e45770 | as before
+== in the newspaper | 28821cbbe56e | as before
+== in the newspaper | cfda221a8166
+An order for the builders | A school is to be built at Holm Weir by the Administration. It will take until November 1908.
+== in the newspaper | 0f0622d8a76d
+Nowhere to lay a head | Do not come to Stennet unless you have an aunt there. All its 72 houses are let. Something is being done: the private landlords are building a row of 5 houses.
 == told by the bargains | da39a3ee5e6b | as before
 == what we could write to Stennet farms | 94fc22abafaa
 now | 10 | lend | 50 | 4.75 | month | 5 | buy | grain | 7.2 | 4 | bear | 0.5 | road | marrable-stennet | metalled | road | 24 | road | marrable-lowmere | metalled | road | 24 | road | lowmere-gant | metalled | road | 24 | plots | marrable | 1 | let | marrable | 1 | plots | holm | 1 | let | holm | 1 | plots | stennet | 1 | let | stennet | 1 | plots | gant | 1 | let | gant | 1 | plots | cray | 1 | let | cray | 1 | plots | lowmere | 1 | let | lowmere | 1 | now | 10 | lend | 60 | 3.75 | month | 5 | keep | 8 | share | 0.25
@@ -4746,8 +4940,13 @@ Stop
 Nov 1908 School Holm Weir [5% done] 5% done, 11 builders, £144 a month
 Sooner
 Stop
-== a cutting | 119c18b1ff6c
-The Roads | The new road from Marrable to Gant's End has been completed and is open to traffic. It is laid with stone throughout.
+== in the newspaper | 3a14c40e0806
+WORK | May be had at Lowmere. Bring your own dinner. Apply at any of the works
+== in the newspaper | 83e6dc33745f | as before
+== in the newspaper | 5dd978fe3421
+The old year and the new | If 1907 were to be judged like a shopkeeper, by what is in the till, here is the till. People: 4,500, or 379 more. New houses: four. We have known worse years, and worse Administrations. May we be able to write the same when this one is out.
+== in the newspaper | 00092d29b80c
+Carts on the new road | Carts over it at last | The carter’s horse approves | You can now go from Marrable to Gant's End and keep your hat on. The new road is 2¾ miles of sound work. An old carter who was asked what he thought got down, stamped on it, and got up again. It was promised for January, and there it lies. We have waited years to be able to print such a sentence. Credit where it is due: the Administration said that it would make a road, and it has made one. Now for the next.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | aeb604d7d0f8
 51 builders in the region: 22 on our work, 29 on others’, 0 free.
@@ -4755,10 +4954,13 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Nov 1908 School Holm Weir [10% done] 10% done, 22 builders, £201 a month
 Stop
-== a cutting | 83b27200279e
-Gant's End | Draining is in progress at Hollow Farm, where about 17 acres have been too wet to bear a proper crop.
-== a cutting | 69de99ac5c08
-Population | The number of persons in the district at the end of the year was 4,500, being 379 more than a year ago.
+== in the newspaper | de715e064f8a
+Gant's End | Pipes are going in at Hollow Farm, under about seventeen acres that grew more rushes than corn.
+== in the newspaper | 2bbc17b54326
+BEFORE THE FROST | Lay in your coal. Apply to Broome Colliery, at Stennet. Short weight is not known there. £1 12s 7d the ton
+== in the newspaper | e52702dbb333 | as before
+== in the newspaper | 1bbc23807c06
+Stennet grows | Stennet has grown in a year from 360 people to 435. The postman says that he knew it before we did. They have filled every house there was. The next will have to bring their own.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | a6fcc88e7c17
 54 builders in the region: 22 on our work, 28 on others’, 4 free.
@@ -4766,8 +4968,14 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Nov 1908 School Holm Weir [20% done] 20% done, 22 builders, £195 a month
 Stop
-== a cutting | 8a3ff0b235cc
-Stennet | Five houses are to be built by the owners of Broome Colliery for their hands, there being none to let in the place.
+== in the newspaper | 6436aee1ae59
+Marrable | Less and less is laid out on old houses.
+== in the newspaper | d6f84541cc49 | as before
+== in the newspaper | 4c045761a006 | as before
+== in the newspaper | 22c20e56e5dc
+Houses for the hands | The owners of Broome Colliery could find hands for Stennet but no beds for them. Five houses are to be built.
+== in the newspaper | 30591559901e
+Fifty-one cold hearths | Fifty-one doors at Marrable have nobody behind them. We counted the cold chimneys on a washing day, which is the surest way. At Stennet, meanwhile, there is not one to be had.
 == told by the bargains | da39a3ee5e6b | as before
 == marrable, work | 20309602d378
 work | Work | work | idle | Unemployed | 5% | 33 people | open | Places unfilled | 0 | wage | Month’s pay | £4 19s 1d | 0 | 0.127772 | 1 | 0.0717321 | 2 | 0.056558 | 3 | 0.0622562 | 4 | 0.0747074 | 5 | 0.041625 | 6 | 0.0444 | 7 | 0.0779727 | 8 | 0.132275 | 9 | 0.120661 | 10 | 0.106946 | 11 | 0.114728 | 12 | 0.113785 | 13 | 0.136869 | 14 | 0.167814 | 15 | 0.156223 | 16 | 0.113587 | 17 | 0.0555409 | 18 | 0.0686954 | 19 | 0.103774 | 20 | 0.0997565 | 21 | 0.0574611 | 22 | 0.0515677 | 23 | 0.0677746 | 24 | 0.069248 | 25 | 0.079759 | 26 | 0.0992681 | 27 | 0.0922043 | 28 | 0.0892299 | 29 | 0.0849808 | 30 | 0.0567605 | 31 | 0.0448109 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0.00859033 | 40 | 0.00999201 | 41 | 0.0256937 | 42 | 0.019984 | 43 | 0 | 44 | 0 | 45 | 0 | 46 | 0.0198177 | 47 | 0.0462559 | Unemployed | 5% | red | 0.05 | Hands employed | shops | 67 shops | 382 | 382 | 67 | trade | open | marrable | marrable-farms | Marrable farms | 121 | 121 | 1 | work | marrable-farms | marrable | firm:marrable-farms | tolley | Tolley brewery | 41 | 41 | 1 | work | tolley | marrable | firm:tolley | ockenden | Ockenden foundry | 27 | 27 | 1 | work | ockenden | marrable | firm:ockenden | rest | Public, building | 22 | 22 | carters | Carters | 6 | 6 | our-own | Our own bakery | 1 | 1 | 1 | work | our-own | marrable | firm:our-own | relief | Relief work | Mends the roads. £4 4s 3d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
@@ -5707,10 +5915,13 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Nov 1908 School Holm Weir [30% done] 30% done, 22 builders, £195 a month
 Stop
-== a cutting | 756f9de1e583
-House Property | Twelve houses which had been allowed to get out of repair are being put in order by the private landlords, at a cost of £433.
-== a cutting | 20ed5f6bb52f
-Marrable Market | Corn and butter dearer. Brick easier. Other things much as before. | Corn | £8 10s 1d | £7 6s 6d | Flour | £11 10s 5d | £11 13s 5d | Meat | £49 18s | £49 9s | Butter | £116 6s | £108 6s | Coal | £1 15s 7d | £1 14s | Brick | £2 0s 9d | £2 3s 3d
+== in the newspaper | cf4de8eb2471
+Marrable | The private landlords have sent for the slater at last. Twelve houses are being mended, for £433.
+== in the newspaper | d9cd6950a271
+AVERILL BRICKS | Sound, square and well burnt. £2 1s 2d the ton at the kiln, Lowmere
+== in the newspaper | 4549dea6f29e | as before
+== in the newspaper | 9a8fbee632bb
+Fifty at Marrable without work | About fifty persons at Marrable want work and cannot get it. It was so last month as well, and it has stopped being news to anybody but themselves. Some have gone already, and forty-nine houses stand empty behind them.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | a39daa327170
 55 builders in the region: 11 on our work, 44 on others’, 0 free.
@@ -5718,10 +5929,13 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Dec 1908 School Holm Weir [40% done] 40% done, 11 builders, £114 a month
 Stop
-== a cutting | 1dafab7844da
-Holm Weir | A house is to be built by Messrs Pallister for their hands, there being none to let in the place.
-== a cutting | 1c3477dc2de4
-Stennet | Draining is in progress at Coldharbour, where about twelve acres have been too wet to bear a proper crop.
+== in the newspaper | 7e79914cf121
+Holm Weir | A house is to go up for the hands of Messrs Pallister, as nothing is to be had.
+== in the newspaper | 19fb6c872d8b
+Stennet | About twelve acres at Coldharbour are to be made dry at last.
+== in the newspaper | e2473f012c40 | as before
+== in the newspaper | 29f5b1f7f4e1
+The public debt | Here is a sum for a winter evening. The Administration owes £28,450. Divide it by the number of us, and it is about £6 6s. It was £29,350 a year ago. £168 a month goes to the lenders before anything else is thought of.
 == told by the bargains | da39a3ee5e6b | as before
 == quote repay | 00222828fb21
 1591.67 | £1,592 to be paid to lenders Outside, which clears the loan
@@ -5731,10 +5945,12 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Dec 1908 School Holm Weir [45% done] 45% done, 11 builders, £110 a month
 Stop
-== a cutting | 83394aca4527
-Marrable | An addition is to be made to Messrs Tolley's brewery, which will allow of about 30 per cent more being made. The cost is put at £1,399.
-== a cutting | e7db6a291529
-Cray | A reading-room is to be provided here at the expense of the farmers of Cray. There has for a long time been a want of some place, other than the inn, where the men could sit of an evening.
+== in the newspaper | 640c0f45a77e
+THE SAVINGS BANK | Lends upon good security, and to good characters. At 3½ per cent
+== in the newspaper | 8a89808233c4
+The brewery to be enlarged | Pegs are in and string is stretched behind Messrs Tolley's brewery. Messrs Tolley are laying out £1,399 on an addition, and expect to turn out thirty per cent more by it. People do not spend their own money so unless they have looked at the order book.
+== in the newspaper | 518cf53c8521
+A reading room for Cray | A lamp, a fire and a newspaper | A reading room is to be built at Cray, and the farmers of Cray are to pay for it. Until now whoever wished to sit down of an evening had to buy something first. This paper will be found on the table there, we trust, and not under the lamp.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | 53f5c3137c26
 55 builders in the region: 11 on our work, 44 on others’, 0 free.
@@ -5742,6 +5958,9 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Feb 1909 School Holm Weir [50% done] 50% done, 11 builders, £107 a month
 Stop
+== in the newspaper | 3f5c96400808 | as before
+== in the newspaper | a7f94ce7c1b7
+Much as usual | It is too fine for news. The boys are in the water, and the Offices have their windows open.
 == told by the bargains | da39a3ee5e6b | as before
 == what we could write to Gant's End shopkeepers | 045324c1e068
 now | 10 | lend | 100 | 4.5 | month | 5 | now | 10 | lend | 70 | 3.5 | month | 5
@@ -5768,6 +5987,9 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Feb 1909 School Holm Weir [55% done] 55% done, 11 builders, £107 a month
 Stop
+== in the newspaper | c18544d4ec60 | as before
+== in the newspaper | 505ef7fb97cf
+Later than was said | We had November from the Offices for the school at Holm Weir. They have thought again, and say March 1909. Those who had made their plans by it must make others.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | f519b519f102
 56 builders in the region: 11 on our work, 45 on others’, 0 free.
@@ -5775,6 +5997,12 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Mar 1909 School Holm Weir [60% done] 60% done, 11 builders, £107 a month
 Stop
+== in the newspaper | 8ebe30c5204e
+Marrable | Paint is peeling, and the owners look the other way.
+== in the newspaper | 91bad8443997
+COAL | Best house coal, well screened. Broome Colliery, Stennet. £1 10s 2d the ton
+== in the newspaper | d878b1cda8f4
+Little to report | There is so little to tell that we give more room than usual to the prices.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | 494c7ca5ea1b
 56 builders in the region: 11 on our work, 45 on others’, 0 free.
@@ -5782,12 +6010,15 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Apr 1909 School Holm Weir [65% done] 65% done, 11 builders, £86 a month
 Stop
-== a cutting | e752df0a6798
-To be Sold | A house at Marrable, let to tenants. Price £128. Apply to Messrs Tolley.
-== a cutting | 39c534c02d32
-Gant's End | A ropewalk is to be built here for a son of the farmers of Gant's End. It will employ seven hands. Rope has not been made in the district before.
-== a cutting | d32cd73660f3
-Marrable Market | Flour dearer. Butter and corn easier. Other things much as before. | Corn | £7 19s 5d | £8 10s 1d | Flour | £11 19s 10d | £11 10s 5d | Meat | £50 11s | £49 18s | Butter | £106 | £116 6s | Coal | £1 15s 4d | £1 15s 7d | Brick | £2 0s 3d | £2 0s 9d
+== in the newspaper | eb00775d5650
+Holm Weir | Draining has begun at Rushey Farm, on about seventy-five acres.
+== in the newspaper | ed3b49714ef0
+TO BE SOLD | A house at Marrable, let to good tenants. Apply to Messrs Tolley. £128
+== in the newspaper | e22a261db2f6 | as before
+== in the newspaper | 1e12fa01be66
+Neither fat nor lean | The fields are bare and the ricks are thatched. Nobody is ruined by this harvest and nobody is made. Corn is £7 19s 5d the ton. The harvest hymns were sung, and meant.
+== in the newspaper | 5bcca7bc40e1
+A son sets up | There is a ropewalk to be built at Gant's End. The farmers of Gant's End are paying for it, and a son of theirs will run it, with seven hands to begin with. Nobody here has made rope until now. He will find that the customers are kinder than the cash book.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | 9ed0eb3acc11
 56 builders in the region: 11 on our work, 45 on others’, 0 free.
@@ -5795,6 +6026,9 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Apr 1909 School Holm Weir [70% done] 70% done, 11 builders, £85 a month
 Stop
+== in the newspaper | 45367915ddb3 | as before
+== in the newspaper | 727a416a8e77
+Promised for November | Now it is to be May 1909 | It will be May 1909 before anybody has the use of the school at Holm Weir. It was to have been November. Those who had made their plans by it must make others.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | 6c9f1b1f73ec
 57 builders in the region: 11 on our work, 46 on others’, 0 free.
@@ -5802,6 +6036,10 @@ Work in hand
 [Everybody’s building, on the ground] Show
 May 1909 School Holm Weir [75% done] 75% done, 11 builders, £85 a month
 Stop
+== in the newspaper | 0c3d83fcbbc9 | as before
+== in the newspaper | fdaf80f99d8e | as before
+== in the newspaper | c18585e49d06
+A year of the new road | The road from Marrable to Gant's End was opened a year ago, and we have asked what goes over it. It was about 520 tons last month. Before the work was done it had been 475. It is a better road than it has loads, so far.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | cf9eafaa0355
 58 builders in the region: 11 on our work, 47 on others’, 0 free.
@@ -5809,12 +6047,13 @@ Work in hand
 [Everybody’s building, on the ground] Show
 Apr 1909 School Holm Weir [80% done] 80% done, 11 builders, £84 a month
 Stop
-== a cutting | 516a1becdfc6
-Marrable | The hands at Messrs Our own's bakery, one in number, have had their wages reduced, and are now paid seven per cent below the usual rate. Slackness of trade is given as the cause.
-== a cutting | 81a43b100407
-Gant's End | It is noticed that less is being spent on the repair of houses here. The owners say that the rents do not allow of it.
-== a cutting | 622738de87d1
-Marrable | A cartwright's yard is to be built here for a son of Mr Tolley. It will employ six hands. Carts have not been made in the district before.
+== in the newspaper | 40c75e56cd2e | as before
+== in the newspaper | 459b68881afa
+The next generation | Another of the family is in business. Messrs Tolley have put up a son at Marrable with a cartwright's yard, for six hands. It is a trade that nobody has tried here: carts has always come in from Outside. It was talked of at the market before the ink was dry.
+== in the newspaper | 0d4ab98023d7
+A lean Saturday at Marrable | Messrs Our own have brought wages down. What a hand at the bakery takes home is seven per cent short of what is usual in the trade. The firm pleads its losses, and nobody says that the losses are not real. With about forty-five idle in Marrable it is not a time for saying no.
+== in the newspaper | 102d22cafeb0
+Good-bye to 1908 | Nineteen more of us than a year ago | Another calendar goes into the stove. 1908 found us 4,500 and leaves us 4,519. Nine houses were built that were not there before. The Administration owes £26,400. We mention it in the spirit of the season.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | 595653d1b767
 58 builders in the region: 11 on our work, 47 on others’, 0 free.
@@ -5822,12 +6061,12 @@ Work in hand
 [Everybody’s building, on the ground] Show
 May 1909 School Holm Weir [85% done] 85% done, 11 builders, £84 a month
 Stop
-== a cutting | f45256705a26
-Partner Wanted | With capital, in a bakery at Marrable employing one hands. Apply to Mr Tolley.
-== a cutting | cdeade20aa3f
-Stennet | The boring begun in December 1906 at Broome Colliery has been given up, nothing but rock having been met with.
-== a cutting | be10875800b0
-Cray | The new reading-room was opened this month. It is the gift of the farmers of Cray.
+== in the newspaper | a3413456b6cf
+CAPITAL | Wanted for a bakery at Marrable. One hands. Triflers need not write. Messrs Tolley
+== in the newspaper | ce623dd01712
+The reading room open | They lit the lamp in the reading room at Cray for the first time last week. The farmers of Cray gave it. The illustrated papers went first, then the seat by the stove, and before closing there was somebody asleep over a volume of sermons. May the young find their way to it before they find their way elsewhere.
+== in the newspaper | fa6daa2160be
+A deep hole, and nothing in it | No new seam at Stennet | The boring at Stennet is given up. Nothing came up but stone, and the owners of Broome Colliery have paid for every foot of it. The old seam must last as it can.
 == told by the bargains | 93e555d9dcee
 Pallister asks for ground at Holm Weir to build on
 == letter l23 from Pallister | 7d44c4107882
@@ -5880,8 +6119,14 @@ Work in hand
 [Everybody’s building, on the ground] Show
 May 1909 School Holm Weir [90% done] 90% done, 11 builders, £83 a month
 Stop
-== a cutting | 9cf1543a69a3
-Marrable | Three new shops have been opened here since September.
+== in the newspaper | 8221a543422f
+Marrable | Three new shops. The old ones have taken to dusting.
+== in the newspaper | b14e6274e7f0
+Marrable | Tenants have given up asking for the glazier. The owners are not spending.
+== in the newspaper | b1518bf551a8 | as before
+== in the newspaper | 28821cbbe56e | as before
+== in the newspaper | f9b8b6f3854b
+The foundry fills up | A year ago twenty-seven people worked at Messrs Ockenden's foundry. On Saturday thirty-six were paid there. Somebody Outside has found out about their castings. We asked for the secret of it and were shown a great many crates.
 == told by the bargains | afed86a8c446
 The bargain with Ockenden has run its time, and both sides kept to it. We are £200 the worse for it. | Ockenden asks for help with losses
 == letter l26 from Ockenden | eff09d3d1ff4

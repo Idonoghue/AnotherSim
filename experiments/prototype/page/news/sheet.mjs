@@ -78,7 +78,7 @@ export function html(w, q, { auto, first, last, now }) {
   return `<div class="newspaper ${q.size}" data-paper="press:${q.t}.1~${now - q.t}"><button type="button" class="corner" data-news="away" title="Close (Esc)">Close</button>
     <header><h1>${set(title(w))}</h1><p class="dateline"><span>No. ${q.n}</span><span>${dayOf(q.day)}</span><span>One Penny</span></p></header>
     <div class="set">${B.join('')}</div>
-    <footer><button type="button" role="checkbox" aria-checked="${auto}" class="tickline" data-news="auto"><i class="tickbox">${auto ? '<svg viewBox="0 0 22 20"><path d="M2.5 10.5L7.5 16.5 19.5 2.5"/></svg>' : ''}</i>Open by itself every month</button><span class="leafing">${first ? '' : '<button type="button" class="link" data-news="earlier">Earlier</button>'}${last ? '' : '<button type="button" class="link" data-news="later">Later</button>'}<button type="button" class="link turn" data-news="turn" hidden>Turn over</button></span></footer></div>`;
+    <footer><button type="button" role="checkbox" aria-checked="${auto}" class="byitself" data-news="auto"><i class="check">${auto ? '<svg viewBox="0 0 22 20"><path d="M2.5 10.5L7.5 16.5 19.5 2.5"/></svg>' : ''}</i>Open by itself every month</button><span class="leafing">${first ? '' : '<button type="button" class="link" data-news="earlier">Earlier</button>'}${last ? '' : '<button type="button" class="link" data-news="later">Later</button>'}<button type="button" class="link turn" data-news="turn" hidden>Turn over</button></span></footer></div>`;
 }
 
 // ---- Into columns. The lead stands at the head of the first, and across two if it matters much; the public works at

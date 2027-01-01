@@ -316,9 +316,18 @@ ok('and no issue is a book', big);
     }),
     b = tell("Fire has gutted the engine house at Pallister's mill"),
     printed = JSON.stringify(a.q);
-  ok('a fire that a mod brings is in the paper', /Fire has gutted the engine house/.test(printed) ? [] : [printed.slice(0, 300)]);
-  ok('and comes by telegram, in its own words', /^FIRE AT [A-Z ]+ ENGINE HOUSE GONE$/.test(a.wire?.text) ? [] : [JSON.stringify(a.wire)]);
-  ok('or in those of the event', b.wire?.text === 'FIRE HAS GUTTED THE ENGINE HOUSE AT PALLISTERS MILL' ? [] : [JSON.stringify(b.wire)]);
+  ok(
+    'a fire that a mod brings is in the paper',
+    /Fire has gutted the engine house/.test(printed) ? [] : [printed.slice(0, 300)],
+  );
+  ok(
+    'and comes by telegram, in its own words',
+    /^FIRE AT [A-Z ]+ ENGINE HOUSE GONE$/.test(a.wire?.text) ? [] : [JSON.stringify(a.wire)],
+  );
+  ok(
+    'or in those of the event',
+    b.wire?.text === 'FIRE HAS GUTTED THE ENGINE HOUSE AT PALLISTERS MILL' ? [] : [JSON.stringify(b.wire)],
+  );
 }
 
 if (process.argv.includes('--unsaid'))

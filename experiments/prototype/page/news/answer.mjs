@@ -7,7 +7,6 @@
 //   column(w, t)       the html, or '' if there is nothing.   brief(w)   { n, until } for the paper that lies folded
 import { portrait } from '../portraits/index.mjs';
 import { papers } from '../cabinet/papers.mjs';
-import { by } from '../cabinet/proposal.mjs';
 import { mark, told } from '../cabinet/words.mjs';
 import { callers, seenCaller } from '../cabinet/caller.mjs';
 import { departments, office } from '../cabinet/read.mjs';
@@ -113,4 +112,3 @@ export function brief(w) {
     fresh: L.filter(q => q.fresh).length,
   };
 }
-export { by };

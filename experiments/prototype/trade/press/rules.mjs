@@ -1,12 +1,11 @@
 // What the paper makes of the month's record: every line in econ.news that it knows, as a matter with its facts.
 //   read(c, e) -> a matter, null (nothing for a paper), or undefined (a line that it doesn't know)
 //        matter: { kind, w, ...facts }   kind: under which its words stand (packs/base-1904/paper/index.mjs)
-//        w: how much it matters. From 60 a great story, from 28 a story with more than one heading, from 15 a piece
+//        w: how much it matters. From 60 a great story, from 26 a story with more than one heading, from 14 a piece
 //           with a heading, under that a line among the small news. mood: what it does to the editor's opinion of the
-//           Administration. sum: [a, n] kinds that are told together if they come from several places
+//           Administration. sum: what comes from several places in one month is told together. advert: it is advertised
 //   c: what the paper knows of the world (gazette.mjs, known()). All facts are words, ready to be written down
 // No sentence stands here.
-const num = s => +String(s).replace(/[£,]/g, '');
 
 // [what the record says, what is made of it]. m: the match, c: the world, e: the line, f: the works it names
 const RULES = [
@@ -590,6 +589,3 @@ export function read(c, e) {
   }
   if (QUIET.test(e.text)) return null;
 }
-// For its test: which of them has been met with
-export const known = text => RULES.findIndex(r => r[0].test(text));
-export { num };

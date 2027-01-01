@@ -132,6 +132,11 @@ export const INSIDE = () => {
         from = performance.now();
       game.speed ||= 3;
       while (w.t < to) {
+        // A telegram has stopped the clock: it is read, and time goes on
+        if (!game.speed) {
+          game.news?.paced(3);
+          game.speed = was || 3;
+        }
         game.part = 1;
         await frame();
         if (game.cam.mode === '3d')

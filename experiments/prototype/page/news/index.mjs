@@ -14,7 +14,7 @@
 // While a sheet is open that was opened from the paper, the paper is only aside: it comes back when that sheet goes.
 // Nothing here changes the world but by the door: an issue or a telegram is read.
 import { issues, leads, seen, title, wires } from '../../trade/gazette.mjs';
-import { dateAt, dayOf, esc, when } from '../words.mjs';
+import { dayOf, esc, when } from '../words.mjs';
 import { brief, column } from './answer.mjs';
 import { front, html, lay } from './sheet.mjs';
 
@@ -210,7 +210,7 @@ export function news(game, { pace, dress, jump, look }) {
     // The first Monday has come, and nobody has anything in hand
     if (due != null && !state && !told) {
       const q = find(due);
-      if (!q || q.read != null || w().t !== due) due = null;
+      if (!q || q.read != null || w().t !== due || game.speed > 2) due = null;
       else if (+dayOf(due, game.part).split(' ')[1] >= q.day[2] && !busy()) open(due);
     }
     if (state === 'open' && (other() || game.sel !== sel)) aside();
@@ -326,6 +326,7 @@ export function news(game, { pace, dress, jump, look }) {
     paced(n) {
       if (!n) return;
       if (told) {
+        // What the others say stands in the paper as well
         for (const x of waiting()) seen(w(), x);
         wire.hidden = true;
         told = null;
@@ -338,7 +339,6 @@ export function news(game, { pace, dress, jump, look }) {
         pace.sheet(false, 'paper');
         pace.sheet(false, 'wire');
       }
-      due = null;
     },
   };
 }
