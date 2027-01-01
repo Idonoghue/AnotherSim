@@ -109,5 +109,8 @@ export const TESTS = [
   ['life-cost', 'timed', 10, ['life/test-cost.mjs'], ['life/']],
   ['standing', 'timed', 50, ['view/test-standing.mjs'], ['view/', 'life/']],
   ['jumps', 'timed', 85, ['view/test-jumps.mjs'], ['view/']],
+
+  ['slow', 'hand', 30, ['page/test-slow.mjs'], []],
+  ['news', 'hand', 30, ['page/test-news.mjs'], []],
+  ['film', 'hand', 60, ['page/test-film.mjs'], []],
 ];
-export const KINDS = ['sums', 'flat', 'card', 'timed', 'hand'];

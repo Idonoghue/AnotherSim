@@ -258,10 +258,8 @@ export async function run(names, { repo = path.join(here, '..', '..'), log, stop
     ]);
   await judges();
   for (const t of again) await sums(t, true);
-  for (let t; (t = next('hand'));) {
-    left.unshift({ ...t, kind: 'card' });
-    await card();
-  }
+  // Scripts of their own that open Chrome: the lock is taken for them
+  for (let t; (t = next('hand'));) await sums({ ...t, how: [gpu, process.execPath, ...t.how] });
 
   const bad = done.filter(r => r.faults.length),
     not = done.filter(r => r.unjudged.length);

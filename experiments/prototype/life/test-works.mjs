@@ -76,7 +76,7 @@ export const test = {
       game.place = 'stennet';
     }, there);
     await watch(d);
-    await look(there);
+    await look(there, 2500);
     await swapped();
     await nap(300);
     const a = await d.run(() => ({ ...L, items: [...L.items], swaps: life.works.stats.swaps }));
@@ -167,7 +167,7 @@ export const test = {
       L.gap = L.both = 0;
     });
     for (const ppm of [3, 1.6, 0.9, 5]) {
-      await look({ ...there, ppm }, 3000);
+      await look({ ...there, ppm }, 1500);
       await nap(300);
     }
     const z = await d.run(() => [L.gap, L.both, L.frames]);
@@ -177,7 +177,7 @@ export const test = {
       await game.view.show('marrable');
       game.place = 'marrable';
     });
-    await look(there);
+    await look(there, 2500);
     await swapped();
     ok('away and back', true);
     await d.run(() => {
