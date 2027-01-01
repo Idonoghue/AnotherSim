@@ -142,15 +142,19 @@ export const test = {
 
     // ---- Where a story leads, and back
     await months(8);
-    await N(() => game.news.open());
-    await calm();
+    // The last issue in which something is told of a house, a works, a road
     const lead = await N(() => {
-      const b = [...document.querySelectorAll('#press .newspaper [data-go]')].find(b =>
-        /^(building|firm|plot|road|field)/.test(b.dataset.go),
-      );
-      b?.click();
-      return b?.dataset.go;
+      for (const q of [...game.world.econ.issues].reverse()) {
+        game.news.open(q.t);
+        const b = [...document.querySelectorAll('#press .newspaper [data-go]')].find(b =>
+          /^(building|firm|plot|road|field)/.test(b.dataset.go),
+        );
+        if (b) return b.dataset.go;
+      }
+      return '';
     });
+    await calm();
+    await d.run(go => document.querySelector(`#press .newspaper [data-go="${go}"]`).click(), lead);
     ok('a story leads to what it is about', lead && (await N(() => !!game.sel)) && (await state()) === 'aside', lead);
     ok('and time stands while one looks', (await speed()) === 0);
     await calm();
