@@ -1,7 +1,7 @@
 // What the game of 1904 brings, put into the registries as soon as this is loaded (kits/index.mjs does, so whoever has
 // buildings has goods and trades too). Everything else in this folder is still a trial, wrapped round the code of
 // today.
-import { enter } from '../../core/game.mjs';
+import { G, enter } from '../../core/game.mjs';
 import goods from './goods.mjs';
 import jobs from './jobs.mjs';
 import kits from './kits.mjs';
@@ -13,3 +13,4 @@ import trades from './trades.mjs';
 
 for (const [kind, entries] of Object.entries({ goods, land, trades, kits, signs, surfaces, jobs, timelines }))
   enter(kind, entries);
+G.packs.push({ id: 'base', name: 'The Marrable Country, 1904', version: '1.0.0' }); // as pack.json has it

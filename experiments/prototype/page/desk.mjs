@@ -2,6 +2,7 @@
 // Every act goes through sim/acts.mjs. It is put as a question first (`ask`): its quote is shown, with a slider for
 // anything we may choose, and nothing happens until the second button is pressed.
 import * as R from '../record.mjs';
+import { write } from '../core/save.mjs';
 import * as sim from '../sim/index.mjs';
 import { name as goodName, low } from '../trade/goods.mjs';
 import { esc, num, pounds, exact, when, count, kitName, firmName, owner, shillings, sterling, US } from './words.mjs';
@@ -761,9 +762,8 @@ export class Desk {
       .join('')}</dl>`;
   }
   async save(name, quiet) {
-    const t = JSON.stringify(this.w);
     try {
-      await send('/saves/' + encodeURIComponent(name), { method: 'PUT', body: t });
+      await send('/saves/' + encodeURIComponent(name), { method: 'PUT', body: write(this.w) });
       if (!quiet) {
         this.game.saveName = name;
         this.note = 'Saved.';
@@ -783,20 +783,17 @@ export class Desk {
       return this.paperwork(true);
     }
     try {
-      const w = await (await send('/saves/' + encodeURIComponent(name))).json(),
-        bad = !w.places || !w.econ?.at ? ['it is not a game'] : R.check(w);
-      if (bad.length) throw Error(bad[0]);
-      if (Object.entries(this.game.first).some(([id, at]) => String(w.plots[id]?.poly[0]) !== at))
-        throw Error('it belongs to an older map.');
+      const text = await (await send('/saves/' + encodeURIComponent(name))).text();
       this.notice(`Opening ${name}`, 0);
       await new Promise(r => setTimeout(r, 60));
-      sim.ready?.(w);
+      const w = this.game.open(text);
       this.game.saveName = name;
       this.close();
       this.adopt(w);
       this.notice(`${name}, ${when(w.t)}`);
     } catch (e) {
       this.note = stop(`Not loaded: ${e.message}`);
+      this.notice('');
       this.sure = null;
       this.paperwork(true);
     }

@@ -2,7 +2,6 @@
 // given a changed copy of the text as it loads them. Import this before anything else of the game.
 //   globalThis.SHORT(good), if it is there, says what the Outside neither sends nor takes
 //   globalThis.HIRE, if it is there, hires in place of hireAll() in sim/index.mjs
-//   A mod's owner is called cider:hollis, and nameOf() takes every colon for an account such as home:cray
 import { registerHooks } from 'node:module';
 if (!registerHooks) throw Error(`This needs Node 22.15 or newer, and this is ${process.version}`);
 
@@ -15,12 +14,6 @@ const CUTS = {
     ],
     ['      if (n < 1e-6 || net <= 0 ||', '      if (globalThis.SHORT?.(g) || n < 1e-6 || net <= 0 ||'],
     [/$/, '\nexport { OLD };\n'],
-  ],
-  'sim/money.mjs': [
-    [
-      "  id === 'pool'\n    ? 'the savings bank'",
-      "  w.parties[id] ? w.parties[id].name : id === 'pool'\n    ? 'the savings bank'",
-    ],
   ],
   'sim/owners.mjs': [[/$/, '\nexport { AGE };\n']],
   'world/make.mjs': [[/$/, '\nexport { OWNERS };\n']],

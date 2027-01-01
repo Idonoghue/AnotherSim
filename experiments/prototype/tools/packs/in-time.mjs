@@ -6,6 +6,10 @@ import * as T from '../../core/time.mjs';
 import { load } from '../../core/packs.mjs';
 import { events } from '../../core/events.mjs';
 import { due } from '../../trade/offers.mjs';
+import { opinion } from '../../trade/garside.mjs';
+import { docket } from '../../trade/letters.mjs';
+import { inspect } from '../../page/inspect.mjs';
+import { show } from '../../page/words.mjs';
 import { raise } from '../../raise.mjs';
 import { remember } from '../../core/looks.mjs';
 import { ADDED } from '../../kits/index.mjs';
@@ -208,6 +212,26 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
 
   // ---- Clocks
   head('Clocks');
+  {
+    const x = copy(raw);
+    x.starts = [1930, 9];
+    S.start(x);
+    show(x);
+    const first = R.date(x);
+    for (let i = 0; i < 40; i++) S.month(x, { due });
+    const said = [
+        ...x.trade.letters.flatMap(l => [l.text, opinion(x, l), docket(x, l, l.to)]),
+        ...[...x.econ.news, ...x.econ.cuttings].map(e => JSON.stringify([e.text, e.rows])),
+        ...Object.keys(x.firms).map(firm => inspect(x, { firm })),
+      ].join(' '),
+      years = [...said.matchAll(/\b19\d\d\b/g)].map(m => +m[0]);
+    show({});
+    ok(
+      'a game may begin in September 1930, and nobody in it takes it for 1904',
+      first.year === 1930 && first.month === 8 && years.length > 5 && years.every(y => y >= 1930 && y <= 1934),
+      `${years.length} years named in ${Math.round(said.length / 1000)} thousand letters, from ${Math.min(...years)} to ${Math.max(...years)}`,
+    );
+  }
   {
     const x = day(1904),
       g = door(x, TAR),

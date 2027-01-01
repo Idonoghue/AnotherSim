@@ -1,6 +1,7 @@
 // The picture's feed (contracts/picture.d.ts) made from the world of today, and a world with nothing in it but the
 // feed. If raise() draws the same out of the second, the feed is enough.
 import { ways } from '../../sim/index.mjs';
+import { date } from '../../core/time.mjs';
 const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
 const all = (T, keys) => Object.fromEntries(Object.entries(T).map(([id, o]) => [id, pick(o, keys)]));
 
@@ -24,7 +25,7 @@ export const feed = (w, D = ways(w)) => ({
     const at = p => (p === 'outside' ? w.econ.gate : p);
     return { from, to, good, tonnes, by: D[at(from)][at(to)].via };
   }),
-  when: { year: 1904 + Math.floor((w.t + 2) / 12), month: ((w.t + 2) % 12) + 1 },
+  when: { year: date(w).year, month: date(w).month + 1 },
   since: n => w.log.slice(n),
 });
 export const stub = f => ({

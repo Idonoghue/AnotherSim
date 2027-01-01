@@ -34,7 +34,7 @@ const TIME = { farm: 0.95, maker: 1.1, hawker: 0.6 },
 // January first: what a farm has to sell, and how many people come to buy
 const FIELD = [0.5, 0.5, 0.55, 0.65, 0.85, 1.05, 1.2, 1.2, 1.2, 1.1, 0.8, 0.75],
   CUSTOM = [0.92, 0.92, 0.96, 1, 1, 1.02, 1.02, 1, 1.03, 1.02, 0.98, 1.15];
-const month = w => (w.t + 2) % 12,
+const month = w => R.date(w).month,
   whole = n => Math.max(0, Math.round(n));
 
 // How many would take a pitch in this place at this due, and who they are. `pitches`: how many there are. The same sum

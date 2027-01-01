@@ -22,6 +22,7 @@ import { temper } from '../sim/owners.mjs';
 import { facts, cap, few, part, rate, whole, lasting } from './facts.mjs';
 import { low as GOODNAME, many } from './goods.mjs';
 import { MONTHS } from '../page/words.mjs';
+import { date } from '../core/time.mjs';
 import { unit } from '../page/units.mjs';
 // once: a remark nobody makes twice
 const line = (topic, say, when) => ({ topic: topic.split(' '), say, when }),
@@ -3225,7 +3226,7 @@ export function minute(w, o, name, { until, otherwise = '' } = {}) {
       ...P,
       ...(runs ? [[...o.give, ...o.ask].some(p => p.k === 'lend') ? 'The rest for the same time' : `For ${term}`] : []),
       ...(otherwise ? [otherwise] : []),
-      ...(until != null ? [`Answer by ${MONTHS[(until + 2) % 12]}`] : []),
+      ...(until != null ? [`Answer by ${MONTHS[date(w, until).month]}`] : []),
     ].join('. ') + '.'
   );
 }
@@ -3245,7 +3246,7 @@ export function docket(w, l, name) {
   });
 }
 // One line for the list of news: who, and what about. subject(w, l) is the line as it stood when the letter came
-export const subject = (w, l) => l.brief ?? w.econ.news.find(e => e.letter === l.id)?.text ?? nameOf(w, l.to);
+export const subject = (w, l) => l.brief ?? nameOf(w, l.to);
 export function brief(w, l, name) {
   const F = facts(w, l),
     g = w.firms[l.offer.give.find(p => p.k === 'works')?.works],

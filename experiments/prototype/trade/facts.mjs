@@ -5,6 +5,7 @@
 import { US, sum, last, lastRow, cash, outside, price as costs, debt, loansOf, nameOf } from './books.mjs';
 import { low as GOODNAME, many as MANY } from './goods.mjs';
 import { shillings, sterling, MONTHS } from '../page/words.mjs';
+import { date, starts } from '../core/time.mjs';
 import { tons, part, lasting } from '../page/units.mjs';
 export { part, lasting };
 import { letIn, lit, census, owed } from '../sim/index.mjs';
@@ -68,8 +69,8 @@ export function facts(w, l) {
     t = l.t,
     E = w.econ,
     H = E.history,
-    m = t => (((t + 2) % 12) + 12) % 12,
-    when = t => `${MONTHS[m(t)]} ${1904 + Math.floor((t + 2) / 12)}`,
+    m = t => date(w, t).month,
+    when = t => `${MONTHS[m(t)]} ${date(w, t).year}`,
     at = f?.place || (id === 'averill' ? 'marrable' : null),
     then = H.find(h => h.t === t - 13); // the last month in the books is t - 1, and this is a year before it
   // The districts as they stand, counted afresh: the page asks for the post before the month has gone into the history,
@@ -90,7 +91,7 @@ export function facts(w, l) {
       id,
       month: MONTHS[m(t)],
       last: MONTHS[m(t - 1)],
-      year: 1904 + Math.floor((t + 2) / 12),
+      year: date(w, t).year,
       reply: MONTHS[m(l.until)],
       term: lasting(o.months),
       at: at && w.places[at].name,
@@ -296,7 +297,7 @@ export function facts(w, l) {
     F.shabby = few(N.shabby);
   }
   if (id === 'averill') N.longfield = w.fields.longfield?.owner === id && w.fields.longfield.gone == null;
-  F.age = n => n + F.year - 1904;
+  F.age = n => n + F.year - starts(w)[0];
 
   // Between us. Letters first, then bargains
   const L = (w.trade?.letters || []).filter(x => x.to === id && x.id !== l.id && x.t < t),

@@ -22,6 +22,7 @@ import { TYPES } from '../../buildings/glsl.mjs';
 import { corners } from './fields.mjs';
 import { distantBuildings, headOf, thin, REG_STEP } from './distant.mjs';
 import { lookOf, mark as markOf } from '../record.mjs';
+import { hire } from '../core/game.mjs';
 import { letterRows } from '../kits/signs.mjs';
 // LAND: the material number that marks a pixel of ground. TABLE: rows for where things stand, 1020 to a row
 export const LAND = 0xffffff,
@@ -1844,7 +1845,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && new URL(import.meta.url).searchP
   const move = meshes => meshes.flatMap(m => [m.buf, m.mats.buffer]);
   // The light models as they were drawn up with the places, if this server has them: raising them all takes ten
   // seconds.
-  let last, file;
+  let last, file, packs;
   const fetchKept = () => (file ||= fetchFar()),
     fetchFar = async () => {
       try {
@@ -1855,8 +1856,13 @@ if (typeof WorkerGlobalScope !== 'undefined' && new URL(import.meta.url).searchP
       }
     };
   // gpu-worker.mjs sets its own onmessage when it is imported, so this one listens beside it and takes that off again.
-  addEventListener('message', async ({ data: { world, ids, roadsOnly, near, many, meanwhile } }) => {
+  addEventListener('message', async ({ data: { world, ids, roadsOnly, near, many, meanwhile, more } }) => {
+    if (more) {
+      packs = import('../raise.mjs').then(m => m.join(more));
+      return;
+    }
     try {
+      await packs;
       await import('../../buildings/gpu-worker.mjs');
       onmessage = null;
       if (ids && world) last = world;
@@ -1984,7 +1990,7 @@ class Country {
     clearTimeout(line.idle);
     line.idle = null;
     line.busy = true;
-    const w = (line.worker ||= new Worker(new URL('./town.mjs?country', import.meta.url), { type: 'module' })),
+    const w = (line.worker ||= hire(new URL('./town.mjs?country', import.meta.url))),
       over = () => {
         line.busy = false;
         this.next();

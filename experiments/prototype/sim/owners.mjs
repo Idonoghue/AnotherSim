@@ -10,8 +10,8 @@
 import * as R from '../record.mjs';
 import { clamp, sum, r2, unit, account, pay, news, nameOf, draw, free, lend, repayLoan } from './money.mjs';
 import { acre, allWorks, isLand, kitOf, listed, offered, recipe, travels } from './goods.mjs';
-import { G } from '../core/game.mjs';
-import { choose } from '../core/time.mjs';
+import { G, called } from '../core/game.mjs';
+import { choose, starts } from '../core/time.mjs';
 import { row } from '../core/looks.mjs';
 import { farms, farmName, changes, dry, poorest, turn } from './farms.mjs';
 import {
@@ -38,7 +38,7 @@ import { log2 } from '../core/sums.mjs';
 const US = 'administration',
   cap = s => s[0].toUpperCase() + s.slice(1),
   P$ = x => '£' + Math.round(x).toLocaleString('en-GB'),
-  A = s => (/^[aeiou]/.test(s) ? 'an ' : 'a ') + s,
+  A = id => (/^[aeiou]/.test(called(id)) ? 'an ' : 'a ') + called(id),
   WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'],
   few = n => WORD[Math.round(n)] || String(Math.round(n));
 
@@ -77,7 +77,7 @@ export function temper(w, id) {
     lean = TRADE[p?.kind] || {},
     t = {};
   for (const k in LEAN) t[k] = clamp(unit(w, 'temper', id, k) * 0.9 + 0.05 + (lean[k] || 0));
-  const age = (AGE[id] ?? 34 + Math.floor(30 * unit(w, 'temper', id, 'age'))) + R.date(w).year - 1904;
+  const age = (AGE[id] ?? 34 + Math.floor(30 * unit(w, 'temper', id, 'age'))) + R.date(w).year - starts(w)[0];
   if (age > 62) {
     t.restless *= 0.6;
     t.careful = clamp(t.careful + 0.1);
@@ -312,7 +312,7 @@ function options(x) {
       add('shift', 24, {
         cost: last.cost * 0.3,
         u: 0.55 + 0.9 * T.grasping - 0.7 * T.generous + 0.3 * T.restless,
-        why: `${few(idle)} people in ${at} want work and ${good} sells`,
+        why: `${few(idle)} people in ${at} want work and ${called(good)} sells`,
         text: 'put on a second shift',
         do: () => {
           f.shift = 1.2;
@@ -329,7 +329,7 @@ function options(x) {
           cost,
           u: pays(x, (old / now - 1) * 100, 0.5) + 0.5 * T.grasping + 0.3 * T.restless,
           why: `it was ${Math.round(100 - (100 * now) / old)} per cent under its usual price`,
-          text: `bought ${Math.round(cost / (now + 0.35 + way))} tonnes of ${g} ahead`,
+          text: `bought ${Math.round(cost / (now + 0.35 + way))} tonnes of ${called(g)} ahead`,
           do: () => {
             const n = cost / (now + 0.35 + way);
             gather(x, 'firm:' + f.id, cost);
@@ -736,7 +736,7 @@ function options(x) {
       add('reopen', 30, {
         cost,
         u: pays(x, ret, 0.7) + 0.8 * T.restless + 0.5 * T.building + (g.place === x.place ? 0.5 * T.rooted : 0),
-        why: `${cap(recipe(w, g.way).out)} pays again`,
+        why: `${cap(called(recipe(w, g.way).out))} pays again`,
         text: `bought ${g.name}, which had stood shut, and opened it again`,
         about: { firm: g.id },
         do: () => {
@@ -919,11 +919,11 @@ function trade(x) {
     loan = Math.max(0, all - x.spare * 0.6),
     cost = all - loan,
     who = T.age > 50 ? 'a son' : 'a brother',
-    name = `${x.p.name.replace(/ farms$/, '')} ${way}`;
+    name = `${x.p.name.replace(/ farms$/, '')} ${called(way)}`;
   return {
     cost,
     u: pays(x, y * 100, 0.7) + 0.7 * T.restless + 0.4 * T.generous + 0.3 * T.building - 0.3,
-    why: `nobody here made ${r.out}, and it was all brought in`,
+    why: `nobody here made ${called(r.out)}, and it was all brought in`,
     text: `set up ${who} in ${w.places[p].name} with ${A(YARD[way] || way)}, ${few(hands)} hands${loan > 1 ? `, borrowing ${P$(loan)} of it` : ''}`,
     about: { place: p, plot: P.q.id },
     do: () => {
@@ -1054,8 +1054,8 @@ export function pinched(w, f, costs) {
     f.dump = t;
     return tell(
       'dump',
-      `is selling ${Math.round(heap)} tonnes of ${r.out} for whatever it will fetch`,
-      `sold off ${Math.round(heap)} tonnes of ${r.out} for what it would fetch`,
+      `is selling ${Math.round(heap)} tonnes of ${called(r.out)} for whatever it will fetch`,
+      `sold off ${Math.round(heap)} tonnes of ${called(r.out)} for what it would fetch`,
       'the yard was full and the purse was not',
     );
   }
@@ -1212,7 +1212,7 @@ function shutWorks(w, C, D) {
       const was = f.name;
       f.size = r2(size);
       f.plant *= 0.5;
-      f.name = `${name}'s ${w.parties[f.owner]?.name === was || !f.name ? (recipe(w, f.way).kind === 'dig' ? 'pit' : f.way) : was}`;
+      f.name = `${name}'s ${w.parties[f.owner]?.name === was || !f.name ? (recipe(w, f.way).kind === 'dig' ? 'pit' : called(f.way)) : was}`;
       begin(w, f, id, w.parties[id].cash - shutPrice(f) - 1);
       f.pay = 0.92;
       f.plan = 0.8;
@@ -1281,7 +1281,7 @@ function shutWorks(w, C, D) {
           plant,
           stock: {},
           asked: null,
-          name: `${w.places[f.place].name} ${best.way}`,
+          name: `${w.places[f.place].name} ${called(best.way)}`,
           local: false,
         });
         delete f.seam;
@@ -1296,7 +1296,7 @@ function shutWorks(w, C, D) {
           other: cost * 0.6,
           pace: Math.max(8, (cost * 0.3) / E.wage / 10),
           need,
-          what: `a ${best.way} in the old ${was} works`,
+          what: `a ${called(best.way)} in the old ${was} works`,
         });
         news(
           w,
@@ -1377,7 +1377,7 @@ export function fortunes(w, C, D) {
       }
     }
   // After a bad harvest the tenant on the worst land in the region may give up
-  if ((t + 2) % 12 === 9 && E.harvest < 0.9) {
+  if (R.date(w).month === 9 && E.harvest < 0.9) {
     const worst = Object.values(w.firms)
       .filter(f => f.open && isLand(f.way) && w.parties[f.owner] && f.owner !== US && (f.lostAt ?? -99) < t - 48)
       .map(f => ({ f, q: poorest(w, f.place) }))

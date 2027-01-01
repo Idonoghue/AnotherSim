@@ -6,7 +6,7 @@
 // It never writes to the record. desk.mjs asks it for terms and prices, and main.mjs calls draw() once a time the lines
 // over the picture are drawn.
 import { askOf, remember } from '../../sim/acts.mjs';
-import { G } from '../../core/game.mjs';
+import { G, hire } from '../../core/game.mjs';
 import { row } from '../../core/looks.mjs';
 import { esc, pounds, count, middle, kitName, owner, when, US } from '../words.mjs';
 import { acres } from '../units.mjs';
@@ -80,7 +80,7 @@ export class Proposals {
   }
   send(job, o) {
     if (!this.staff) {
-      this.staff = new Worker(new URL('./work.mjs', import.meta.url), { type: 'module' });
+      this.staff = hire(new URL('./work.mjs', import.meta.url));
       this.staff.onmessage = ({ data: d }) => {
         const q = this.wait.get(d.n);
         this.wait.delete(d.n);

@@ -42,6 +42,7 @@ export const TESTS = [
     ['world/test-extend.mjs', `only=${k}`],
     k === 'money' ? [] : ['-rules'],
   ]),
+  ['older', 'sums', 5, ['sim/older-check.mjs'], ['sim/older.json.br']],
   ['trade', 'sums', 12, ['trade/check.mjs'], []],
   ['join', 'sums', 5, ['life/check-join.mjs'], []],
   ['flat', 'sums', 12, ['kits/flat-check.mjs'], []],
@@ -75,6 +76,7 @@ export const TESTS = [
 
   ['back', 'card', 8, ['page/test-back.mjs'], PAGE],
   ['days', 'card', 15, ['page/test-days.mjs'], [...PAGE, 'page/words.mjs', 'view/']],
+  ['lent', 'card', 20, ['page/test-lent.mjs'], [...PAGE, 'core/', 'kits/index.mjs!', 'raise.mjs!', 'view/work.mjs!']],
   [
     'act',
     'card',

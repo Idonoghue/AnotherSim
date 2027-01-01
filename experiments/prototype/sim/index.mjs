@@ -11,6 +11,8 @@ import { fortunes, pinched, finish, yieldOf, startMoney, promised, temper } from
 import { settling } from './settling.mjs';
 import { mended, NEW_KEEPER, renewal } from './renewal.mjs';
 import { OVER, muster, allot, skilled, train } from './builders.mjs';
+import { FORMAT } from '../core/save.mjs';
+import { upTo } from './older.mjs';
 import {
   clamp,
   sum,
@@ -109,8 +111,8 @@ const MONTHS = [
     'November',
     'December',
   ],
-  season = t => (t + 2) % 12,
-  winter = t => [10, 11, 0, 1, 2].includes(season(t)),
+  season = (w, t) => R.date(w, t).month,
+  winter = w => [10, 11, 0, 1, 2].includes(season(w)),
   people = n => Math.round(n),
   cap = s => s[0].toUpperCase() + s.slice(1),
   pounds = x => '£' + Math.round(x).toLocaleString('en-GB');
@@ -163,7 +165,7 @@ const horses = (w, p) => {
 export function ways(w) {
   const ids = Object.keys(w.places),
     D = {},
-    wet = [10, 11, 0, 1].includes(season(w.t));
+    wet = [10, 11, 0, 1].includes(season(w));
   for (const a of ids) {
     D[a] = {};
     for (const b of ids) D[a][b] = { c: a === b ? 0 : 1e9, km: a === b ? 0 : 1e9, via: [] };
@@ -189,11 +191,19 @@ export function ways(w) {
 
 // ---- The world Outside: prices wander, trends differ by region seed, slumps come when they come
 // -----------------------------
+// How many Septembers there have been since the game began: every harvest has dice of its own
+const harvests = w => {
+  const of = t => {
+    const { year, month } = R.date(w, t);
+    return month < 8 ? year : year + 1;
+  };
+  return of(w.t) - of(0);
+};
 function outside(w) {
   const E = w.econ,
     t = w.t,
     S = E.slump,
-    y = Math.floor((t + 6) / 12);
+    y = harvests(w);
   if (S.left > 0) {
     if (--S.left === 0) news(w, 'Trade Outside is picking up again');
   } else if (unit(w, t, 'slump') < 0.009) {
@@ -221,7 +231,7 @@ function outside(w) {
   }
   E.elsewhere = 4.28 * (1 - 0.25 * S.now);
   E.harvest = clamp(1 + 0.12 * bell(w, 'harvest', y), 0.65, 1.28);
-  if (season(t) === 8 && Math.abs(E.harvest - 1) > 0.12)
+  if (season(w) === 8 && Math.abs(E.harvest - 1) > 0.12)
     news(
       w,
       `The harvest was ${E.harvest < 1 ? 'poor' : 'good'}: ${Math.round(E.harvest * 100)} per cent of a usual one`,
@@ -713,7 +723,8 @@ export function start(w) {
   copyDebts(w);
   busy(w);
   E.builders = muster(w);
-  ready(w);
+  remember(w); // whoever was put there before the first day
+  ready(w, FORMAT);
   return w;
 }
 const blank = () => ({ sales: 0, sold: 0, goods: 0, wages: 0, upkeep: 0, rates: 0, interest: 0, hands: 0 });
@@ -896,7 +907,6 @@ export function month(w, opts = {}) {
           r.at = n;
         },
       });
-  if (!still) E.builders ??= muster(w);
   const G = still ? new Map() : allot(w);
   for (const [s, g] of G) {
     s.at = 0;
@@ -1031,7 +1041,7 @@ export function month(w, opts = {}) {
       loaf -= n / 0.75;
     }
     add('grain', loaf * 0.75 * 1.38);
-    add('coal', C[p].people * (winter(t) ? 0.11 : 0.06));
+    add('coal', C[p].people * (winter(w) ? 0.11 : 0.06));
     for (const g of basket()) add(g, (bought(w, g) / 12) * heads * ease);
     for (const g of nearby()) if (here(g)) add(g, (bought(w, g) / 12) * heads * ease);
     const cost = sum(L.map(([g, q]) => q * P[g])),
@@ -1131,7 +1141,7 @@ export function month(w, opts = {}) {
   // A road wears with the weather and with what goes over it, and road men put back a part of what is wrong each month.
   // At the usual spending it settles at fair; with nobody mending it is mud in about five years
   const mending = clamp(B.roads / E.roadsNeed, 0, 3) * E.crew.roads,
-    wetter = [10, 11, 0, 1, 2].includes(season(t)) ? 1.6 : 0.6;
+    wetter = winter(w) ? 1.6 : 0.6;
   for (const l of Object.values(w.roads))
     if (l.mode !== 'rail') {
       const back = 0.04 * mending * (l.wear || 0);
@@ -1582,7 +1592,7 @@ function decide(w, f, X) {
           ? 'It had no money left'
           : `It had lost money for ${f.lean} months`,
     );
-  if (season(t) === 2 && t > 2) {
+  if (season(w) === 2 && t > 2) {
     const keep = costs * 5 + promised(w, me);
     let spare = f.cash - keep;
     for (const [who, part] of Object.entries(f.partners || {}))
@@ -1705,7 +1715,7 @@ function owners(w, go, X, C, still) {
       Math.min(free1 * 0.5, p.inc * 0.6 + free1 * 0.004) + more;
     if (x > 0.5) spendAt(w, go, X, at, p.id, x);
     if (!still && owes > more) draw(w, p.id, more);
-    if (p.id === 'landlords' && !still && season(w.t) === 11 && free1 + owes > 14000) {
+    if (p.id === 'landlords' && !still && season(w) === 11 && free1 + owes > 14000) {
       const y = (free1 + owes - 14000) * 0.3;
       draw(w, p.id, Math.max(0, y - p.cash));
       pay(w, p.id, 'outside', y, 'drawn by landlords who live elsewhere');
@@ -1776,7 +1786,7 @@ function sites(w, G) {
           ...(s.firm ? { firm: s.firm } : {}),
           ...(s.name ? { name: s.name } : {}),
           ...(s.own ? { own: true } : {}),
-          ...(s.made ? { made: s.made } : s.style ? { style: s.style } : {}),
+          made: s.made,
           state: { empty: s.homes ? 0.1 : 0, settled: 0 },
         },
         `${nameOf(w, s.payer)} had it built for ${pounds(s.paid)}`,
@@ -2058,7 +2068,7 @@ function moving(w, C, D) {
         if (
           y > 7 &&
           !E.still &&
-          season(t) === 4 &&
+          season(w) === 4 &&
           b.owner !== 'administration' &&
           unit(w, t, b.id, 'down') < 0.5 &&
           pay(w, b.owner, 'home:' + p, 8, 'pulling down') > 7
@@ -2121,7 +2131,7 @@ function moving(w, C, D) {
           news(
             w,
             L.length > 1
-              ? `${count(L.length)} shops in ${w.places[p].name} have ${say} since ${MONTHS[season(t - 5)]}`
+              ? `${count(L.length)} shops in ${w.places[p].name} have ${say} since ${MONTHS[season(w, t - 5)]}`
               : `${kind(b)} in ${w.places[p].name} has ${say}`,
             { ...where(b), buildings: L },
           );
@@ -2160,13 +2170,16 @@ export function bare(w) {
     );
   return m.list;
 }
-// Measures every free plot for every kind of house, which takes a tenth of a second or two. start() does it, and a page
-// that opens a saved game should call it while it is still opening. Otherwise it falls in the first month
+// Brings an older save up to today (older.mjs; format is the number it came with), and measures every free plot for
+// every kind of house, which takes a tenth of a second or two. start() does it, and a page that opens a saved game
+// should
+// call it while it is still opening. Otherwise it falls in the first month
 const readied = new WeakSet();
-// A game saved before looks were written down gets them here too
-export function ready(w) {
+export function ready(w, format) {
   readied.add(w);
-  remember(w);
+  upTo(w, format);
+  // Goods of a mod that is new to this game
+  for (const g of allGoods()) w.econ.world[g] ??= listed(w, g);
   for (const p of bare(w)) for (const k of [...toLet(), 'shop']) homesOn(w, p, k);
 }
 const measured = new WeakMap(); // only a memory: never saved, and forgetting it changes nothing

@@ -9,6 +9,7 @@ import { mix, hashOf } from './roads.mjs';
 import { DRESS } from './models.mjs';
 import { STEPS } from './building.mjs';
 import { mark, slice } from './bench.mjs';
+import { date } from '../core/time.mjs';
 const FALL = 75,
   clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x); // FALL: seconds of running time a house takes to come down
 
@@ -89,7 +90,7 @@ export class Sites {
   }
   // What a site will be when it is done, as the record will have it.
   house(id, s) {
-    const y = 1904 + Math.floor((this.life.world.t + 2) / 12);
+    const y = date(this.life.world).year;
     return {
       id,
       plot: s.plot,

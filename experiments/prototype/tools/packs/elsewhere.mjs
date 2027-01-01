@@ -76,12 +76,8 @@ const swap = (a, b) => text => {
 const bump = (L, x, y) =>
   `(${(L || []).map(([u, v, h, a, b]) => `${h} * exp(-(((${x} - ${u}) / ${a}) ** 2) - ((${y} - ${v}) / ${b}) ** 2)`).join(' + ') || 0})`;
 const CUTS = {
-  'record.mjs': [
-    swap(
-      '1904 + Math.floor((w.t + 2) / 12), month: (w.t + 2) % 12',
-      `${year} + Math.floor((w.t + ${month - 1}) / 12), month: (w.t + ${month - 1}) % 12`,
-    ),
-  ],
+  // While it is being made the region has no first day of its own yet
+  'core/time.mjs': [swap('w.starts ?? [1904, 3]', `w.starts ?? [${year}, ${month}]`)],
   'world/roads.mjs': [() => `export const ROUTES = ${ROUTES || '{}'};`],
   'world/route.mjs': [
     set('order', J(roads)),

@@ -1,89 +1,152 @@
-// A saved game and its packs: contracts/save.d.ts. A trial for step 3.
-//   keep(world, game, { scenario, commands }) -> a save
-//   reopen(save, packs) -> { world, game, told }       packs: what this player has switched on, base game first
-import { load, full } from './packs.mjs';
+// A saved game: contracts/save.d.ts. One line of JSON, with the seed and the month at its head, so that whoever only
+// wants to know how far a game has got reads no further (page/serve.mjs):
+//   { seed, t, format, scenario, packs, lent, world }
+//   write(world) -> text                  with the packs it is being played with (core/game.mjs)
+//   open(text) -> save                    an Error says in words for the player why it can't be opened
+//   reopen(save, game) -> { game, told }  the game to go on with: what the player has switched on, and what the save
+//                                         lends of a mod that isn't there. told: { kind, pack, text } for the player
+// format is a number that goes up whenever the world changes its shape. What an older world lacks is made good step by
+// step in sim/older.mjs. Before the 1st of January 2027 a save was the bare world, without a number.
+//
+// What a save lends. Every entry of a mod that the world names anywhere, and what those name in turn: a trade its goods
+// and its kit. Nobody keeps a list of the places where a world names things: the name of a mod's entry has a colon
+// (cider:press), and whatever looks like one and is one is taken along. Only data. What the mod did with code is
+// missing
+// until it is back. A kit that has one of our drawings keeps it (lent.drawings); another looks like the plainest of its
+// size.
+import { G } from './game.mjs';
+import { DATA } from './shapes.mjs';
+import { check } from '../record.mjs';
 
-// Where the world names goods, trades and kits: [registry, every place it stands]. As [table, field] or as a table of
-// amounts by good
-const USED = {
-  trades: w => Object.values(w.firms).map(f => [f, 'way']),
-  land: w => Object.values(w.firms).map(f => [f, 'way']),
-  kits: w => [...Object.values(w.buildings), ...(w.econ.sites || []).filter(s => s.kit)].map(b => [b, 'kit']),
-};
-const AMOUNTS = w => [
-  w.econ.world,
-  ...['prices', 'made', 'used', 'stock'].flatMap(k => Object.values(w.econ[k] || {})),
-  ...Object.values(w.firms).flatMap(f => [f.stock, f.use]),
-];
-const strange = id => typeof id === 'string' && id.includes(':');
-
-/** @param {any} world @param {any} game @param {{ scenario?: string, commands?: any[] }} [of] */
-export function keep(world, game, { scenario, commands = [] } = {}) {
-  const lent = {},
-    lend = (kind, id) => {
-      const e = game[kind][id];
-      if (!e || !strange(id) || lent[kind]?.[id]) return;
-      (lent[kind] ??= {})[id] = e;
-      if (kind === 'trades' || kind === 'land') {
-        for (const g of [e.makes, e.gives, ...Object.keys(e.uses || {}), ...Object.keys(e.also || {})])
-          lend('goods', g);
-        lend('kits', e.kit);
-      }
-    };
-  for (const [kind, at] of Object.entries(USED)) for (const [o, k] of at(world)) lend(kind, o[k]);
-  for (const T of AMOUNTS(world)) for (const g in T || {}) lend('goods', g);
-  return { format: 2, scenario, packs: game.packs, world, commands, lent };
+export const FORMAT = 7;
+export const write = (w, game = G) =>
+  JSON.stringify({
+    ...{ seed: w.seed, t: w.t, format: FORMAT, scenario: game.scenario },
+    ...{ packs: game.packs.map(({ id, name, version }) => ({ id, name, version })), lent: lend(w, game), world: w },
+  });
+export function open(text) {
+  const x = JSON.parse(text),
+    world = x?.world ?? x;
+  if (!world?.places || !world.econ?.at) throw Error('it is not a game');
+  if (x.format > FORMAT) throw Error('a newer version of the game saved it');
+  const [bad] = check(world);
+  if (bad) throw Error(bad);
+  return { packs: [], lent: {}, ...(x.world ? x : {}), world };
 }
 
-export function reopen(save, packs) {
-  const told = [],
-    here = new Map(packs.map(p => [p.manifest.id, p])),
-    world = structuredClone(save.world),
-    list = [...packs];
-  for (const p of save.packs)
-    if (!here.has(p.id)) {
-      // What the save lends of it stands in as a pack without code
-      const of = kind =>
-        Object.fromEntries(
-          Object.entries(save.lent[kind] || {})
-            .filter(([id]) => id.startsWith(p.id + ':'))
-            .map(([id, e]) => [id.slice(p.id.length + 1), e]),
-        );
-      list.push({
-        lent: true,
-        manifest: {
-          ...p,
-          needs: { base: save.packs[0].version.split('.')[0] },
-          ...Object.fromEntries(['goods', 'land', 'trades', 'kits'].map(k => [k, of(k)])),
-        },
+// What only opens a region, or happens by itself, is no part of a world that is under way
+const LENDS = DATA.filter(k => !['events', 'regions', 'scenarios'].includes(k));
+const packOf = id => id.split(':')[0];
+// Every name in x that stands for an entry of a mod: as a word of its own, or as what something is kept by
+function named(x, seen) {
+  if (typeof x === 'string') seen(x);
+  else if (x && typeof x === 'object')
+    for (const k in x) {
+      if (!Array.isArray(x)) seen(k);
+      named(x[k], seen);
+    }
+}
+export function lend(w, game = G) {
+  const lent = {};
+  if (game.packs.length < 2) return lent;
+  const used = new Set(),
+    look = x =>
+      named(x, id => {
+        if (!id.includes(':') || used.has(id)) return;
+        const at = LENDS.filter(k => game[k]?.[id]);
+        if (!at.length) return;
+        used.add(id);
+        for (const k of at) look(game[k][id]);
       });
-      told.push({
-        kind: 'missing',
-        pack: p.id,
-        text: `${p.name} isn't here. What stands of it stays and works on, but looks plain`,
-      });
-    } else if (here.get(p.id).manifest.version !== p.version)
-      told.push({
-        kind: 'note',
-        pack: p.id,
-        text: `${p.name} was ${p.version} when this game was saved and is ${here.get(p.id).manifest.version} now`,
-      });
-  for (const p of packs)
-    if (!save.packs.some(q => q.id === p.manifest.id))
-      told.push({ kind: 'note', pack: p.manifest.id, text: `${p.manifest.name} is new to this game` });
-  // Entries that go by another name now
-  const now = {};
-  for (const p of packs)
-    for (const [a, b] of Object.entries(p.manifest.renamed || {})) now[full(p.manifest.id, a)] = full(p.manifest.id, b);
-  if (Object.keys(now).length) {
-    for (const at of Object.values(USED)) for (const [o, k] of at(world)) o[k] = now[o[k]] ?? o[k];
-    for (const T of AMOUNTS(world))
-      for (const g in T || {})
-        if (now[g]) {
-          T[now[g]] = T[g];
-          delete T[g];
-        }
+  look(w);
+  // In the order of the registries, for whoever chooses goes through them in order
+  for (const k of LENDS)
+    for (const id in game[k] ?? {}) if (id.includes(':') && used.has(id)) (lent[k] ??= {})[id] = game[k][id];
+  for (const id in lent.kits ?? {})
+    if (game.drawn[id] && !game.drawn[id].includes(':') && !game.plain?.[id])
+      (lent.drawings ??= {})[id] = game.drawn[id];
+  // A style that a mod has put on somebody else's kit, if a house here has it
+  for (const b of [...Object.values(w.buildings), ...w.econ.sites]) {
+    const look = b.made?.whole.look;
+    if (!look || !game.changed[`kits/${b.kit}.styles.${look}`]) continue;
+    const e = ((lent.kits ??= {})[b.kit] ??= { styles: {} });
+    e.styles[look] ??= game.kits[b.kit].styles[look];
   }
-  const game = load(list, { scenario: save.scenario });
-  return { world, game, told: [...told, ...game.told] };
+  return lent;
+}
+
+export function reopen(save, game) {
+  const told = [],
+    here = new Map(game.packs.map(p => [p.id, p])),
+    tell = (kind, pack, text) => told.push({ kind, pack, text }),
+    missing = save.packs.filter(p => !here.has(p.id));
+  for (const p of save.packs) {
+    const is = here.get(p.id)?.version ?? p.version;
+    if (is !== p.version) tell('note', p.id, `${p.name} was ${p.version} when this game was saved and is ${is} now`);
+  }
+  // A game from before packs were written down was played with the base game alone
+  const was = new Set(save.packs.map(p => p.id));
+  for (const p of game.packs) if (p.id !== 'base' && !was.has(p.id)) tell('new', p.id, `${p.name} is new to this game`);
+
+  rename(save, game.renamed);
+  const out = { ...game, packs: [...game.packs, ...missing], from: { ...game.from }, drawn: { ...game.drawn } },
+    changed = { ...game.changed },
+    plain = { ...game.plain };
+  const { drawings = {}, ...lent } = save.lent;
+  for (const [kind, T] of Object.entries(lent)) {
+    out[kind] = { ...out[kind] };
+    for (const [id, e] of Object.entries(T)) {
+      const has = game[kind]?.[id];
+      if (!has) {
+        out[kind][id] = e;
+        out.from[`${kind}/${id}`] = packOf(id);
+        if (!missing.some(p => p.id === packOf(id)) && here.has(packOf(id)))
+          tell('note', packOf(id), `${here.get(packOf(id)).name} has no ${id.split(':').at(-1)} any more`);
+        if (kind === 'kits') out.drawn[id] = drawings[id] ?? (plain[id] = plainest(game, e));
+      } else if (kind === 'kits')
+        // Somebody else's kit with a style that isn't there any more
+        for (const [name, q] of Object.entries(e.styles ?? {}))
+          if (!has.styles?.[name]) {
+            out.kits[id] = { ...out.kits[id], styles: { ...out.kits[id].styles, [name]: q } };
+            changed[`kits/${id}.styles.${name}`] = [{ by: null, is: q }];
+          }
+    }
+  }
+  for (const p of missing) {
+    const bare = Object.keys(plain).some(id => packOf(id) === p.id);
+    tell(
+      'missing',
+      p.id,
+      `The mod ${p.name} isn't here. What it has brought stays and goes on${bare ? ', but its buildings look plain' : ''}`,
+    );
+  }
+  return { game: { ...out, changed, plain }, told };
+}
+// For the kit of a mod that isn't here: the kit of our own for the same use that comes nearest in size
+function plainest(game, card) {
+  const area = e => e.size[0] * e.size[1],
+    use = e => e.for ?? 'works',
+    off = k => Math.abs(area(game.kits[k]) - area(card)),
+    ours = Object.keys(game.kits).filter(k => !k.includes(':') && !game.kits[k].whole),
+    same = ours.filter(k => String(use(game.kits[k])) === String(use(card)));
+  return (same.length ? same : ours).sort((a, b) => off(a) - off(b))[0];
+}
+// Entries that go by another name now: { 'cider:press': 'cider:cider mill' }
+function rename(save, now) {
+  if (!now || !Object.keys(now).length) return;
+  const go = x => {
+    for (const k in x) {
+      const v = x[k];
+      if (typeof v === 'string') {
+        if (now[v]) x[k] = now[v];
+      } else if (v && typeof v === 'object') go(v);
+      if (now[k] && !Array.isArray(x)) {
+        x[now[k]] = x[k];
+        delete x[k];
+      }
+    }
+  };
+  go(save.world);
+  for (const T of Object.values(save.lent)) for (const id in T) if (now[id]) delete T[id];
+  go(save.lent);
 }

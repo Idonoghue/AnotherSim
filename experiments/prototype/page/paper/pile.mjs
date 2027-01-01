@@ -3,7 +3,7 @@
 // Whatever is answered, lapsed or read goes to the file in the drawer of letters (index.mjs, inbox). A notice counts as
 // read once it is pressed, or once it has lain open to be read for as long as reading takes: then it goes when the
 // month turns, so that nothing moves in a pause.
-import { esc, when, MONTHS } from '../words.mjs';
+import { dateAt, esc, when, MONTHS } from '../words.mjs';
 import { unread, seen } from '../../trade/gazette.mjs';
 import { nameOf } from '../../trade/books.mjs';
 import { subject } from '../../trade/letters.mjs';
@@ -17,7 +17,7 @@ let shown = [],
 const looked = new Map(),
   key = e => e.from || e;
 export const isNew = l => l.read == null && !l.desk,
-  by = l => `Answer by ${MONTHS[(l.until + 2) % 12]}`;
+  by = l => `Answer by ${MONTHS[dateAt(l.until).month]}`;
 
 // line(e, more): one notice as main.mjs writes it
 export function pile(w, line) {

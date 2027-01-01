@@ -3,6 +3,7 @@
 import { readPack } from '../../buildings/town-data.mjs';
 import { packMesh } from '../../buildings/gpu-worker.mjs';
 import { TYPES } from '../../buildings/glsl.mjs';
+import { hire as worker } from '../core/game.mjs';
 import { pairs } from './pairs.mjs';
 const LEAF = TYPES.indexOf('leaf'),
   ground = new Map(); // place -> height(x, y)
@@ -275,6 +276,11 @@ if (typeof WorkerGlobalScope !== 'undefined')
       ground.set(q.place, field(q.lie));
       return;
     }
+    if (q.more) {
+      // Other packs than the base game: whatever is raised after this has them
+      kit = tools().then(t => (t[0].join(q.more), t));
+      return;
+    }
     if (q.k === 'tools') {
       tools();
       return;
@@ -311,11 +317,7 @@ export function crew() {
     c.knows.add(place);
   };
   const hire = () => {
-    const c = {
-      w: new Worker(new URL('./work.mjs', import.meta.url), { type: 'module' }),
-      wait: new Map(),
-      knows: new Set(),
-    };
+    const c = { w: worker(new URL('./work.mjs', import.meta.url)), wait: new Map(), knows: new Set() };
     c.w.onerror = e => {
       const left = [...c.wait.values()];
       c.wait.clear();

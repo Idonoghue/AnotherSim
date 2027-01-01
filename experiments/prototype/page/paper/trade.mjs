@@ -282,7 +282,7 @@ function drawing(x, P, f, w, h, r) {
     cut(x, [Q.x0, Q.Y(v)], [Q.x1, Q.Y(v)], r, e ? 1.1 : 0.6);
   }
   x.globalAlpha = 0.4;
-  for (let i = 0; i < n; i++) if ((f.t0 + i + 2) % 12 === 0) cut(x, [Q.X(i), Q.y0], [Q.X(i), Q.y1], r, 0.7);
+  for (let i = 0; i < n; i++) if ((i - f.jan) % 12 === 0) cut(x, [Q.X(i), Q.y0], [Q.X(i), Q.y1], r, 0.7);
   x.globalAlpha = 0.9;
   for (const u of [Q.x0, Q.x1]) cut(x, [u, Q.y0], [u, Q.y1], r, 1.1);
   x.globalAlpha = 1;
