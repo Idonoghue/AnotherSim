@@ -52,7 +52,8 @@ const copy = x => JSON.parse(JSON.stringify(x)),
 
 console.log('Terms');
 {
-  const w = on(fresh(), 3),
+  // Heads learn a little every month, and here it has to be .5 to the last decimal
+  const w = sit(on(fresh(), 3), 0.5),
     bare = copy(w);
   delete bare.departments;
   const asks = [300, 2000, 5000, 9000, 40000].flatMap(amount => [60, 240, 480].map(months => ({ amount, months })));
@@ -264,7 +265,8 @@ console.log('Ten years');
         on(w, 1, builds);
         least = Math.min(least, cash(w));
       }
-      return { w, least, debt: Math.round(owed(w, US)), done: w.departments.done };
+      // What is owed, less what is in hand to pay it with
+      return { w, least, debt: Math.round(owed(w, US) - cash(w)), done: w.departments.done };
     },
     bold = years(0.6, { daring: 0.9 }),
     thrifty = years(0.6, { daring: -0.9 }),
