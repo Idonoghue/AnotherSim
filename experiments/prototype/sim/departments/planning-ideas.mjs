@@ -173,18 +173,15 @@ const locked = (x, k, place) => (x.N[k]?.[place]?.until ?? x.N[k]?.[place]?.t ??
 
 // ---- What they think of it
 const borrows = x => x.me.setting('borrow') !== 'hand' && x.me.leans.daring > -0.35 && !((x.N.noLoan ?? -1) > x.w.t);
-// What they would still want in hand if all goes as it is quoted. Less than they would like, and never nothing
-const least = x => clamp(0.6 * x.want, 0.5, 3) * x.month;
 // Sound with what we have, or else with a loan. { v, loan? } What it costs is no guess: there is a quote for it, and
 // the money has to be there to the last month. What will come of it is the head's own opinion
 function judge(x, o) {
   const { me, B } = x,
     about = { key: o.key, cost: o.cost, brings: o.brings, after: o.after, worth: o.worth },
-    spare = B.income - B.outgo - B.service,
     others = sum(
       x.N.plans.filter(p => p.key !== o.key && p.state !== 'waiting').map(p => p.cost - (p.loan?.amount ?? 0)),
     ),
-    lacks = o.cost + others + B.left + least(x) - B.cash - Math.min(0, spare * o.after);
+    lacks = o.cost + others + B.left + x.least - B.cash - Math.min(0, x.spare * o.after);
   const v = me.sound(about);
   if (v.why === 'poor' || (v.ok && lacks <= 0)) return { v };
   const short = { v: { ...v, ok: false, why: v.ok ? 'bare' : v.why } };

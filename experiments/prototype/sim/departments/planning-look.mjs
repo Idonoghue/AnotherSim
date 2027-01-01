@@ -46,14 +46,23 @@ export function look(w, me) {
       heed: keep === p ? 2.5 : 1,
     };
   }
+  const outgo = Math.max(1, B.outgo + B.service),
+    want = clamp(3 - 2.5 * me.leans.daring, 0.5, 5.5),
+    spare = B.income - B.outgo - B.service,
+    // The clerks are paid before the rates come in, and everybody knows that. Who knows little cuts it finer
+    least = Math.max((0.65 + 0.9 * Math.min(0.5, me.able)) * B.outgo, clamp(0.6 * want, 0.5, 3) * outgo);
   let D, later, plots;
   return {
     ...{ w, me, E, N, B, at, keep },
-    put: (act, args, about) => put(w, me, act, args, about),
-    month: Math.max(1, B.outgo + B.service),
+    put(act, args, about) {
+      return put(this, act, args, about);
+    },
+    month: outgo,
+    spare,
     steady: me.brief?.aim === 'steady',
-    // Months of all that we pay that this head wants to have left at the worst
-    want: clamp(3 - 2.5 * me.leans.daring, 0.5, 5.5),
+    // Months of all that we pay that this head wants to have left at the worst. least: pounds, below which nothing is
+    // begun at all, and free: what may still be spent this month, above that
+    ...{ want, least, free: B.cash - B.left - least + 6 * Math.max(0, spare) },
     get D() {
       return (D ??= ways(w));
     },
@@ -66,9 +75,25 @@ export function look(w, me) {
   };
 }
 
-// As me.put. What nobody signed isn't laid before them again at once: it waits for ten months, unless they have signed
+const SPENDS = new Set([
+  'build',
+  'layOut',
+  'buyLand',
+  'lend',
+  'give',
+  'relief',
+  'reopen',
+  'buyWorks',
+  'invite',
+  'admit',
+]);
+// As me.put, and nobody begins what there is no money for. What nobody signed isn't laid before them again at once: it
+// waits for ten months, unless they have signed
 // the same kind of thing since
-function put(w, me, act, args, about) {
+function put(x, act, args, about) {
+  const { w, me } = x,
+    pays = SPENDS.has(act) ? (about.cost ?? 0) : 0;
+  if (pays > 0 && pays > x.free) return { ok: false, why: 'there is not the money for it' };
   const key = about.key ?? keyOf(act, args),
     asked = (me.notes.asked ??= {});
   for (const k in asked) if (asked[k] <= w.t) delete asked[k];
@@ -76,6 +101,7 @@ function put(w, me, act, args, about) {
     return { ok: false, why: 'it was laid before them not long ago' };
   const r = me.put(act, args, about);
   if (r.asked) asked[key] = w.t + LAPSED;
+  if (r.done) x.free -= pays;
   return r;
 }
 // The same region with the prices that will be usual in four years. Only for asking what a works would earn in it
