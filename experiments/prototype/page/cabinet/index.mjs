@@ -2,11 +2,11 @@
 // what was done in our name. docs/design/36-departments.md, "Where you see it".
 //   const c = new Cabinet(desk)      made by desk.mjs, which shows c.page() when its sheet is 'cabinet'
 //   c.open(at)                       '' all of them, 'finance' one, 'done' the day book, 'p12' a proposal
+//   c.next()                         the proposal that asks for attention, or nothing
 //   c.press(button)                  whatever has data-cab, on these papers and on any other sheet (who.mjs)
 //   c.changed(input)                 a limit, or how many clerks
 //   c.fit(root), c.dressed(root)     once the html is in the page, before it gets its paper, and after
 //   slip(w)                          the proposal that asks for attention, for the pile at the left
-//   game.cabinet.intends             what is pencilled on the map (plans.mjs)
 // It reads the world and changes it only through the door: sign, refuse, leaveTo, brief, size. What a sheet looks like
 // is in cabinet.css, its paper in stocks.mjs, its words in words.mjs.
 import { act as through } from '../../core/door.mjs';
@@ -76,6 +76,11 @@ export class Cabinet {
   }
   dressed(root) {
     draw(root, this.w, this.proposal);
+    // Whoever has no mouse begins at the sheet that has just come out
+    const e = root.querySelector('.cab, .daybook');
+    if (!e || root.contains(document.activeElement)) return;
+    e.tabIndex = -1;
+    e.focus({ preventScroll: true });
   }
   // Before the paper is cut: a sheet that would go under the desk's edge is written a little smaller
   fit(root) {
@@ -91,7 +96,8 @@ export class Cabinet {
   again() {
     const d = this.desk,
       a = document.activeElement,
-      key = e => e && e.dataset.cab + JSON.stringify({ ...e.dataset, paper: 0, laid: 0, want: 0, written: 0, wantInk: 0 }),
+      key = e =>
+        e && e.dataset.cab + JSON.stringify({ ...e.dataset, paper: 0, laid: 0, want: 0, written: 0, wantInk: 0 }),
       was = a?.dataset?.cab && key(a),
       big = a?.closest?.('.big');
     d.paperwork(true);
@@ -105,7 +111,8 @@ export class Cabinet {
   }
   changed(i) {
     const d = i.dataset ?? {};
-    if (d.limit) this.act('leaveTo', { dept: setting(this.w, d.limit).dept, act: d.limit, set: { set: 'run', upTo: +i.value } });
+    if (d.limit)
+      this.act('leaveTo', { dept: setting(this.w, d.limit).dept, act: d.limit, set: { set: 'run', upTo: +i.value } });
     else if (d.size) this.act('size', { dept: d.size, want: +i.value });
     else if (d.upto !== undefined) this.upTo = +i.value;
     else return;
@@ -125,7 +132,8 @@ export class Cabinet {
       },
       // As its department again
       rule: () => {
-        for (const a of acts) if (setting(this.w, a).own) this.act('leaveTo', { dept: setting(this.w, a).dept, act: a, set: null });
+        for (const a of acts)
+          if (setting(this.w, a).own) this.act('leaveTo', { dept: setting(this.w, a).dept, act: a, set: null });
         this.limiting = null;
         this.again();
       },
@@ -164,10 +172,18 @@ export class Cabinet {
         this.upTo ??= amount && handed(p).some(sums) ? first(amount) : null;
         this.again();
       },
+      handback: () => {
+        this.act('handBack', { key: d.key });
+        this.again();
+      },
       change: () => this.proposal && change(this.desk, this.proposal),
       refuse: () => this.decide(false),
       sign: () => this.decide(true),
     })[d.cab]?.();
+  }
+  next() {
+    const p = asks(this.w)[0];
+    if (p) this.to(p.id);
   }
   to(at) {
     this.desk.open('cabinet', at);

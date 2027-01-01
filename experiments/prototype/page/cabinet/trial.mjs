@@ -1,4 +1,5 @@
-// FOR THE PAGE TEST ONLY (page/test-cabinet.mjs). Departments that make things up, so that their papers can be looked at
+// FOR THE PAGE TEST ONLY (page/test-cabinet.mjs). Departments that make things up, so that their papers can be looked
+// at
 // before the real ones think of anything. The game never loads this.
 //   trial(w)     gives each head a working life, and each department something to do by the month from now on
 //   lay(w)       lays proposals before us now: a loan, a road, a house, and a project that Finance is against
@@ -20,20 +21,35 @@ const LIFE = {
 };
 const plot = (w, place, n = 0) =>
   R.plotsIn(w, place).filter(
-    p =>
-      !p.building && !p.rough && !p.held && p.owner === US && quote(w, 'build', { plot: p.id, kit: 'cottage' }).ok,
+    p => !p.building && !p.rough && !p.held && p.owner === US && quote(w, 'build', { plot: p.id, kit: 'cottage' }).ok,
   )[n]?.id;
 
 const MONTHS = {
   planning: {
-    1: w => ['build', { plot: plot(w, 'holm'), kit: 'cottage' }, 'Two families at Holm Weir share one house, and the mill is taking on hands.'],
+    1: w => [
+      'build',
+      { plot: plot(w, 'holm'), kit: 'cottage' },
+      'Two families at Holm Weir share one house, and the mill is taking on hands.',
+    ],
     4: w => ['build', { plot: plot(w, 'holm', 2), kit: 'cottage' }, 'The first house was let before the roof was on.'],
-    8: () => ['relief', { place: 'gant', hands: 12, months: 5 }, 'There is nothing doing at Gant’s End until the spring, and the roads round it want mending.'],
-    13: w => ['build', { plot: plot(w, 'marrable'), kit: 'shop' }, 'People at the east end of Marrable walk a mile for bread.'],
+    8: () => [
+      'relief',
+      { place: 'gant', hands: 12, months: 5 },
+      'There is nothing doing at Gant’s End until the spring, and the roads round it want mending.',
+    ],
+    13: w => [
+      'build',
+      { plot: plot(w, 'marrable'), kit: 'shop' },
+      'People at the east end of Marrable walk a mile for bread.',
+    ],
     17: w => ['build', { plot: plot(w, 'cray'), kit: 'cottage' }, 'A cottage for the roadman, who lodges at the inn.'],
   },
   works: {
-    2: () => ['road', { road: 'marrable-lowmere', mode: 'metalled' }, 'The carts from Lowmere sink to the axle in a wet month. Hard stone ends it.'],
+    2: () => [
+      'road',
+      { road: 'marrable-lowmere', mode: 'metalled' },
+      'The carts from Lowmere sink to the axle in a wet month. Hard stone ends it.',
+    ],
     10: () => ['spend', { roads: 130 }, 'What we spend now does not hold the roads as they are.'],
   },
   finance: {
@@ -57,17 +73,18 @@ export function trial(w) {
     acts({
       project: {
         dept: 'planning',
-        quote(w, { steps, against }) {
+        // As sim/departments/planning-project.mjs has it
+        quote(w, { steps }) {
           const Q = steps.map(s => (s.act === 'layOut' ? { ok: true, cost: 1400 } : quote(w, s.act, s.args))),
             bad = Q.find(q => !q.ok),
-            loan = Q[steps.findIndex(s => s.act === 'borrow')];
+            loan = steps.find(s => s.act === 'borrow');
           return {
             ok: !bad,
             why: bad?.why ?? 'All of it together',
             cost: Q.reduce((s, q) => s + (q.cost || 0), 0),
-            steps: Q.map(q => ({ cost: q.cost })),
-            ...(loan ? { loan: { month: loan['a month at first'] } } : {}),
-            ...(against ? { against } : {}),
+            months: 16,
+            steps: Q.map((q, i) => ({ act: steps[i].act, why: q.why, cost: q.cost || 0 })),
+            ...(loan ? { raises: loan.args.amount, rate: Q[steps.indexOf(loan)].rate } : {}),
           };
         },
         does: (w, { steps }) => steps.map(s => carry(w, s.act, s.args)).at(-1),
@@ -142,12 +159,22 @@ export function lay(w) {
   ];
 }
 const near = (w, place) => {
-  const P = w.places[place].centre ?? [w.places[place].at[0] + w.places[place].W / 2, w.places[place].at[1] + w.places[place].D / 2];
+  const P = w.places[place].centre ?? [
+    w.places[place].at[0] + w.places[place].W / 2,
+    w.places[place].at[1] + w.places[place].D / 2,
+  ];
   return [Math.round(P[0] - 260), Math.round(P[1] + 150)];
 };
+// The shape is described at the head of sim/departments/planning.mjs
 export const intend = w =>
-  void (office(w).of.planning.notes.intends = [
-    { act: 'build', args: { plot: plot(w, 'gant', 0), way: 'brickworks' }, why: 'There is clay, and the railway.' },
-    { act: 'layOut', args: { place: 'cray', homes: 16, near: near(w, 'cray') }, why: 'The farms are short of hands who live near.' },
-    { act: 'road', args: { road: 'marrable-cray', mode: 'metalled' }, why: 'For the barley.' },
+  void (office(w).of.planning.notes.plans = [
+    {
+      ...{ id: 'n1', t: w.t, what: 'works', place: 'gant', say: 'A brickworks at Gant’s End, for twenty hands' },
+      ...{ why: 'There is clay, and the railway.', state: 'saving', cost: 1900 },
+      marks: [{ plot: plot(w, 'gant', 0), kit: 'kiln', way: 'brickworks' }],
+    },
+    {
+      ...{ id: 'n2', t: w.t, what: 'homes', place: 'cray', say: 'Sixteen homes at Cray' },
+      ...{ why: 'The farms are short of hands who live near.', state: 'drawing', cost: 3200, marks: [] },
+    },
   ]);

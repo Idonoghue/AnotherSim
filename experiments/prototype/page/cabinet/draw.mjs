@@ -113,7 +113,12 @@ export function purse(c, b, dpr, seed) {
 }
 
 // ---- The course of what each looks after, over ten years
-const mean = (L, v, by) => L.reduce((s, q) => s + v(q) * by(q), 0) / Math.max(1e-9, L.reduce((s, q) => s + by(q), 0));
+const mean = (L, v, by) =>
+  L.reduce((s, q) => s + v(q) * by(q), 0) /
+  Math.max(
+    1e-9,
+    L.reduce((s, q) => s + by(q), 0),
+  );
 const COURSE = {
   finance: {
     of: h => [h.cash, h.debt],
@@ -122,16 +127,20 @@ const COURSE = {
     says: pounds,
     least: 1000,
   },
-  planning: {
-    of: h => [Math.max(0, h.want - h.jobs)],
-    lines: ['Without work'],
-    says: num,
-    least: 50,
-  },
+  planning: { of: h => [Math.max(0, h.want - h.jobs)], lines: ['Without work'], says: num, least: 50 },
   works: {
     of: h => {
       const L = Object.values(h.places ?? {}).filter(q => q.wear != null);
-      return [L.length ? 1 - mean(L, q => q.wear, q => q.people + 1) : NaN];
+      return [
+        L.length
+          ? 1 -
+            mean(
+              L,
+              q => q.wear,
+              q => q.people + 1,
+            )
+          : NaN,
+      ];
     },
     lines: ['Roads'],
     says: v => state(1 - v),

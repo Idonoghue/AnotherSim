@@ -345,6 +345,21 @@ export const pencilled = {
     c.stroke();
     rule(o, L, false, { wide: 2, dark: 0.92, pale: 0, dash: [11, 7] });
   },
+  // A street that isn't laid out yet: its two sides, broken
+  street(o, pts, w) {
+    for (const s of [-1, 1]) {
+      const L = lay(
+        o,
+        pts.map((p, i) => {
+          const a = pts[Math.max(0, i - 1)],
+            b = pts[Math.min(pts.length - 1, i + 1)],
+            l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+          return [p[0] - ((b[1] - a[1]) / l) * (w / 2) * s, p[1] + ((b[0] - a[0]) / l) * (w / 2) * s];
+        }),
+      );
+      if (L) rule(o, L, false, { wide: 1.4, dark: 0.85, pale: 0.5, dash: [7, 5] });
+    }
+  },
   // Streets somewhere about here: a round about as large as the homes would take, and where the surveyor would begin
   spot(o, near, homes) {
     const [x, y] = o.at(near),
@@ -363,10 +378,7 @@ export const pencilled = {
     o.c.fill();
     rule(o, Q, true, { wide: 1.6, dark: 0.9, pale: 0.6, dash: [9, 6] });
     for (const s of [-0.34, 0.34]) {
-      const L = [
-        o.at([near[0] - R * 0.72, near[1] + R * s]),
-        o.at([near[0] + R * 0.72, near[1] + R * s * 0.8]),
-      ];
+      const L = [o.at([near[0] - R * 0.72, near[1] + R * s]), o.at([near[0] + R * 0.72, near[1] + R * s * 0.8])];
       rule(o, L, false, { wide: 1.1, dark: 0.6, pale: 0.3, dash: [4, 4] });
     }
   },

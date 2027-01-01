@@ -50,7 +50,8 @@ export const boxes = (S, attrs, label) =>
 const heads = `<span class="boxes heads" aria-hidden="true">${BOXES.map(([, t]) => `<i>${t}</i>`).join('')}</span>`;
 
 // A paper that waits, one for each
-const PAPER = '<svg class="crest paper" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3H15L19.5 7.5V21.5H4.5ZM15 3V7.5H19.5M7.5 12H16.5M7.5 16H14"/></svg>';
+const PAPER =
+  '<svg class="crest paper" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3H15L19.5 7.5V21.5H4.5ZM15 3V7.5H19.5M7.5 12H16.5M7.5 16H14"/></svg>';
 const deed = (w, d, { month = true } = {}) => {
   const go = goes(w, d),
     s = told(w, d.act, d.args);
@@ -83,7 +84,10 @@ export function file(desk, id, { shown, limiting }) {
     d = D.of[id],
     e = departments()[id],
     h = d.head,
-    was = D.done.filter(q => q.dept === id).slice(-3).reverse(),
+    was = D.done
+      .filter(q => q.dept === id)
+      .slice(-3)
+      .reverse(),
     P = asks(w, id),
     chief = departments().staff?.name ?? 'Chief of Staff';
   const act = a => {
@@ -122,7 +126,7 @@ export function file(desk, id, { shown, limiting }) {
             g.acts,
             'group',
             `<button type="button" class="what link" data-cab="group" data-group="${esc(g.name)}" aria-expanded="${shown.has(g.name)}">${esc(g.name)}</button>`,
-          ) + (shown.has(g.name) ? g.acts.map(a => row(called(a), [a], 'sub')).join('') : ''),
+          ) + (shown.has(g.name) ? g.acts.map(a => row(called(a), [a], 'one')).join('') : ''),
     ).join('')}</div></section></div>`;
 }
 const sizes = (desk, id, d) => {

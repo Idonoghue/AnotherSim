@@ -183,9 +183,9 @@ export class Desk {
         ? this.money()
         : this.what === 'games'
           ? this.games()
-            : this.what === 'cabinet'
-              ? this.cabinet.page()
-              : null;
+          : this.what === 'cabinet'
+            ? this.cabinet.page()
+            : null;
   }
   // A paper lies open that stops the clock, as a letter does: of the cabinet, or a proposal of its that we are changing
   get reading() {
@@ -312,8 +312,7 @@ export class Desk {
     return this.plans.tip(id);
   }
   jobTip(h) {
-    const i = intended.at(this.w, h);
-    return tip(this.w, h) || (i ? `Intended: ${i.name.replace(/\?$/, '')}. ${i.why ?? ''}` : '');
+    return tip(this.w, h) || intended.at(this.w, h);
   }
   draw(o) {
     intended.draw(o, this.w);
@@ -755,7 +754,7 @@ export class Desk {
       ['Pause', 'Space'],
       ['Play, faster', '1, 2'],
       ['Build, goods, letters', 'B, G, O'],
-      ['Cabinet', 'C'],
+      ['Cabinet, next to sign', 'C, P'],
       ['Close', 'Esc'],
     ]
       .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)

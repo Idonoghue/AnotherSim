@@ -63,6 +63,14 @@ svg:is(#none, .crest) {
   font: inherit;
   cursor: pointer;
 }
+.who .ours {
+  margin: 2px 0 0;
+  font-style: italic;
+}
+/* The sheet that has just come out has the keyboard, and needs no ring for it */
+#side :is(.cab, .daybook):focus {
+  outline: none;
+}
 .who > .whose > .link:first-of-type {
   margin-right: auto;
 }
@@ -116,7 +124,7 @@ body:not(.paper) .choice.on {
   font-size: calc(17px * var(--k));
 }
 .cabinet.office {
-  width: min(1090px, calc(100vw - 120px));
+  width: min(64em, calc(100vw - 120px));
   font-size: 1em;
 }
 .paper #side .cab h2 {
@@ -194,7 +202,9 @@ body:not(.paper) .choice.on {
 }
 .dept .name small {
   display: block;
-  font: 1.02em/1.15 'Petit Formal', cursive;
+  font:
+    1.02em/1.15 'Petit Formal',
+    cursive;
   --how: pen;
   --dye: blueblack;
 }
@@ -219,7 +229,10 @@ body:not(.paper) .choice.on {
 .dept .doing {
   padding-right: 14px;
   pointer-events: none;
-  font: 1.08em/1.14 'Aurore 1', 'Belle Aurore', cursive;
+  font:
+    1.08em/1.14 'Aurore 1',
+    'Belle Aurore',
+    cursive;
   --how: pen;
   --dye: blueblack;
   --manner: clerk;
@@ -384,7 +397,10 @@ body:not(.paper) .choice.on {
   font: 700 19px/22px var(--type);
 }
 .filed .head p:not(.facts) {
-  font: 17px/19px 'Aurore 1', 'Belle Aurore', cursive;
+  font:
+    17px/19px 'Aurore 1',
+    'Belle Aurore',
+    cursive;
   --how: pen;
   --dye: blueblack;
   --manner: clerk;
@@ -395,7 +411,9 @@ body:not(.paper) .choice.on {
   padding: 28px 20px 26px 24px;
   --how: type;
   --dye: clerk;
-  font: 15px/21px 'Cutive Mono', monospace;
+  font:
+    15px/21px 'Cutive Mono',
+    monospace;
 }
 .filed .staffing canvas {
   display: block;
@@ -404,7 +422,9 @@ body:not(.paper) .choice.on {
   margin: 5px 0 5px;
 }
 .paper #side .filed .staffing h3 {
-  font: 16px/20px 'Cutive Mono', monospace;
+  font:
+    16px/20px 'Cutive Mono',
+    monospace;
 }
 .filed .staffing .trio {
   display: flex;
@@ -482,7 +502,7 @@ body:not(.paper) .choice.on {
 .left.group .what {
   border-bottom-style: dotted !important;
 }
-.left.sub .what {
+.left.one .what {
   padding-left: 1.5em;
   --dye: faint;
 }
@@ -498,7 +518,10 @@ body:not(.paper) .choice.on {
   --how: pencil;
   --dye: office;
   border: 0 !important;
-  font: 17px/19px 'Dawning 1', Dawning, cursive !important;
+  font:
+    17px/19px 'Dawning 1',
+    Dawning,
+    cursive !important;
 }
 .left.scale {
   display: block;
@@ -515,6 +538,11 @@ body:not(.paper) .choice.on {
 }
 .paper #side .recent h3 {
   font: italic 16px/19px var(--type);
+}
+.recent .deed {
+  display: grid;
+  grid-template-columns: 2.7em 1fr;
+  padding: 0;
 }
 .recent small {
   display: block;
@@ -652,7 +680,7 @@ body:not(.paper) .choice.on {
 .tickline {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 15px;
   padding: 0 4px 0 0;
   border: 0;
   background: none;
@@ -686,6 +714,9 @@ body:not(.paper) .choice.on {
 .cab :is(#none, .tickbox) svg path {
   stroke-width: 2.4;
 }
+.never .qty {
+  margin-top: 6px;
+}
 .never p {
   --dye: faint;
   font-size: 0.97em;
@@ -714,7 +745,9 @@ body:not(.paper) .choice.on {
 }
 .paper #side .objection :is(.says, .sign) {
   margin-top: 8px;
-  font: 1.2em/1.24 'Petit Formal', cursive;
+  font:
+    1.2em/1.24 'Petit Formal',
+    cursive;
   font-size: 1.04em;
   --how: pen;
   --dye: black;
@@ -823,6 +856,26 @@ body:not(.paper) .choice.on {
   pointer-events: none;
 }
 
+/* ---- The plain page, without the desk: the same sheets on a panel wide enough for them ---- */
+body:not(.paper) #side:has(.cab, .daybook) {
+  width: min(1160px, calc(100vw - 372px));
+}
+body:not(.paper) .cab {
+  --w: 0.84;
+}
+body:not(.paper) .cab,
+body:not(.paper) .cabinet.office {
+  width: auto;
+}
+body:not(.paper) .daybook {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 30px;
+}
+body:not(.paper) :is(.cab, .daybook) .corner {
+  display: none;
+}
+
 /* ---- The day book ---- */
 .paper #side .daybook .page.l {
   padding: 9px 14px 12px 26px;
@@ -888,7 +941,9 @@ body:not(.paper) .choice.on {
 }
 .entry b {
   padding-left: 12px;
-  font: 17px/24px 'Petit Formal', cursive;
+  font:
+    17px/24px 'Petit Formal',
+    cursive;
   font-size: 15.6px;
   white-space: nowrap;
   overflow: hidden;

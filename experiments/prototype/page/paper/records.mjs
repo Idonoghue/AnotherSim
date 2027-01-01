@@ -32,7 +32,7 @@ const KEYS = [
   ['Pause', 'Space'],
   ['Play, faster', '1, 2'],
   ['Build, goods, letters', 'B, G, O'],
-  ['Cabinet', 'C'],
+  ['Cabinet, next to sign', 'C, P'],
   ['Close', 'Esc'],
 ];
 export function records(desk) {

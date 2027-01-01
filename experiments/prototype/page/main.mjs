@@ -821,6 +821,7 @@ addEventListener('keydown', e => {
     KeyG: () => desk.open('goods'),
     KeyO: () => desk.open('offers'),
     KeyC: () => desk.open('cabinet'),
+    KeyP: () => desk.cabinet.next(),
     KeyN: () => cam.north(),
     Home: () => go('marrable'),
   }[e.code];

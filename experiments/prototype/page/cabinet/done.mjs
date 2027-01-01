@@ -38,7 +38,10 @@ export function done(desk, { of = '', leaf = 0 }) {
     turn = (to, t) =>
       to >= 0 && to <= last ? `<button type="button" class="do" data-cab="leaf" data-leaf="${to}">${t}</button>` : '';
   return `<div class="book daybook" data-paper="book:day.${esc(w.seed ?? 1)}">
-    <section class="page l" aria-label="Done in our name"><h2>Done in our Name</h2><p class="sub sift" role="group" aria-label="Whose">${[['', 'All'], ...Object.entries(departments()).map(([id, e]) => [id, e.name])]
+    <section class="page l" aria-label="Done in our name"><h2>Done in our Name</h2><p class="sub sift" role="group" aria-label="Whose">${[
+      ['', 'All'],
+      ...Object.entries(departments()).map(([id, e]) => [id, e.name]),
+    ]
       .map(
         ([id, t]) =>
           `<button type="button" class="choice${of === id ? ' on' : ''}" aria-pressed="${of === id}" data-cab="sift" data-dept="${esc(id)}" title="${esc(t)}" aria-label="${esc(t)}">${id ? mark(id) : 'All'}</button>`,

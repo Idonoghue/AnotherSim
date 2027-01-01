@@ -61,6 +61,7 @@ export const TESTS = [
   ['start', 'flat', 10, ['page/test-start.mjs'], [...PAGE, 'page/words.mjs']],
   ['letters', 'flat', 10, ['page/test-letters.mjs'], [...PAGE, ...POST]],
   ['replay', 'flat', 18, ['page/test-replay.mjs'], [...PAGE, ...POST, 'core/', 'sim/acts.mjs!', 'tools/replay.mjs!']],
+  ['cabinet', 'flat', 12, ['page/test-cabinet.mjs'], [...PAGE, ...DESK, 'page/cabinet/', 'sim/departments/index.mjs!']],
   ['figures', 'flat', 10, ['page/test-figures.mjs'], [...PAGE, ...DESK, ...LEDGER, 'page/figures/', 'page/layers/']],
   [
     'panels',

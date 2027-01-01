@@ -4,10 +4,10 @@
 //   slip(w, seen)        that first one, as it lies in the pile at the left, and how many lie under it
 //   minute(desk, p, o)   the sheet
 //   change(desk, p)      the ordinary sheet with everything filled in as they have it
-// A quote may carry, besides what every quote has (departments may fill these in; nothing breaks without them):
-//   steps: [{ cost }]                      what each step of a project comes to
-//   loan: { month }                        what its loan takes each month at first
-//   against: [{ dept, why }]               who in the cabinet is against it, and why, in their words
+// A project's quote has steps: [{ cost }] and, with a loan, raises and rate. Who in the cabinet is against it, and why,
+// in
+// their words: against: { dept, why } or a list of them, in the quote or among the arguments of the act. A quote with a
+// life in it is about somebody (appoint), whose card lies beside the sheet.
 import { quote as ask } from '../../core/door.mjs';
 import { books } from '../../sim/departments/judge.mjs';
 import { departments, office } from '../../sim/departments/index.mjs';
@@ -29,11 +29,16 @@ export function slip(w, seen) {
 }
 
 // ---- What it costs, as a bar: this, what is promised already, and what would be left. draw.mjs draws it
+// What a loan among the steps takes each month at first
+const eachMonth = (steps, rate) => {
+  const a = steps.find(s => s.act === 'borrow')?.args;
+  return a && rate ? a.amount / (a.months ?? 240) + (a.amount * rate) / 1200 : 0;
+};
 export function bars(w, p, q) {
   const B = books(w),
     steps = p.act === 'project' ? (p.args.steps ?? []) : [{ act: p.act, args: p.args }],
     lent = steps.filter(s => s.act === 'borrow').reduce((s, x) => s + (x.args.amount || 0), 0),
-    month = q.loan?.month ?? q['a month at first'] ?? 0,
+    month = q['a month at first'] ?? eachMonth(steps, q.rate),
     cost = p.act === 'borrow' ? 0 : q.cost || p.cost || 0,
     L = [];
   if (cost > 0.5)
@@ -58,7 +63,9 @@ export function bars(w, p, q) {
 }
 const sheetBar = (b, i) => {
   const left = b.whole - b.parts.reduce((s, x) => s + x.v, 0);
-  return `<div class="purse"><p><b>${esc(b.name)} ${pounds(b.whole)}</b><span class="rest${left < 0 ? ' bad' : ''}">${left < 0 ? 'Short' : 'Left'} <b>${pounds(Math.abs(left))}</b></span>${[...b.parts]
+  return `<div class="purse"><p><b>${esc(b.name)} ${pounds(b.whole)}</b><span class="rest${left < 0 ? ' bad' : ''}">${left < 0 ? 'Short' : 'Left'} <b>${pounds(Math.abs(left))}</b></span>${[
+    ...b.parts,
+  ]
     .reverse()
     .filter(x => x.v > 0.5)
     .map(x => `<span class="${x.tone}">${esc(x.name)} <b>${pounds(x.v)}</b></span>`)
@@ -69,7 +76,8 @@ const HANDS = ['plain', 'fine', 'dawning'],
   hand = id => HANDS[[...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % HANDS.length];
 const dot = s => (/[.?!]$/.test(s || '') ? s : (s || '') + '.');
 // The quote's own words. What it costs stands on the bar, so that a quote that has it apart (say) goes without
-const terms = (w, q) => `${dot(oldMoney(q.say ?? q.why ?? ''))}${q.say && q.months ? ` Done ${when(w.t + q.months)}.` : ''}`;
+const terms = (w, q) =>
+  `${dot(oldMoney(q.say ?? q.why ?? ''))}${q.say && q.months ? ` Done ${when(w.t + q.months)}.` : ''}`;
 
 export function minute(desk, p, { never, upTo, marks = '' }) {
   const w = desk.w,
@@ -81,17 +89,18 @@ export function minute(desk, p, { never, upTo, marks = '' }) {
     L = asks(w),
     more = L.length - 1,
     go = goes(w, p),
+    month = eachMonth(steps, q.rate),
     who = d.head?.name ?? 'The senior clerk',
-    against = [q.against ?? p.against ?? []].flat();
+    against = [q.against ?? p.args.against ?? []].flat();
   const line = (x, i) => {
     const t = told(w, x.act, x.args),
       c = q.steps?.[i]?.cost ?? x.cost ?? stepCost(w, x);
-    return `<li><span>${esc(t.do)}${t.at && t.at !== s.at ? `, ${esc(t.at)}` : ''}</span><b>${c > 0.5 ? pounds(c) : x.act === 'borrow' && q.loan?.month ? `${pounds(q.loan.month)} a month` : ''}</b></li>`;
+    return `<li><span>${esc(t.do)}${t.at && t.at !== s.at ? `, ${esc(t.at)}` : ''}</span><b>${c > 0.5 ? pounds(c) : x.act === 'borrow' && month ? `${pounds(month)} a month` : ''}</b></li>`;
   };
   return `<div class="cab proposal${against.length ? ' opposed' : ''}${steps.length ? ' long' : ''}"><section class="minute" data-paper="minute:${esc(p.id)}" aria-label="${esc(name)} proposes">
     <button type="button" class="corner" data-do="shut" title="Close (Esc)">Close</button>
     <p class="from">${mark(p.dept)}<b>${esc(name)}</b><span>${when(p.t)}</span></p>
-    <h2>${esc(s.do)}${s.at ? `<span>, ${go ? `<button type="button" class="link" data-go="${esc(go)}">${esc(s.at)}</button>` : esc(s.at)}</span>` : ''}</h2>
+    <h2>${esc(s.do)}${s.at ? `<span>, ${esc(s.at)}</span>` : ''}</h2>
     ${steps.length ? `<ol class="steps">${steps.map(line).join('')}</ol>` : `<p class="terms">${esc(q.ok ? terms(w, q) : '')}</p>`}
     <div class="says ${hand(d.head?.id ?? 'clerk')}"><p>${esc(oldMoney(dot(p.why)))}</p>${p.expects ? `<p><i>Hoped for</i> ${esc(oldMoney(dot(p.expects)))}</p>` : ''}<p class="sign">${esc(who)}</p></div>
     ${bars(w, p, q).map(sheetBar).join('')}
@@ -99,7 +108,17 @@ export function minute(desk, p, { never, upTo, marks = '' }) {
     <div class="foot"><div class="dos"><button type="button" class="do" data-cab="refuse" data-id="${esc(p.id)}">Refuse</button>${changes(p) ? `<button type="button" class="do" data-cab="change" data-id="${esc(p.id)}">Change</button>` : ''}</div>${desk.sheets ? desk.sheets.signed(sign(p, q)) : sign(p, q)}</div>
     <div class="never"><button type="button" role="checkbox" aria-checked="${never}" class="tickline" data-cab="never"><i class="tickbox">${never ? '<svg viewBox="0 0 22 20"><path d="M2.5 10.5L7.5 16.5 19.5 2.5"/></svg>' : ''}</i>Don’t ask me about this again</button>${never ? heed(desk, p, name, q, upTo) : ''}</div>
     ${marks}</section>
-    <aside class="beside">${against.map(a => `<section class="objection" data-paper="objection:${esc(p.id)}.${esc(a.dept)}"><p class="from">${mark(a.dept)}<b>${esc(departments()[a.dept]?.name ?? a.dept)}</b><span>Against</span></p><p class="says">${esc(oldMoney(dot(a.why)))}</p><p class="sign">${esc(office(w).of[a.dept]?.head?.name ?? 'The senior clerk')}</p></section>`).join('')}<section class="tray" data-paper="memo:tray.${Math.min(4, more)}"><p><b>${by(p)}</b></p>${more ? `<button type="button" class="do" data-go="proposal:${esc(L[(L.indexOf(p) + 1) % L.length].id)}">${more} more to sign</button>` : ''}</section></aside></div>`;
+    <aside class="beside">${against.map(a => `<section class="objection" data-paper="objection:${esc(p.id)}.${esc(a.dept)}"><p class="from">${mark(a.dept)}<b>${esc(departments()[a.dept]?.name ?? a.dept)}</b><span>Against</span></p><p class="says">${esc(oldMoney(dot(a.why)))}</p><p class="sign">${esc(office(w).of[a.dept]?.head?.name ?? 'The senior clerk')}</p></section>`).join('')}${
+      q.life
+        ? `<section class="indexcard head" data-paper="index:head.${esc(p.args.who ?? p.id)}"><h2>${esc(q.name ?? '')}</h2>${q.age ? `<p class="facts">Aged ${q.age}</p>` : ''}${[
+            q.life,
+          ]
+            .flat()
+            .slice(0, 5)
+            .map(t => `<p>${esc(t)}</p>`)
+            .join('')}</section>`
+        : ''
+    }<section class="tray" data-paper="memo:tray.${Math.min(4, more)}"><p><b>${by(p)}</b></p>${go && go !== 'money:' ? `<button type="button" class="do" data-go="${esc(go)}">Show</button>` : ''}${more ? `<button type="button" class="do" data-go="proposal:${esc(L[(L.indexOf(p) + 1) % L.length].id)}">${more} more to sign</button>` : ''}</section></aside></div>`;
 }
 const sign = (p, q) =>
   `<button class="go first" type="button" data-cab="sign" data-id="${esc(p.id)}" ${q.ok ? '' : 'disabled'}>${q.cost > 0.5 ? `Sign for ${pounds(q.cost)}` : p.act === 'borrow' ? `Sign for ${pounds(p.args.amount)}` : 'Sign'}</button>`;
@@ -139,7 +158,9 @@ const ON = {
   },
   repay(desk, a) {
     desk.open('money');
-    desk.repay(a.loan ?? desk.w.econ.loans.filter(l => l.to === 'administration').sort((a, b) => b.rate - a.rate)[0]?.id);
+    desk.repay(
+      a.loan ?? desk.w.econ.loans.filter(l => l.to === 'administration').sort((a, b) => b.rate - a.rate)[0]?.id,
+    );
   },
   rates: money('rates'),
   dues: money('dues'),

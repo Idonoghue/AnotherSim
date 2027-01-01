@@ -1,9 +1,10 @@
 // What the departments intend, in pencil: on the map and over the ground plan, before anything is paid for. Work under
 // way is drawn by the layers and by the builders themselves; this is only lead: a thin broken outline, a ring, a word
 // in the clerk's hand with a question mark.
-//   intends(w)        [{ id, act, args, place, name, why, by, waits? }] what is drawn, from two places:
-//                       - what waits for our signature (each step of a project by itself)
-//                       - what a department has in mind: notes.intends, [{ act, args, why, when? }], if it keeps that
+//   intends(w)        [{ name, say, why, by, place, marks }] what is drawn, from two places:
+//                       - what a department has in mind: notes.plans, as at the head of sim/departments/planning.mjs
+//                       - what waits for our signature, each step of it, unless it is one of those plans
+//                     marks: { poly } { road } { street, w } { near, homes }, and what they are of (plot, road, ...)
 //   draw(o, w)        over the picture, as desk.draw() has it
 //   at(w, h)          what is intended for the plot, field or road under the hand, if anything
 import { middle } from '../words.mjs';
@@ -19,81 +20,86 @@ export function intends(w) {
     at = [w.seed, w.t, w.log.length, D.proposals.map(p => p.id).join()].join('|');
   if (was.at === at && was.w === w) return was.L;
   const L = [],
-    seen = new Set(),
-    put = (act, args, more) => {
-      const key = act + JSON.stringify(args);
-      if (!args || seen.has(key) || !where(w, act, args)) return;
-      seen.add(key);
-      L.push({ id: key, act, args, name: word(w, act, args), ...more });
-    };
-  for (const p of D.proposals)
-    for (const s of p.act === 'project' ? (p.args.steps ?? []) : [{ act: p.act, args: p.args }])
-      put(s.act, s.args, { by: p.dept, why: p.why, waits: p.id });
+    asked = new Set();
   for (const [by, d] of Object.entries(D.of))
-    for (const i of (Array.isArray(d.notes.intends) ? d.notes.intends : []).flatMap(i =>
-      i.steps ? i.steps.map(s => ({ ...i, ...s })) : [i],
-    ))
-      put(i.act, i.args, { by, why: i.why });
+    for (const q of Array.isArray(d.notes.plans) ? d.notes.plans : []) {
+      if (q.proposal) asked.add(q.proposal);
+      const marks = (q.marks ?? []).map(m => spot(w, m)).filter(Boolean),
+        name = (q.say ?? q.what).replace(/^(an?|the) /i, '').split(/ at |, /)[0] + '?';
+      L.push({ ...{ name, say: q.say, why: q.why, state: q.state, by, place: q.place }, marks });
+    }
+  for (const p of D.proposals)
+    if (!asked.has(p.id))
+      for (const { act, args } of p.args.steps ?? [p]) {
+        const m = act === 'layOut' ? args.near && { near: args.near, homes: args.homes ?? 12 } : spot(w, args);
+        if (m)
+          L.push({
+            name: word(w, act, args),
+            say: told(w, act, args).do,
+            why: p.why,
+            by: p.dept,
+            place: placeOf(w, args),
+            marks: [m],
+          });
+      }
   was = { at, w, L: L.slice(0, MOST) };
   return was.L;
 }
-// Only what has a spot: a loan has none
-const where = (w, act, a) =>
-  act === 'road'
-    ? w.roads[a.road] && { road: w.roads[a.road] }
-    : act === 'layOut' && a.near
-      ? { near: a.near }
-      : w.plots[a.plot]
-        ? { poly: w.plots[a.plot].poly }
-        : w.fields[a.field]
-          ? { poly: w.fields[a.field].poly }
-          : w.buildings[a.building]
-            ? { poly: w.plots[w.buildings[a.building].plot]?.poly }
-            : w.firms[a.firm]?.building
-              ? { poly: w.plots[w.buildings[w.firms[a.firm].building]?.plot]?.poly }
-              : null;
-const word = (w, act, args) =>
-  act === 'layOut'
-    ? `${args.homes ?? 12} homes?`
-    : act === 'road'
+// Where a thing lies. Only what has a spot: a loan has none
+function spot(w, a) {
+  if (a.outline) return { poly: a.outline };
+  if (a.street) return { street: a.street, w: a.w ?? 5 };
+  if (a.road) return w.roads[a.road] && { road: a.road };
+  const field = w.fields[a.field],
+    plot = a.plot ?? w.buildings[a.building ?? w.firms[a.firm]?.building]?.plot,
+    poly = field?.poly ?? w.plots[plot]?.poly;
+  return poly ? { poly, ...(field ? { field: a.field } : { plot }) } : null;
+}
+const placeOf = (w, a) => a.place ?? w.plots[a.plot]?.place ?? w.fields[a.field]?.place ?? w.firms[a.firm]?.place,
+  word = (w, act, args) =>
+    ({ layOut: `${args.homes ?? 12} homes?`, buyLand: 'to buy?', relay: 'afresh?' })[act] ??
+    (act === 'road'
       ? args.mode === 'road'
         ? 'gravel?'
         : 'hard stone?'
-      : act === 'buyLand'
-        ? 'to buy?'
-        : told(w, act, args)
-            .do.replace(/^Build (an? )?/, '')
-            .toLowerCase() + '?';
+      : told(w, act, args)
+          .do.replace(/^Build (an? )?/, '')
+          .toLowerCase() + '?');
 
 export function draw(o, w) {
-  const L = intends(w),
-    notes = [];
-  // From far off a town is a few dots: everything meant for one stands in one ring, with one note
-  const near = o.three || Math.hypot(...minus(o.at([1000, 0]), o.at([0, 0]))) > 300,
+  const notes = [],
+    // From far off a town is a few dots: everything meant for one stands in one ring, with one note
+    near = o.three || Math.hypot(...minus(o.at([1000, 0]), o.at([0, 0]))) > 300,
     towns = new Map();
-  for (const i of L) {
-    const q = where(w, i.act, i.args);
-    if (!q) continue;
-    const place = !near && !q.road && (i.args.place ?? w.plots[i.args.plot]?.place ?? w.fields[i.args.field]?.place);
-    if (place) {
-      const m = q.near ?? middle({ poly: q.poly });
-      (towns.get(place) ?? towns.set(place, []).get(place)).push({ m, name: i.name });
-      continue;
+  for (const i of intends(w)) {
+    const roads = i.marks.filter(m => m.road),
+      rest = i.marks.filter(m => !m.road);
+    for (const m of roads) pencilled.road(o, w.roads[m.road].pts);
+    if (roads.length) notes.push({ at: o.at(half(w.roads[roads[0].road].pts)), text: i.name });
+    else if (!near) {
+      const P = w.places[i.place];
+      if (!P) continue;
+      const at = rest[0] ? mid(rest[0]) : (P.centre ?? [P.at[0] + P.W / 2, P.at[1] + P.D / 2]);
+      (towns.get(i.place) ?? towns.set(i.place, []).get(i.place)).push({ at, name: i.name });
+    } else {
+      for (const m of rest)
+        m.poly
+          ? pencilled.plot(o, m.poly)
+          : m.street
+            ? pencilled.street(o, m.street, m.w)
+            : pencilled.spot(o, m.near, m.homes);
+      if (rest[0]) notes.push({ at: o.at(mid(rest.find(m => m.poly) ?? rest[0])), text: i.name });
     }
-    if (q.road) pencilled.road(o, q.road.pts);
-    else if (q.near) pencilled.spot(o, q.near, i.args.homes ?? 12);
-    else if (q.poly) pencilled.plot(o, q.poly);
-    const m = q.road ? half(q.road.pts) : (q.near ?? middle({ poly: q.poly }));
-    notes.push({ at: o.at(m), text: i.name });
   }
   for (const T of towns.values()) {
-    const m = [0, 1].map(k => T.reduce((s, t) => s + t.m[k], 0) / T.length),
+    const m = [0, 1].map(k => T.reduce((s, t) => s + t.at[k], 0) / T.length),
       N = [...new Set(T.map(t => t.name.replace(/\?$/, '')))];
     pencilled.spot(o, m, 0);
     notes.push({ at: o.at(m), text: (N.length > 2 ? `${N.slice(0, 2).join(', ')}, more` : N.join(', ')) + '?' });
   }
   pencilled.notes(o, notes);
 }
+const mid = m => (m.poly ? middle(m) : m.near ? m.near : half(m.street));
 const minus = (a, b) => [a[0] - b[0], a[1] - b[1]];
 const half = P => {
   const D = P.map((p, i) => (i ? Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0)),
@@ -105,12 +111,17 @@ const half = P => {
   }
   return P[0].slice(0, 2);
 };
-export const at = (w, h) =>
-  h &&
-  intends(w).find(
-    i =>
-      (h.plot && i.args.plot === h.plot) ||
-      (h.road && i.args.road === h.road) ||
-      (h.field && i.args.field === h.field) ||
-      (h.building && i.args.building === h.building),
-  );
+const STATE = { drawing: 'It is being drawn up.', saving: 'It waits for money.', waiting: 'It waits for its street.' };
+export const at = (w, h) => {
+  const i =
+    h &&
+    intends(w).find(i =>
+      i.marks.some(
+        m =>
+          (h.road && m.road === h.road) ||
+          (h.field && m.field === h.field) ||
+          (m.plot && m.plot === (h.plot ?? w.buildings[h.building]?.plot)),
+      ),
+    );
+  return i ? `Intended: ${i.say ?? i.name.replace(/\?$/, '')}. ${i.why ?? ''} ${STATE[i.state] ?? ''}`.trim() : '';
+};
