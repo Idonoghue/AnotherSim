@@ -252,7 +252,7 @@ const long = (w, { lose, ruin } = {}) => {
   const D = w.departments;
   ok(
     'everything that was done has its reason',
-    D.done.length > 0 && D.done.every(d => d.why.length > 20 && !/undefined|NaN/.test(d.why + d.expects)),
+    D.done.length > 0 && D.done.every(d => d.why.length > 20 && !/undefined|NaN/.test(d.why + (d.expects ?? ''))),
     `${D.done.length} in the last five years`,
   );
 }

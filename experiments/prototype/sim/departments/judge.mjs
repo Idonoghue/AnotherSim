@@ -1,8 +1,8 @@
 // How a head sees a figure, and whether they think a thing is sound. Nobody has a share of the money to spend: each
 // judges
 // for themselves (docs/design/36-departments.md, "What they aim at").
-//   books(w)                          how we stand: true figures, and no opinion. { cash, income, outgo, service, left
-//   }
+//   books(w)                          how we stand: true figures, and no opinion. { cash, income, outgo, service, owed,
+//                                     left }
 //   guess(w, me, what, truth, o)      what the head takes a true figure for. The same head gives the same answer to the
 //                                     same question for a year. rosy: 1 for what it brings, -1 for what it costs
 //   sound(w, me, project)             would this head do it? contracts/departments.d.ts, Project and Verdict
@@ -16,25 +16,31 @@ import { bell, clamp, sum } from '../money.mjs';
 
 const US = 'administration';
 
-// Pounds a month for income, outgo (everybody and everything we pay, without loans) and service (loans). left: what the
-// work that is under way for us will still cost
+// Pounds a month for income, outgo (everybody and everything we pay month by month, without loans and building) and
+// service (loans, with their interest, and what has to be put by for bonds). left: what the work that is under way for
+// us will still cost, and what should have been put by for bonds until now
+const ONCE = /loan|interest|plot|building|works|farmland|gift|bargain|ground|pulling down|timber, slate|brick|to start/;
 export function books(w) {
   const E = w.econ,
-    H = E.history.slice(-6),
     mine = E.loans.filter(l => l.to === US),
-    interest = sum(mine.map(l => (l.left * l.rate) / 1200));
+    ours = E.sites.filter(s => s.payer === US);
+  let gave = 0;
+  for (const k in E.flows) if (k.startsWith(US + '>') && !ONCE.test(k.slice(k.lastIndexOf('>')))) gave += E.flows[k];
   return {
     cash: w.parties[US].cash,
     income: E.income,
-    // What the history calls `gave` has the interest in it, and not what was paid back
-    outgo: H.length ? Math.max(0, sum(H.map(h => h.gave)) / H.length - interest) : 0,
-    service: sum(mine.map(l => l.each)) + interest,
-    owed: sum(mine.map(l => l.left)),
-    left: sum(
-      E.sites
-        .filter(s => s.payer === US)
-        .map(s => s.work * E.wage * 1.05 + (s.other || 0) + (s.brick || 0) * (E.prices[s.place]?.brick ?? 0)),
+    outgo: Math.max(0, gave - sum(ours.map(s => (s.at || 0) * E.wage * 1.05))),
+    service: sum(
+      mine.map(l => l.each + (l.left * l.rate) / 1200 + (l.due ? l.left / Math.max(1, l.due - l.since) : 0)),
     ),
+    owed: sum(mine.map(l => l.left)),
+    left:
+      sum(
+        ours.map(
+          s =>
+            s.work * E.wage * 1.05 + (s.other || 0) + (s.brick || 0) * (E.prices[s.place]?.brick ?? 0) + (s.start || 0),
+        ),
+      ) + sum(mine.map(l => (l.due ? (l.left * (w.t - l.since)) / Math.max(1, l.due - l.since) : 0))),
   };
 }
 

@@ -201,11 +201,7 @@ function fill(w, me) {
     order = [...ids].sort((a, b) => (b === 'staff') - (a === 'staff'));
   for (const id of order) since[id] ??= w.t;
   const put = (id, { p, why }) =>
-    me.put(
-      'appoint',
-      { dept: id, who: p.id },
-      { why, cost: Math.round(yearly(w, p)), expects: `${pounds(yearly(w, p))} a year.`, key: `head:${id}:${p.id}` },
-    );
+    me.put('appoint', { dept: id, who: p.id }, { why, cost: Math.round(yearly(w, p)), key: `head:${id}:${p.id}` });
   if (me.setting('appoint') !== 'hand')
     for (const id of order) {
       const waited = w.t - since[id];
@@ -253,7 +249,6 @@ function turnOut(w, me) {
       better = bad && Math.max(...candidates(w, id).map(p => see(p))) > 1.5 * seen,
       quarrel = r < sour - 0.15 && unit(w, w.t, 'quarrel', h.id) < 0.3 * (1.2 - me.able) + 0.5 * kin;
     if (!better && !quarrel) continue;
-    const q = me.quote('dismiss', { dept: id });
     me.put(
       'dismiss',
       { dept: id },
@@ -261,7 +256,7 @@ function turnOut(w, me) {
         why: better
           ? `The work of ${nameOf(id)} has been badly done for some years, and there are better people to be had.`
           : `${h.name} and this office cannot work together, and one of us has to go.`,
-        expects: `Somebody else within a few months. Three months' pay, ${pounds(q.cost)}.`,
+        expects: 'Somebody else within a few months.',
       },
     );
     return;
@@ -283,6 +278,12 @@ const open = w => w.trade?.letters?.filter(l => l.state === 'open').length ?? 0,
       0.9 + 0.04 * open(w) + 0.06 * ours(w) + 0.1 * Object.values(w.firms).filter(f => f.owner === US && f.open).length,
     staff: w => 0.95 + 0.1 * Object.values(office(w).of).filter(d => !d.head).length,
   };
+const SOONER = {
+  staff: 'Empty posts filled sooner.',
+  finance: 'More of the rates got in.',
+  works: 'Work begun sooner, and less of it waiting.',
+  planning: 'Each matter settled sooner.',
+};
 export const work = (w, id) => clamp(WORK[id]?.(w) ?? 1, 0.6, 1.8);
 
 function sizes(w, me) {
@@ -302,8 +303,8 @@ function sizes(w, me) {
       ),
     ),
     month = Math.max(1, B.outgo + B.service + gone),
-    // It is running out, and anybody can see that there is a year left. A bold one waits for some months more. What we
-    // pay is the middle of half a year, so the last cut has to show in it before there is another
+    // It is running out, and anybody can see that there is a year left. A bold one waits for some months more. The
+    // last cut has to show in the books before there is another
     loses = month - B.income,
     pinched = loses > 0 && B.cash < month + loses * (12 - 4 * bold) && w.t - (N.cut ?? -99) > 5,
     usually = date(w).month === 2 || (me.head && w.t - me.head.since === 3) || let_go;
@@ -388,10 +389,7 @@ function sizes(w, me) {
       { want: Object.fromEntries(changed.map(id => [id, want[id]])) },
       {
         ...{ why, cost: Math.max(0, Math.round(12 * all)), key: 'posts' },
-        expects:
-          Math.abs(all) < 1
-            ? 'The same in pay.'
-            : `${pounds(Math.abs(all))} a month ${all > 0 ? 'more' : 'less'} in pay.`,
+        expects: all < -1 ? `${pounds(-all)} a month less to pay.` : up ? SOONER[top] : undefined,
       },
     );
   if (r.ok && saving) N.cut = w.t;

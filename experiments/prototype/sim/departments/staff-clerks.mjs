@@ -3,8 +3,8 @@
 //   payroll(w)                 pounds this month for all clerks and heads. null in a game without departments: there
 //                              the bill is what it always was (E.budget.staff)
 //   manned(w, { got, all })    the month is paid. got: how much of the bill, 0 to 1. all: people in the region. Some
-//                              clerks go and others come. Returns how much of the collecting gets done, for
-//                              E.crew.staff
+//                              clerks go and others come. Returns the part of the usual collectors there are,
+//                              for the news. What they get in is Finance's business (finance-terms.mjs, gathers)
 //   costs(w, want)             what the offices would cost a month with so many: { finance: 9 }. The rest as they are
 // A clerk gets less than a hand at the mill, for half of them are boys and young women, and a head gets twice as much
 // as a clerk. Together that is what the bill came to before there were departments: 142 pounds for 4,300 people.
@@ -77,8 +77,5 @@ export function manned(w, { got, all }) {
     else delete posts[id];
   }
   // Without the departments' own rules (a tool that hasn't loaded them) nobody knows how many are usual
-  if (!known.finance) return 1;
-  // A tenth more people than usual are got round to without anybody noticing. Whoever has the chair goes round with the
-  // book if there is nobody else, and gets a quarter of it done: no department falls to nothing
-  return clamp((1.1 * D.of.finance.staff) / ((known.finance.clerks * all) / 1000 || 1), 0.25, 1);
+  return known.finance ? clamp(D.of.finance.staff / usual(w, 'finance', all)) : 1;
 }

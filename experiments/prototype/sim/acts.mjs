@@ -40,11 +40,12 @@ import {
 import { takes } from './builders.mjs';
 import { stalls } from './market.mjs';
 import { acres, miles, yards, feet, tons, amount as weight, percent } from '../page/units.mjs';
-import { sterling, shillings } from '../page/words.mjs';
+import { sterling, shillings, MONTHS } from '../page/words.mjs';
 import { hypot } from '../core/sums.mjs';
 import { acts } from '../core/door.mjs';
 import { G, called } from '../core/game.mjs';
 import { choose } from '../core/time.mjs';
+import { gathers, lenders, room, whyDear } from './departments/finance-terms.mjs';
 let extend = null;
 try {
   ({ extend = null } = await import('../world/extend.mjs'));
@@ -113,6 +114,43 @@ const whom = (w, id) => {
     ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] ||
     String(n),
   Cap = s => s[0].toUpperCase() + s.slice(1);
+// What lenders say besides, when there is a Finance department. Sums to the nearest hundred, for they are an opinion
+const near = x => pounds(x < 500 ? Math.round(x / 5) * 5 : Math.round(x / 50) * 50),
+  some = x => percent(Math.max(1, Math.round(Math.abs(x) * 4)) / 4).replace(/ per cent$/, ''),
+  missedSay = T => (T.marks ? `. We have missed ${few(T.marks)} payment${T.marks > 1 ? 's' : ''} in five years` : ''),
+  moreClerks = m =>
+    m.clerks
+      ? `. ${Cap(few(m.clerks))} more clerk${m.clerks > 1 ? 's' : ''} could look after ${near(m.more)} more`
+      : '',
+  headSay = T =>
+    !T.known || Math.abs(T.headAdds) < 0.2
+      ? ''
+      : T.headAdds < 0
+        ? `. They think well of ${T.head}, and ask ${some(T.headAdds)} less`
+        : T.head
+          ? `. They ask ${some(T.headAdds)} more than they might, not being sure of ${T.head}`
+          : `. They ask ${some(T.headAdds)} more while nobody is at the head of Finance`,
+  limits = m => ({
+    room: Math.round(m.pounds),
+    by: m.by,
+    ...(m.clerks ? { clerks: m.clerks, more: Math.round(m.more), says: moreClerks(m).slice(2) } : {}),
+  }),
+  DEAR = {
+    money: () => 'What money costs Outside',
+    loans: () => 'The part of our income that goes on loans',
+    missed: T => `${Cap(few(T.marks))} payment${T.marks > 1 ? 's' : ''} missed in five years`,
+    head: T => (T.head ? `What they think of ${T.head}` : 'Nobody at the head of Finance'),
+  },
+  dear = (T, share) => whyDear(T, share).map(p => ({ ...p, adds: r2(p.adds), says: DEAR[p.what](T) }));
+// The words of this file, for the others of the rules that make sentences
+export const say = {
+  ...{ pounds, near, percent, shillings, few, Cap, some, missed: missedSay, more: moreClerks, head: headSay },
+  ...{ limits, dear, no },
+  when(w, t) {
+    const d = R.date(w, t);
+    return `${MONTHS[d.month]} ${d.year}`;
+  },
+};
 const goods = h =>
   [
     { what: 'months of work', n: Math.round(h.work) },
@@ -428,36 +466,38 @@ const plans = {
       ),
     };
   },
-  // { amount, from: 'outside' or 'pool' (the savings bank), months }
+  // { amount, from: 'outside' or 'pool' (the savings bank), months }. What they ask goes by whoever is at the head of
+  // Finance, and how much they will lend in all by its clerks (departments/finance-terms.mjs). limits, dear: what
+  // stands
+  // in the way of more, what would move it, and what the rate is made of
   borrow(w, { amount, from = 'outside', months = 240 } = {}) {
     const E = w.econ;
     if (!(amount >= 1)) return no('Say how much');
     if (!['outside', 'pool'].includes(from)) return no('Nobody there lends to us');
     months = Math.round(clamp(months, 12, 480));
     const who = from === 'pool' ? 'The savings bank' : 'Lenders Outside',
-      L = E.loans.filter(l => l.to === US);
-    if (L.some(l => l.late || l.court)) return no(`${who} will not lend to anybody who is behind with payments`);
+      T = lenders(w);
+    if (T.late) return no(`${who} will not lend to anybody who is behind with payments`);
     if (from === 'pool' && free(w) < amount) return no(`The savings bank has ${pounds(free(w))} it could lend`);
-    const bad = E.marks.length,
-      most = 0.4 * Math.max(0.2, 1 - 0.05 * bad),
-      past = bad ? `. We have missed ${few(bad)} payment${bad > 1 ? 's' : ''} in five years` : '',
-      service = sum(L.map(l => l.each + (l.left * l.rate) / 1200)),
-      rate0 = E.bank + 0.5 + Math.min(3, 0.15 * bad),
+    const past = missedSay(T),
       more = r => amount / months + (amount * r) / 1200,
-      share = (service + more(rate0)) / Math.max(1, E.income),
-      rate = r2(rate0 + 3 * share); // the more of our income is already promised, the dearer
-    if (service + more(rate) > most * E.income) {
-      const room = Math.max(0, most * E.income - service) / (1 / months + rate / 1200);
-      return no(
-        `We take about ${pounds(E.income)} a month, and ${pounds(service)} of it goes on loans. ${who} will lend ${room < 50 ? 'no more' : `no more than ${pounds(room * 0.97)} for that time`}${past}`,
-      );
-    }
+      share = (T.service + more(T.base)) / Math.max(1, T.income),
+      rate = r2(T.base + 3 * share), // the more of our income is already promised, the dearer
+      most = room(w, T, { each: 1 / months + rate / 1200 });
+    if (T.service + more(rate) > T.most)
+      return {
+        ...no(
+          `We take about ${pounds(T.income)} a month, and ${pounds(T.service)} of it goes on loans. ${who} will lend ${most.pounds < 50 ? 'no more' : `no more than ${pounds(most.pounds)} for that time`}${past}${moreClerks(most)}`,
+        ),
+        limits: limits(most),
+      };
     return {
       cost: 0,
       rate,
       months,
       'a month at first': r2(more(rate)),
-      why: `${pounds(amount)} from ${from === 'pool' ? 'the savings bank' : 'lenders Outside'} at ${percent(+rate.toFixed(1))}, to be paid back over ${few(Math.round(months / 12))} year${months < 18 ? '' : 's'}${past}`,
+      why: `${pounds(amount)} from ${from === 'pool' ? 'the savings bank' : 'lenders Outside'} at ${percent(+rate.toFixed(1))}, to be paid back over ${few(Math.round(months / 12))} year${months < 18 ? '' : 's'}${past}${headSay(T)}`,
+      ...(T.known ? { limits: limits(most), dear: dear(T, share) } : {}),
       do: () => {
         const l = lendTo(w, from, US, amount, rate, months);
         if (!l) return { ok: false, why: 'The money never came' };
@@ -465,10 +505,14 @@ const plans = {
       },
     };
   },
-  // { loan?, amount? } Leave out the loan to pay off the dearest first
+  // { loan?, amount? } Leave out the loan to pay off the dearest first. Bonds run until their day
   repay(w, { loan, amount } = {}) {
-    const L = w.econ.loans.filter(l => l.to === US && (!loan || l.id === loan)).sort((a, b) => b.rate - a.rate)[0];
+    const L = w.econ.loans
+      .filter(l => l.to === US && (loan ? l.id === loan : !l.bond))
+      .sort((a, b) => b.rate - a.rate)[0];
     if (!L) return no('There is no such loan');
+    if (L.bond && w.t < L.due)
+      return no(`The bonds run until ${say.when(w, L.due)}. Nobody has to take the money before that`);
     const x = Math.min(amount ?? L.left, L.left);
     if (!(x > 0)) return no('Say how much');
     if (cash(w) < x) return no(`That is ${pounds(x)}, and we have ${pounds(cash(w))}`);
@@ -713,13 +757,14 @@ const plans = {
           .filter(([k]) => k.endsWith('>administration>rates'))
           .map(([, x]) => x),
       ),
-      would = E.rates ? (f / E.rates) * rate : 0;
+      would = E.rates ? (f / E.rates) * rate : 0,
+      got = gathers(w); // 1 as usual: with fewer clerks some of it is never called for
     return {
       cost: 0,
       rate,
       'comes in now': r2(f),
       'would come in': r2(would),
-      why: `${shillings(rate)} in the pound. It is ${shillings(E.rates)} now. Homes, shops and works all pay${rate > E.rates + 0.004 ? ', and families who cannot will share or leave' : ''}`,
+      why: `${shillings(rate)} in the pound. It is ${shillings(E.rates)} now. Homes, shops and works all pay${rate > E.rates + 0.004 ? ', and families who cannot will share or leave' : ''}${got < 0.97 ? `. About ${pounds((would * 0.7 * (1 - got)) / (0.3 + 0.7 * got))} a month would not be called for, with so few clerks` : ''}`,
       do: () => {
         const was = E.rates;
         E.rates = rate;
