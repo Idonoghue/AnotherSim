@@ -32,6 +32,7 @@ document.head.append(css);
 
 const seen = new Set(); // proposals that have been looked at, since the page was opened
 export const slip = w => slipOf(w, seen);
+export const seenProposal = id => seen.has(id);
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class Cabinet {

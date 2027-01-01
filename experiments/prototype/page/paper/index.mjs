@@ -11,12 +11,12 @@ import { frame, signed, signing } from './cards.mjs';
 import { chart as tradeNow, mountTrade } from './trade-panel.mjs';
 import { build, leaf } from './rail.mjs';
 import { wire, away, drop, onDesk, empty } from './stamps.mjs';
-import { pile, turn, press as pressed, several, steady, later, by as answerBy, isNew } from './pile.mjs';
+import { several } from '../news/several.mjs';
 import { draw } from './draw.mjs';
 import { quantity, listen, forget } from './scale.mjs';
 import { contract, listenContract, says } from './contract.mjs';
 import { gather } from './gather.mjs';
-import { esc, sterling, told, when } from '../words.mjs';
+import { dateAt, esc, MONTHS, sterling, told, when } from '../words.mjs';
 import { line as whose } from '../cabinet/who.mjs';
 import { outlook } from '../cabinet/ahead.mjs';
 import { slip as minuted } from '../cabinet/index.mjs';
@@ -77,33 +77,11 @@ const POST = ['send', 'decline', 'leave']; // what is done with letters, and by 
 export const desk = game => {
     play = game;
     rail = build(game, dress);
-    steady(document.querySelector('#news'));
   },
   sky = () => rail?.sky(),
   tick = () => rail?.tick(),
   date = leaf;
-// What waits and what is new, at the left (pile.mjs). line: how main.mjs writes a notice; fix: how it puts rates;
-// again: to be called once a finger is up
-export { turn, pressed, several };
-export function news(el, w, line, fix, again) {
-  if (!w || later(el, again)) return;
-  const html = fix(pile(w, line)),
-    top = el.querySelector('.cuttings ol')?.scrollTop || 0;
-  if (el.was === html) return;
-  el.was = html;
-  el.innerHTML = html;
-  el.classList.toggle('spread', !!el.querySelector('.clip[aria-expanded=true]'));
-  for (
-    let li;
-    el.scrollHeight > el.clientHeight + 6 &&
-    !el.classList.contains('spread') &&
-    (li = el.querySelector('.cuttings li:not(:last-child)'));
-  )
-    li.remove();
-  dress(el, w);
-  const L = el.querySelector('.cuttings ol');
-  if (L && top) L.scrollTop = top;
-}
+export { several };
 // ---- The pencil in the hand, over whatever can be moved ----
 function pencil() {
   const c = canvas(32, 32),
@@ -553,7 +531,7 @@ function lay(el, early) {
       const old = kind !== 'plate' && [...kept.values()].reverse().find(q => q.name === name && !q.under.isConnected);
       old
         ? put(el, old, '')
-        : /^(letter|office|answer|slip|order|book|card|cutting|memo|contract|index|envelope|trade|current|bundle|minute|objection)$/.test(
+        : /^(letter|office|answer|slip|order|book|card|cutting|memo|contract|index|envelope|trade|current|bundle|minute|objection|press|ask)$/.test(
             kind,
           ) && el.classList.add('unlaid');
     }
@@ -645,6 +623,8 @@ async function scout(w, desk) {
 }
 
 // ---- The offers panel's pieces, laid out ----
+const isNew = l => l.read == null && !l.desk,
+  answerBy = l => `Answer by ${MONTHS[dateAt(l.until).month]}`;
 const ended = l =>
   `${{ taken: 'Agreed', declined: 'Declined', lapsed: 'Lapsed' }[l.state] || l.state} ${when(l.ended ?? l.until)}`;
 // The file: what is done with, the latest first. of: 'letters' or 'notices'. A letter opens again, a notice leads once
@@ -653,7 +633,7 @@ const filing = ({ of, letters, notices, page, pages }) => {
   const tab = (k, t, n) =>
       `<button type="button" class="link${of === k ? ' on' : ''}" data-file="${k}" aria-pressed="${of === k}">${t} (${n})</button>`,
     turn = (n, t) => (n >= 0 && n < pages ? `<button type="button" class="link" data-leaf="${n}">${t}</button>` : '');
-  return `<h3>File</h3><p class="links filing">${tab('letters', 'Letters', letters.n)}${tab('notices', 'Notices', notices.n)}</p>${of === 'letters' ? (letters.L.length ? `<table class="filed"><tbody>${letters.L.map(q => `<tr><td><button type="button" class="link" data-open="${esc(q.id)}">${esc(q.name)}</button> ${esc(told(q.about))}</td><td class="${q.how}">${esc(q.state)}<br>${esc(q.when)}</td></tr>`).join('')}</tbody></table>` : '<p>None.</p>') : notices.L.length ? notices.L.map(q => `<p class="filed"><time>${esc(q.when)}</time> ${q.head ? `<b>${esc(q.head)}.</b> ` : ''}${esc(told(q.text))}${q.rows ? ' ' + q.rows.map(r => `${esc(r[0])} ${esc(r[1])}`).join(', ') + '.' : ''}${q.go ? ` <button type="button" class="link" data-lead="${esc(q.go)}">Show</button>` : ''}</p>`).join('') : '<p>None.</p>'}${pages > 1 ? `<p class="links">${turn(page + 1, 'Earlier')}${turn(page - 1, 'Later')}</p>` : ''}`;
+  return `<h3>File</h3><p class="links filing">${tab('letters', 'Letters', letters.n)}${tab('notices', 'Newspapers', notices.n)}</p>${of === 'letters' ? (letters.L.length ? `<table class="filed"><tbody>${letters.L.map(q => `<tr><td><button type="button" class="link" data-open="${esc(q.id)}">${esc(q.name)}</button> ${esc(told(q.about))}</td><td class="${q.how}">${esc(q.state)}<br>${esc(q.when)}</td></tr>`).join('')}</tbody></table>` : '<p>None.</p>') : notices.L.length ? notices.L.map(q => `<p class="filed"><time>${esc(q.when)}</time> ${q.head ? `<b>${esc(q.head)}.</b> ` : ''}${esc(told(q.text))}${q.rows ? ' ' + q.rows.map(r => `${esc(r[0])} ${esc(r[1])}`).join(', ') + '.' : ''}${q.go ? ` <button type="button" class="link" data-lead="${esc(q.go)}">Show</button>` : ''}</p>`).join('') : '<p>None.</p>'}${pages > 1 ? `<p class="links">${turn(page + 1, 'Earlier')}${turn(page - 1, 'Later')}</p>` : ''}`;
 };
 const bare = html =>
   html.replace(/ class="(primary|link|bad|)"/g, (_, c) => (c === 'link' ? ' class="link"' : ` class="do ${c}"`));

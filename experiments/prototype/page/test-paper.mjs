@@ -1368,57 +1368,6 @@ async function play(t, only, at, busy) {
     await d.key('Escape');
     await calm();
   }
-  if (want('news')) {
-    await d.run(() => {
-      const g = game;
-    });
-    await months(20, true);
-    await calm();
-    await d.move(w * 0.6, h * 0.4);
-    await calm();
-    await d.shot('news-pile-' + tag);
-    {
-      for (
-        let i = 0;
-        i < 14 && !(await d.run(() => document.querySelector('#news li:last-child')?.dataset.paper.startsWith('memo')));
-        i++
-      ) {
-        await months(1);
-        await calm();
-      }
-      if (!(await d.run(() => document.querySelector('#news li:last-child')?.dataset.paper.startsWith('memo')))) {
-        const id = await fresh('pallister');
-        await d.run(id => {
-          const w = game.world;
-          w.econ.news.push({ t: w.t, text: 'Pallister asks for help with losses.', letter: id });
-          game.desk.changed(true);
-        }, id);
-        await calm();
-      }
-      await d.move(w * 0.6, h * 0.4);
-      await calm();
-      await d.shot('news-slip-' + tag);
-      ok(
-        'a letter that waits comes on a slip',
-        await d.run(() => !!document.querySelector('#news li[data-paper^=memo]')),
-      );
-    }
-    await d.run(() => document.querySelector('#news .clip').click());
-    await calm();
-    await d.shot('news-spread-' + tag);
-    console.log(
-      'news',
-      await d.run(() =>
-        JSON.stringify([...document.querySelectorAll('#news li')].slice(0, 12).map(e => e.dataset.paper)),
-      ),
-    );
-    await d.run(() => document.querySelector('#news .clip').click());
-    await calm();
-    ok(
-      'the cuttings are gathered up again',
-      (await d.run(() => document.querySelectorAll('#news .cuttings li').length)) <= 4,
-    );
-  }
   if (want('contract')) {
     const id = await fresh('pallister'),
       sheet = (n, m = 1) => d.shot('contract-' + n + '-' + tag),

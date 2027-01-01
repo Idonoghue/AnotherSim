@@ -20,6 +20,7 @@ export const callerOf = (w, id) => callers(w).find(c => c.id === id);
 const by = c => `Answer by ${MONTHS[dateAt(c.until).month]}`,
   seen = new Set();
 export const look = c => void seen.add(c.id);
+export const seenCaller = id => seen.has(id);
 export const want = (w, c) =>
   `<li class="want" data-paper="memo:want.${esc(c.id)}"><button data-go="caller:${esc(c.id)}"><time>${when(c.t, true)}${seen.has(c.id) ? '' : ' <em class="fresh">New</em>'}</time>${esc(c.name)} ask for ground at ${esc(w.places[c.place].name)}<span class="by">${by(c)}</span></button></li>`;
 export const envelope = (w, c, H) =>

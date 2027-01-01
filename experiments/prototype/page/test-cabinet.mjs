@@ -111,22 +111,29 @@ export const test = {
       return;
     }
 
-    // ---- The pile, and the clock
-    ok(
-      'one asks for attention, and the rest lie under it',
-      /3 more/.test(await text('#news .minuted')),
-      await text('#news .minuted'),
-    );
+    // ---- Beside the newspaper, and the clock
+    const beside = async () => {
+      await d.run(() => game.news.open());
+      await calm();
+    };
     await d.run(() => document.querySelector('#clock [data-speed="1"]').click());
-    await press('#news .minuted button');
+    await beside();
     ok(
-      'opened from the pile, time stands still',
+      'all four lie beside the paper, the soonest to lapse first',
+      (await d.run(() => document.querySelectorAll('#press .ask.paper').length)) === 4,
+      await text('#press .answers'),
+    );
+    await press('#press .ask.paper button');
+    ok(
+      'opened from there, time stands still',
       await d.run(() => !!document.querySelector('#side .minute') && game.speed === 0),
     );
     await shot('proposal');
     await d.key('Escape');
+    await d.until(() => game.news.state === 'open', 5000);
+    await d.key('Escape');
     await calm();
-    ok('put away, it goes on', await d.run(() => document.querySelector('#side').hidden && game.speed === 1));
+    ok('all put away, it goes on', await d.run(() => document.querySelector('#side').hidden && game.speed === 1));
     await d.run(() => document.querySelector('#clock [data-speed="0"]').click());
 
     await d.key('p');
@@ -260,13 +267,13 @@ export const test = {
       window.laid = T.small(game.world);
       game.desk.changed(true);
     });
-    await calm();
+    await beside();
     ok(
-      'three small matters are one paper in the pile',
-      /Three small matters/.test(await text('#news .minuted')) && !/more/.test(await text('#news .minuted')),
-      (await text('#news .minuted')) + JSON.stringify(await d.run(() => window.laid)),
+      'three small matters are one paper beside it',
+      /Three small matters/.test(await text('#press .ask.paper')),
+      (await text('#press .answers')) + JSON.stringify(await d.run(() => window.laid)),
     );
-    await press('#news .minuted button');
+    await press('#press .ask.paper button');
     ok(
       'what has lapsed before says so',
       (await d.run(() => document.querySelectorAll('.matters .again').length)) === 1,
@@ -287,11 +294,12 @@ export const test = {
       game.world.departments.proposals[0].again = game.world.t - 2;
       game.desk.changed(true);
     });
-    await calm();
+    await beside();
     ok(
       'brought again, it is not new',
-      /Again/.test(await text('#news .minuted')) && !/New/.test(await text('#news .minuted')),
+      /Again/.test(await text('#press .ask.paper')) && !/New/.test(await text('#press .ask.paper')),
     );
+    await d.run(() => game.news.away());
 
     // ---- An aim for one department
     await open('works');
