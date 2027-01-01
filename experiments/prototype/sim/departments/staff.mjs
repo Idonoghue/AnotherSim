@@ -1,7 +1,8 @@
-// The Chief of Staff: who heads each department, and how many clerks it has.
+// The Chief of Staff: who heads each department, and how many clerks it has, or gangs at Works.
 // The people are in heads.mjs, what clerks cost and how they come and go in staff-clerks.mjs.
 // Through the door, for the player and for the department alike:
-//   posts { want: { finance: 9 } }   how many clerks some of the departments are to have. Unlike `size`, which is the
+//   posts { want: { finance: 9, works: 4 } }   how many clerks some of the departments are to have, and gangs Works.
+//   Unlike `size`, which is the
 //                                    player's word and holds until they take it back, this is changed again next year
 //   appoint { dept, who }            into an empty chair. who: from candidates(), or the head of another department.
 //                                    Without `who` the quote says who could be had: from: [{ who, name, age, life }]
@@ -36,7 +37,8 @@ import {
   sour,
   title,
 } from './heads.mjs';
-import { department, departments, office, usual } from './index.mjs';
+import { needed, setGangs } from '../gangs.mjs';
+import { department, departments, office, unit as unitOf, usual } from './index.mjs';
 import { books, guess } from './judge.mjs';
 import { costs, payroll } from './staff-clerks.mjs';
 import { few } from './staff-lives.mjs';
@@ -49,7 +51,7 @@ const pounds = x => '£' + Math.round(x).toLocaleString('en-GB'),
   cap = s => s[0].toUpperCase() + s.slice(1),
   nameOf = id => departments()[id]?.name ?? id,
   theirs = id => (id === 'staff' ? 'This office' : nameOf(id)),
-  clerks = n => `${few(n)} clerk${n === 1 ? '' : 's'}`,
+  clerks = (id, n) => `${few(n)} ${unitOf(id, n)}`,
   yearly = (w, p) => p.pay * w.econ.wage * 12;
 
 // Pounds a month that go out beyond what comes in
@@ -76,11 +78,11 @@ acts({
   posts: plan((w, { want } = {}) => {
     const D = office(w),
       L = Object.entries(want ?? {});
-    if (!L.length) return no('Say how many clerks, and where');
+    if (!L.length) return no('Say how many, and where');
     for (const [id, n] of L) {
       if (!D.of[id]) return no('There is no such department');
       if (!(n >= 1 && n <= 500)) return no('Say how many');
-      if (D.of[id].fixed) return no(`It has been settled how many clerks ${nameOf(id)} is to have`);
+      if (D.of[id].fixed) return no(`It has been settled how many ${unitOf(id)} ${nameOf(id)} is to have`);
     }
     const now = Object.fromEntries(Object.entries(D.of).map(([id, d]) => [id, d.want])),
       pays = costs(w, { ...now, ...want }),
@@ -92,13 +94,15 @@ acts({
       ...(more > 1 && over > 0
         ? { against: { dept: 'finance', why: `We should pay out ${pounds(over)} a month more than comes in` } }
         : {}),
-      why: `${L.map(([id, n]) => `${nameOf(id)} ${n} in place of ${D.of[id].want}`).join(', ')}. ${
+      why: `${L.map(([id, n]) => `${nameOf(id)} ${n}${departments()[id]?.gangs ? ` ${unitOf(id, n)}` : ''} in place of ${D.of[id].want}`).join(', ')}. ${
         Math.abs(more) < 1
           ? 'The pay comes to the same'
           : `${pounds(Math.abs(more))} a month ${more > 0 ? 'more' : 'less'} in pay`
-      }. The offices would then cost ${pounds(pays)} of the ${pounds(w.econ.income)} a month that comes in`,
+      }. Everybody together would then cost ${pounds(pays)} of the ${pounds(w.econ.income)} a month that comes in`,
       do() {
-        for (const [id, n] of L) D.of[id].want = Math.round(n);
+        for (const [id, n] of L)
+          if (departments()[id]?.gangs) setGangs(w, n);
+          else D.of[id].want = Math.round(n);
       },
     };
   }),
@@ -138,7 +142,7 @@ acts({
       why: [
         `${h.name} would go with three months' pay, ${pounds(cost)}`,
         ...mind({ glad: sorry, sorry: glad }),
-        'Until there is somebody else the longest-serving clerk does the work',
+        `Until there is somebody else the longest-serving ${departments()[dept]?.gangs ? 'foreman' : 'clerk'} does the work`,
       ].join('. '),
       do() {
         pay(w, US, 'home:' + w.econ.main, cost, 'pay on leaving');
@@ -278,13 +282,10 @@ function turnOut(w, me) {
 // What there is to do in a department, against what is usual for so many people: 1 as on the first day
 const open = w => w.trade?.letters?.filter(l => l.state === 'open').length ?? 0,
   ours = w => w.econ.sites.filter(s => s.payer === US).length,
-  wear = w => {
-    const L = Object.values(w.roads).filter(l => l.mode !== 'rail');
-    return L.length ? sum(L.map(l => l.wear || 0)) / L.length : 0;
-  },
   WORK = {
     finance: w => 0.9 + 0.1 * w.econ.loans.filter(l => l.to === US).length,
-    works: w => 0.85 + 0.5 * wear(w) + 0.1 * ours(w),
+    // So many as its head asks for, who has reckoned it (works.mjs, asks)
+    works: w => (office(w).of.works?.notes.asks?.n ?? needed(w)) / needed(w),
     planning: w =>
       0.9 + 0.04 * open(w) + 0.06 * ours(w) + 0.1 * Object.values(w.firms).filter(f => f.owner === US && f.open).length,
     staff: w => 0.95 + 0.1 * Object.values(office(w).of).filter(d => !d.head).length,
@@ -292,10 +293,10 @@ const open = w => w.trade?.letters?.filter(l => l.state === 'open').length ?? 0,
 const SOONER = {
   staff: 'Empty posts filled sooner.',
   finance: 'More of the rates got in.',
-  works: 'Work begun sooner, and less of it waiting.',
+  works: 'Better roads and streets, and jobs begun sooner.',
   planning: 'Each matter settled sooner.',
 };
-export const work = (w, id) => clamp(WORK[id]?.(w) ?? 1, 0.6, 1.8);
+export const work = (w, id) => clamp(WORK[id]?.(w) ?? 1, 0.4, id === 'works' ? 2.5 : 1.8);
 
 function sizes(w, me) {
   if (me.setting('posts') === 'hand') return;
@@ -303,7 +304,8 @@ function sizes(w, me) {
     N = me.notes,
     bold = me.leans.daring,
     kin = me.head?.kin ?? 0,
-    free = Object.keys(D.of).filter(id => !D.of[id].fixed),
+    // What the player spends on the roads is how many gangs there are, and that is left alone for a year as well
+    free = Object.keys(D.of).filter(id => !D.of[id].fixed && !(departments()[id]?.gangs && me.ours('spend'))),
     let_go = (N.held ?? []).some(id => free.includes(id)),
     B = books(w),
     { budget, crew } = w.econ,
@@ -334,11 +336,13 @@ function sizes(w, me) {
     for (const id of free) {
       const own = id === 'staff' ? exp(0.6 * Math.max(0, bold)) : 1,
         looks = me.guess('work:' + id, work(w, id), { spread: 0.3 }),
-        view = (N.view.work[id] = (N.view.work[id] ?? looks) + 0.3 * (looks - (N.view.work[id] ?? looks))),
+        // What Works asks for is there to be seen, and is believed sooner
+        view = (N.view.work[id] =
+          (N.view.work[id] ?? looks) + (id === 'works' ? 0.7 : 0.3) * (looks - (N.view.work[id] ?? looks))),
         n = base[id] * view * taste * own * (1 + kin * (friend(id) || id === 'staff' ? 0.9 : 0.2));
       want[id] = Math.round(clamp(n, Math.max(1, 0.4 * base[id]), 2.5 * base[id]));
       // One more or less is not worth a paper, nor is one in seven
-      if (Math.abs(want[id] - now[id]) < Math.max(2, 0.15 * now[id])) want[id] = now[id];
+      if (Math.abs(want[id] - now[id]) < Math.max(departments()[id]?.gangs ? 1 : 2, 0.15 * now[id])) want[id] = now[id];
       // Who has had to give people notice takes on nobody for two years after
       if (w.t - (N.cut ?? -99) < 24) want[id] = Math.min(want[id], now[id]);
     }
@@ -393,8 +397,10 @@ function sizes(w, me) {
           : !up && taste < 0.87
             ? 'The work can be done by fewer, and the rest is money saved.'
             : up
-              ? `${theirs(top)} has more in hand than ${clerks(now[top])} can see to.`
-              : `${theirs(top)} has not work enough for ${clerks(now[top])}.`,
+              ? top === 'works' && D.of.works.notes.asks?.why
+                ? D.of.works.notes.asks.why
+                : `${theirs(top)} has more in hand than ${clerks(top, now[top])} can see to.`
+              : `${theirs(top)} has not work enough for ${clerks(top, now[top])}.`,
     r = me.put(
       'posts',
       { want: Object.fromEntries(changed.map(id => [id, want[id]])) },

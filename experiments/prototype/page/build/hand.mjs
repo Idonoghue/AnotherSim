@@ -26,12 +26,16 @@ export const still = (w, j) =>
     money: 'No money',
     bricks: 'No bricks',
     builders: j.begins ? `No builders until ${when(w.t + j.begins)}` : 'No builders',
-    // Economic Planning isn't ready with it, or Works has more in hand than its clerks can look after
+    // Economic Planning isn't ready with it, or every gang of ours is somewhere else
     papers: j.site.ready > w.t ? `Papers ready in ${when(j.site.ready)}` : 'Waits for its papers',
-    clerks: 'No clerk at Works for it',
+    gang: j.begins ? `No gang until ${when(w.t + j.begins)}` : 'No gang free',
   })[j.why] || '';
 const men = j =>
-  j.men ? [count(j.men, 'builder'), j.hands ? count(j.hands, 'labourer') : ''].filter(Boolean).join(', ') : '';
+  j.men || j.gangs
+    ? [j.gangs ? count(j.gangs, 'gang') : count(j.men, 'builder'), j.hands ? count(j.hands, 'labourer') : '']
+        .filter(Boolean)
+        .join(', ')
+    : '';
 
 // Read again only when something has moved. Only a memory
 let was = {};

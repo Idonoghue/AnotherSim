@@ -16,10 +16,12 @@
 //   leaveTo { dept, act?, set }                      a setting: 'hand', 'ask', 'run' or { set: 'run', upTo }. null for
 //                                                    an act: it goes by its department again
 //   brief { dept?, brief }                           what they should aim at. null: what they think right
-//   size { dept, want }                              how many clerks. null: whoever decides that decides again
+//   size { dept, want }                              how many clerks, or gangs at Works. null: whoever decides that
+//                                                    decides again
 //   handBack { key }                                 what we had decided ourselves is theirs again
 // What the player decides, a department leaves alone for a year (OURS), and what they refuse as well.
 import { act, acts, after, can, carry, quote } from '../../core/door.mjs';
+import { needed, setGangs } from '../gangs.mjs';
 import { clamp, sum } from '../money.mjs';
 import { guess, sound } from './judge.mjs';
 
@@ -42,7 +44,12 @@ export const departments = () => {
 // As many as there were last month. It is asked dozens of times a month, and there are a thousand houses
 const people = w =>
   w.econ?.history?.at(-1)?.people ?? sum(Object.values(w.buildings).map(b => (b.gone == null ? b.people : 0)));
-export const usual = (w, id, all = people(w)) => Math.max(1, Math.round((ALL[id].clerks * all) / 1000));
+// Clerks, or gangs where a department is made of them (`gangs` in its entry). Its clerks are overhead then: as many as
+// usual, paid with the others, and nobody counts them (staff-clerks.mjs)
+export const clerksFor = (w, id, all = people(w)) => Math.max(1, Math.round((ALL[id].clerks * all) / 1000));
+export const usual = (w, id, all) => (ALL[id].gangs ? needed(w) : clerksFor(w, id, all));
+// What its people are called: 'a clerk', 'three gangs'
+export const unit = (id, n) => (ALL[id]?.gangs ? (n === 1 ? 'gang' : 'gangs') : n === 1 ? 'clerk' : 'clerks');
 
 export function office(w) {
   const D = (w.departments ??= { of: {}, proposals: [], done: [], ours: {}, next: 1 });
@@ -51,6 +58,10 @@ export function office(w) {
     if (!D.of[id]) {
       const n = usual(w, id, (all ??= people(w)));
       D.of[id] = { head: null, staff: n, want: n, set: e.set, sets: { ...e.sets }, notes: {} };
+      if (e.gangs) {
+        D.of[id].office = clerksFor(w, id, all);
+        if (w.econ?.gangs) setGangs(w, w.econ.budget.gangs);
+      }
       // Whoever sits there on the first day does things as they have always been done here: .5, and no leanings
       D.of[id].head = e.first?.(w) ?? null;
     }
@@ -62,6 +73,7 @@ export const opened = w => void (Object.keys(ALL).length && office(w));
 
 // ---- Whose matter it is, and how it is left to them
 const keys = [
+  'gang',
   'road',
   'field',
   'firm',
@@ -257,12 +269,21 @@ acts({
       why: want == null ? 'The Chief of Staff will see to it' : 'It stays at that until you say otherwise',
       do() {
         if (want == null) return void delete d.fixed;
-        d.want = Math.round(want);
+        if (departments()[dept]?.gangs) setGangs(w, want);
+        else d.want = Math.round(want);
         d.fixed = true;
       },
     };
   }, 'staff'),
-  handBack: act2((w, { key }) => ({ ok: true, why: 'It is theirs again', do: () => void delete office(w).ours[key] })),
+  handBack: act2((w, { key }) => ({
+    ok: true,
+    why: 'It is theirs again',
+    do() {
+      delete office(w).ours[key];
+      const g = w.econ.gangs?.find(g => 'gang:' + g.id === key);
+      if (g) delete g.sent;
+    },
+  })),
 });
 const DESK = ['sign', 'refuse', 'leaveTo', 'brief', 'size', 'handBack'];
 // What the player has decided by themselves. A proposal that says the same is answered by it

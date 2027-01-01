@@ -37,7 +37,8 @@ const on = (w, n, each) => {
   }
   return w;
 };
-const clerks = w => sum(Object.values(w.departments.of).map(d => d.staff));
+// The few clerks of Works among them, and its gangs not
+const clerks = w => sum(Object.values(w.departments.of).map(d => d.office ?? d.staff));
 
 // ---- The first day
 {

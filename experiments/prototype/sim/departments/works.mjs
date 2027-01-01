@@ -3,7 +3,9 @@
 // What its head decides, once a month and in this order:
 //   purse      is there money to go on with what is under way? If not, one job is stopped, and later taken up again or
 //              given up. An able head sees it coming, a poor one when nobody can be paid
-//   spending   pounds a month for the road men: what bad roads cost the carters against what the men cost
+//   asks       how many gangs there ought to be: what bad roads and streets cost against what a gang costs, and the
+//   jobs
+//              that wait for one. The Chief of Staff settles it (staff.mjs). Where each gang goes is in ../gangs.mjs
 //   renewals   roads that will be worn out, as far ahead as this head sees. An able one lays them one after another, a
 //              poor one is surprised and has them all dug up at once
 //   better     which road is made up next, and whether it pays. What we have promised somebody comes first
@@ -15,7 +17,8 @@ import { can } from '../../core/door.mjs';
 import { date } from '../../core/time.mjs';
 import { making, repair } from '../acts.mjs';
 import { allot, OVER } from '../builders.mjs';
-import { costOf, FREIGHT, ROAD, rough } from '../index.mjs';
+import { digs, each, needed, stations, toPay, towns } from '../gangs.mjs';
+import { costOf } from '../index.mjs';
 import { clamp, sum } from '../money.mjs';
 import { foresee, jobOf, usually, wears } from '../renewal.mjs';
 import { wouldRaise } from './finance.mjs';
@@ -23,13 +26,9 @@ import { plain } from './heads.mjs';
 import { department } from './index.mjs';
 import { books } from './judge.mjs';
 import { laying } from './works-acts.mjs';
-import { load, terms } from './works-terms.mjs';
+import { harm, terms, townHarm } from './works-terms.mjs';
 
 const US = 'administration',
-  // what a bad road costs besides the carting that is paid for: horses, carts, and everybody else who uses it
-  HARM = 1.5,
-  WALK = 0.012, // pounds a month to each who lives at the smaller end, between mud and a sound road
-  TOWN = 0.018, // and what a hard road is worth to each of them against gravel: custom, neighbours, and works that come
   MONTHS = [
     ...['January', 'February', 'March', 'April', 'May', 'June', 'July'],
     ...['August', 'September', 'October', 'November', 'December'],
@@ -40,7 +39,10 @@ const US = 'administration',
   list = L => (L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L.at(-1) : L[0]),
   tons = t => `${Math.round(t / 10) * 10 || 'a few'} tons`,
   when = (w, t) => (d => `${MONTHS[d.month]} ${d.year}`)(date(w, t)),
-  rest = (w, s) => s.work * w.econ.wage * OVER + (s.other || 0) + (s.brick || 0) * (w.econ.prices[s.place]?.brick ?? 0),
+  rest = (w, s) =>
+    (digs(s) ? toPay(s.work, s.pace) : s.work) * w.econ.wage * OVER +
+    (s.other || 0) +
+    (s.brick || 0) * (w.econ.prices[s.place]?.brick ?? 0),
   done = s => 1 - s.work / (s.workAll || s.work || 1);
 
 // ---- How things stand
@@ -49,6 +51,7 @@ function look(w, me) {
     B = books(w),
     T = terms(w),
     H = E.history.slice(-12),
+    T1 = towns(w),
     folk = H.at(-1)?.places ?? {},
     month = Math.max(1, B.outgo + B.service),
     jobs = E.sites.filter(s => s.payer === US),
@@ -69,6 +72,14 @@ function look(w, me) {
           [l.a, l.b].map(p => [p, folk[p]?.people ?? 0]).sort((a, b) => a[1] - b[1])[0], // the smaller end
         ),
         busy: E.sites.some(s => s.road === l.id),
+      })),
+    towns: Object.keys(w.places)
+      .filter(p => T1[p].km > 0)
+      .map(p => ({
+        tonnes: E.at[p].carted ?? 0,
+        folk: folk[p]?.people ?? 0,
+        usual: E.at[p].streets0,
+        wear: T1[p].wear,
       })),
   };
 }
@@ -91,16 +102,7 @@ const theirs = (me, s) =>
 // Of what can wait, one paper of ours at a time
 const waits = (w, me, act) => me.setting(act) === 'ask' && w.departments.proposals.some(p => p.dept === me.id);
 
-// ---- What a road costs the region in a month, in the state it is in
-const harm = (r, mode, wear) => {
-  const [hand, far] = FREIGHT[mode] ?? FREIGHT.road,
-    wet = mode === 'marsh' || mode === 'track' ? 1.15 : 1; // four bad months in twelve
-  return (
-    HARM * r.tonnes * (hand + far * r.l.km) * rough({ mode, wear }) * wet +
-    WALK * r.folk * wear +
-    TOWN * r.folk * (1 - (ROAD[mode] ?? 0))
-  );
-};
+// ---- What a road costs the region in a month is in works-terms.mjs
 // Where its wear settles if so much is spent on it from now on
 const YEAR = (5 * 1.6 + 7 * 0.6) / 12 / 1.6; // an average month, as a part of one in winter
 const settles = (w, r, roads, craft, more) =>
@@ -118,8 +120,8 @@ function purse(w, me, V) {
     left = sum(live.map(s => rest(w, s)));
   V.left = left;
   // What they take in a month, as the builders stand
-  const Q = live.length ? (V.at = allot(w, { hold: V.T.hold })) : new Map(),
-    draws = sum(live.map(s => (s.work > 0 ? (rest(w, s) * Math.max(Q.get(s).t, 0)) / s.work : 0))),
+  const Q = live.length ? (V.at = allot(w)) : new Map(),
+    draws = sum(live.map(s => (s.work > 0 ? rest(w, s) * Math.min(1, Math.max(Q.get(s).t, 0) / s.work) : 0))),
     sees = me.able >= 0.7 ? 6 : me.able >= 0.4 ? 3 : 1,
     then = B.cash + sees * spare - Math.min(left, sees * draws);
   V.short = me.able >= 0.4 ? then < 0.5 * month : !!w.econ.broke || B.cash < draws;
@@ -205,59 +207,53 @@ const promised = (w, road) =>
     .filter(b => b.state === 'running')
     .flatMap(b => b.give.filter(p => p.k === 'road' && p.road === road && !p.done).map(p => ({ ...p, to: b.to })))[0];
 
-// ---- The road men
-function spending(w, me, V) {
-  if (me.setting('spend') === 'hand' || me.ours('spend')) return;
-  const E = w.econ,
-    need = E.roadsNeed,
-    now = E.budget.roads,
-    { notes } = me,
-    ago = w.t - (notes.spent ?? -99),
-    put = (roads, about) => {
-      const r = bring(w, me, 'spend', { roads }, { key: 'spend', ...about });
-      if (r.ok) notes.spent = w.t;
-    };
-  if (V.short) {
-    if (now > 0.55 * need && ago >= 3)
-      put(Math.round((0.5 * need) / 5) * 5, {
-        why: 'There is not the money for more. The roads will have to wait.',
-        expects: 'They will get worse, and carting will cost more.',
-      });
-    return;
-  }
-  const wary = me.guess('harm of bad roads', 1, { spread: 0.35 }) * (1 + 0.5 * me.leans.care + 0.2 * me.leans.public),
+// ---- How many gangs
+// What they cost against what bad roads and streets do, as this head sees it, for any number of them; and one more for
+// each job that has a gang or waits for one, for the roads miss it meanwhile. It is no order: it is what Works says
+// when the Chief of Staff goes into the sizes
+function asks(w, me, V) {
+  const one = each(w),
+    need = needed(w),
+    wary = me.guess('harm of bad roads', 1, { spread: 0.35 }) * (1 + 0.5 * me.leans.care + 0.2 * me.leans.public),
     thrift = 1 - 0.3 * me.leans.daring,
-    at = roads => roads * thrift + wary * sum(V.roads.map(r => harm(r, r.l.mode, settles(w, r, roads, V.craft))));
-  let best = now;
-  for (let x = 0.5; x <= 2.01; x += 0.1) {
-    const roads = Math.round((x * need) / 5) * 5;
-    if (at(roads) < at(best) - 0.01) best = roads;
-  }
-  const worst = V.roads.reduce((a, r) => (!a || r.l.wear > a.l.wear ? r : a), null),
-    bad = worst?.l.wear > 0.5;
-  if (best > now && V.B.cash < V.keep && !bad) return;
-  // Not for a trifle, and not every year: the men have to live by it
-  if (Math.abs(best - now) < 15 || at(now) - at(best) < 0.05 * need || ago < (bad && best > now ? 6 : 30)) return;
-  if (best > now) {
-    const r = V.roads.reduce((a, r) => (harm(r, r.l.mode, r.l.wear) > harm(a, a.l.mode, a.l.wear) ? r : a));
-    put(best, {
-      why: `${Cap(r.name)} has ${tons(r.tonnes)} on it every month, and every rut in it is paid for. The road men should have ${pounds(best)} a month.`,
-      expects: 'Better roads by degrees, over two or three years.',
-    });
-  } else {
-    // Hard roads want little, and able men get through more of it. Otherwise it is paid for in ruts
-    const hard = V.roads.filter(r => r.l.mode === 'metalled').length > 1,
-      able = V.craft > 1.05;
-    put(best, {
-      why: hard
-        ? `Roads of hard stone want less mending. ${pounds(best)} a month is enough for all of them now.`
-        : able
-          ? `The men get through more than they did, and ${pounds(best)} a month will keep the roads as they are.`
-          : `The roads can do with less. ${pounds(best)} a month will keep carts moving.`,
-      expects: hard || able ? 'The roads hold, and we have the difference.' : 'They will be a little rougher for it.',
-    });
-  }
+    at = n =>
+      n * one * thrift +
+      wary *
+        (sum(V.roads.map(r => harm(r, r.l.mode, settles(w, r, n * one, V.craft)))) +
+          // Streets settle as the roads do: with as many as are needed they stay as they are
+          sum(V.towns.map(r => townHarm(r, clamp((r.usual ?? 0.3) * 0.8 * (need / Math.max(0.3, n)))))));
+  let best = Math.max(1, Math.round(0.4 * need));
+  for (let n = best; n <= 2.5 * need; n++) if (at(n) < at(best) - 0.01) best = n;
+  const dug = [...(V.at ?? allot(w))].filter(([s]) => digs(s) && !s.held),
+    waits = dug.filter(([, g]) => g.why === 'gang').length,
+    worst = V.roads.reduce((a, r) => (!a || harm(r, r.l.mode, r.l.wear) > harm(a, a.l.mode, a.l.wear) ? r : a), null),
+    n = V.short ? Math.min(best, Math.max(1, Math.round(0.6 * need))) : best + Math.min(2, dug.length);
+  me.notes.asks = {
+    n,
+    why: waits
+      ? `${Cap(few(waits))} ${waits > 1 ? 'jobs wait' : 'job waits'} for a gang, and the roads cannot spare one.`
+      : dug.length
+        ? `${Cap(few(dug.length))} gang${dug.length > 1 ? 's are' : ' is'} at new work, and nobody mends the roads for them meanwhile.`
+        : worst
+          ? `${Cap(worst.name)} has ${tons(worst.tonnes)} on it every month, and every rut in it is paid for.`
+          : 'The roads want it.',
+  };
 }
+// Where the player wants to be asked, one gang at a time: the move that is worth most, now and then
+function proposes(w, me) {
+  if (me.setting('station') !== 'ask' || waits(w, me, 'station')) return;
+  const to = stations(w, me).find(({ g, at }) => at && g.sent == null && !same(at, g.at));
+  if (to)
+    bring(
+      w,
+      me,
+      'station',
+      { gang: to.g.id, ...target(to.at) },
+      { key: 'gang:' + to.g.id, why: `They are of more use there than where they are.` },
+    );
+}
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b),
+  target = at => (at.kind === 'job' ? { site: at.site } : at.kind === 'road' ? { road: at.road } : { place: at.place });
 
 // ---- Roads that will be worn out
 const LIMIT = me => clamp(0.56 - 0.1 * me.leans.care - 0.04 * me.leans.public, 0.42, 0.66),
@@ -284,7 +280,8 @@ function saves(w, r, V) {
   const anew = foresee(w, { ...r.l, wear: 0.05 }, { months: 36, tonnes: r.tonnes, craft: V.craft });
   return sum(r.wear.map((x, i) => Math.max(0, harm(r, r.l.mode, x) - harm(r, r.l.mode, anew[i]))));
 }
-const cost = (w, h) => h.work * w.econ.wage * OVER + h.other,
+// pace: what the act would have (acts.mjs, works-acts.mjs). The gang's own men are paid by the roads
+const cost = (w, h, pace) => toPay(h.work, pace) * w.econ.wage * OVER + h.other,
   digging = V => V.jobs.filter(s => s.kind === 'road' && !s.held).length;
 function renewals(w, me, V) {
   if (me.setting('relay') === 'hand' || V.short) return;
@@ -299,7 +296,8 @@ function renewals(w, me, V) {
   const dear = [];
   for (const r of due) {
     if (n >= once) break;
-    const c = cost(w, laying(r.l)),
+    const h = laying(r.l),
+      c = cost(w, h, Math.max(12, h.work / 6)),
       worth = saves(w, r, V),
       v = me.sound({ key: r.key, cost: c, worth, after: 5 });
     if (!v.ok) {
@@ -347,7 +345,8 @@ function choices(w, me, V) {
       if (!laid) continue;
       const after = harm(r, mode, settles(w, r, w.econ.budget.roads, V.craft, { mode, surface: laid })),
         each = was - after,
-        c = cost(w, making(r.l, mode)),
+        h = making(r.l, mode),
+        c = cost(w, h, Math.max(12, h.work / 14)),
         love = keep && (r.l.a === keep || r.l.b === keep) ? 1.6 : 1;
       if (each > 0) out.push({ ...r, mode, each, cost: c, worth: each * 12 * years * love });
     }
@@ -505,11 +504,9 @@ function mending(w, me, V) {
             (y.b.people > 0) - (x.b.people > 0) || y.b.state.ruin - x.b.state.ruin || (x.b.id < y.b.id ? -1 : 1),
         ),
       take = [];
-    let n = sum(V.jobs.map(load));
     for (const x of now) {
-      if (x.cost > purse || n + 0.25 > V.T.hold || take.length >= 24) continue;
+      if (x.cost > purse || take.length >= 24) continue;
       purse -= x.cost;
-      n += 0.25;
       take.push(x);
     }
     if (take.length) {
@@ -548,14 +545,14 @@ function mending(w, me, V) {
 // ---- Whose turn it is
 function turns(w, me, V) {
   if (me.able < 0.3 || me.setting('putFirst') === 'hand' || V.jobs.length < 2 || V.short) return;
-  const Q = V.at ?? allot(w, { hold: V.T.hold }),
+  const Q = V.at ?? allot(w),
     live = V.jobs.filter(s => !s.held && s.work > 0),
     press = s => {
       const p = promised(w, s.road);
       return p ? 6 - clamp((p.due - w.t) / 12, 0, 3) : brings(s);
     },
     // it stands waiting, and has for two months
-    stuck = live.filter(s => ['builders', 'clerks'].includes(Q.get(s)?.why) && (s.stopped || 0) >= 2);
+    stuck = live.filter(s => ['builders', 'gang'].includes(Q.get(s)?.why) && (s.stopped || 0) >= 2);
   for (const s of stuck) {
     const before = live.find(o => live.indexOf(o) < live.indexOf(s) && press(s) - press(o) >= 1 && done(o) < 0.6);
     if (!before || me.ours('site:' + s.id) || theirs(me, before)) continue;
@@ -578,21 +575,24 @@ function turns(w, me, V) {
 
 const busyWith = (w, V) => {
   const s = V.jobs.find(s => !s.held && s.at > 0) ?? V.jobs.find(s => !s.held),
-    n = V.jobs.filter(s => !s.held).length - 1;
-  if (!s) return V.jobs.length ? 'Waiting for money' : 'Keeping the roads up';
+    n = V.jobs.filter(s => !s.held).length - 1,
+    g = w.econ.gangs?.find(g => g.at);
+  if (!s) return V.jobs.length ? 'Waiting for money' : (g?.doing ?? 'Keeping the roads up');
   return `${s.kind === 'mend' ? 'Mending' : Cap(jobOf(w, s))}${n > 0 ? `, and ${few(n)} more` : ''}`;
 };
 
 department('works', {
   name: 'Works',
-  clerks: 1.6,
+  gangs: true,
+  clerks: 1.6, // overhead: see staff-clerks.mjs
   set: 'ask',
-  sets: { spend: 'run', mend: 'run' },
+  sets: { station: 'run', mend: 'run' },
   first: w => plain(w, 'works'),
   decide(w, me) {
     const V = look(w, me);
     purse(w, me, V);
-    spending(w, me, V);
+    asks(w, me, V);
+    proposes(w, me);
     renewals(w, me, V);
     better(w, me, V);
     mending(w, me, V);

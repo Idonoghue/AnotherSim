@@ -51,7 +51,7 @@ export const test = {
       for (const dept of ['staff', 'finance', 'works', 'planning']) act(w, 'leaveTo', { dept, set: 'run' });
       for (let i = 0; i < 19; i++) sim.month(w, { due: game.due });
       for (const dept of ['staff', 'finance', 'works', 'planning']) act(w, 'leaveTo', { dept, set: 'ask' });
-      w.departments.of.works.staff = 7;
+      w.departments.of.works.staff = 3;
       w.departments.of.finance.staff = 9;
       window.laid = T.lay(w);
       T.intend(w);

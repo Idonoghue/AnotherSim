@@ -99,7 +99,7 @@ export function minute(desk, p, { never, upTo, marks = '', tray = '' }) {
     s = told(w, p.act, p.args),
     steps = p.act === 'project' ? (p.args.steps ?? []) : [],
     month = eachMonth(steps, q.rate),
-    who = d.head?.name ?? 'The senior clerk',
+    who = d.head?.name ?? (departments()[p.dept]?.gangs ? 'The senior foreman' : 'The senior clerk'),
     { why, against } = objections(p, q);
   const line = (x, i) => {
     const t = told(w, x.act, x.args),

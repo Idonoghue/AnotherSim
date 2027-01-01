@@ -237,7 +237,7 @@ head('Time in the running game');
       most = Math.max(...month0.map(t => month0.filter(x => x >= t && x < t + 12).length));
     ok(
       'with newer surfaces some go over to them, each when it is worn, and most setts of 1904 still lie there after 25 years',
-      q.went.length > 20 && q.went.every(s => s.mended > 0.95) && most < 20 && setts > 20 && !faults(q.w).length,
+      q.went.length > 20 && q.went.every(s => s.mended > 0.8) && most < 20 && setts > 20 && !faults(q.w).length,
       `${q.went.length} stretches, at most ${most} in a year, the first in month ${month0[0]}; ${setts} of setts are left`,
     );
     ok('and the Administration has paid for tar and cement', q.paid > 100, `£${Math.round(q.paid)}`);

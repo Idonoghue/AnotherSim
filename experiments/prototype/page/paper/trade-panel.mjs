@@ -53,7 +53,8 @@ function streams(w, d, where) {
       n: m.q,
       ...who(m),
       into: k.out,
-      lines: `${amount(g, m.q)} for ${low(k.out)}, ${m.at}`.length > 31 || m.name.length > 19 ? 3 : 2,
+      // Either may take two lines, and now and then both do
+      lines: 2 + +(`${amount(g, m.q)} for ${low(k.out)}, ${m.at}`.length > 31) + +(m.name.length > 19),
     });
   }
   if (d.folk > 0.001)

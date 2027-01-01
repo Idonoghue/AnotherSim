@@ -10,7 +10,7 @@
 // An act nobody has told us about, from a mod or a new one of a department's, goes by its own name: say(act, entry)
 // gives it better words.
 import { can, quote } from '../../core/door.mjs';
-import { departments, nameOf } from './read.mjs';
+import { departments, nameOf, unit } from './read.mjs';
 import { num, pounds, count, kitName, firmName, buildingName, shillings, sterling, US } from '../words.mjs';
 import { title } from '../build/hand.mjs';
 
@@ -83,19 +83,27 @@ const SAY = {
   renegotiate: ['Loans', 'New terms', 'Settle a loan anew', 'Settled a loan anew', () => ''],
   relay: ['Roads', 'Lay afresh', 'Lay afresh the road,', 'Laid afresh the road,', ends, '£'],
   giveUp: ['Order of work', 'Give up', 'Give up', 'Gave up', work],
-  posts: ['Clerks', 'Clerks', '', '', (w, a) => heads(a.want)],
+  posts: ['Staff', 'Staff', '', '', (w, a) => heads(a.want)],
+  station: ['Gangs', 'Where they go', 'Send', 'Sent', (w, a) => gang(w, a)],
   appoint: ['Heads', 'Appoint', '', '', (w, a) => `${person(w, a) ?? 'A head'} for ${dept(a.dept)}`],
   dismiss: ['Heads', 'Dismiss', 'Dismiss the head of', 'Dismissed the head of', (w, a) => dept(a.dept)],
   size: [
-    ...['Clerks', 'Clerks', '', ''],
-    (w, a) => `${a.want == null ? 'Clerks' : count(a.want, 'clerk')} for ${dept(a.dept)}`,
+    ...['Staff', 'Staff', '', ''],
+    (w, a) => `${a.want == null ? 'Staff' : count(a.want, unit(a.dept, 1))} for ${dept(a.dept)}`,
   ],
+};
+// 'Ernest Eversley's gang to Marrable'
+const gang = (w, a) => {
+  const g = w.econ.gangs?.find(g => g.id === a.gang),
+    s = a.site && w.econ.sites.find(s => s.id === a.site),
+    to = a.road ? ends(w, a) : a.place ? w.places[a.place]?.name : s ? work(w, a) : '';
+  return `${g ? `${initialled(g.foreman)}’s gang` : 'a gang'}${to ? ` to ${to}` : ''}`;
 };
 const caller = (w, a) => w.econ.callers?.find(c => c.id === a.caller)?.name ?? 'a firm from Outside',
   dept = id => departments()[id]?.name ?? id,
   heads = want =>
     Object.entries(want ?? {})
-      .map(([id, n], i) => `${i ? num(n) : count(n, 'clerk')} for ${dept(id)}`)
+      .map(([id, n], i) => `${i && !departments()[id]?.gangs ? num(n) : count(n, unit(id, 1))} for ${dept(id)}`)
       .join(', '),
   // Their name is in the record once they sit here, and until then the Chief of Staff's office knows it
   person = (w, a) =>
@@ -155,9 +163,11 @@ export function groups(id) {
   const G = new Map();
   const all = can(),
     // `size` is our own word about the clerks; the Chief of Staff has an act of their own for it, once there is one
-    posts = all.some(a => a.name === 'posts');
+    posts = all.some(a => a.name === 'posts'),
+    // and so has what is spent on the roads, which is how many gangs there are
+    OURS = ['size', 'spend'];
   for (const { name, dept } of all)
-    if (dept === id && !(name === 'size' && posts)) {
+    if (dept === id && !(OURS.includes(name) && posts)) {
       const g = SAY[name]?.[0] ?? plain(name);
       (G.get(g) ?? G.set(g, []).get(g)).push(name);
     }

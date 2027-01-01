@@ -8,7 +8,7 @@ For the agents who build them. Read first: [36 Departments](../../../docs/design
 |---|---|---|
 | **finance** | `sim/departments/finance*.mjs`, `sim/money.mjs` | In `sim/acts.mjs`: borrow, repay, rates, dues. In `sim/steps/`: `paidUp` and `collect` in `bills.mjs`, `court` in `prices.mjs` |
 | **planning** | `sim/departments/planning*.mjs`, `trade/offers.mjs`, `trade/garside.mjs` | In `sim/acts.mjs`: build, layOut, buyLand, offerLand, lend, give, buyWorks, reopen, closeWorks, relief |
-| **works** | `sim/departments/works*.mjs`, `sim/builders.mjs`, `sim/renewal.mjs` | In `sim/acts.mjs`: spend, road, mend, demolish, stopWork, goOn, putFirst |
+| **works** | `sim/departments/works*.mjs`, `sim/gangs.mjs`, `sim/builders.mjs`, `sim/renewal.mjs` | In `sim/acts.mjs`: spend, road, mend, demolish, stopWork, goOn, putFirst |
 | **staff** | `sim/departments/staff*.mjs`, `heads.mjs` | In `sim/steps/`: the clerks (`staff` in `offer.mjs`, `crewed` in `bills.mjs`), and `bills` in `start()` |
 | **page** | `page/cabinet/`, and what it needs in `page/` | Nothing in `sim/`, `trade/` or `core/` |
 

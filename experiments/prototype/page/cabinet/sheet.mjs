@@ -1,7 +1,7 @@
 // The cabinet on one sheet: a row for each department, and above them what they are to aim at. And one department with
 // its file open: who heads it, its clerks, what is left to it, and what it has done lately.
 // Only html. index.mjs hears the presses, draw.mjs draws the clerks and the charts into the canvases named here.
-import { departments, office } from './read.mjs';
+import { departments, office, unit } from './read.mjs';
 import { esc, count, num, pounds, when } from '../words.mjs';
 import { called, groups, initialled, mark, short, sums, told, goes } from './words.mjs';
 import { limit, setting, together } from './who.mjs';
@@ -82,14 +82,14 @@ export function cabinet(desk, { choosing }) {
     last = D.done.slice(-3).reverse();
   return `<div class="cab"><section class="office cabinet" data-paper="office:cabinet.fold" aria-label="The departments">${corner}
     <h2>Departments</h2>${aim(w, choosing)}
-    <div class="depts"><div class="dept top"><span></span><span></span><i>Clerks</i><i>In hand</i><i>To sign</i>${heads}</div>${all
+    <div class="depts"><div class="dept top"><span></span><span></span><i>Staff</i><i>In hand</i><i>To sign</i>${heads}</div>${all
       .map(([id, e]) => {
         const d = D.of[id],
           P = papers(w, id),
           n = P.length,
           was = D.done.findLast(q => q.dept === id),
           doing = d.doing || (was ? told(w, was.act, was.args).did : '');
-        return `<div class="dept" data-dept="${esc(id)}"><button type="button" class="into" data-cab="dept" data-dept="${esc(id)}" aria-label="${esc(e.name)}"></button>${mark(id)}<span class="name"><b>${esc(e.name)}</b><small>${d.head ? esc(initialled(d.head.name)) : filled() ? `<button type="button" class="link empty" data-cab="chair" data-dept="${esc(id)}">${icon(CHAIR, 'chair')}Empty chair</button>` : '<em>No head</em>'}</small></span><span class="clerks"><canvas data-clerks="${esc(id)}" role="img" aria-label="${count(d.staff, 'clerk')}${d.want !== d.staff ? `, ${num(d.want)} wanted` : ''}"></canvas><small>${num(d.staff)}${d.want > d.staff ? ` of ${num(d.want)}` : d.want < d.staff ? `, ${num(d.staff - d.want)} to go` : ''}</small></span><em class="doing">${esc(doing)}</em><span class="tosign">${n ? `<button type="button" data-go="proposal:${esc(P[0]?.id)}" aria-label="${n} to sign" title="${n} to sign">${waits(P)}</button>` : ''}</span>${boxes({ set: d.set, own: true }, `data-dept="${esc(id)}"`, e.name)}</div>`;
+        return `<div class="dept" data-dept="${esc(id)}"><button type="button" class="into" data-cab="dept" data-dept="${esc(id)}" aria-label="${esc(e.name)}"></button>${mark(id)}<span class="name"><b>${esc(e.name)}</b><small>${d.head ? esc(initialled(d.head.name)) : filled() ? `<button type="button" class="link empty" data-cab="chair" data-dept="${esc(id)}">${icon(CHAIR, 'chair')}Empty chair</button>` : '<em>No head</em>'}</small></span><span class="clerks"><canvas data-clerks="${esc(id)}" role="img" aria-label="${count(d.staff, unit(id, 1))}${d.want !== d.staff ? `, ${num(d.want)} wanted` : ''}"></canvas><small>${num(d.staff)}${d.want > d.staff ? ` of ${num(d.want)}` : d.want < d.staff ? `, ${num(d.staff - d.want)} to go` : ''}</small></span><em class="doing">${esc(doing)}</em><span class="tosign">${n ? `<button type="button" data-go="proposal:${esc(P[0]?.id)}" aria-label="${n} to sign" title="${n} to sign">${waits(P)}</button>` : ''}</span>${boxes({ set: d.set, own: true }, `data-dept="${esc(id)}"`, e.name)}</div>`;
       })
       .join('')}</div>
     <div class="lately"><h3>Done in our name</h3>${last.length ? `<ul>${last.map(d => `<li>${mark(d.dept)}${deed(w, d)}<small>${esc(short(d.why, 64))}</small></li>`).join('')}</ul><button type="button" class="do" data-cab="done">All of it</button>` : '<p>Nothing yet.</p>'}</div></section></div>`;
@@ -122,8 +122,8 @@ export function file(desk, id, { shown, limiting, dismissing, aiming, choosing }
     G = groups(id),
     life = (h?.life ?? []).slice(0, 4);
   return `<div class="cab filed"><div class="col">
-    <section class="indexcard head" data-paper="index:head.${esc(h?.id ?? id)}"><h2>${h ? esc(h.name) : 'No head'}</h2><p class="facts">${h ? `${esc(e.name)} since ${when(h.since)}` : 'The longest-serving clerk acts.'}</p>${life.map(t => `<p>${esc(t)}</p>`).join('')}${h ? parting(desk, id, dismissing) : filled() ? `<button type="button" class="do" data-cab="chair" data-dept="${esc(id)}">Choose a head</button>` : ''}</section>
-    <section class="working staffing" data-paper="slip:clerks.${esc(id)}"><h3>Clerks</h3><canvas data-clerks="${esc(id)}" class="large" aria-hidden="true"></canvas><p>${num(d.staff)} at work${d.want > d.staff ? `, ${num(d.want - d.staff)} more wanted` : d.want < d.staff ? `, ${num(d.staff - d.want)} to go` : ''}</p><p class="trio" role="radiogroup" aria-label="Who says how many"><button type="button" role="radio" aria-checked="${!d.fixed}" class="choice${d.fixed ? '' : ' on'}" data-cab="size" data-dept="${esc(id)}" data-want="">${esc(chief)} decides</button><button type="button" role="radio" aria-checked="${!!d.fixed}" class="choice${d.fixed ? ' on' : ''}" data-cab="size" data-dept="${esc(id)}" data-want="${d.want}">We do</button></p>${d.fixed ? sizes(desk, id, d) : ''}</section>
+    <section class="indexcard head" data-paper="index:head.${esc(h?.id ?? id)}"><h2>${h ? esc(h.name) : 'No head'}</h2><p class="facts">${h ? `${esc(e.name)} since ${when(h.since)}` : `The longest-serving ${e.gangs ? 'foreman' : 'clerk'} acts.`}</p>${life.map(t => `<p>${esc(t)}</p>`).join('')}${h ? parting(desk, id, dismissing) : filled() ? `<button type="button" class="do" data-cab="chair" data-dept="${esc(id)}">Choose a head</button>` : ''}</section>
+    <section class="working staffing" data-paper="slip:clerks.${esc(id)}"><h3>${unit(id, 2).replace(/^./, c => c.toUpperCase())}</h3><canvas data-clerks="${esc(id)}" class="large" aria-hidden="true"></canvas><p>${num(d.staff)} at work${d.want > d.staff ? `, ${num(d.want - d.staff)} more wanted` : d.want < d.staff ? `, ${num(d.staff - d.want)} to go` : ''}</p><p class="trio" role="radiogroup" aria-label="Who says how many"><button type="button" role="radio" aria-checked="${!d.fixed}" class="choice${d.fixed ? '' : ' on'}" data-cab="size" data-dept="${esc(id)}" data-want="">${esc(chief)} decides</button><button type="button" role="radio" aria-checked="${!!d.fixed}" class="choice${d.fixed ? ' on' : ''}" data-cab="size" data-dept="${esc(id)}" data-want="${d.want}">We do</button></p>${d.fixed ? sizes(desk, id, d) : ''}</section>
     <section class="recent" data-paper="memo:recent.${esc(id)}"><h3>Lately</h3>${was.length ? was.map(q => `<p>${deed(w, q)}<small>${esc(short(q.why, 88))}</small></p>`).join('') : '<p>Nothing yet.</p>'}</section></div>
     <section class="office sheet" data-paper="office:dept.${esc(id)}.fold" aria-label="${esc(e.name)}">${corner}
     <p class="tabs">${Object.entries(departments())
@@ -150,9 +150,9 @@ export function file(desk, id, { shown, limiting, dismissing, aiming, choosing }
 const sizes = (desk, id, d) => {
   const o = {
     ...{ key: 'want', label: 'To have', lo: 1, hi: Math.max(12, d.want * 2), step: 1, v: d.want },
-    show: v => count(v, 'clerk'),
+    show: v => count(v, unit(id, 1)),
   };
   return desk.sheets
     ? desk.sheets.quantity({ ...o, id: `size.${id}`, attrs: `data-size="${esc(id)}" data-keep="size"` })
-    : `<label class="slide"><span>Clerks</span><output>${num(d.want)}</output><input type="range" data-size="${esc(id)}" min="1" max="${o.hi}" step="1" value="${d.want}"></label>`;
+    : `<label class="slide"><span>${unit(id, 2).replace(/^./, c => c.toUpperCase())}</span><output>${num(d.want)}</output><input type="range" data-size="${esc(id)}" min="1" max="${o.hi}" step="1" value="${d.want}"></label>`;
 };

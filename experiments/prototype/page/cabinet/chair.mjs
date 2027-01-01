@@ -64,5 +64,5 @@ export function parting(desk, dept, open) {
   if (!open)
     return `<button type="button" class="do" data-cab="dismiss" data-dept="${esc(dept)}" aria-expanded="false">Dismiss</button>`;
   const q = quote(w, 'dismiss', { dept });
-  return `<div class="parting">${q.ok ? '' : `<p>${esc(q.why)}.</p>`}<p class="facts">Three months’ pay. Until there is another head the longest-serving clerk acts.</p>${minds(w, q)}<div class="two"><button type="button" class="do" data-cab="dismiss" data-dept="${esc(dept)}" aria-expanded="true">Keep</button>${q.ok ? sign(desk, `Dismiss for ${pounds(q.cost)}`, `data-cab="turnout" data-dept="${esc(dept)}"`, 'out') : ''}</div>${line(desk, 'dismiss')}</div>`;
+  return `<div class="parting">${q.ok ? '' : `<p>${esc(q.why)}.</p>`}<p class="facts">Three months’ pay. Until there is another head the longest-serving ${departments()[dept]?.gangs ? 'foreman' : 'clerk'} acts.</p>${minds(w, q)}<div class="two"><button type="button" class="do" data-cab="dismiss" data-dept="${esc(dept)}" aria-expanded="true">Keep</button>${q.ok ? sign(desk, `Dismiss for ${pounds(q.cost)}`, `data-cab="turnout" data-dept="${esc(dept)}"`, 'out') : ''}</div>${line(desk, 'dismiss')}</div>`;
 }

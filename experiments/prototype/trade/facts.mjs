@@ -161,8 +161,8 @@ export function facts(w, l) {
   N.cash = cash(w, id);
   F.cash = N.cash < 5 ? 'next to nothing' : some(N.cash);
 
-  // Their works or farms, from the books
-  if (f) {
+  // Their works or farms, from the books. One that has only just begun again has no month behind it
+  if (f?.books.length) {
     const b = f.books,
       r = lastRow(f),
       y = b.length > 12 ? b[b.length - 13] : null,

@@ -312,7 +312,7 @@ export const test = {
     const said = await d.run(async () => {
       const { still } = await import('./build/hand.mjs'),
         w = game.world;
-      return ['held', 'money', 'bricks', 'builders', 'papers', 'clerks'].map(why =>
+      return ['held', 'money', 'bricks', 'builders', 'papers', 'gang'].map(why =>
         still(w, { why, site: { ready: w.t + 3 } }),
       );
     });

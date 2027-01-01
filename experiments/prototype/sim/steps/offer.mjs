@@ -3,6 +3,7 @@ import { OVER, allot, skilled } from '../builders.mjs';
 import { payroll } from '../departments/staff-clerks.mjs';
 import { terms } from '../departments/works-terms.mjs';
 import { tillage } from '../farms.mjs';
+import { digs, each, own, sendOut, wages } from '../gangs.mjs';
 import { acre, recipe, travels } from '../goods.mjs';
 import { HAND, MEND, blank, knack, lit, rough, shopLet } from '../index.mjs';
 import { account, r2, sum } from '../money.mjs';
@@ -16,7 +17,7 @@ const horses = (w, p) => {
 };
 
 export default {
-  writes: ['econ.at', 'econ.budget', 'econ.sites', 'econ.unpaid', 'firms'],
+  writes: ['econ.at', 'econ.budget', 'econ.gangs', 'econ.sites', 'econ.unpaid', 'firms'],
   run(w, M) {
     const E = w.econ,
       t = w.t,
@@ -82,12 +83,18 @@ export default {
     const B = E.budget,
       clerks = payroll(w);
     if (clerks != null) B.staff = clerks; // each of them is counted, and those who have gone are not in it
+    // The gangs there are, wherever they will be this month. Their stone is for the roads and streets they mend
+    if (!still) {
+      sendOut(w);
+      M.stone = (each(w) - wages(w)) * E.crew.roads * E.gangs.filter(g => g.at?.kind !== 'job').length;
+    }
+    const road = still ? B.roads * 0.8 : wages(w) * E.gangs.length;
     for (const p of ids) {
       for (const [k, need] of [
         ['staff', B.staff * ((p === E.main ? 0.8 : 0) + 0.2 * share(p))],
         ['water', B.water * share(p)],
         ['schools', B.schools * 0.85 * C[p].people],
-        ['roads', B.roads * 0.8 * share(p)],
+        ['roads', road * share(p)],
       ]) {
         const bill = need * (k === 'staff' && clerks != null ? 1 : E.crew[k]),
           G = (M.crew[k] ??= [0, 0]);
@@ -126,15 +133,15 @@ export default {
             r.at = n;
           },
         });
-    const { craft, hold } = terms(w);
-    M.craft = craft;
-    if (!still) M.gangs = allot(w, { hold });
+    M.craft = terms(w).craft;
+    if (!still) M.gangs = allot(w);
     for (const [s, g] of M.gangs) {
       s.at = 0;
-      if (g.men && (s.road || s.kind === 'streets')) s.from = g.from;
-      else delete s.from;
+      if (s.from) delete s.from; // from before there were gangs
       const pay1 = E.wage * OVER,
-        own = skilled(s, g),
+        // Of a job that is dug, what the gang does itself is paid by the roads, and there is no builder at it
+        free = g.gangs ? own(g.t, g.gangs, E.crew.roads) : 0,
+        skill = skilled(s, g),
         done = n => {
           s.at += n;
           s.work -= n;
@@ -143,14 +150,17 @@ export default {
       if (
         s.payer === adm &&
         (g.t > 0 || g.why === 'money') &&
-        account(w, adm).cash < (Math.min(s.work, s.pace) - 0.5) * pay1
+        account(w, adm).cash < ((digs(s) ? g.t - free : Math.min(s.work, s.pace)) - 0.5) * pay1
       )
         E.unpaid = true;
-      ask(s.payer, s.place, own * pay1, pay1, {
-        crew: Object.fromEntries(Object.entries(g.from).map(([p, n]) => [p, (own * n) / g.men])),
-        done,
-      });
-      ask(s.payer, s.place, (g.t - own) * pay1, pay1, { done });
-    } // builders, and labourers with them: builders.mjs
+      s.at += free;
+      s.work -= free;
+      if (skill)
+        ask(s.payer, s.place, skill * pay1, pay1, {
+          crew: Object.fromEntries(Object.entries(g.from).map(([p, n]) => [p, (skill * n) / g.men])),
+          done,
+        });
+      ask(s.payer, s.place, (g.t - free - skill) * pay1, pay1, { done });
+    } // builders, and labourers with them: builders.mjs; gangs, and hands taken on for the job: gangs.mjs
   },
 };

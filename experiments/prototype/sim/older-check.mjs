@@ -40,7 +40,10 @@ ok(
   'the last step brings a game to the number that saves have',
   STEPS.at(-1).to === FORMAT && STEPS.every((s, i) => s.to === i + 2),
 );
-const CHANGES = { 2: ['trade', 'econ.readSince'], 5: ['econ.builders'], 6: ['buildings', 'econ.sites'], 7: ['roads'] };
+const CHANGES = {
+  ...{ 2: ['trade', 'econ.readSince'], 5: ['econ.builders'], 6: ['buildings', 'econ.sites'], 7: ['roads'] },
+  8: ['departments', 'econ.budget', 'econ.sites', 'econ.roadsNeed', 'econ.gangs', 'econ.nextGang'],
+};
 for (const s of STEPS.filter(s => s.up)) {
   // The kind before, or the last before that which has nothing to do with it
   const save = SAVES.findLast(q => q.kind < s.to && !q.on),
@@ -52,7 +55,7 @@ for (const s of STEPS.filter(s => s.up)) {
     other = parted(before, after);
   ok(
     `to ${s.to}, on a save of kind ${save.kind}: ${s.what}`,
-    lacked && !s.lacks(w) && other.join() === CHANGES[s.to].join(),
+    lacked && !s.lacks(w) && [...other].sort().join() === [...CHANGES[s.to]].sort().join(),
     `lacked it before: ${lacked}, after: ${s.lacks(w)}; changed ${other}`,
   );
   s.up(w);
@@ -79,6 +82,30 @@ for (const { kind, by, on, text } of SAVES) {
     ...(Math.abs(allMoney(w)) > 0.01 ? [`£${allMoney(w).toFixed(2)} from nowhere`] : []),
   ];
   ok('two years more, and the record and the money agree', !faults.length, faults[0]);
+}
+
+console.log('\nWorks, which had clerks');
+{
+  const { world: w, format } = open(SAVES.find(q => q.by === '80066d7').text),
+    was = { ...w.departments.of.works },
+    paid = w.econ.budget.roads,
+    road = w.econ.sites.find(s => s.kind === 'road');
+  ready(w, format);
+  const d = w.departments.of.works,
+    n = w.econ.gangs.length;
+  ok(
+    'its gangs are those that the road money has paid, and not its clerks',
+    was.staff === 9 && n > 1 && d.staff === n && d.want === n && Math.abs(w.econ.budget.roads - paid) < 16,
+    `${was.staff} clerks, £${paid}; ${n} gangs, £${w.econ.budget.roads}`,
+  );
+  ok('its clerks are overhead, and nobody has settled how many gangs there are', d.office === 9 && !d.fixed);
+  const left = road.work;
+  month(w, { due });
+  ok(
+    'a road that was being laid has a gang, and gets on',
+    road.work < left && w.econ.gangs.some(g => g.at.site === road.id),
+    w.econ.gangs.map(g => g.doing).join('; '),
+  );
 }
 
 console.log('\nWhat is no saved game');
