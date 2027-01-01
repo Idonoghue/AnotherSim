@@ -316,7 +316,9 @@ const USUAL = 0.14,
 function talk(w) {
   const E = w.econ,
     T = (E.talk ??= {}),
-    of = {};
+    of = {},
+    // They hear sooner of a place that carriers and travellers like to come to
+    road = 0.03 * Math.max(0, ...Object.keys(w.places).map(p => reached(w, p)));
   for (const f of Object.values(w.firms))
     if (f.open && G.trades[f.way] && recipe(w, f.way).kind === 'works' && f.books.length > 11)
       (of[f.way] ??= []).push(f);
@@ -324,7 +326,7 @@ function talk(w) {
     const F = of[way] ?? [],
       plant = F.reduce((a, f) => a + f.plant, 0),
       y = plant ? F.reduce((a, f) => a + f.books.slice(-12).reduce((s, b) => s + b.profit, 0), 0) / plant : 0;
-    T[way] = Math.round(100 * clamp((T[way] ?? 0) + Math.min(y, 0.8) - USUAL, 0, 9)) / 100;
+    T[way] = Math.round(100 * clamp((T[way] ?? 0) + Math.min(y, 0.8) + road - USUAL, 0, 9)) / 100;
     if (!T[way]) delete T[way];
   }
   if (w.t % 3 || E.asked || E.callers) return;

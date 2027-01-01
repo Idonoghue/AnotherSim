@@ -69,7 +69,9 @@ export function sound(w, me, { key, cost, brings = 0, after = 6, worth = 0, loan
     // A poor head forgets part of what is promised already
     left = B.left * (me.able >= 0.6 ? 1 : 0.4 + me.able),
     spare = B.income - B.outgo - B.service,
-    pays = loan ? loan.amount / loan.months + (loan.amount * loan.rate) / 1200 : 0,
+    // Bonds are paid back all at once, in ten years or more. A bold head doesn't put by for that day
+    each = loan?.bond && bold > 0.4 ? 0 : loan ? loan.amount / loan.months : 0,
+    pays = loan ? each + (loan.amount * loan.rate) / 1200 : 0,
     // Everything we pay in a month. What is in hand is counted in these
     month = Math.max(1, B.outgo + B.service + pays);
   let cash = B.cash + (loan?.amount ?? 0),

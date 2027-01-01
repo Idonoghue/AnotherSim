@@ -44,7 +44,7 @@ const first = JSON.stringify(start(await load(1))),
     });
     D.of.works.head.able.works = able;
     D.of.works.head.stays = true;
-    Object.assign(D.of.works.head.leans, leans);
+    D.of.works.head.leans = { daring: 0, public: 0, care: 0, ...leans };
     if (cash != null) pay(w, US, 'outside', w.parties[US].cash - cash, 'for a trial');
     return w;
   },

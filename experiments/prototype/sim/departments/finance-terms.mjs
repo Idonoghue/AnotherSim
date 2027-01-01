@@ -13,7 +13,7 @@ import { departments, handed, usual } from './index.mjs';
 
 const US = 'administration';
 const HEAD = 2, // the best head there is has it 1 per cent a year cheaper than a middling one, the worst 1 dearer
-  SHARE = 0.4, // of our income may go on loans
+  SHARE = 0.5, // of our income may go on loans. Enough to build a mill with, and enough to be ruined by it
   SHORT = 0.85; // one or two clerks short of the usual are made up for by the others
 const full = s => (s < 1 ? Math.min(1, s / SHORT) : s),
   reach = s => clamp(Math.sqrt(full(s)), 0.5, 1.75);

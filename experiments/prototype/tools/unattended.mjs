@@ -144,7 +144,7 @@ async function run(seed, kind, opened) {
     const { able, ...leans } = HEADS[kind] ?? {},
       h = D.of[id].head;
     if (h && able) for (const k in h.able) h.able[k] = able;
-    if (h) Object.assign(h.leans, leans);
+    if (h && kind !== 'plain') Object.assign(h.leans, { daring: 0, public: 0, care: 0, ...leans });
     // A kind of head is to be tried, and not whoever comes after them
     if (h && able) h.stays = true;
   }

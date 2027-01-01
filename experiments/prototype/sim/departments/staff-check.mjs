@@ -52,8 +52,8 @@ const clerks = w => sum(Object.values(w.departments.of).map(d => d.staff));
   const far = Math.max(...H.map(([id, h]) => Math.abs(h.able[id] - 0.5))),
     leans = Math.max(...H.flatMap(([, h]) => Object.values(h.leans).map(Math.abs)));
   ok(
-    'the first four are near .5, with mild leanings',
-    far <= 0.081 && leans <= 0.25,
+    'the first four are near .5, and lean this way or that',
+    far <= 0.081 && leans <= 0.9,
     `${far.toFixed(2)}, ${leans.toFixed(2)}`,
   );
   ok('and differ by seed', new Set(H.map(([, h]) => h.name)).size > 90);
@@ -120,8 +120,8 @@ const clerks = w => sum(Object.values(w.departments.of).map(d => d.staff));
     for (let t = 0; t < 600; t += 6)
       for (const id of IDS.slice(1)) {
         w.t = t;
+        w.departments.of.staff.head.able.staff = able;
         const me = handed(w, 'staff');
-        me.able = able;
         L.push(choose(w, me, id, candidates(w, id)).p.able[id]);
       }
     w.t = 0;
@@ -130,7 +130,7 @@ const clerks = w => sum(Object.values(w.departments.of).map(d => d.staff));
   const [sharp, dull] = [picks(0.9), picks(0.1)];
   ok(
     'an able Chief chooses better people',
-    sharp > dull + 0.05,
+    sharp > dull + 0.1,
     `${sharp.toFixed(2)}, ${dull.toFixed(2)}, of whom the middling is ${mean(wide).toFixed(2)}`,
   );
 }

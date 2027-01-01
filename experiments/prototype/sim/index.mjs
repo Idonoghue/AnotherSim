@@ -205,11 +205,11 @@ const harvests = w => {
   return of(w.t) - of(0);
 };
 // What a thing would fetch in month t if times were neither good nor bad, and if nobody here bought or sold it: prices
-// wander about this. For seven years at a time a thing gets a little dearer or cheaper, as machines and fashions have
-// it. Then others Outside take to making it, or leave off, and half of it is undone in seven years more. What its makers
+// wander about this. For six years at a time a thing gets a little dearer or cheaper, as machines and fashions have
+// it. Then others Outside take to making it, or leave off, and half of it is undone in six years more. What its makers
 // have to buy in comes into it as well, but so much later: they live with dear leather for some years before boots are
 // dear too. So a trade may pay very well or very badly for a time, and none of them does for good
-const YEARS = 84, // months from one turn to the next
+const YEARS = 72, // months from one turn to the next
   BACK = 0.5;
 const turnsOf = new WeakMap(); // only a memory, for a month
 export function trend(w, g, t = w.t) {
@@ -251,7 +251,7 @@ function makersOf(g) {
 // so nobody feels it at once.
 //   deals(w, g, more)   by how much that moves the price of it: 1 if all is as it was. more: tonnes a month that
 //                       somebody thinks of sending besides, or of fetching if it is less than nothing
-const DEPTH = { light: 70000, heavy: 35000 }; // pounds a month. A tenth of this more, and a tenth is off the price
+const DEPTH = { light: 100000, heavy: 50000 }; // pounds a month. A tenth of this more, and a tenth is off the price
 export const deals = (w, g, more = 0) => {
   const { deal, custom } = w.econ;
   return exp((-((deal?.[g] ?? 0) - (custom?.[g] ?? 0) + more) * listed(w, g)) / (DEPTH[travels(g)] ?? Infinity));
@@ -1098,6 +1098,14 @@ function turn(w, opts = {}) {
     if (a.cash > 2.5 * a.inc) budget += 0.04 * (a.cash - 2.5 * a.inc);
     a.spent = spendAt(w, go, X, p, me, Math.min(budget, a.cash * 0.85));
     if (a.cash > 3 * a.inc && !still) put(w, me, (a.cash - 3 * a.inc) * 0.3);
+  }
+  // Where the road is good people come in from the farms and villages beyond, who used to go elsewhere
+  for (const p of ids) {
+    const S = E.at[p].shops,
+      x = pay(w, 'outside', 'shops:' + p, 0.1 * Math.max(0, reached(w, p)) * S.takings, 'shopping from further off');
+    X.took[p] += x;
+    X.cut[p] += 0.25 * x;
+    S.fund += 0.25 * x;
   }
   // 4. Shops stock up. Whatever a works here makes is bought here first
   const buys = [],
@@ -1985,8 +1993,9 @@ const dearer = (w, f) => {
 };
 // How well a place can be got at, against the day when the game began: 0 as it was then, 1 when all its roads have been
 // laid with hard stone that were gravel, and less than nothing when they have gone to mud. Carters have it in their
-// bills (ways). Besides, people like to live where they can get to and from (moving), the country comes to shop where the
-// road is good (shopping), and whoever looks for a place for a works asks for the road first
+// bills (ways). Besides, people like to live where they can get to and from (moving), and pay for it (landlords). The
+// country comes to shop where the road is good (shopping), from beyond the region too. And whoever looks for a place for
+// a works asks for the road first
 const ROAD = { metalled: 1, road: 0, track: -0.5, marsh: -0.9 };
 const stands = (w, p) => {
   const L = Object.values(w.roads).filter(l => l.mode !== 'rail' && (l.a === p || l.b === p));
@@ -2444,7 +2453,11 @@ function landlords(w, C, D) {
       cost = houseCost(w, p, 'cottage');
     // Rents go up when nothing stands empty and people double up, down when houses can't be let. Nobody can ask more
     // than people have, or lets for less than the repairs
-    const pull = clamp(0.1 * (0.04 - empty) + 0.02 * Math.max(0, full - 5.2), -0.005, 0.008),
+    const pull = clamp(
+        0.1 * (0.04 - empty) + 0.02 * Math.max(0, full - 5.2) + 0.0015 * reached(w, p),
+        -0.005,
+        0.008,
+      ),
       most1 = (0.26 * a.inc) / Math.max(1, c.lived) / (1 + E.rates);
     if (pull < 0 ? E.rent[p] > (cost * 0.02) / 12 : E.rent[p] < most1) E.rent[p] *= 1 + pull;
     if (E.rent[p] > most1 * 1.15) E.rent[p] *= 0.995;
@@ -2520,8 +2533,10 @@ function landlords(w, C, D) {
 //   econ.known[way]   0 to 1. .5 is what it was for the trades that were here in 1904, and what the prices reckon with
 //   knack(w, way)     what comes out for each pound that goes in
 const TAKES = 110; // months until two thirds of the way is gone
-export const knack = (w, way, least = 0) =>
-  0.94 + 0.12 * (w.econ.known ? Math.max(least, w.econ.known[way] ?? 0) : 0.5);
+export const knack = (w, way, least = 0) => {
+  const k = w.econ.known ? Math.max(least, w.econ.known[way] ?? 0) : 0.5;
+  return k < 0.5 ? 0.965 + 0.07 * k : 1 + 0.14 * (k - 0.5);
+};
 function learn(w) {
   const E = w.econ,
     K = (E.known ??= Object.fromEntries(Object.values(w.firms).map(f => [f.way, 0.5]))),

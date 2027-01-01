@@ -1,9 +1,12 @@
 // The people at the head of the departments: who they are, who could be had in their place, and what becomes of them.
 // Who decides about them is in staff.mjs.
-//   plain(w, id)          who sits there on the first day: near enough what the game was balanced with. Everybody's own
-//                         department within .08 of .5, leanings within .25
-//   candidates(w, dept)   who could be had for a chair at present: the longest-serving clerk, and three from elsewhere.
-//                         Asking changes nothing, and the answer is the same for half a year
+//   plain(w, id)          who sits there on the first day: able as the game was balanced with, everybody's own department
+//                         within .08 of .5. But they are people, and lean this way or that like anybody: a region that is
+//                         left to them shows from the first year whose it is. By hand nothing depends on leanings
+//   candidates(w, dept)   who could be had for a chair at present: the longest-serving clerk, and some from elsewhere.
+//                         An able Chief of Staff knows whom to write to, and has five to choose from. A dull one has the
+//                         one or two who wrote themselves, a middling one three. Asking changes nothing, and the answer
+//                         is the same for half a year
 //   find(w, who)          one of them by id, or somebody who sits in another chair. null if they can't be had any more
 //   drawn(w, dept)        anybody at all who lives in the region: after a catastrophe
 //   regard(w, a, b)       how two people get on, -1 to 1. The same both ways
@@ -22,7 +25,7 @@
 import { exp } from '../../core/sums.mjs';
 import { date } from '../../core/time.mjs';
 import { bell, clamp, news, sum, unit } from '../money.mjs';
-import { departments, office } from './index.mjs';
+import { departments, handed, office } from './index.mjs';
 import { CAME, DAILY, FOLK, HERE, LEANS, POSTS, few, nameFor, years } from './staff-lives.mjs';
 
 const FOUR = ['staff', 'finance', 'works', 'planning'],
@@ -62,7 +65,7 @@ function person(w, id, { field, n, t, from = 26, to = 62, here = false, middling
     able[k] = middling ? 0.5 + (k === field ? 0.04 : 0.07) * b('able', k) - (k === field ? 0 : 0.06) : g * grown(y);
     room[k] = middling ? 0.02 + 0.1 * u('room', k) : Math.max(0, g - able[k]) * clamp((68 - old) / 35, 0.1, 1);
   }
-  const mild = middling ? 0.25 : 1,
+  const mild = middling ? 0.9 : 1,
     lean = k => clamp(b('lean', k) * 0.45, -1, 1) * mild,
     leans = { daring: lean('daring'), public: lean('public'), care: lean('care') },
     kin = Math.max(0, lean('kin')),
@@ -107,7 +110,8 @@ export function plain(w, id) {
 }
 
 // ---- Who could be had
-const round = w => Math.floor(w.t / ROUND);
+const round = w => Math.floor(w.t / ROUND),
+  MOST = 5;
 function clerk(w, dept) {
   const { k = 0, t = 0 } = book(w).clerks?.[dept] ?? {};
   return person(w, `in:${dept}:${k}`, {
@@ -118,17 +122,18 @@ function outsider(w, dept, r, i) {
   const own = FOUR.includes(dept) ? dept : 'staff',
     id = `c:${dept}:${r}:${i}`,
     // The third comes from some other trade, and may be the best of them or quite wrong for it
-    field = i < 2 ? own : FOUR[Math.floor(4 * unit(w, 'field', id))];
-  return person(w, id, { field, n: 4 + (r * 4 + at(dept)) * 3 + i, t: r * ROUND });
+    field = i !== 2 ? own : FOUR[Math.floor(4 * unit(w, 'field', id))];
+  return person(w, id, { field, n: 4 + (r * 4 + at(dept)) * MOST + i, t: r * ROUND });
 }
 const sitting = w => Object.values(office(w).of).flatMap(d => (d.head ? [d.head] : []));
 const has = (w, id) => sitting(w).some(h => h.id === id);
 export function candidates(w, dept) {
   // Nobody gives up a place elsewhere for one where the pay is behind
-  const behind = w.econ.marks.filter(m => m > w.t - 4).length > 1;
+  const behind = w.econ.marks.filter(m => m > w.t - 4).length > 1,
+    heard = clamp(Math.round(1 + 4 * handed(w, 'staff').able), 1, MOST);
   return [
     ...(office(w).of[dept]?.staff > 0 ? [clerk(w, dept)] : []),
-    ...(behind ? [] : [0, 1, 2].map(i => outsider(w, dept, round(w), i))),
+    ...(behind ? [] : Array.from({ length: heard }, (_, i) => outsider(w, dept, round(w), i))),
   ].filter(p => !has(w, p.id));
 }
 export function find(w, who) {
@@ -139,7 +144,7 @@ export function find(w, who) {
   if (!departments()[dept]) return null;
   if (kind === 'in') return clerk(w, dept).id === who ? clerk(w, dept) : null;
   // Somebody who was asked half a year ago may still come. After that they have found something else
-  if (kind === 'c' && +i >= 0 && +i < 3 && round(w) - +r >= 0 && round(w) - +r < 2) return outsider(w, dept, +r, +i);
+  if (kind === 'c' && +i >= 0 && +i < MOST && round(w) - +r >= 0 && round(w) - +r < 2) return outsider(w, dept, +r, +i);
   return null;
 }
 // Somebody out of the houses there are, each as likely as the next. What they can do nobody knows, and they don't

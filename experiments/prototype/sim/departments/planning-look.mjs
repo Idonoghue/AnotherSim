@@ -12,7 +12,7 @@
 // that is how somebody comes to build a boot works when boots have just been dear.
 import { G, called } from '../../core/game.mjs';
 import { allGoods, bare, costOf, deals, homesOn, houseCost, promise, toLet, trend, ways } from '../index.mjs';
-import { bell, clamp, unit } from '../money.mjs';
+import { bell, clamp, sum, unit } from '../money.mjs';
 import { low, many } from '../../trade/goods.mjs';
 import { keyOf } from './index.mjs';
 import { books } from './judge.mjs';
@@ -32,7 +32,8 @@ const PAPERS = {
   ...{ build: 0, layOut: 0, decline: 0, turnAway: 0 },
 };
 export const ENOUGH = 'enough lies before them';
-const AHEAD = 48; // months: when what is begun today has been at work for a year or two
+// Months: when what is begun today has been at work for a year, and when it is to be paid for
+const AHEAD = [36, 72, 108];
 
 export function look(w, me) {
   const E = w.econ,
@@ -123,10 +124,11 @@ function put(x, act, args, about) {
   if (r.done) x.free -= pays;
   return r;
 }
-// The same region with the prices that will be usual in four years. Only for asking what a works would earn in it
+// The same region with the prices that will be usual in the next nine years. Only for asking what a works would earn
+// in it
 export function worldLater(w) {
   const E = w.econ,
-    world = Object.fromEntries(allGoods().map(g => [g, trend(w, g, w.t + AHEAD) * deals(w, g)])),
+    world = Object.fromEntries(allGoods().map(g => [g, (sum(AHEAD.map(n => trend(w, g, w.t + n))) / AHEAD.length) * deals(w, g)])),
     prices = {};
   for (const p in E.prices) {
     prices[p] = {};

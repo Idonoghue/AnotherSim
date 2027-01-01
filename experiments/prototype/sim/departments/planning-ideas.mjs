@@ -139,7 +139,7 @@ function sizes(x, way) {
   }
   const one = setUp(w, way, x.E.main, 1),
     most = (x.means * (0.8 + 0.3 * d)) / (one.cost / one.s.work);
-  return some(clamp(Math.max(most, 0.4 * usual), 5, 400), [1, 0.8, 0.64, 0.5, 0.38]);
+  return some(clamp(Math.max(most, 0.5 * usual), 5, 400), [1, 0.8, 0.62, 0.45, 0.3]);
 }
 const some = (first, L) =>
   L.map(k => Math.round(first * k)).filter((n, i, L) => n >= 5 && L.indexOf(n) === i);
@@ -200,13 +200,17 @@ function judge(x, o) {
   const short = { v: { ...v, ok: false, why: v.ok ? 'bare' : v.why } };
   if (!borrows(x)) return short;
   const months = me.leans.daring > 0.4 ? 360 : 300;
-  for (const more of [0, x.want * x.month]) {
+  // With something for the years in which it costs interest and brings nothing yet
+  for (const more of [0, x.want * x.month, 0.15 * o.cost, 0.3 * o.cost]) {
     const amount = Math.ceil((Math.max(0, lacks) * 1.03 + more) / 500) * 500,
       F = amount > 0 && wouldRaise(x.w, { ...about, amount, months });
     if (!F) continue;
     // What Finance thinks of it is heard when it is laid before them. Here only whether anybody lends so much
     if (F.why === 'lenders') return short;
-    const loan = { amount, months: F.months ?? months, rate: F.rate, ...(F.step ? { step: F.step } : {}) },
+    const loan = {
+        ...{ amount, months: F.months ?? months, rate: F.rate, bond: F.step?.act === 'bond' },
+        ...(F.step ? { step: F.step } : {}),
+      },
       u = me.sound({ ...about, loan });
     if (u.ok) return { v: u, loan };
     if (u.why !== 'bare' && u.why !== 'dear') return { v: u };
@@ -220,7 +224,7 @@ function score(x, o, { v }) {
     lean = o.what === 'homes' ? 0.7 * me.leans.care - 0.1 : o.what === 'buy' ? 0.9 * me.leans.public - 0.2 : 0;
   return (
     log((v.brings * Math.max(24, span - o.after) + o.worth * (1 + 0.6 * me.leans.care)) / Math.max(1, v.cost)) +
-    (d > BOLD ? 0.7 : 0.3) * d * log(Math.max(1, v.cost) / 4000) +
+    (d > BOLD ? 0.45 : 0.3) * d * log(Math.max(1, v.cost) / 4000) +
     (x.at[o.place].heed > 1 ? 0.6 : 0) +
     lean
   );
@@ -234,8 +238,8 @@ function look(x) {
     nearly = [],
     hold = (o, j) => (j.v.ok ? sound : nearly).push({ o, j, s: score(x, o, j) });
   const builds = me.setting('build') !== 'hand',
-    // What a bold one doesn't get up for: less than we take in ten months
-    trifle = me.leans.daring > BOLD ? 10 * x.B.income : 0;
+    // What a bold one doesn't get up for: less than we take in three months
+    trifle = me.leans.daring > BOLD ? 3 * x.B.income : 0;
   if (builds && !x.steady)
     for (const { way } of trades(x)) {
       const r = recipe(w, way);

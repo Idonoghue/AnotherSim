@@ -29,7 +29,7 @@ const US = 'administration',
       act(w, 'leaveTo', { dept: id, set: id === 'planning' ? set : 'hand' });
       const h = D.of[id].head;
       if (able) for (const k in h.able) h.able[k] = able;
-      Object.assign(h.leans, leans);
+      h.leans = { daring: 0, public: 0, care: 0, ...leans };
     }
     // What is judged here is this department. It may borrow and make a road for a project, and the others do nothing
     for (const [dept, name] of [
@@ -256,7 +256,7 @@ for (const [name, head] of Object.entries(HEADS)) {
     for (const id of Object.keys(departments())) {
       const h = g.departments.of[id].head;
       for (const k in h.able) h.able[k] = head.able;
-      Object.assign(h.leans, { daring: head.daring });
+      h.leans = { daring: 0, public: 0, care: 0, daring: head.daring };
     }
     for (const c of cmds.filter(c => !c.inside)) act(g, c.act, c.args, c.by);
     on(g, 144);
