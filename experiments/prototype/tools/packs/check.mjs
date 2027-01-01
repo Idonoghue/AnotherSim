@@ -438,7 +438,7 @@ export async function check(dirs, { base, quick, folder, from, years = 10 }) {
     return n(b) > n(a) ? b : a;
   });
   const w = best.w;
-  const { door } = await import('./door.mjs');
+  const { door } = await import('../../sim/handed.mjs');
   const undo = pour(mod, ids);
   const g = door(w, mod);
   const voice = (from, text) => {

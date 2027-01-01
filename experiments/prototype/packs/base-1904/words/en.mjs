@@ -57,5 +57,5 @@ export default {
       .filter(g => goodName(g) !== worked(g))
       .map(g => [`goods/${g}`, goodName(g)]),
   ),
-  voices: CAST,
+  voices: { ...CAST }, // a copy, for trade/voices.mjs puts those of mods into the table itself
 };

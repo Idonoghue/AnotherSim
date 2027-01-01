@@ -2,11 +2,11 @@
 // contracts/pack.d.ts, and nothing in the running game uses this yet.
 //   load(packs, { scenario }) -> { goods, land, trades, ..., words, packs, told, changed, from, drawn, renamed }
 // packs, base game first, as a host has read them (tools/packs/read.mjs):
-//   { manifest, scripts: { 'layers/near': entry }, words: { en }, dir?, text?, faults? }
+//   { manifest, scripts: { 'layers/near': entry }, words: { en }, dir?, text?, faults?, url? }
 // told: what the player should know: { kind, pack, text }, and of a fault also { file, line, at, found, want, help }
 //   fault    the pack is left out      missing  left out because another isn't there
 //   clash    two mods want different things      lost   a change to something that isn't there      note
-import { SHAPES, KINDS, DATA, MANIFEST, faults, meant } from './shapes.mjs';
+import { SHAPES, KINDS, DATA, MANIFEST, faults, meant, nearest } from './shapes.mjs';
 import { holes } from './words.mjs';
 
 // The base game's names stand bare in the world, as they always have
@@ -81,6 +81,7 @@ function join(L, scenario) {
   const G = Object.fromEntries(KINDS.map(k => [k, {}])),
     from = {}, // 'trades/cider:press': the pack it is from
     where = {}, // and the file, and its path in there
+    files = {}, // where a worker finds a drawing
     packs = Object.fromEntries(L.map(p => [p.manifest.id, p]));
   const fault = (p, file, path, { at = '', found = '', want = '', help = '' }) => {
     const all = [...path, ...at.split(/\.|(?=\[)/)].filter(Boolean),
@@ -114,7 +115,7 @@ function join(L, scenario) {
         'pack.json',
         [],
         /^a field/.test(q.found) && !q.at.includes('.')
-          ? { ...q, want: `one of ${known.join(', ')}`, help: meant(q.at, known) }
+          ? { ...q, want: `one of ${known.join(', ')}`, help: nearest(q.at, known) }
           : q,
       );
     }
@@ -128,6 +129,9 @@ function join(L, scenario) {
       for (const [name, e] of Object.entries(m[kind] || {})) put(kind, name, e, 'pack.json', [kind, name]);
     for (const [at, x] of Object.entries(p.scripts || {})) {
       const [kind, name] = at.split('/');
+      if (kind === 'drawings' && p.url)
+        for (const k of name ? [name] : Object.keys(x))
+          files[full(m.id, k)] = [`${p.url}${at}.mjs`, ...(name ? [] : [k])];
       if (name) put(kind, name, x, `${at}.mjs`, []);
       else for (const k in x) put(kind, k, x[k], `${kind}.mjs`, [k]);
     }
@@ -443,6 +447,7 @@ function join(L, scenario) {
     ...G,
     from,
     drawn,
+    files,
     words,
     name,
     changed,

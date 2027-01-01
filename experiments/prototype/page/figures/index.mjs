@@ -3,7 +3,8 @@
 // when the sheet has been written, and a figure pointed at is lit on the land through game.layers; pressed, it stays
 // lit.
 // What a figure says is worked out in read.mjs, and how a chart looks in ../paper/playfair.mjs.
-import { TABS, people } from './read.mjs';
+import { people } from './read.mjs';
+import { tabs } from './tabs.mjs';
 import { lines, bar, within } from '../paper/playfair.mjs';
 import { dateAt, esc, num, count, when } from '../words.mjs';
 let game = null,
@@ -24,24 +25,20 @@ const row = q =>
   `<${el(q)} class="fg hands" ${tag(q)} data-says="${esc(q.id)}"><span>${esc(q.name)}</span><canvas data-bar="${esc(q.id)}" aria-hidden="true"></canvas><b>${esc(q.value)}</b></${end(q)}>`;
 export function town(w, place) {
   const P = people(w, place),
-    T = TABS[tab](w, place),
+    TABS = tabs(game),
+    T = (TABS[tab] ?? TABS.work).read(w, place),
     asking = !!game?.desk?.q,
     C = T.chart,
-    L = C.rows;
+    L = C?.rows;
   now = { w, place, T };
   return `<h2>${esc(w.places[place].name)}</h2><p class="sub">${count(P.now, 'person', 'people')}${P.d == null ? '' : P.d ? `, ${P.d > 0 ? '+' : '−'}${num(Math.abs(P.d))} ${P.since}` : `, no change ${P.since}`}</p>
-    <div class="figures" data-figures="${esc(place)}.${T.id}"><div class="tabs">${Object.entries({
-      work: 'Work',
-      homes: 'Homes',
-      trade: 'Trade',
-      services: 'Services',
-    })
+    <div class="figures" data-figures="${esc(place)}.${T.id}"><div class="tabs">${Object.entries(TABS)
       .map(
-        ([k, t]) =>
+        ([k, { name: t }]) =>
           `<button type="button" data-figtab="${k}" data-keep="figtab-${k}" aria-pressed="${k === T.id}" class="${k === T.id ? 'on' : ''}">${t}</button>`,
       )
       .join('')}</div>
-    ${figure(T.figures[0])}${L.length > 1 ? `<figure class="years" role="img" aria-label="${esc(C.lines.map(l => `${l.name}: ${l.end}`).join(', '))}, month by month since ${when(L[0].t)}"><canvas></canvas><div class="chart"></div></figure>` : `<p class="none">Chart from ${when(Math.max(w.t, 0) + 2 - L.length)}</p>`}
+    ${figure(T.figures[0])}${!C ? '' : L.length > 1 ? `<figure class="years" role="img" aria-label="${esc(C.lines.map(l => `${l.name}: ${l.end}`).join(', '))}, month by month since ${when(L[0].t)}"><canvas></canvas><div class="chart"></div></figure>` : `<p class="none">Chart from ${when(Math.max(w.t, 0) + 2 - L.length)}</p>`}
     <div class="few">${T.figures.slice(1).map(figure).join('')}</div>${T.bars?.rows.length ? `<h3>${esc(T.bars.name)}</h3>${T.bars.rows.map(row).join('')}` : ''}
     ${asking ? '<div data-slot="place"></div>' : T.does.map(q => `<button type="button" class="go" data-does="${q.id}">${esc(q.name)}</button><p class="what">${esc(q.what)}</p>`).join('')}</div>`;
 }
@@ -145,7 +142,7 @@ export function wire(g, side) {
     if (d.figtab) {
       tab = d.figtab;
       game.desk.q = null;
-      mine(TABS[tab](game.world, now.place).layer);
+      mine(tabs(game)[tab].read(game.world, now.place).layer);
       game.desk.paperwork(true);
     } else if (d.does) DOES[d.does](game.desk, game.world, now.place);
     else if (d.fig && !d.go) {

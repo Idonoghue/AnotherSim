@@ -3,6 +3,7 @@
 //   node tools/replay.mjs <save> <earlier>   from an earlier save of the same game: for one whose list begins later, or
 //                                            to find out between which two saves it went another way
 //   list                                     what was done, month by month, and nothing played
+//   --mods <folder>                          where the mods lie that it was played with. Left out: mods/
 // What was given while the month turned, by a department or a mod's step, isn't given again: it has to come about by
 // itself, and is held against the list.
 // Where it differs there is either something that changes the world without going through the door (core/door.mjs), or
@@ -12,39 +13,77 @@ import path from 'node:path';
 import '../fake.mjs';
 import { act, begin, list } from '../core/door.mjs';
 import { G } from '../core/game.mjs';
-import { FORMAT, open, reopen } from '../core/save.mjs';
+import { load as loadPacks } from '../core/packs.mjs';
+import { FORMAT, open, reopen, write } from '../core/save.mjs';
+import { mend } from '../core/sums.mjs';
 import { date } from '../core/time.mjs';
-import { play } from '../kits/index.mjs';
-import { month, ready, start } from '../sim/index.mjs';
+import { month, ready } from '../sim/index.mjs';
+import { first, turn } from '../sim/mods.mjs';
 import '../sim/clock.mjs';
 import '../sim/newcomers.mjs'; // and with it sim/acts.mjs
 import '../sim/departments/all.mjs';
-import { post } from '../trade/offers.mjs';
 import { load } from '../world/make.mjs';
+import { pour } from './packs/pour.mjs';
+import { read } from './packs/read.mjs';
 
 const copy = x => JSON.parse(JSON.stringify(x));
-// save, earlier: as open() gives them. due(w): what the month does with the post, and whoever else decides in it
-/** @param {any} save @param {any} [earlier] @param {(w: any) => void} [due] */
-export async function replay(save, earlier, due = post) {
-  const undo = Object.keys(save.lent).length ? play(reopen(save, { ...G }).game) : () => {};
+const PROTO = path.join(import.meta.dirname, '..'),
+  OURS = { ...G };
+// The base game with these mods, as the page loads them
+async function played(ids, folder) {
+  if (!ids.length) return OURS;
+  mend(); // a mod writes Math.exp and means the game's. The page's server sees to that in the page
+  const packs = [await read(path.join(PROTO, 'packs', 'base-1904'), { trusted: true })];
+  for (const id of ids) packs.push(await read(path.join(folder, id)));
+  const game = loadPacks(packs, { scenario: '1904' }),
+    gone = ids.filter(id => !game.packs.some(p => p.id === id));
+  if (gone.length)
+    throw Error(
+      `${gone.join(', ')} can't be played with from ${folder}: ${game.told.find(q => gone.includes(q.pack))?.text}`,
+    );
+  return game;
+}
+const mods = L => (L ?? []).map(p => p.id).filter(id => id !== 'base');
+// save, earlier: as open() gives them. due(w): what the month does with the post, and whoever else decides in it.
+// folder: where the mods lie
+/** @param {any} save @param {any} [earlier] @param {(w: any) => void} [due] @param {string} [folder] */
+export async function replay(save, earlier, due = turn, folder = path.join(PROTO, 'mods')) {
+  const began = save.commands[0],
+    at = [...(earlier?.commands ?? [])].reverse().find(c => c.act === 'packs')?.args.packs;
+  let undo = () => {};
+  const playing = game => {
+    undo();
+    undo = pour(game);
+  };
   try {
-    const w = earlier ? copy(earlier.world) : copy(await load(save.world.seed)),
-      skip = earlier ? earlier.commands.length : 0,
-      odd = [];
+    let w = copy(earlier ? earlier.world : await load(save.world.seed));
+    const odd = [];
     if (earlier) {
+      playing(reopen(earlier, await played(mods(at ?? earlier.packs), folder)).game);
       ready(w, earlier.format);
       begin(w, copy({ since: earlier.since, commands: earlier.commands }));
     } else {
+      playing(
+        await played(began?.act === 'packs' && !began.t && !began.args.new ? mods(began.args.packs) : [], folder),
+      );
       if (save.world.starts) w.starts = save.world.starts;
-      start(w);
-      begin(w);
+      first(w);
     }
+    const skip = list(w).commands.length;
     const on = t => {
       while (w.t < t) month(w, { due });
     };
     for (const c of save.commands.slice(skip).filter(c => !c.inside)) {
       on(c.t);
       let why;
+      if (c.act === 'packs') {
+        // It was closed, and opened again with other mods
+        const now = open(write(w));
+        playing(reopen(now, await played(mods(c.args.packs), folder)).game);
+        w = now.world;
+        ready(w, now.format);
+        begin(w, now);
+      }
       try {
         const r = act(w, c.act, c.args, c.by);
         why = r?.ok === false ? r.why || 'refused' : null;
@@ -89,7 +128,9 @@ const since = (a, b) => {
 };
 
 if (path.resolve(process.argv[1] || '') === import.meta.filename) {
-  const files = process.argv.slice(2).filter(a => a !== 'list'),
+  const i = process.argv.indexOf('--mods'),
+    folder = i > 0 ? path.resolve(process.argv[i + 1]) : undefined,
+    files = process.argv.slice(2).filter((a, k) => a !== 'list' && (i < 0 || (k + 2 !== i && k + 2 !== i + 1))),
     [save, earlier] = files.map(f => open(fs.readFileSync(f, 'utf8')));
   if (!save) {
     console.log('node tools/replay.mjs <save> [<earlier save>] [list]');
@@ -122,7 +163,7 @@ if (path.resolve(process.argv[1] || '') === import.meta.filename) {
     process.exit(1);
   }
   const t0 = performance.now(),
-    { w: again, odd } = await replay(save, earlier),
+    { w: again, odd } = await replay(save, earlier, undefined, folder),
     L = parted(w, again);
   console.log(`Played again in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
   for (const c of odd.slice(0, 5))

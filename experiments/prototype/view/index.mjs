@@ -18,6 +18,7 @@ import { tuned } from './keep.mjs';
 import { date, mark } from '../record.mjs';
 import { crew } from './work.mjs';
 import { Cuts } from './cut.mjs';
+import { repave } from './paving.mjs';
 import { ZOOM_PX, ZOOM_PITCH, dot } from '../../buildings/camera.mjs';
 import { SURFACES } from '../kits/land.mjs';
 // pixels a metre at the baker's five zooms
@@ -1332,6 +1333,7 @@ export async function open(
     for (const id of ids) if (!id.startsWith('wild:')) check(s, id);
     fallow(s);
     s.town.cut.look(w);
+    if (repave(s.town, s.at, s.id, w)) wake(SETTLE, true);
     if (fresh) s.town.region?.(w, s.id);
   }
   // Plots that have stood empty for years scrub over: looked at when the month turns.

@@ -6,6 +6,7 @@
 // Looked at: every file of the parts in ALL (tools/parts.mjs), the makers of the drawings that the golden record holds,
 // and whatever any of them imports. The rest of the picture, the page and the tools may use Math as they like: nothing
 // goes back from them into the game.
+import { POWER } from '../core/read.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { imports, partOf } from './parts.mjs';
@@ -21,10 +22,9 @@ const MAKERS = [
   'life/models.mjs',
   '../buildings/gpu-worker.mjs',
 ];
-const ITSELF = 'core/sums.mjs';
+const ITSELF = ['core/sums.mjs', 'core/read.mjs']; // and who looks for them in a mod
 const NAMES = 'exp|expm1|log|log1p|log2|log10|a?sinh?|a?cosh?|a?tanh?|atan2|hypot|cbrt|pow';
-// [what to look for, what it is, what it should be]. tools/packs/read.mjs asks for the first in the rules of a mod
-export const POWER = /\*\*(?!\s*2(?![\w.]))(?![/*])/;
+// [what to look for, what it is, what it should be]. core/read.mjs looks for the first in the rules of a mod as well
 const WRONG = [
   [new RegExp(`\\bMath\\.(${NAMES})\\b`), m => m[0], m => `${m[1]} from core/sums.mjs`],
   [POWER, () => 'x ** y', () => 'pow(x, y) from core/sums.mjs. Only x ** 2 is the same everywhere'],
@@ -50,7 +50,7 @@ if (path.resolve(process.argv[1] || '') === import.meta.filename) {
   }
   let n = 0;
   for (const f of [...seen].sort()) {
-    if (f === ITSELF) continue;
+    if (ITSELF.includes(f)) continue;
     for (const [i, l] of bare(fs.readFileSync(path.join(repo, 'experiments', 'prototype', f), 'utf8'))
       .split('\n')
       .entries())

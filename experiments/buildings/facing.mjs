@@ -4,6 +4,8 @@
 // pattern fades into its average as it gets finer than a pixel: see span() and seam().
 // Relief is a bent normal in stuffBump, as for the materials in stuff.mjs; the lighting pass adds it.
 import { atan2, exp, hypot, pow, sin } from '../prototype/core/sums.mjs';
+// Signs: how many there is room for, three lines to each, and how many letters to a line
+export const BOARD = { most: 96, long: 16 };
 export const FACING = `
 #ifdef FACING
 vec3 inward = vec3(0., 0., -1.), sunward = vec3(0., 0., 1.); // which way the eye looks and where the sun is, in the building's own frame
@@ -158,23 +160,23 @@ void graded(inout vec3 c, float u, float z, vec3 n, float d, float own, float ag
   c *= 1. - w * (.27 * foot + .34 * exp(-max(z - .3, 0.) / .22)); c = mix(c, c * vec3(.74, .92, .56), foot * w * (.25 + .6 * north)); c *= 1. + .16 * w * exp(-pow((z - tide - .1) / .06, 2.)) * edge; // salts dry out above the damp
   if (d > 0.) { float rag = noise(u * 2.3, d * .5 + own * 9., 172.); c *= 1. - .3 * exp(-d / .16) - w * .3 * exp(-d / (.25 + 1.1 * rag * rag)) * (.4 + .6 * rag); }
 }
-// Painted lettering. The words and the shapes of the letters stand at the end of the place table, from texel 65536 on: letterRows() in kits/signs.mjs.
+// Painted lettering. The words and the shapes of the letters stand at the end of the place table, from texel 65536 on: letterRows() in kits/signs.mjs. Six texels a sign, two to a line: its letters, and how many there are.
 #ifdef WALLS
 vec4 mt(int i);
 // How far a spot is from the edge of the brush stroke, in heights of a letter. x: along the line, counted in letters; y: up it, 0 to 1.
 float lettering(int sign, float line, float x, float y, float many) {
-  int i = clamp(int(floor(x)), 0, 11); vec4 row = mt(65536 + sign * 3 + int(line)); float four = i < 4 ? row.x : i < 8 ? row.y : row.z; int n = int(floor(four / exp2(5. * float(i & 3)) + .001)) & 31;
+  int i = clamp(int(floor(x)), 0, ${BOARD.long - 1}); vec4 row = mt(65536 + sign * 6 + int(line) * 2); float four = row[i >> 2]; int n = int(floor(four / exp2(5. * float(i & 3)) + .001)) & 31;
   vec2 q = vec2(((fract(x) - .5) / .88 + .5) * 7., y * 10.), g = clamp(floor(q), vec2(0.), vec2(6., 9.)), f = clamp(q - g, vec2(-.4), vec2(1.4)); float d = 0.;
-  for (int k = 0; k < 4; k++) { ivec2 o = ivec2(k & 1, k >> 1); int a = (int(g.y) + o.y) * 8 + int(g.x) + o.x; vec4 t = mt(65536 + 147 + (max(n, 1) - 1) * 22 + (a >> 2)); d += dot(t, vec4(equal(ivec4(a & 3), ivec4(0, 1, 2, 3)))) * (o.x == 1 ? f.x : 1. - f.x) * (o.y == 1 ? f.y : 1. - f.y); }
+  for (int k = 0; k < 4; k++) { ivec2 o = ivec2(k & 1, k >> 1); int a = (int(g.y) + o.y) * 8 + int(g.x) + o.x; vec4 t = mt(65536 + ${BOARD.most * 6} + (max(n, 1) - 1) * 22 + (a >> 2)); d += dot(t, vec4(equal(ivec4(a & 3), ivec4(0, 1, 2, 3)))) * (o.x == 1 ? f.x : 1. - f.x) * (o.y == 1 ? f.y : 1. - f.y); }
   return n == 0 || x < 0. || x >= many ? 1. : d;
 }
 // Marks laid over a wall in a rectangle of its own, which draws the wall again and then the mark. at: across from its left, up from its foot; S: its size.
 void marked(inout vec3 c, int what, vec2 at, vec2 S, float u, float z, vec3 T, vec3 n, float fu, float fv, float id) {
   vec3 V = vec3(0., 0., 1.); float h = fract(id * 57.31), h2 = fract(id * 173.7);
   if (what > 31) { // a painted sign, long out of date: panel and lettering, both going. Which one: what - 32
-    vec2 e = min(at, S - at); float worn = fbm(u * 1.1 + id * 30., z * 1.2, 181.) * (what > 69 ? .74 : 1.) /* the works' own, the last five in SIGNS: a firm at work keeps its name painted */, flake = noise(u * 3.6, z * 3.6 + id * 9., 182.), in_ = sat(min(e.x, e.y) / .04), keep = in_ * (1. - smoothstep(.42, .74, worn + (flake - .5) * .34 + .08 * h));
+    vec4 first = mt(65536 + (what - 32) * 6 + 1); vec2 e = min(at, S - at); float worn = fbm(u * 1.1 + id * 30., z * 1.2, 181.) * (first.z > .5 ? .74 : 1.) /* a works' own: a firm at work keeps its name painted */, flake = noise(u * 3.6, z * 3.6 + id * 9., 182.), in_ = sat(min(e.x, e.y) / .04), keep = in_ * (1. - smoothstep(.42, .74, worn + (flake - .5) * .34 + .08 * h));
     vec3 ground = h < .3 ? vec3(.55, .5, .38) : h < .55 ? vec3(.06, .1, .17) : h < .8 ? vec3(.07, .068, .062) : vec3(.04, .085, .05), ink = h < .3 ? vec3(.09, .08, .1) : vec3(.66, .6, .45);
-    c = mix(c, ground, keep * .8); float rim = sat(1.5 - abs(min(e.x, e.y) - .13) / (.02 + fu * .5)) * in_, lines = floor(mt(65536 + (what - 32) * 3).w / 32.), q = clamp((S.y - .2 - at.y) / (S.y - .4), 0., .999) * lines, line = floor(q), many = mod(mt(65536 + (what - 32) * 3 + int(line)).w, 32.), tall = (S.y - .4) / lines * .72, wide = min((S.x - .5) / many, tall * .86), y = (1. - fract(q) - .14) / .72;
+    c = mix(c, ground, keep * .8); float rim = sat(1.5 - abs(min(e.x, e.y) - .13) / (.02 + fu * .5)) * in_, lines = first.y, q = clamp((S.y - .2 - at.y) / (S.y - .4), 0., .999) * lines, line = floor(q), many = mt(65536 + (what - 32) * 6 + int(line) * 2 + 1).x, tall = (S.y - .4) / lines * .72, wide = min((S.x - .5) / many, tall * .86), y = (1. - fract(q) - .14) / .72;
     float d = lettering(what - 32, line, (at.x - S.x * .5) / wide + many * .5, y, many), ink_ = sat(.5 - d * tall / max(max(fu, fv) * .8, .004)) * step(-.05, y) * step(y, 1.05);
     c = mix(c, ink, max(ink_, rim * .8) * in_ * (1. - smoothstep(.6, .94, worn + (flake - .5) * .34)) * .88);
   } else if (what == 9) { // a window bricked up: other bricks, a hand's breadth back, its sill and flat arch left in the wall

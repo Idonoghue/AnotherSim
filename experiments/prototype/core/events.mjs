@@ -19,7 +19,10 @@ export function likely(G, w, id, e) {
   return e.chance == null ? (more > 0 ? 1 : 0) : Math.min(1, at(e.chance, year) * q.w * more);
 }
 // some: G has only some of the events, and what is remembered of the others stays
-export function events(w, game, G, some = false) {
+// sorry(id, error): told of one that fails, and the others go on. Left out: it is thrown
+/* * @param {any} w @param {any} game @param {any} G @param {boolean} [some] @param {(id: string, e: any) => void}
+ * [sorry] */
+export function events(w, game, G, some = false, sorry) {
   const was = w.events || {},
     now = some ? Object.fromEntries(Object.entries(was).filter(([k]) => !(k.split('|')[0] in G.events))) : {},
     out = [],
@@ -35,7 +38,15 @@ export function events(w, game, G, some = false) {
     if (e.month && e.month !== game.month) continue;
     const p = likely(G, w, id, e);
     if (!p || (e.needs && !e.needs.every(g => game.has(g)))) continue;
-    for (const facts of e.when ? [e.when(w, game)].flat() : [{}]) {
+    let found;
+    try {
+      found = e.when ? [e.when(w, game)].flat() : [{}];
+    } catch (x) {
+      if (!sorry) throw x;
+      sorry(id, x);
+      continue;
+    }
+    for (const facts of found) {
       if (!facts) continue;
       const key = [id, facts[THING.find(k => facts[k] != null) ?? '']].filter(x => x != null).join('|'),
         [n, told] = was[key] || [0, 0];

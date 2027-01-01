@@ -49,10 +49,10 @@ So step 4 can't end with an empty list on these contracts alone.
 
 The registries of surfaces, materials, signs and lamps feed tables that the shaders have. No branch was added. So a mod can bring another colour, size or mixture of what is there, and not more:
 
-- **Surfaces.** The length of the table is written as the number 11 in `../buildings/ground-gl.mjs`, for three tables. It has to come from the registry before a twelfth can be drawn: step 3 does that, so mods may write theirs now. The number of a surface has four bits, so sixteen is the end, and fourteen for a footway. Tracks and verges are known by their numbers, 9 and 10. There are three kerbs.
+- **Surfaces.** The ground's shader takes its table from the registry (`paveWith()` in `kits/land-ground.mjs`). The number of a surface has four bits, so sixteen is the end, and fifteen for a footway; the base game has eleven. What doesn't fit any more looks like gravel. Tracks and verges are known by their numbers, 9 and 10. There are three kerbs.
 - **Patterns.** Nothing but the fourteen there are (`node tools/mod.mjs list fields surfaces`). Asphalt with white lines, tramlines and joints in concrete would be new ones.
 - **Materials.** 39 kinds with colours and settings. Pantiles, pebbledash and curtain walls would be new ones. A house's walls and roof are numbers of its style and not entries, so a roof can't be renewed by itself yet.
-- **Signs.** 49 at most, and the base game has 48 of them; three lines of twelve letters, one alphabet, painted. The table of letters has to grow before mods' signs can be drawn. Enamel, neon and hoardings would be new.
+- **Signs.** 96, of which the base game has 48; three lines of sixteen letters, one alphabet (`LETTERS` in `kits/signs.mjs`), painted. Enamel, neon and hoardings would be new.
 - **Lamps.** One kind for the whole region, compiled into the shader of `view/night.mjs`. Gas and electric light side by side need a table there.
 
 ## Step 3 has to bring
@@ -61,12 +61,12 @@ In order of weight. After each stands who needed it: a mod in `mods/`, or this w
 
 1. **Done: the look of every building, written down** (`building.made`) when work on it begins, and for old saves when they are opened. And one way of choosing (`core/time.mjs`) for style, sign, surface, the landlords' house and what joins a row. *For time.*
 2. **Done: numbers as curves that move while a game runs**: prices, work, hands, crops, what people buy (`sim/goods.mjs`). A works keeps the numbers of the year its machines were made. *saddler; skelder-1930.*
-3. **Done: saves that lend everything a world names** (`core/save.mjs`, and `tools/lending-check.mjs` tries it on seven mods). What a mod says in `words/` isn't lent: its owner writes like anybody, and a good goes by its id. A surface and a sign of a mod are kept and go on being chosen, and the picture has to learn to read them from the registry before it can show them (5). *concrete, great-break.*
-4. **For step 4: what the trial hands to a step and an event, from the running game**: `month.places` and `month.ways`, `world.mods`, `game.told()`, and the lists of `game.buildings()` that are kept. The trial does all of it now. *saddler, no-railway, vicar.*
-5. **The table of surfaces in the ground shader as long as the registry**, sixteen at most. *concrete, tar-roads.*
-6. **A layer's `street` handed on as `road`.** One line: today's page finds a street under that name and paints it, as the layer Roads does. *carts.*
+3. **Done: saves that lend everything a world names** (`core/save.mjs`, and `tools/lending-check.mjs` tries it on seven mods). What a mod says in `words/` isn't lent: its owner writes like anybody, and a good goes by its id. *concrete, great-break.*
+4. **Done: what a step and an event are handed, from the running game** (`sim/handed.mjs`, `sim/mods.mjs`): `month.places` and `month.ways`, `world.mods`, `game.told()`, and the lists of `game.buildings()` that are kept. The tools use the same. *saddler, no-railway, vicar.*
+5. **Done: the tables of surfaces and signs as long as the registry**, sixteen and ninety-six at most. *concrete, tar-roads, saddler.*
+6. **Done: a layer's `street` is painted as a `road`**, and the layers and sheets of mods stand beside the page's own. *carts, walks.*
 7. **Done: whose name an id is.** `nameOf()` asks for an owner before it takes a colon for an account, and a good or a trade without words of its own is called by the last part of its name. *cider.*
-8. **Done: the sums that are the same everywhere** (`core/sums.mjs`), and one golden record for every machine. Still to come, with mods in the running game: `mend()` before their code is loaded, for they write `Math.exp`.
+8. **Done: the sums that are the same everywhere** (`core/sums.mjs`), and one golden record for every machine. A mod that writes `Math.exp` gets the game's: the server puts `core/math.mjs` at the head of its files, and the tools call `mend()`.
 
 ## Step 4 has to bring
 
@@ -74,13 +74,14 @@ In order of weight. After each stands who needed it: a mod in `mods/`, or this w
 2. **People who don't leave for an Outside that has broken down as well.** What a month's pay is worth elsewhere is one number in the rules (`E.elsewhere`), and nothing can change it. With all trade cut off 25 to 480 people are left of 4,300. Loans from Outside and wages there belong to it. *great-break, no-railway.*
 3. **A cost of bringing goods in and out that can be changed, and that owners reckon with.** Freight, handling and loading are three constants in `sim/index.mjs`. As a deed it would stand beside `short`: `{ "dearer": 2, "goods": "all" }`. Taken by a step afterwards, as now, it only makes people poorer, and nobody decides otherwise for it. *no-railway.*
 4. **Demand that depends on something in the world**: harness by the horses there are, petrol by the motors. What people buy is one number a head. *saddler.*
-5. **Town streets that wear and are laid again**, with what is right by then. Today a street's wear is 0.3 or 0.5 for ever, so nothing would ever turn to concrete. For a road it is known when: once as much has been mended as there is of it. *carts, concrete, tar-roads.*
+5. **Town streets that wear and are laid again**, with what is right by then. When one is, the picture shows it (`view/paving.mjs`). Today a street's wear is 0.3 or 0.5 for ever, so nothing would ever turn to concrete. For a road it is known when: once as much has been mended as there is of it. *carts, concrete, tar-roads.*
 6. **Who pays for a surface**: the Administration for roads and streets, whoever owns it for a yard, at the price of the place. The price doesn't weigh in the choice, but it has to be paid, or nothing is laid. *concrete.*
 7. **Trains that stop when the line is closed.** The picture has to be told whether the line runs: trains, the station, its smoke and its carts (`life/railway.mjs`). *no-railway.*
 8. **Another year's money.** 5.4 for a month's pay, what people spend, what a home costs to finish: pounds of 1904 in the rules. Until then a game of 1930 has two sorts of prices. *skelder-1930.*
 9. **What a trade leaves.** The rules take away nearly all of its margin (11 below). It should be decided whether that is meant, for a mod's numbers mean little until then. *pottery.*
 10. **The things that aren't works or homes.** `civic` is one job for church, school, station and market, so a chapel could take the place of a school. Roofs, windows and paint are numbers of a style and not yet parts with a life of their own. *This work, for time.*
 11. **A fact that letters ask for and nobody gives.** Some of our owners' lines name another who has written (`F.other`), and nothing sets it, so they are never said. *This work.*
+12. **Proposed: a department as an entry of a pack** (the end of `departments.d.ts`). The four can stay as they are. It takes a registry with its folder in the loader, which `departments()` reads; `people` in place of `FOUR` in `heads.mjs`; the constants of `finance-terms.mjs` and `works-terms.mjs` in their entries; a name by the year in the cabinet; and `game.office()`. To be proved by a small mod that brings a department and one that changes how Finance thinks. *This work.*
 
 ## Left out, since none of the pieces and mods needed it
 
@@ -88,11 +89,11 @@ Clauses, new reasons to write, new habits of owners, answers to our offers. Regi
 
 ## Where the code of today fits badly, worst first
 
-1. **There is one region.** Its rivers, hills and roads are code that 18 files ask, and town names stand in some 40 places more. It could be made to lay out another valley only by changing the text as it loads: `tools/packs/elsewhere.mjs` does it in some thirty changes.
+1. **There is one region.** So the list of mods on the start page says nothing of the regions and beginnings that a mod brings. Its rivers, hills and roads are code that 18 files ask, and town names stand in some 40 places more. It could be made to lay out another valley only by changing the text as it loads: `tools/packs/elsewhere.mjs` does it in some thirty changes.
 2. **Hiring isn't a step.** Every offer of work carries a function that writes down who came, so nobody can hire otherwise without calling them all. The month is one function of nearly 490 lines, with the rest inside it.
 3. **Pounds of 1904 stand in the rules**: freight, what a home costs to finish, what people spend, 5.4 for a month's pay. Another year needs them as data.
 4. **Sentences are made while the sums are done.** Borrowing had to be written anew to get at its facts. `build` is only wrapped.
-5. **Names are guessed from ids.** An owner with a colon is known now, and a good of a mod goes by the last part of its name; what `words/` calls it only the trial knows.
+5. **Names are guessed from ids.** An owner with a colon is known now, and a good or a building of a mod is called what `names` in its `words/` says, or else the last part of its name. In the sentences of the rules it is always the last part.
 6. **Only what a trade makes has a price of its own.** Milk, beasts and fruit from the land cost what they cost Outside.
 7. **Orchards are drawn, and grow corn in the books.** The 66 orchards of the region count as ploughland. Fruit exists only as money that a farmer is paid.
 8. **Lists that nobody can get at**: the owners' ages and the old works' hands. They are written down twice now, and the test holds the copies together.

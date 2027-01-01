@@ -205,7 +205,7 @@ export interface Material extends Chosen {
   /** Sizes and shares, by the names in `list materials`. */
   settings?: { [name: string]: number };
 }
-/** Words painted on a wall: up to three lines of twelve letters. */
+/** Words painted on a wall: up to three lines of sixteen letters. Capitals, & and '. */
 export interface Sign extends Chosen {
   /** Jobs: the kinds of shop, inn, and the kits of works. */
   for: string[];

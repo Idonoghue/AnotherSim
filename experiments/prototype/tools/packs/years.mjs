@@ -8,7 +8,7 @@ import { raw } from './economy.mjs';
 import { events, likely } from '../../core/events.mjs';
 import * as T from '../../core/time.mjs';
 import { kindOf } from '../../core/looks.mjs';
-import { door } from './door.mjs';
+import { door } from '../../sim/handed.mjs';
 
 const copy = x => JSON.parse(JSON.stringify(x));
 const HOMES = ['cottage', 'terrace', 'villa'];

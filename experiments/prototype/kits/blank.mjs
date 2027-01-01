@@ -4,7 +4,7 @@
 // marks() is called from clothe() in weather.mjs for the walls a kit lists in st.walls, or in st.marked if nothing
 // should grow on them. It throws dice of its own and touches no roof.
 import { mark } from './panes.mjs';
-import { SIGNS, anySign } from './signs.mjs';
+import { anySign, linesOf } from './signs.mjs';
 import { cos, hypot, sin } from '../core/sums.mjs';
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
 const near = (s, i, F) => {
@@ -26,7 +26,7 @@ const near = (s, i, F) => {
 // The sign on a works' own wall: across the widest clear stretch of brick, stone or render that the usual camera sees.
 // The wall is looked at as it stands, every window, pier and pipe before it. turn: which way the kit's x axis points.
 export function worksSign(s, n, turn) {
-  const L = SIGNS[n]?.lines;
+  const L = linesOf(n);
   if (!L) return false;
   const P = s.pos,
     C = cos(turn),
@@ -336,7 +336,7 @@ export function marks(s, n0, to, st, T, m0, sidesOf, openings, walls, shown) {
         old > 0.1
       ) {
         const n = st.sign ?? anySign(q.trade ?? q.kit, T.odds('which sign')),
-          L = SIGNS[n]?.lines,
+          L = linesOf(n),
           k = r.range(0.56, 0.78),
           long = L && Math.max(...L.map(t => t.length));
         if (L)

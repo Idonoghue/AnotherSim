@@ -890,7 +890,6 @@ async function mountPanels(w) {
     optional('../trade/offers.mjs'),
   ]);
   const [web, offer, offers] = await parts;
-  game.due = offers?.post;
   game.letters = offers?.letters;
   const onJump = o => {
       desk.close();

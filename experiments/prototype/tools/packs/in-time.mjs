@@ -18,7 +18,7 @@ import { signNo, SIGNS } from '../../kits/signs.mjs';
 import { usual, SURFACES } from '../../kits/land-ground.mjs';
 import { STREET, srgb } from '../../../buildings/shade.mjs';
 import { pick, pickStyle, signOf, SURFACE } from './as-it-was.mjs';
-import { door, quote } from './door.mjs';
+import { door, quote } from '../../sim/handed.mjs';
 import { play } from './economy.mjs';
 import { run, holes } from './years.mjs';
 import { tryKit } from './kits.mjs';

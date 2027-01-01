@@ -17,6 +17,8 @@ node tools/mod.mjs picture mods/yours shed  a picture of a kit or a surface; of 
 
 Run them from `experiments/prototype`.
 
+To see it in the game: start it as always, press **Mods** on the start page and switch yours on. What is wrong with it stands under its name. A game remembers which mods it was played with, and goes on without one that is missing. Not on the page yet: another region or another beginning.
+
 ## How to go about it
 
 1. **Say the wish in one sentence and find its row below.** Take the smallest thing that grants it.

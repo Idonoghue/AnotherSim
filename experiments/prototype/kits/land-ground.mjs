@@ -2,7 +2,7 @@
 // (slow tracer) and glsl.mjs + ground-gl.mjs (live). Here: names, seasons, and dress(), which writes them into a
 // place's ground.
 // Browser-safe. dress(ground, { street, month, fields }) changes ground in place; README.md says how the bake uses it.
-import { STREET, STREETS, KERBS, FIELD, srgb } from '../../buildings/shade.mjs';
+import { STREET, STREETS, RANK, FIELD, code, pave as lay, srgb } from '../../buildings/shade.mjs';
 import { CLIMATES } from '../../buildings/biome.mjs';
 import { cos, hypot, sin } from '../core/sums.mjs';
 const Y = (type, hex, what, x) => ({ type, c: srgb(hex), age: 0.35, yard: true, what, ...x }),
@@ -26,6 +26,32 @@ export const SURFACES = {
   soil: Y('soil', 0x584838, 'dug garden soil'),
   bleach: Y('bleach', 0x5e693e, 'bleaching green: mown grass with linen pegged out in long strips'),
 };
+// The surfaces that are played with, as the registry has them: the base game's eleven, and a mod's after them. Their
+// numbers are their places in that list. What doesn't fit any more is drawn as gravel
+const OURS = Object.keys(STREET).map((id, i) => ({ id, rank: RANK[i], ...STREET[id] })),
+  ASKED = { ...SURFACES };
+export function paveWith({ surfaces, changed }) {
+  const row = (id, { look: { pattern, colour, ruts, rank } }) => ({
+      id,
+      rank,
+      type: pattern,
+      c: srgb(parseInt(colour.slice(1), 16)),
+      age: OURS[0].age,
+      ...(ruts ? { rut: ruts } : {}),
+    }),
+    mine = Object.entries(surfaces).filter(([id]) => id.includes(':')),
+    other = new Set(Object.keys(changed).map(k => k.match(/^surfaces\/([^.:]+)\.look/)?.[1]));
+  const rows = [
+    ...OURS.map(q => (other.has(q.id) ? row(q.id, surfaces[q.id]) : q)),
+    ...mine.map(([id, e]) => row(id, e)),
+  ];
+  lay(rows);
+  for (const k in SURFACES) if (!(k in ASKED)) delete SURFACES[k];
+  Object.assign(SURFACES, ASKED);
+  for (const { id, rank: _, ...m } of rows.slice(0, STREETS.length))
+    if (id.includes(':')) SURFACES[id] = { ...m, street: true };
+    else if (other.has(id)) SURFACES[id] = { ...SURFACES[id], ...m };
+}
 // A yard as an ordinary material: s.material(yard('cinder')). In a town the same thing goes in the ground's palette.
 export const yard = (name, x = {}) => {
   const m = SURFACES[name];
@@ -51,18 +77,11 @@ const FOR = {
   earth: ['path'],
 };
 export const LAID = Object.fromEntries(
-  STREETS.map(k => [k, { for: FOR[k] ?? [], ...(k === 'setts' ? { wears: 0.4 } : {}) }]),
+  Object.keys(STREET).map(k => [k, { for: FOR[k] ?? [], ...(k === 'setts' ? { wears: 0.4 } : {}) }]),
 );
 // Where nobody says what a street is laid with: a sheet to look at. In the record every street and road says it
 export const usual = e => WAYS[e.cls] && { surface: STREETS.find(k => LAID[k].for.includes(e.cls)), ...WAYS[e.cls] };
-export function code({ surface = 'dirt', wear = 0.3, pave, kerb = 'none' }) {
-  const s = STREETS.indexOf(surface),
-    p = pave ? STREETS.indexOf(pave) + 1 : 0,
-    k = KERBS.indexOf(kerb);
-  if (s < 0 || (pave && !p) || k < 0 || !(wear >= 0 && wear <= 1))
-    throw Error(`no such street: ${JSON.stringify({ surface, wear, pave, kerb })}`);
-  return 16 + s + 16 * p + 256 * k + 1024 * Math.round(wear * 31);
-}
+export { code };
 
 // ---- Fields. rows: spacing in metres and share covered by the crop; ridge: how strongly rows show in bare soil; tall:
 // metres; thin: bald patches; land: width of one ploughed strip; edge: unsown margin; head: width ploughed along the
