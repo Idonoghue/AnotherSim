@@ -9,17 +9,16 @@
 // in
 // purse.mjs; the map beside it in beside.mjs.
 // A project's quote has steps: [{ cost }] and, with a loan, raises and rate. Who in the cabinet is against it, and why:
-// against: { dept, why } or a list of them, in the quote or among the arguments of the act. Whoever speaks for it
-// stands
-// under `for`, in the same way. A quote with a life in it is about somebody (appoint), whose card lies beside the
-// sheet.
+// against: { dept, why } or a list of them, in the quote or among the arguments of the act. Whoever speaks for it is
+// named under `for`, in the same way. Beside a proposal to appoint somebody lies their file (person.mjs).
 import { act as through } from '../../core/door.mjs';
 import { portrait } from '../portraits/index.mjs';
-import { departments, office, sentence } from './read.mjs';
+import { departments, find, sentence } from './read.mjs';
 import { dateAt, esc, MONTHS, pounds, told as oldMoney, when } from '../words.mjs';
 import { colour } from './colours.mjs';
 import { sums, told } from './words.mjs';
 import { minds } from './chair.mjs';
+import { dossier } from './person.mjs';
 import { bar, bars } from './purse.mjs';
 import { headOf, quoted, rows } from './steps.mjs';
 import { first, limit } from './who.mjs';
@@ -52,10 +51,10 @@ function others(p, q) {
 }
 
 // Without a head the longest-serving clerk acts
-const who = (w, dept) =>
+const sender = (w, dept) =>
   `<span class="mount">${portrait(headOf(w, dept))}</span><div class="sender"><p class="unit">${esc(departments()[dept]?.name ?? dept)}</p><p class="lead">${esc(headOf(w, dept)?.name ?? 'The senior clerk')}</p></div>`;
 export const head = (w, dept, { t, until, again }) =>
-  `<header class="band" style="--band:${colour(dept).paper};--edge:${colour(dept).dark}">${who(w, dept)}<p class="dates"><span>${when(t)}</span><b>${by({ until })}</b>${again != null ? `<i>Not answered in ${when(again)}</i>` : ''}</p></header>`;
+  `<header class="band" style="--band:${colour(dept).paper};--edge:${colour(dept).dark}">${sender(w, dept)}<p class="dates"><span>${when(t)}</span><b>${by({ until })}</b>${again != null ? `<i>Not answered in ${when(again)}</i>` : ''}</p></header>`;
 const slip = (text, attrs) =>
   `<button type="button" class="slip" data-paper="btn:coupon.${esc(text)}" ${attrs}>${esc(text)}</button>`;
 // L: [[text, attributes], ...]
@@ -69,6 +68,7 @@ export function minute(desk, p, { never, upTo, marks = '', ways = [] }) {
     q = quoted(w, p),
     s = told(w, p.act, p.args),
     L = p.act === 'project' ? rows(w, p) : [],
+    who = p.act === 'appoint' && find(w, p.args.who),
     { why, others: O } = others(p, q);
   const line = r => {
     const text = `${esc(r.do)}${r.at && r.at !== s.at ? `, ${esc(r.at)}` : ''}`;
@@ -85,15 +85,9 @@ export function minute(desk, p, { never, upTo, marks = '', ways = [] }) {
     <div class="foot"><div class="dos"><button type="button" class="do" data-cab="refuse" data-id="${esc(p.id)}">Refuse</button>${changes(p) ? `<button type="button" class="do" data-cab="change" data-id="${esc(p.id)}">${p.act === 'appoint' ? 'Others' : 'Change'}</button>` : ''}</div>${sign(desk, q.cost > 0.5 ? `Sign for ${pounds(q.cost)}` : p.act === 'borrow' ? `Sign for ${pounds(p.args.amount)}` : 'Sign', q.ok)}</div>
     <div class="never"><button type="button" role="checkbox" aria-checked="${never}" class="tickline" data-cab="never"><i class="tickbox">${never ? '<svg viewBox="0 0 22 20"><path d="M2.5 10.5L7.5 16.5 19.5 2.5"/></svg>' : ''}</i>Don’t ask me about this again</button>${never ? heed(desk, [p], name, upTo) : ''}</div>
     ${marks}</section>
-    <aside class="beside">${O.map(a => `<section class="objection" data-paper="objection:${esc(a.dept)}.${esc(p.id)}" aria-label="${esc(departments()[a.dept]?.name ?? a.dept)}, ${a.stand.toLowerCase()}"><header>${who(w, a.dept)}<b class="stand ${a.stand.toLowerCase()}">${a.stand}</b></header><p class="says ${hand(headOf(w, a.dept)?.id ?? 'clerk')}">${esc(oldMoney(dot(a.why)))}</p></section>`).join('')}${
-      q.life
-        ? `<section class="indexcard head" data-paper="index:head.${esc(p.args.who ?? p.id)}"><span class="mount">${portrait({ id: p.args.who ?? p.id, name: q.name ?? '' })}</span><h2>${esc(q.name ?? '')}</h2>${q.age ? `<p class="facts">Aged ${q.age}</p>` : ''}${[
-            q.life,
-          ]
-            .flat()
-            .slice(0, 5)
-            .map(t => `<p>${esc(t)}</p>`)
-            .join('')}</section>`
+    <aside class="beside">${O.map(a => `<section class="objection" data-paper="objection:${esc(a.dept)}.${esc(p.id)}" aria-label="${esc(departments()[a.dept]?.name ?? a.dept)}, ${a.stand.toLowerCase()}"><header>${sender(w, a.dept)}<b class="stand ${a.stand.toLowerCase()}">${a.stand}</b></header><p class="says ${hand(headOf(w, a.dept)?.id ?? 'clerk')}">${esc(oldMoney(dot(a.why)))}</p></section>`).join('')}${
+      who
+        ? `<div class="openfile">${dossier(w, who, p.args.dept, { pay: q['a year'], card: true, level: 3, note: true })}</div>`
         : ''
     }${slips(ways)}</aside></div>`;
 }

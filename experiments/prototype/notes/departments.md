@@ -24,7 +24,7 @@ Somebody else is working in the same minutes on the core (freezing, timelines, c
 - **What money, works, rates and roads are worth** was measured on 1 January 2027: [balance](balance.md). Measure again after changing any of it.
 - **A department decides from the world and its seed** (`unit`, `bell` in `sim/money.mjs`) and through `me.put`. A figure that it guesses goes through `me.guess`, so that an able head is nearer the truth. Whether a thing is worth it: `me.sound`, or your own judgement if that doesn't fit, by the same rules.
 - **Look at a handful of possibilities a month.** A quote for each plot is too much. All departments together may cost 2 ms a month on a quiet Mac.
-- **Every deed has a reason that the player can read**, in the department's words: what it is for, what it is hoped will come of it. Plain and short. Period people, and no jokes. `.claude/skills/period-letters` has the tone. No numbers of ability or leaning are ever shown.
+- **Every deed has a reason that the player can read**, in the department's words: what it is for, what it is hoped will come of it. Plain and short. Period people, and no jokes. `.claude/skills/period-letters` has the tone. Ability is shown in five steps, and a leaning as a trait with what it does (`sim/departments/traits.mjs`). Whoever changes what a leaning does changes its line there.
 - **Old saves open**, and a game played again comes out the same.
 
 ## Where the parts meet

@@ -13,6 +13,9 @@ const OF = {
     { paper: '#bba9bd', dark: '#6b4c74', ink: '#3a2542' },
     { paper: '#c3bd8d', dark: '#6f6a2b', ink: '#37340f' },
     { paper: '#c9a5a0', dark: '#8a4547', ink: '#471d20' },
+    { paper: '#9fbdb8', dark: '#2f6a66', ink: '#15383a' },
+    { paper: '#c4b6a6', dark: '#6d5440', ink: '#3a2a1c' },
+    { paper: '#a9adc4', dark: '#4d5286', ink: '#262b52' },
   ];
 
 export const colour = id =>

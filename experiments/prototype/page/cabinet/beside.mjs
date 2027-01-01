@@ -34,11 +34,6 @@ export class Beside {
     for (const t of ['pointerover', 'focusin']) side?.addEventListener(t, point);
     side?.addEventListener('pointerleave', () => this.light(0));
     side?.addEventListener('focusout', () => this.light(0));
-    let soon;
-    addEventListener('resize', () => {
-      clearTimeout(soon);
-      soon = setTimeout(() => this.paper && this.desk.paperwork(true), 180);
-    });
     this.key();
   }
   get desk() {
@@ -77,13 +72,16 @@ export class Beside {
           ),
         ),
       ],
-      at = [id, ...cover, innerWidth, innerHeight].join();
+      size = `${innerWidth} ${innerHeight}`,
+      at = [id, ...cover, size].join();
     if (at === this.was) return;
     // The same paper again, a line longer: nobody wants to be moved for that
     const same =
       id === this.paper &&
+      size === this.size &&
       Math.abs(cover[0] - (this.cover?.[0] ?? 0)) + Math.abs(cover[1] - (this.cover?.[1] ?? 0)) < 60;
     this.was = at;
+    this.size = size;
     if (same && !this.again) return;
     this.cover = cover;
     if (id !== this.paper) this.closer = 0;

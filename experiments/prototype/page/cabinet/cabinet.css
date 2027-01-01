@@ -1,4 +1,5 @@
-/* The cabinet's papers. They lie on the desk of page/paper/ and are written with its ink (gather.mjs reads --how and
+/* The cabinet's papers: proposals, the record, the line on every sheet. The drawer, the folders and the personnel files
+ * are in drawer.css. They lie on the desk of page/paper/ and are written with its ink (gather.mjs reads --how and
  * --dye); everything is measured in ems of the sheet, so that one size serves a low window and a large one. */
 .cab {
   --w: 1;
@@ -31,7 +32,7 @@ svg:is(#none, .crest) {
   --dye: soot;
 }
 :is(#none, .crest) path,
-:is(#none, .box, .tickbox) svg path {
+:is(#none, .tickbox) svg path {
   fill: none;
   stroke: #3a3022;
   stroke-width: 1.7;
@@ -79,7 +80,7 @@ svg:is(#none, .crest) {
   gap: 0 9px;
   white-space: nowrap;
 }
-:is(.trio, .aim, .sift) .choice {
+:is(.trio, .sift) .choice {
   position: relative;
   padding: 0 4px;
   border: 0;
@@ -97,7 +98,7 @@ svg:is(#none, .crest) {
   padding: 0;
   border-bottom: 1px solid #5d4d33;
 }
-:is(.trio, .aim, .sift) .choice:hover {
+:is(.trio, .sift) .choice:hover {
   background: rgba(150, 110, 50, 0.16);
 }
 body:not(.paper) .choice.on {
@@ -107,7 +108,7 @@ body:not(.paper) .choice.on {
 .upto {
   white-space: nowrap;
 }
-.paper .lying :is(.choice, .box, .tickline, .deed, .entry, .who .link):focus-visible {
+.paper .lying :is(.choice, .tickline, .entry, .who .link):focus-visible {
   outline-offset: 2px;
   border-radius: 9px 7px 10px 6px;
 }
@@ -116,16 +117,12 @@ body:not(.paper) .choice.on {
   margin-top: 4px;
 }
 
-/* ---- All of them on one sheet ---- */
+/* ---- On every sheet of the cabinet ---- */
 .paper #side .cab .office {
   margin: 0;
 }
 .cab:not(.filed, .proposal) {
   font-size: calc(17px * var(--k));
-}
-.cabinet.office {
-  width: min(64em, calc(100vw - 120px));
-  font-size: 1em;
 }
 .paper #side .cab h2 {
   margin: 0;
@@ -137,106 +134,6 @@ body:not(.paper) .choice.on {
   border: 0;
   font: italic 1.06em/1.3 var(--type);
 }
-.cab .aim {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 17px;
-  margin: 7px 60px 0 0;
-  font-size: 1.1em;
-  line-height: 1.5;
-}
-.cab .aim b {
-  margin-right: 2px;
-  font-size: 0.95em;
-}
-.cab .aim.towns {
-  margin-top: 0;
-  font-size: 1em;
-}
-.cab .depts {
-  margin: 11px 0 0;
-}
-.cab .dept {
-  position: relative;
-  display: grid;
-  grid-template-columns: 2.4em 11em 13em 1fr 4.3em 13.5em;
-  align-items: center;
-  height: 4.15em;
-  border-top: 1px solid #6a5a3e;
-}
-.cab .dept.top {
-  height: 1.75em;
-  border: 0;
-}
-.cab .dept.top i {
-  font: italic 0.95em/1.2 var(--type);
-  --dye: faint;
-}
-.cab .dept:last-child {
-  border-bottom: 1px solid #6a5a3e;
-}
-.cab .dept .into {
-  position: absolute;
-  inset: 0 13.5em 0 -8px;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.cab .dept .into:hover {
-  background: rgba(150, 110, 50, 0.13);
-}
-.cab .dept > :not(.into) {
-  position: relative;
-}
-.cab .dept > :is(.crest, .name, .clerks) {
-  pointer-events: none;
-}
-.cab .dept svg:is(#none, .crest) {
-  width: 1.7em;
-  height: 1.7em;
-}
-.cab .dept .name b {
-  display: block;
-  font: 700 1.16em/1.25 var(--type);
-}
-.cab .dept .name small {
-  display: block;
-  font:
-    1.02em/1.15 'Petit Formal',
-    cursive;
-  --how: pen;
-  --dye: blueblack;
-}
-.cab .dept .name em {
-  font: italic 1em var(--type);
-  --how: print;
-  --dye: red;
-}
-.cab .dept .clerks {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-}
-.cab .dept .clerks canvas {
-  width: 9.2em;
-  height: 1.7em;
-}
-.cab .dept .clerks small {
-  font-size: 0.94em;
-  line-height: 1.1;
-}
-.cab .dept .doing {
-  padding-right: 14px;
-  pointer-events: none;
-  font:
-    1.08em/1.14 'Aurore 1',
-    'Belle Aurore',
-    cursive;
-  --how: pen;
-  --dye: blueblack;
-  --manner: clerk;
-}
 .paper .cab .link {
   border: 0;
   border-bottom: 1px solid #5d4d33;
@@ -247,308 +144,14 @@ body:not(.paper) .choice.on {
   text-decoration: none;
   --rule-dye: soot;
 }
-.cab .dept .tosign button {
-  display: flex;
-  padding: 7px 5px;
-  margin-left: -5px;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.cab .dept .tosign button:hover {
-  background: rgba(150, 110, 50, 0.2);
-}
-.cab .dept .tosign svg:is(#none, .crest) {
-  width: 1.55em;
-  height: 1.55em;
-  --dye: red;
-}
-.cab .dept .tosign svg:is(#none, .crest) + .crest {
-  margin-left: -0.55em;
-}
-.paper #side .sheet .waits {
-  margin-left: 26px;
-  font: 700 0.62em/1.3 var(--type);
-  vertical-align: 0.2em;
-  --dye: red;
-  --rule-dye: red;
-}
-.cab .sheet .waits svg:is(#none, .crest) {
-  margin-right: 5px;
-  --dye: red;
-}
 .paper .cab .link:hover {
   background: rgba(150, 110, 50, 0.16);
-}
-/* Three boxes of a printed form */
-.cab .boxes {
-  display: grid;
-  grid-template-columns: repeat(3, 4.5em);
-  height: 100%;
-}
-.cab .boxes.heads {
-  align-items: end;
-}
-.cab .boxes.heads i {
-  text-align: center;
-  white-space: nowrap;
-}
-.cab .box {
-  height: 100%;
-  padding: 0;
-  border: 0;
-  border-left: 1px solid #8d7d5f;
-  background: none;
-  cursor: pointer;
-}
-.cab .box:hover {
-  background: rgba(150, 110, 50, 0.17);
-}
-:is(#none, .box) svg {
-  display: block;
-  width: 1.7em;
-  height: 1.55em;
-  margin: 0 auto;
-}
-.leaves .left :is(#none, .box) svg {
-  width: 1.32em;
-  height: 1.2em;
-}
-:is(#none, .box) svg path {
-  stroke-width: 2.3;
-}
-.cab .box .own {
-  --how: pen;
-  --dye: blueblack;
-}
-.cab .box .rule {
-  --how: pencil;
-  --dye: lead;
-}
-:is(#none, .box) svg.rule path {
-  stroke-width: 1.5;
-}
-.cab .lately {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: start;
-  gap: 0 26px;
-  margin: 12px 0 0;
-}
-.cab .lately ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.cab .lately li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  line-height: 1.5;
-}
-.cab .lately small {
-  font: italic 0.94em/1.3 var(--type);
-  --dye: faint;
-}
-.cab .lately li svg:is(#none, .crest) {
-  width: 1.1em;
-  height: 1.1em;
 }
 .paper #side .cab p {
   margin: 0;
 }
-.cab .deed {
-  flex: none;
-  padding: 0 3px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.cab .deed:hover {
-  background: rgba(150, 110, 50, 0.16);
-}
-.cab .deed time {
-  display: inline-block;
-  width: 2.5em;
-  font-style: italic;
-  --dye: faint;
-}
 .paper .cab .do {
   margin-top: 1px;
-}
-
-/* ---- One of them, with its file open ---- */
-.cab.filed {
-  grid-template-columns: 21.5em 44em;
-}
-.filed .col {
-  display: grid;
-  gap: 16px;
-}
-.paper #side .filed .head {
-  margin: 8px 0 0;
-  padding: 7px 16px 12px 20px;
-  font: calc(15px * var(--k))/calc(19px * var(--k)) var(--type);
-}
-.paper #side .filed .head h2 {
-  font: 700 calc(19px * var(--k))/calc(22px * var(--k)) var(--type);
-}
-.filed .head p:not(.facts) {
-  font:
-    calc(17px * var(--k))/calc(19px * var(--k)) 'Aurore 1',
-    'Belle Aurore',
-    cursive;
-  --how: pen;
-  --dye: blueblack;
-  --manner: clerk;
-}
-.paper #side .filed .staffing {
-  position: relative;
-  margin: 0 0 0 10px;
-  padding: 28px 20px 26px 24px;
-  --how: type;
-  --dye: clerk;
-  font:
-    calc(15px * var(--k))/calc(21px * var(--k)) 'Cutive Mono',
-    monospace;
-}
-.filed .staffing canvas {
-  display: block;
-  width: 100%;
-  height: calc(27px * var(--k));
-  margin: 5px 0 5px;
-}
-.paper #side .filed .staffing h3 {
-  font:
-    calc(16px * var(--k))/calc(20px * var(--k)) 'Cutive Mono',
-    monospace;
-}
-.filed .staffing .trio {
-  display: flex;
-  margin: 8px 0 0 !important;
-  --how: print;
-  --dye: soot;
-  font: calc(15px * var(--k))/calc(20px * var(--k)) var(--type);
-}
-.cab .sheet.office {
-  font-size: 1em;
-  padding-bottom: 24px;
-}
-.cab .sheet .tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 18px;
-  margin: 0 44px 9px 0 !important;
-  border: 0;
-}
-.paper #side .sheet .tabs button {
-  flex: none;
-  padding: 1px 0 6px;
-  border: 0;
-  background: none;
-  color: var(--print);
-  font: 1em/1.2 var(--type);
-  cursor: pointer;
-}
-.paper #side .sheet .tabs .on {
-  font-weight: 700;
-}
-.cab .sheet h2 svg:is(#none, .crest) {
-  width: 1.1em;
-  height: 1.1em;
-  margin-right: 8px;
-}
-.cab .sheet .course {
-  position: relative;
-  height: 8.6em;
-  margin: 6px 0 2px -6px;
-}
-.cab .sheet .course canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.cab .leaves {
-  margin: 4px 0 0;
-}
-.leaves .left {
-  display: grid;
-  grid-template-columns: 1fr 13.5em 10.5em;
-  align-items: center;
-  height: 1.72em;
-  border-top: 1px dotted #8d7d5f;
-}
-.leaves .left.top {
-  border: 0;
-  height: 1.5em;
-  font-size: 1em;
-}
-.leaves .left.top i {
-  font: italic 0.95em/1.3 var(--type);
-  --dye: faint;
-}
-.leaves .left.rule {
-  border-top: 1px solid #6a5a3e;
-  border-bottom: 1px solid #6a5a3e;
-  font-weight: 700;
-}
-.leaves .left .what {
-  justify-self: start;
-}
-.leaves .left.group .what {
-  border-bottom-style: dotted !important;
-}
-.leaves .left.one .what {
-  padding-left: 1.5em;
-  --dye: faint;
-}
-.leaves .left .end {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding-left: 12px;
-  font-size: 0.95em;
-}
-.leaves .left .rubout {
-  margin-left: auto;
-  --how: pencil;
-  --dye: office;
-  border: 0 !important;
-  font:
-    calc(17px * var(--k))/calc(19px * var(--k)) 'Dawning 1',
-    Dawning,
-    cursive !important;
-}
-.leaves .left.scale {
-  display: block;
-  height: auto;
-  padding: 2px 30px 6px 8em;
-}
-.cab .recent {
-  position: relative;
-  margin: 0 0 0 4px;
-  padding: 18px 16px 16px 18px;
-  --how: print;
-  --dye: soot;
-  font: calc(15px * var(--k))/calc(19px * var(--k)) var(--type);
-}
-.paper #side .recent h3 {
-  font: italic calc(16px * var(--k))/calc(19px * var(--k)) var(--type);
-}
-.cab .recent .deed {
-  display: grid;
-  grid-template-columns: 2.7em 1fr;
-  padding: 0;
-}
-.cab .recent small {
-  display: block;
-  margin: 0 0 3px 2.9em;
-  font: italic calc(14px * var(--k))/calc(17px * var(--k)) var(--type);
-  --dye: faint;
 }
 
 /* ---- A minute ---- */
@@ -722,95 +325,15 @@ body:not(.paper) .choice.on {
 .minuted .again {
   margin-left: 7px;
 }
-/* ---- An empty chair, and who could sit in it ---- */
-.cab .dept .empty {
-  pointer-events: auto;
-  font: 700 1em/1.25 var(--type);
-  --how: print;
-  --dye: red;
-  --rule-dye: red;
-}
-.cab .dept .empty svg:is(#none, .crest) {
-  width: 1.3em;
-  height: 1.3em;
-  margin-right: 4px;
-  --dye: red;
-}
-.cab .dept .tosign svg:is(#none, .old) {
-  --dye: faint;
-}
-.cab.chairs {
-  grid-template-columns: repeat(var(--n), minmax(0, 19.6em));
-  align-items: stretch;
-  gap: 16px 13px;
-  padding: 2px 10px 0;
-}
-.paper #side .chairs .sill {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 20px;
-  padding: 11px 58px 12px 54px;
-}
-.paper #side .chairs .sill h2 {
-  margin: 0;
-  font-size: 1.5em;
-}
-.sill h2 svg:is(#none, .crest) {
-  width: 1.1em;
-  height: 1.1em;
-  margin-right: 8px;
-}
-.paper #side .chairs .sill .who {
-  margin: 0 0 0 auto;
-  padding: 0;
-  border: 0;
-}
-.chairs .sill .who .ours {
-  display: none;
-}
-.paper #side .chairs .head {
-  display: flex;
-  flex-direction: column;
-  min-height: 21.5em;
-  margin: 0;
-  padding: 7px 16px 6px 18px;
-  font: calc(15px * var(--k))/calc(19px * var(--k)) var(--type);
-}
+
+/* ---- Who would like it that somebody gets a chair, and who wouldn't ---- */
 .paper #side .cab .head h2 {
   font: 700 calc(19px * var(--k))/calc(22px * var(--k)) var(--type);
 }
-.cab .head p:is(.vacates, .wish),
 .cab .head .minds {
   font: calc(15px * var(--k))/calc(19px * var(--k)) var(--type);
   --how: print;
   --dye: soot;
-}
-.paper #side .cab .head .wish {
-  margin-top: 3px;
-  font:
-    calc(17px * var(--k))/calc(19px * var(--k)) 'Dawning 1',
-    Dawning,
-    cursive;
-  --how: pencil;
-  --dye: office;
-}
-:is(.chairs, .beside) .head p:not(.facts, .vacates, .wish) {
-  font:
-    calc(17px * var(--k))/calc(19px * var(--k)) 'Aurore 1',
-    'Belle Aurore',
-    cursive;
-  --how: pen;
-  --dye: blueblack;
-  --manner: clerk;
-}
-.chairs .head .signline {
-  margin-top: auto;
-}
-.chairs .head > .minds,
-.chairs .head > .vacates {
-  margin-top: 9px !important;
 }
 .cab .minds {
   margin: 0;
@@ -822,8 +345,7 @@ body:not(.paper) .choice.on {
   align-items: center;
   gap: 6px;
 }
-.cab .minds svg:is(#none, .crest),
-.cab .vacates svg:is(#none, .crest) {
+.cab .minds svg:is(#none, .crest) {
   width: calc(15px * var(--k));
   height: calc(15px * var(--k));
 }
@@ -837,37 +359,8 @@ body:not(.paper) .choice.on {
 .cab .minds .ill em {
   --dye: red;
 }
-.cab .vacates {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
 .cab .minute > .minds {
   margin: 8px 0 0;
-}
-.filed .head > .do {
-  margin: 7px 0 0 24px;
-}
-.parting {
-  margin: 8px 0 0;
-  padding: 7px 0 0;
-  border-top: 1px dotted #8d7d5f;
-  --how: print;
-  --dye: soot;
-}
-.paper #side .filed .head .parting p {
-  font: calc(15px * var(--k))/calc(19px * var(--k)) var(--type);
-  --how: print;
-  --dye: soot;
-}
-.parting .minds {
-  margin-top: 5px;
-}
-.parting .two {
-  margin-top: 2px;
-}
-.parting .two .do {
-  margin-bottom: 20px;
 }
 
 /* ---- The letter of a firm from Outside, and the agreement it sent ---- */
@@ -955,45 +448,6 @@ body:not(.paper) .choice.on {
   font-weight: 400;
 }
 
-/* ---- One department's own aim ---- */
-.sheet .title {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-.sheet .title + .aim {
-  margin: 3px 0 4px;
-  gap: 2px 12px;
-  font-size: 1em;
-}
-.sheet .aim.towns {
-  margin: 0 0 4px;
-}
-.ownaim {
-  font-size: 1em;
-  --how: pencil;
-  --dye: lead;
-}
-.ownaim b {
-  margin-right: 9px;
-  --how: print;
-  --dye: soot;
-}
-.ownaim.own .link {
-  --how: pen;
-  --dye: blueblack;
-}
-.ownaim .rubout {
-  margin-left: 12px;
-  border: 0 !important;
-  font:
-    calc(17px * var(--k))/calc(19px * var(--k)) 'Dawning 1',
-    Dawning,
-    cursive !important;
-  --how: pencil !important;
-  --dye: office !important;
-}
-
 /* ---- The plain page, without the desk: the same sheets on a panel wide enough for them ---- */
 body:not(.paper) #side:has(.cab, .daybook) {
   width: min(1160px, calc(100vw - 372px));
@@ -1001,8 +455,7 @@ body:not(.paper) #side:has(.cab, .daybook) {
 body:not(.paper) .cab {
   --w: 0.84;
 }
-body:not(.paper) .cab,
-body:not(.paper) .cabinet.office {
+body:not(.paper) .cab {
   width: auto;
 }
 body:not(.paper) .daybook {

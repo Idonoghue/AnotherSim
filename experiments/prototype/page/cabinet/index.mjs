@@ -1,22 +1,26 @@
-// The cabinet on the desk: one sheet for all departments, one for each, their minutes to be signed, and the day book of
-// what was done in our name. docs/design/36-departments.md, "Where you see it".
+// The cabinet on the desk: a drawer with a folder for each department and the Directive beside it, each folder opened,
+// personnel files, minutes to be signed, and the record of what was done. docs/design/36-departments.md, "Where you see
+// it".
 //   const c = new Cabinet(desk)      made by desk.mjs, which shows c.page() when its sheet is 'cabinet'
-//   c.open(at)                       '' all of them, 'finance' one, 'done' the day book, 'p12' a proposal, 'clip:works'
-//                                    its small matters together, 'chair:works' who could sit there, 'caller:c1' the
-//                                    letter of a firm from Outside
+//   c.open(at)                       '' the drawer and the Directive, 'finance' one department, 'person:finance' its
+//                                    head's file, 'file:works:c:works:3:0' that of somebody who could be had, 'done'
+//                                    the record of all, 'done:finance' of one, 'p12' a proposal,
+//                                    'clip:works' its small matters together, 'chair:works' who could sit there,
+//                                    'caller:c1' the letter of a firm from Outside
 //   c.next()                         the paper that asks for attention, or nothing
 //   c.waiting                        how many papers there are to sign
 //   c.press(button)                  whatever has data-cab, on these papers and on any other sheet (who.mjs)
-//   c.changed(input)                 a limit, or how many clerks
+//   c.changed(input)                 a limit, or how many people
 //   c.fit(root), c.dressed(root)     once the html is in the page, before it gets its paper, and after
 //   c.beside                         the map beside an open proposal, and the plans on it (beside.mjs)
 //   slip(w)                          the paper that asks for attention, for the pile at the left
 // It reads the world and changes it only through the door: sign, refuse, leaveTo, brief, size, appoint, dismiss. What a
-// sheet looks like is in cabinet.css and proposal.css, its paper in stocks.mjs, its words in words.mjs.
+// sheet looks like is in cabinet.css, drawer.css and proposal.css, its paper in stocks.mjs, its words in words.mjs.
 import { act as through } from '../../core/door.mjs';
-import { office } from './read.mjs';
+import { find, office } from './read.mjs';
 import { when } from '../words.mjs';
-import { cabinet, file } from './sheet.mjs';
+import { drawer } from './drawer.mjs';
+import { file, person } from './folder.mjs';
 import { change, handed, minute, most } from './proposal.mjs';
 import { asks, clip, paperOf, papers, slip as slipOf, total, ways } from './papers.mjs';
 import { bars, draw as drawBars, purse, settle } from './purse.mjs';
@@ -27,12 +31,12 @@ import { alive, callerOf, callers, cost, look, sheet as called } from './caller.
 import { done } from './done.mjs';
 import { draw } from './draw.mjs';
 import { first, leave, line, setting } from './who.mjs';
-import { sums } from './words.mjs';
+import { short, sums } from './words.mjs';
 
-for (const name of ['cabinet.css', 'proposal.css']) {
+for (const f of ['cabinet.css', 'drawer.css', 'proposal.css']) {
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('./' + name, import.meta.url);
+  css.href = new URL(`./${f}`, import.meta.url);
   document.head.append(css);
 }
 
@@ -42,7 +46,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class Cabinet {
   constructor(desk) {
-    Object.assign(this, { desk, at: '', shown: new Set(), limiting: null, choosing: false });
+    Object.assign(this, { desk, at: '' });
     this.book = { of: '', leaf: 0 };
     this.fresh();
     this.beside = new Beside(this);
@@ -53,6 +57,12 @@ export class Cabinet {
     });
     // A limit, or a number of clerks: the figure moves with the hand, and counts once it is let go
     document.addEventListener('change', e => this.changed(e.target));
+    // What lies here is measured for the window it was opened in
+    let soon = 0;
+    addEventListener('resize', () => {
+      clearTimeout(soon);
+      soon = setTimeout(() => this.desk.what === 'cabinet' && this.again(), 120);
+    });
     // Three boxes are one thing to the keyboard: the arrows go from one to the next
     document.addEventListener('keydown', e => {
       const b = e.target.closest?.('[data-cab][role=radio]'),
@@ -69,12 +79,12 @@ export class Cabinet {
   }
   fresh() {
     Object.assign(this, { never: false, upTo: null, limiting: null, choosing: false, mark: '' });
-    Object.assign(this, { off: new Set(), own: false, dismissing: false, aiming: false, terms: null, said: '' });
+    Object.assign(this, { off: new Set(), own: false, dismissing: false, panel: '', from: 0, terms: null, said: '' });
   }
   open(at = '') {
     this.fresh();
     this.at = at;
-    if (at === 'done') this.book = { of: '', leaf: 0 };
+    if (/^done/.test(at)) this.book = { of: at.slice(5), leaf: 0 };
     for (const p of this.before) seen.add(p.id);
   }
   get waiting() {
@@ -98,7 +108,7 @@ export class Cabinet {
     return this.before.filter(p => !this.off.has(p.id));
   }
   page() {
-    const { desk, at, w, never, upTo, off, own } = this,
+    const { desk, at, w, never, upTo, off } = this,
       p = this.proposal,
       q = this.clip,
       o = { never, upTo, marks: this.mark };
@@ -107,10 +117,14 @@ export class Cabinet {
     if (q) return clip(desk, { ...o, paper: q, off, ways: [...this.beside.ways, ...ways(w, q)] });
     if (this.caller && desk.sheets) return called(desk, this.caller, { terms: this.terms, said: this.said, marks: '' });
     const sits = at.startsWith('chair:') && office(w).of[at.slice(6)];
-    if (sits && !sits.head && filled()) return chair(desk, at.slice(6), { own });
-    if (at === 'done') return done(desk, this.book);
+    if (sits && !sits.head && filled()) return chair(desk, at.slice(6), this);
+    if (/^done/.test(at)) return done(desk, this.book);
+    if (at.startsWith('person:') && office(w).of[at.slice(7)]?.head) return person(desk, at.slice(7), this);
+    const [, of, who] = at.match(/^file:([^:]+):(.+)$/) ?? [],
+      one = of && !office(w).of[of]?.head && find(w, who);
+    if (one) return person(desk, of, this, one);
     if (office(this.w).of[at]) return file(desk, at, this);
-    return cabinet(desk, this);
+    return drawer(desk, this);
   }
   // What the open paper takes, as bars
   get bars() {
@@ -148,7 +162,22 @@ export class Cabinet {
   }
   // Before the paper is cut: a sheet that would go under the desk's edge is written a little smaller
   fit(root) {
-    const e = root.querySelector('.cab');
+    // The Directive, a file, a department's own sheet: smaller until it stands above the desk
+    for (const e of root.querySelectorAll('.cab [data-room]'))
+      for (const k of [1, 0.97, 0.94, 0.91, 0.88, 0.85, 0.82]) {
+        e.style.fontSize = e.dataset.f ? e.dataset.f * k + 'px' : k + 'em';
+        if (e.scrollHeight <= +e.dataset.room + 2) break;
+      }
+    // On a folder in the drawer only what nothing stands before: first the second line goes, then the end of the first
+    for (const e of this.desk.sheets ? root.querySelectorAll('.folder .in') : []) {
+      const fits = () =>
+          e.querySelector('.says').lastElementChild.getBoundingClientRect().bottom - e.getBoundingClientRect().top <=
+          +e.dataset.deep,
+        news = e.querySelector('.news');
+      if (!fits()) e.querySelector('.more')?.remove();
+      for (let n = news.textContent.length; n > 8 && !fits(); n -= 4) news.textContent = short(news.textContent, n);
+    }
+    const e = root.querySelector('.cab:not(.chest, .openfile)');
     if (e && !this.desk.sheets) settle(root, this.bars);
     if (!e || !this.desk.sheets) return;
     const room = innerHeight - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--desk') || 90);
@@ -201,6 +230,8 @@ export class Cabinet {
       all: () => this.to(''),
       dept: () => this.to(d.dept),
       done: () => this.to('done'),
+      earlier: () => this.to('done:' + d.dept),
+      person: () => this.to(d.who ? `file:${d.dept}:${d.who}` : 'person:' + d.dept),
       set: () => {
         if (acts) leave(this.w, acts, d.set);
         else this.act('leaveTo', { dept: d.dept, set: d.set });
@@ -218,13 +249,21 @@ export class Cabinet {
         this.again();
       },
       group: () => {
-        this.shown.has(d.group) ? this.shown.delete(d.group) : this.shown.add(d.group);
+        this.panel = 'group:' + d.group;
+        this.limiting = null;
+        this.again();
+      },
+      // The decisions again, in place of what stood there
+      decisions: () => {
+        this.panel = '';
+        this.limiting = null;
+        this.choosing = false;
         this.again();
       },
       aim: () => {
         if (d.aim === 'keep' && !d.place) this.choosing = true;
         else {
-          this.choosing = this.aiming = false;
+          this.choosing = false;
           this.act('brief', {
             ...(d.dept ? { dept: d.dept } : {}),
             brief: d.aim ? { aim: d.aim, ...(d.place ? { place: d.place } : {}) } : null,
@@ -233,13 +272,18 @@ export class Cabinet {
         this.again();
       },
       aiming: () => {
-        this.aiming = !this.aiming;
+        this.panel = 'aim';
         this.choosing = false;
         this.again();
       },
       chair: () => this.to('chair:' + d.dept),
       from: () => {
         this.own = d.from === 'own';
+        this.from = 0;
+        this.again();
+      },
+      others: () => {
+        this.from = +d.at;
         this.again();
       },
       appoint: () => this.appoint(d.dept, d.who),
@@ -263,6 +307,7 @@ export class Cabinet {
       },
       size: () => {
         this.act('size', { dept: d.dept, want: d.want === '' ? null : +d.want });
+        this.panel = d.want === '' ? '' : 'size';
         this.again();
       },
       sift: () => {
@@ -365,7 +410,7 @@ export class Cabinet {
       await new Promise(r => setTimeout(r, 420));
     }
     await Promise.all(
-      [...document.querySelectorAll('#side :is(.proposal, .chairs, .caller) > *')].map(
+      [...document.querySelectorAll('#side :is(.proposal > *, .files5 > *, .caller > *)')].map(
         (q, i) =>
           q.animate(
             [

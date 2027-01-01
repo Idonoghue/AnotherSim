@@ -17,13 +17,16 @@ export function frame(type, id, html, plan) {
   });
   return `<div class="card k-${type}" data-paper="card:${type}.${esc(id)}"><button type="button" class="corner" data-do="shut" title="Close (Esc)">Close</button><p class="form" aria-hidden="true">${HEAD[type] || ''}</p>${signed(old(body))}${plan ? `<figure class="plan" data-paper="plan:${esc(plan)}" aria-hidden="true"></figure>` : ''}</div>`;
 }
+// Our own name, as we write it
+export const SIGNATURE =
+  '<svg viewBox="0 0 170 44"><path d="M6 31C14 6 27 3 24 21 22 34 12 38 16 27 21 15 34 20 34 27 36 18 43 19 42 27 45 18 52 20 51 27 58 17 66 21 62 28 72 25 74 6 80 5 85 6 72 30 78 31 84 31 88 20 94 22 98 24 89 32 95 32 104 31 106 18 114 21 119 24 110 33 119 32 131 30 139 24 164 20"/><path d="M34 38C70 32 118 35 158 31"/></svg>';
 // What binds us is signed for on a line: the name shows faintly as the pen comes near, and is written when it is
 // pressed
 export const signed = html =>
   html.replace(
     /<button class="go first"([^>]*)>([^<]*)<\/button>/g,
     (_, a, t) =>
-      `<button class="signline"${a}><i class="sig" data-paper="strip:sig" aria-hidden="true"><svg viewBox="0 0 170 44"><path d="M6 31C14 6 27 3 24 21 22 34 12 38 16 27 21 15 34 20 34 27 36 18 43 19 42 27 45 18 52 20 51 27 58 17 66 21 62 28 72 25 74 6 80 5 85 6 72 30 78 31 84 31 88 20 94 22 98 24 89 32 95 32 104 31 106 18 114 21 119 24 110 33 119 32 131 30 139 24 164 20"/><path d="M34 38C70 32 118 35 158 31"/></svg></i><span>${t}</span></button>`,
+      `<button class="signline"${a}><i class="sig" data-paper="strip:sig" aria-hidden="true">${SIGNATURE}</i><span>${t}</span></button>`,
   );
 export function signing(e) {
   const b = e.target.closest?.('.signline');

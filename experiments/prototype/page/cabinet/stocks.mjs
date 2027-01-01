@@ -3,6 +3,11 @@
 //   minute:<id>          foolscap with a margin
 //   minute:slip<n>.<id>  the same, folded small for the pile: n of them, one on another
 //   objection:<dept>.<id>    half a sheet in the colour of the department it comes from, pinned on
+//   directive:<id>       what we want of them: a heavy white sheet with a wide margin, and a printed rule round it
+//   dossier:<id>         a personnel file: a cool grey form, punched for its file, with a red line down the side
+//   record:<id>          what a department did: a yellow leaf out of a ruled book
+//   account:<dept>       a department's own matters: a large cream sheet, with a bar of its colour along the top
+//   standing:<id>        a paper that waits to be signed, standing out of a folder in the drawer
 import { dice } from '../paper/stock.mjs';
 import { colour } from './colours.mjs';
 
@@ -106,6 +111,110 @@ export const objectionStock = (id, w, h) => {
     print: (x, a) => pin(x, a * 0.5, 9),
   };
 };
+export const directiveStock = (id, w, h) => ({
+  w,
+  h,
+  seed: 'directive' + id,
+  base: '#f8f4ea',
+  core: '#fffdf6',
+  laid: 0.35,
+  edges: { all: 'cut' },
+  tan: 0.22,
+  crumple: 0.12,
+  worn: 0.08,
+  folds: { h: [0.5] },
+  shadow: 1.25,
+  turn: 0.7,
+  dog: { at: 'tr', size: 50 },
+  print: (x, a, b) => {
+    x.strokeStyle = 'rgba(38,34,30,.72)';
+    for (const [g, l] of [
+      [9, 1.9],
+      [13.4, 0.7],
+    ]) {
+      x.lineWidth = l;
+      x.strokeRect(g, g, a - 2 * g, b - 2 * g);
+    }
+  },
+});
+export const dossierStock = (id, w, h) => {
+  const r = dice('dossier' + id);
+  return {
+    w,
+    h,
+    seed: 'dossier' + id,
+    base: '#e7e9e4',
+    core: '#f4f5f0',
+    ...(id.startsWith('ear.') ? { dog: { at: 'tr', size: 50 } } : {}),
+    laid: 0.2,
+    edges: { all: 'cut' },
+    tan: 0.3,
+    crumple: 0.14,
+    fox: 0.06,
+    turn: (r() - 0.5) * 0.9,
+    shadow: 0.9,
+    print: (x, a, b) => {
+      x.strokeStyle = 'rgba(168,54,46,.42)';
+      x.lineWidth = 0.9;
+      x.beginPath();
+      x.moveTo(10.4, -4);
+      x.lineTo(10.4, b + 4);
+      x.stroke();
+    },
+  };
+};
+export const recordStock = (id, w, h) => ({
+  w,
+  h,
+  seed: 'record' + id,
+  base: '#efdca6',
+  core: '#f7ebc6',
+  laid: 0.6,
+  edges: { all: 'cut', l: 'torn' },
+  tan: 0.55,
+  crumple: 0.24,
+  fox: 0.15,
+  turn: -0.5,
+  shadow: 0.85,
+});
+export const accountStock = (id, w, h) => {
+  const dept = id.split('.')[0];
+  return {
+    w,
+    h,
+    seed: 'account' + dept,
+    base: '#f6efdc',
+    core: '#fdf8ea',
+    laid: 0.5,
+    edges: { all: 'cut' },
+    tan: 0.34,
+    crumple: 0.16,
+    fox: 0.08,
+    shadow: 1,
+    turn: 0.12,
+    leaves: 3,
+    under: ['#e9dfc4', '#dfe4dc', '#efe4c8'],
+    dog: { at: 'tr', size: 50 },
+    print: (x, a) => {
+      x.fillStyle = colour(dept).paper;
+      x.fillRect(-4, -4, a + 8, 13);
+      x.fillStyle = colour(dept).dark;
+      x.fillRect(-4, 9, a + 8, 1.6);
+    },
+  };
+};
+export const standingStock = (id, w, h) => ({
+  w,
+  h,
+  seed: 'standing' + id,
+  base: '#fbf5e4',
+  core: '#fffaf0',
+  edges: { all: 'cut' },
+  tan: 0.25,
+  crumple: 0.15,
+  shadow: 0.55,
+  turn: (dice('standing' + id)() - 0.5) * 3,
+});
 // The day book's ruling, in place of the cash book's: a margin for the month, and a column for pounds on both pages
 export const dayRules = (v, { g, mid, w, left }) => {
   const a = left ? g : mid,

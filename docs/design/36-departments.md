@@ -41,7 +41,7 @@ They answer two different questions, so they are never averaged, and the weaker 
 
 **No department falls to nothing.** A head alone still does everything, slowly and on a small scale. So weak Finance, dear loans and fewer clerks can't chase each other to the bottom.
 
-A head also has **leanings**: thrift or growth, public or private, care or order. Ability decides whether they get what they aim at, and leanings decide what they aim at. Both are shown in words, as a working life, and not as numbers.
+A head also has **leanings**: thrift or growth, public or private, care or order. Ability decides whether they get what they aim at, and leanings decide what they aim at. Ability is shown in five steps and leanings as traits, each with what it really does; the working life stands apart from them and is only a life (user, 1 January 2027). Of somebody who could be had, ability is the Chief of Staff's estimate, and may be wrong.
 
 ## The three settings
 
@@ -88,13 +88,21 @@ On *ask me* the same people are proposed to you. At random means out of the game
 
 ## Where you see it
 
-There is no screen of controls for each department.
+1. **An open drawer** (user). A folder for each department in its own colour, seen from above: who heads it, what they are doing, who works there, how decisions are made (*By hand*, *Ask me*, *Run it*), and a paper standing out of it if something waits to be signed.
+2. **The Directive** (user): a sheet of its own beside the drawer, signed and dated. *Grow, Hold steady, Pay off debt, Save a town, No directive*, each with a line on what it does. A department can have one of its own, on its page.
+3. **A folder opens into its department** (user). On the left who heads it, and the record: what was done, when and why, and everything earlier behind one press. On the right its own matters first, and then its decisions, by groups and with limits. The four differ by what matters there:
 
-1. **One cabinet sheet.** A row each: head, staff now and wanted, what it is doing, setting. A row opens into that department: its actions with their settings, and what it has done.
-2. **Proposals are the sheets there are**, filled in by the department.
-3. **A limit says so where it is met**, and what would move it: *Two more clerks could look after £2,000 more.*
-4. **What Economic Planning intends is pencilled on the map** before anything is paid for.
-5. **Done in your name:** one list, with the reason for each. Each line goes to the place it is about.
+| | First on its page |
+|---|---|
+| Finance | The forecast, what comes in and goes out, the loans |
+| Economic Planning | Its plans and what each waits for, and how the towns stand |
+| Works | Its gangs, and the state of roads and streets |
+| Chief of Staff | The posts, who is wanted, and who heads what |
+
+4. **A personnel file** (user): abilities in five steps, traits with what they do, good in green and bad in red, and apart from both the history, which is only a life.
+5. **Proposals are the sheets there are**, filled in by the department.
+6. **A limit says so where it is met**, and what would move it: *Two more clerks could look after £2,000 more.*
+7. **What Economic Planning intends is pencilled on the map** before anything is paid for.
 
 At most one proposal at a time asks for attention. The others wait in the pile.
 

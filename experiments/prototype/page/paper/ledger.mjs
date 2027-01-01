@@ -441,14 +441,14 @@ export const plateRows = (w, id = 'money') => {
   const [k, ...r] = id.split('.');
   return PLATES[k].rows(w, r.join('.')).map(q => ({ ...q, ...dateAt(q.t) }));
 };
-export function plateStock({ rows, what = 'money', hand }, W, h, dpr) {
+export function plateStock({ rows, what = 'money', hand, plain }, W, h, dpr) {
   const K = PLATES[what] ?? {},
     { rows: _, title, read, show, ...o } = K,
     P = hand
       ? outlook(
           {
             ...{ ...hand, w: W - 24, h: h - 24, at: t => hand.when[t], money: pound, paper: '#f5edd8' },
-            title: ['IN HAND', hand.ahead.length ? 'and as Finance foresees it' : 'of the Administration'],
+            title: !plain && ['IN HAND', hand.ahead.length ? 'and as Finance foresees it' : 'of the Administration'],
           },
           dpr,
         )
