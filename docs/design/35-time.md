@@ -2,7 +2,7 @@
 
 The user's rule, 31 December 2026: **everything in the game changes with time by default**, and nothing pops. Roads, buildings, goods, works, businesses, the paper on the desk and the words on it all move on, each when it is renewed. Mods plug into that. The advance can be frozen at a year. Great catastrophes may slow it, stop it or turn it another way.
 
-**Status:** direction from the user. The form is written down in `contracts/time.d.ts` and tried in `core/time.mjs`, on two small mods, tar roads and a great break. The running game writes down what a building looks like and chooses by it since step 3 began; freezing, breaks and timelines are still to come. What the trial changed on this page stands [at the end](#what-the-trial-changed). It goes with [33](33-rearchitecture.md) and [34](34-modding.md), and keeps to what [06](06-eras-and-art.md#history-as-a-price) and [10](10-the-long-game.md) say about technology.
+**Status:** direction from the user. The form is written down in `contracts/time.d.ts` and tried in `core/time.mjs`, on two small mods, tar roads and a great break. Since step 3 the running game does it too: it writes down what a building looks like and chooses by it, its years can be held back and let go, it can be cut off from trade, and it can go over to another timeline. What brings that about by itself, an event of a mod, comes with step 4. What the trial changed on this page stands [at the end](#what-the-trial-changed). It goes with [33](33-rearchitecture.md) and [34](34-modding.md), and keeps to what [06](06-eras-and-art.md#history-as-a-price) and [10](10-the-long-game.md) say about technology.
 
 ## Four things kept apart
 
@@ -54,6 +54,8 @@ From 1908 it can be chosen, seldom at first. From 1920 it is as likely as it get
 
 A setting or a scenario holds the state of the art at a year, for the whole world or for one strand. The calendar goes on: people age, things wear out and are renewed, and all that is new looks like 1912. After a lifetime everything does. Let go again, it moves on from 1912 and doesn't jump. Whoever froze it lets it go: a player's freeze and a catastrophe don't undo each other.
 
+In the running game these are two commands, `freeze` and `letGo` (`sim/clock.mjs`). There is no button for them yet.
+
 ## When the world breaks
 
 Three levers, and an event may use any of them:
@@ -98,8 +100,9 @@ The user's idea, 31 December: a mod or a scenario can define **a timeline of its
 ## Where today's game stands
 
 - Goods, prices, work and hands are those of 1904 in the base game, for good. Since step 3 any of them may be a curve, and a mod's are.
-- What a building looks like is written down since 31 December (step 3): its style and its sign, each with the day it was made. Until then the style was worked out anew each time a house was drawn. A kit is told when its building was made and how long it has stood, and never today's year.
+- What a building looks like is written down since 31 December (step 3): its style, its sign, and the front of a shop in which somebody has a works, each with the day it was made. Until then the style was worked out anew each time a house was drawn. A kit is told when its building was made and how long it has stood, and never today's year.
 - **Renewal has begun** (`sim/renewal.mjs`): a sign is painted anew after 8 to 20 years, when the building changes hands and when a works shuts or opens, about seven a year in the region. A road between towns is laid anew when as much of it has been mended as there is of it, after six to nine years, in what is usual by then. In the base game that is what it was; with the mod tar roads all five roads have tar by 1929, one after another from 1909 on.
+- **The month runs the clock** (since 1 January) of a world that has one. An ordinary game has none. With all trade cut off for twenty years nothing fails, but hardly anybody is left: they still go to an Outside that isn't there. That is step 4's.
 - The styles end with 1904. After 1907 every new terrace has bays, and after 1918 every new cottage is of corrugated iron.
 - The streets of a town don't wear and are never laid anew, but for the stretches that are part of a road.
 - A building is mended whole. Its sign has a date of its own, roof, windows and paint have none.

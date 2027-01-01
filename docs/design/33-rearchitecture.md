@@ -63,7 +63,7 @@ Changed in step 2, when the contracts and the three mods were written (`experime
 ## The contracts
 
 1. **World.** Plain tables, each with one owner. A mod gets a table of its own, `world.mods.<its id>`. Saves carry a version, and the list of packs with theirs.
-2. **Commands.** Everything a player, a mod or a test does is `{ act, args }`, with a quote before it. The list of commands plus the seed is a replay. That gives us bug reports, tests and saves that can be checked. `sim/acts.mjs` already works this way in the main.
+2. **Commands.** Everything a player, a mod or a test does is `{ act, args }`, with a quote before it. The list of commands plus the seed is a replay. That gives us bug reports, tests and saves that can be checked. Since 1 January all of it goes through `core/door.mjs`, letters and the papers on the desk too, and ten years played again from the list come out the same to the last penny. The Administration's departments will use the same door.
 3. **The month as named steps**, each stating what it writes (names above, under step 2). A mod can add a step before or after another, or replace one. In tests, a step that writes something it didn't declare fails.
 4. **Registries.** Goods, trades, kits, materials, layers, sheets, letters, clauses, events, habits of owners, acts, regions, scenarios, words. Each entry has an id such as `base:brewery`, and may have `from` and `until` years.
 5. **A kit is a card and a drawing.** The card is data: size, stretch, homes, uses, years, cost. Rules read the card only. The drawing is today's `make(...)`, loaded only by the picture.
