@@ -65,6 +65,9 @@ const SAY = {
   send: ['Letters', 'Answer', 'Write to', 'Wrote to', whom],
   decline: ['Letters', 'Decline', 'Decline', 'Declined', (w, a) => `the letter from ${whom(w, a)}`],
   leave: ['Letters', 'Break a bargain', 'Break with', 'Broke with', whom],
+  invite: ['Firms', 'Invite', 'Invite', 'Invited', (w, a) => A(works(a.way))],
+  admit: ['Firms', 'Make terms', 'Terms to', 'Made terms to', (w, a) => caller(w, a)],
+  turnAway: ['Firms', 'Turn away', 'Turn away', 'Turned away', (w, a) => caller(w, a)],
   spend: ['Roads', 'Upkeep', '', '', (w, a) => `${pounds(a.roads)} a month on roads`],
   road: [
     ...['Roads', 'Better roads', '', ''],
@@ -88,7 +91,8 @@ const SAY = {
     (w, a) => `${a.want == null ? 'Clerks' : count(a.want, 'clerk')} for ${dept(a.dept)}`,
   ],
 };
-const dept = id => departments()[id]?.name ?? id,
+const caller = (w, a) => w.econ.callers?.find(c => c.id === a.caller)?.name ?? 'a firm from Outside',
+  dept = id => departments()[id]?.name ?? id,
   heads = want =>
     Object.entries(want ?? {})
       .map(([id, n]) => `${count(n, 'clerk')} for ${dept(id)}`)
@@ -105,13 +109,20 @@ const DIG = {
   house = (w, a) =>
     A(w.buildings[a.building] ? buildingName(w, w.buildings[a.building]) : 'house').replace(/^an? the /, 'the '),
   ground = (w, a) => (a.field ? 'a field' : w.plots[a.plot]?.building ? 'a building' : 'a plot');
-// A project is called after what will stand there, and not after the loan: 'A brewery and streets for 24 homes'
+// A project is called after what will stand there, and not after the loan or the letter that belongs to it:
+// 'A brewery and streets for 24 homes', 'Hard stone, Marrable to Stennet, with Broome'
+const LETTER = ['send', 'decline', 'admit', 'invite'];
 const project = (w, a) => {
   if (a.say) return a.say;
   const L = (a.steps ?? []).filter(s => s.act !== 'borrow'),
-    N = [...new Set(L.map(s => told(w, s.act, s.args).do.replace(/^(Build|Lay out|Buy) /, '')))],
-    s = N.length > 3 ? `${N.slice(0, 2).join(', ')} and more` : N.join(', ').replace(/, ([^,]*)$/, ' and $1');
-  return s ? s[0].toUpperCase() + s.slice(1) : 'A project';
+    does = L.filter(s => !LETTER.includes(s.act)),
+    N = [...new Set((does.length ? does : L).map(s => told(w, s.act, s.args).do.replace(/^(Build|Lay out|Buy) /, '')))],
+    s =
+      N.length > 3
+        ? `${N.slice(0, 2).join(', ')} and more`
+        : N.join(', ').replace(N.length > 1 ? /, ([^,]*)$/ : /$^/, ' and $1'),
+    other = does.length && L.find(s => s.act === 'send');
+  return s ? s[0].toUpperCase() + s.slice(1) + (other ? `, with ${whom(w, other.args)}` : '') : 'A project';
 };
 export const short = (s, n) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)).replace(/[,;.]$/, '') + '…');
 export const say = (act, entry) => void (SAY[act] = entry);

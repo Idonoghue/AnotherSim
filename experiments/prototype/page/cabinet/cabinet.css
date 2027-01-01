@@ -600,6 +600,14 @@ body:not(.paper) .choice.on {
   border-bottom: 1px dotted #8d7d5f;
   counter-increment: step;
 }
+.cab .steps li small {
+  flex-basis: 100%;
+  font-style: italic;
+  --dye: faint;
+}
+.cab .steps li:has(small) {
+  flex-wrap: wrap;
+}
 .cab .steps li b {
   margin-left: auto;
 }
@@ -957,10 +965,6 @@ body:not(.paper) :is(.cab, .daybook) .corner {
 .daybook .entry small {
   grid-column: 3;
   padding-left: 12px;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
   font: 15px/24px var(--type);
   --dye: faint;
 }

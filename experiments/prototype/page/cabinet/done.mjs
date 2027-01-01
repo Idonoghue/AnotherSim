@@ -6,7 +6,8 @@ import { goes, mark, short, told } from './words.mjs';
 
 const ROOM = 19, // lines on a page
   WIDE = 50, // letters of a reason on a line
-  LONG = 3; // lines of a reason, at the most
+  LONG = 3, // lines of a reason, at the most
+  HEAD = 42; // letters of what was done
 export function done(desk, { of = '', leaf = 0 }) {
   const w = desk.w,
     D = office(w),
@@ -17,22 +18,23 @@ export function done(desk, { of = '', leaf = 0 }) {
   for (const d of all) {
     const at = dateAt(d.t),
       fresh = at.year !== year,
-      lines = 1 + Math.min(LONG, Math.ceil((d.why.length + (d.signed ? 16 : 0)) / WIDE)) + (fresh ? 1 : 0);
+      why = short(oldMoney(d.why), WIDE * LONG - 20),
+      lines = 1 + Math.min(LONG, Math.ceil((why.length + (d.signed ? 14 : 0)) / WIDE)) + (fresh ? 1 : 0);
     if (lines > room) {
       pages.push([]);
       room = ROOM;
       year = null;
     }
-    pages.at(-1).push({ d, at, year: at.year !== year });
+    pages.at(-1).push({ d, at, why, year: at.year !== year });
     room -= lines + (at.year !== year && !fresh ? 1 : 0);
     year = at.year;
   }
   const last = Math.ceil(pages.length / 2) - 1,
     n = Math.min(leaf, last),
-    entry = ({ d, at, year: y }) => {
+    entry = ({ d, at, why, year: y }) => {
       const s = told(w, d.act, d.args),
         go = goes(w, d);
-      return `${y ? `<h3>${at.year}</h3>` : ''}<button type="button" class="entry" ${go ? `data-go="${esc(go)}"` : 'disabled'}><time>${MONTHS[at.month].slice(0, 3)}</time>${mark(d.dept)}<b>${esc(s.did)}${s.at ? `, ${esc(s.at)}` : ''}</b><span class="sum">${d.cost > 0.5 ? pounds(d.cost) : ''}</span><small>${esc(short(oldMoney(d.why), WIDE * LONG - 20))}${d.signed ? ' <em>Signed by us.</em>' : ''}</small></button>`;
+      return `${y ? `<h3>${at.year}</h3>` : ''}<button type="button" class="entry" ${go ? `data-go="${esc(go)}"` : 'disabled'}><time>${MONTHS[at.month].slice(0, 3)}</time>${mark(d.dept)}<b>${esc(short(`${s.did}${s.at ? `, ${s.at}` : ''}`, HEAD))}</b><span class="sum">${d.cost > 0.5 ? pounds(d.cost) : ''}</span><small>${esc(why)}${d.signed ? ' <em>Signed by us.</em>' : ''}</small></button>`;
     },
     page = L => (L?.length ? L.map(entry).join('') : ''),
     turn = (to, t) =>

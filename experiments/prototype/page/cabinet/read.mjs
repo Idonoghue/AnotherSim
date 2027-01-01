@@ -3,3 +3,4 @@
 export { departments, keyOf, office, settingOf } from '../../sim/departments/index.mjs';
 export { books } from '../../sim/departments/judge.mjs';
 export { nameOf } from '../../trade/books.mjs';
+export { sentence } from '../../trade/terms.mjs';
