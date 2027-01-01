@@ -47,6 +47,8 @@ import { stalls } from './market.mjs';
 import { acres, miles, yards, feet, tons, amount as weight, percent } from '../page/units.mjs';
 import { sterling, shillings } from '../page/words.mjs';
 import { hypot } from '../core/sums.mjs';
+import { G } from '../core/game.mjs';
+import { choose } from '../core/time.mjs';
 let extend = null;
 try {
   ({ extend = null } = await import('../world/extend.mjs'));
@@ -825,7 +827,8 @@ const plans = {
           payer: US,
           place: l.a,
           road,
-          to: { mode, wear: 0.05, surface: mode === 'metalled' ? 'setts' : 'gravel' },
+          // what a made road or a hard one is laid with by then, which is settled when the men are sent for
+          to: { mode, wear: 0.05, surface: choose(G, w, mode === 'metalled' ? 'hard road' : 'road', road).id },
           ...h,
           pace,
           what: `the road to ${w.places[l.b].name}`,

@@ -42,6 +42,7 @@ import {
 } from './money.mjs';
 import { marketDay } from './market.mjs';
 import { G as GAME } from '../core/game.mjs';
+import { choose } from '../core/time.mjs';
 import { exp, log, pow } from '../core/sums.mjs';
 export { pay, flows, account, accounts, allMoney, lend, recipe, news, nameOf, owed, free };
 
@@ -2327,18 +2328,23 @@ function landlords(w, C, D) {
       )
         continue;
       const price = q.owner === me ? 0 : (q.price ?? plotPrice(w, q)),
-        kit = kits
-          .filter(k => back(w, p, k, k === 'terrace' ? 7 : 1, price) > over)
-          .map(k => ({ k, homes: homesOn(w, q, k) }))
-          .filter(x => x.homes)
-          .map(x => ({ ...x, cost: houseCost(w, p, x.k, x.homes), back: back(w, p, x.k, x.homes, price) }))
-          .filter(x => x.back > over)
-          .sort((x, y) => y.back - x.back)[0];
-      if (!kit) continue;
-      const all = kit.cost + price;
+        seen = {},
+        // what it would bring in the hundred. 0: it doesn't fit, or not even the largest would be worth its cost
+        worth = k => {
+          if (seen[k] != null) return seen[k];
+          if (back(w, p, k, k === 'terrace' ? 7 : 1, price) <= over) return (seen[k] = 0);
+          const homes = homesOn(w, q, k);
+          return (seen[k] = homes ? back(w, p, k, homes, price) : 0);
+        },
+        // They go by the money: of what is usual by now and pays, the best
+        k = choose(GAME, w, use, q.id, { fits: k => kits.includes(k) && worth(k) > over, worth })?.id;
+      if (!k) continue;
+      const homes = homesOn(w, q, k),
+        cost = houseCost(w, p, k, homes),
+        all = cost + price;
       if (L.cash < all * 1.2) draw(w, me, all * 1.2 - L.cash);
-      if (L.cash < all * 1.2 && free(w) > kit.cost * 0.6 && owed(w, me) < 6 * L.inc)
-        lend(w, 'pool', me, kit.cost * 0.6, r2(E.bank + 0.8), 180, 'a loan to build');
+      if (L.cash < all * 1.2 && free(w) > cost * 0.6 && owed(w, me) < 6 * L.inc)
+        lend(w, 'pool', me, cost * 0.6, r2(E.bank + 0.8), 180, 'a loan to build');
       if (L.cash < all) return;
       if (price) {
         pay(w, me, 'administration', price, 'a plot');
@@ -2349,12 +2355,12 @@ function landlords(w, C, D) {
         payer: me,
         place: p,
         plot: q.id,
-        kit: kit.k,
+        kit: k,
         use,
-        ...row(w, q.id, kit.k),
-        ...sizeOf(kit.k, kit.homes),
+        ...row(w, q.id, k),
+        ...sizeOf(k, homes),
         pace: 6,
-        what: use === 'home' ? (kit.homes > 1 ? `a row of ${kit.homes} houses` : 'a house') : 'a shop',
+        what: use === 'home' ? (homes > 1 ? `a row of ${homes} houses` : 'a house') : 'a shop',
       });
       n--;
     }

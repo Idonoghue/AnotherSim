@@ -40,6 +40,8 @@ import {
   overlaps,
 } from './lay.mjs';
 import { atan2, cos, hypot, sin } from '../core/sums.mjs';
+import { G as GAME } from '../core/game.mjs';
+import { choose } from '../core/time.mjs';
 const REACH = 210,
   NEAR = 14 /* metres from the spot pointed at to a plot for one building */,
   ROW = { cls: 'street', w: 5.4, walk: 1.2, row: 7.8 },
@@ -720,13 +722,18 @@ export function extend(
   const by = new Map();
   if (fresh.length) {
     const kin = Object.values(w.streets).filter(s => s.place === place && s.cls === 'street'),
-      surface = kin.sort((a, b) => dist(loc(a.pts[0]), T) - dist(loc(b.pts[0]), T))[0]?.surface || 'gravel';
+      near = kin.sort((a, b) => dist(loc(a.pts[0]), T) - dist(loc(b.pts[0]), T))[0],
+      // As the nearest street is laid, or with what streets are laid with now. But nobody lays a lane like a main
+      // street
+      laid = like => choose(GAME, w, 'street', `${place} ${T.map(Math.round)}`, { like }).id,
+      street = laid(near?.surface),
+      lane = GAME.surfaces[street].for.includes('main') ? laid() : street;
     for (const [k, L] of Map.groupBy
       ? Map.groupBy(fresh, e => e.id)
       : fresh.reduce((m, e) => m.set(e.id, [...(m.get(e.id) || []), e]), new Map())) {
       for (const e of L) {
         addStreets(w, place, { edges: [e] }, e => ({
-          surface: e.cls === 'lane' && surface === 'setts' ? 'gravel' : surface,
+          surface: e.cls === 'lane' ? lane : street,
           wear: 0.1,
           laid: w.t,
         }));
