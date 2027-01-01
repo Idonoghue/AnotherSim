@@ -391,14 +391,14 @@ body:not(.paper) .choice.on {
 .paper #side .filed .head {
   margin: 8px 0 0;
   padding: 7px 16px 12px 20px;
-  font: 15px/19px var(--type);
+  font: calc(15px * var(--k))/calc(19px * var(--k)) var(--type);
 }
 .paper #side .filed .head h2 {
-  font: 700 19px/22px var(--type);
+  font: 700 calc(19px * var(--k))/calc(22px * var(--k)) var(--type);
 }
 .filed .head p:not(.facts) {
   font:
-    17px/19px 'Aurore 1',
+    calc(17px * var(--k))/calc(19px * var(--k)) 'Aurore 1',
     'Belle Aurore',
     cursive;
   --how: pen;
@@ -412,18 +412,18 @@ body:not(.paper) .choice.on {
   --how: type;
   --dye: clerk;
   font:
-    15px/21px 'Cutive Mono',
+    calc(15px * var(--k))/calc(21px * var(--k)) 'Cutive Mono',
     monospace;
 }
 .filed .staffing canvas {
   display: block;
   width: 100%;
-  height: 27px;
+  height: calc(27px * var(--k));
   margin: 5px 0 5px;
 }
 .paper #side .filed .staffing h3 {
   font:
-    16px/20px 'Cutive Mono',
+    calc(16px * var(--k))/calc(20px * var(--k)) 'Cutive Mono',
     monospace;
 }
 .filed .staffing .trio {
@@ -431,7 +431,7 @@ body:not(.paper) .choice.on {
   margin: 8px 0 0 !important;
   --how: print;
   --dye: soot;
-  font: 15px/20px var(--type);
+  font: calc(15px * var(--k))/calc(20px * var(--k)) var(--type);
 }
 .cab .sheet.office {
   font-size: 1em;
@@ -519,7 +519,7 @@ body:not(.paper) .choice.on {
   --dye: office;
   border: 0 !important;
   font:
-    17px/19px 'Dawning 1',
+    calc(17px * var(--k))/calc(19px * var(--k)) 'Dawning 1',
     Dawning,
     cursive !important;
 }
@@ -534,10 +534,10 @@ body:not(.paper) .choice.on {
   padding: 18px 16px 16px 18px;
   --how: print;
   --dye: soot;
-  font: 15px/19px var(--type);
+  font: calc(15px * var(--k))/calc(19px * var(--k)) var(--type);
 }
 .paper #side .recent h3 {
-  font: italic 16px/19px var(--type);
+  font: italic calc(16px * var(--k))/calc(19px * var(--k)) var(--type);
 }
 .cab .recent .deed {
   display: grid;
@@ -547,7 +547,7 @@ body:not(.paper) .choice.on {
 .cab .recent small {
   display: block;
   margin: 0 0 3px 2.9em;
-  font: italic 14px/17px var(--type);
+  font: italic calc(14px * var(--k))/calc(17px * var(--k)) var(--type);
   --dye: faint;
 }
 
@@ -981,21 +981,21 @@ body:not(.paper) .choice.on {
   min-height: 21.5em;
   margin: 0;
   padding: 7px 16px 6px 18px;
-  font: 15px/19px var(--type);
+  font: calc(15px * var(--k))/calc(19px * var(--k)) var(--type);
 }
 .paper #side .cab .head h2 {
-  font: 700 19px/22px var(--type);
+  font: 700 calc(19px * var(--k))/calc(22px * var(--k)) var(--type);
 }
 .cab .head p:is(.vacates, .wish),
 .cab .head .minds {
-  font: 15px/19px var(--type);
+  font: calc(15px * var(--k))/calc(19px * var(--k)) var(--type);
   --how: print;
   --dye: soot;
 }
 .paper #side .cab .head .wish {
   margin-top: 3px;
   font:
-    17px/19px 'Dawning 1',
+    calc(17px * var(--k))/calc(19px * var(--k)) 'Dawning 1',
     Dawning,
     cursive;
   --how: pencil;
@@ -1003,7 +1003,7 @@ body:not(.paper) .choice.on {
 }
 :is(.chairs, .beside) .head p:not(.facts, .vacates, .wish) {
   font:
-    17px/19px 'Aurore 1',
+    calc(17px * var(--k))/calc(19px * var(--k)) 'Aurore 1',
     'Belle Aurore',
     cursive;
   --how: pen;
@@ -1029,8 +1029,8 @@ body:not(.paper) .choice.on {
 }
 .cab .minds svg:is(#none, .crest),
 .cab .vacates svg:is(#none, .crest) {
-  width: 15px;
-  height: 15px;
+  width: calc(15px * var(--k));
+  height: calc(15px * var(--k));
 }
 .cab .minds em {
   margin-left: auto;
@@ -1061,7 +1061,7 @@ body:not(.paper) .choice.on {
   --dye: soot;
 }
 .paper #side .filed .head .parting p {
-  font: 15px/19px var(--type);
+  font: calc(15px * var(--k))/calc(19px * var(--k)) var(--type);
   --how: print;
   --dye: soot;
 }
@@ -1073,6 +1073,95 @@ body:not(.paper) .choice.on {
 }
 .parting .two .do {
   margin-bottom: 20px;
+}
+
+/* ---- The letter of a firm from Outside, and the agreement it sent ---- */
+.caller .whole {
+  white-space: nowrap;
+}
+.cab :is(.head, .indexcard) .facts {
+  font-size: calc(14px * var(--k));
+  line-height: calc(19px * var(--k));
+}
+/* #side has a rule for every svg, and a flourish under a name isn't a chart */
+.cab.caller :is(#none, .epistle, .contract) .sign svg {
+  width: auto;
+  height: 24px;
+  margin: 0;
+}
+.cab.caller .indexcard {
+  font-size: calc(15px * var(--k));
+  line-height: calc(19px * var(--k));
+}
+.cab.caller .indexcard h2 {
+  font-size: calc(18px * var(--k)) !important;
+  line-height: calc(22px * var(--k)) !important;
+}
+.cab.caller .indexcard .facts {
+  font-size: calc(14px * var(--k));
+  line-height: calc(19px * var(--k));
+}
+.cab.caller .indexcard .standing {
+  font-size: calc(17px * var(--k));
+  line-height: calc(19px * var(--k));
+}
+.cab.caller {
+  grid-template-columns: 25.5em 25em 19em;
+  gap: 0 12px;
+  padding-top: 2px;
+}
+.cab.caller .epistle,
+.cab.caller .contract {
+  --fit: var(--w);
+  --size: calc(18.5px * var(--w));
+  min-height: min(33em, calc(100vh - var(--desk, 90px) - 30px));
+  margin: 0;
+}
+.cab.caller .beside {
+  gap: 14px;
+}
+.cab.caller .indexcard {
+  margin: 0;
+}
+.cab.caller .answer {
+  margin: 0 0 0 8px;
+  padding: 19px 18px 17px 20px;
+  font:
+    1.08em/1.2 'Aurore 1',
+    'Belle Aurore',
+    cursive;
+  --how: pen;
+  --dye: red;
+}
+.paper #side .cab.caller .giving {
+  margin: 0 0 0 6px;
+  padding: 26px 20px 26px 22px;
+  font: calc(15px * var(--k))/calc(20px * var(--k)) var(--type);
+  --how: print;
+  --dye: soot;
+}
+.cab.caller .giving .purse p {
+  flex-wrap: wrap;
+}
+.cab.caller .rub {
+  --how: pencil !important;
+  --dye: office !important;
+}
+.purse .perhaps {
+  font-style: italic;
+  --dye: faint;
+}
+#side .ways {
+  margin: 2px 0 6px;
+}
+#side .firms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 9px;
+  white-space: normal;
+}
+#side .perhaps {
+  font-weight: 400;
 }
 
 /* ---- One department's own aim ---- */
@@ -1107,7 +1196,7 @@ body:not(.paper) .choice.on {
   margin-left: 12px;
   border: 0 !important;
   font:
-    17px/19px 'Dawning 1',
+    calc(17px * var(--k))/calc(19px * var(--k)) 'Dawning 1',
     Dawning,
     cursive !important;
   --how: pencil !important;

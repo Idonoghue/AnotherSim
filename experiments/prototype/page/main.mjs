@@ -11,6 +11,7 @@ import { inspect } from './inspect.mjs';
 import { paper as printed, leads } from '../trade/gazette.mjs';
 import { holding, putBy } from './pace.mjs';
 import { Desk } from './desk.mjs';
+import { callerOf, callers } from './cabinet/caller.mjs';
 import { link } from './start/link.mjs';
 import { begin } from './start/index.mjs';
 import { esc, num, pounds, show, when, dayOf, middle, buildingName, shillings, US } from './words.mjs';
@@ -463,6 +464,7 @@ function paperwork(fresh) {
   if (desk.what === 'cabinet') desk.cabinet.fit(side);
   if (lying) paper.dress(side, game.world);
   if (desk.what === 'cabinet') desk.cabinet.dressed(side);
+  desk.drawn();
   if (!desk.page()) desk.extras(side, game.sel);
   side.scrollTop = top;
   if (had) side.querySelector(`[data-keep="${had}"]`)?.focus();
@@ -519,7 +521,7 @@ function bar() {
   $('#purse').innerHTML =
     `<strong class="${a.cash < 500 ? 'low' : ''}">${pounds(a.cash)}</strong><span>in hand</span><span>${debt > 1 ? `${pounds(debt)} owed` : 'No debt'}</span>`;
   for (const b of document.querySelectorAll('#clock button')) b.classList.toggle('on', +b.dataset.speed === game.speed);
-  const n = game.offers ? game.letters?.(w).length || 0 : 0;
+  const n = (game.offers ? game.letters?.(w).length || 0 : 0) + (paper ? callers(w).length : 0);
   $('#letters').hidden = !n;
   $('#letters').textContent = n;
   $('#tools [data-open=cabinet]').dataset.n = game.desk?.cabinet.waiting ?? 0;
@@ -528,7 +530,7 @@ const pence = s => (/in the pound/.test(s) ? s.replace(/\b(\d+)p\b/g, (_, n) => 
 let allNews = false;
 const newsLine = e => `<li${e.kind || e.slip ? ` class="${e.kind || 'office-slip'}"` : ''}>${newsText(e)}</li>`,
   newsText = (e, mark = '') => {
-    const go = leads(e, game.world);
+    const go = e.caller && callerOf(game.world, e.caller) ? `caller:${e.caller}` : leads(e, game.world);
     return `<button ${go ? `data-go="${esc(go)}"` : paper ? 'data-do="seen"' : 'disabled'}><time>${when(e.t, true)}${mark}</time>${e.head ? `<b class="head">${esc(e.head)}.</b> ` : ''}${esc(e.text)}${e.rows ? `<table class="prices"><thead><tr>${e.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${e.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : ''}</button>`;
   };
 function news() {
@@ -759,6 +761,7 @@ const jumpTo = s => {
     const [k, id] = [s.slice(0, s.indexOf(':')), s.slice(s.indexOf(':') + 1)];
     if (k === 'letter') return desk.open('offers', id);
     if (k === 'proposal' || k === 'dept') return desk.open('cabinet', id);
+    if (k === 'caller') return desk.open('cabinet', s);
     if (k === 'money') return desk.open('money');
     if (k === 'site') return desk.goTo(id);
     if (k === 'road') return desk.turnTo({ road: id });
@@ -777,7 +780,8 @@ const jumpTo = s => {
   };
 document.addEventListener('click', e => {
   const b = e.target.closest('button');
-  if (!b || !b.isConnected || b.closest('.big')) return;
+  // The letters and the goods hear their own buttons, but for those that lead away from them
+  if (!b || !b.isConnected || (b.closest('.big') && !b.dataset.go)) return;
   const d = b.dataset;
   if (d.speed !== undefined) setSpeed(+d.speed);
   else if (d.go || d.do === 'seen') follow(b);

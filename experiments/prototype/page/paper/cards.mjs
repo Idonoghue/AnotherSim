@@ -246,8 +246,11 @@ export const cuttingStock = (id, w, h) => {
   };
 };
 // What only concerns the office comes on a slip in the clerk's hand, torn off a pad
+// ~1.24 at the end of its name: it is written on larger by so much, and ruled for that
+const ruled = id => +(id.match(/~([\d.]+)$/)?.[1] ?? 1);
 export const memoStock = (id, w, h) => {
-  const r = dice('memo' + id);
+  const r = dice('memo' + id),
+    k = ruled(id);
   return {
     w,
     h,
@@ -263,7 +266,7 @@ export const memoStock = (id, w, h) => {
     print: (x, a, b) => {
       x.strokeStyle = 'rgba(74,104,150,.3)';
       x.lineWidth = 0.7;
-      for (let y = 27; y < b - 4; y += 19) {
+      for (let y = 27 * k; y < b - 4; y += 19 * k) {
         x.beginPath();
         x.moveTo(-4, y);
         x.lineTo(a + 4, y + 0.5);
@@ -627,7 +630,8 @@ export const contractStock = (id, w, h, d, facts = {}) => {
 };
 // A card from the office's index of everybody we deal with
 export const indexStock = (id, w, h) => {
-  const r = dice('index' + id);
+  const r = dice('index' + id),
+    k = ruled(id);
   return {
     w,
     h,
@@ -644,12 +648,12 @@ export const indexStock = (id, w, h) => {
       x.strokeStyle = 'rgba(176,52,42,.6)';
       x.lineWidth = 0.9;
       x.beginPath();
-      x.moveTo(-4, 30);
-      x.lineTo(a + 4, 30.5);
+      x.moveTo(-4, 30 * k);
+      x.lineTo(a + 4, 30 * k + 0.5);
       x.stroke();
       x.strokeStyle = 'rgba(70,104,150,.3)';
       x.lineWidth = 0.7;
-      for (let y = 49; y < b - 3; y += 19) {
+      for (let y = 49 * k; y < b - 3; y += 19 * k) {
         x.beginPath();
         x.moveTo(-4, y);
         x.lineTo(a + 4, y + 0.4);

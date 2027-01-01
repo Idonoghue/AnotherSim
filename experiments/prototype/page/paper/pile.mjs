@@ -9,6 +9,7 @@ import { nameOf } from '../../trade/books.mjs';
 import { subject } from '../../trade/letters.mjs';
 import { cap, few } from '../../trade/facts.mjs';
 import { slip } from '../cabinet/index.mjs';
+import { callers, want } from '../cabinet/caller.mjs';
 const FRESH = ' <em class="fresh">New</em>',
   HEADS = 3;
 let shown = [],
@@ -47,7 +48,8 @@ export function pile(w, line) {
     return cut.slice(0, cut.lastIndexOf(' ')) + '…';
   }; // a notice without a heading goes by its first words
   shown = M.map((e, i) => (spread || i === last ? e : null));
-  return `${wants.length || waits ? `<ol class="wants" aria-label="To answer">${wants.map(letter).join('')}${waits}</ol>` : ''}${L.length ? `<div class="cuttings">${L.length > 1 ? `<button class="clip" data-do="allnews" data-paper="clip:x" title="${name}" aria-label="${name}" aria-expanded="${spread}"></button>` : ''}<ol aria-label="Notices">${M.map((e, i) => `<li data-paper="${kind(e)}:${id(e, i)}" data-n="${i}">${spread || i === last ? line(e, FRESH) : `<button data-do="allnews" title="${name}"><time>${when(e.t, true)}${FRESH}</time><b class="head">${esc(head(e))}</b></button>`}</li>`).join('')}</ol></div>` : ''}`;
+  const called = callers(w);
+  return `${wants.length || called.length || waits ? `<ol class="wants" aria-label="To answer">${wants.map(letter).join('')}${called.map(c => want(w, c)).join('')}${waits}</ol>` : ''}${L.length ? `<div class="cuttings">${L.length > 1 ? `<button class="clip" data-do="allnews" data-paper="clip:x" title="${name}" aria-label="${name}" aria-expanded="${spread}"></button>` : ''}<ol aria-label="Notices">${M.map((e, i) => `<li data-paper="${kind(e)}:${id(e, i)}" data-n="${i}">${spread || i === last ? line(e, FRESH) : `<button data-do="allnews" title="${name}"><time>${when(e.t, true)}${FRESH}</time><b class="head">${esc(head(e))}</b></button>`}</li>`).join('')}</ol></div>` : ''}`;
 }
 // Spread out, or gathered up again: what lay open has been read
 export function turn(w) {

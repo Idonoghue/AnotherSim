@@ -54,7 +54,7 @@ export function history(p) {
   T.sort((a, b) => !!a.added - !!b.added || at(a) - at(b));
   return { terms: T, months: term.f.months };
 }
-const says = new Map(); // how each figure that can be altered is written
+export const says = new Map(); // how each figure that can be altered is written
 const KEYS = {
   now: ['amount'],
   month: ['amount'],

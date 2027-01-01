@@ -137,6 +137,8 @@ function stationery(w, id, firm) {
     way = f?.way || '',
     p = w.parties[id];
   if (id.startsWith('shops:')) return HOUSE.shops;
+  // A firm from Outside isn't in the record yet: each has a paper and a hand, by its number
+  if (id.startsWith('caller-')) return HOUSE[['brewery', 'works', 'coal'][(dice(id)() * 3) | 0]];
   if (id === 'landlords') return HOUSE.agents;
   if (p?.kind === 'farm') return HOUSE.farm;
   if (p?.kind === 'person') return HOUSE.person;
@@ -206,13 +208,15 @@ export function letter(w, l, name, more = 0, docket = '') {
     r = dice('sig' + l.to);
   const head = more
     ? ''
-    : f && w.parties[l.to]?.kind === 'company'
-      ? `<header class="lh ${H.plate ? 'plate' : ''}"><i class="gap"></i><b>${esc(name)}</b><span>${esc(f.way.replace(/^./, c => c.toUpperCase()))}</span><em>${esc(at)}</em></header>`
-      : l.to === 'landlords'
-        ? `<header class="lh agents"><b>${esc(name)}</b></header>`
-        : l.to.startsWith('shops:')
-          ? `<header class="lh"><b>${esc(name)}</b></header>`
-          : '';
+    : l.head
+      ? `<header class="lh ${H.plate ? 'plate' : ''}"><i class="gap"></i><b>${esc(name)}</b><span>${esc(l.head.trade)}</span><em>${esc(l.head.at)}</em></header>`
+      : f && w.parties[l.to]?.kind === 'company'
+        ? `<header class="lh ${H.plate ? 'plate' : ''}"><i class="gap"></i><b>${esc(name)}</b><span>${esc(f.way.replace(/^./, c => c.toUpperCase()))}</span><em>${esc(at)}</em></header>`
+        : l.to === 'landlords'
+          ? `<header class="lh agents"><b>${esc(name)}</b></header>`
+          : l.to.startsWith('shops:')
+            ? `<header class="lh"><b>${esc(name)}</b></header>`
+            : '';
   const wait = '',
     note =
       l.docket ||

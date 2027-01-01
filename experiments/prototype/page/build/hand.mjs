@@ -2,6 +2,7 @@
 // layer (page/layers/building.mjs) and the pointer show.
 // Everything is read from sim/builders.mjs, once for each state of the world. Nothing here decides anything, and it
 // runs in Node too.
+import { can } from '../../core/door.mjs';
 import { inHand, tally } from '../../sim/builders.mjs';
 import { nameOf } from '../../sim/money.mjs';
 import { esc, num, pounds, count, when, kitName, US } from '../words.mjs';
@@ -25,6 +26,9 @@ export const still = (w, j) =>
     money: 'No money',
     bricks: 'No bricks',
     builders: j.begins ? `No builders until ${when(w.t + j.begins)}` : 'No builders',
+    // Economic Planning isn't ready with it, or Works has more in hand than its clerks can look after
+    papers: j.site.ready > w.t ? `Papers ready in ${when(j.site.ready)}` : 'Waits for its papers',
+    clerks: 'No clerk at Works for it',
   })[j.why] || '';
 const men = j =>
   j.men ? [count(j.men, 'builder'), j.hands ? count(j.hands, 'labourer') : ''].filter(Boolean).join(', ') : '';
@@ -69,7 +73,7 @@ export function list(w) {
         .find(q => !q.site.held),
       why = still(w, j),
       part = Math.round(100 * j.part);
-    o += `<div class="job${why ? ' still' : ''}"><button class="pick" data-job="${esc(s.id)}"><span>${doneIn(w, j, true) || '—'}</span>${esc(title(s))}<small>${esc(where(w, s))}</small><i class="done" style="--part:${part}%" role="img" aria-label="${part}% done"></i><small>${part}% done${men(j) ? `, ${men(j)}` : ''}${j.each > 0.5 ? `, ${pounds(j.each)} a month` : ''}</small>${why ? `<small class="bad">${esc(why)}</small>` : ''}</button><div class="turn">${up && !s.held ? `<button data-first="${esc(s.id)}" data-before="${esc(up.site.id)}">Sooner</button>` : ''}<button data-${s.held ? 'on' : 'stop'}="${esc(s.id)}">${s.held ? 'Go on' : 'Stop'}</button></div></div>`;
+    o += `<div class="job${why ? ' still' : ''}"><button class="pick" data-job="${esc(s.id)}"><span>${doneIn(w, j, true) || '—'}</span>${esc(title(s))}<small>${esc(where(w, s))}</small><i class="done" style="--part:${part}%" role="img" aria-label="${part}% done"></i><small>${part}% done${men(j) ? `, ${men(j)}` : ''}${j.each > 0.5 ? `, ${pounds(j.each)} a month` : ''}</small>${why ? `<small class="bad">${esc(why)}</small>` : ''}</button><div class="turn">${up && !s.held ? `<button data-first="${esc(s.id)}" data-before="${esc(up.site.id)}">Sooner</button>` : ''}<button data-${s.held ? 'on' : 'stop'}="${esc(s.id)}">${s.held ? 'Go on' : 'Stop'}</button>${s.held && can().some(a => a.name === 'giveUp') ? `<button data-leave="${esc(s.id)}">Give up</button>` : ''}</div></div>`;
   });
   return o;
 }

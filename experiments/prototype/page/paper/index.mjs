@@ -14,11 +14,13 @@ import { wire, away, drop, onDesk, empty } from './stamps.mjs';
 import { pile, turn, press as pressed, several, steady, later, by as answerBy, isNew } from './pile.mjs';
 import { draw } from './draw.mjs';
 import { quantity, listen, forget } from './scale.mjs';
-import { contract, listenContract } from './contract.mjs';
+import { contract, listenContract, says } from './contract.mjs';
 import { gather } from './gather.mjs';
 import { esc, sterling, told, when } from '../words.mjs';
 import { line as whose } from '../cabinet/who.mjs';
+import { outlook } from '../cabinet/ahead.mjs';
 import { slip as minuted } from '../cabinet/index.mjs';
+import { callers, envelope } from '../cabinet/caller.mjs';
 
 const root = document.documentElement;
 let world = null;
@@ -246,6 +248,7 @@ function finish(job, s, ms) {
     }
   stats.drawn.push([job.kind, job.w, job.h, job.d, Math.round(ms), job.early ? 'ahead' : 'asked']);
   if (stats.drawn.length > 80) stats.drawn.shift();
+  s.hand = job.facts?.hand;
   kept.set(job.key, s);
   s.name = job.name;
   asked.delete(job.key);
@@ -287,6 +290,7 @@ const bend = el => ({ fit: parseFloat(el.dataset.fit) || 1, dog: !!el.querySelec
   worn = l => Math.min(3, Math.floor((world.t - l.t) / 6));
 function facts(kind, id) {
   // only what a sheet needs from the world
+  if (kind === 'plate' && id === 'hand') return { what: id, hand: outlook(world) };
   if (kind === 'plate') return { rows: plateRows(world, id), what: id.split('.')[0] };
   if (kind === 'plan') return plan(world, id);
   if (kind === 'trade') return { m: M, ...tradeNow };
@@ -750,7 +754,13 @@ export const offers = {
         const from = (l.by || name).split(', ');
         return `<li class="envelope ${house(w, l.to, l.offer.firm).hand}" data-paper="envelope:${esc(l.id)}" style="--dye:${house(w, l.to, l.offer.firm).ink}"><button type="button" data-open="${esc(l.id)}"><b>The Administration</b><span>Marrable</span><small>From ${esc(from[0])}${from[1] ? ', ' + esc(from.slice(1).join(', ')) : ''}. <b class="by">${answerBy(l)}</b></small>${isNew(l) ? '<em class="fresh">New</em>' : ''}</button></li>`;
       };
-    return `<div class="papers postdesk"><ul class="post" aria-label="To answer">${letters.map(env).join('')}${minuted(w)}</ul><section class="office register" data-paper="office:register.fold" aria-label="Letters and bargains"><button type="button" class="corner" data-shut="" title="Close (Esc)">Close</button><p class="form">Administration of the Marrable Country</p><h2>Register of Letters and Bargains</h2><p class="sub">${letters.length ? `${letters.length} waiting for an answer` : 'No letters are waiting for an answer.'}</p><label class="row"><b>Write to</b><select data-owner aria-label="Write to"><option value="">an owner</option>${owners}</select></label>${now.length ? `<h3>Running</h3><table><tbody>${now.map(row).join('')}</tbody></table>` : '<h3>Running</h3><p>No promises outstanding.</p>'}${filing(file)}${whose(play.desk, POST)}</section></div>`;
+    return `<div class="papers postdesk"><ul class="post" aria-label="To answer">${letters.map(env).join('')}${callers(
+      w,
+    )
+      .map(c => envelope(w, c, house(w, 'caller-' + c.id)))
+      .join(
+        '',
+      )}${minuted(w)}</ul><section class="office register" data-paper="office:register.fold" aria-label="Letters and bargains"><button type="button" class="corner" data-shut="" title="Close (Esc)">Close</button><p class="form">Administration of the Marrable Country</p><h2>Register of Letters and Bargains</h2><p class="sub">${letters.length + callers(w).length ? `${letters.length + callers(w).length} waiting for an answer` : 'No letters are waiting for an answer.'}</p><label class="row"><b>Write to</b><select data-owner aria-label="Write to"><option value="">an owner</option>${owners}</select></label>${now.length ? `<h3>Running</h3><table><tbody>${now.map(row).join('')}</tbody></table>` : '<h3>Running</h3><p>No promises outstanding.</p>'}${filing(file)}${whose(play.desk, POST)}</section></div>`;
   },
   // What another clause could be, on the empty line of the contract itself. of: { give: [{ k, name, which: [{ i, name
   // }] }], ask: [...] }; at: the kind whose places, roads or goods are to be chosen from, and then those alone
@@ -816,7 +826,9 @@ export const offers = {
     }
   },
   // Which stamps can be used, and whether there is a clean copy to turn back to
-  state(box, { open, altered, counter, valid, left, fresh }) {
+  // garside: whether he can be asked. A sheet beside the panel's own (cabinet/caller.mjs) does without him
+  state(box, { open, altered, counter, valid, left, fresh, garside = true }) {
+    wire({ dress, world: () => world });
     box.classList.toggle('altered', altered);
     if (box.closest('.ahead')) return;
     if (!open && !(fresh && (left > 0 || counter))) return rackUp(false);
@@ -843,7 +855,7 @@ export const offers = {
             : 'No offers left'
           : WHY[b.dataset.act];
     }
-    rackUp(true, open && !box.querySelector('.minute .his'));
+    rackUp(true, garside && open && !box.querySelector('.minute .his'));
   },
   imprint(box, l, w, on) {
     const e = box.querySelector(on ? '.contract' : '.epistle:not(.more)');
@@ -863,5 +875,7 @@ export const offers = {
 };
 addEventListener('click', signing, true);
 export { money, ROW, frame, quantity, signed };
+// For a letter that isn't one of trade's
+export const post = { letter, house, says };
 export { survey, SHEET } from './survey.mjs';
 export { records } from './records.mjs';

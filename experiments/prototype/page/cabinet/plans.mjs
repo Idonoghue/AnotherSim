@@ -42,6 +42,18 @@ export function intends(w) {
             marks: [m],
           });
       }
+  // Ground that is kept for a firm from Outside, asked for or already asking
+  for (const q of [...(w.econ.asked ?? []), ...(w.econ.callers ?? [])]) {
+    const m = spot(w, { plot: q.plot });
+    if (m && !L.some(i => i.marks.some(o => o.plot === q.plot)))
+      L.push({
+        name: `${q.way}?`,
+        say: `A ${q.way} for ${q.name ?? 'a firm from Outside'}`,
+        by: 'planning',
+        place: q.place,
+        marks: [m],
+      });
+  }
   was = { at, w, L: L.slice(0, MOST) };
   return was.L;
 }

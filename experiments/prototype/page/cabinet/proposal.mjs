@@ -23,7 +23,8 @@ const eachMonth = (steps, rate) => {
   const a = steps.find(s => s.act === 'borrow')?.args;
   return a && rate ? a.amount / (a.months ?? 240) + (a.amount * rate) / 1200 : 0;
 };
-export const purse = (w, { cost = 0, month = 0, lent = 0 }) => {
+// more: how much more it may come to, as a part of the cost: whoever reckoned it isn't sure
+export const purse = (w, { cost = 0, month = 0, lent = 0, more = 0 }) => {
   const B = books(w),
     L = [];
   if (cost > 0.5)
@@ -32,6 +33,7 @@ export const purse = (w, { cost = 0, month = 0, lent = 0 }) => {
       whole: B.cash + lent,
       parts: [
         { name: 'This', v: cost, tone: 'this' },
+        { name: 'Perhaps', v: cost * more, tone: 'perhaps' },
         { name: 'Promised', v: B.left, tone: 'promised' },
       ],
     });
@@ -52,8 +54,9 @@ export function bars(w, p, q) {
     wages = !q.cost && q['a month'] != null;
   return purse(w, {
     lent: steps.filter(s => s.act === 'borrow').reduce((s, x) => s + (x.args.amount || 0), 0),
-    month: wages ? q['a month'] : (q['a month at first'] ?? eachMonth(steps, q.rate)),
-    cost: wages || p.act === 'borrow' ? 0 : q.cost || p.cost || 0,
+    month: wages ? q['a month'] : (q['a month at first'] ?? q['interest a month'] ?? eachMonth(steps, q.rate)),
+    cost: wages || ['borrow', 'bond'].includes(p.act) ? 0 : q.cost || p.cost || 0,
+    more: q.reckoned?.more ?? 0,
   });
 }
 export const bar = (b, i) => {
@@ -164,6 +167,28 @@ const stepCost = (w, s) => {
 // ---- Changing it: the sheet on which we would do it ourselves. Whatever is done there answers the proposal
 const ON = {
   appoint: (desk, a) => desk.open('cabinet', 'chair:' + a.dept),
+  // The firm's own letter, with what they would offer pencilled on the agreement
+  admit(desk, { caller, ...terms }) {
+    desk.open('cabinet', 'caller:' + caller);
+    const c = desk.cabinet.caller;
+    if (c) desk.cabinet.terms = { ...c.asks, ...terms };
+  },
+  turnAway: (desk, a) => desk.open('cabinet', 'caller:' + a.caller),
+  invite(desk, a) {
+    desk.open('build');
+    desk.tab = 'works';
+    desk.way = a.way;
+    desk.invite(a.place);
+  },
+  bond: money('bond'),
+  renegotiate(desk, a) {
+    desk.open('money');
+    desk.press({ dataset: { anew: a.loan } });
+  },
+  relay(desk, a) {
+    desk.turnTo({ road: a.road });
+    desk.ask(desk.better(desk.w.roads[a.road]).find(q => q.act === 'relay'));
+  },
   borrow(desk, a) {
     desk.open('money');
     desk.borrow(a.from ?? 'outside');
