@@ -1,0 +1,153 @@
+// What the head of Economic Planning has before them this month, and how they see it. Nothing here decides anything.
+//   look(w, me) -> x     x.at[place]: a row for each place, with the homes it is short of; x.B: how we stand; and the
+//                        rest of what the other files of the department ask for again and again
+//   freeGround(x, place, use)    our own plots that anybody could build on today
+//   pays(x, way, place, size, work)   what a works would clear in a year for each pound put into it, as the head sees
+//   it
+//   feel(x, what, truth, unit)   a figure that may lie on either side of nothing, as the head sees it. unit: how far
+//                                out somebody is who knows nothing of it
+//   jobs(x, place, n)            what n people in work are worth to us there, in pounds, besides what they bring in
+// The truth about a trade is what it will earn at the prices that are usual in the years to come. What anybody can see
+// is what it earns today. An able head knows the trades and looks past a good year, a poor one takes it for the rule:
+// that is how somebody comes to build a boot works when boots have just been dear.
+import { G, called } from '../../core/game.mjs';
+import { allGoods, bare, costOf, homesOn, houseCost, promise, toLet, trend, ways } from '../index.mjs';
+import { bell, clamp, unit } from '../money.mjs';
+import { books } from './judge.mjs';
+
+export const US = 'administration',
+  WALK = 6, // km, as far as somebody goes to work
+  FAMILY = 4.7;
+const JOB = 45, // pounds
+  AHEAD = 48; // months: when what is begun today has been at work for a year or two
+
+export function look(w, me) {
+  const E = w.econ,
+    H = E.history.at(-1),
+    N = me.notes,
+    keep = me.brief?.aim === 'keep' ? me.brief.place : null,
+    B = books(w),
+    at = {};
+  for (const p in w.places) {
+    const h = H?.places[p],
+      a = E.at[p];
+    if (!h) continue;
+    const going = E.sites.reduce((n, s) => n + (s.place === p && s.kind === 'building' ? s.homes || 0 : 0), 0),
+      // families that share, people who had work there and found no room, and a few empty so that anybody can move
+      wanted = Math.max(0, h.people / 5.1 - h.homes) + (a.turned || 0) / FAMILY + 0.02 * h.homes - h.empty;
+    at[p] = {
+      ...{ id: p, name: w.places[p].name, people: h.people, homes: h.homes, empty: h.empty, going },
+      ...{ idle: a.idle || 0, want: a.want || 1, open: h.open, turned: a.turned || 0, rent: E.rent[p] },
+      short: wanted - going,
+      // somebody we are to keep alive counts for more than the others
+      heed: keep === p ? 2.5 : 1,
+    };
+  }
+  let D, later, plots;
+  return {
+    ...{ w, me, E, N, B, at, keep },
+    month: Math.max(1, B.outgo + B.service),
+    steady: me.brief?.aim === 'steady',
+    // Months of all that we pay that this head wants to have left at the worst
+    want: clamp(3 - 2.5 * me.leans.daring, 0.5, 5.5),
+    get D() {
+      return (D ??= ways(w));
+    },
+    get later() {
+      return (later ??= worldLater(w));
+    },
+    get plots() {
+      return (plots ??= ourGround(w));
+    },
+  };
+}
+
+// The same region with the prices that will be usual in four years. Only for asking what a works would earn in it
+function worldLater(w) {
+  const E = w.econ,
+    world = Object.fromEntries(allGoods().map(g => [g, trend(w, g, w.t + AHEAD)])),
+    prices = {};
+  for (const p in E.prices) {
+    prices[p] = {};
+    for (const g in E.prices[p]) prices[p][g] = (E.prices[p][g] * world[g]) / E.world[g];
+  }
+  return { ...w, econ: { ...E, world, prices } };
+}
+export function pays(x, way, place, size = 0, work = undefined) {
+  const a = clamp(x.me.able * 1.1),
+    now = promise(x.w, x.D, way, place, work, size);
+  return a * promise(x.later, x.D, way, place, work, size) + (1 - a) * now;
+}
+const who = x => x.me.head?.id ?? 'clerk';
+export const feel = (x, what, truth, much) =>
+  truth +
+  (1 - x.me.able) * much * clamp(bell(x.w, 'feel', who(x), what, Math.floor(x.w.t / 12)), -2, 2) +
+  // somebody daring thinks well of what they don't know
+  (1 - x.me.able) * much * 0.3 * x.me.leans.daring;
+// What this head has a liking for, 0 to 1. It stays the same as long as they do
+export const liking = (x, what) => unit(x.w, 'liking', who(x), what);
+
+const ourGround = w => {
+  const busy = new Set(w.econ.sites.map(s => s.plot));
+  return bare(w).filter(
+    p =>
+      p.owner === US &&
+      !p.rough &&
+      !p.held &&
+      !busy.has(p.id) &&
+      !(p.lease && p.lease.until > w.t && p.lease.to !== US),
+  );
+};
+export const freeGround = (x, place, use) => x.plots.filter(p => (!place || p.place === place) && p.use === use);
+
+// Houses to let on ground of ours, the fullest use of each plot first: [{ plot, kit, homes, cost }]
+export function rowsOf(x, place, most = Infinity) {
+  const { w } = x,
+    out = [];
+  for (const p of freeGround(x, place, 'home')) {
+    let best = null;
+    for (const kit of toLet()) {
+      const homes = G.kits[kit].homes && homesOn(w, p, kit);
+      if (homes && homes <= most && (!best || homes > best.homes || (homes === best.homes && kit === 'cottage')))
+        best = { plot: p.id, kit, homes };
+    }
+    if (best) out.push({ ...best, cost: costOf(best.kit) ? houseCost(w, place, best.kit, best.homes) : 0 });
+  }
+  return out.sort((a, b) => b.homes - a.homes || (a.plot < b.plot ? -1 : 1));
+}
+// Pounds a month that a home of ours brings in, rent less repairs and the rates on it
+export const homeBrings = (x, place) => x.E.rent[place] * (0.87 + x.E.rates);
+
+export const jobs = (x, place, n) => {
+  const a = x.at[place];
+  return n * JOB * (1 + 3 * clamp(a.idle / a.want)) * a.heed;
+};
+
+// ---- Words
+const ONES = [
+    ...['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'],
+    ...['thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'],
+  ],
+  TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+export const few = n => {
+  n = Math.round(n);
+  return n < 20
+    ? ONES[Math.max(0, n)]
+    : n < 100
+      ? TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : '')
+      : n.toLocaleString('en-GB');
+};
+// As somebody says it who hasn't counted
+export const about = n => few(n < 15 ? n : Math.round(n / 5) * 5);
+export const pounds = x => '£' + Math.round(x).toLocaleString('en-GB');
+// Of a sum that somebody reckons with in their head
+export const roughly = x => {
+  const s = x >= 2000 ? 100 : x >= 300 ? 50 : x >= 50 ? 10 : x >= 10 ? 5 : 1;
+  return pounds(Math.max(1, Math.round(x / s) * s));
+};
+export const Cap = s => s[0].toUpperCase() + s.slice(1);
+export const A = way => (/^[aeiou]/.test(called(way)) ? 'an ' : 'a ') + called(way);
+export const years = months => {
+  const n = Math.round(months / 12);
+  return n < 1 ? `${few(months)} months` : `${few(n)} year${n > 1 ? 's' : ''}`;
+};

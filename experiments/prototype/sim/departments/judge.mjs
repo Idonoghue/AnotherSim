@@ -1,8 +1,8 @@
 // How a head sees a figure, and whether they think a thing is sound. Nobody has a share of the money to spend: each
 // judges
 // for themselves (docs/design/36-departments.md, "What they aim at").
-//   books(w)                          how we stand: true figures, and no opinion. { cash, income, outgo, service, left
-//   }
+//   books(w)                          how we stand: true figures, and no opinion. { cash, income, outgo, service, owed,
+//                                     left }
 //   guess(w, me, what, truth, o)      what the head takes a true figure for. The same head gives the same answer to the
 //                                     same question for a year. rosy: 1 for what it brings, -1 for what it costs
 //   sound(w, me, project)             would this head do it? contracts/departments.d.ts, Project and Verdict
@@ -14,35 +14,41 @@
 import { exp } from '../../core/sums.mjs';
 import { bell, clamp, sum } from '../money.mjs';
 
-const US = 'administration';
+const US = 'administration',
+  FROM = US + '>';
 
-// Pounds a month for income, outgo (everybody and everything we pay, without loans) and service (loans). left: what the
-// work that is under way for us will still cost, with the money a works of ours is to begin upon, and what has been
-// signed for and can't be begun yet (w.departments.promised).
-// Income is the average of a year, because a works of ours pays in March what it has cleared in twelve months. Outgo is
-// that of last month without interest, which is in service, and without the builders, who are in left: counted twice,
-// they would make everybody think us poorer the more we build
+// Pounds a month for income, outgo (everybody and everything we pay month by month, without loans and building) and
+// service (loans, with their interest, and what has to be put by for bonds). left: what the work that is under way for
+// us will still cost, what has been signed for and can't be begun yet (w.departments.promised), and what should have
+// been
+// put by for bonds until now. Once we have works of our own, income is the average of a year: they pay out in March
+// what
+// they have cleared in twelve months, and E.income takes that for a good April
+const ONCE = /loan|interest|plot|building|works|farmland|gift|bargain|ground|pulling down|timber, slate|brick|to start/;
 export function books(w) {
   const E = w.econ,
-    H = E.history.slice(-12),
     mine = E.loans.filter(l => l.to === US),
-    ours = E.sites.filter(s => s.payer === US);
-  let apart = sum(ours.map(s => (s.at || 0) * E.wage * 1.05));
-  for (const k in E.flows)
-    if (k.startsWith(US + '>') && /(>interest|>brick|>timber, slate and glass)$/.test(k)) apart += E.flows[k];
+    ours = E.sites.filter(s => s.payer === US),
+    H = E.history.slice(-12);
+  let gave = 0;
+  // Asked many times a month, and there are hundreds of payments
+  for (const k in E.flows) if (k.startsWith(FROM) && !ONCE.test(k.slice(k.lastIndexOf('>') + 1))) gave += E.flows[k];
   return {
     cash: w.parties[US].cash,
-    income: H.length ? sum(H.map(h => h.got)) / H.length : E.income,
-    outgo: Math.max(0, (E.lately?.gave ?? 0) - apart),
-    service: sum(mine.map(l => l.each + (l.left * l.rate) / 1200)),
+    income:
+      H.length > 11 && Object.values(w.firms).some(f => f.owner === US) ? sum(H.map(h => h.got)) / H.length : E.income,
+    outgo: Math.max(0, gave - sum(ours.map(s => (s.at || 0) * E.wage * 1.05))),
+    service: sum(mine.map(l => l.each + (l.left * l.rate) / 1200 + (l.due ? l.left / Math.max(1, l.due - w.t) : 0))),
     owed: sum(mine.map(l => l.left)),
-    left: sum([
-      ...ours.map(
-        s =>
-          s.work * E.wage * 1.05 + (s.other || 0) + (s.brick || 0) * (E.prices[s.place]?.brick ?? 0) + (s.start || 0),
-      ),
-      ...(w.departments?.promised ?? []).map(p => p.cost),
-    ]),
+    left:
+      sum(
+        ours.map(
+          s =>
+            s.work * E.wage * 1.05 + (s.other || 0) + (s.brick || 0) * (E.prices[s.place]?.brick ?? 0) + (s.start || 0),
+        ),
+      ) +
+      sum((w.departments?.promised ?? []).map(p => p.cost)) +
+      sum(mine.map(l => (l.due ? (l.left * (w.t - l.since)) / Math.max(1, l.due - l.since) : 0))),
   };
 }
 

@@ -681,8 +681,7 @@ const plans = {
     if (!f) return no('There is no such works');
     if (f.owner === US) return no('It is ours already');
     if (isLand(f.way)) return no('The farms are not for sale. Fields are');
-    const gain = (sum(f.books.slice(-12).map(b => b.profit)) * 12) / Math.max(1, Math.min(12, f.books.length)),
-      x = f.open ? Math.max(0.3 * f.plant, 10 * gain) * haggled(w) + f.cash : shutPrice(f),
+    const x = priceOf(w, f),
       who = f.owner === 'outside' ? 'Its owners Outside' : Cap(whom(w, f.owner));
     if (!f.building) return no('There is nothing left of it');
     if (!f.open && w.econ.sites.some(s => s.firm === firm)) return no('Its new owner has builders in');
@@ -981,6 +980,11 @@ const ours = (w, id) => {
   const s = w.econ.sites.find(s => s.id === id);
   return !s ? no('There is no such work in hand') : s.payer !== US ? no(`That is ${nameOf(w, s.payer)}'s work`) : s;
 };
+// What whoever owns a works would want for it, as it stands
+export function priceOf(w, f) {
+  const gain = (sum(f.books.slice(-12).map(b => b.profit)) * 12) / Math.max(1, Math.min(12, f.books.length));
+  return f.open ? Math.max(0.3 * f.plant, 10 * gain) * haggled(w) + f.cash : shutPrice(f);
+}
 // What a plot is worth to somebody who lets it: the ground, and twelve years' rent of what stands there, less if it is
 // a ruin
 export function worth(w, p) {

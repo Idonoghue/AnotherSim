@@ -24,6 +24,12 @@
 // up.
 import { plain } from './heads.mjs';
 import { department } from './index.mjs';
+import { aid, ours, relief, shut } from './planning-aid.mjs';
+import { fields, homes, streets } from './planning-land.mjs';
+import { look } from './planning-look.mjs';
+import { answers } from './planning-post.mjs';
+import { carryOn } from './planning-project.mjs';
+import '../acts.mjs';
 
 department('planning', {
   name: 'Economic Planning',
@@ -31,5 +37,17 @@ department('planning', {
   set: 'ask',
   sets: {},
   first: w => plain(w, 'planning'),
-  decide() {},
+  decide(w, me) {
+    if (!w.econ.history.length) return;
+    carryOn(w); // signed for, so it goes on whoever looks after it now
+    const x = look(w, me);
+    answers(x);
+    aid(x);
+    ours(x);
+    shut(x);
+    relief(x);
+    homes(x);
+    streets(x);
+    fields(x);
+  },
 });
