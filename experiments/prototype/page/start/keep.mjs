@@ -179,7 +179,8 @@ export const keep = {
     const mine = await heads();
     for (const h of mine) {
       const s = L.find(s => s.self === h.key);
-      if (s && s.at >= h.at - 1500) continue;
+      // Its clock is the file's, and that may be a little off. But a month ahead is a month ahead
+      if (s && s.at >= h.at - 1500 && s.t >= h.t) continue;
       if (s) L.splice(L.indexOf(s), 1);
       L.push({ name: 'Autosave', at: h.at, t: h.t, self: h.key, run: h.run, here: true });
       wish(db.transaction('texts').objectStore('texts').get(h.key)).then(
