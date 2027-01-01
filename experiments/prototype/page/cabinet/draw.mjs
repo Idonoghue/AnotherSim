@@ -7,7 +7,6 @@ import { lines, wash, INK, BLUE, RED } from '../paper/playfair.mjs';
 import { books, office } from './read.mjs';
 import { dateAt, num, pounds, US } from '../words.mjs';
 import { state } from '../figures/read.mjs';
-import { bars, quoted } from './proposal.mjs';
 
 const ready = (c, dpr) => {
   const w = c.clientWidth,
@@ -204,17 +203,15 @@ export function course(fig, w, id, dpr) {
   }
 }
 
-export function draw(root, w, p) {
+// B: the purses of the sheet that lies open, as bars() in proposal.mjs has them. seed: what sheet it is
+export function draw(root, w, B, seed) {
   const dpr = Math.min(2, Math.max(1, devicePixelRatio || 1)),
     D = office(w);
   for (const c of root.querySelectorAll('canvas[data-clerks]')) {
     const d = D.of[c.dataset.clerks];
     clerks(c, d.staff, d.want, dpr);
   }
-  const L = root.querySelectorAll('canvas[data-purse]');
-  if (L.length && p) {
-    const B = bars(w, p, quoted(w, p));
-    for (const c of L) purse(c, B[c.dataset.purse], dpr, p.id + c.dataset.purse);
-  }
+  for (const c of root.querySelectorAll('canvas[data-purse]'))
+    if (B[c.dataset.purse]) purse(c, B[c.dataset.purse], dpr, seed + c.dataset.purse);
   for (const f of root.querySelectorAll('[data-course]')) course(f, w, f.dataset.course, dpr);
 }

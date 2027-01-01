@@ -3,6 +3,7 @@
 // before the real ones think of anything. The game never loads this.
 //   trial(w)     gives each head a working life, and each department something to do by the month from now on
 //   lay(w)       lays proposals before us now: a loan, a road, a house, and a project that Finance is against
+//   small(w)     small matters of one department, one of which has lapsed before
 //   intend(w)    what Economic Planning has in mind and hasn't proposed yet
 import { acts, can, carry, quote } from '../../core/door.mjs';
 import { departments, handed, office } from '../../sim/departments/index.mjs';
@@ -150,6 +151,28 @@ export function lay(w) {
       { plot: plot(w, 'stennet', 5), kit: 'cottage' },
       { why: 'The schoolmaster at Stennet has given notice, because he has nowhere to live.', months: 5 },
     ),
+  ];
+}
+export function small(w) {
+  const put = (act, args, about) => handed(w, 'planning').put(act, args, { months: 2, ...about }),
+    P = Object.fromEntries(['lowmere', 'cray'].map(p => [p, plot(w, p)]));
+  (w.departments.lapsed ??= {})['build homes:lowmere'] = w.t - 4;
+  const field = Object.values(w.fields).find(f => f.place === 'cray' && f.gone == null && f.owner !== US);
+  return [
+    put(
+      'build',
+      { plot: P.lowmere, kit: 'cottage' },
+      {
+        key: 'homes:lowmere',
+        why: 'There is not a house empty in Lowmere, and families are sharing. Nobody else is building enough.',
+      },
+    ),
+    put(
+      'build',
+      { plot: P.cray, kit: 'cottage' },
+      { key: 'homes:cray', why: 'Only two houses stand empty in Cray, and the farms are taking on hands.' },
+    ),
+    put('buyLand', { field: field.id }, { why: 'It can be let, and land keeps its price.' }),
   ];
 }
 const near = (w, place) => {

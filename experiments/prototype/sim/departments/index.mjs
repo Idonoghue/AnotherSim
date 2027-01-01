@@ -27,7 +27,8 @@ const ALL = {},
   ORDER = ['staff', 'finance', 'works', 'planning'],
   OURS = 12, // months
   KEEP = 60, // of the list of what was done
-  LAPSE = 3;
+  LAPSE = 3,
+  LATELY = 24; // months for which it is known that a thing was laid before us and lapsed
 export const AIMS = ['grow', 'steady', 'debt', 'keep'];
 export function department(id, entry) {
   if (ALL[id] && ALL[id] !== entry) throw Error(`there are two departments called ${id}`);
@@ -117,6 +118,7 @@ export function handed(w, id) {
   return me;
 }
 
+const keyed = p => `${p.act} ${p.key}`;
 // Does it, lays it before the player, or neither. A thing is proposed once: while it waits, and for a year after it was
 // refused, it isn't brought again
 function put(w, id, name, args, { why, expects, cost, key = keyOf(name, args), months = LAPSE }) {
@@ -131,7 +133,14 @@ function put(w, id, name, args, { why, expects, cost, key = keyOf(name, args), m
   const about = { dept: id, act: name, args, why, key, cost: cost ?? much, ...(expects ? { expects } : {}) };
   if (set === 'ask') {
     if (D.proposals.some(p => p.act === name && p.key === key)) return { ok: false, why: 'it waits for a signature' };
-    D.proposals.push({ id: 'p' + D.next++, t: w.t, until: w.t + months, ...about });
+    const again = D.lapsed?.[keyed(about)];
+    D.proposals.push({
+      id: 'p' + D.next++,
+      t: w.t,
+      until: w.t + months,
+      ...about,
+      ...(again != null ? { again } : {}),
+    });
     return { ok: true, asked: true };
   }
   const r = act(w, name, args, 'dept:' + id);
@@ -153,6 +162,9 @@ function note(w, about, r, signed) {
 export function decideAll(w) {
   if (!Object.keys(ALL).length) return;
   const D = office(w);
+  for (const p of D.proposals) if (p.until <= w.t) (D.lapsed ??= {})[keyed(p)] = w.t;
+  for (const k in D.lapsed) if (w.t - D.lapsed[k] >= LATELY) delete D.lapsed[k];
+
   // What nobody signed lapses, and what can no longer be done goes. Neither is a refusal
   D.proposals = D.proposals.filter(p => p.until > w.t && quote(w, p.act, p.args, true).ok);
   for (const k in D.ours) if (w.t - D.ours[k] >= OURS) delete D.ours[k];
@@ -170,12 +182,16 @@ const no = why => ({ ok: false, why }),
     },
   }),
   paper = (w, id) => office(w).proposals.find(p => p.id === id),
-  take = (w, p) => void (w.departments.proposals = w.departments.proposals.filter(o => o !== p));
+  take = (w, p) => {
+    const D = w.departments;
+    D.proposals = D.proposals.filter(o => o !== p);
+    delete D.lapsed?.[keyed(p)];
+  };
 acts({
   sign: act2((w, { id }) => {
     const p = paper(w, id);
     if (!p) return no('That is no longer before us');
-    const { id: _, t, until, ...about } = p,
+    const { id: _, t, until, again, ...about } = p,
       q = quote(w, p.act, p.args);
     return {
       ...q,

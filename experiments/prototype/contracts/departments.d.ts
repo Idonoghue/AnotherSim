@@ -32,6 +32,9 @@ export interface Departments {
   promised?: Promised[];
   /** What the player decided, and when: 'road:cray-gant': 41. A department leaves it alone for a year. */
   ours: { [key: string]: number };
+  /** What was laid before the player and lapsed unanswered, and when: 'build homes:cray': 41. Forgotten after two
+   *  years, or once it is signed or refused. Left out: nothing. */
+  lapsed?: { [actAndKey: string]: number };
   next: number;
 }
 export interface Promised {
@@ -102,6 +105,8 @@ interface Deed {
 export interface Proposal extends Deed {
   /** It lapses then. Nothing waits for it. */
   until: number;
+  /** The month in which the same thing lapsed the last time. Left out: it is new. */
+  again?: number;
 }
 export interface Done extends Deed {
   /** The player signed it. Left out: it was done without asking. */
