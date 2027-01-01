@@ -77,6 +77,11 @@ export interface Game extends Ask {
   /** What the savings bank could lend today. */
   readonly savings: number;
   lend(from: Id, to: Id, amount: number, rate: number, months: number): Loan | null;
+  /** What the player could do, by the same act: what it would cost or why not, and doing it. It is written down with
+   *  the id of your mod. In a step it is decided again when the game is played again, so go by the world and
+   *  game.chance alone. What an act writes to needn't stand in the `writes` of your step. */
+  quote(act: Id, args?: { [name: string]: any }): { ok: boolean; why: string; [figure: string]: any };
+  act(act: Id, args?: { [name: string]: any }): { ok: boolean; why?: string; [made: string]: any };
   /** Does something to time, under a name by which it can be taken back: a player's freeze, a catastrophe. */
   bend(by: Id, deed: Deed): void;
   unbend(by: Id): void;

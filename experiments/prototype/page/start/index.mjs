@@ -1,11 +1,9 @@
 // Getting into a game. The start page lies on the same table as the map: the region's own sheet on the left, the games
 // on the right. ?go=marrable (or ?at=) leaves it out and begins in that place, for tests.
-import * as R from '../../record.mjs';
-import * as sim from '../../sim/index.mjs';
 import { mark } from '../../view/index.mjs';
 import { esc, when, num } from '../words.mjs';
 import { link } from './link.mjs';
-import { keep } from './keep.mjs';
+import { begun, keep, opened } from './keep.mjs';
 import { REGIONS } from './regions.mjs';
 import { facts } from './facts.mjs';
 const nap = ms => new Promise(r => setTimeout(r, ms)),
@@ -63,17 +61,21 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     game.first = Object.fromEntries(Object.values(w.plots).map(p => [p.id, String(p.poly[0])]));
     game.baked = new Map(Object.values(w.buildings).map(b => [b.id, mark(b)]));
     game.fresh = () => {
-      const w = JSON.parse(text);
-      sim.start(w);
+      const w = begun(text);
       newborn.add(w);
       return w;
     };
     await nap(30);
     return game.fresh();
   }
+  // told: what the game says once it is open
+  game.open = text => {
+    const { world, told } = opened(text, game.first);
+    if (told.length) setTimeout(() => desk.notice(told.map(q => `${q.text}.`).join(' '), 12000), 700);
+    return world;
+  };
   const whole = () => cam.toMap(5500, 4100, cam.fit());
   let w = await survey(REGIONS[0]);
-  await desk.ready;
   await keep.open(game.server.kept);
   adopt(w);
 
@@ -193,12 +195,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
         } else if (d.begin !== undefined) leave(w, { fresh: true });
         else if (d.open) {
           const s = L[d.open],
-            v = JSON.parse(await keep.text(s)),
-            bad = !v.places || !v.econ?.at ? ['it is not a game'] : R.check(v);
-          if (bad.length) throw Error(bad[0]);
-          if (Object.entries(game.first).some(([id, at]) => String(v.plots[id]?.poly[0]) !== at))
-            throw Error('it belongs to an older map');
-          sim.ready(v);
+            v = game.open(await keep.text(s));
           game.saveName = s.self ? null : s.name;
           adopt(v);
           leave(v, { going: s.self && !L.some(o => o.run === s.run && o.at > s.at) ? s.run : null });

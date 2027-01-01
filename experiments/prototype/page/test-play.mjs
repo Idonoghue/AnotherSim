@@ -154,6 +154,7 @@ export const test = {
         })),
       ),
     );
+    await t.replays();
     await t.noProblems();
   },
 };

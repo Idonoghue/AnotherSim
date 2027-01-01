@@ -15,7 +15,7 @@ import { skyAt, dayLong, NOONISH } from './sky.mjs';
 import { dressOf, weatherOf } from './season.mjs';
 import { Stage } from './stage.mjs';
 import { tuned } from './keep.mjs';
-import { mark } from '../record.mjs';
+import { date, mark } from '../record.mjs';
 import { crew } from './work.mjs';
 import { Cuts } from './cut.mjs';
 import { ZOOM_PX, ZOOM_PITCH, dot } from '../../buildings/camera.mjs';
@@ -162,12 +162,12 @@ export async function open(
     turned = -1e9,
     aim,
     sun;
-  const month = () => season ?? ((world.t + 2) % 12) + 0.5;
+  const month = () => season ?? date(world).month + 0.5;
   const point = () => {
     aim = skyAt(hour, month());
     aim.month = month();
     g.sowing = Math.floor(aim.month) % 12;
-    fallen = weatherOf(1904 + Math.floor((world.t + 2) / 12), aim.month, hour);
+    fallen = weatherOf(date(world).year, aim.month, hour);
     const m = aim.month,
       L = aim.L,
       cold = Math.max(0, Math.cos(((m - 0.6) / 6) * Math.PI));
@@ -1242,6 +1242,7 @@ export async function open(
         id,
         world: {
           t: world.t,
+          starts: world.starts,
           places: { [s.id]: { at: s.at } },
           plots: { [p.id]: { ...p } },
           buildings: { [id]: { ...b } },

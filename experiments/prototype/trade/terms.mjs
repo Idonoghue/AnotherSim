@@ -6,6 +6,7 @@ import { name, low } from './goods.mjs';
 import { travels } from '../sim/goods.mjs';
 import { amount as weight, percent, tons as tons_, unit, each, part, lasting, count } from '../page/units.mjs';
 import { sterling } from '../page/words.mjs';
+import { date } from '../core/time.mjs';
 import { roadBy } from './clauses.mjs';
 import {
   US,
@@ -41,8 +42,8 @@ const MONTHS = [
   'December',
 ];
 export const when = (w, months = 0) => {
-  const n = w.t + months + 2;
-  return `${MONTHS[((n % 12) + 12) % 12]} ${1904 + Math.floor(n / 12)}`;
+  const { year, month } = date(w, w.t + months);
+  return `${MONTHS[month]} ${year}`;
 };
 export const say = n => {
     const a = Math.abs(n),

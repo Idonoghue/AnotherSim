@@ -54,7 +54,13 @@ export function slice(w, s, b) {
     id: b.id,
     floor: P.floor ?? s.town.height((Math.min(...X) + Math.max(...X)) / 2, (Math.min(...Y) + Math.max(...Y)) / 2),
     ground: { x0, y0, nx, ny, a },
-    world: { t: w.t, places: { [s.id]: { at: s.at } }, plots: { [P.id]: { ...P } }, buildings: { [b.id]: { ...b } } },
+    world: {
+      t: w.t,
+      starts: w.starts,
+      places: { [s.id]: { at: s.at } },
+      plots: { [P.id]: { ...P } },
+      buildings: { [b.id]: { ...b } },
+    },
   };
 }
 export { mark } from '../record.mjs';

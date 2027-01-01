@@ -60,6 +60,9 @@ export interface Trade extends Entry {
   kit: Id;
   /** The kit for fewer than 16 hands. */
   small?: Id;
+  /** If it stands in a shop: whose front and sign that has, one of the `kinds` on the card of its kit: 'baker'. Left
+   *  out: any of them, by chance. */
+  front?: string;
 }
 
 /** Somebody with money, or a works, or only something to say: a vicar who writes to us is an owner of nothing. How

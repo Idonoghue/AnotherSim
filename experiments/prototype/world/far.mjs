@@ -37,12 +37,12 @@ export async function farModels(w, { fresh = false } = {}) {
   const file = farFile(w.seed),
     key = farKey(w);
   if (!fresh && farKeyIn(file) === key) return file;
-  const { t, places, plots, buildings } = w,
+  const { t, starts, places, plots, buildings } = w,
     models = [],
     live = Object.values(buildings)
       .filter(b => b.gone == null)
-      .map(b => b.id); // the same four things the page hands its worker
-  await distantBuildings({ t, places, plots, buildings }, live, L => models.push(...L));
+      .map(b => b.id); // the same five things the page hands its worker
+  await distantBuildings({ t, starts, places, plots, buildings }, live, L => models.push(...L));
   fs.mkdirSync(OUT, { recursive: true });
   const tmp = `${file}.${process.pid}.new`;
   fs.writeFileSync(tmp, packKept(models, key));

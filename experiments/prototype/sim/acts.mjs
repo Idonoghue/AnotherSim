@@ -42,7 +42,8 @@ import { stalls } from './market.mjs';
 import { acres, miles, yards, feet, tons, amount as weight, percent } from '../page/units.mjs';
 import { sterling, shillings } from '../page/words.mjs';
 import { hypot } from '../core/sums.mjs';
-import { G } from '../core/game.mjs';
+import { acts } from '../core/door.mjs';
+import { G, called } from '../core/game.mjs';
 import { choose } from '../core/time.mjs';
 let extend = null;
 try {
@@ -50,6 +51,7 @@ try {
 } catch {
   /* no surveyor: layOut says so */
 }
+export { extend as surveyor };
 
 const US = 'administration',
   pounds = x => '£' + Math.round(x).toLocaleString('en-GB'),
@@ -65,7 +67,7 @@ const USE = {
     church: 'civic',
     school: 'civic',
   },
-  A = s => (/^[aeiou]/.test(s) ? 'an ' + s : 'a ' + s);
+  A = id => (s => (/^[aeiou]/.test(s) ? 'an ' + s : 'a ' + s))(called(id));
 const busy = (w, plot) => w.econ.sites.some(s => s.plot === plot),
   at = (w, p) => w.places[p.place].name,
   at_ = (w, id) => w.places[id].name;
@@ -210,7 +212,7 @@ const plans = {
         q * (s.work * E.wage + s.other + sum(Object.entries(s.use).map(([g, n]) => n * E.prices[p.place][g]))) * 2.5 +
         plant * 0.02,
       pace = Math.max(8, h.work / 14),
-      title = name || `${at(w, p)} ${way}`;
+      title = name || `${at(w, p)} ${called(way)}`;
     if (none.length) {
       const g = none[0],
         left = g => acre(w, g).tonnes * E.world[g] - acre(w, g).work * E.wage,
@@ -225,7 +227,7 @@ const plans = {
           sum(Object.entries(s.use).map(([k, n]) => (k === g ? 0 : n * E.prices[p.place][k]))) +
           s.work * E.wage;
       return no(
-        `It needs ${g} from the farms near by, and they would want about ${sterling(want)} a ton. The ${r.out} would then cost ${sterling(bill)} a ton to make and would fetch ${sterling(gets)}`,
+        `It needs ${called(g)} from the farms near by, and they would want about ${sterling(want)} a ton. The ${called(r.out)} would then cost ${sterling(bill)} a ton to make and would fetch ${sterling(gets)}`,
       );
     }
     return {
@@ -233,14 +235,14 @@ const plans = {
         w,
         plant * 1.02 + start,
         { kind: 'building', payer: US, place: p.place, work: h.work, pace },
-        `${Cap(A(way))} at ${at(w, p)}, to make ${weight(r.out, q)} of ${r.out} a month`,
+        `${Cap(A(way))} at ${at(w, p)}, to make ${weight(r.out, q)} of ${called(r.out)} a month`,
         [
           ...goods(h).map(x =>
             /timber/.test(x.what) ? { ...x, what: 'pounds of machines and timber from Outside' } : x,
           ),
           { what: 'hands at full work', n: Math.round(q * s.work) },
           { what: 'pounds to begin work with', n: Math.round(start) },
-          ...Object.entries(s.use).map(([g, n]) => ({ what: `tons of ${g} a month`, n: r2(n * q) })),
+          ...Object.entries(s.use).map(([g, n]) => ({ what: `tons of ${called(g)} a month`, n: r2(n * q) })),
         ],
         () => {
           let id = title
@@ -970,3 +972,15 @@ export const build = act('build'),
   stopWork = act('stopWork'),
   goOn = act('goOn'),
   putFirst = act('putFirst');
+// Whose matter it is. The page, a test, a department and a replay all go through the door
+const DEPT = {
+  finance: ['borrow', 'repay', 'rates', 'dues'],
+  planning: ['build', 'layOut', 'buyLand', 'offerLand', 'lend', 'give', 'buyWorks', 'reopen', 'closeWorks', 'relief'],
+  works: ['spend', 'road', 'mend', 'demolish', 'stopWork', 'goOn', 'putFirst'],
+};
+for (const [dept, L] of Object.entries(DEPT))
+  acts(
+    Object.fromEntries(
+      L.map(k => [k, { dept, quote: (w, args) => quote(w, k, args), does: (w, args) => carryOut(w, k, args) }]),
+    ),
+  );

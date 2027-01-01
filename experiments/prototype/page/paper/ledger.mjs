@@ -3,7 +3,7 @@
 import { dice, canvas, tiles, sheet, pen, M, spill, thumb, turned, ear } from './stock.mjs';
 import { plate, scale, BLUE, RED } from './playfair.mjs';
 import { signed } from './cards.mjs';
-import { esc, num, pounds, when, owner, shillings, sterling, US } from '../words.mjs';
+import { dateAt, dated, esc, num, pounds, when, owner, shillings, sterling, US } from '../words.mjs';
 export const ROW = 24;
 const Cap = s => s[0].toUpperCase() + s.slice(1);
 
@@ -20,13 +20,13 @@ export function money(desk, d) {
       l.from === 'pool' ? 'Savings bank' : l.from === 'outside' ? 'Lenders Outside' : esc(owner(w, l.from));
   const left = desk.q
     ? `<div class="order" data-paper="order:${desk.q.act}">${signed(desk.form())}</div>`
-    : `<h3>Loans</h3>${d.loans.length ? `<table class="loans"><thead><tr><th>Lent by</th><th>At</th><th>A month</th><th>Owed</th><th></th></tr></thead><tbody>${d.loans.map(l => `<tr><td>${lender(l)}</td><td>${+l.rate.toFixed(1)}%</td><td>${pounds(l.each + (l.left * l.rate) / 1200)}</td><td>${pounds(l.left)}</td><td>${d.acts ? `<button class="do" data-repay="${esc(l.id)}">Repay</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="line">None.</p>'}${d.acts ? '<div class="dos"><button class="do" data-press="outside">Borrow Outside</button><button class="do" data-press="pool">Borrow at the bank</button></div>' : ''}`;
+    : `<h3>Loans</h3>${d.loans.length ? `<table class="loans"><thead><tr><th>Lent by</th><th>At</th><th>A month</th><th>Owed</th><th></th></tr></thead><tbody>${d.loans.map(l => `<tr><td>${lender(l)}</td><td>${+l.rate.toFixed(1)}%</td><td>${pounds(l.each + (l.left * l.rate) / 1200)}</td><td>${pounds(l.left)}</td><td><button class="do" data-repay="${esc(l.id)}">Repay</button></td></tr>`).join('')}</tbody></table>` : '<p class="line">None.</p>'}<div class="dos"><button class="do" data-press="outside">Borrow Outside</button><button class="do" data-press="pool">Borrow at the bank</button></div>`;
   return `<div class="book" data-paper="book:${esc(w.seed ?? 1)}">
     <section class="page l" aria-label="The years so far, and loans">${H.length > 5 ? `<figure class="plate" data-paper="plate:money" data-chart tabindex="0" aria-label="Money in and out, month by month. Left and right arrows read each month."></figure><p class="read" role="status" data-read data-paper="strip:money"></p>` : `<h2>Money</h2><p class="line">Drawn after six months.</p>`}${left}</section>
     <section class="page r" aria-label="Last month's account"><button type="button" class="corner" data-do="shut" title="Close (Esc)">Close</button><h2>Cash Account</h2><p class="sub">${any ? `for ${when(Math.max(0, w.t - 1))}` : ''}</p>
     ${any ? `<h3>In</h3><table>${rows(d.got)}<tr class="sum"><td>Total</td><td>${pounds(sum(d.got))}</td></tr></table><h3>Out</h3><table>${rows(d.gave)}<tr class="sum"><td>Total</td><td>${pounds(sum(d.gave))}</td></tr></table><table class="net"><tr class="${net < 0 ? 'bad' : ''}"><td>${net < 0 ? 'Against us' : 'In our favour'}</td><td>${pounds(Math.abs(net))}</td></tr></table>` : '<p class="line">No account yet.</p>'}
     <table class="stand"><tr><td>In hand</td><td>${pounds(d.cash)}</td></tr><tr><td>Owed</td><td>${pounds(d.owed)}</td></tr></table>
-    <table class="stand"><tr><td>Rates, in the pound</td><td>${shillings(E.rates || 0)}</td></tr><tr><td>Roads, a month</td><td>${pounds(E.budget?.roads || 0)}</td></tr>${E.market ? `<tr><td>A pitch in the market, a month</td><td>${sterling(E.market.due)}</td></tr>` : ''}</table>${d.acts ? '<div class="dos"><button class="do" data-press="rates">Set rates</button><button class="do" data-press="roads">Set roads</button>' + (E.market ? '<button class="do" data-press="dues">Change the market dues</button>' : '') + '</div>' : '<p class="line">Not ready.</p>'}</section></div>`;
+    <table class="stand"><tr><td>Rates, in the pound</td><td>${shillings(E.rates || 0)}</td></tr><tr><td>Roads, a month</td><td>${pounds(E.budget?.roads || 0)}</td></tr>${E.market ? `<tr><td>A pitch in the market, a month</td><td>${sterling(E.market.due)}</td></tr>` : ''}</table><div class="dos"><button class="do" data-press="rates">Set rates</button><button class="do" data-press="roads">Set roads</button>${E.market ? '<button class="do" data-press="dues">Change the market dues</button>' : ''}</div></section></div>`;
 }
 
 // The book itself: cloth boards with leather corners, the leaves under the open ones, two pages bowing into the gutter,
@@ -315,10 +315,7 @@ export function book(seed, w, h, dpr) {
 }
 
 // The plate, printed from copper: its sheet, the dent the copper left, and the chart
-const YEARS = r =>
-    r.length > 23
-      ? `${1904 + Math.floor((r[0].t + 2) / 12)} to ${1904 + Math.floor((r.at(-1).t + 2) / 12)}`
-      : `to ${when(r.at(-1).t)}`,
+const YEARS = r => (r.length > 23 ? `${r[0].year} to ${r.at(-1).year}` : `to ${dated(r.at(-1))}`),
   pound = v => (v < 0 ? '−' : '') + '£' + num(Math.abs(v));
 // What each plate shows. a and b are its two lines; the balance is in favour while a is over b
 export const PLATES = {
@@ -376,12 +373,15 @@ export const PLATES = {
 };
 export const plateRows = (w, id = 'money') => {
   const [k, ...r] = id.split('.');
-  return PLATES[k].rows(w, r.join('.'));
+  return PLATES[k].rows(w, r.join('.')).map(q => ({ ...q, ...dateAt(q.t) }));
 };
 export function plateStock({ rows, what = 'money' }, W, h, dpr) {
   const K = PLATES[what],
     { rows: _, title, read, show, ...o } = K,
-    P = plate({ ...o, w: W - 24, h: h - 24, rows, when, paper: '#f5edd8', small: W < 420, title: title(rows) }, dpr);
+    P = plate(
+      { ...o, w: W - 24, h: h - 24, rows, when: dated, paper: '#f5edd8', small: W < 420, title: title(rows) },
+      dpr,
+    );
   const s = sheet(
     {
       w: W,

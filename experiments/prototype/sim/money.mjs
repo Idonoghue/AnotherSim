@@ -92,14 +92,17 @@ export function tell(w, key, say, about = {}) {
 export const count = n =>
   ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'][n] ||
   String(n);
+// An owner from a mod has a colon in their name (cider:hollis), and an account has one as well (home:cray)
 export const nameOf = (w, id) =>
-  id === 'pool'
-    ? 'the savings bank'
-    : id.startsWith('firm:')
-      ? w.firms[id.slice(5)].name
-      : id.includes(':')
-        ? `${id.split(':')[0] === 'home' ? 'people' : id.split(':')[0]} in ${w.places[id.split(':')[1]].name}`
-        : w.parties[id].name;
+  id.includes(':') && w.parties[id]
+    ? w.parties[id].name
+    : id === 'pool'
+      ? 'the savings bank'
+      : id.startsWith('firm:')
+        ? w.firms[id.slice(5)].name
+        : id.includes(':')
+          ? `${id.split(':')[0] === 'home' ? 'people' : id.split(':')[0]} in ${w.places[id.split(':')[1]].name}`
+          : w.parties[id].name;
 
 // Local savings. pool.owes says whose they are. What nobody here borrows is lent Outside, and called back when somebody
 // here does.

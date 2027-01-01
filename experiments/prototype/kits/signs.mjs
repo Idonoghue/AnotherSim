@@ -5,6 +5,7 @@
 // texts first and then the letters.
 import { rng } from '../../buildings/core.mjs';
 import { cos, hypot, pow, sin } from '../core/sums.mjs';
+import { starts } from '../core/time.mjs';
 const S = (kind, text, owner) => ({ kind, lines: text.split(' / '), owner });
 export const SIGNS = [
   S('inn', "TOLLEY'S / ALES", 'tolley'),
@@ -52,6 +53,12 @@ export const SIGNS = [
   S('mill', 'PALLISTER / LINEN MILL', 'pallister'),
   S('pit', 'BROOME / COLLIERY', 'broome'),
   S('kiln', 'LORRIMER / BRICKMAKER', 'lorrimer'),
+  // Ours. ADMINISTRATION is two letters too long for a line, and painters took them out of the middle of a long word
+  S('brewery', "ADMINISTR'N / WORKS", 'administration'),
+  S('foundry', "ADMINISTR'N / WORKS", 'administration'),
+  S('mill', "ADMINISTR'N / MILLS", 'administration'),
+  S('pit', "ADMINISTR'N / PIT", 'administration'),
+  S('kiln', "ADMINISTR'N / KILNS", 'administration'),
 ];
 // The same as entries of the registry, by name: 'inn-good-stabling'. What is painted on a wall is written down by this
 // name (made.sign.look); the shader knows it by its place in the list.
@@ -87,7 +94,7 @@ export function hemmed(w, b, f) {
         q !== b &&
         q.place === b.place &&
         ['shop', 'inn', 'terrace'].includes(q.kit) &&
-        q.built <= Math.max(b.built, 1904),
+        q.built <= Math.max(b.built, starts(w)[0]),
     );
   return [
     [1, f.W + 2.5],

@@ -7,77 +7,15 @@
 //   pour.crops(game, world, [mods])     what the step `make` will do for a use of land that names its fields
 //   castOf(voice, id)                   a voice as trade/letters.mjs wants it
 import * as R from '../../record.mjs';
-import { use } from '../../core/game.mjs';
-import { KITS, ADDED, TABLES } from '../../kits/index.mjs';
+import { play } from '../../kits/index.mjs';
 import { CAST } from '../../trade/letters.mjs';
 import { extend } from '../../world/extend.mjs';
 import { fits } from '../../core/room.mjs';
 import { fill, holes } from '../../core/words.mjs';
 import { pick } from '../../core/time.mjs';
-import { acre, recipe } from '../../sim/goods.mjs';
+import { acre } from '../../sim/goods.mjs';
+import { fields, seat } from '../../sim/newcomers.mjs';
 import { TOOLS, looks } from './door.mjs';
-
-// "#9c5a44" as the drawings want it
-const numbers = x =>
-  typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x)
-    ? parseInt(x.slice(1), 16)
-    : Array.isArray(x)
-      ? x.map(numbers)
-      : x && typeof x === 'object'
-        ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, numbers(v)]))
-        : x;
-
-// A drawing knows its styles by name: only a 'bottle' kiln has bottles. So a style of another name, or with other
-// numbers, is drawn as the one it is like, with its numbers put in the place of that one's for as long as it takes.
-// What a style of a card comes to: { like: a style that the drawing has, numbers }
-function resolved(G, id, name, seen = []) {
-  const from = G.drawn[id],
-    q = G.kits[id].styles?.[name],
-    born = BORN[from] ?? new Set(Object.keys(G.kits[from]?.styles || {}));
-  if (!q || seen.includes(name)) return { like: born.has(name) ? name : [...born][0], numbers: {} };
-  const under =
-    q.like && q.like !== name && G.kits[id].styles[q.like]
-      ? resolved(G, id, q.like, [...seen, name])
-      : { like: born.has(q.like) ? q.like : born.has(name) ? name : [...born][0], numbers: {} };
-  return { like: under.like, numbers: { ...under.numbers, ...numbers(q.numbers ?? {}) } };
-}
-function dressed(G, id) {
-  const from = G.drawn[id],
-    own = from.includes(':');
-  return (s, r, W, D, st) => {
-    const name = Object.keys(G.kits[id].styles || {}).find(k => styled(G, id, k) === st.style),
-      is = name && resolved(G, id, name),
-      was = st.style;
-    if (!own) {
-      // One of ours is told what it always was
-      if (!is) return G.drawings[from](s, r, W, D, st);
-      const T = ADDED[from].styles,
-        row = T[is.like];
-      try {
-        T[is.like] = { ...row, ...is.numbers };
-        st.style = is.like;
-        return G.drawings[from](s, r, W, D, st);
-      } finally {
-        T[is.like] = row;
-        st.style = was;
-        if (s.info) s.info.name = was;
-      }
-    }
-    // One of a mod is told what the contract says
-    if (is) st.style = is.like;
-    const h = G.drawings[from](s, r, W, D, looks(st, is?.numbers), TOOLS);
-    st.style = was;
-    if (s.info && is) s.info.name = was;
-    return h;
-  };
-}
-// By what name a building has it written down
-export const styled = (G, id, name) => {
-  const from = G.drawn[id],
-    q = G.kits[id].styles?.[name];
-  return q && from !== id && !from.includes(':') && (q.numbers || !BORN[from]?.has(name)) ? `${id}/${name}` : name;
-};
-const BORN = Object.fromEntries(Object.entries(ADDED).map(([k, x]) => [k, new Set(Object.keys(x.styles))]));
 
 // Everything the mods bring, whenever it may come: the rules know by themselves what there is by now
 export function pour(G, mods) {
@@ -88,53 +26,12 @@ export function pour(G, mods) {
     back.push(() => (was === undefined ? delete T[k] : (T[k] = was)));
   };
   const ours = T => Object.entries(T).filter(([id]) => mods.includes(id.split(':')[0]) && id.includes(':'));
-  back.push(use(G));
-  for (const [id, c] of ours(G.kits)) {
-    const draw = dressed(G, id);
-    put(KITS, id, [draw, ...c.size]);
-    put(ADDED, id, { make: draw });
-    put(TABLES, id, {});
-  }
+  // One of a mod is told what the contract says
+  back.push(play(G, (from, numbers) => (s, r, W, D, st) => G.drawings[from](s, r, W, D, looks(st, numbers), TOOLS)));
   for (const [id, v] of ours(G.words.voices)) put(CAST, id, castOf(v, id));
-  // And what the mods have changed in the base game's own entries
-  const touched = [...new Set(Object.keys(G.changed).map(k => k.replace(/^(\w+\/[^.]+)\..*$/, '$1')))]
-    .map(k => [k.split('/')[0], k.split('/').slice(1).join('/')])
-    .filter(([, id]) => !id.includes(':'));
-  const of = kind => touched.filter(([k]) => k === kind).map(([, id]) => id);
-  for (const id of of('kits')) {
-    const c = G.kits[id];
-    if (KITS[id]) put(KITS, id, [KITS[id][0], ...c.size]);
-    if (KITS[id] && Object.values(c.styles).some(q => q.numbers || q.like)) put(KITS, id, [dressed(G, id), ...c.size]);
-  }
   return () => back.reverse().forEach(f => f());
 }
 
-// Hectares of each place that have been put to this use already
-const fields = (w, use) => {
-  const ha = Object.fromEntries(Object.keys(w.places).map(p => [p, 0]));
-  if (use?.field)
-    for (const f of Object.values(w.fields)) if (f.gone == null && f.kind === use.field) ha[f.place] += f.ha;
-  return ha;
-};
-const best = o => Object.keys(o).sort((a, b) => o[b] - o[a])[0];
-const total = o => Object.values(o).reduce((a, b) => a + b, 0);
-// Where a trade is best placed: by the heaviest thing it uses that is made, dug or grown here; else in the largest town
-export function placeFor(G, w, t) {
-  for (const [good] of Object.entries(t.uses || {}).sort((a, b) => b[1] - a[1])) {
-    const at = Object.fromEntries(Object.keys(w.places).map(p => [p, 0]));
-    for (const f of Object.values(w.firms)) {
-      const made = G.trades[f.way]?.makes ?? G.land[f.way]?.gives;
-      if (made === good) at[f.place] += f.size;
-      // Works stand where their clay, stone or sand is, so where one is there is some
-      if (G.trades[good]?.digs && G.trades[f.way]?.uses?.[good]) at[f.place] += f.size * G.trades[f.way].uses[good];
-    }
-    const [id, use] = Object.entries(G.land).find(([, l]) => l.gives === good && l.field) ?? [];
-    for (const [p, ha] of Object.entries(fields(w, use))) at[p] += use ? (ha * acre(w, id).tonnes) / 12 : 0;
-    if (total(at) > 0) return { place: best(at), why: `for the ${good}`, tonnes: total(at) / t.uses[good] };
-  }
-  const people = Object.fromEntries(Object.keys(w.places).map(p => [p, R.totals(w, p).people]));
-  return { place: best(people), why: 'for the people, since nothing it uses is made here', tonnes: Infinity };
-}
 // Puts an owner there on the first day, with the works if there is one. Says where and why
 pour.settle = (G, w, id) => {
   const o = G.owners[id];
@@ -142,12 +39,7 @@ pour.settle = (G, w, id) => {
   if (!o.works) return null;
   const t = G.trades[o.works.trade];
   if (!t) return { why: 'a use of land for a works: not tried' };
-  const found = o.works.place ? { place: o.works.place, why: 'as it says', tonnes: Infinity } : placeFor(G, w, t),
-    { place } = found,
-    // Whole tonnes, but for somebody who makes a few hundredweight
-    { usual, work } = recipe(w, o.works.trade),
-    most = Math.min(usual / work, found.tonnes),
-    size = o.works.size ?? (most >= 3 ? Math.round(most) : +most.toPrecision(2));
+  const { place, size, why } = seat(w, o);
   if (!w.places[place]) return { why: `there is no place ${place} in this region` };
   let p = R.plotsIn(w, place).find(p => !p.building && p.use === 'works' && fits(t.kit, p.poly, p.street));
   if (!p) {
@@ -175,9 +67,9 @@ pour.settle = (G, w, id) => {
   const look = pick(G, { seed: w.seed, starts: [1874, 1], t: 0, firms: w.firms }, G.kits[t.kit].styles || {}, b.id, {
     strand: 'works',
   });
-  if (look) b.style = styled(G, t.kit, look.id);
+  if (look) b.style = look.id;
   w.firms[id].building = b.id;
-  return { firm: w.firms[id], place, size, why: found.why };
+  return { firm: w.firms[id], place, size, why };
 };
 // A month's crop of every use of land that names its fields
 pour.crops = (G, w, mods) => {

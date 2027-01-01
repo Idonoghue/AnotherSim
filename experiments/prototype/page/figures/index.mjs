@@ -5,7 +5,7 @@
 // What a figure says is worked out in read.mjs, and how a chart looks in ../paper/playfair.mjs.
 import { TABS, people } from './read.mjs';
 import { lines, bar, within } from '../paper/playfair.mjs';
-import { esc, num, count, when } from '../words.mjs';
+import { dateAt, esc, num, count, when } from '../words.mjs';
 let game = null,
   tab = 'work',
   now = null; // now: what the sheet on the desk was written from
@@ -221,7 +221,8 @@ function draw(root) {
   try {
     if (f) {
       const [w, h] = [f.clientWidth, f.clientHeight],
-        P = lines({ ...T.chart, w, h, seed: now.place + T.id }, d);
+        rows = T.chart.rows.map(q => ({ ...q, ...dateAt(q.t) })),
+        P = lines({ ...T.chart, rows, w, h, seed: now.place + T.id }, d);
       P.canvas.setAttribute('aria-hidden', 'true');
       f.querySelector('canvas').replaceWith(P.canvas);
       f.box = P.box;

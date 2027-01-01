@@ -103,6 +103,8 @@ Everything has its years, and nothing changes overnight. `"years": { "from": 190
 **Money**
 - What it costs to bring a tonne in or send it out: `econ.haulNow[place]`, pounds from there to `econ.gate`, where the railway is, at this month's roads. The railway and the loading take 7 shillings more. A road costs a shilling a tonne for each kilometre, one of hard stone 9 pence, and up to three times that when it is mud.
 - A works that has shut may be bought and opened again by somebody else.
+- What the player could do a step can do as well: `game.quote('borrow', { amount: 500, months: 120 })` says what it would cost or why not, `game.act(...)` does it and it stands in the list of commands under your mod's name. Go by the world and `game.chance` alone, for the step decides again when the game is played again.
+- A trade that stands in a shop (`"kit": "shop"`, or one like it) says whose front it has: `"front": "baker"`. One of grocer, butcher, baker, draper, ironmonger, chemist, boots, saddler, general.
 - `game.pay()` writes to `parties`, `firms`, `econ.at`, `econ.pool` and `econ.flows`. A step that calls it names all five in `writes`.
 - A tonne must leave something after goods and wages, but not half its price. The check says what trades of today are left with. That margin alone doesn't keep a works alive: duty, office and waste take most of it, coal costs half as much again where it stands as Outside, and somebody has to buy. When yours shuts, the check says in figures what a tonne took and fetched.
 - Heavy and local goods sell near by or not at all. If 4,300 people want 5 tonnes a month, a works for 50 will shut. `bought` is tonnes a head a year: bread 0.16, beer 0.15, boots 0.002.

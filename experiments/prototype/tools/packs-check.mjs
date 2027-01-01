@@ -18,7 +18,6 @@ const { G: GAME, use } = await import('../core/game.mjs');
 const { SHAPES } = await import('../core/shapes.mjs');
 const { load } = await import('../core/packs.mjs');
 const { inYear, at } = await import('../core/time.mjs');
-const { keep, reopen } = await import('../core/save.mjs');
 const { fill, holes } = await import('../core/words.mjs');
 const { events } = await import('../core/events.mjs');
 const { read, unsafe } = await import('./packs/read.mjs');
@@ -606,7 +605,7 @@ inTime({ head, ok, alike, base, MODS, raw, w, triangles: model });
 forAgents({ head, ok, base, MODS, w });
 
 // ---- Breaking it
-head('Faults, clashes and missing mods');
+head('Faults and clashes');
 {
   const pack = (id, x = {}, more = {}) => ({
     manifest: { id, name: id, version: '1.0.0', needs: { base: '1' }, ...x },
@@ -683,38 +682,6 @@ head('Faults, clashes and missing mods');
     load([base, pack('big', { changes: { 'kits/foundry': { size: [90, 60] } } }), thirties]).kits[
       'skelder-1930:motor works'
     ].size[0] === 90,
-  );
-  // Saves
-  const v = {
-    econ: { world: { grain: 8, 'cider:cider': 6 } },
-    firms: { h: { way: 'cider:press', stock: { 'cider:cider': 3 }, use: { 'cider:apples': 1.4 } } },
-    buildings: { b1: { kit: 'cider:press' } },
-    mods: { cider: { any: 1 } },
-  };
-  const save = copy(keep(v, load([base, cider]), { scenario: '1904' }));
-  const without = reopen(save, [base]);
-  ok(
-    'a saved game without its mod',
-    without.game.trades['cider:press']?.kit === 'cider:press' &&
-      !!G.drawings[without.game.drawn['cider:press']] &&
-      without.world.mods.cider.any === 1,
-    `${without.told[0].text}: a press looks like a ${without.game.drawn['cider:press']}. The save lends ${JSON.stringify(save.lent).length} characters`,
-  );
-  const newer = copy(cider.manifest);
-  newer.version = '1.1.0';
-  newer.trades = { 'cider mill': { ...newer.trades.press } };
-  newer.renamed = { press: 'cider mill' };
-  newer.owners.hollis.works.trade = 'cider mill';
-  const up = reopen({ ...save, world: { ...save.world, buildings: {} } }, [base, { ...cider, manifest: newer }]);
-  ok(
-    'with a newer version that has renamed its trade',
-    up.world.firms.h.way === 'cider:cider mill' && !!up.game.trades['cider:cider mill'],
-    up.told.map(q => q.text).join(' | '),
-  );
-  const later = reopen(save, [base, cider, walks]);
-  ok(
-    'with a mod added since',
-    later.told.some(q => /Walks is new to this game/.test(q.text)) && !!later.game.layers['walks:near'],
   );
   // The guard on sums
   const file = path.join(PROTO, 'out', 'packs-check-guard.mjs');

@@ -7,6 +7,7 @@ import * as parts from '../../kits/works-parts.mjs';
 import { speaker } from '../../core/words.mjs';
 import { meant } from '../../core/shapes.mjs';
 import * as T from '../../core/time.mjs';
+import * as Door from '../../core/door.mjs';
 
 // What a drawing is built with: what the contract promises (Tools in contracts/kit.d.ts) and no more
 export const PROMISED = [
@@ -155,10 +156,17 @@ export function door(w, game) {
       return free(w);
     },
     lend: (from, to, amount, rate, m) => lend(w, from, to, amount, rate, m),
+    quote: (name, args) => Door.quote(w, name, args),
+    act: () => {
+      throw Error('game.act: only an act or a step of a mod may give a command');
+    },
     tell: (key, facts, about) => w.econ.news.push({ t: w.t, text: say({ say: key, ...facts }), ...about }),
     say, // not in the contract: only the page turns facts into words
   };
 }
+// The same, in the hands of one mod: what it does stands under its name
+export const handed = (w, g, mod) =>
+  Object.create(g, { act: { value: (name, args) => Door.act(w, name, args, mod), enumerable: true } });
 // A plan as the page shows it
 export const quote = (game, act, w, args, g) => {
   const { no, say, do: go, figures, ...q } = game.acts[act].plan(w, args, g);

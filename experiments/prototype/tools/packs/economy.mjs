@@ -7,7 +7,8 @@ import { due } from '../../trade/offers.mjs';
 import { load as region } from '../../world/make.mjs';
 import { events } from '../../core/events.mjs';
 import * as T from '../../core/time.mjs';
-import { door } from './door.mjs';
+import { begin, list } from '../../core/door.mjs';
+import { door, handed } from './door.mjs';
 import { pour } from './pour.mjs';
 import { tonnes } from './sums-of.mjs';
 import { beat, fair, median } from './pace.mjs';
@@ -109,7 +110,7 @@ export function play(
   try {
     for (const id in G.owners) if (mine(id)) settled[id] = pour.settle(G, w, id);
     S.start(w);
-    globalThis.SHORT = good => T.short(w, good);
+    begin(w);
     const g = door(w, G);
     const seen = {};
     popped(w, seen);
@@ -123,10 +124,11 @@ export function play(
     const heard = Object.fromEntries(Object.entries(G.events).filter(([id]) => mine(id)));
     // Whose turn it is, for the sums of what each takes
     const turn = (id, f) => {
-      if (!calls) return f(g);
+      const mine = G.steps[id] ? handed(w, g, id.split(':')[0]) : g;
+      if (!calls) return f(mine);
       const c = (calls[id] ??= { ms: 0, of: {} }),
         t = performance.now(),
-        out = f(counted(g, c.of));
+        out = f(counted(mine, c.of));
       c.ms += performance.now() - t;
       return out;
     };
@@ -150,11 +152,13 @@ export function play(
           due(w);
           for (const [id, s] of steps) {
             const was = i % 6 === 1 && tables(w),
+              given = list(w).commands.length,
               month = { places: S.census(w), ways: S.ways(w), offers: [] };
             const b = performance.now();
             turn(id, g => s.run(w, month, g));
             mineOnly += performance.now() - b;
-            const is = was && tables(w);
+            // What an act writes to is the act's affair
+            const is = was && list(w).commands.length === given && tables(w);
             for (const k in is)
               if (was[k] !== is[k] && !s.writes.includes(k) && !(k.startsWith('mods.') && s.writes.includes('mods')))
                 (beyond[id] ??= new Set()).add(k);
@@ -170,7 +174,6 @@ export function play(
           }
         },
       });
-      T.tick(G, w);
       took.push(performance.now() - a);
       spent.push(mineOnly);
       beats.push(beat());
@@ -212,7 +215,7 @@ export function play(
       spent: fair(median(spent), beats),
     };
   } finally {
-    globalThis.HIRE = globalThis.SHORT = undefined;
+    globalThis.HIRE = undefined;
     undo();
   }
 }

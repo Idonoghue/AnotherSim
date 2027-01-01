@@ -7,7 +7,6 @@ import { packMesh } from '../../../buildings/gpu-worker.mjs';
 import { TYPES } from '../../../buildings/glsl.mjs';
 import { glazeAll } from '../../kits/panes.mjs';
 import { flat } from '../../kits/flat-check.mjs';
-import { styled } from './pour.mjs';
 import { beat, fair } from './pace.mjs';
 
 export const STATES = {
@@ -50,7 +49,7 @@ export function tryKit(G, id) {
     n = [Infinity, 0],
     flats = new Map(),
     looks = new Set(),
-    styles = Object.keys(G.kits[id].styles || {}).map(k => styled(G, id, k));
+    styles = Object.keys(G.kits[id].styles || {});
   if (!styles.length) styles.push(undefined);
   // Only other numbers for one of our drawings: how it stands on its plot and how long it takes are ours to mend
   const given = G.drawn[id] !== id && !G.drawn[id].includes(':');
@@ -175,7 +174,7 @@ export async function picture(G, id, file) {
   const [W, D] = size,
     from = G.drawn[id],
     [measure, w, d] = from === id || !G.kits[from] ? ['cottage', 12, 26] : [from, ...G.kits[from].size],
-    styles = Object.keys(G.kits[id].styles || {}).map(k => ({ style: styled(G, id, k) })),
+    styles = Object.keys(G.kits[id].styles || {}).map(style => ({ style })),
     a = styles[0] ?? {},
     b = styles.at(-1) ?? {};
   const cells = [

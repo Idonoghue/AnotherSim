@@ -9,7 +9,7 @@
 //   node page/test-letters.mjs     runs one by itself, without the lock of the card: tools/test.mjs is the usual way
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { drive, nap, spent, OUT } from '../../page/drive.mjs';
 import { INSIDE } from './inside.mjs';
 import { others, TOO_BUSY } from './load.mjs';
@@ -208,6 +208,21 @@ export class Stage {
       async noProblems(but = /^$/) {
         const P = (await t.problems()).filter(p => !but.test(p));
         t.ok('no problems on the page', !P.length, JSON.stringify(P).slice(0, 600));
+      },
+      // The game as it was played on this page is saved and played again in Node, from its seed and the list of what
+      // was done: it has to be the same world, or the page has changed something without going through the door.
+      // A test that has put something into the world itself can't ask this
+      async replays() {
+        const text = await d.run(async () => (await import('/experiments/prototype/core/save.mjs')).write(game.world)),
+          file = path.join(OUT, `replay-${process.pid}.json`);
+        fs.writeFileSync(file, text);
+        const r = spawnSync(process.execPath, [path.join(PROTO, 'tools', 'replay.mjs'), file], { encoding: 'utf8' });
+        if (!r.status) fs.rmSync(file);
+        t.ok(
+          'played again in Node it is the same game',
+          !r.status,
+          r.status ? (r.stdout + r.stderr).slice(0, 1500) : r.stdout.split('\n')[0],
+        );
       },
       others,
       // For something long that can't be tried again: n is what others() said of the time it took

@@ -155,6 +155,7 @@ export const test = {
       before === (await d.run(() => JSON.stringify(game.world))),
       await d.run(() => document.querySelector('#date').textContent),
     );
+    await t.replays();
     await t.noProblems();
   },
 };

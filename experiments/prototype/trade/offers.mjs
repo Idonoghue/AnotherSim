@@ -56,6 +56,7 @@ import { write, docket, brief } from './letters.mjs';
 import { roadBy } from './clauses.mjs';
 import { answer } from './replies.mjs';
 import { print } from './gazette.mjs';
+import { acts } from '../core/door.mjs';
 export { when, parts, options, optionFor, sentence, habits, sure, plain, able, trade, roadName } from './terms.mjs';
 export { reckon } from './mind.mjs';
 export { owners } from './books.mjs';
@@ -80,13 +81,12 @@ export function talk(w, to, firm) {
     ? { ...k, left: TRIES - k.tries, until: k.t + REST }
     : { t: w.t, tries: 0, best: null, terms: null, left: TRIES, until: w.t };
 }
-// Send it. Yes signs it there and then. Returns { ok, answer, bargain?, why?, left }.
-export function send(w, offer) {
+// Can it be sent at all? What they would say to it only sending tells
+function sendable(w, offer) {
   const o = whole(structuredClone(offer)),
     a = able(w, o);
   if (!a.ok) return a;
-  const T = trade(w),
-    k = talk(w, o.to, o.firm),
+  const k = talk(w, o.to, o.firm),
     theirs = same(o, k.terms);
   if (k.left <= 0 && !theirs && !letter(w, o))
     return {
@@ -94,7 +94,15 @@ export function send(w, offer) {
       why: `${nameOf(w, o.to)} will not hear any more about it before ${when(w, k.until - w.t)}.`,
       left: 0,
     };
-  const l = letter(w, o),
+  return { ok: true, o, k, theirs };
+}
+// Send it. Yes signs it there and then. Returns { ok, answer, bargain?, why?, left }.
+export function send(w, offer) {
+  const may = sendable(w, offer);
+  if (!may.ok) return may;
+  const { o, k, theirs } = may,
+    T = trade(w),
+    l = letter(w, o),
     r = reckon(w, o, theirs || l ? {} : k);
   if (r.answer === 'yes' || (l && r.why[0]?.part !== 'cannot')) {
     const m = sign(w, o, r);
@@ -315,6 +323,15 @@ export function due(w, { mail = true } = {}) {
   } finally {
     w.t = clock;
   }
+}
+// The same as the page and everybody else plays it: what happened stands among the news
+export function post(w) {
+  for (const e of due(w))
+    w.econ.news.push({
+      ...{ t: e.t, text: e.text },
+      ...(e.letter ? { letter: e.letter } : {}),
+      ...(e.bargain ? { bargain: e.bargain } : {}),
+    });
 }
 function settle(w, mail) {
   const T = trade(w),
@@ -782,3 +799,65 @@ function causes(w, id, firm, first) {
   }
   return L;
 }
+
+// ---- At the desk
+// -------------------------------------------------------------------------------------------------------------
+// What the player does with the post, through the door (core/door.mjs). The last three are how the papers lie: stamps,
+// what was written back and forth, Garside's minute, a draft, and what has been read. No rule asks for them, but they
+// are kept with the letter, so they belong to the game as it was played.
+const papers = (o, change) => {
+  for (const k in change)
+    if (change[k] === null) delete o[k];
+    else o[k] = change[k];
+  return o;
+};
+const planning = { dept: 'planning' },
+  none = why => ({ ok: false, why });
+acts({
+  send: {
+    ...planning,
+    quote(w, { offer }) {
+      const { ok, why } = offer?.to ? sendable(w, offer) : none('Say to whom');
+      return { ok, why: why ?? 'It can be sent. What they say to it only they know' };
+    },
+    does: (w, { offer }) => send(w, offer),
+  },
+  decline: {
+    ...planning,
+    quote: (w, { letter }) =>
+      w.trade?.letters.some(l => l.id === letter && l.state === 'open')
+        ? { ok: true, why: 'They are told that we will not' }
+        : none('There is no such letter to answer'),
+    does: (w, { letter }) => decline(w, letter) ?? none('There is no such letter'),
+  },
+  leave: {
+    ...planning,
+    quote(w, { bargain }) {
+      const b = kept(w).find(b => b.id === bargain && b.state === 'running');
+      if (!b) return none('That bargain is over.');
+      const cost = toBreak(w, b);
+      return { ok: true, cost, why: `It would cost us ${say(cost)}, and they would not forget it` };
+    },
+    does: (w, { bargain }) => leave(w, bargain),
+  },
+  // { letter }, or a notice by its place in the news or among the cuttings
+  read: {
+    does(w, { letter, news, cutting }) {
+      const e = letter ? trade(w).letters.find(l => l.id === letter) : (w.econ.news[news] ?? w.econ.cuttings[cutting]);
+      e.read ??= w.t;
+    },
+  },
+  // { letter } or { bargain }, and change: what is otherwise now. null takes a thing away
+  desk: {
+    does(w, { letter, bargain, change }) {
+      const o = letter ? trade(w).letters.find(l => l.id === letter) : kept(w).find(b => b.id === bargain);
+      o.desk = papers(o.desk ?? { marks: [] }, change);
+    },
+  },
+  // What we are writing first, by whom it is for. null: it is sent, or thrown away
+  draft: {
+    does(w, { to, paper }) {
+      papers((trade(w).drafts ??= {}), { [to]: paper });
+    },
+  },
+});

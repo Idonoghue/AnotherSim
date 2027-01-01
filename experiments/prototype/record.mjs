@@ -5,6 +5,8 @@
 // Coordinates: region metres, x east, y NORTH, z up. A place's own frame is the region frame moved by place.at (never
 // turned), so local = region - at.
 import { dist } from '../buildings/parcels.mjs';
+import { date } from './core/time.mjs';
+export { date };
 export const USES = ['home', 'shop', 'inn', 'works', 'farm', 'civic', 'open'];
 
 export const empty = seed => ({
@@ -25,7 +27,6 @@ export const empty = seed => ({
   log: [],
   econ: {},
 });
-export const date = w => ({ year: 1904 + Math.floor((w.t + 2) / 12), month: (w.t + 2) % 12 }); // t = 0 is March 1904
 const mint = (w, k) => `${k}${w.next++}`,
   note = (w, type, id, why) => {
     w.log.push({ n: w.log.length, t: w.t, type, id, ...(why ? { why } : {}) });
@@ -210,7 +211,11 @@ export const clear = (w, id, why) => {
 // Which style it has
 export const lookOf = b => b.made?.whole.look ?? b.style;
 // All of a building that the picture shows, as one word: another mark, another model
-export const mark = b => JSON.stringify([b.kit, lookOf(b), b.seed, b.built, b.state, b.made?.sign?.look]);
+export const mark = b =>
+  JSON.stringify([
+    ...[b.kit, lookOf(b), b.seed, b.built, b.state, b.made?.sign?.look],
+    ...(b.made?.front ? [b.made.front.look] : []),
+  ]);
 // Do two plots stand side by side on one street? street: flags per edge.
 export const beside = (a, b) => {
   const ends = q => q.poly.flatMap((p, i) => (q.street[i] ? [p, q.poly[(i + 1) % q.poly.length]] : [])),

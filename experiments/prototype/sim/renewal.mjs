@@ -5,7 +5,7 @@
 //   a road    between two towns, when as much of it has been mended as there is of it
 import * as R from '../record.mjs';
 import { G } from '../core/game.mjs';
-import { choose, life, made } from '../core/time.mjs';
+import { calendar, choose, life, made } from '../core/time.mjs';
 import { repaint } from '../core/looks.mjs';
 
 const lives = new WeakMap(); // only a memory: months that a sign lasts
@@ -15,8 +15,7 @@ const worn = (w, b) => {
   const s = b.made.sign;
   let lasts = lives.get(s);
   if (!lasts) lives.set(s, (lasts = Math.round(12 * life(G, w, 'sign', b.id, s.at))));
-  const [year, month] = w.starts ?? [1904, 3],
-    age = year * 12 + month - 1 + w.t - Math.round(s.at * 12);
+  const age = Math.round((calendar(w) - s.at) * 12);
   return age > 0 && age % lasts === 0;
 };
 export function renewal(w) {

@@ -42,10 +42,14 @@ export const TESTS = [
     ['world/test-extend.mjs', `only=${k}`],
     k === 'money' ? [] : ['-rules'],
   ]),
+  ['again', 'sums', 20, ['tools/replay-check.mjs'], []],
+  ['older', 'sums', 5, ['sim/older-check.mjs'], ['sim/older.json.br']],
   ['trade', 'sums', 12, ['trade/check.mjs'], []],
   ['join', 'sums', 5, ['life/check-join.mjs'], []],
   ['flat', 'sums', 12, ['kits/flat-check.mjs'], []],
   ['packs', 'sums', 28, ['tools/packs-check.mjs'], [], /costs no more/],
+  ['lending', 'sums', 15, ['tools/lending-check.mjs'], ['mods/']],
+  ['clock', 'sums', 25, ['tools/clock-check.mjs'], ['mods/great-break/']],
   ...mods.map(m => [`mod-${m}`, 'sums', 15, ['tools/mod.mjs', 'check', `mods/${m}`], [`mods/${m}/`]]),
   ...[1, 2, 3, 4].map(s => [
     `absent-${s}`,
@@ -57,6 +61,7 @@ export const TESTS = [
 
   ['start', 'flat', 10, ['page/test-start.mjs'], [...PAGE, 'page/words.mjs']],
   ['letters', 'flat', 10, ['page/test-letters.mjs'], [...PAGE, ...POST]],
+  ['replay', 'flat', 18, ['page/test-replay.mjs'], [...PAGE, ...POST, 'core/', 'sim/acts.mjs!', 'tools/replay.mjs!']],
   ['figures', 'flat', 10, ['page/test-figures.mjs'], [...PAGE, ...DESK, ...LEDGER, 'page/figures/', 'page/layers/']],
   [
     'panels',
@@ -75,6 +80,7 @@ export const TESTS = [
 
   ['back', 'card', 8, ['page/test-back.mjs'], PAGE],
   ['days', 'card', 15, ['page/test-days.mjs'], [...PAGE, 'page/words.mjs', 'view/']],
+  ['lent', 'card', 20, ['page/test-lent.mjs'], [...PAGE, 'core/', 'kits/index.mjs!', 'raise.mjs!', 'view/work.mjs!']],
   [
     'act',
     'card',

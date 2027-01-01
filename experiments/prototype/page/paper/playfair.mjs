@@ -139,7 +139,7 @@ export function plate(o, dpr = 1) {
   }
   // ---- Engraving: fine lines for the small steps, heavy ones for the large
   x.strokeStyle = INK;
-  const month = i => (rows[i].t + 2) % 12,
+  const month = i => rows[i].month,
     wide = (R - L) / (n - 1);
   x.globalAlpha = 0.3;
   for (let v = lo; v <= hi + 0.01; v += five)
@@ -448,12 +448,12 @@ export function plate(o, dpr = 1) {
   for (let i = 0; i < n; i++) if (!month(i)) years.push(i);
   const names =
     years.length > 1 || (years.length && n > 14)
-      ? years.map(i => [i, String(1904 + Math.floor((rows[i].t + 2) / 12))])
-      : rows.map((q, i) => [i, o.when(q.t).slice(0, 3)]).filter((_, i) => i % Math.ceil(n / 8) === 0);
+      ? years.map(i => [i, String(rows[i].year)])
+      : rows.map((q, i) => [i, o.when(q).slice(0, 3)]).filter((_, i) => i % Math.ceil(n / 8) === 0);
   if (names[0]?.[0] > 26 / wide && names[0][1].length === 4) {
     const free = X(names[0][0]) - L;
-    if (free > 96) names.unshift([0, o.when(rows[0].t)]);
-    else if (free > 56) names.unshift([0, String(1904 + Math.floor((rows[0].t + 2) / 12))]);
+    if (free > 96) names.unshift([0, o.when(rows[0])]);
+    else if (free > 56) names.unshift([0, String(rows[0].year)]);
   }
   let end = -99;
   for (const [i, s] of names) {
@@ -661,7 +661,7 @@ export function lines(o, dpr = 1) {
     if (Math.max(...s.map(y => B - y)) > 1) wash(x, P, DYES[o.lines[0].dye][1], r, dpr, bands ? 0.28 : 0.4);
   }
   // The engraver's ground: a line for each figure of the scale, and one for each January
-  const jan = rows.map((q, i) => ((q.t + 2) % 12 ? -1 : i)).filter(i => i >= 0);
+  const jan = rows.map((q, i) => (q.month ? -1 : i)).filter(i => i >= 0);
   x.strokeStyle = INK;
   x.globalAlpha = 0.5;
   for (const v of bands ? bands.map(b => b[0]) : ticks) if (v > 0 && v < hi) cut(x, [L, Y(v)], [R, Y(v)], r, 0.6);
@@ -723,9 +723,9 @@ export function lines(o, dpr = 1) {
   let free = -99;
   const foot =
     jan.length > 1 || (jan.length && n > 14)
-      ? jan.map(i => [i, String(1904 + Math.floor((rows[i].t + 2) / 12))])
+      ? jan.map(i => [i, String(rows[i].year)])
       : rows
-          .map((q, i) => [i, 'Jan Feb Mar Apr May June July Aug Sept Oct Nov Dec'.split(' ')[(q.t + 2) % 12]])
+          .map((q, i) => [i, 'Jan Feb Mar Apr May June July Aug Sept Oct Nov Dec'.split(' ')[q.month]])
           .filter((_, i) => i % Math.ceil(n / 7) === 0);
   for (const [i, s] of foot) {
     const b = wide(s, '13.5px "Old Standard"'),

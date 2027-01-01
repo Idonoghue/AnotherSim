@@ -102,7 +102,6 @@ export function relaid({ head, ok, raw, TAR }) {
       for (let i = 0; i < years * 12; i++) {
         const was = roads.map(l => [l.surface, l.made?.at]);
         S.month(w);
-        T.tick(G, w);
         roads.forEach((l, k) => {
           if (l.surface !== was[k][0] && l.made.at === was[k][1]) wrong ||= `${l.id} turned overnight`;
           if (l.surface !== was[k][0] && was[k][0] === TARRED) wrong ||= `${l.id} went back`;

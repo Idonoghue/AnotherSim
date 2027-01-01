@@ -1,8 +1,8 @@
-// From packs to one game: order, names, changes, faults. A trial for step 3 of the rearchitecture; the contract is
+// From packs to one game: order, names, changes, faults. A trial for step 4 of the rearchitecture; the contract is
 // contracts/pack.d.ts, and nothing in the running game uses this yet.
-//   load(packs, { scenario }) -> { goods, land, trades, ..., words, packs, told, changed }
+//   load(packs, { scenario }) -> { goods, land, trades, ..., words, packs, told, changed, from, drawn, renamed }
 // packs, base game first, as a host has read them (tools/packs/read.mjs):
-//   { manifest, scripts: { 'layers/near': entry }, words: { en }, dir?, text?, faults?, lent? }
+//   { manifest, scripts: { 'layers/near': entry }, words: { en }, dir?, text?, faults? }
 // told: what the player should know: { kind, pack, text }, and of a fault also { file, line, at, found, want, help }
 //   fault    the pack is left out      missing  left out because another isn't there
 //   clash    two mods want different things      lost   a change to something that isn't there      note
@@ -246,15 +246,12 @@ function join(L, scenario) {
     while (!G.drawings[k] && drawn[k]) k = drawn[k];
     const p = packs[from[`kits/${id}`]],
       name = id.split(':').at(-1);
-    if (!G.drawings[k]) {
-      if (p.lent) k = plainest(G, id);
-      else
-        fault(p, ...where[`kits/${id}`], {
-          found: 'a card without a drawing',
-          want: `drawings/${name}.mjs, or "like" with a kit that has one`,
-          help: meant(name, Object.keys(G.drawings)),
-        });
-    }
+    if (!G.drawings[k])
+      fault(p, ...where[`kits/${id}`], {
+        found: 'a card without a drawing',
+        want: `drawings/${name}.mjs, or "like" with a kit that has one`,
+        help: meant(name, Object.keys(G.drawings)),
+      });
     drawn[id] = k;
     if (k !== id)
       told.push({ kind: 'note', pack: p.manifest.id, text: `${id} has no drawing of its own and looks like ${k}` });
@@ -266,13 +263,19 @@ function join(L, scenario) {
       if (
         q.like &&
         (q.like === name ? !Object.keys(G.kits[drawn[id]]?.styles || {}).includes(name) : !all.includes(q.like))
-      )
-        fault(packs[from[`kits/${id}`]], ...where[`kits/${id}`], {
+      ) {
+        // Whoever brought it, and that needn't be whose kit it is
+        const by = changed[`kits/${id}.styles.${name}`]?.at(-1).by,
+          at = by
+            ? [packs[by], 'pack.json', ['changes', `kits/${id}`]]
+            : [packs[from[`kits/${id}`]], ...where[`kits/${id}`]];
+        fault(...at, {
           at: `styles.${name}.like`,
           found: `"${q.like}"`,
           want: `a style of ${drawn[id]}`,
           help: meant(q.like, all),
         });
+      }
     }
   for (const id in G.drawings)
     if (!has('kits', id)) {
@@ -364,7 +367,7 @@ function join(L, scenario) {
   for (const id in G.signs) {
     const e = G.signs[id],
       p = packs[from[`signs/${id}`]];
-    if (!e.owner) continue;
+    if (!e.owner || e.owner === 'administration') continue; // we are always there, and no pack brings us
     const who = [full(p.manifest.id, e.owner), e.owner].find(q => people.includes(q));
     if (who) G.signs[id] = { ...e, owner: who };
     else
@@ -444,16 +447,12 @@ function join(L, scenario) {
     name,
     changed,
     told,
+    scenario,
+    renamed: Object.fromEntries(
+      L.flatMap(({ manifest: m }) => Object.entries(m.renamed || {}).map(q => q.map(x => full(m.id, x)))),
+    ),
     packs: L.map(({ manifest: m }) => ({ id: m.id, name: m.name, version: m.version })),
   };
 }
 // Every plain line of a voice, however deep it lies
 const texts = v => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(texts) : []);
-// For the kit of a mod that isn't here: the kit for the same use that comes nearest in size
-function plainest(G, id) {
-  const area = k => G.kits[k].size[0] * G.kits[k].size[1],
-    use = k => G.kits[k].for ?? 'works';
-  return Object.keys(G.kits)
-    .filter(k => G.drawings[k] && !G.kits[k].whole && use(k) === use(id))
-    .sort((a, b) => Math.abs(area(a) - area(id)) - Math.abs(area(b) - area(id)))[0];
-}

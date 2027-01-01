@@ -77,6 +77,9 @@ const WORKS = {
   'steam power house': ['power', { coal: 3.2 }, {}, [0.15, 8], 'foundry', 'barn'],
   'water power house': ['power', {}, {}, [0.1, 5], 'foundry', 'barn'],
 };
+// What kind of shop it looks like that stands in one
+/** @type {{ [trade: string]: { front: string } }} */
+const FRONT = { bakery: { front: 'baker' } };
 // [months of work a tonne, what has to lie in the ground]. Sixty hands is a usual pit
 /** @type {{ [good: string]: [number, string] }} */
 const DIGGINGS = {
@@ -97,7 +100,7 @@ export default {
       const [value, wages, hands, works] = typeof from === 'string' ? CENSUS[from] : [],
         [part, usual] = typeof from === 'string' ? [wages / value, hands / works] : from,
         work = (part * (price(makes) + fetches(also))) / WAGE;
-      return [id, { makes, uses, also, work, hands: usual, kit, ...(small ? { small } : {}) }];
+      return [id, { makes, uses, also, work, hands: usual, kit, ...(small ? { small } : {}), ...FRONT[id] }];
     }),
   ),
   ...Object.fromEntries(

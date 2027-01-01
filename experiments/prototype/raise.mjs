@@ -13,6 +13,7 @@ import { glazeAll } from './kits/panes.mjs';
 import { worksSign } from './kits/blank.mjs';
 import { signNo, hemmed } from './kits/signs.mjs';
 import { atan2, cos, sin } from './core/sums.mjs';
+export { join } from './kits/index.mjs'; // for workers
 
 // A kit marked poly: true in ADD also gets the plot's true outline: st.site = { poly, street, at, a } in the place's
 // frame, and st.outline = the same corners in the kit's own frame, where parts of it may lie outside 0..W by 0..D

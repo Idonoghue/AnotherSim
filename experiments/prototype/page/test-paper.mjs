@@ -1784,6 +1784,7 @@ async function play(t, only, at, busy) {
     await d.run(async () => (await import('./paper/index.mjs')).stats.scout),
     'ms',
   );
+  if (want('sweep')) await t.replays();
   await t.noProblems();
 }
 await alone(

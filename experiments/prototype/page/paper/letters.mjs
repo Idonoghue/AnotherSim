@@ -4,7 +4,7 @@
 // record doesn't.
 import { hash, dice, ring, spill, thumb } from './stock.mjs';
 import { millPlate, lace, pin } from './print.mjs';
-import { esc, when, told, MONTHS } from '../words.mjs';
+import { dateAt, esc, when, told, MONTHS } from '../words.mjs';
 const pick = (r, a) => a[(r() * a.length) | 0];
 
 // Everything about a correspondent that shows. hand: a class in paper.css. head(w, firm) -> the printed heading, or
@@ -168,7 +168,7 @@ const FLOURISH = [
 ];
 
 // A letter as it lies on the desk. l: the letter from trade/, or a later reply of theirs (`more`: which reply it is)
-const month = t => `${MONTHS[(t + 2) % 12].slice(0, 3).toUpperCase()} ${1904 + Math.floor((t + 2) / 12)}`;
+const month = t => when(t, true).toUpperCase();
 // A letter that is over says so with a stamp and its date, whether or not anybody stamped it. Where it goes is found
 // once the words are laid out: the emptiest part of the sheet
 export const closing = (l, on) => {
@@ -217,10 +217,9 @@ export function letter(w, l, name, more = 0, docket = '') {
     note =
       l.docket ||
       (docket &&
-        `${name}. ${docket.replace(/\.?$/, '.')}${l.state === 'open' && l.until != null ? ` Answer by ${MONTHS[(l.until + 2) % 12]}.` : ''}`),
-    m = (l.t + 2) % 12,
-    year = 1904 + Math.floor((l.t + 2) / 12);
-  return `<article class="epistle ${H.hand} ${l.text.length > 430 ? 'long' : ''} ${more ? 'more' : ''} ${H.ruled ? 'ruled' : ''}" data-paper="letter:${esc(seed)}" style="--pen:${INK[H.ink] || '#2f2b3d'};--dye:${H.ink};--manner:${H.manner || 'clerk'}" aria-label="Letter from ${esc(name)}">${head}<p class="from">${more || !head ? '' : `<i class="stamp" data-paper="stamp:${MONTHS[(l.t + 2) % 12].slice(0, 3).toUpperCase()} ${1904 + Math.floor((l.t + 2) / 12)}.${esc(l.id)}" aria-hidden="true"></i>${wait}`}${at && !head ? esc(at) + ', ' : ''}${MONTHS[m]} <span class="fig">${year}</span></p>${more ? '' : `<p class="sal">${inked(l.open || 'To the Administration,', seed + 's', H.hand)}</p>`}${told(
+        `${name}. ${docket.replace(/\.?$/, '.')}${l.state === 'open' && l.until != null ? ` Answer by ${MONTHS[dateAt(l.until).month]}.` : ''}`),
+    { year, month: m } = dateAt(l.t);
+  return `<article class="epistle ${H.hand} ${l.text.length > 430 ? 'long' : ''} ${more ? 'more' : ''} ${H.ruled ? 'ruled' : ''}" data-paper="letter:${esc(seed)}" style="--pen:${INK[H.ink] || '#2f2b3d'};--dye:${H.ink};--manner:${H.manner || 'clerk'}" aria-label="Letter from ${esc(name)}">${head}<p class="from">${more || !head ? '' : `<i class="stamp" data-paper="stamp:${month(l.t)}.${esc(l.id)}" aria-hidden="true"></i>${wait}`}${at && !head ? esc(at) + ', ' : ''}${MONTHS[m]} <span class="fig">${year}</span></p>${more ? '' : `<p class="sal">${inked(l.open || 'To the Administration,', seed + 's', H.hand)}</p>`}${told(
     l.text,
   )
     .split('\n')
@@ -238,7 +237,7 @@ export function letter(w, l, name, more = 0, docket = '') {
     })
     .join(
       '',
-    )}${!more && l.close ? `<p class="leave">${inked(l.close, seed + 'c', H.hand)}</p>` : ''}<p class="sign ${H.sign || ''}">${more || head ? '' : `<i class="stamp" data-paper="stamp:${MONTHS[(l.t + 2) % 12].slice(0, 3).toUpperCase()} ${1904 + Math.floor((l.t + 2) / 12)}.${esc(l.id)}" aria-hidden="true"></i>${wait}`}<b>${esc(who)}<svg viewBox="0 0 180 24" aria-hidden="true"><path d="${pick(r, FLOURISH)[0]}"/></svg></b>${rest.length ? `<span class="for">${esc(rest.join(', '))}</span>` : ''}</p>${more ? (note ? `<div class="foot"><p class="docket">${esc(told(note))}</p></div>` : '') : `<div class="foot">${note ? `<p class="docket">${esc(told(note))}</p>` : ''}<div class="minute">${l.desk?.garside ? `<p class="ours">Mr Garside?</p><p class="his">${esc(l.desk.garside.text)}</p>` : ''}</div></div>${marks(l)}<button type="button" class="corner" data-shut="" title="Close (Esc)">Close</button>`}</article>`;
+    )}${!more && l.close ? `<p class="leave">${inked(l.close, seed + 'c', H.hand)}</p>` : ''}<p class="sign ${H.sign || ''}">${more || head ? '' : `<i class="stamp" data-paper="stamp:${month(l.t)}.${esc(l.id)}" aria-hidden="true"></i>${wait}`}<b>${esc(who)}<svg viewBox="0 0 180 24" aria-hidden="true"><path d="${pick(r, FLOURISH)[0]}"/></svg></b>${rest.length ? `<span class="for">${esc(rest.join(', '))}</span>` : ''}</p>${more ? (note ? `<div class="foot"><p class="docket">${esc(told(note))}</p></div>` : '') : `<div class="foot">${note ? `<p class="docket">${esc(told(note))}</p>` : ''}<div class="minute">${l.desk?.garside ? `<p class="ours">Mr Garside?</p><p class="his">${esc(l.desk.garside.text)}</p>` : ''}</div></div>${marks(l)}<button type="button" class="corner" data-shut="" title="Close (Esc)">Close</button>`}</article>`;
 }
 
 // Over the page. The words that find no room (fits() says when they do) go to the back with the leave and the name; the

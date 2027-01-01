@@ -52,6 +52,7 @@ export const SHAPES = {
     'digs?': 'text',
     kit: 'kits',
     'small?': 'kits',
+    'front?': 'text',
     ...ENTRY,
   },
   kits: {
@@ -140,7 +141,7 @@ export const SHAPES = {
     paint: 'code',
   },
   sheets: { of: ['place'], name: 'text', 'layer?': 'layers', read: 'code' },
-  acts: { plan: 'code' },
+  acts: { 'dept?': 'text', plan: 'code' },
   steps: { 'after?': 'text', 'before?': 'text', 'instead?': 'text', writes: each('text'), run: 'code' },
   events: {
     'years?': YEARS,

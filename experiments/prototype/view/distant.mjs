@@ -2,7 +2,8 @@
 // the country's worker in the page and, for the file of them that is made once, by world/far.mjs in Node.
 // REG_STEP: metres between two points of the country's ground
 import { cos, hypot, sin } from '../core/sums.mjs';
-import { mark } from '../record.mjs';
+import { starts } from '../core/time.mjs';
+import { date, mark } from '../record.mjs';
 export const REG_STEP = 16;
 // Materials as far as they are used: packMesh() fills whole rows of a texture.
 export function thin({ buf, mats, lo, hi }) {
@@ -82,7 +83,7 @@ export async function distantBuildings(world, ids, say, { near = false, kept: fi
       );
     }; // the country's ground as it is drawn: straight between points 16 m apart
   const old = file && openKept(file),
-    year = Math.floor((world.t + 2) / 12),
+    year = date(world).year - starts(world)[0], // since the game began
     same = (b, p, at) =>
       JSON.stringify([
         year,

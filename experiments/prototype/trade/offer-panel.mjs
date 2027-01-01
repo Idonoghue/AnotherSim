@@ -1,5 +1,6 @@
 // Offers are drafts until Send. Only the signed bargain lives on the books.
 import * as O from './offers.mjs';
+import { act } from '../core/door.mjs';
 import { US, nameOf, party, ownerOf, firmsOf, cash, record, outside, ahead, lastRow } from './books.mjs';
 import { like, lasts, runs, about, live, figure } from './terms.mjs';
 import { roadBill, roughly, short } from './clauses.mjs';
@@ -157,10 +158,12 @@ export function mount(el, opts) {
     showBefore = false,
     struck = { give: [], ask: [] },
     own = null;
-  const seq = () => {
+  const last = q => {
+      // it stands last on the sheet
       const l = lying(),
-        b = bargain && !l ? (bargain.desk ??= { marks: [] }) : null;
-      return ((l ? desk(l) : b || own).order ??= []);
+        L = ((l ? l.desk : own)?.order ?? []).filter(x => x !== q).concat(q);
+      if (l) lay(l, { order: L });
+      else own.order = L;
     },
     wrote = (k, p) => k + '|' + partKey(p); // on paper, terms struck out stay to be read
   let w = opts.world,
@@ -203,7 +206,7 @@ export function mount(el, opts) {
     }
     if (opts.paper) {
       own = { base: structuredClone(draft), rounds: [], blank: terms(draft) };
-      const k = O.trade(w).drafts?.[ourKey()];
+      const k = w.trade?.drafts?.[ourKey()];
       if (k && w.t - k.t < 3) {
         draft = structuredClone(k.draft);
         own = structuredClone(k.own);
@@ -218,14 +221,13 @@ export function mount(el, opts) {
     const l = lying();
     if (l) {
       if (l.state !== 'open' || !drafting) return;
-      if (altered()) desk(l).draft = structuredClone(draft);
-      else if (l.desk) delete l.desk.draft;
+      const is = altered() ? draft : null;
+      if (JSON.stringify(is) !== JSON.stringify(l.desk?.draft ?? null)) lay(l, { draft: is });
       return;
     }
-    const D = (O.trade(w).drafts ??= {});
-    if (own.sent || terms(draft) !== own.blank)
-      D[ourKey()] = { t: w.t, draft: structuredClone(draft), own: structuredClone(own), reply };
-    else delete D[ourKey()];
+    const was = w.trade?.drafts?.[ourKey()],
+      is = own.sent || terms(draft) !== own.blank ? { t: w.t, draft, own, reply } : null;
+    if (JSON.stringify(is) !== JSON.stringify(was ?? null)) act(w, 'draft', { to: ourKey(), paper: is });
   }
   let d0;
   // What the contract says as it lies before us: their last figures, or the letter's
@@ -249,7 +251,7 @@ export function mount(el, opts) {
     const l = w.trade?.letters?.find(x => x.id === id);
     bargain = O.bargains(w).find(x => x.id === id);
     if (l && l.state === 'taken') bargain = O.bargains(w).find(b => b.id === l.bargain);
-    if (l && !opts.quiet) l.read ??= w.t;
+    if (l && !opts.quiet && l.read == null) act(w, 'read', { letter: l.id });
     if (l && !bargain) {
       draft = structuredClone(l.offer);
       if (opts.paper) {
@@ -547,8 +549,9 @@ export function mount(el, opts) {
         ? terms(draft) !== terms(l.offer) && !(reply?.terms && terms(draft) === terms(reply.terms))
         : !!reply?.terms && terms(draft) !== terms(reply.terms);
     };
-  // What is done to a letter on the desk stays with it: the stamps on it, Garside's minute, their last answer
-  const desk = l => (l.desk ??= { marks: [] });
+  // What is done to a letter on the desk stays with it: the stamps on it, Garside's minute, their last answer. null
+  // takes a thing away
+  const lay = (l, change) => act(w, 'desk', { letter: l.id, change });
   function sums() {
     const o = draft;
     // until it is sent, it is simply being written
@@ -745,7 +748,7 @@ export function mount(el, opts) {
       opts.paper.imprint(box, { id: 'own-' + draft.to, desk: own }, w, true);
       return;
     }
-    desk(l).marks.push(m);
+    lay(l, { marks: [...(l.desk?.marks ?? []), m] });
     opts.paper.imprint(box, l, w, m.on);
   });
   box.addEventListener('stamped', e => {
@@ -759,18 +762,17 @@ export function mount(el, opts) {
     });
   });
   async function decide(e) {
-    const act = e.detail.act,
-      to = draft?.to,
+    const stamp = e.detail.act,
       l = lying();
     if (!l) {
       // our own letter, written first
-      if (act === 'agree' && reply?.terms) draft = structuredClone(reply.terms);
+      if (stamp === 'agree' && reply?.terms) draft = structuredClone(reply.terms);
       if (!own.sent) {
         own.sent = true;
         own.base = structuredClone(draft);
       }
       const ours = structuredClone(draft),
-        result = O.send(w, draft);
+        result = act(w, 'send', { offer: draft });
       if (reply?.says) earlier.push(reply.says + ' ' + (reply.would || ''));
       reply = result.answer || { says: result.why };
       reply.n = earlier.length + 1;
@@ -783,8 +785,11 @@ export function mount(el, opts) {
         });
       if (result.ok) {
         const b = result.bargain;
-        b.desk = { base: own.base, rounds: own.rounds, marks: own.marks || [], order: own.order };
-        delete O.trade(w).drafts?.[ourKey()];
+        act(w, 'desk', {
+          bargain: b.id,
+          change: { base: own.base, rounds: own.rounds, marks: own.marks || [], order: own.order },
+        });
+        if (w.trade.drafts?.[ourKey()]) act(w, 'draft', { to: ourKey(), paper: null });
         await goAway();
         tell('signed', 'Signed with ' + nameOf(w, b.to) + '.', b);
         return;
@@ -795,44 +800,37 @@ export function mount(el, opts) {
       tell('refused', reply.brief || reply.says);
       return;
     }
-    if (act === 'decline') {
-      O.decline(w, l.id);
-      delete desk(l).draft;
+    if (stamp === 'decline') {
+      act(w, 'decline', { letter: l.id });
+      if (l.desk?.draft) lay(l, { draft: null });
       await goAway();
       tell('declined', 'We declined the offer from ' + nameOf(w, l.to) + '.');
       return;
     }
-    if (act === 'agree') draft = stands(l);
+    if (stamp === 'agree') draft = stands(l);
     const ours = structuredClone(draft),
       sent = O.sentence(w, draft),
-      result = O.send(w, draft);
+      result = act(w, 'send', { offer: draft });
     if (reply?.says) earlier.push(reply.says + ' ' + (reply.would || ''));
     earlier.push(sent);
     reply = result.answer || { says: result.why };
-    if (act !== 'agree')
-      (desk(l).rounds ??= []).push({
+    const round = {
         ours,
-        theirs: result.ok ? structuredClone(ours) : reply.terms || null,
+        theirs: result.ok ? ours : reply.terms || null,
         says: [reply.says, reply.would].filter(Boolean).join(' '),
         t: w.t,
-      });
+      },
+      change = stamp === 'agree' ? {} : { rounds: [...(l.desk?.rounds ?? []), round] };
     if (result.ok) {
-      delete desk(l).reply;
-      delete desk(l).draft;
+      lay(l, { ...change, reply: null, draft: null });
       const b = result.bargain;
       await goAway();
       tell('signed', 'Signed with ' + nameOf(w, b.to) + '.', b);
       return;
     }
-    desk(l).reply = {
-      says: reply.says,
-      would: reply.would,
-      docket: reply.docket,
-      terms: reply.terms,
-      n: (desk(l).reply?.n || 0) + 1,
-      t: w.t,
-    };
-    reply = desk(l).reply;
+    const { says, would, docket, terms: back } = reply;
+    lay(l, { ...change, reply: { says, would, docket, terms: back, n: (l.desk?.reply?.n || 0) + 1, t: w.t } });
+    reply = l.desk.reply;
     if (reply.terms) draft = stands(l);
     paint();
     scroll.scrollTop = 0;
@@ -890,7 +888,7 @@ export function mount(el, opts) {
     const l = lying();
     if (!l || l.desk?.garside || el.hidden) return;
     advice = thought();
-    desk(l).garside = { t: w.t, text: advice };
+    lay(l, { garside: { t: w.t, text: advice } });
     paint();
   };
   if (opts.paper && !opts.quiet)
@@ -940,7 +938,7 @@ export function mount(el, opts) {
     }
     if (d.good) return opts.onGood?.(d.good);
     if (d.decline) {
-      const l = O.decline(w, d.decline);
+      const l = act(w, 'decline', { letter: d.decline });
       open();
       tell('declined', 'We declined the offer from ' + nameOf(w, l.to) + '.');
       return;
@@ -1006,12 +1004,7 @@ export function mount(el, opts) {
         () => {
           if (draft !== o || o[k].some(p => like(p, part))) return;
           o[k].push(part);
-          {
-            const L = seq(),
-              q = wrote(k, part);
-            if (L.includes(q)) L.splice(L.indexOf(q), 1);
-            L.push(q);
-          }
+          last(wrote(k, part));
           adding = false;
           reach();
           paint();
@@ -1027,7 +1020,7 @@ export function mount(el, opts) {
       advice = thought();
       const l = lying();
       if (l) {
-        desk(l).garside = { t: w.t, text: advice };
+        lay(l, { garside: { t: w.t, text: advice } });
         paint();
         return;
       }
@@ -1036,7 +1029,7 @@ export function mount(el, opts) {
     }
     if (d.send) {
       const sent = O.sentence(w, draft),
-        result = O.send(w, draft);
+        result = act(w, 'send', { offer: draft });
       if (reply) earlier.push(reply.says + ' ' + (reply.would || ''));
       earlier.push(sent);
       reply = result.answer || { says: result.why };
@@ -1058,7 +1051,7 @@ export function mount(el, opts) {
       paint();
     }
     if (d.break) {
-      const r = O.leave(w, d.break);
+      const r = act(w, 'leave', { bargain: d.break });
       confirm = reply = null;
       paint();
       tell('broken', r.event?.text || r.why, bargain);

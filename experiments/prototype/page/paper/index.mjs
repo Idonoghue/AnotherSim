@@ -619,7 +619,7 @@ async function scout(w, desk) {
     (stats.scouts ||= []).push(Math.round(performance.now() - t));
     return ahead(w, desk);
   }
-  if (desk.game.speed > 2 || !desk.acts) return;
+  if (desk.game.speed > 2) return;
   const q = desk.q,
     t = performance.now();
   desk.q = null;

@@ -4,5 +4,6 @@
 *.webp binary
 *.webm binary
 *.gz binary
+*.br binary
 *.ttf binary
 *.woff2 binary

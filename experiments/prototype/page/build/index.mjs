@@ -6,7 +6,7 @@
 // It never writes to the record. desk.mjs asks it for terms and prices, and main.mjs calls draw() once a time the lines
 // over the picture are drawn.
 import { askOf, remember } from '../../sim/acts.mjs';
-import { G } from '../../core/game.mjs';
+import { G, hire } from '../../core/game.mjs';
 import { row } from '../../core/looks.mjs';
 import { esc, pounds, count, middle, kitName, owner, when, US } from '../words.mjs';
 import { acres } from '../units.mjs';
@@ -80,7 +80,7 @@ export class Proposals {
   }
   send(job, o) {
     if (!this.staff) {
-      this.staff = new Worker(new URL('./work.mjs', import.meta.url), { type: 'module' });
+      this.staff = hire(new URL('./work.mjs', import.meta.url));
       this.staff.onmessage = ({ data: d }) => {
         const q = this.wait.get(d.n);
         this.wait.delete(d.n);
@@ -100,12 +100,15 @@ export class Proposals {
       w = this.w;
     if (this.known !== at) {
       this.known = at;
-      const { seed, t, next, places, plots, buildings, streets, fields, things, firms, roads, parties } = w;
+      const { seed, t, starts, time, next, places, plots, buildings, streets, fields, things, firms, roads, parties } =
+        w;
       this.staff.postMessage({
         job: 'world',
         world: {
           seed,
           t,
+          starts,
+          time,
           next,
           places,
           plots,
@@ -244,6 +247,7 @@ export class Proposals {
           ? desk.q.args.seed
           : seedFor(w, own?.plot || plot, desk.way ? G.trades[desk.way].kit : kit),
       homes: f.homes,
+      ...(desk.way ? { way: desk.way } : {}),
       use: desk.way ? 'works' : { shop: 'shop', inn: 'inn', church: 'civic', school: 'civic' }[kit] || 'home',
       ...row(own ? { ...w, plots: { ...w.plots, [plot]: own.plot } } : w, plot, kit),
       state: { empty: f.homes ? 0.1 : 0, settled: 0 },
@@ -317,7 +321,7 @@ export class Proposals {
   draw(o) {
     const { desk, w } = this;
     this.slip.hidden = true;
-    if (desk.what !== 'build' || !desk.acts) return;
+    if (desk.what !== 'build') return;
     const eye = this.eye(o);
     if (desk.tab === 'streets') {
       if (!desk.q) this.hovering(this.point(o), { homes: this.homes || 16, few: true });

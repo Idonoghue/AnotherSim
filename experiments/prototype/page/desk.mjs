@@ -1,7 +1,10 @@
 // The sheets we work from: building, money, saved games, and what can be done with the thing on the inspector.
-// Every act goes through sim/acts.mjs. It is put as a question first (`ask`): its quote is shown, with a slider for
+// Every act goes through the door (core/door.mjs) to sim/acts.mjs. It is put as a question first (`ask`): its quote is
+// shown, with a slider for
 // anything we may choose, and nothing happens until the second button is pressed.
 import * as R from '../record.mjs';
+import { act as through, quote } from '../core/door.mjs';
+import { write } from '../core/save.mjs';
 import * as sim from '../sim/index.mjs';
 import { name as goodName, low } from '../trade/goods.mjs';
 import { esc, num, pounds, exact, when, count, kitName, firmName, owner, shillings, sterling, US } from './words.mjs';
@@ -10,7 +13,6 @@ import { amount, miles, tons } from './units.mjs';
 import { Proposals, seedFor } from './build/index.mjs';
 import { list, lies, tip, title, where } from './build/hand.mjs';
 const $ = s => document.querySelector(s),
-  WAIT = '<p class="sub">Not ready.</p>',
   Cap = s => s[0].toUpperCase() + s.slice(1);
 const WHAT = {
   cottage: 'One home',
@@ -48,7 +50,6 @@ export class Desk {
   constructor(o) {
     Object.assign(this, o, {
       what: null,
-      acts: null,
       tab: 'homes',
       kit: null,
       way: null,
@@ -59,9 +60,6 @@ export class Desk {
       saves: null,
       sure: null,
       plans: new Proposals(this),
-    });
-    this.ready = this.optional('../sim/acts.mjs').then(a => {
-      this.acts = a;
     });
   }
   get w() {
@@ -77,14 +75,8 @@ export class Desk {
     return { ...r, why: r.why.replace(/\b\d+p\b/g, s => (L.length ? shillings(L.shift()) : s)) };
   }
   quote(act, args) {
-    if (!this.acts) return { ok: false, why: 'Not ready.' };
     try {
-      return (
-        this.told(act, args, this.w.econ.rates || 0, this.acts.quote(this.w, act, args)) || {
-          ok: false,
-          why: 'No answer.',
-        }
-      );
+      return this.told(act, args, this.w.econ.rates || 0, quote(this.w, act, args)) || { ok: false, why: 'No answer.' };
     } catch (e) {
       this.problem(`quote ${act}: ${e.stack}`);
       return { ok: false, why: `It could not be worked out: ${e.message}` };
@@ -94,7 +86,7 @@ export class Desk {
     let r;
     const was = this.w.econ.rates || 0;
     try {
-      r = this.told(act, args, was, this.acts[act](this.w, args));
+      r = this.told(act, args, was, through(this.w, act, args));
     } catch (e) {
       this.problem(`${act}: ${e.stack}`);
       r = { ok: false, why: `It could not be done: ${e.message}` };
@@ -294,7 +286,7 @@ export class Desk {
   }
   // Which of our plots would take it
   plots(place) {
-    return this.what !== 'build' || !this.model() || !this.acts || this.tab === 'streets'
+    return this.what !== 'build' || !this.model() || this.tab === 'streets'
       ? []
       : this.plans.fits(
           this.model(),
@@ -311,7 +303,7 @@ export class Desk {
     this.plans.draw(o);
   }
   click(h, px, py) {
-    if (this.what !== 'build' || !this.acts) return false;
+    if (this.what !== 'build') return false;
     if (this.tab === 'streets') return this.lay(h, px, py);
     if (!this.model()) return false;
     if (h?.place) return false;
@@ -452,7 +444,6 @@ export class Desk {
   }
   building() {
     const w = this.w;
-    if (!this.acts) return `<h2>Build</h2>${WAIT}`;
     const here = this.here,
       at = here ? w.places[here].name : 'the region',
       tabs = [
@@ -651,10 +642,6 @@ export class Desk {
   extras(side, sel) {
     const el = side.querySelector('[data-slot]');
     if (!el) return;
-    if (!this.acts) {
-      el.innerHTML = WAIT;
-      return;
-    }
     if (this.q) {
       el.innerHTML = this.form();
       return;
@@ -685,14 +672,7 @@ export class Desk {
       G = '#47602f',
       D = '#8a2f22';
     if (this.sheets)
-      return this.sheets.money(this, {
-        got,
-        gave,
-        loans,
-        owed: sim.owed(w, US),
-        cash: w.parties[US].cash,
-        acts: !!this.acts,
-      });
+      return this.sheets.money(this, { got, gave, loans, owed: sim.owed(w, US), cash: w.parties[US].cash });
     let o = `<h2>Money</h2><p class="sub">${pounds(w.parties[US].cash)} in hand, ${pounds(sim.owed(w, US))} owed</p>`;
     if (this.q) return o + this.form();
     if (H.length > 5)
@@ -711,8 +691,7 @@ export class Desk {
     o += F.length
       ? `<h3>In, last month</h3><table>${rows(got)}<tr class="sum"><td>Total</td><td>${pounds(sum(got))}</td></tr></table><h3>Out</h3><table>${rows(gave)}<tr class="sum"><td>Total</td><td>${pounds(sum(gave))}</td></tr></table><p class="${net < 0 ? 'bad' : 'good'}">${net < 0 ? `${pounds(-net)} short.` : `${pounds(net)} over.`}</p>`
       : '<p>No account yet.</p>';
-    o += `<h3>Loans</h3>${loans.length ? loans.map(l => `<dl><dt>${l.from === 'pool' ? 'Savings bank' : l.from === 'outside' ? 'Lenders Outside' : esc(owner(w, l.from))}</dt><dd>${pounds(l.left)} at ${+l.rate.toFixed(1)}%</dd><dt>A month</dt><dd>${pounds(l.each + (l.left * l.rate) / 1200)}</dd></dl>${this.acts ? `<button class="go" data-repay="${esc(l.id)}">Repay</button>` : ''}`).join('') : '<p>None.</p>'}`;
-    if (!this.acts) return o + WAIT;
+    o += `<h3>Loans</h3>${loans.length ? loans.map(l => `<dl><dt>${l.from === 'pool' ? 'Savings bank' : l.from === 'outside' ? 'Lenders Outside' : esc(owner(w, l.from))}</dt><dd>${pounds(l.left)} at ${+l.rate.toFixed(1)}%</dd><dt>A month</dt><dd>${pounds(l.each + (l.left * l.rate) / 1200)}</dd></dl><button class="go" data-repay="${esc(l.id)}">Repay</button>`).join('') : '<p>None.</p>'}`;
     return (
       o +
       `<button class="go" data-press="outside">Borrow Outside</button><button class="go" data-press="pool">Borrow at the bank</button><h3>Rates and roads</h3><dl><dt>Rates</dt><dd>${shillings(E.rates || 0)} in the pound</dd><dt>Roads</dt><dd>${pounds(E.budget?.roads || 0)} a month</dd></dl><div class="two"><button class="go" data-press="rates">Set rates</button><button class="go" data-press="roads">Set roads</button></div>`
@@ -761,9 +740,8 @@ export class Desk {
       .join('')}</dl>`;
   }
   async save(name, quiet) {
-    const t = JSON.stringify(this.w);
     try {
-      await send('/saves/' + encodeURIComponent(name), { method: 'PUT', body: t });
+      await send('/saves/' + encodeURIComponent(name), { method: 'PUT', body: write(this.w) });
       if (!quiet) {
         this.game.saveName = name;
         this.note = 'Saved.';
@@ -783,20 +761,17 @@ export class Desk {
       return this.paperwork(true);
     }
     try {
-      const w = await (await send('/saves/' + encodeURIComponent(name))).json(),
-        bad = !w.places || !w.econ?.at ? ['it is not a game'] : R.check(w);
-      if (bad.length) throw Error(bad[0]);
-      if (Object.entries(this.game.first).some(([id, at]) => String(w.plots[id]?.poly[0]) !== at))
-        throw Error('it belongs to an older map.');
+      const text = await (await send('/saves/' + encodeURIComponent(name))).text();
       this.notice(`Opening ${name}`, 0);
       await new Promise(r => setTimeout(r, 60));
-      sim.ready?.(w);
+      const w = this.game.open(text);
       this.game.saveName = name;
       this.close();
       this.adopt(w);
       this.notice(`${name}, ${when(w.t)}`);
     } catch (e) {
       this.note = stop(`Not loaded: ${e.message}`);
+      this.notice('');
       this.sure = null;
       this.paperwork(true);
     }
