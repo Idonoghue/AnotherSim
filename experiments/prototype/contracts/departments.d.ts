@@ -92,15 +92,15 @@ export interface Head {
   [more: string]: any;
 }
 
-/** A face that somebody may be given: portraits/list.json, by name. Whoever is first heard of first chooses, by sex and by
- *  age, and keeps it. Nothing of it stands in the record (page/portraits/faces.mjs). */
+/** A face that somebody may be given: portraits/list.json, by name. Whoever is first heard of first chooses, by sex and
+ *  by age, and keeps it. Nothing of it stands in the record (page/portraits/faces.mjs). */
 export interface Portrait {
   sex: 'man' | 'woman';
   /** How old they look. */
   age: number;
-  /** The picture, four wide and five high, the eyes two fifths from the top, and the same in dots on a clear ground, for
-   *  the newspaper. Files beside the list. */
+  /** The picture, four wide and five high, the eyes two fifths from the top. A file beside the list, as the next. */
   file: string;
+  /** The same in dots on a clear ground, for the newspaper. */
   halftone?: string;
   /** In which years somebody could look like this. */
   years?: { from?: number; until?: number };
