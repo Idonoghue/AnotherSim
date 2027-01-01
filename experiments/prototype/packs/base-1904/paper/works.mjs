@@ -551,7 +551,7 @@ export default {
   'comer.bank': [
     '{trade} to be built',
     ['sum', '{sum} towards it from the Administration'],
-    'They bring their own money',
+    ['!sum', 'They bring their own money'],
   ],
   'comer.line': ['Strangers, but with money in hand', 'The builder has been seen with his tape'],
   'comer.tell': [
