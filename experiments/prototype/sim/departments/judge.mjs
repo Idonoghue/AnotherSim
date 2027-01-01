@@ -23,17 +23,16 @@ const ONCE = /loan|interest|plot|building|works|farmland|gift|bargain|ground|pul
 export function books(w) {
   const E = w.econ,
     mine = E.loans.filter(l => l.to === US),
-    ours = E.sites.filter(s => s.payer === US),
-    gave = sum(
-      Object.entries(E.flows)
-        .filter(([k]) => k.startsWith(US + '>') && !ONCE.test(k.split('>')[2]))
-        .map(([, x]) => x),
-    );
+    ours = E.sites.filter(s => s.payer === US);
+  let gave = 0;
+  for (const k in E.flows) if (k.startsWith(US + '>') && !ONCE.test(k.slice(k.lastIndexOf('>')))) gave += E.flows[k];
   return {
     cash: w.parties[US].cash,
     income: E.income,
     outgo: Math.max(0, gave - sum(ours.map(s => (s.at || 0) * E.wage * 1.05))),
-    service: sum(mine.map(l => l.each + (l.left * l.rate) / 1200 + (l.due ? l.left / Math.max(1, l.due - w.t) : 0))),
+    service: sum(
+      mine.map(l => l.each + (l.left * l.rate) / 1200 + (l.due ? l.left / Math.max(1, l.due - l.since) : 0)),
+    ),
     owed: sum(mine.map(l => l.left)),
     left:
       sum(
