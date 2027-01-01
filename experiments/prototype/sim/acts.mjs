@@ -990,8 +990,8 @@ export const ACTS = Object.keys(plans);
 // What the door wants, made of a plan like those above: for plans that stand elsewhere too
 export const planned = (dept, plan) => ({
   dept,
-  quote(w, args = {}) {
-    const { no: refused, do: go, ...q } = plan(w, args);
+  quote(w, args = {}, ...more) {
+    const { no: refused, do: go, ...q } = plan(w, args, ...more);
     return { ok: !refused, ...q };
   },
   does(w, args = {}) {
@@ -1003,8 +1003,8 @@ export const planned = (dept, plan) => ({
   },
 });
 const ALL = Object.fromEntries(Object.entries(plans).map(([k, plan]) => [k, planned(undefined, plan)]));
-export const quote = (w, act, args) =>
-  ALL[act] ? ALL[act].quote(w, args) : { ok: false, why: `Nobody here knows how to ${act}` };
+export const quote = (w, act, args, ...more) =>
+  ALL[act] ? ALL[act].quote(w, args, ...more) : { ok: false, why: `Nobody here knows how to ${act}` };
 const carryOut = (w, act, args) => ALL[act].does(w, args);
 const act = k => (w, args) => carryOut(w, k, args);
 export const build = act('build'),

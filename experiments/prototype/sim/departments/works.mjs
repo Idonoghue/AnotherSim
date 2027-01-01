@@ -118,6 +118,7 @@ function purse(w, me, V) {
     sees = me.able >= 0.7 ? 6 : me.able >= 0.4 ? 3 : 1,
     then = B.cash + sees * spare - Math.min(left, sees * draws);
   V.short = me.able >= 0.4 ? then < 0.5 * month : !!w.econ.broke || B.cash < draws;
+  if (V.short) me.notes.short = w.t;
   if (V.short && left > 0.5 * month) {
     const may = live.filter(s => !theirs(me, s) && done(s) < 0.85 && !promised(w, s.road));
     // What has hardly been begun and brings nothing stops first. A poor head stops what takes the most
@@ -144,12 +145,15 @@ function purse(w, me, V) {
     return;
   }
   if (V.short) return;
-  for (const s of jobs.filter(s => s.held && !me.ours('site:' + s.id))) {
+  // What is soonest finished is taken up first
+  const still = jobs.filter(s => s.held && !me.ours('site:' + s.id)).sort((a, b) => rest(w, a) - rest(w, b)),
+    hand = month * clamp(1 - 0.7 * me.leans.daring, 0.3, 2);
+  for (const s of still) {
     const since = (held[s.id] ??= w.t),
       need = rest(w, s);
-    if (w.t - since < 3) continue;
+    if (w.t - since < 6) continue; // or the men would be sent for and sent home by turns
     // An able head makes sure that it can be finished this time
-    if (me.able >= 0.4 ? B.cash + 3 * spare - left - need > V.keep / 2 : B.cash > 2 * month) {
+    if (me.able >= 0.4 ? B.cash + 3 * spare - left - need > hand : B.cash > 2 * month) {
       const r = bring(
         w,
         me,
@@ -160,8 +164,9 @@ function purse(w, me, V) {
       if (r.done) delete held[s.id];
       return;
     }
-    if (w.t - since >= 24 && need > Math.max(0, spare) * 24 + B.cash / 2) {
-      bring(
+    // Only what we could not pay for with all we have, and with all that two more years would leave us
+    if (w.t - since >= 24 && need > Math.max(0, spare) * 24 + B.cash && w.t - (me.notes.gave ?? -99) >= 12) {
+      const r = bring(
         w,
         me,
         'giveUp',
@@ -171,6 +176,7 @@ function purse(w, me, V) {
           why: `${Cap(jobOf(w, s))} has stood still for two years, and there is no money for it in sight.`,
         },
       );
+      if (r.ok) me.notes.gave = w.t;
       return;
     }
   }
@@ -368,6 +374,8 @@ function better(w, me, V) {
   if (V.short || digging(V) >= (bold ? 2 : 1) || waits(w, me, 'road')) return;
   // They look about them first, and then there is some time between one road and the next
   if (w.t < 4 || w.t - (me.notes.made ?? -99) < 9 || me.brief?.aim === 'debt') return;
+  // Whoever could not pay the road men last winter orders no new road this summer
+  if (w.t - (me.notes.short ?? -99) < (bold ? 9 : 18)) return;
   const all = choices(w, me, V).filter(c => c.worth * (1 + 0.6 * me.leans.care) > c.cost),
     one = all.filter((c, i) => all.findIndex(o => o.l === c.l) === i); // each road once, the best way of making it
   // A bold head has them all made up at once, with borrowed money
@@ -434,26 +442,28 @@ function large(w, me, V, L, why, shares = [0]) {
   me.notes.large = w.t;
   // Finance won't have any of it. It is laid before the player with what they say, or left
   if (!says.ok && me.setting('project', amount) !== 'ask') return false;
-  const steps = [{ act: 'borrow', args: { amount, months } }, ...L.map(({ act, args }) => ({ act, args }))];
+  const steps = [{ act: 'borrow', args: { amount, months } }, ...L.map(({ act, args }) => ({ act, args }))],
+    say = `${Cap(few(L.length))} roads to be ${L.every(x => x.act === 'relay') ? 'laid afresh' : 'made up'}`,
+    against = says.ok ? {} : { against: { dept: 'finance', why: `${OBJECT[says.why] ?? 'It is not sound'}.` } };
   return bring(
     w,
     me,
     'project',
-    { steps },
+    { steps, say, ...against },
     {
       key,
       cost: c,
-      why: `${why} ${Cap(list(L.map(x => x.r.name)))}.${says.ok ? '' : ` Finance is against it: ${OBJECT[says.why] ?? 'they think it unsound'}.`}`,
+      why: `${why} ${Cap(list(L.map(x => x.r.name)))}.`,
       expects: `${pounds(amount)} of it borrowed, and paid off in ${few(months / 12)} years.`,
     },
   ).ok;
 }
 const OBJECT = {
-  lenders: 'nobody will lend us so much',
-  dear: 'we should run out of money before it was done',
-  poor: 'it will never be worth what it costs',
-  bare: 'it would leave us with too little in hand',
-  pinched: 'too much of what comes in would go to lenders',
+  lenders: 'Nobody will lend us so much',
+  dear: 'We should run out of money before it was done',
+  poor: 'It will never be worth what it costs',
+  bare: 'It would leave us with too little in hand',
+  pinched: 'Too much of what comes in would go to lenders',
 };
 
 // ---- Mending
