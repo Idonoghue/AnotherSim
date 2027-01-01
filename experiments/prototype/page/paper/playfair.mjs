@@ -792,3 +792,218 @@ export function bar(c, w, h, part, dpr, seed) {
   x.globalAlpha = 0.85;
   P.forEach((p, i) => cut(x, p, P[(i + 1) % 4], r, 0.7));
 }
+
+// ---- What is in hand, and how it is foreseen: the line of the years so far, and from today a range that opens as it
+// goes, with the likeliest line dotted in it. Where an earlier forecast can be held against what came, its range stands
+// as a bracket across the line. Flags along the foot: what falls due.
+//   outlook({ w, h, past: [{ t, v }], ahead: [{ t, lo, mid, hi }], said: [{ t, lo, mid, hi, v, since }], dates: [{ t,
+//   what,
+//   amount }], at(t) -> { year, month }, money, title, paper }, dpr) -> { canvas, ink, svg, box }
+// t is a month of the calendar; box.n months lie in it, beginning with box.t0
+export function outlook(o, dpr = 1) {
+  const { w, h, past, ahead, said, dates } = o,
+    r = dice('outlook' + past[0].t + past.length),
+    c = canvas(w * dpr, h * dpr),
+    x = pen(c),
+    runs = [];
+  x.scale(dpr, dpr);
+  x.lineCap = x.lineJoin = 'round';
+  const t0 = past[0].t,
+    now = past.at(-1),
+    t1 = Math.max(now.t, ahead.at(-1)?.t ?? 0),
+    all = [...past.map(q => q.v), ...ahead.flatMap(q => [q.lo, q.hi]), ...said.flatMap(q => [q.lo, q.hi])],
+    low = Math.min(0, ...all),
+    step = nice((Math.max(...all) - low) / 4.2),
+    lo = Math.floor(low / step) * step,
+    hi = Math.ceil((Math.max(...all) + (Math.max(...all) - lo) * 0.5) / step) * step,
+    [L, R, T, B] = [13, w - 62, 13, h - 31],
+    X = t => L + ((R - L) * (t - t0)) / Math.max(1, t1 - t0),
+    Y = v => B - ((B - T) * (v - lo)) / (hi - lo),
+    zero = Y(0);
+  const set = (s, size, u, v, { mid, right, style = '', dye = 'soot', face = '"Old Standard"', fit } = {}) => {
+    const font = `${style} ${size}px ${face}`.trim();
+    x.font = font;
+    const b = x.measureText(s),
+      wide = fit || b.width;
+    runs.push({
+      ...{ s, font, size, ls: 0, how: 'print', dye, wear: 0.8, w: wide, h: size * 1.3 },
+      x: u - (mid ? wide / 2 : right ? wide : 0),
+      y: v - b.fontBoundingBoxAscent,
+    });
+    return b.width;
+  };
+  // The wash, down to nothing in hand
+  const over = past.map(q => [X(q.t), Y(q.v)]);
+  if (past.some(q => q.v > step * 0.05)) wash(x, [...over, [X(now.t), zero], [L, zero]], DYES.blue[1], r, dpr, 0.44);
+  // The engraver's ground
+  x.strokeStyle = INK;
+  for (let v = lo; v <= hi + 0.01; v += step) {
+    x.globalAlpha = Math.abs(v) < 0.01 && lo < 0 ? 0.95 : 0.55;
+    if (v > lo && v < hi - 0.01) cut(x, [L, Y(v)], [R, Y(v)], r, Math.abs(v) < 0.01 && lo < 0 ? 1.5 : 0.8);
+  }
+  const years = [];
+  for (let t = t0; t <= t1; t++) {
+    const { month, year } = o.at(t);
+    if (!month) years.push([t, year]);
+    x.globalAlpha = month ? 0.24 : 0.6;
+    if (t > t0 && t < t1 && (!month || (R - L) / (t1 - t0) > 6 || month % 3 === 0))
+      cut(x, [X(t), T], [X(t), B], r, month ? 0.4 : 1);
+  }
+  x.globalAlpha = 1;
+  // The range: closer strokes than a wash would be, for nothing of it is certain
+  if (ahead.length) {
+    const A = [{ t: now.t, lo: now.v, mid: now.v, hi: now.v }, ...ahead],
+      P = [...A.map(q => [X(q.t), Y(q.hi)]), ...[...A].reverse().map(q => [X(q.t), Y(q.lo)])],
+      shape = () => {
+        x.beginPath();
+        P.forEach(p => x.lineTo(...p));
+        x.closePath();
+      };
+    wash(x, P, '176,140,70', r, dpr, 0.34);
+    x.save();
+    shape();
+    x.clip();
+    x.strokeStyle = INK;
+    x.globalAlpha = 0.34;
+    x.lineWidth = 0.7;
+    for (let u = X(now.t) - h; u < R; u += 4.4) {
+      x.beginPath();
+      x.moveTo(u, h);
+      x.lineTo(u + h, 0);
+      x.stroke();
+    }
+    // Where there may be nothing left, it is red
+    x.beginPath();
+    x.rect(L, zero, R - L, B - zero);
+    x.clip();
+    x.globalAlpha = 0.5;
+    x.fillStyle = RED;
+    shape();
+    x.fill();
+    x.restore();
+    x.strokeStyle = INK;
+    x.globalAlpha = 0.6;
+    x.lineWidth = 0.8;
+    shape();
+    x.stroke();
+    x.globalAlpha = 0.95;
+    x.lineWidth = 1.7;
+    x.setLineDash([1.5, 4]);
+    x.beginPath();
+    A.forEach(q => x.lineTo(X(q.t), Y(q.mid)));
+    x.stroke();
+    x.setLineDash([]);
+    x.globalAlpha = 0.9;
+    cut(x, [X(now.t), T], [X(now.t), B], r, 1.2);
+    x.globalAlpha = 1;
+  }
+  for (const [l, a, dy] of [
+    [4.6, 0.3, 0.8],
+    [2.6, 0.9, 0],
+  ]) {
+    x.strokeStyle = BLUE;
+    x.globalAlpha = a;
+    x.lineWidth = l;
+    x.beginPath();
+    over.forEach(([u, v]) => x.lineTo(u, v + dy));
+    x.stroke();
+  }
+  x.globalAlpha = 1;
+  // Foreseen once, and what came
+  for (const q of said) {
+    const u = X(q.t);
+    x.strokeStyle = INK;
+    cut(x, [u, Y(q.hi)], [u, Y(q.lo)], r, 1.1);
+    for (const [v, k] of [
+      [q.hi, 5],
+      [q.lo, 5],
+      [q.mid, 3],
+    ])
+      cut(x, [u - k, Y(v)], [u + k, Y(v)], r, 1.1);
+    x.beginPath();
+    x.arc(u, Y(q.v), 3.4, 0, 7);
+    // Red if Finance was wrong, and not for what we have done since
+    const due = q.v - (q.since ?? 0);
+    x.fillStyle = due < q.lo || due > q.hi ? RED : '#f6eed9';
+    x.fill();
+    x.lineWidth = 1.3;
+    x.stroke();
+  }
+  for (const [d, l] of [
+    [0, 1.3],
+    [3.4, 0.5],
+  ])
+    for (const [a, b] of [
+      [
+        [L - d, T - d],
+        [R + d, T - d],
+      ],
+      [
+        [R + d, T - d],
+        [R + d, B + d],
+      ],
+      [
+        [R + d, B + d],
+        [L - d, B + d],
+      ],
+      [
+        [L - d, B + d],
+        [L - d, T - d],
+      ],
+    ])
+      cut(x, a, b, r, l);
+  // What falls due: bonds in red, with their sum, and the rest as small marks
+  let free = -99;
+  for (const d of dates) {
+    const u = X(d.t),
+      big = d.what === 'bonds';
+    if (u > R + 1) continue;
+    x.fillStyle = big ? RED : INK;
+    x.beginPath();
+    x.moveTo(u, B - 1);
+    x.lineTo(u, B - (big ? 15 : 9));
+    x.lineTo(u + (big ? 9 : 5), B - (big ? 11 : 6.6));
+    x.lineTo(u, B - (big ? 7 : 4.4));
+    x.fill();
+    x.fillRect(u - 0.6, B - (big ? 15 : 9), 1.3, big ? 15 : 9);
+    if (!big || u < free) continue;
+    const s = o.money(d.amount),
+      wide = s.length * 7.6,
+      left = u + 14 + wide > R;
+    set(s, 14, left ? u - 5 : u + 12, B - 6, { dye: 'red', style: '700', right: left });
+    free = u + 14 + wide;
+  }
+  // The title, where the sheet is emptiest
+  const cw = Math.min(230, (R - L) * 0.5),
+    ch = 78,
+    tops = [...past.map(q => [X(q.t), Y(q.v)]), ...ahead.map(q => [X(q.t), Y(q.hi)])],
+    clear = u => Math.min(...tops.filter(([v]) => v > u - 8 && v < u + cw + 8).map(([, v]) => v), B) - T;
+  let cx = L + 12,
+    best = -1e9;
+  for (let u = L + 10; u < R - cw - 8; u += 8) {
+    const k = Math.min(clear(u), ch + 22) - Math.abs(u + cw / 2 - (L + R) / 2) * 0.03;
+    if (k > best) [best, cx] = [k, u];
+  }
+  const cy = T + Math.max(5, Math.min(14, (clear(cx) - ch) / 2));
+  cartouche(x, cx, cy, cw, ch, r, o.paper || '#f0e6cd');
+  const [t1_, t2_] = o.title;
+  set(t1_, 20, cx + cw / 2, cy + 39, { mid: true, style: '700' });
+  x.font = '12.5px "Petit Formal"';
+  set(t2_, 12.5, cx + cw / 2, cy + 57, {
+    ...{ mid: true, face: '"Petit Formal"', fit: Math.min(x.measureText(t2_).width, cw * 0.76) },
+  });
+  for (let v = lo; v <= hi + 0.01; v += step) set(o.money(v), 14.5, R + 8, Math.max(T + 9, Y(v) + 4.5));
+  free = -99;
+  for (const [t, y] of years) {
+    const u = X(t);
+    if (u - free < 36 || u > R - 8) continue;
+    set(String(y), 14.5, u, B + 18, { mid: u > L + 16 });
+    free = u;
+  }
+  return {
+    canvas: c,
+    ink: inking({ w, h, d: dpr, seed: 'outlook' + past.length, runs, m: 12 }),
+    svg: `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><g class="pf-at"><line y1="${T}" y2="${B}"/><circle class="a" r="3.6"/><circle class="b" r="3.6"/></g></svg>`,
+    box: { L, R, T, B, lo, hi, n: t1 - t0 + 1, t0 },
+  };
+}

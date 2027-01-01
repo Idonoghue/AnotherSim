@@ -1,19 +1,25 @@
 // The cabinet on the desk: one sheet for all departments, one for each, their minutes to be signed, and the day book of
 // what was done in our name. docs/design/36-departments.md, "Where you see it".
 //   const c = new Cabinet(desk)      made by desk.mjs, which shows c.page() when its sheet is 'cabinet'
-//   c.open(at)                       '' all of them, 'finance' one, 'done' the day book, 'p12' a proposal
-//   c.next()                         the proposal that asks for attention, or nothing
+//   c.open(at)                       '' all of them, 'finance' one, 'done' the day book, 'p12' a proposal, 'clip:works'
+//                                    its small matters together, 'chair:works' who could sit there, 'caller:c1' the
+//                                    letter of a firm from Outside
+//   c.next()                         the paper that asks for attention, or nothing
+//   c.waiting                        how many papers there are to sign
 //   c.press(button)                  whatever has data-cab, on these papers and on any other sheet (who.mjs)
 //   c.changed(input)                 a limit, or how many clerks
 //   c.fit(root), c.dressed(root)     once the html is in the page, before it gets its paper, and after
-//   slip(w)                          the proposal that asks for attention, for the pile at the left
-// It reads the world and changes it only through the door: sign, refuse, leaveTo, brief, size. What a sheet looks like
-// is in cabinet.css, its paper in stocks.mjs, its words in words.mjs.
+//   slip(w)                          the paper that asks for attention, for the pile at the left
+// It reads the world and changes it only through the door: sign, refuse, leaveTo, brief, size, appoint, dismiss. What a
+// sheet looks like is in cabinet.css, its paper in stocks.mjs, its words in words.mjs.
 import { act as through } from '../../core/door.mjs';
 import { office } from './read.mjs';
 import { when } from '../words.mjs';
 import { cabinet, file } from './sheet.mjs';
-import { asks, change, handed, minute, quoted, slip as slipOf } from './proposal.mjs';
+import { bars, change, handed, minute, most, purse, quoted } from './proposal.mjs';
+import { asks, clip, paperOf, papers, slip as slipOf, total, tray } from './papers.mjs';
+import { chair, filled } from './chair.mjs';
+import { alive, callerOf, callers, cost, look, sheet as called } from './caller.mjs';
 import { done } from './done.mjs';
 import { draw } from './draw.mjs';
 import { first, leave, line, setting } from './who.mjs';
@@ -56,41 +62,88 @@ export class Cabinet {
   }
   fresh() {
     Object.assign(this, { never: false, upTo: null, limiting: null, choosing: false, mark: '' });
+    Object.assign(this, { off: new Set(), own: false, dismissing: false, aiming: false, terms: null, said: '' });
   }
   open(at = '') {
     this.fresh();
     this.at = at;
     if (at === 'done') this.book = { of: '', leaf: 0 };
-    if (this.proposal) seen.add(at);
+    for (const p of this.before) seen.add(p.id);
+  }
+  get waiting() {
+    return papers(this.w).length;
   }
   get proposal() {
     return asks(this.w).find(p => p.id === this.at);
   }
+  get clip() {
+    return this.at.startsWith('clip:') ? papers(this.w).find(q => q.id === this.at) : null;
+  }
+  // The firm from Outside whose letter lies open
+  get caller() {
+    return this.at.startsWith('caller:') ? callerOf(this.w, this.at.slice(7)) : null;
+  }
+  // The proposals that lie open, and those of them that a signature is for
+  get before() {
+    return this.clip?.items ?? [this.proposal].filter(Boolean);
+  }
+  get meant() {
+    return this.before.filter(p => !this.off.has(p.id));
+  }
   page() {
-    const { desk, at } = this,
-      p = this.proposal;
-    if (p) return minute(desk, p, { never: this.never, upTo: this.upTo, marks: this.mark });
+    const { desk, at, w, never, upTo, off, own } = this,
+      p = this.proposal,
+      q = this.clip,
+      o = { never, upTo, marks: this.mark };
+    if (p) return minute(desk, p, { ...o, tray: tray(w, paperOf(w, p.id), p) });
+    if (q) return clip(desk, { ...o, paper: q, off });
+    if (this.caller && desk.sheets) return called(desk, this.caller, { terms: this.terms, said: this.said, marks: '' });
+    const sits = at.startsWith('chair:') && office(w).of[at.slice(6)];
+    if (sits && !sits.head && filled()) return chair(desk, at.slice(6), { own });
     if (at === 'done') return done(desk, this.book);
     if (office(this.w).of[at]) return file(desk, at, this);
     return cabinet(desk, this);
   }
   dressed(root) {
-    draw(root, this.w, this.proposal);
+    const { w, proposal: p, caller: f } = this;
+    draw(
+      root,
+      w,
+      p ? bars(w, p, quoted(w, p)) : f ? cost(w, f, this.terms) : purse(w, { cost: total(w, this.meant) }),
+      this.at,
+    );
+    const c = this.caller,
+      box = root.querySelector('.caller');
+    if (c && box) {
+      look(c);
+      alive(this, box, c);
+      this.racked = true;
+    } else this.unrack();
     // Whoever has no mouse begins at the sheet that has just come out
     const e = root.querySelector('.cab, .daybook');
     if (!e || root.contains(document.activeElement)) return;
     e.tabIndex = -1;
     e.focus({ preventScroll: true });
   }
+  // The stamps go with the letter they came with
+  unrack() {
+    if (this.racked) this.desk.sheets.offers.put();
+    this.racked = false;
+  }
   // Before the paper is cut: a sheet that would go under the desk's edge is written a little smaller
   fit(root) {
     const e = root.querySelector('.cab');
     if (!e || !this.desk.sheets) return;
     const room = innerHeight - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--desk') || 90);
-    for (const k of [1, 0.95, 0.9, 0.85]) {
-      e.style.setProperty('--fit', k);
+    let fit = 1;
+    for (fit of [1, 0.95, 0.9, 0.85]) {
+      e.style.setProperty('--fit', fit);
       if ([...e.children].every(q => q.getBoundingClientRect().bottom <= room + 2)) break;
     }
+    // Ruled cards and slips are ruled as large as they are written on (stocks: cards.mjs)
+    const k = +(fit * (parseFloat(getComputedStyle(e).getPropertyValue('--w')) || 1)).toFixed(3);
+    if (k !== 1)
+      for (const q of e.querySelectorAll('[data-paper^="index:"], [data-paper^="memo:"]')) q.dataset.paper += '~' + k;
   }
   // Written again with the keyboard where it was
   again() {
@@ -104,9 +157,9 @@ export class Cabinet {
     if (big || d.game.offers?.isOpen) d.game.offers?.update(this.w);
     if (was) [...document.querySelectorAll('[data-cab]')].find(e => key(e) === was)?.focus({ preventScroll: true });
   }
-  act(name, args) {
+  act(name, args, quiet) {
     const r = through(this.w, name, args);
-    if (r?.ok === false) this.desk.notice(r.why + '.', 6000);
+    if (r?.ok === false && !quiet) this.desk.notice(r.why + '.', 6000);
     return r;
   }
   changed(i) {
@@ -148,9 +201,41 @@ export class Cabinet {
       aim: () => {
         if (d.aim === 'keep' && !d.place) this.choosing = true;
         else {
-          this.choosing = false;
-          this.act('brief', { brief: d.aim ? { aim: d.aim, ...(d.place ? { place: d.place } : {}) } : null });
+          this.choosing = this.aiming = false;
+          this.act('brief', {
+            ...(d.dept ? { dept: d.dept } : {}),
+            brief: d.aim ? { aim: d.aim, ...(d.place ? { place: d.place } : {}) } : null,
+          });
         }
+        this.again();
+      },
+      aiming: () => {
+        this.aiming = !this.aiming;
+        this.choosing = false;
+        this.again();
+      },
+      chair: () => this.to('chair:' + d.dept),
+      from: () => {
+        this.own = d.from === 'own';
+        this.again();
+      },
+      appoint: () => this.appoint(d.dept, d.who),
+      dismiss: () => {
+        this.dismissing = !this.dismissing;
+        this.again();
+      },
+      // The chair is empty then, and who could sit in it is the next thing to know
+      turnout: () => {
+        if (this.act('dismiss', { dept: d.dept })?.ok === false) return this.again();
+        this.desk.changed(true);
+        this.to('chair:' + d.dept);
+      },
+      rub: () => {
+        this.terms = null;
+        this.again();
+      },
+      tick: () => {
+        this.off.has(d.id) ? this.off.delete(d.id) : this.off.add(d.id);
         this.again();
       },
       size: () => {
@@ -166,10 +251,9 @@ export class Cabinet {
         this.again();
       },
       never: () => {
-        const p = this.proposal,
-          amount = quoted(this.w, p).cost || p.args.amount || 0;
+        const much = most(this.w, this.before);
         this.never = !this.never;
-        this.upTo ??= amount && handed(p).some(sums) ? first(amount) : null;
+        this.upTo ??= much ? first(much) : null;
         this.again();
       },
       handback: () => {
@@ -182,40 +266,68 @@ export class Cabinet {
     })[d.cab]?.();
   }
   next() {
-    const p = asks(this.w)[0];
-    if (p) this.to(p.id);
+    const q = papers(this.w)[0];
+    if (q) this.to(q.id);
   }
   to(at) {
     this.desk.open('cabinet', at);
   }
-  // Signed, or refused and stamped. What was ticked holds from then on
+  // Signed, or refused and stamped, one or all that lie in a clip. What was ticked holds from then on
   async decide(yes) {
-    const p = this.proposal,
+    const L = this.meant,
       { desk, w } = this;
-    if (!p || this.busy) return;
+    if (!L.length || this.busy) return;
     // Signed, a project is left to them with all its steps. Refused, they only don't bring such a project again
-    const acts = !this.never ? [] : yes ? handed(p) : [p.act],
+    const acts = !this.never ? [] : [...new Set(L.flatMap(p => (yes ? handed(p) : p.act)))],
       amount = this.upTo,
-      r = this.act(yes ? 'sign' : 'refuse', { id: p.id });
-    if (r?.ok === false) return desk.paperwork(true);
+      said = [];
+    let done = 0;
+    for (const p of L) {
+      const r = through(w, yes ? 'sign' : 'refuse', { id: p.id });
+      if (r?.ok === false) said.push(r.why);
+      else {
+        done++;
+        if (yes && L.length === 1 && r?.why) said.push(r.why);
+      }
+    }
+    const tell = () => said.length && desk.notice([...new Set(said)].map(s => s.replace(/\.?$/, '.')).join(' '), 6000);
+    if (!done) {
+      tell();
+      return desk.paperwork(true);
+    }
     for (const a of acts)
       this.act('leaveTo', {
         ...{ dept: setting(w, a).dept, act: a },
         set: !yes ? 'hand' : sums(a) && amount != null ? { set: 'run', upTo: amount } : 'run',
       });
-    this.busy = true;
-    try {
-      await this.away(yes);
-    } finally {
-      this.busy = false;
-    }
+    await this.away(yes);
     desk.close();
     desk.changed(true);
-    if (yes && r?.why) desk.notice(r.why.replace(/\.?$/, '.'), 6000);
+    tell();
+  }
+  // Whoever the Chief of Staff has proposed is signed for, and anybody else is appointed by ourselves
+  async appoint(dept, who) {
+    const { desk } = this;
+    if (this.busy) return;
+    const p = asks(this.w).find(p => p.act === 'appoint' && p.args.dept === dept && p.args.who === who),
+      r = p ? this.act('sign', { id: p.id }) : this.act('appoint', { dept, who });
+    if (r?.ok === false) return this.again();
+    await this.away(true);
+    desk.changed(true);
+    this.to('');
+    if (r?.why) desk.notice(r.why.replace(/\.?$/, '.'), 6000);
   }
   // The stamp comes down on a refusal, and the sheet goes back into its drawer
   async away(yes) {
-    const e = document.querySelector('#side .minute'),
+    this.busy = true;
+    try {
+      await this.going(yes);
+    } finally {
+      this.busy = false;
+    }
+  }
+  async going(yes) {
+    const e = document.querySelector('#side :is(.minute, .caller)'),
       sheets = this.desk.sheets;
     if (!e || !sheets || calm()) return;
     if (!yes) {
@@ -227,7 +339,7 @@ export class Cabinet {
       await new Promise(r => setTimeout(r, 420));
     }
     await Promise.all(
-      [...document.querySelectorAll('#side .proposal > *')].map(
+      [...document.querySelectorAll('#side :is(.proposal, .chairs, .caller) > *')].map(
         (q, i) =>
           q.animate(
             [
@@ -241,4 +353,4 @@ export class Cabinet {
     );
   }
 }
-export { line };
+export { callers, line };

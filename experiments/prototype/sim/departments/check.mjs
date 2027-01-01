@@ -93,6 +93,25 @@ act(w, 'size', { dept: 'finance', want: 3 });
 ok('a size stays fixed', w.departments.of.finance.fixed && w.departments.of.finance.want === 3);
 ok('a wrong setting is refused', act(w, 'leaveTo', { dept: 'finance', set: 'perhaps' }).ok === false);
 
+// What lapsed is known for it when it comes again. In a game of its own, and only the papers of this trial count
+{
+  const v = fresh(),
+    mine = () => v.departments.proposals.find(p => p.dept === 'trial');
+  wants = () => borrow();
+  on(v);
+  const first = mine();
+  on(v, 3);
+  const second = mine();
+  ok(
+    'what comes again says when it lapsed',
+    first.again == null && second.id !== first.id && second.again >= first.until,
+    `until ${first.until}, again in ${second.t}`,
+  );
+  act(v, 'refuse', { id: second.id });
+  ok('and that is forgotten once it is answered', !Object.keys(v.departments.lapsed).includes('borrow borrow'));
+  wants = () => null;
+}
+
 // How a head sees things
 const me = handed(w, 'finance'),
   see = able => {

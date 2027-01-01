@@ -3,7 +3,7 @@
 // shown, with a slider for
 // anything we may choose, and nothing happens until the second button is pressed.
 import * as R from '../record.mjs';
-import { act as through, quote } from '../core/door.mjs';
+import { act as through, can, quote } from '../core/door.mjs';
 import { write } from '../core/save.mjs';
 import * as sim from '../sim/index.mjs';
 import { name as goodName, low } from '../trade/goods.mjs';
@@ -14,6 +14,8 @@ import { Proposals, seedFor } from './build/index.mjs';
 import { list, lies, tip, title, where } from './build/hand.mjs';
 import { Cabinet, line } from './cabinet/index.mjs';
 import * as intended from './cabinet/plans.mjs';
+import { sees } from './cabinet/ahead.mjs';
+import * as loans from './money/loans.mjs';
 const $ = s => document.querySelector(s),
   Cap = s => s[0].toUpperCase() + s.slice(1);
 const WHAT = {
@@ -63,6 +65,7 @@ export class Desk {
       sure: null,
       plans: new Proposals(this),
       changing: null,
+      face: 'money', // of the chart of money: what comes and goes, or what is in hand
     });
     this.cabinet = new Cabinet(this);
   }
@@ -71,6 +74,13 @@ export class Desk {
   }
   get here() {
     return this.game.cam.mode === '3d' ? this.game.place : null;
+  }
+  // Is there such an act at all? Some come with a department
+  can(act) {
+    return can().some(a => a.name === act);
+  }
+  get seesAhead() {
+    return sees(this.w);
   }
   // On paper a rate is so many shillings and pence in the pound; sim/ says it in hundredths
   told(act, args, was, r) {
@@ -124,6 +134,7 @@ export class Desk {
     this.sheet(this.what === what ? null : what);
   }
   sheet(what) {
+    if (what !== 'cabinet') this.cabinet.unrack();
     if (what) this.select(null);
     this.what = what;
     this.plot = this.near = this.q = this.changing = null;
@@ -168,7 +179,9 @@ export class Desk {
   lit() {
     for (const b of document.querySelectorAll('#tools [data-open]')) {
       const k = b.dataset.open;
-      b.classList.toggle('on', this.what === k || !!this.game[k]?.isOpen);
+      // A firm's letter comes out of the drawer of letters, though the cabinet lays it out
+      const what = this.what === 'cabinet' && this.cabinet.caller ? 'offers' : this.what;
+      b.classList.toggle('on', what === k || !!this.game[k]?.isOpen);
     }
   }
   missing(what) {
@@ -204,7 +217,11 @@ export class Desk {
     const q = this.q;
     if (!q) return '';
     const t = this.asked();
-    return `<div data-ask><h3>${esc(q.title)}</h3>${(q.fields || []).map(f => (this.sheets ? this.sheets.quantity({ ...f, id: `${q.act}.${f.key}`, v: q.args[f.key], attrs: `data-field="${f.key}" data-keep="${f.key}"`, out: `data-out="${f.key}"`, tag: 'output' }) : `<label class="slide"><span>${esc(f.label)}</span><output data-out="${f.key}">${esc(f.show(q.args[f.key]))}</output><input type="range" data-field="${f.key}" data-keep="${f.key}" min="${f.lo}" max="${f.hi}" step="${f.step}" value="${q.args[f.key]}"></label>`)).join('')}<div data-terms>${this.terms(t)}</div><div class="two"><button class="go" data-press="no">${q.no || 'Cancel'}</button><button class="go first" data-press="yes" ${t.ok ? '' : 'disabled'}>${esc(this.price(t))}</button></div>${line(this, q.act)}</div>`;
+    return `<div data-ask><h3>${esc(q.title)}</h3>${
+      q.ways?.length > 1
+        ? `<p class="trio ways" role="radiogroup">${q.ways.map((o, i) => `<button type="button" role="radio" aria-checked="${o.way === q.way}" class="choice${o.way === q.way ? ' on' : ''}" data-press="way" data-n="${i}">${esc(o.way)}</button>`).join('')}</p>`
+        : ''
+    }${(q.fields || []).map(f => (this.sheets ? this.sheets.quantity({ ...f, id: `${q.act}.${f.key}`, v: q.args[f.key], attrs: `data-field="${f.key}" data-keep="${f.key}"`, out: `data-out="${f.key}"`, tag: 'output' }) : `<label class="slide"><span>${esc(f.label)}</span><output data-out="${f.key}">${esc(f.show(q.args[f.key]))}</output><input type="range" data-field="${f.key}" data-keep="${f.key}" min="${f.lo}" max="${f.hi}" step="${f.step}" value="${q.args[f.key]}"></label>`)).join('')}<div data-terms>${this.terms(t)}</div><div class="two"><button class="go" data-press="no">${q.no || 'Cancel'}</button><button class="go first" data-press="yes" ${t.ok ? '' : 'disabled'}>${esc(this.price(t))}</button></div>${line(this, q.act)}</div>`;
   }
   // The question's quote. Streets are drawn first, elsewhere, and priced when the drawing comes
   asked() {
@@ -229,8 +246,20 @@ export class Desk {
     el.innerHTML = this.terms(t);
     (b.querySelector(':scope > span') || b).textContent = this.price(t);
     b.disabled = !t.ok;
+    this.drawn(t);
+  }
+  // What is drawn on the sheet that is asked on, once it is in the page
+  drawn(t) {
+    if (!this.q || !loans.isLoan(this.q.act)) return;
+    loans.reach(this, t ?? this.asked());
+    loans.draw($('#side'));
   }
   terms(t) {
+    if (this.sheets && loans.isLoan(this.q.act)) return loans.terms(this, t);
+    if (this.q.act === 'giveUp' && t.ok)
+      return `<p>${esc(stop(t.stands))}</p>${t.spent > 0.5 ? `<dl><dt>Spent on it</dt><dd>${pounds(t.spent)}</dd></dl>` : ''}`;
+    if (this.q.act === 'invite' && t.ok)
+      return `<p>${esc(stop(t.why))}</p><p>An answer in ${when(this.w.t + t.months)}, or later.</p>`;
     if (t.say || t.pending) return this.plans.terms(t);
     const more = Object.entries(t).filter(([k, v]) => !QUIET.has(k) && typeof v === 'number');
     return (
@@ -485,7 +514,7 @@ export class Desk {
         Object.values(w.roads)
           .map(r => {
             const site = w.econ.sites.find(s => s.road === r.id);
-            return `<button class="pick" data-road="${r.id}" ${site || r.mode === 'metalled' || r.mode === 'rail' ? 'disabled' : ''}><span>${site ? 'Under way' : ROAD[r.mode] || r.mode}</span>${esc(w.places[r.a].name)} to ${esc(w.places[r.b].name)}<small>${miles(r.km)}, ${tons(w.econ.links?.[r.id]?.tonnes || 0)} last month</small></button>`;
+            return `<button class="pick" data-road="${r.id}" ${site || !this.better(r).length ? 'disabled' : ''}><span>${site ? 'Under way' : ROAD[r.mode] || r.mode}</span>${esc(w.places[r.a].name)} to ${esc(w.places[r.b].name)}<small>${miles(r.km)}, ${tons(w.econ.links?.[r.id]?.tonnes || 0)} last month${r.wear < 0.5 ? '' : r.wear < 0.75 ? ', rutted' : ', very bad'}</small></button>`;
           })
           .join('') +
         line(this, 'road')
@@ -500,6 +529,7 @@ export class Desk {
       const under = w.econ.under?.[here] || [];
       return (
         o +
+        this.inviting(here) +
         [...sim.allDiggings().filter(k => under.includes(k)), ...sim.allWorks().filter(k => sim.known(w, k))]
           .map(k => {
             const r = sim.recipe(this.w, k);
@@ -630,7 +660,7 @@ export class Desk {
     }
     if (sel.road) {
       const r = w.roads[sel.road];
-      if (r && r.mode !== 'metalled' && r.mode !== 'rail') this.better(r).forEach(q => add(q.go, q));
+      if (r) this.better(r).forEach(q => add(q.go, q));
       return o;
     }
     if (sel.place) {
@@ -649,15 +679,37 @@ export class Desk {
     }
     return o;
   }
+  // What can be done to a road: made better, or laid afresh as what it is once it is worn
   better(r) {
     const w = this.w,
-      name = `${w.places[r.a].name} to ${w.places[r.b].name}`;
-    return (r.mode === 'road' ? ['metalled'] : ['road', 'metalled']).map(mode => ({
-      act: 'road',
-      args: { road: r.id, mode },
-      title: `The road from ${name}`,
-      go: mode === 'road' ? 'Make a road' : 'Lay hard stone',
-    }));
+      title = `The road from ${w.places[r.a].name} to ${w.places[r.b].name}`,
+      to = { road: ['metalled'], metalled: [], rail: [] }[r.mode] ?? ['road', 'metalled'],
+      L = to.map(mode => ({
+        ...{ act: 'road', args: { road: r.id, mode }, title },
+        ...(mode === 'road' ? { go: 'Make a road', way: 'Gravel' } : { go: 'Lay hard stone', way: 'Hard stone' }),
+      }));
+    if (r.mode !== 'rail' && this.can('relay') && this.quote('relay', { road: r.id }).ok)
+      L.push({ act: 'relay', args: { road: r.id }, title, go: 'Lay it afresh', way: 'Afresh' });
+    return L;
+  }
+  // A firm from Outside asked to come, for the trade that is chosen
+  invite(place) {
+    const w = this.w;
+    this.ask({
+      ...{ act: 'invite', args: { way: this.way, place }, go: 'Write to them' },
+      title: `A firm for a ${this.way}, ${w.places[place].name}`,
+    });
+  }
+  inviting(here) {
+    const { w, way } = this;
+    if (!way || !this.can('invite') || sim.lies(way)) return '';
+    const asked = w.econ.asked?.find(q => q.way === way);
+    if (asked) return `<p class="sub">Firms were written to in ${when(asked.t)}.</p>`;
+    return here
+      ? `<button class="go" data-invite="${here}">Invite a firm from Outside</button>`
+      : `<p class="trio firms"><b>Invite a firm to</b> ${Object.values(w.places)
+          .map(p => `<button type="button" class="choice" data-invite="${esc(p.id)}">${esc(p.name)}</button>`)
+          .join(' ')}</p>`;
   }
   extras(side, sel) {
     const el = side.querySelector('[data-slot]');
@@ -714,11 +766,11 @@ export class Desk {
     o += `<h3>Loans</h3>${loans.length ? loans.map(l => `<dl><dt>${l.from === 'pool' ? 'Savings bank' : l.from === 'outside' ? 'Lenders Outside' : esc(owner(w, l.from))}</dt><dd>${pounds(l.left)} at ${+l.rate.toFixed(1)}%</dd><dt>A month</dt><dd>${pounds(l.each + (l.left * l.rate) / 1200)}</dd></dl><button class="go" data-repay="${esc(l.id)}">Repay</button>`).join('') : '<p>None.</p>'}`;
     return (
       o +
-      `<button class="go" data-press="outside">Borrow Outside</button><button class="go" data-press="pool">Borrow at the bank</button><h3>Rates and roads</h3><dl><dt>Rates</dt><dd>${shillings(E.rates || 0)} in the pound</dd><dt>Roads</dt><dd>${pounds(E.budget?.roads || 0)} a month</dd></dl><div class="two"><button class="go" data-press="rates">Set rates</button><button class="go" data-press="roads">Set roads</button></div>`
+      `<button class="go" data-press="outside">Borrow Outside</button><button class="go" data-press="pool">Borrow at the bank</button>${this.can('bond') ? '<button class="go" data-press="bond">Issue bonds</button>' : ''}<h3>Rates and roads</h3><dl><dt>Rates</dt><dd>${shillings(E.rates || 0)} in the pound</dd><dt>Roads</dt><dd>${pounds(E.budget?.roads || 0)} a month</dd></dl><div class="two"><button class="go" data-press="rates">Set rates</button><button class="go" data-press="roads">Set roads</button></div>`
     );
   }
   borrow(from) {
-    this.ask({
+    const q = {
       act: 'borrow',
       args: { from, amount: 2000, months: 240 },
       title: from === 'pool' ? 'Borrow at the savings bank' : 'Borrow Outside',
@@ -727,7 +779,8 @@ export class Desk {
         { key: 'amount', label: 'Money', lo: 250, hi: 20000, step: 250, show: pounds },
         { key: 'months', label: 'Over', lo: 12, hi: 480, step: 12, show: v => count(v / 12, 'year') },
       ],
-    });
+    };
+    this.ask(this.sheets ? loans.within(this, q) : q);
   }
   repay(id) {
     const l = this.w.econ.loans.find(l => l.id === id),
@@ -845,9 +898,18 @@ export class Desk {
     }
     if (d.road) {
       const L = this.better(this.w.roads[d.road]);
-      return this.ask(L[0]);
+      return this.ask({ ...L[0], ways: L });
+    }
+    if (d.invite) return this.invite(d.invite);
+    if (d.leave) {
+      const s = this.w.econ.sites.find(s => s.id === d.leave);
+      return this.ask({
+        ...{ act: 'giveUp', args: { site: s.id }, go: 'Give it up', then: () => this.moved() },
+        title: `${title(s)}, ${where(this.w, s)}`,
+      });
     }
     if (d.repay) return this.repay(d.repay);
+    if (d.anew) return this.ask(loans.orders(this).anew(d.anew));
     if (d.load) return this.load(d.load);
     if (d.choice !== undefined) {
       const q = this.list[+d.choice]?.[1];
@@ -877,6 +939,12 @@ export class Desk {
       yes: () => this.yes(),
       outside: () => this.borrow('outside'),
       pool: () => this.borrow('pool'),
+      way: () => this.ask({ ...this.q.ways[+d.n], ways: this.q.ways }),
+      bond: () => this.ask(loans.within(this, loans.orders(this).bond)),
+      face: () => {
+        this.face = d.face;
+        this.paperwork();
+      },
       dues: () =>
         this.ask({
           act: 'dues',

@@ -32,6 +32,7 @@ export const TESTS = [
   ['alike', 'sums', 1, ['tools/sums.mjs', '--in', '{repo}'], ['*']],
   ['types', 'sums', 4, ['tools/types.mjs', '--in', '{repo}'], ['contracts/', 'packs/', 'mods/', 'core/']],
   ...[1, 2, 3, 4].map(n => [`keep-${n}`, 'sums', 26, ['view/test-keep.mjs', `of=${n}/4`], ['view/keep.mjs']]),
+  ['strips', 'sums', 60, ['view/test-strips.mjs'], ['view/', 'life/', '-rules']],
   ['world', 'sums', 36, ['world/test.mjs', '1'], []],
   ...['1', '2', '3'].map(s => [`sim-${s}`, 'sums', 25, ['sim/check.mjs', s], [], /a month is quick/]),
   ...['1', '2', '3'].map(s => [`builders-${s}`, 'sums', 12, ['sim/builders-check.mjs', s], []]),
@@ -68,6 +69,13 @@ export const TESTS = [
   ['letters', 'flat', 10, ['page/test-letters.mjs'], [...PAGE, ...POST]],
   ['replay', 'flat', 18, ['page/test-replay.mjs'], [...PAGE, ...POST, 'core/', 'sim/acts.mjs!', 'tools/replay.mjs!']],
   ['cabinet', 'flat', 12, ['page/test-cabinet.mjs'], [...PAGE, ...DESK, 'page/cabinet/', 'sim/departments/index.mjs!']],
+  [
+    'by-hand',
+    'flat',
+    18,
+    ['page/test-by-hand.mjs'],
+    [...PAGE, ...POST, ...LEDGER, 'page/cabinet/', 'page/money/', 'page/build/hand.mjs', 'page/build/index.mjs!'],
+  ],
   ['figures', 'flat', 10, ['page/test-figures.mjs'], [...PAGE, ...DESK, ...LEDGER, 'page/figures/', 'page/layers/']],
   [
     'panels',

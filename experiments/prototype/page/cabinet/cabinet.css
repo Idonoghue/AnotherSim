@@ -391,14 +391,14 @@ body:not(.paper) .choice.on {
 .paper #side .filed .head {
   margin: 8px 0 0;
   padding: 7px 16px 12px 20px;
-  font: 15px/19px var(--type);
+  font: calc(15px * var(--k))/calc(19px * var(--k)) var(--type);
 }
 .paper #side .filed .head h2 {
-  font: 700 19px/22px var(--type);
+  font: 700 calc(19px * var(--k))/calc(22px * var(--k)) var(--type);
 }
 .filed .head p:not(.facts) {
   font:
-    17px/19px 'Aurore 1',
+    calc(17px * var(--k))/calc(19px * var(--k)) 'Aurore 1',
     'Belle Aurore',
     cursive;
   --how: pen;
@@ -412,18 +412,18 @@ body:not(.paper) .choice.on {
   --how: type;
   --dye: clerk;
   font:
-    15px/21px 'Cutive Mono',
+    calc(15px * var(--k))/calc(21px * var(--k)) 'Cutive Mono',
     monospace;
 }
 .filed .staffing canvas {
   display: block;
   width: 100%;
-  height: 27px;
+  height: calc(27px * var(--k));
   margin: 5px 0 5px;
 }
 .paper #side .filed .staffing h3 {
   font:
-    16px/20px 'Cutive Mono',
+    calc(16px * var(--k))/calc(20px * var(--k)) 'Cutive Mono',
     monospace;
 }
 .filed .staffing .trio {
@@ -431,7 +431,7 @@ body:not(.paper) .choice.on {
   margin: 8px 0 0 !important;
   --how: print;
   --dye: soot;
-  font: 15px/20px var(--type);
+  font: calc(15px * var(--k))/calc(20px * var(--k)) var(--type);
 }
 .cab .sheet.office {
   font-size: 1em;
@@ -519,7 +519,7 @@ body:not(.paper) .choice.on {
   --dye: office;
   border: 0 !important;
   font:
-    17px/19px 'Dawning 1',
+    calc(17px * var(--k))/calc(19px * var(--k)) 'Dawning 1',
     Dawning,
     cursive !important;
 }
@@ -534,10 +534,10 @@ body:not(.paper) .choice.on {
   padding: 18px 16px 16px 18px;
   --how: print;
   --dye: soot;
-  font: 15px/19px var(--type);
+  font: calc(15px * var(--k))/calc(19px * var(--k)) var(--type);
 }
 .paper #side .recent h3 {
-  font: italic 16px/19px var(--type);
+  font: italic calc(16px * var(--k))/calc(19px * var(--k)) var(--type);
 }
 .cab .recent .deed {
   display: grid;
@@ -547,7 +547,7 @@ body:not(.paper) .choice.on {
 .cab .recent small {
   display: block;
   margin: 0 0 3px 2.9em;
-  font: italic 14px/17px var(--type);
+  font: italic calc(14px * var(--k))/calc(17px * var(--k)) var(--type);
   --dye: faint;
 }
 
@@ -862,6 +862,345 @@ body:not(.paper) .choice.on {
   translate: 120px 0;
   opacity: 0;
   pointer-events: none;
+}
+
+/* ---- Several small matters in one clip ---- */
+.wire {
+  position: absolute !important;
+  z-index: 4;
+  width: 15px;
+  height: 37px;
+  rotate: -4deg;
+  pointer-events: none;
+}
+.cab .minute .wire {
+  left: 52px;
+  top: -11px;
+}
+.minuted .wire {
+  right: 26px;
+  top: -12px;
+}
+.cab .matters {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cab .matters li {
+  display: grid;
+  grid-template-columns: 27px auto 1fr auto;
+  align-items: baseline;
+  gap: 0 4px;
+  padding: 5px 0 6px;
+  border-bottom: 1px dotted #8d7d5f;
+}
+.cab .matters .link {
+  grid-column: 2;
+  justify-self: start;
+  font-weight: 700;
+  text-align: left;
+}
+.cab .matters .again {
+  grid-column: 3;
+  margin-left: 9px;
+}
+.cab .matters b {
+  grid-column: 4;
+}
+.cab .matters small {
+  grid-column: 2 / 4;
+  font-size: 0.96em;
+  line-height: 1.26;
+  --dye: faint;
+}
+.minuted .again,
+.cab .again,
+.cab .before {
+  font-style: italic;
+  font-weight: 400;
+  --dye: faint;
+}
+.minuted .again {
+  margin-left: 7px;
+}
+.paper #side .tray .before {
+  font-size: 0.94em;
+}
+
+/* ---- An empty chair, and who could sit in it ---- */
+.cab .dept .empty {
+  pointer-events: auto;
+  font: 700 1em/1.25 var(--type);
+  --how: print;
+  --dye: red;
+  --rule-dye: red;
+}
+.cab .dept .empty svg:is(#none, .crest) {
+  width: 1.3em;
+  height: 1.3em;
+  margin-right: 4px;
+  --dye: red;
+}
+.cab .dept .tosign svg:is(#none, .old) {
+  --dye: faint;
+}
+.cab.chairs {
+  grid-template-columns: repeat(var(--n), minmax(0, 19.6em));
+  align-items: stretch;
+  gap: 16px 13px;
+  padding: 2px 10px 0;
+}
+.paper #side .chairs .sill {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 20px;
+  padding: 11px 58px 12px 54px;
+}
+.paper #side .chairs .sill h2 {
+  margin: 0;
+  font-size: 1.5em;
+}
+.sill h2 svg:is(#none, .crest) {
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 8px;
+}
+.paper #side .chairs .sill .who {
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+}
+.chairs .sill .who .ours {
+  display: none;
+}
+.paper #side .chairs .head {
+  display: flex;
+  flex-direction: column;
+  min-height: 21.5em;
+  margin: 0;
+  padding: 7px 16px 6px 18px;
+  font: calc(15px * var(--k))/calc(19px * var(--k)) var(--type);
+}
+.paper #side .cab .head h2 {
+  font: 700 calc(19px * var(--k))/calc(22px * var(--k)) var(--type);
+}
+.cab .head p:is(.vacates, .wish),
+.cab .head .minds {
+  font: calc(15px * var(--k))/calc(19px * var(--k)) var(--type);
+  --how: print;
+  --dye: soot;
+}
+.paper #side .cab .head .wish {
+  margin-top: 3px;
+  font:
+    calc(17px * var(--k))/calc(19px * var(--k)) 'Dawning 1',
+    Dawning,
+    cursive;
+  --how: pencil;
+  --dye: office;
+}
+:is(.chairs, .beside) .head p:not(.facts, .vacates, .wish) {
+  font:
+    calc(17px * var(--k))/calc(19px * var(--k)) 'Aurore 1',
+    'Belle Aurore',
+    cursive;
+  --how: pen;
+  --dye: blueblack;
+  --manner: clerk;
+}
+.chairs .head .signline {
+  margin-top: auto;
+}
+.chairs .head > .minds,
+.chairs .head > .vacates {
+  margin-top: 9px !important;
+}
+.cab .minds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cab .minds li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cab .minds svg:is(#none, .crest),
+.cab .vacates svg:is(#none, .crest) {
+  width: calc(15px * var(--k));
+  height: calc(15px * var(--k));
+}
+.cab .minds em {
+  margin-left: auto;
+  font-style: italic;
+}
+.cab .minds .glad em {
+  --dye: green;
+}
+.cab .minds .ill em {
+  --dye: red;
+}
+.cab .vacates {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cab .minute > .minds {
+  margin: 8px 0 0;
+}
+.filed .head > .do {
+  margin: 7px 0 0 24px;
+}
+.parting {
+  margin: 8px 0 0;
+  padding: 7px 0 0;
+  border-top: 1px dotted #8d7d5f;
+  --how: print;
+  --dye: soot;
+}
+.paper #side .filed .head .parting p {
+  font: calc(15px * var(--k))/calc(19px * var(--k)) var(--type);
+  --how: print;
+  --dye: soot;
+}
+.parting .minds {
+  margin-top: 5px;
+}
+.parting .two {
+  margin-top: 2px;
+}
+.parting .two .do {
+  margin-bottom: 20px;
+}
+
+/* ---- The letter of a firm from Outside, and the agreement it sent ---- */
+.caller .whole {
+  white-space: nowrap;
+}
+.cab :is(.head, .indexcard) .facts {
+  font-size: calc(14px * var(--k));
+  line-height: calc(19px * var(--k));
+}
+/* #side has a rule for every svg, and a flourish under a name isn't a chart */
+.cab.caller :is(#none, .epistle, .contract) .sign svg {
+  width: auto;
+  height: 24px;
+  margin: 0;
+}
+.cab.caller .indexcard {
+  font-size: calc(15px * var(--k));
+  line-height: calc(19px * var(--k));
+}
+.cab.caller .indexcard h2 {
+  font-size: calc(18px * var(--k)) !important;
+  line-height: calc(22px * var(--k)) !important;
+}
+.cab.caller .indexcard .facts {
+  font-size: calc(14px * var(--k));
+  line-height: calc(19px * var(--k));
+}
+.cab.caller .indexcard .standing {
+  font-size: calc(17px * var(--k));
+  line-height: calc(19px * var(--k));
+}
+.cab.caller {
+  grid-template-columns: 25.5em 25em 19em;
+  gap: 0 12px;
+  padding-top: 2px;
+}
+.cab.caller .epistle,
+.cab.caller .contract {
+  --fit: var(--w);
+  --size: calc(18.5px * var(--w));
+  min-height: min(33em, calc(100vh - var(--desk, 90px) - 30px));
+  margin: 0;
+}
+.cab.caller .beside {
+  gap: 14px;
+}
+.cab.caller .indexcard {
+  margin: 0;
+}
+.cab.caller .answer {
+  margin: 0 0 0 8px;
+  padding: 19px 18px 17px 20px;
+  font:
+    1.08em/1.2 'Aurore 1',
+    'Belle Aurore',
+    cursive;
+  --how: pen;
+  --dye: red;
+}
+.paper #side .cab.caller .giving {
+  margin: 0 0 0 6px;
+  padding: 26px 20px 26px 22px;
+  font: calc(15px * var(--k))/calc(20px * var(--k)) var(--type);
+  --how: print;
+  --dye: soot;
+}
+.cab.caller .giving .purse p {
+  flex-wrap: wrap;
+}
+.cab.caller .rub {
+  --how: pencil !important;
+  --dye: office !important;
+}
+.purse .perhaps {
+  font-style: italic;
+  --dye: faint;
+}
+#side .ways {
+  margin: 2px 0 6px;
+}
+#side .firms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 9px;
+  white-space: normal;
+}
+#side .perhaps {
+  font-weight: 400;
+}
+
+/* ---- One department's own aim ---- */
+.sheet .title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.sheet .title + .aim {
+  margin: 3px 0 4px;
+  gap: 2px 12px;
+  font-size: 1em;
+}
+.sheet .aim.towns {
+  margin: 0 0 4px;
+}
+.ownaim {
+  font-size: 1em;
+  --how: pencil;
+  --dye: lead;
+}
+.ownaim b {
+  margin-right: 9px;
+  --how: print;
+  --dye: soot;
+}
+.ownaim.own .link {
+  --how: pen;
+  --dye: blueblack;
+}
+.ownaim .rubout {
+  margin-left: 12px;
+  border: 0 !important;
+  font:
+    calc(17px * var(--k))/calc(19px * var(--k)) 'Dawning 1',
+    Dawning,
+    cursive !important;
+  --how: pencil !important;
+  --dye: office !important;
 }
 
 /* ---- The plain page, without the desk: the same sheets on a panel wide enough for them ---- */

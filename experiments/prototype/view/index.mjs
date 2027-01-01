@@ -55,7 +55,7 @@ const ROUND = true,
 // THE PICTURE IS KEPT WHILE THE CAMERA PANS, and only what comes into view or has changed is drawn. KEEP is the switch:
 // ?keep=0 or ?keep=1 in the page's address goes before it, and open() may be told as well. How it works, and the
 // numbers to tune, in keep.mjs; ?keep=band:9,areas:3 tries others.
-const KEEP = false; // until zooming and the shadows at the edge of a quick pan hold on the Windows laptop too
+const KEEP = true;
 const EASE = true; // the user's choice, by pictures: see adapt()
 // milliseconds a building may wait for its light. Then it is put in as it is, and the light follows
 const LATEST = 1000;
@@ -512,8 +512,10 @@ export async function open(
     } finally {
       if (!done) w.dispose();
     }
+    const late = !s.back || !reachesOn(s.back, s);
     if (s.back) g.toss(...s.back.parts);
     s.back = w;
+    if (late && s.near) beyond(s, s.near);
   }
   function shelter(s) {
     // once a frame, a slice at the most. Returns how many
@@ -602,6 +604,7 @@ export async function open(
         /* the same light and as fine, only further on */ begun = now;
         lasts = rough ? 150 : flying ? 1500 : FADE;
         way = 0;
+        if (before.rim && want.rim && before.u.sk !== want.u.sk) beyond(s, before);
         // The next step of the day: as long as the sun takes to get there. Nobody need draw more often for it.
         if (loose() && before.sun && want.sun && before.rim === want.rim && before.u.sk === want.u.sk) {
           const deg = Math.acos(Math.min(1, dot(before.sun, want.sun))) / D;
@@ -633,14 +636,18 @@ export async function open(
       ...(before && shown.rim && before.u.sk === shown.u.sk
         ? (({ sk, ok, lo, sz, cell }) => ({ sk2: sk, ok2: ok, lo2: lo, sz2: sz, cell2: cell }))(s.whole.uniforms())
         : {}),
-      close: before ? way : shown.rim,
+      // never quite 0: the shaders would leave the new light out altogether, and where the old one doesn't reach there
+      // would be no shadow at all. A kept picture holds on to a strip drawn like that
+      close: before ? Math.max(way, 0.001) : shown.rim,
       lift: [shown.lift, b.lift],
       rims: [shown.rim, b.rim],
       twin: before && before.u.sk === shown.u.sk ? 1 : 0,
     };
   }
   // What a kept picture shows that lay outside the last light round the camera was lit by the coarse one, and is drawn
-  // again when the next has come. Asked for by the quarter of the window, in cells of a sixteenth.
+  // again as soon as there is a better: when the next light round the camera comes on show, for out there it counts in
+  // full from the first moment, and when the coarse map itself has only just come. Asked for by the quarter of the
+  // window, in cells of a sixteenth.
   function beyond(s, { at, R }) {
     if (!stage.keep) return;
     const b = basis(cam.ppm, cam.turn, cam.tilt),
@@ -664,8 +671,7 @@ export async function open(
         ]) {
           const u = (x + c * w - W / 2) / cam.ppm,
             v = (y + d * h - H / 2) / cam.ppm;
-          if (Math.max(...[0, 1].map(k => Math.abs(m[k] + b.right[k] * u + lean[k] * v - at[k]))) > R * 0.98)
-            out = true;
+          if (Math.max(...[0, 1].map(k => Math.abs(m[k] + b.right[k] * u + lean[k] * v - at[k]))) > R * 0.9) out = true;
         }
         if (!out) continue;
         const k = (i > 7 ? 1 : 0) + (j > 7 ? 2 : 0),
@@ -678,10 +684,7 @@ export async function open(
   }
   function fade(now) {
     if (before && (way = Math.min(1, (now - begun) / lasts)) >= 1) {
-      if (before.like && before.rim) {
-        if (!gentle()) stage.keep?.hurry(2);
-        beyond(shown.s, before);
-      }
+      if (before.like && before.rim && !gentle()) stage.keep?.hurry(2);
       /* under a low sun two lights round the camera differ a little: what is kept goes over to the new one now */
       before = null;
     }

@@ -8,6 +8,7 @@
 import { askOf, remember } from '../../sim/acts.mjs';
 import { G, hire } from '../../core/game.mjs';
 import { row } from '../../core/looks.mjs';
+import { initialled } from '../cabinet/words.mjs';
 import { esc, pounds, count, middle, kitName, owner, when, US } from '../words.mjs';
 import { acres } from '../units.mjs';
 import { plotLines, street, pegs, fence, field, taken, here } from './pencil.mjs';
@@ -313,7 +314,7 @@ export class Proposals {
       rest = t.cost - t.now,
       over = `over ${few(n)} month${n > 1 ? 's' : ''}`,
       each = `about ${pounds(t['a month'])} a month`;
-    return `<div class="proposal${t.pending ? ' pending' : ''}"><p>${esc(stop(t.say))}</p>${t.note ? `<p>${esc(stop(t.note))}</p>` : ''}${t.taken ? `<p>${esc(stop(t.taken))}</p>` : ''}<p class="bill"><b>${pounds(t.cost)}</b>${n && t.now > 0.5 ? `: ${pounds(t.now)} now, then ${n > 1 ? `${each} for ${few(n)} months` : `${pounds(rest)} within the month`}` : !n ? ', paid at once' : n > 1 ? ` ${over}, ${each}` : ' within the month'}.${cash < t.cost ? ` We have ${pounds(cash)}.` : ''}</p>${t.months ? `<p>${t.begins ? `No builders until ${when(at + t.begins)}. ` : ''}Done ${when(at + t.months)}.</p>` : ''}${this.desk.q?.args.way ? hands(t.needs) : ''}${this.hidden() ? '<button class="go" data-press="frame">See all of it</button>' : ''}</div>`;
+    return `<div class="proposal${t.pending ? ' pending' : ''}"><p>${esc(stop(t.say))}</p>${t.note ? `<p>${esc(stop(t.note))}</p>` : ''}${t.taken ? `<p>${esc(stop(t.taken))}</p>` : ''}<p class="bill"><b>${pounds(t.cost)}</b>${n && t.now > 0.5 ? `: ${pounds(t.now)} now, then ${n > 1 ? `${each} for ${few(n)} months` : `${pounds(rest)} within the month`}` : !n ? ', paid at once' : n > 1 ? ` ${over}, ${each}` : ' within the month'}.${perhaps(t)}${cash < t.cost ? ` We have ${pounds(cash)}.` : ''}</p>${t.months ? `<p>${t.begins ? `${waits(t)} ${when(at + t.begins)}. ` : ''}Done ${when(at + t.months)}.</p>` : ''}${this.desk.q?.args.way ? hands(t.needs) : ''}${this.hidden() ? '<button class="go" data-press="frame">See all of it</button>' : ''}</div>`;
   }
 
   // ---- On the ground ----
@@ -487,6 +488,22 @@ export class Proposals {
     );
   }
 }
+// Whoever reckoned it isn't sure: what it may come to, and whose word that is
+const SURE = 0.05; // out by less than that isn't worth a word
+const perhaps = t => {
+  const { more = 0, by } = t.reckoned ?? {};
+  return more < SURE
+    ? ''
+    : ` <i class="perhaps">Perhaps ${pounds(tidy(t.cost * (1 + more)))}${by ? `, says ${esc(initialled(by))}` : ''}.</i>`;
+};
+const tidy = x => (x > 2000 ? Math.round(x / 50) * 50 : x > 200 ? Math.round(x / 10) * 10 : Math.round(x));
+// Why nobody begins at once. The quote has it in a sentence (works() in sim/acts.mjs)
+const waits = t =>
+  /papers will not be ready/.test(t.why)
+    ? 'The papers are ready in'
+    : /Works has as much in hand/.test(t.why)
+      ? 'Works is full until'
+      : 'No builders until';
 const hands = L => {
   const m = (L || []).filter(n => /^hands|a month$/.test(n.what));
   return m.length

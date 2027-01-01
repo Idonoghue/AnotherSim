@@ -22,7 +22,8 @@ const LEAVES = {
   late: { out: [3.7, 4.8], fall: [9.9, 11.3] },
 };
 // How each kind turns: its colour, from when to when. held: what is left of that colour through the winter on leaves
-// that stay on (hedges, bramble).
+// that stay on (hedges, bramble). most: how far it goes at the most. A creeper covers a whole wall, and turned to the
+// last leaf it looked like red paint: boughs that are still half green, bronze and crimson beside each other don't.
 const TURN = {
   oak: [0x64492e, 9.3, 10.6],
   elm: [0x806a35, 9.1, 10.4],
@@ -36,7 +37,7 @@ const TURN = {
   bramble: [0x563a30, 9, 11, 0.7],
   bracken: [0x60452e, 8.2, 9.4, 1],
   hedge: [0x5a5040, 9, 10.8, 1],
-  creeper: [0x8a2420, 8.4, 9.2],
+  creeper: [0x74302a, 8.4, 10, 0, 0.6],
   wisteria: [0x9c9250, 9.3, 10.2],
   garden: [0x7a6834, 9, 10.2],
   none: [0x6c6a40, 9.5, 11, 0.3],
@@ -207,14 +208,14 @@ export function dressOf(month) {
   show[SORTS.frond] = m < 4.2 ? 0.72 - (0.3 * m) / 4.2 : ramp(m, 4.2, 5) * (1 - 0.28 * ramp(m, 10, 12));
   show[SORTS.cane] = m < 4 ? 0.45 + 0.55 * ramp(m, 2.8, 4) : 1 - 0.55 * ramp(m, 9.6, 11.8);
   const turnTo = new Float32Array(80);
-  for (const [k, [hex, a, b, held = 0]] of Object.entries(TURN)) {
+  for (const [k, [hex, a, b, held = 0, most = 1]] of Object.entries(TURN)) {
     const i = KIN.indexOf(k) * 4,
       w =
         m > 6
           ? ramp(m, a, b) * (held ? 1 : 1)
           : held * (1 - ramp(m, k === 'bracken' ? 4.1 : 3, k === 'bracken' ? 4.5 : 4));
     turnTo.set(srgb(hex), i);
-    turnTo[i + 3] = held && m > 6 ? w * held + (1 - held) * 0 : w;
+    turnTo[i + 3] = most * (held && m > 6 ? w * held + (1 - held) * 0 : w);
   }
   const fresh = ramp(m, 3, 4.2) * (1 - ramp(m, 4.8, 5.7)),
     tired = ramp(m, 6.3, 7.8) * (1 - ramp(m, 8.4, 9.4)),
