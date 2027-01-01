@@ -74,7 +74,8 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
     );
   }
   {
-    // Written down when it goes up, and drawn from what is written
+    // Written down when it goes up, and drawn from what is written. On the first day, before anything is renewed
+    const w = raw;
     const standing = R.buildingsIn(w),
       bare = standing.filter(b => !b.made?.whole.look || b.style);
     ok(
@@ -111,7 +112,8 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
     );
   }
   {
-    const L = Object.values(w.buildings).filter(b => b.gone == null),
+    const w = raw,
+      L = Object.values(w.buildings).filter(b => b.gone == null),
       off = L.filter(b => signNo(b.made.sign?.look) !== signOf(w, b));
     ok(
       `the sign on each of ${L.filter(b => b.made.sign).length} walls, none twice in a street`,

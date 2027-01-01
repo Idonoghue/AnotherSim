@@ -2,13 +2,14 @@
 // takes is on the card of its kit and in the list of signs.
 //   chosen(w, b)        { at, look } for one that goes up now
 //   remember(w, b?)     writes it down for whatever has nothing written, and paints the signs
+//   repaint(w, b)       paints its wall anew, with what is usual by now, or paints it out
 //   row(w, plot, kit)   { style } of the neighbour that it has to match, or {}
 //   kindOf(b)           what is sold in it: a shop is one of the kinds on its card, by its seed
 import { rng } from '../../buildings/core.mjs';
 import { G } from './game.mjs';
-import { dated, made, pick } from './time.mjs';
+import { dated, made, pick, throwOf } from './time.mjs';
 import { fits } from './room.mjs';
-import { neighbour } from '../record.mjs';
+import { alter, neighbour } from '../record.mjs';
 
 const strandOf = kit => G.jobs[G.kits[kit]?.for]?.strand ?? 'building';
 // The first throw a drawing makes is for its style, and the second for what a shop sells. They still make them, so that
@@ -53,6 +54,12 @@ export const row = (w, plot, kit) => {
   return style ? { style } : {};
 };
 
+// Are there signs for it at all?
+let painted = {};
+const signed = kind => {
+  if (painted.of !== G.signs) painted = { of: G.signs, kinds: new Set(Object.values(G.signs).flatMap(e => e.for)) };
+  return painted.kinds.has(kind);
+};
 export function kindOf({ kit, seed }) {
   const kinds = G.kits[kit]?.kinds;
   if (!kinds) return kit;
@@ -62,22 +69,27 @@ export function kindOf({ kit, seed }) {
   for (const k in kinds) if ((left -= kinds[k]) <= 0) return k;
   return Object.keys(kinds).at(-1);
 }
-// What is painted on the wall of a building that has just gone up, or null. Never what somebody in the street has
-// already, and those that have gone still count; an owner's name only while they are here and have an open works. It is
-// asked once: a sign that has been painted stays
-export function signFor(w, b) {
-  const kind = kindOf(b),
-    works = p => !!w.parties?.[p] && Object.values(w.firms || {}).some(f => f.owner === p && f.open),
+// What is painted on a wall today, or null. Never what somebody else in the street has; an owner's name only while they
+// are here and have an open works, and on the wall of a works only its own owner's while it is open. past: for an older
+// save, in which
+// those that have gone had theirs too. throw: another time it may be another
+export function signFor(w, b, { past = false, throw: thrown = rng(b.seed * 13 + 5)() } = {}) {
+  const kind = kindOf(b);
+  if (!signed(kind)) return null; // nobody paints anything on a cottage
+  const works = p => !!w.parties?.[p] && Object.values(w.firms || {}).some(f => f.owner === p && f.open),
+    own = w.firms?.[b.firm],
     can = Object.fromEntries(
-      Object.entries(G.signs).filter(([, e]) => e.for.includes(kind) && (!e.owner || works(e.owner))),
+      Object.entries(G.signs).filter(
+        ([, e]) => e.for.includes(kind) && (!e.owner || (own ? own.open && own.owner === e.owner : works(e.owner))),
+      ),
     );
   if (!Object.keys(can).length) return null;
   const street = w.plots[b.plot]?.on,
     not = new Set();
   for (const q of Object.values(w.buildings))
-    if (q.made?.sign && q !== b && q.place === b.place && (q.kit === 'shop' || q.kit === 'inn'))
+    if (q.made?.sign?.look && q !== b && (past || q.gone == null) && q.place === b.place)
       if (w.plots[q.plot]?.on === street) not.add(q.made.sign.look);
-  return pick(G, w, can, `${kind} ${b.seed}`, { strand: 'building', throw: rng(b.seed * 13 + 5)(), not })?.id ?? null;
+  return pick(G, w, can, `${kind} ${b.seed}`, { strand: 'building', throw: thrown, not })?.id ?? null;
 }
 // Writes it down for every building that has nothing written, and paints the signs: the older house had its wall
 // painted first. Or only for this one, which has just gone up
@@ -92,7 +104,14 @@ export function remember(w, only) {
   // Shops and inns before the works, which have names of their own
   const last = b => (b.kit === 'shop' || b.kit === 'inn' ? 0 : 1);
   for (const b of L.sort((p, q) => last(p) - last(q) || p.built - q.built || (p.id < q.id ? -1 : 1))) {
-    const look = signFor(w, b);
+    const look = signFor(w, b, { past: !only });
     if (look) b.made.sign = { at: when(b), look };
   }
+}
+export function repaint(w, b) {
+  const was = b.made.sign?.look,
+    look = signFor(w, b, { throw: throwOf(w.seed, 'paint', b.id, w.t) });
+  if (!look && !b.made.sign) return; // there never was anything on it
+  b.made = { ...b.made, sign: made(G, w, 'building', look) };
+  if (was !== b.made.sign.look) alter(w, b.id, {}, 'the wall painted anew');
 }

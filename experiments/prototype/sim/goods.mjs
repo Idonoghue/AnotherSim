@@ -34,10 +34,10 @@ const FIELDS = { goods: ['price', 'bought'], trades: ['work', 'hands', 'plant'],
   STRAND = { goods: 'goods', trades: 'works', land: 'goods' };
 const curved = (kind, e) => FIELDS[kind].some(k => typeof e[k] === 'object');
 const blank = () => ({ goods: {}, trades: {}, land: {}, ways: {}, sold: {} });
-let kept = { of: [] };
+let kept = {};
 function registry() {
-  const of = [G.goods, G.trades, G.land];
-  if (of.every((T, i) => T === kept.of[i])) return kept;
+  const { goods, trades, land } = G;
+  if (kept.goods === goods && kept.trades === trades && kept.land === land) return kept;
   if (!allGoods().length) throw Error('There is nothing to play with yet: import packs/base-1904/index.mjs first');
   const sold = allGoods().filter(g => G.goods[g].bought && g !== 'bread'),
     rises = g => curved('goods', G.goods[g]),
@@ -49,7 +49,7 @@ function registry() {
         : curved('land', G.land[way]);
     });
   return (kept = {
-    of,
+    ...{ goods, trades, land },
     moves: new Set(moves),
     basket: sold.filter(g => travels(g) !== 'local'),
     nearby: sold.filter(g => travels(g) === 'local'),

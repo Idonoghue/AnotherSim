@@ -15,6 +15,7 @@ import * as T from '../trade/books.mjs';
 import { flows as web } from '../trade/web.mjs';
 import { raise } from '../raise.mjs';
 import { fits, holds } from '../core/room.mjs';
+import { G } from '../core/game.mjs';
 const args = process.argv.slice(2),
   seed = +(args[0] || 1),
   base = JSON.stringify(args.includes('fake') ? fake(seed) : await load(seed)),
@@ -349,31 +350,53 @@ const run = (w, from, to, act = true, each) => {
     `      ${N.length} lines in ten years, ${N.filter(x => !x.firm && !x.place && !x.building && !x.road && !x.who).length} about Outside`,
   );
 }
-// What everything looks like is written down when it is begun, and stands to the day it goes
+// What everything looks like is written down when it is begun, and changes only where something is made anew
 {
   const w = fresh(),
     was = {},
-    rising = {};
+    rising = {},
+    laid = {};
   let turned = '',
-    other = '';
-  for (let t = 0; t < 60; t++) {
+    other = '',
+    painted = 0;
+  for (let t = 0; t < 120; t++) {
     run(w, t, t + 1);
     for (const b of Object.values(w.buildings)) {
-      const now = JSON.stringify(b.made);
+      const now = JSON.stringify(b.made.whole),
+        sign = b.made.sign;
       if (!was[b.id] && rising[b.plot] && rising[b.plot] !== R.lookOf(b)) other ||= b.id;
-      if ((was[b.id] ??= now) !== now) turned ||= `${b.id}: ${was[b.id]}, then ${now}`;
+      was[b.id] ??= { whole: now, sign };
+      if (was[b.id].whole !== now) turned ||= `${b.id}: ${was[b.id].whole}, then ${now}`;
+      if (was[b.id].sign?.look !== sign?.look) {
+        if (Math.abs(sign.at - (1904 + (t + 2) / 12)) > 0.01) turned ||= `${b.id}: another sign without a new date`;
+        painted++;
+      }
+      was[b.id].sign = sign;
     }
     for (const s of w.econ.sites) if (s.kind === 'building') rising[s.plot] = R.lookOf(s);
+    for (const l of Object.values(w.roads)) if (l.made) (laid[l.id] ??= new Set()).add(l.made.at);
   }
   const L = Object.values(w.buildings),
     bare = L.filter(b => !b.made?.whole.look || !(b.made.whole.at > 0) || b.style),
     added = L.filter(b => b.cost).length;
   ok(
-    `each of ${L.length} buildings says what it looks like, ${added} put up in five years among them`,
+    `each of ${L.length} buildings says what it looks like, ${added} put up in ten years among them`,
     !bare.length && added > 3,
     bare.map(b => b.id).join(', '),
   );
   ok('no house turns into another, and what rises is what will stand there', !turned && !other, turned || other);
+  ok('signs are painted anew, a few a year', painted > 25 && painted < 200, `${painted} in ten years`);
+  const wrong = Object.values(w.firms).filter(f => {
+    const e = G.signs[w.buildings[f.building]?.made.sign?.look];
+    return e?.owner && (e.owner !== f.owner || !f.open);
+  });
+  ok("no works has somebody else's name on it, and none that is shut", !wrong.length, wrong.map(f => f.id).join(', '));
+  const roads = Object.values(w.roads).filter(l => l.mode !== 'rail');
+  ok(
+    'every road is laid anew once or twice in ten years, and with what it was',
+    roads.every(l => laid[l.id]?.size > 0 && laid[l.id].size < 4 && ['gravel', 'dirt', 'setts'].includes(l.surface)),
+    roads.map(l => `${l.id} ${[...(laid[l.id] ?? [])].join(' and ')}`).join(', '),
+  );
 }
 // 5. The browser
 {

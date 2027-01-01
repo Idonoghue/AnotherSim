@@ -86,3 +86,43 @@ export function curves({ head, ok, alike, raw }) {
     }
   }
 }
+
+// A road is laid with what is usual on the day when as much of it has been mended as there is of it: sim/renewal.mjs
+export function relaid({ head, ok, raw, TAR }) {
+  head('Roads laid anew, in a game with tar roads');
+  const undo = use(TAR);
+  try {
+    const play = (years, hold) => {
+      const w = S.start(copy(raw)),
+        // the mod leaves tracks as they are
+        roads = Object.values(w.roads).filter(l => !['rail', 'track'].includes(l.mode)),
+        seen = [];
+      if (hold) T.bend(G, w, 'player', { at: hold, strands: ['streets'] });
+      let wrong = '';
+      for (let i = 0; i < years * 12; i++) {
+        const was = roads.map(l => [l.surface, l.made?.at]);
+        S.month(w);
+        T.tick(G, w);
+        roads.forEach((l, k) => {
+          if (l.surface !== was[k][0] && l.made.at === was[k][1]) wrong ||= `${l.id} turned overnight`;
+          if (l.surface !== was[k][0] && was[k][0] === TARRED) wrong ||= `${l.id} went back`;
+        });
+        if (i % 60 === 59) seen.push(roads.filter(l => l.surface === TARRED).length);
+      }
+      const inTown = Object.values(w.streets).filter(s => s.road && s.surface === TARRED).length;
+      return { seen, wrong, inTown, all: roads.length };
+    };
+    const a = play(35),
+      b = play(20, 1906);
+    ok(
+      'road by road from 1908, each when it is laid anew, and none goes back',
+      !a.wrong && a.seen[0] === 0 && a.seen.at(-1) === a.all && a.seen.every((n, i) => !i || n >= a.seen[i - 1]),
+      a.wrong ||
+        `of ${a.all} roads every five years: ${a.seen.join(', ')}; ${a.inTown} stretches in the towns with them`,
+    );
+    ok('with streets held at 1906 none ever has tar', !b.wrong && b.seen.every(n => !n), b.seen.join(', '));
+  } finally {
+    undo();
+  }
+}
+const TARRED = 'tar-roads:tar';

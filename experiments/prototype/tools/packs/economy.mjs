@@ -52,6 +52,7 @@ const popped = (w, seen) => {
   for (const [kind, now, made] of [
     ['buildings', b => `${b.kit} ${b.seed} ${b.made.whole.look}`, b => `${b.made.whole.at} ${b.gone}`],
     ['streets', s => s.surface, s => `${s.t} ${s.gone} ${s.made?.at}`],
+    ['roads', r => r.surface, r => `${r.mode} ${r.made?.at}`],
   ])
     for (const [id, x] of Object.entries(w[kind])) {
       const is = [now(x), made(x)],

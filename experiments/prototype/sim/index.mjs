@@ -9,6 +9,7 @@ import { chosen, remember, row } from '../core/looks.mjs';
 import { tillage, sideline } from './farms.mjs';
 import { fortunes, pinched, finish, yieldOf, startMoney, promised, temper } from './owners.mjs';
 import { settling } from './settling.mjs';
+import { mended, NEW_KEEPER, renewal } from './renewal.mjs';
 import { OVER, muster, allot, skilled, train } from './builders.mjs';
 import {
   clamp,
@@ -1133,11 +1134,11 @@ export function month(w, opts = {}) {
     wetter = [10, 11, 0, 1, 2].includes(season(t)) ? 1.6 : 0.6;
   for (const l of Object.values(w.roads))
     if (l.mode !== 'rail') {
+      const back = 0.04 * mending * (l.wear || 0);
       l.wear = clamp(
-        (l.wear || 0) +
-          wetter * (0.009 + E.links[l.id].tonnes * 1e-5) * (l.mode === 'metalled' ? 0.4 : 1) -
-          0.04 * mending * (l.wear || 0),
+        (l.wear || 0) + wetter * (0.009 + E.links[l.id].tonnes * 1e-5) * (GAME.surfaces[l.surface]?.wears ?? 1) - back,
       );
+      mended(w, l, back, still);
       if (!still) rutted(w, l, D);
     }
   for (const r of E.relief)
@@ -1187,6 +1188,7 @@ export function month(w, opts = {}) {
     settling(w, C);
     opts.due?.(w);
     copyDebts(w);
+    renewal(w);
   } else {
     for (const f of firms) if (f.open) plan(w, f);
     owners(w, go, X, C, true);
@@ -2103,7 +2105,7 @@ function moving(w, C, D) {
         }
       }
       if (!b.homes || b.people) {
-        R.alter(w, b.id, { shut: false, empty: 0, vac: false }, 'taken by a new keeper');
+        R.alter(w, b.id, { shut: false, empty: 0, vac: false }, NEW_KEEPER);
         delete b.vacated;
         (a.openNow ||= []).push(b.id);
       }

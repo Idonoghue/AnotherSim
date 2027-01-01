@@ -40,7 +40,7 @@ const { answer, tally } = await import('../page/layers/index.mjs');
 const layerNow = (await import('../page/layers/homes.mjs')).default;
 const { TABS } = await import('../page/figures/read.mjs');
 const { flat } = await import('../kits/flat-check.mjs');
-const { curves } = await import('./packs/curves.mjs');
+const { curves, relaid } = await import('./packs/curves.mjs');
 const { inTime } = await import('./packs/in-time.mjs');
 const { forAgents } = await import('./packs/for-agents.mjs');
 
@@ -205,6 +205,7 @@ head('Goods, land, trades');
 }
 
 curves({ head, ok, alike, raw });
+relaid({ head, ok, raw, TAR: load([base, MODS['tar-roads']], { scenario: '1904' }) });
 
 head('Kits: the card');
 {
