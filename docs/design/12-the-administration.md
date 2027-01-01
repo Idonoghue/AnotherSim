@@ -24,6 +24,8 @@ An office holds three things:
 
 > **A department works as well as the weakest of four things: its director, its staff, its records and its reach.**
 
+> **Changed 1 January 2027:** head and staff now answer two different questions, how well and how much or how fast. See [36](36-departments.md#head-and-staff).
+
 Weakest, not average, so there is always one plain answer to "why is Works so slow?"
 
 ## Losing the records

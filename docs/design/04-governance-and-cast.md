@@ -1,5 +1,7 @@
 # 04 Governance and cast
 
+> **Changed 1 January 2027:** the first four departments, what each may do without asking, and who hires are now in [36 Departments](36-departments.md), which counts where the two disagree.
+
 ## Delegation
 
 [Councils](11-voice-and-council.md) are the heart of the game, and the cabinet is its hands. A council can refuse you. A director can only carry out, alter, hide, act first or leave, and [18](18-what-the-stories-show.md) shows the stories that come from that.
