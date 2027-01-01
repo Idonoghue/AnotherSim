@@ -2170,6 +2170,8 @@ const readied = new WeakSet();
 export function ready(w, format) {
   readied.add(w);
   upTo(w, format);
+  // Goods of a mod that is new to this game
+  for (const g of allGoods()) w.econ.world[g] ??= listed(w, g);
   for (const p of bare(w)) for (const k of [...toLet(), 'shop']) homesOn(w, p, k);
 }
 const measured = new WeakMap(); // only a memory: never saved, and forgetting it changes nothing

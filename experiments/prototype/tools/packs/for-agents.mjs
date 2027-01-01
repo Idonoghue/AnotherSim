@@ -6,7 +6,7 @@ import { ADDED } from '../../kits/index.mjs';
 import { load } from '../../core/packs.mjs';
 import * as T from '../../core/time.mjs';
 import { door } from './door.mjs';
-import { pour, styled } from './pour.mjs';
+import { pour } from './pour.mjs';
 import { model, tryKit } from './kits.mjs';
 import { letters, asMod } from './letters.mjs';
 import { broken, play, reckoned } from './economy.mjs';
@@ -46,8 +46,8 @@ export function forAgents({ head, ok, base, MODS, w }) {
       for (const s of ['a name', 'another'])
         try {
           const id = `new:${k}`,
-            { s: m, height } = model(id, 3, ...G.kits[id].size, { style: styled(G, id, s) });
-          if (!(height > 0) || m.n < 50 || !/new:/.test(m.info.name)) off.push(`${k}, ${s}: ${m.info.name}`);
+            { s: m, height } = model(id, 3, ...G.kits[id].size, { style: s });
+          if (!(height > 0) || m.n < 50 || m.info.name !== s) off.push(`${k}, ${s}: ${m.info.name}`);
         } catch (e) {
           off.push(`${k}, ${s}: ${e.message}`);
         }

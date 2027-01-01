@@ -14,6 +14,7 @@
 // none.
 import { hash, nameOf } from './books.mjs';
 import { few, cap } from './facts.mjs';
+import { called } from '../core/game.mjs';
 import { low, name as goodName, many } from './goods.mjs';
 import { sterling, shillings, told, MONTHS } from '../page/words.mjs';
 import { ACRES, tons } from '../page/units.mjs';
@@ -47,7 +48,7 @@ const NOUN = {
 
 // ---- Who and what
 // --------------------------------------------------------------------------------------------------------------
-const noun = f => NOUN[f.way] || f.way,
+const noun = f => NOUN[f.way] || called(f.way),
   isFarm = f => /farms$/.test(f.name) || (f.owner?.endsWith?.('-farms') && f.id === f.owner);
 function works(w, f) {
   // Messrs Tolley's brewery, Broome Colliery, the Tolley printworks, Mr Rudge's foundry, the Cray farms
@@ -55,7 +56,7 @@ function works(w, f) {
   if (isFarm(f)) return 'the ' + f.name;
   const p = w.parties[f.owner];
   if (p?.kind === 'person' && f.name.startsWith(p.name + "'s ")) return 'Mr ' + f.name;
-  if (f.name.endsWith(' ' + f.way)) return 'the ' + f.name;
+  if (f.name.endsWith(' ' + called(f.way))) return 'the ' + f.name;
   return f.owner === US ? `the ${noun(f)} belonging to the Administration` : `Messrs ${f.name}'s ${noun(f)}`;
 }
 const person = (w, id) => {

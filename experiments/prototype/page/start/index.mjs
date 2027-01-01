@@ -1,11 +1,9 @@
 // Getting into a game. The start page lies on the same table as the map: the region's own sheet on the left, the games
 // on the right. ?go=marrable (or ?at=) leaves it out and begins in that place, for tests.
-import { open } from '../../core/save.mjs';
-import * as sim from '../../sim/index.mjs';
 import { mark } from '../../view/index.mjs';
 import { esc, when, num } from '../words.mjs';
 import { link } from './link.mjs';
-import { keep } from './keep.mjs';
+import { begun, keep, opened } from './keep.mjs';
 import { REGIONS } from './regions.mjs';
 import { facts } from './facts.mjs';
 const nap = ms => new Promise(r => setTimeout(r, ms)),
@@ -63,20 +61,17 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     game.first = Object.fromEntries(Object.values(w.plots).map(p => [p.id, String(p.poly[0])]));
     game.baked = new Map(Object.values(w.buildings).map(b => [b.id, mark(b)]));
     game.fresh = () => {
-      const w = JSON.parse(text);
-      sim.start(w);
+      const w = begun(text);
       newborn.add(w);
       return w;
     };
     await nap(30);
     return game.fresh();
   }
-  // The text of a saved game -> its world, ready to go on. An Error says why not
+  // told: what the game says once it is open
   game.open = text => {
-    const { world, format } = open(text);
-    if (Object.entries(game.first).some(([id, at]) => String(world.plots[id]?.poly[0]) !== at))
-      throw Error('it belongs to an older map');
-    sim.ready(world, format);
+    const { world, told } = opened(text, game.first);
+    if (told.length) setTimeout(() => desk.notice(told.map(q => `${q.text}.`).join(' '), 12000), 700);
     return world;
   };
   const whole = () => cam.toMap(5500, 4100, cam.fit());

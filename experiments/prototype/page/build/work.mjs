@@ -1,7 +1,7 @@
 // The draughtsman: plans streets, fits buildings on plots and sketches them, away from the page. He has a copy of the
 // world of his own, and works on a copy of that, so nothing he draws is ever in the real one.
 import { extend } from '../../world/extend.mjs';
-import { raise } from '../../raise.mjs';
+import { join, raise } from '../../raise.mjs';
 import { fits, homesIn } from '../../core/room.mjs';
 import { chosen, remember } from '../../core/looks.mjs';
 import * as R from '../../record.mjs';
@@ -68,6 +68,7 @@ const jobs = {
 };
 if (typeof WorkerGlobalScope !== 'undefined')
   onmessage = async ({ data: q }) => {
+    if (q.more) return join(q.more);
     if (q.job === 'world') {
       world = q.world;
       models.clear();

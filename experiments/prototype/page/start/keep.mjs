@@ -1,9 +1,43 @@
 // The game saves itself: to the server, in a folder apart from the games the player named, and in this browser
 // (IndexedDB) as well, so that it is still there when the server is gone.
 // A few saves go round (rounds.mjs): one for each half year of play, the newest always as it was a moment ago.
-import { write } from '../../core/save.mjs';
+import { G } from '../../core/game.mjs';
+import { open, reopen, write } from '../../core/save.mjs';
+import { play } from '../../kits/index.mjs';
+import { ready, start } from '../../sim/index.mjs';
+import { arrive } from '../../sim/newcomers.mjs';
 import { link } from './link.mjs';
 import { stale, slot } from './rounds.mjs';
+
+// ---- Beginning a game, and opening one
+const mine = { ...G }; // what the player has switched on
+let other = null;
+const playing = game => {
+  other?.();
+  other = game ? play(game) : null;
+};
+// The text of a region as it is on its first day -> its world
+export function begun(text) {
+  playing(null);
+  const w = JSON.parse(text);
+  start(w);
+  return w;
+}
+// The text of a saved game -> { world, told }, ready to go on. told: what the player should know of its mods.
+// first: where each plot of this region begins. An Error says why it can't be opened
+export function opened(text, first) {
+  const save = open(text),
+    w = save.world;
+  if (Object.entries(first).some(([id, at]) => String(w.plots[id]?.poly[0]) !== at))
+    throw Error('it belongs to an older map');
+  const { game, told } = reopen(save, mine);
+  playing(save.packs.length > 1 ? game : null);
+  ready(w, save.format);
+  for (const q of told) if (q.kind === 'new') arrive(w, q.pack);
+  return { world: w, told };
+}
+
+// ---- Saving it
 const mint = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''),
   wish = r =>
     new Promise((yes, no) => {
