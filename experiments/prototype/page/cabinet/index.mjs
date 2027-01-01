@@ -276,6 +276,15 @@ export class Cabinet {
         this.choosing = false;
         this.again();
       },
+      // A gang, and where it could go
+      sending: () => {
+        this.panel = 'send:' + d.gang;
+        this.again();
+      },
+      station: () => {
+        this.act('station', { gang: d.gang, ...JSON.parse(d.to) });
+        this.again();
+      },
       chair: () => this.to('chair:' + d.dept),
       from: () => {
         this.own = d.from === 'own';

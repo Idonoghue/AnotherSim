@@ -13,6 +13,7 @@ import { sees } from './ahead.mjs';
 import { filled } from './chair.mjs';
 import { crew } from './crew.mjs';
 import { abilitiesOf, books, costs, departments, office } from './read.mjs';
+import { worn } from './send.mjs';
 import { mark, short } from './words.mjs';
 
 const head = (t, more = '') => `<h3>${esc(t)}${more}</h3>`,
@@ -128,26 +129,10 @@ function works(desk) {
     J = jobs(w).filter(j => j.ours),
     others = J.filter(j => !j.gangs), // what builders do, and what waits for a gang
     most = 6,
-    roads = Object.values(w.roads)
-      .filter(r => r.mode !== 'rail' && !r.shut && r.gone == null)
-      .map(r => ({ go: `road:${r.id}`, name: `${w.places[r.a].name} to ${w.places[r.b].name}`, wear: r.wear || 0 })),
-    by = {};
-  for (const s of Object.values(w.streets ?? {})) {
-    if (s.gone != null || s.road || s.far) continue;
-    let long = 0;
-    for (let i = 1; i < s.pts.length; i++)
-      long += Math.hypot(s.pts[i][0] - s.pts[i - 1][0], s.pts[i][1] - s.pts[i - 1][1]);
-    const q = (by[s.place] ??= { sum: 0, long: 0 });
-    q.sum += long * (s.wear || 0);
-    q.long += long;
-  }
-  const streets = Object.entries(by).map(([id, q]) => ({
-      ...{ go: `place:${id}`, name: w.places[id].name, wear: q.sum / (q.long || 1) },
-    })),
+    { roads, streets } = worn(w),
     list = (L, most) =>
       L.length
-        ? `<table class="wears">${L.sort((a, b) => b.wear - a.wear)
-            .slice(0, most)
+        ? `<table class="wears">${L.slice(0, most)
             .map(
               q =>
                 `<tr><th scope="row">${lead(q.go, esc(q.name))}</th><td>${bar(1 - q.wear, TONE[state(q.wear)])}</td><td class="word">${state(q.wear)}</td></tr>`,
@@ -178,7 +163,7 @@ function works(desk) {
         : g.sent != null
           ? `Until ${when(g.sent + 12)}`
           : `Since ${when(g.since)}`;
-    return `<tr><td class="men"><canvas data-men="${g.men}" role="img" aria-label="${count(g.men, 'man', 'men')}"></canvas></td><th scope="row">${esc(g.foreman)}</th><td>${lead(go, esc(g.doing))}</td><td class="even">${esc(until)}</td></tr>`;
+    return `<tr><td class="men"><canvas data-men="${g.men}" role="img" aria-label="${count(g.men, 'man', 'men')}"></canvas></td><th scope="row">${esc(g.foreman)}</th><td>${lead(go, esc(g.doing))}</td><td class="even">${esc(until)} <button type="button" class="link" data-cab="sending" data-gang="${esc(g.id)}" aria-label="Send ${esc(g.foreman)}’s gang somewhere">Send</button></td></tr>`;
   }
 }
 

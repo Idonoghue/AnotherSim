@@ -295,6 +295,22 @@ export const test = {
     }
     await open('works');
     ok('and no clerks at Works', !/clerk/i.test(await text('.openfile .account')));
+    // ---- A gang sent somewhere by hand, and left to the head of Works again
+    await press('.gangs5 [data-cab=sending]');
+    ok(
+      'where a gang could go, and what it would mean',
+      /Send .*gang.*Wherever .* wants them.*Road, .*Streets of /.test(await text('.openfile .set5')) &&
+        !/undefined|NaN/.test(await text('.openfile .set5')),
+      await text('.openfile .set5'),
+    );
+    await shot('send');
+    await press('.opts.send [data-to*=place]');
+    const sent = await d.run(() => game.world.econ.gangs.filter(g => g.sent != null).map(g => g.at));
+    ok('sent to the streets of a town', sent.length === 1 && /streets|relief/.test(sent[0].kind), JSON.stringify(sent));
+    ok('and the page says until when', /Until /.test(await text('.gangs5')), await text('.gangs5'));
+    await press('.opts.send .opt');
+    ok('or left to the head again', await d.run(() => game.world.econ.gangs.every(g => g.sent == null)));
+    await press('.opts.send ~ .links [data-cab=decisions]');
     ok(
       'its record: what, when and why',
       /May 1904.*Hard stone.*The carts from Lowmere/.test(await text('.record')),

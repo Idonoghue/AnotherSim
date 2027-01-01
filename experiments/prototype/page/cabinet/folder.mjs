@@ -2,7 +2,9 @@
 // matters (matters.mjs), then how its decisions are made, by groups, with limits, and its directive.
 // Only html. index.mjs hears the presses, draw.mjs fills the canvases, drawer.css and furnish.mjs make the paper.
 //   file(desk, id, o)       the page. o: { panel, limiting, dismissing, choosing }. panel: what stands in place of the
-//                           decisions: 'group:Loans' the acts of one group, 'aim' its directive, 'size' how many people
+//                           decisions: 'group:Loans' the acts of one group, 'aim' its directive, 'size' how many
+//                           people,
+//                           'send:g1' where that gang could go
 //   person(desk, id, o, who)   the personnel file of its head, by itself, or of somebody who could be had
 //   tabs(now)               the tabs of all folders, and the way back to the drawer
 import { count, esc, num, pounds, when } from '../words.mjs';
@@ -10,6 +12,7 @@ import { filled, parting } from './chair.mjs';
 import { crew } from './crew.mjs';
 import { aimOf, choice, corner, directive, standing } from './drawer.mjs';
 import { matters } from './matters.mjs';
+import { send } from './send.mjs';
 import { dossier } from './person.mjs';
 import { costs, departments, office } from './read.mjs';
 import { called, goes, groups, mark, short, sums, told } from './words.mjs';
@@ -108,7 +111,9 @@ export function file(desk, id, o) {
       ? dossier(w, h, id, { short: true, most: dismissing ? 0 : 3, foot, cls: 'head' })
       : `<section class="dossier short head" data-paper="dossier:short.${esc(id)}"><div class="top"><span class="photo nobody"></span><div><h2>No head</h2><p class="typed">Whoever has served there longest acts as head.</p></div></div>${filled() ? `<p class="links"><button type="button" class="link" data-cab="chair" data-dept="${esc(id)}">Choose a head</button></p>` : ''}</section>`,
     pay = costs(w) - costs(w, { [id]: 0 }),
-    right = panel === 'aim' ? aim(w, id, choosing) : panel === 'size' ? size(desk, id) : decisions(desk, id, o);
+    sent = panel.startsWith('send:') ? send(w, panel.slice(5)) : '',
+    right =
+      sent || (panel === 'aim' ? aim(w, id, choosing) : panel === 'size' ? size(desk, id) : decisions(desk, id, o));
   return `<div class="cab openfile" style="height:${Q.H}px;font-size:${px(Q.f)}">${tabs(id)}
     <section class="board5" data-paper="opened:${esc(id)}.${((100 * fold) / Q.w).toFixed(1)}" style="left:${px(Q.x)};top:${px(Q.y)};width:${px(Q.w)};height:${px(Q.h)}"></section>
     <div class="leftside" data-room="${Math.round(Q.h - 1.5 * Q.f)}" style="left:${px(Q.x + 0.95 * Q.f)};top:${px(Q.y + 0.75 * Q.f)};width:${px(lw)}">${who}${record(w, id)}</div>

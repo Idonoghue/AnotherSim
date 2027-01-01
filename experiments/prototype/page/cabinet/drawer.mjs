@@ -37,9 +37,9 @@ export const aimOf = (w, b) =>
     : b.aim === 'keep'
       ? `Save ${w.places[b.place]?.name ?? 'a town'}`
       : (AIMS.find(([k]) => k === b.aim)?.[1] ?? b.aim);
-const TICK = 'M3 10.5L8 17 20 2',
-  box = on =>
-    `<span class="tickbox" aria-hidden="true">${on ? `<svg viewBox="0 0 22 20"><path d="${TICK}"/></svg>` : ''}</span>`;
+const TICK = 'M3 10.5L8 17 20 2';
+export const box = on =>
+  `<span class="tickbox" aria-hidden="true">${on ? `<svg viewBox="0 0 22 20"><path d="${TICK}"/></svg>` : ''}</span>`;
 export function directive(w, { dept, choosing } = {}) {
   const o = dept ? office(w).of[dept] : office(w),
     b = o.brief,
