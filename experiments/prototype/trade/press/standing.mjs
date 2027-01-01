@@ -71,7 +71,7 @@ export const FEATURES = {
   'empty-houses'(c) {
     const P = c.h.places,
       [[p, q]] = by(P, q => q.empty / Math.max(20, q.homes)),
-      full = Object.keys(P).find(k => P[k].empty < 1);
+      full = Object.keys(P).find(c.full);
     if (q.empty < 12 || q.empty / q.homes < 0.1) return;
     return {
       ...{
@@ -91,7 +91,11 @@ export const FEATURES = {
   },
   'full-houses'(c) {
     const [[p, q] = []] = by(
-      Object.fromEntries(Object.entries(c.h.places).filter(([, q]) => q.empty < 1)),
+      Object.fromEntries(
+        Object.keys(c.h.places)
+          .filter(c.full)
+          .map(p => [p, c.h.places[p]]),
+      ),
       q => q.people / q.homes,
     );
     return p && { w: 20, of: p, at: p, ...c.stand(p), place: c.name(p), homes: c.figure(q.homes) };
@@ -331,7 +335,7 @@ export const LETTERS = {
   rates: c =>
     (c.w.econ.rates > c.w.econ.ratesThere + 0.03 || c.told('rates-up', 3)) && { rate: c.rate(c.w.econ.rates) },
   'rates-down': c => c.told('rates-down', 2),
-  full: c => c.where(q => q.empty < 1),
+  full: c => c.where((q, p) => c.full(p)),
   empty: c => c.where(q => q.empty > 15 && q.empty / q.homes > 0.14),
   idle: c => c.where(q => q.idle > 25),
   shut(c) {

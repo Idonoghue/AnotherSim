@@ -213,7 +213,8 @@ const look = (s, m, c) => {
   for (const x of numbers(text))
     if (!known.has(x) && !known.has(String(n(x)))) wrong.number.push(`${where}${x} in "${text}"`);
   for (const [, x] of text.replace(/Sir, \w+/, 'Sir').matchAll(/(?<=[a-z,;] )([A-Z][\w']+)/g))
-    if (!COMMON.has(x) && !F.toLowerCase().includes(x.toLowerCase())) wrong.name.push(`${where}${x} in "${text}"`);
+    if (!COMMON.has(x) && !F.toLowerCase().includes(x.toLowerCase().replace(/'s$/, '')))
+      wrong.name.push(`${where}${x} in "${text}"`);
   if (
     /\{|\}|\[|\]|undefined|NaN|null|  |\.\.|[.,;] ?[.,;]|\ba [aeio]\w+ (?!one)|(?<!-)\bone hands\b/.test(
       text.replace(/ \. /g, ' '),

@@ -264,13 +264,9 @@ function known(w, P, L) {
     the: s => ((q = what(w, s)) => (s.kind === 'road' ? q : q.replace(/^an? /, 'the ')))(),
     lies: s => lies(w, s),
     want: j =>
-      ({
-        money: 'money',
-        bricks: 'bricks',
-        builders: 'builders',
-        gang: 'a gang to do it',
-        papers: 'its papers',
-      })[j.why],
+      ({ money: 'money', bricks: 'bricks', builders: 'builders', gang: 'a gang to do it', papers: 'its papers' })[
+        j.why
+      ],
     // What we printed of when it would be done, and how that has come out. By the line that says it is finished
     kept(e) {
       const q = Object.values(P.promised ?? {}).find(q => (e.road ? q.road === e.road : q.plot === e.plot));
@@ -279,6 +275,11 @@ function known(w, P, L) {
       return late > 1 ? { lateby: spell(late), promised: when(q.by) } : { kept: true, promised: when(q.by) };
     },
     head: d => D?.of[d]?.head?.name,
+    // Not a house to be had. One that was finished this month stands empty until the next, and the books don't say so
+    // yet
+    full: p =>
+      c.h.places[p].empty < 1 &&
+      !Object.values(w.buildings).some(b => b.gone == null && b.place === p && b.homes && !b.people),
     // How it stands with a place: what is empty, who wants hands, and whether anybody is building there
     folk: p => ({
       place: name(p),
@@ -292,7 +293,7 @@ function known(w, P, L) {
         ),
         vacant = Object.keys(c.h.places).find(k => k !== p && c.h.places[k].open > 9);
       return {
-        ...{ empty: q.empty > 9 && spell(q.empty), full: q.empty < 1, vacant: vacant && name(vacant) },
+        ...{ empty: q.empty > 9 && spell(q.empty), full: c.full(p), vacant: vacant && name(vacant) },
         ...{
           building: !homes.length
             ? ''

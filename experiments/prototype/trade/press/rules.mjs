@@ -575,7 +575,7 @@ const RULES = [
 
 // Our own business, which the paper doesn't hear of: it comes as a note from the clerk. And what is nobody's business
 const NOTE =
-    /^No builders have come yet|^Nobody at Works has had time|of ours in .+ mending before|^.+ of our buildings in|^Finance says that the offices|^No firm Outside has any wish|will not come to|is not coming: |^Economic Planning wished|missed a payment to The Administration|^The Administration (missed|lost)|belongs to The Administration|^The bargain with|as we promised/,
+    /^No (builders have come|gang has been free) yet|^Nobody at Works has had time|of ours in .+ mending before|^.+ of our buildings in|^Finance says that the offices|^No firm Outside has any wish|will not come to|is not coming: |^Economic Planning wished|missed a payment to The Administration|^The Administration (missed|lost)|belongs to The Administration|^The bargain with|as we promised/,
   QUIET =
     /missed a payment to|has borrowed £|savings bank will not lend|has put in £|from the sale of shares| ahead: it was|horses and carts of|have built a barn|has built a barn|^(Lenders Outside|The savings bank|.+) lost £[\d,]+ lent to|^The lease on a plot|is no longer mud|have written about ground/;
 

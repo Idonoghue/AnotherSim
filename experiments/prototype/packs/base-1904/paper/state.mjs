@@ -362,7 +362,7 @@ export default {
   'homes-done.tell': [
     [
       'full single',
-      'The keys have been given out at {place}, where {what} {is} finished, and the people who have them did not wait for the paint to dry. There is not a house standing empty there.',
+      'The keys have been given out at {place}, where {what} {is} finished, and the people who have them did not wait for the paint to dry. There was not another to be had there.',
     ],
     [
       'ours',
