@@ -5,6 +5,7 @@
 //                       month is a smaller sheet. -> how many pages there are
 //   front(w, issue, n)  the same, folded small
 import { leads, title } from '../../trade/gazette.mjs';
+import { portrait } from '../portraits/index.mjs';
 import { dated, dateAt, esc, MONTHS, when } from '../words.mjs';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -22,7 +23,7 @@ const story = (w, s, cls) =>
     s,
     `story ${cls} ${s.size}`,
     set(s.head),
-    `${s.bank ? `<p class="bank">${set(s.bank)}</p>` : ''}${s.line ? `<p class="line">${set(s.line)}</p>` : ''}<div class="text">${s.text.map(p => `<p>${set(p)}</p>`).join('')}</div>`,
+    `${s.bank ? `<p class="bank">${set(s.bank)}</p>` : ''}${s.line ? `<p class="line">${set(s.line)}</p>` : ''}${s.person ? `<div class="chart face">${portrait(s.person, 'print')}</div>` : ''}<div class="text">${s.text.map(p => `<p>${set(p)}</p>`).join('')}</div>`,
   );
 // A short line that leads somewhere stands in a paragraph with others
 const inline = (w, e) => {

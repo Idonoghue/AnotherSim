@@ -5,7 +5,7 @@
 //                    look: for a test, told of every piece with the facts it was written from
 //   issues(w)        every issue there is, the oldest first. What is in one:
 //        t, n, day   the month, its number, and [year, month, day] of the first Monday.  size  'great' to 'modest'
-//        lead, pieces   { kind, size, head, bank?, line?, text: [...], and what it is about }
+//        lead, pieces   { kind, size, head, bank?, line?, text: [...], person?: { id, name }, and what it is about }
 //        small       [{ place?, items: [{ text, and what it is about }] }]
 //        works       { rows: [{ what, part, by? | why?, late? }], more }
 //        offices, market, letter?, adverts?, read?      notes?  what only we should know
@@ -716,6 +716,8 @@ function story(w, say, m, size) {
           `${tell} ${(size === 'small' && !m.why && throwOf(w.seed, 'end', m.kind, w.t) < 0.4 && view) || more || view || ''}`,
         ];
   s.text = s.text.map(tidy).filter(Boolean);
+  // A piece about somebody has their picture
+  if (/^head-/.test(m.kind)) s.person = { id: w.econ.press.people[m.name] ?? m.name, name: m.name };
   return Object.assign(s, m.go);
 }
 
@@ -732,6 +734,9 @@ export function press(w, look) {
     say = teller(w, P, F);
   E.printed = E.news.length;
   if (E.history.length < 1) return null;
+  // Whoever sits in the offices, by name: their picture goes by their id, also once they are gone
+  P.people ??= {};
+  for (const d of Object.values(w.departments?.of ?? {})) if (d.head) P.people[d.head.name] = d.head.id;
   const { got, notes } = matters(w, c, P),
     table = publicWorks(w, c, P, got),
     told = (P.told ??= {});

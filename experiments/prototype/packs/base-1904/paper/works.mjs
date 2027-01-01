@@ -26,7 +26,7 @@ export default {
     ['ours', 'The ratepayers owned it. The ratepayers may ask why'],
     'What is to become of the building, and who will have the men?',
     ['last', 'No other works in {place} to take them on'],
-    ['idle', 'About {idle} persons now idle in the place'],
+    ['idle', 'About {idle} were out of work there already'],
     'No buyer spoken of',
   ],
   'shut.tell': [
@@ -62,7 +62,7 @@ export default {
     ['was', 'This paper told its readers in {was} how matters stood there, and was called a croaker for it.'],
     [
       'idle',
-      'There are now about {idle} persons in {place} who want work and have none. The shops will feel it before the week is out.',
+      'About {idle} persons in {place} were without work before this. The shops will feel it before the week is out.',
     ],
     ['last', 'There is not another works in {place}. Those who want a place must walk for it, or take the train.'],
     'The fires are out and the yard is swept. A caretaker has the key.',
@@ -169,7 +169,7 @@ export default {
     ],
   ],
   'off.more': [
-    ['idle', 'That makes about {idle} in {place} who would work if they could.'],
+    ['idle', 'About {idle} in {place} were without work before them.'],
     'It is always said to be for a time. Sometimes it is.',
     ['was', 'Those who remember what stood here in {was} will not be astonished.'],
     'Credit at the shops goes by what is paid on Saturday, and the shops will know who was not.',

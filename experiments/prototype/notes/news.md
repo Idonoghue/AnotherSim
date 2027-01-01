@@ -48,4 +48,5 @@ It is made in the month and not by the page, because it is part of the record: t
 
 - There is no fire and no flood in the base game yet. They will come by wire as soon as an event has `urgent`.
 - An issue is about 2 KB. Twenty years are half a megabyte of a save of four.
+- A piece about somebody at the Offices has their picture (`story.person`, `.newspaper .face`): `portrait(person, 'print')`, until `page/portraits/` has a halftone to ask for. The place for it is in `story()` of `page/news/sheet.mjs`.
 - Names of heads are printed without Mr or Miss: the record doesn't say.
