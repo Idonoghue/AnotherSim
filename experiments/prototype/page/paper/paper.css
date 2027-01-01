@@ -4543,11 +4543,18 @@ body.paper {
 }
 
 /* ---- The sheets on which money is borrowed (page/money/loans.mjs), and the two faces of the chart of money ---- */
+/* It stands over the chart, and comes after it for the keyboard, which reads the chart first */
+.paper .book .page.l {
+  position: relative;
+}
 .paper .book .faces {
+  position: absolute;
+  top: 9px;
+  left: 54px;
   display: flex;
   gap: 0 22px;
   height: 24px;
-  margin: 0 0 0 8px;
+  margin: 0;
   font: italic 16px/24px var(--type);
 }
 .paper .book .faces .choice {
@@ -4561,8 +4568,9 @@ body.paper {
 .paper .book .faces .choice:hover {
   background: rgba(150, 110, 50, 0.16);
 }
-.paper .book .faces + .plate {
+.paper .book .plate:has(~ .faces) {
   height: 306px;
+  margin-top: 36px;
 }
 .paper :is(#side, .ahead) .book .loans td:last-child {
   white-space: nowrap;
