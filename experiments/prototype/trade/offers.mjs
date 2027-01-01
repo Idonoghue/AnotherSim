@@ -81,13 +81,12 @@ export function talk(w, to, firm) {
     ? { ...k, left: TRIES - k.tries, until: k.t + REST }
     : { t: w.t, tries: 0, best: null, terms: null, left: TRIES, until: w.t };
 }
-// Send it. Yes signs it there and then. Returns { ok, answer, bargain?, why?, left }.
-export function send(w, offer) {
+// Can it be sent at all? What they would say to it only sending tells
+function sendable(w, offer) {
   const o = whole(structuredClone(offer)),
     a = able(w, o);
   if (!a.ok) return a;
-  const T = trade(w),
-    k = talk(w, o.to, o.firm),
+  const k = talk(w, o.to, o.firm),
     theirs = same(o, k.terms);
   if (k.left <= 0 && !theirs && !letter(w, o))
     return {
@@ -95,7 +94,15 @@ export function send(w, offer) {
       why: `${nameOf(w, o.to)} will not hear any more about it before ${when(w, k.until - w.t)}.`,
       left: 0,
     };
-  const l = letter(w, o),
+  return { ok: true, o, k, theirs };
+}
+// Send it. Yes signs it there and then. Returns { ok, answer, bargain?, why?, left }.
+export function send(w, offer) {
+  const may = sendable(w, offer);
+  if (!may.ok) return may;
+  const { o, k, theirs } = may,
+    T = trade(w),
+    l = letter(w, o),
     r = reckon(w, o, theirs || l ? {} : k);
   if (r.answer === 'yes' || (l && r.why[0]?.part !== 'cannot')) {
     const m = sign(w, o, r);
@@ -804,10 +811,35 @@ const papers = (o, change) => {
     else o[k] = change[k];
   return o;
 };
+const planning = { dept: 'planning' },
+  none = why => ({ ok: false, why });
 acts({
-  send: { does: (w, { offer }) => send(w, offer) },
-  decline: { does: (w, { letter }) => decline(w, letter) },
-  leave: { does: (w, { bargain }) => leave(w, bargain) },
+  send: {
+    ...planning,
+    quote(w, { offer }) {
+      const { ok, why } = offer?.to ? sendable(w, offer) : none('Say to whom');
+      return { ok, why: why ?? 'It can be sent. What they say to it only they know' };
+    },
+    does: (w, { offer }) => send(w, offer),
+  },
+  decline: {
+    ...planning,
+    quote: (w, { letter }) =>
+      w.trade?.letters.some(l => l.id === letter && l.state === 'open')
+        ? { ok: true, why: 'They are told that we will not' }
+        : none('There is no such letter to answer'),
+    does: (w, { letter }) => decline(w, letter) ?? none('There is no such letter'),
+  },
+  leave: {
+    ...planning,
+    quote(w, { bargain }) {
+      const b = kept(w).find(b => b.id === bargain && b.state === 'running');
+      if (!b) return none('That bargain is over.');
+      const cost = toBreak(w, b);
+      return { ok: true, cost, why: `It would cost us ${say(cost)}, and they would not forget it` };
+    },
+    does: (w, { bargain }) => leave(w, bargain),
+  },
   // { letter }, or a notice by its place in the news or among the cuttings
   read: {
     does(w, { letter, news, cutting }) {

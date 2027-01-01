@@ -3,6 +3,8 @@
 //   node tools/replay.mjs <save> <earlier>   from an earlier save of the same game: for one whose list begins later, or
 //                                            to find out between which two saves it went another way
 //   list                                     what was done, month by month, and nothing played
+// What was given while the month turned, by a department or a mod's step, isn't given again: it has to come about by
+// itself, and is held against the list.
 // Where it differs there is either something that changes the world without going through the door (core/door.mjs), or
 // the save was made by other code than this. It says what differs, and the first month that does. Exit 1 if anything.
 import fs from 'node:fs';
@@ -19,9 +21,9 @@ import { post } from '../trade/offers.mjs';
 import { load } from '../world/make.mjs';
 
 const copy = x => JSON.parse(JSON.stringify(x));
-// save, earlier: as open() gives them. each(w): after every month, for whoever wants to look
-/** @param {any} save @param {any} [earlier] @param {(w: any) => void} [each] */
-export async function replay(save, earlier, each) {
+// save, earlier: as open() gives them. due(w): what the month does with the post, and whoever else decides in it
+/** @param {any} save @param {any} [earlier] @param {(w: any) => void} [due] */
+export async function replay(save, earlier, due = post) {
   const undo = Object.keys(save.lent).length ? play(reopen(save, { ...G }).game) : () => {};
   try {
     const w = earlier ? copy(earlier.world) : copy(await load(save.world.seed)),
@@ -36,16 +38,13 @@ export async function replay(save, earlier, each) {
       begin(w);
     }
     const on = t => {
-      while (w.t < t) {
-        month(w, { due: post });
-        each?.(w);
-      }
+      while (w.t < t) month(w, { due });
     };
-    for (const c of save.commands.slice(skip)) {
+    for (const c of save.commands.slice(skip).filter(c => !c.inside)) {
       on(c.t);
       let why;
       try {
-        const r = act(w, c.act, c.args);
+        const r = act(w, c.act, c.args, c.by);
         why = r?.ok === false ? r.why || 'refused' : null;
       } catch (e) {
         why = e.message;
@@ -53,6 +52,13 @@ export async function replay(save, earlier, each) {
       if (!!why !== !!c.no) odd.push({ ...c, why });
     }
     on(save.world.t);
+    // What came about in the months, in the order in which it did. Only the first that is otherwise says anything
+    const [was, is] = [save.commands.slice(skip), list(w).commands.slice(skip)].map(L => L.filter(c => c.inside)),
+      i = was.findIndex((c, i) => JSON.stringify(c) !== JSON.stringify(is[i]));
+    if (i >= 0 || is.length > was.length) {
+      const c = was[i] ?? is[was.length];
+      odd.push({ ...c, why: was[i] ? 'not decided so again' : 'decided now, and not then' });
+    }
     return { w: copy(w), commands: list(w).commands, odd };
   } finally {
     undo();
@@ -92,7 +98,8 @@ if (path.resolve(process.argv[1] || '') === import.meta.filename) {
       const d = date(w, t);
       return `${'Jan Feb Mar Apr May June July Aug Sept Oct Nov Dec'.split(' ')[d.month]} ${d.year} (month ${t})`;
     };
-  const said = c => `${when(c.t)}: ${c.act} ${JSON.stringify(c.args).slice(0, 160)}${c.no ? '   refused' : ''}`;
+  const said = c =>
+    `${when(c.t)}: ${c.by ? `${c.by}: ` : ''}${c.act} ${JSON.stringify(c.args).slice(0, 160)}${c.no ? '   refused' : ''}`;
   console.log(
     `Seed ${w.seed}, ${when(w.t)}. ${save.commands.length} things done since ${when(save.since)}. Packs: ${save.packs.map(p => `${p.id} ${p.version}`).join(', ') || 'not written down'}`,
   );
@@ -117,7 +124,7 @@ if (path.resolve(process.argv[1] || '') === import.meta.filename) {
     L = parted(w, again);
   console.log(`Played again in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
   for (const c of odd.slice(0, 5))
-    console.log(`  Another answer: ${said(c)}, and now ${c.why ? `refused: ${c.why}` : 'done'}`);
+    console.log(`  Otherwise: ${said(c)}, and now ${c.inside ? c.why : c.why ? `refused: ${c.why}` : 'done'}`);
   const from = since(w, again);
   if (from != null) console.log(`  The books differ from ${when(from)} on`);
   for (const d of L.slice(0, 20))

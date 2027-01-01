@@ -4,11 +4,11 @@
 // evenings. Then it is played again from the seed and the list, in one go.
 import '../fake.mjs';
 import * as R from '../record.mjs';
-import { act, acts, begin, list, quote } from '../core/door.mjs';
+import { act, acts, begin, can, list, quote } from '../core/door.mjs';
 import { open, write } from '../core/save.mjs';
 import { ACTS } from '../sim/acts.mjs';
 import { month, ready, start } from '../sim/index.mjs';
-import { allMoney, pay } from '../sim/money.mjs';
+import { allMoney, pay, unit } from '../sim/money.mjs';
 import { seen, unread } from '../trade/gazette.mjs';
 import { opinion } from '../trade/garside.mjs';
 import * as O from '../trade/offers.mjs';
@@ -137,6 +137,76 @@ const again = async (what, earlier) => {
 };
 await again('played again from the seed it is the same world');
 for (const s of saves) await again(`and from the save of month ${open(s).world.t}`, open(s));
+
+// Somebody who decides while the month turns, as the Administration's departments will: by the world and the seed
+// alone.
+// A replay leaves it to them, and would notice if they came to another decision
+{
+  const clerk = most => w => {
+    const give = (name, args) => act(w, name, args, 'dept:works'),
+      cash = w.parties.administration.cash;
+    if (w.t % 6 === 2) give('spend', { roads: Math.min(most, Math.round(cash / 200)) });
+    const l = Object.values(w.roads).find(l => quote(w, 'road', { road: l.id, mode: 'road' }).ok);
+    if (l && w.t % 12 === 7) give('road', { road: l.id, mode: 'road' });
+    if (w.t % 24 === 9) give('stopWork', { site: 'nowhere' });
+    const o = O.letters(w).find(l => l.t < w.t);
+    if (o) act(w, unit(w, w.t, 'clerk', o.id) < 0.5 ? 'decline' : 'leave', { letter: o.id }, 'dept:planning');
+  };
+  const due = most => w => {
+      O.post(w);
+      clerk(most)(w);
+    },
+    v = start(JSON.parse(JSON.stringify(await load(seed))));
+  begin(v);
+  for (let t = 0; t < 40; t++) {
+    if (t === 5) act(v, 'rates', { rate: 0.4 });
+    if (t === 20) act(v, 'borrow', { amount: 1500, months: 120 });
+    month(v, { due: due(90) });
+  }
+  const s = open(write(v)),
+    inside = s.commands.filter(c => c.inside),
+    a = await replay(s, undefined, due(90));
+  ok(
+    'what was decided while the month turned is not given again, and comes about by itself',
+    inside.length > 8 &&
+      inside.every(c => /^dept:/.test(c.by)) &&
+      inside.some(c => c.no) &&
+      s.commands.filter(c => !c.by).length === 2 &&
+      !parted(s.world, a.w).length &&
+      !a.odd.length &&
+      JSON.stringify(a.commands) === JSON.stringify(s.commands),
+    show(parted(s.world, a.w)) || `${inside.length} things given by two departments, 2 by the player`,
+  );
+  const b = await replay(s, undefined, due(70)),
+    [q] = b.odd;
+  ok(
+    'and if they decide otherwise the replay says where',
+    !!q && q.act === 'spend',
+    q && `month ${q.t}, ${q.by}: ${q.act}, ${q.why}`,
+  );
+  let why = '';
+  try {
+    month(v, { due: w => act(w, 'rates', { rate: 0.1 }) });
+  } catch (e) {
+    why = e.message;
+  }
+  ok('nobody gives a command in the month without a name', /who gives this command/.test(why));
+  const of = can(),
+    none = of.filter(a => !a.dept).map(a => a.name);
+  ok(
+    "every act is some department's matter, but for the papers and the packs",
+    none.every(k => ['read', 'desk', 'draft', 'packs', 'gift'].includes(k)) && of.length - none.length === 24,
+    ['finance', 'planning', 'works']
+      .map(
+        d =>
+          `${d}: ${of
+            .filter(a => a.dept === d)
+            .map(a => a.name)
+            .join(' ')}`,
+      )
+      .join('; '),
+  );
+}
 
 // Whoever goes round the door is found
 {

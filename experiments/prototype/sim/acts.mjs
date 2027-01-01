@@ -972,9 +972,15 @@ export const build = act('build'),
   stopWork = act('stopWork'),
   goOn = act('goOn'),
   putFirst = act('putFirst');
-// The page, a test and a replay go through the door
-acts(
-  Object.fromEntries(
-    ACTS.map(k => [k, { quote: (w, args) => quote(w, k, args), does: (w, args) => carryOut(w, k, args) }]),
-  ),
-);
+// Whose matter it is. The page, a test, a department and a replay all go through the door
+const DEPT = {
+  finance: ['borrow', 'repay', 'rates', 'dues'],
+  planning: ['build', 'layOut', 'buyLand', 'offerLand', 'lend', 'give', 'buyWorks', 'reopen', 'closeWorks', 'relief'],
+  works: ['spend', 'road', 'mend', 'demolish', 'stopWork', 'goOn', 'putFirst'],
+};
+for (const [dept, L] of Object.entries(DEPT))
+  acts(
+    Object.fromEntries(
+      L.map(k => [k, { dept, quote: (w, args) => quote(w, k, args), does: (w, args) => carryOut(w, k, args) }]),
+    ),
+  );
