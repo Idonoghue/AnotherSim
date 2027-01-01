@@ -10,9 +10,10 @@
 // An act nobody has told us about, from a mod or a new one of a department's, goes by its own name: say(act, entry)
 // gives it better words.
 import { can, quote } from '../../core/door.mjs';
-import { departments, nameOf, unit } from './read.mjs';
+import { departments, nameOf } from './read.mjs';
 import { num, pounds, count, kitName, firmName, buildingName, shillings, sterling, US } from '../words.mjs';
 import { title } from '../build/hand.mjs';
+import { many } from './crew.mjs';
 
 const firm = (w, a) => (w.firms[a.firm] ? firmName(w.firms[a.firm]) : 'a works'),
   placeOf = (w, a) =>
@@ -28,7 +29,7 @@ const firm = (w, a) => (w.firms[a.firm] ? firmName(w.firms[a.firm]) : 'a works')
   },
   work = (w, a) => {
     const s = w.econ.sites.find(s => s.id === a.site);
-    return s ? title(s).toLowerCase() : 'work';
+    return s ? title(s).toLowerCase() : 'a job finished since';
   },
   whom = (w, a) => {
     const l = w.trade?.letters.find(l => l.id === a.letter),
@@ -44,38 +45,45 @@ const SAY = {
   repay: ['Loans', 'Repay', 'Repay', 'Repaid', (w, a) => (a.amount ? pounds(a.amount) : 'a loan'), '£'],
   rates: ['Rates and dues', 'Rates', 'Set the rates at', 'Set the rates at', (w, a) => shillings(a.rate)],
   dues: ['Rates and dues', 'Market dues', 'Market dues at', 'Market dues at', (w, a) => sterling(a.due)],
-  project: ['Projects', 'Projects', '', '', (w, a) => project(w, a), '£'],
-  build: ['Building', 'Build', 'Build', 'Began', (w, a) => A(a.way ? works(a.way) : kitName(a.kit)), '£'],
-  layOut: ['Building', 'Streets', 'Lay out', 'Laid out', (w, a) => `streets for ${num(a.homes ?? 12)} homes`, '£'],
+  project: ['Large projects', 'Large projects', '', '', (w, a) => project(w, a), '£'],
+  build: ['Homes and buildings', 'Build', 'Build', 'Began', (w, a) => A(a.way ? works(a.way) : kitName(a.kit)), '£'],
+  layOut: [
+    'Homes and buildings',
+    'Streets',
+    'Lay out',
+    'Laid out',
+    (w, a) => `streets for ${num(a.homes ?? 12)} homes`,
+    '£',
+  ],
   buyLand: ['Land', 'Buy land', 'Buy', 'Bought', (w, a) => ground(w, a), '£'],
   offerLand: ['Land', 'Offer land', '', '', (w, a) => (a.held ? 'Keep a plot' : 'Offer a plot for sale')],
-  lend: ['Works', 'Lend', 'Lend', 'Lent', (w, a) => `${firm(w, a)} ${pounds(a.amount)}`, '£'],
-  give: ['Works', 'Give', 'Give', 'Gave', (w, a) => `${a.firm ? firm(w, a) : 'help of'} ${pounds(a.amount)}`, '£'],
-  buyWorks: ['Works', 'Buy works', 'Buy', 'Bought', firm, '£'],
-  reopen: ['Works', 'Reopen', 'Reopen', 'Reopened', firm, '£'],
-  closeWorks: ['Works', 'Close', 'Close', 'Closed', firm],
+  lend: ['Firms here', 'Lend', 'Lend', 'Lent', (w, a) => `${firm(w, a)} ${pounds(a.amount)}`, '£'],
+  give: ['Firms here', 'Give', 'Give', 'Gave', (w, a) => `${a.firm ? firm(w, a) : 'help of'} ${pounds(a.amount)}`, '£'],
+  buyWorks: ['Firms here', 'Buy a works', 'Buy', 'Bought', firm, '£'],
+  reopen: ['Firms here', 'Reopen works', 'Reopen', 'Reopened', firm, '£'],
+  closeWorks: ['Firms here', 'Close works', 'Close', 'Closed', firm],
   relief: [
-    'Relief',
+    'Relief work',
     'Relief work',
     '',
     '',
     (w, a) => `Relief work for ${count(a.hands ?? 1, 'person', 'people')}`,
     '£',
   ],
-  send: ['Letters', 'Answer', 'Write to', 'Wrote to', whom],
-  decline: ['Letters', 'Decline', 'Decline', 'Declined', (w, a) => `the letter from ${whom(w, a)}`],
-  leave: ['Letters', 'Break a bargain', 'Break with', 'Broke with', whom],
-  invite: ['Firms', 'Invite', 'Invite', 'Invited', (w, a) => A(works(a.way))],
-  admit: ['Firms', 'Make terms', 'Terms to', 'Made terms to', (w, a) => caller(w, a)],
-  turnAway: ['Firms', 'Turn away', 'Turn away', 'Turned away', (w, a) => caller(w, a)],
+  send: ['Owners’ letters', 'Answer', 'Write to', 'Wrote to', whom],
+  decline: ['Owners’ letters', 'Decline', 'Decline', 'Declined', (w, a) => `the letter from ${whom(w, a)}`],
+  leave: ['Owners’ letters', 'Break a bargain', 'Break with', 'Broke with', whom],
+  invite: ['New firms', 'Invite', 'Invite', 'Invited', (w, a) => A(works(a.way))],
+  admit: ['New firms', 'Make terms', 'Terms to', 'Made terms to', (w, a) => caller(w, a)],
+  turnAway: ['New firms', 'Turn away', 'Turn away', 'Turned away', (w, a) => caller(w, a)],
   spend: ['Roads', 'Upkeep', '', '', (w, a) => `${pounds(a.roads)} a month on roads`],
   road: [
     ...['Roads', 'Better roads', '', ''],
     (w, a) => `${a.mode === 'road' ? 'Gravel' : 'Hard stone'}, ${ends(w, a)}`,
     '£',
   ],
-  mend: ['Buildings', 'Mend', 'Mend', 'Mended', (w, a) => house(w, a), '£'],
-  demolish: ['Buildings', 'Pull down', 'Pull down', 'Pulled down', (w, a) => house(w, a), '£'],
+  mend: ['Mending', 'Mend', 'Mend', 'Mended', (w, a) => house(w, a), '£'],
+  demolish: ['Mending', 'Pull down', 'Pull down', 'Pulled down', (w, a) => house(w, a), '£'],
   stopWork: ['Order of work', 'Stop', 'Stop', 'Stopped', work],
   goOn: ['Order of work', 'Go on', 'Go on with', 'Went on with', work],
   putFirst: ['Order of work', 'Put first', 'Put first:', 'Put first:', work],
@@ -83,13 +91,13 @@ const SAY = {
   renegotiate: ['Loans', 'New terms', 'Settle a loan anew', 'Settled a loan anew', () => ''],
   relay: ['Roads', 'Lay afresh', 'Lay afresh the road,', 'Laid afresh the road,', ends, '£'],
   giveUp: ['Order of work', 'Give up', 'Give up', 'Gave up', work],
-  posts: ['Staff', 'Staff', '', '', (w, a) => heads(a.want)],
+  posts: ['Number of people', 'Number of people', '', '', (w, a) => heads(a.want)],
   station: ['Gangs', 'Where they go', 'Send', 'Sent', (w, a) => gang(w, a)],
-  appoint: ['Heads', 'Appoint', '', '', (w, a) => `${person(w, a) ?? 'A head'} for ${dept(a.dept)}`],
-  dismiss: ['Heads', 'Dismiss', 'Dismiss the head of', 'Dismissed the head of', (w, a) => dept(a.dept)],
+  appoint: ['Choosing heads', 'Appoint', '', '', (w, a) => `${person(w, a) ?? 'A head'} for ${dept(a.dept)}`],
+  dismiss: ['Choosing heads', 'Dismiss', 'Dismiss the head of', 'Dismissed the head of', (w, a) => dept(a.dept)],
   size: [
-    ...['Staff', 'Staff', '', ''],
-    (w, a) => `${a.want == null ? 'Staff' : count(a.want, unit(a.dept, 1))} for ${dept(a.dept)}`,
+    ...['Number of people', 'Number of people', '', ''],
+    (w, a) => `${a.want == null ? 'People' : many(a.dept, a.want)} for ${dept(a.dept)}`,
   ],
 };
 // 'Ernest Eversley's gang to Marrable'
@@ -103,7 +111,7 @@ const caller = (w, a) => w.econ.callers?.find(c => c.id === a.caller)?.name ?? '
   dept = id => departments()[id]?.name ?? id,
   heads = want =>
     Object.entries(want ?? {})
-      .map(([id, n], i) => `${i && !departments()[id]?.gangs ? num(n) : count(n, unit(id, 1))} for ${dept(id)}`)
+      .map(([id, n]) => `${many(id, n)} for ${dept(id)}`)
       .join(', '),
   // Their name is in the record once they sit here, and until then the Chief of Staff's office knows it
   person = (w, a) =>

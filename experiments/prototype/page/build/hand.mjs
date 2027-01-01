@@ -7,7 +7,7 @@ import { inHand, tally } from '../../sim/builders.mjs';
 import { nameOf } from '../../sim/money.mjs';
 import { esc, num, pounds, count, when, kitName, US } from '../words.mjs';
 const cap = s => s[0].toUpperCase() + s.slice(1),
-  WHAT = { streets: 'New streets', road: 'Road', mend: 'Repairs', grow: 'Extension' };
+  WHAT = { streets: 'New streets', road: 'Road', mend: 'Repairs', grow: 'Extension', down: 'Pulling down' };
 export const title = s =>
     WHAT[s.kind] ||
     (HOUSES.has(s.kit) && !s.name && !s.own

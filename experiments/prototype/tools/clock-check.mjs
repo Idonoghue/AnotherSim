@@ -199,8 +199,8 @@ head('Time in the running game');
 }
 {
   // The streets of the towns, in the base game and with two mods that bring something newer. Each change of a surface
-  // is
-  // written down, with how much of the street had been mended by the month before
+  // is written down, with how much of the street had been mended by the month before, and how worn it was. A gang puts
+  // right much at once, but never more than is wrong: a street that changes before both come to the whole is too soon
   const streets = (w, n, each) => {
     const went = [],
       laid = {};
@@ -211,7 +211,7 @@ head('Time in the running game');
       for (const s of Object.values(w.streets)) {
         const was = laid[s.id];
         if (was && was.surface !== s.surface && isOurs(w, s)) went.push({ ...was, t: w.t, to: s.surface });
-        laid[s.id] = { id: s.id, surface: s.surface, mended: s.mended };
+        laid[s.id] = { id: s.id, surface: s.surface, mended: s.mended, wear: s.wear };
       }
     });
     return { w, went, paid };
@@ -237,7 +237,7 @@ head('Time in the running game');
       most = Math.max(...month0.map(t => month0.filter(x => x >= t && x < t + 12).length));
     ok(
       'with newer surfaces some go over to them, each when it is worn, and most setts of 1904 still lie there after 25 years',
-      q.went.length > 20 && q.went.every(s => s.mended > 0.8) && most < 20 && setts > 20 && !faults(q.w).length,
+      q.went.length > 20 && q.went.every(s => s.mended + s.wear >= 1) && most < 20 && setts > 20 && !faults(q.w).length,
       `${q.went.length} stretches, at most ${most} in a year, the first in month ${month0[0]}; ${setts} of setts are left`,
     );
     ok('and the Administration has paid for tar and cement', q.paid > 100, `£${Math.round(q.paid)}`);

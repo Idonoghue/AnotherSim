@@ -50,6 +50,7 @@ export const TESTS = [
   ['works-office', 'sums', 60, ['sim/departments/works-check.mjs'], []],
   ['finance', 'sums', 15, ['sim/departments/finance-check.mjs'], []],
   ['staff', 'sums', 60, ['sim/departments/staff-check.mjs'], []],
+  ['traits', 'sums', 5, ['sim/departments/traits-check.mjs'], []],
   ['trade', 'sums', 12, ['trade/check.mjs'], []],
   ['join', 'sums', 5, ['life/check-join.mjs'], []],
   ['flat', 'sums', 12, ['kits/flat-check.mjs'], []],

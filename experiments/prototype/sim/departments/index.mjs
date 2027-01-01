@@ -257,6 +257,7 @@ acts({
       do() {
         if (brief) o.brief = brief;
         else delete o.brief;
+        o.briefed = w.t;
       },
     };
   }),

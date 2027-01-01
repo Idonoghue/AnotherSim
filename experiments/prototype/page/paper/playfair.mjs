@@ -813,9 +813,11 @@ export function outlook(o, dpr = 1) {
     t1 = Math.max(now.t, ahead.at(-1)?.t ?? 0),
     all = [...past.map(q => q.v), ...ahead.flatMap(q => [q.lo, q.hi]), ...said.flatMap(q => [q.lo, q.hi])],
     low = Math.min(0, ...all),
-    step = nice((Math.max(...all) - low) / 4.2),
+    // Under a heading of its own it needs no title, nor the room for one (title: null)
+    plain = !o.title,
+    step = nice((Math.max(...all) - low) / (plain ? 2.6 : 4.2)),
     lo = Math.floor(low / step) * step,
-    hi = Math.ceil((Math.max(...all) + (Math.max(...all) - lo) * 0.5) / step) * step,
+    hi = Math.ceil((Math.max(...all) + (Math.max(...all) - lo) * (plain ? 0.08 : 0.5)) / step) * step,
     [L, R, T, B] = [13, w - 62, 13, h - 31],
     X = t => L + ((R - L) * (t - t0)) / Math.max(1, t1 - t0),
     Y = v => B - ((B - T) * (v - lo)) / (hi - lo),
@@ -974,6 +976,7 @@ export function outlook(o, dpr = 1) {
     free = u + 14 + wide;
   }
   // The title, where the sheet is emptiest
+  if (plain && ahead.length && R - X(now.t) > 90) set('Forecast', 15, X(now.t) + 9, T + 17, { style: 'italic' });
   const cw = Math.min(230, (R - L) * 0.5),
     ch = 78,
     tops = [...past.map(q => [X(q.t), Y(q.v)]), ...ahead.map(q => [X(q.t), Y(q.hi)])],
@@ -985,13 +988,15 @@ export function outlook(o, dpr = 1) {
     if (k > best) [best, cx] = [k, u];
   }
   const cy = T + Math.max(5, Math.min(14, (clear(cx) - ch) / 2));
-  cartouche(x, cx, cy, cw, ch, r, o.paper || '#f0e6cd');
-  const [t1_, t2_] = o.title;
-  set(t1_, 20, cx + cw / 2, cy + 39, { mid: true, style: '700' });
-  x.font = '12.5px "Petit Formal"';
-  set(t2_, 12.5, cx + cw / 2, cy + 57, {
-    ...{ mid: true, face: '"Petit Formal"', fit: Math.min(x.measureText(t2_).width, cw * 0.76) },
-  });
+  if (!plain) {
+    cartouche(x, cx, cy, cw, ch, r, o.paper || '#f0e6cd');
+    const [t1_, t2_] = o.title;
+    set(t1_, 20, cx + cw / 2, cy + 39, { mid: true, style: '700' });
+    x.font = '12.5px "Petit Formal"';
+    set(t2_, 12.5, cx + cw / 2, cy + 57, {
+      ...{ mid: true, face: '"Petit Formal"', fit: Math.min(x.measureText(t2_).width, cw * 0.76) },
+    });
+  }
   for (let v = lo; v <= hi + 0.01; v += step) set(o.money(v), 14.5, R + 8, Math.max(T + 9, Y(v) + 4.5));
   free = -99;
   for (const [t, y] of years) {
