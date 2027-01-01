@@ -4,9 +4,11 @@
 // The shader sets the letters and knows no words: view/town.mjs puts letterRows() into the free end of its place table,
 // texts first and then the letters.
 import { rng } from '../../buildings/core.mjs';
+import { BOARD } from '../../buildings/facing.mjs';
 import { cos, hypot, pow, sin } from '../core/sums.mjs';
 import { starts } from '../core/time.mjs';
 const S = (kind, text, owner) => ({ kind, lines: text.split(' / '), owner });
+const WORKS = ['brewery', 'foundry', 'mill', 'pit', 'kiln'];
 export const SIGNS = [
   S('inn', "TOLLEY'S / ALES", 'tolley'),
   S('inn', "TOLLEY'S / FINE ALES / & STOUT", 'tolley'),
@@ -46,8 +48,7 @@ export const SIGNS = [
   S('general', 'CROCKERY / & GLASS'),
   S('general', 'CORN / & SEEDS'),
   S('general', 'BROOME / COLLIERY / HOUSE COAL', 'broome'),
-  // The works' own, from number 38 on: the shader keeps these fresher, so whatever is added goes before them, and the
-  // 69 in marked() in ../../buildings/facing.mjs goes up by as many.
+  // The works' own, which the shader keeps fresher
   S('brewery', 'TOLLEY / BREWER', 'tolley'),
   S('foundry', 'OCKENDEN / IRONFOUNDER', 'ockenden'),
   S('mill', 'PALLISTER / LINEN MILL', 'pallister'),
@@ -70,9 +71,21 @@ const nameOf = ({ kind, lines }) =>
 export const ENTRIES = Object.fromEntries(
   SIGNS.map(q => [nameOf(q), { for: [q.kind], lines: q.lines, ...(q.owner ? { owner: q.owner } : {}) }]),
 );
-const NUMBER = new Map(SIGNS.map((q, i) => [nameOf(q), i]));
+// The signs that are played with, the base game's first: a sign's number is its place here. hang(signs) is told by
+// kits/index.mjs what the registry has; what there is no room for stays a bare wall
+let HUNG = SIGNS,
+  NUMBER = new Map(SIGNS.map((q, i) => [nameOf(q), i]));
+export function hang(signs) {
+  const more = Object.entries(signs).filter(([id]) => id.includes(':'));
+  HUNG = [
+    ...SIGNS.map(q => ({ ...q, ...(signs[nameOf(q)] ? { lines: signs[nameOf(q)].lines } : {}) })),
+    ...more.map(([, e]) => ({ kind: e.for.find(k => WORKS.includes(k)) ?? e.for[0], lines: e.lines })),
+  ].slice(0, BOARD.most);
+  NUMBER = new Map([...SIGNS.map(nameOf), ...more.map(q => q[0])].slice(0, BOARD.most).map((id, i) => [id, i]));
+}
 // The number of the sign that a building has, or -1
 export const signNo = look => NUMBER.get(look) ?? -1;
+export const linesOf = n => HUNG[n]?.lines;
 // Which ends of a shop or inn a neighbour stands against, as sides of the kit (1 right, 3 left): nobody can read a sign
 // there. A neighbour who came later doesn't count, so that no sign moves from one wall to another. f: from fits() in
 // raise.mjs.
@@ -114,8 +127,7 @@ export const anySign = (kind, roll) => {
 export const LETTERS = " ABCDEFGHIJKLMNOPRSTUVWY&'QXZ",
   COLS = 8,
   ROWS = 11,
-  ACROSS = 0.74,
-  TEXTS = 147; // TEXTS: rows for the words, three to a sign. ACROSS: a letter's width for its height
+  ACROSS = 0.74; // a letter's width for its height
 const arc = (x, y, rx, ry, a, b, n = 10) =>
   Array.from({ length: n + 1 }, (_, i) => {
     const t = ((a + ((b - a) * i) / n) * Math.PI) / 180;
@@ -357,22 +369,21 @@ const off = (x, y, [a, b], [c, d]) => {
     t = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1)));
   return hypot(x - a - u * t, y - b - v * t);
 };
-// Three rows of four numbers for each sign: twelve letters to a line, four in a number, then how many there are; the
-// first line also says how many lines. After TEXTS rows the letters, COLS x ROWS each, four spots in a row.
+// Six times four numbers for each sign, two to a line: sixteen letters, four in a number, and then how many there are,
+// how many lines the sign has, and whether it is a works' own. After room for BOARD.most signs the letters, COLS x ROWS
+// each, four spots in four numbers.
 export function letterRows() {
   const cell = (COLS * ROWS) / 4,
+    TEXTS = BOARD.most * 6,
     out = new Float32Array((TEXTS + (LETTERS.length - 1) * cell) * 4);
-  if (SIGNS.length * 3 > TEXTS) throw Error('more signs than there is room for');
-  SIGNS.forEach((q, i) =>
-    q.lines.forEach((t, k) => {
-      const o = (i * 3 + k) * 4;
-      if (t.length > 12) throw Error('too long for a line: ' + t);
-      [...t].forEach((c, j) => {
-        const n = LETTERS.indexOf(c);
-        if (n < 0) throw Error('no letter ' + c);
-        out[o + (j >> 2)] += n * pow(32, j & 3);
+  HUNG.forEach((q, i) =>
+    q.lines.slice(0, 3).forEach((t, k) => {
+      const o = (i * 6 + k * 2) * 4,
+        line = [...t.toUpperCase()].slice(0, BOARD.long);
+      line.forEach((c, j) => {
+        out[o + (j >> 2)] += Math.max(0, LETTERS.indexOf(c)) * pow(32, j & 3);
       });
-      out[o + 3] = t.length + (k ? 0 : 32 * q.lines.length);
+      out.set([line.length, q.lines.length, WORKS.includes(q.kind) ? 1 : 0], o + 4);
     }),
   );
   [...LETTERS].slice(1).forEach((c, n) => {

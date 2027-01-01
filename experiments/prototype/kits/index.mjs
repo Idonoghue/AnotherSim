@@ -8,6 +8,8 @@ import { styleFor } from '../core/looks.mjs';
 import { ADD as homes } from './homes.mjs';
 import { ADD as works } from './works.mjs';
 import { ADD as land } from './land.mjs';
+import { paveWith } from './land-ground.mjs';
+import { hang } from './signs.mjs';
 import '../packs/base-1904/index.mjs';
 export const ADDED = {};
 for (const [from, set] of Object.entries({ homes, works, land }))
@@ -97,7 +99,16 @@ function dressed(game, id, own) {
 }
 /** @param {any} game @param {(from: string, numbers?: any) => any} [own] */
 export function play(game, own) {
-  const back = [use(game)];
+  // Undone from the last to the first: when the registries are as they were, what is made of them is made again
+  const back = [
+    () => {
+      paveWith(G);
+      hang(G.signs);
+    },
+    use(game),
+  ];
+  paveWith(game);
+  hang(game.signs);
   const put = (T, k, v) => {
     const was = T[k];
     T[k] = v;

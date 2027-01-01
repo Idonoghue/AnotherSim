@@ -49,10 +49,10 @@ So step 4 can't end with an empty list on these contracts alone.
 
 The registries of surfaces, materials, signs and lamps feed tables that the shaders have. No branch was added. So a mod can bring another colour, size or mixture of what is there, and not more:
 
-- **Surfaces.** The length of the table is written as the number 11 in `../buildings/ground-gl.mjs`, for three tables. It has to come from the registry before a twelfth can be drawn: step 3 does that, so mods may write theirs now. The number of a surface has four bits, so sixteen is the end, and fourteen for a footway. Tracks and verges are known by their numbers, 9 and 10. There are three kerbs.
+- **Surfaces.** The ground's shader takes its table from the registry (`paveWith()` in `kits/land-ground.mjs`). The number of a surface has four bits, so sixteen is the end, and fifteen for a footway; the base game has eleven. What doesn't fit any more looks like gravel. Tracks and verges are known by their numbers, 9 and 10. There are three kerbs.
 - **Patterns.** Nothing but the fourteen there are (`node tools/mod.mjs list fields surfaces`). Asphalt with white lines, tramlines and joints in concrete would be new ones.
 - **Materials.** 39 kinds with colours and settings. Pantiles, pebbledash and curtain walls would be new ones. A house's walls and roof are numbers of its style and not entries, so a roof can't be renewed by itself yet.
-- **Signs.** 49 at most, and the base game has 48 of them; three lines of twelve letters, one alphabet, painted. The table of letters has to grow before mods' signs can be drawn. Enamel, neon and hoardings would be new.
+- **Signs.** 96, of which the base game has 48; three lines of sixteen letters, one alphabet (`LETTERS` in `kits/signs.mjs`), painted. Enamel, neon and hoardings would be new.
 - **Lamps.** One kind for the whole region, compiled into the shader of `view/night.mjs`. Gas and electric light side by side need a table there.
 
 ## Step 3 has to bring
@@ -61,9 +61,9 @@ In order of weight. After each stands who needed it: a mod in `mods/`, or this w
 
 1. **Done: the look of every building, written down** (`building.made`) when work on it begins, and for old saves when they are opened. And one way of choosing (`core/time.mjs`) for style, sign, surface, the landlords' house and what joins a row. *For time.*
 2. **Done: numbers as curves that move while a game runs**: prices, work, hands, crops, what people buy (`sim/goods.mjs`). A works keeps the numbers of the year its machines were made. *saddler; skelder-1930.*
-3. **Done: saves that lend everything a world names** (`core/save.mjs`, and `tools/lending-check.mjs` tries it on seven mods). What a mod says in `words/` isn't lent: its owner writes like anybody, and a good goes by its id. A surface and a sign of a mod are kept and go on being chosen, and the picture has to learn to read them from the registry before it can show them (5). *concrete, great-break.*
+3. **Done: saves that lend everything a world names** (`core/save.mjs`, and `tools/lending-check.mjs` tries it on seven mods). What a mod says in `words/` isn't lent: its owner writes like anybody, and a good goes by its id. *concrete, great-break.*
 4. **For step 4: what the trial hands to a step and an event, from the running game**: `month.places` and `month.ways`, `world.mods`, `game.told()`, and the lists of `game.buildings()` that are kept. The trial does all of it now. *saddler, no-railway, vicar.*
-5. **The table of surfaces in the ground shader as long as the registry**, sixteen at most. *concrete, tar-roads.*
+5. **Done: the tables of surfaces and signs as long as the registry**, sixteen and ninety-six at most. *concrete, tar-roads, saddler.*
 6. **A layer's `street` handed on as `road`.** One line: today's page finds a street under that name and paints it, as the layer Roads does. *carts.*
 7. **Done: whose name an id is.** `nameOf()` asks for an owner before it takes a colon for an account, and a good or a trade without words of its own is called by the last part of its name. *cider.*
 8. **Done: the sums that are the same everywhere** (`core/sums.mjs`), and one golden record for every machine. Still to come, with mods in the running game: `mend()` before their code is loaded, for they write `Math.exp`.

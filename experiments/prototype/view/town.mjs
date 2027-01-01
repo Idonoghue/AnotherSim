@@ -24,12 +24,13 @@ import { distantBuildings, headOf, thin, REG_STEP } from './distant.mjs';
 import { lookOf, mark as markOf } from '../record.mjs';
 import { hire } from '../core/game.mjs';
 import { letterRows } from '../kits/signs.mjs';
-// LAND: the material number that marks a pixel of ground. TABLE: rows for where things stand, 1020 to a row
+// LAND: the material number that marks a pixel of ground. TABLE: rows for where things stand, 1020 to a row, and after
+// them for the letters of the signs
 export const LAND = 0xffffff,
   TILE = 32,
   CELL = 64,
   MOST = 65535,
-  TABLE = 65;
+  TABLE = 66;
 
 // Does a box show in part of a projection? rect: x0, y0, x1, y1, where the whole is -1 to 1.
 export const meets = ({ lo, hi }, M, r) => {

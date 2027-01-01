@@ -4,6 +4,7 @@
 //   B. bakeVolume: store sky light in a small 3D grid per building. live() draws the real triangles every frame.
 import { SHADE, TYPES, SKYTINT, SQUEEZE, SCORCH } from './glsl.mjs';
 import { GROUND, GW } from './ground-gl.mjs';
+import { SV, SW } from './shade.mjs';
 import { dot } from './camera.mjs';
 const V = '#version 300 es\nprecision highp float; precision highp int;\n',
   F =
@@ -345,7 +346,7 @@ export class Gpu {
     const gl = this.gl;
     gl.useProgram(p);
     let unit = 0;
-    U = { BLK: this.blk, GND: this.gnd, ...U };
+    U = { BLK: this.blk, GND: this.gnd, SV, SW, ...U };
     for (const [k, { l, t }] of p.uniforms) {
       const v = U[k];
       if (v === undefined) throw new Error('uniform ' + k);

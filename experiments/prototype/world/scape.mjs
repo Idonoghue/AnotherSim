@@ -5,6 +5,7 @@
 import * as G from './region.mjs';
 import { landOf, yardStrips } from './level.mjs';
 import { netOf } from './lay.mjs';
+import { G as GAME } from '../core/game.mjs';
 import { raise } from '../raise.mjs';
 import { fits } from '../core/room.mjs';
 import { date } from '../record.mjs';
@@ -57,23 +58,16 @@ const boxOf = P => {
   }
   return [a, b, c, d];
 };
-// How a street of the record looks. The record has its surface and wear; the footway and kerb follow from them.
-const WALKS = {
-  setts: ['flags', 'stone'],
-  brick: ['flags', 'stone'],
-  cobbles: ['flags', 'stone'],
-  cinder: ['brick', 'stone'],
-  gravel: ['gravel', 'none'],
-  dirt: ['earth', 'none'],
+// How a street of the record looks. The record has its surface and wear; the footway and kerb follow from them, by the
+// entry of the surface.
+const walkOf = id => {
+  const { footway = 'gravel', kerb = 'none' } = GAME.surfaces[id] ?? {};
+  return { pave: footway, kerb };
 };
 export const lookOf = s => ({
   surface: s.surface,
   wear: s.wear ?? 0.3,
-  ...(s.pave
-    ? { pave: s.pave, kerb: 'none' }
-    : s.walk
-      ? { pave: (WALKS[s.surface] || WALKS.gravel)[0], kerb: (WALKS[s.surface] || WALKS.gravel)[1] }
-      : { pave: undefined, kerb: 'none' }),
+  ...(s.pave ? { pave: s.pave, kerb: 'none' } : s.walk ? walkOf(s.surface) : { pave: undefined, kerb: 'none' }),
 });
 // What the bare part of a plot is, before the kit lays its own yard. Never 'beds' or 'allotment': they paint rows over
 // the whole plot, under house, path and yard. The kits dig their own gardens. The baker counts such cells (stats.rows)

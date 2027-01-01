@@ -449,8 +449,38 @@ export const STREETS = Object.keys(STREET),
 export const RANK = STREETS.map(
   n => ({ setts: 9, brick: 8, cobbles: 7, flags: 6, planks: 5, gravel: 4, cinder: 3, dirt: 2, earth: 1 })[n] || 0,
 );
-const ROW = Object.values(STREET),
-  KERB = [null, srgb(0xa09a8e), srgb(0x66553f)],
+const ROW = Object.values(STREET);
+// The same rows for the shader of the ground: colour and material, and [how it ranks where two cross, how deep it
+// ruts].
+// Sixteen is the end, for a surface has four bits in the code of a street. kits/land-ground.mjs puts other rows there
+// when it is played with mods: pave([{ id, type, c, rut, rank }]), the base game's first
+export const MOST = 16,
+  SV = new Float32Array(MOST * 4),
+  SW = new Float32Array(MOST * 2);
+let numbered = () => 0;
+const fill = () => {
+  SV.fill(0);
+  SW.fill(0);
+  ROW.forEach((m, i) => {
+    SV.set([...m.c.map(x => +x.toFixed(6)), numbered(m.type)], i * 4);
+    SW.set([RANK[i], +(m.rut || 0).toFixed(2)], i * 2);
+  });
+};
+export function pave(rows) {
+  for (const L of [STREETS, RANK, ROW]) L.length = 0;
+  for (const { id, rank = 0, ...m } of rows.slice(0, MOST)) {
+    STREETS.push(id);
+    RANK.push(rank);
+    ROW.push(m);
+  }
+  fill();
+}
+// kind(type): the number that a material has in the shader of the ground (ground-gl.mjs)
+export function numbering(kind) {
+  numbered = kind;
+  fill();
+}
+const KERB = [null, srgb(0xa09a8e), srgb(0x66553f)],
   hash2 = (x, y, k) => {
     let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(k + 7, 1274126177);
     h = Math.imul(h ^ (h >>> 13), 1103515245);

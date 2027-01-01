@@ -4,10 +4,11 @@
 import { COVER } from './relief.mjs';
 import { TYPES } from './glsl.mjs';
 import { CLIMATES } from './biome.mjs';
-import { srgb, STREET, FIELD, LAID, RANK } from './shade.mjs';
+import { srgb, numbering, FIELD, LAID } from './shade.mjs';
 import { hypot } from '../prototype/core/sums.mjs';
-const T = n => TYPES.indexOf(n),
-  v3 = hex =>
+const T = n => TYPES.indexOf(n);
+numbering(t => LAID[t] ?? T(t));
+const v3 = hex =>
     `vec3(${srgb(hex)
       .map(v => v.toFixed(6))
       .join(', ')})`,
@@ -149,16 +150,10 @@ vec3 groundMat(int T, vec3 c, float age, vec3 p, vec3 n) {
   if (!grass && T != 9) { vec2 q = wall ? vec2(u * 2.6, p.z * .11) : vec2(p.x * 1.7, p.y * .25); float st = noise(q.x, q.y, wall ? nx ? 8. : 3. : 17.); if (wall) { st *= noise(u * .5 + 9., p.z * .06, 1.); k *= 1. - sat((st - .3 + age * .22) * 3.) * .8 * age; k *= 1. - .5 * age * exp(-max(0., z) / 1.4); } else { k *= 1. - age * .62 * sat((f2 - .4) * 4.); k *= 1. - age * .3 * sat((st - .55) * 4.); } }
   return min(c * k, .95);
 }
-// Streets, yards and fields of about 1900: period(), trodden() (here hooves()), fieldAt() (here farm()) and crop() in shade.mjs, line for line. ST: colour and material of each street surface; SR: how deep it ruts.
-const vec4 ST[11] = vec4[11](${Object.values(STREET)
-  .map(m => `vec4(${m.c.map(x => x.toFixed(6)).join(', ')}, ${LAID[m.type] ?? T(m.type)}.)`)
-  .join(
-    ', ',
-  )}); const float RK[11] = float[11](${RANK.map(r => r + '.').join(', ')}), SR[11] = float[11](${Object.values(STREET)
-  .map(m => (m.rut || 0).toFixed(2))
-  .join(', ')});
+// Streets, yards and fields of about 1900: period(), trodden() (here hooves()), fieldAt() (here farm()) and crop() in shade.mjs, line for line. SV: colour and material of each street surface; SW: how it ranks where two cross, and how deep it ruts. Filled by pave() in shade.mjs.
+uniform vec4 SV[16]; uniform vec2 SW[16];
 void hooves(inout vec3 A, inout float refl, int i, float u, float v, float hw, float wear, float to, vec2 p, float rag, int kerb, float end) {
-  float R = SR[i], away = sat(to / 5.); bool narrow = hw < 1.3; vec4 N; for (int q = 0; q < 3; q++) { vec3 z = q == 0 ? vec3(v * .09, hw, 76.) : q == 1 ? vec3(u * .8, v * .3, 78.) : vec3(p * 1.6, 79.); N[q] = noise(z.x, z.y, z.z); }
+  float R = SW[i].y, away = sat(to / 5.); bool narrow = hw < 1.3; vec4 N; for (int q = 0; q < 3; q++) { vec3 z = q == 0 ? vec3(v * .09, hw, 76.) : q == 1 ? vec3(u * .8, v * .3, 78.) : vec3(p * 1.6, 79.); N[q] = noise(z.x, z.y, z.z); }
   float n1 = N[1], n2 = N[2], sway = (N[0] - .5) * (narrow ? .25 : 1.1) * sat(end / 12.), d = abs(hw > 2.6 ? abs(u + sway) - hw * .42 : u + sway), edge = hw - abs(u), mk = i == 9 ? 1. : narrow ? 0. : away, rut = sat(1.25 - abs(d - (narrow ? .55 : .74)) / (R > 0. ? .24 : .4)) * mk * (.45 + .8 * n1), hoof = sat(1.3 - d / .5) * mk, k = 1., pool = 0.; vec3 turf = MEADOW * (.6 + .7 * n2);
   if (R > 0.) { k -= rut * R * (.2 + .3 * wear); k += R * .22 * sat(1. - abs(d - 1.12) / .16) * mk * wear; k += hoof * R * (.1 + .5 * (n2 - .5)); pool = sat((n1 + .3 * rut * R + .12 * n2 - (1.1 - .26 * wear)) * 7.) * sat(edge * 2.) * sat(end); A = mix(A, vec3(.085, .066, .046), sat((n1 + .3 * rut * R - .74 + .3 * wear) * 3.) * .45 * R);
     if (i == 9) A = mix(A, turf, sat((max(.3 - d, abs(u) - .86) + rag * .25) * 5. + .5) * (1. - .5 * wear)); }
@@ -214,13 +209,13 @@ vec3 groundAt(vec3 P3, out vec3 n, out float refl) {
   int mT = -1; vec3 mC = vec3(0.), mN = vec3(0., 0., 1.), lc = ${v3(0xa8a29a)}; vec3 mQ = vec3(-1e9); vec2 mP = p; float mA = .2, pre = 1., la = 0., post = 1.; bool wild = false;
   float C = 1e9, W = 1e9, P = 1e9, cl_ = 0., ct = 0., wl = 0., wt = 0., pt = 0., pl = 0.; vec2 wo = vec2(0.); int ci = -1, wi = -1, pi = -1; ivec2 g = ivec2(floor((p - GX.xy) / GX.z)); bool on = g.x >= 0 && g.y >= 0 && g.x < GI[32] && g.y < GI[33]; int cell = g.y * GI[32] + g.x; float ragg = 9.;
   if (on) { int a = gu(GI[27] + cell), b = gu(GI[27] + cell + 1); for (int q = a; q < b; q++) { int s = gu(GI[28] + q) * 14; vec2 s0 = vec2(SG(s), SG(s + 1)), d = vec2(SG(s + 2), SG(s + 3)) - s0; float L = length(d), t = clamp(dot(p - s0, d) / (L * L), 0., 1.); vec2 v = p - s0 - d * t; float r = length(v), sd = d.x * v.y - d.y * v.x > 0. ? r : -r, hw = SG(s + 4), al = SG(s + 7) + t * L;
-    if (SG(s + 6) >= 3.5) { if (r - hw < P) { P = r - hw; pi = s; pt = al; pl = sd; } continue; } float D = r - hw; if (D < 0. && SG(s + 11) > 15.5) { if (ragg > 8.) ragg = (h2(floor(x * 9.), floor(y * 9.), 61) - .5) * .5 + (noise(x * .8, y * .8, 62.) - .5) * .9; float a = dot(p - s0, d) / L; D = .2 * D - 20. * RK[int(SG(s + 11) + .5) & 15] - 2. * (5. - SG(s + 6)) - (abs(a - t * L) < .4 + .5 * ragg ? 1000. : 0.); } if (D < C) { C = D; ci = s; ct = al; cl_ = sd; } float w = r - hw - SG(s + 5); if (w < W) { W = w; wi = s; wt = al; wl = sd; wo = v / max(r, 1e-6); } } }
+    if (SG(s + 6) >= 3.5) { if (r - hw < P) { P = r - hw; pi = s; pt = al; pl = sd; } continue; } float D = r - hw; if (D < 0. && SG(s + 11) > 15.5) { if (ragg > 8.) ragg = (h2(floor(x * 9.), floor(y * 9.), 61) - .5) * .5 + (noise(x * .8, y * .8, 62.) - .5) * .9; float a = dot(p - s0, d) / L; D = .2 * D - 20. * SW[int(SG(s + 11) + .5) & 15].x - 2. * (5. - SG(s + 6)) - (abs(a - t * L) < .4 + .5 * ragg ? 1000. : 0.); } if (D < C) { C = D; ci = s; ct = al; cl_ = sd; } float w = r - hw - SG(s + 5); if (w < W) { W = w; wi = s; wt = al; wl = sd; wo = v / max(r, 1e-6); } } }
   for (int i = 0; i < 10; i++) { if (C < 0. && i != 4) { O[i] = 0.; continue; } vec4 q = OQ[i]; O[i] = noise(x * q.x + q.z, y * q.y + (i == 9 ? P3.z : 0.), q.w); }
   float fine = h2(floor(x * 9.), floor(y * 9.), 61) - .5, rag = fine * .5 + (O[0] - .5) * .9; if (C >= 0. && W < 0. && W > -.6 && W + rag * .55 > 0. && !HARD(uses(p + wo * (.7 - W)))) W = .01;
   int zn = 0; float bd = 1e9; bool stp = pi >= 0 && SG(pi + 6) < 4.5; int lq = C < 0. ? ci : W < 0. ? wi : pi >= 0 && P + rag * (stp ? .3 : 1.) < 0. ? pi : -1, lk = lq < 0 ? -1 : int(SG(lq + 11) + .5) - 16;
   vec2 lay = vec2(0.); if (lk >= 0) { vec2 a = vec2(SG(lq), SG(lq + 1)), d = normalize(vec2(SG(lq + 2), SG(lq + 3)) - a), e = p - a; lay = vec2(d.x * e.y - d.y * e.x, SG(lq + 7) + dot(d, e)); }
   if (W >= 0. && C >= 0. && wi >= 0 && SG(wi + 11) > 15.5 && ((int(SG(wi + 11) + .5) - 16) >> 4 & 15) == 11) W = max(W, C); // a verge runs into the field beyond without a worn rim
-  bool sod = false; if (lk >= 0) { int foot = ((lk >> 4) & 15) - 1, i = C < 0. || W >= 0. ? lk & 15 : foot < 0 ? lk & 15 : foot; vec4 m = ST[i]; int t = int(m.w + .5); sod = C >= 0. && W < 0. && i == 10; if (sod) WANT(${T('soil')}, MEADOW, .1, p) else WANT(t, m.rgb, C < 0. || W >= 0. ? .2 : .35, t > 20 && t < 26 ? lay : p) }
+  bool sod = false; if (lk >= 0) { int foot = ((lk >> 4) & 15) - 1, i = C < 0. || W >= 0. ? lk & 15 : foot < 0 ? lk & 15 : foot; vec4 m = SV[i]; int t = int(m.w + .5); sod = C >= 0. && W < 0. && i == 10; if (sod) WANT(${T('soil')}, MEADOW, .1, p) else WANT(t, m.rgb, C < 0. || W >= 0. ? .2 : .35, t > 20 && t < 26 ? lay : p) }
   else if (C < 0.) { int surf = int(SG(ci + 11) + .5), cls = int(SG(ci + 6) + .5), so = GI[19] + int(SG(ci + 13) + .5) * 2, s0 = GI[20] + int(gf(so)) * 3, sn = int(gf(so + 1)), strip = -1; float d = abs(cl_), j0 = SG(ci + 9), j1 = SG(ci + 10), tot = SG(ci + 8), walk = SG(ci + 5), to = min(ct - j0, tot - ct - j1), sa = 0., sb = 0.; bool mid = false; for (int q = 0; q < sn; q++) { int kd = int(gf(s0 + q * 3) + .5); float a = gf(s0 + q * 3 + 1), b = gf(s0 + q * 3 + 2); if (cl_ >= a && cl_ < b) { strip = kd; sa = a; sb = b; } if (q > 0 && kd == 0 && int(gf(s0 + q * 3 - 3) + .5) == 0 && abs(cl_ - a) < .12) mid = true; }
     if (strip == 3 && to > 3.) { if (d > 1.45) WANT(${T('walk')}, ${v3(0xa89c9c)}, .4, vec2(cl_, ct)) else WANT(${T('grass')}, ${v3(0x48663a)}, .2, p) }
     else if (surf == 2) { if (C > -.7 && sat((C + .7) / .7 + (O[4] - .5) * 1.4) > fine + .5) WANT(${T('grass')}, ${v3(0x46603a)}, .2, p) else { WANT(${T('dirt')}, ${v3(0x8f8068)}, .2, p) if (abs(d - .8) < .35) pre = .86; } }
@@ -268,7 +263,7 @@ vec3 groundAt(vec3 P3, out vec3 n, out float refl) {
   if (!wild && zn == 4 && mT == ${T('grass')}) cover = vec4(.1 + .16 * sat((fbm(x * .045 + 30., y * .045, 71.) - .45) * 6.), 0., 0., .6 * fbm(x * .15, y * .15, 73.) + .15 * fbm(x * .7, y * .7, 74.)) * sat(min(C, min(W, P)) - .1);
 #endif
 #ifdef REGION
-  if (lk >= 0) sortOf = sod ? 1 : (C < 0. || W >= 0.) && SR[lk & 15] > 0. ? 7 : 0; else if (!wild && zn == 4) sortOf = 5;
+  if (lk >= 0) sortOf = sod ? 1 : (C < 0. || W >= 0.) && SW[lk & 15].y > 0. ? 7 : 0; else if (!wild && zn == 4) sortOf = 5;
   else if (wild && k != 0) sortOf = part == 2 ? 1 : k == 10 || k == 19 ? 5 : k == 16 ? 2 : k == 13 || k == 15 || k == 11 ? 6 : 0;
 #endif
   if (!wild || part == 1) return A;
