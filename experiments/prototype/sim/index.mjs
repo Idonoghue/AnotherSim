@@ -55,6 +55,7 @@ import { marketDay } from './market.mjs';
 import { G as GAME } from '../core/game.mjs';
 import { within } from '../core/door.mjs';
 import { choose } from '../core/time.mjs';
+import { decideAll, opened } from './departments/index.mjs';
 import { exp, log, pow } from '../core/sums.mjs';
 export { pay, flows, account, accounts, allMoney, lend, news, nameOf, owed, free };
 export * from './goods.mjs';
@@ -1260,6 +1261,8 @@ function turn(w, opts = {}) {
   });
   if (!still) forSheet(w); // read by page/figures/ alone
   w.t++;
+  // Last of all, so that they stand where the player does: the month is over and its figures are there
+  if (!still) decideAll(w);
   return w;
 }
 
@@ -2183,6 +2186,7 @@ export function ready(w, format) {
   // Goods of a mod that is new to this game
   for (const g of allGoods()) w.econ.world[g] ??= listed(w, g);
   for (const p of bare(w)) for (const k of [...toLet(), 'shop']) homesOn(w, p, k);
+  opened(w);
 }
 const measured = new WeakMap(); // only a memory: never saved, and forgetting it changes nothing
 export function homesOn(w, p, kit) {

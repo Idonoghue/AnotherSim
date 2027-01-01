@@ -7,6 +7,8 @@
 //   acts(entries)    what can be done: { name: { does(w, args), quote?(w, args), dept? } }
 //   can()            all there is: [{ name, dept? }]
 //   list(w)          all that was done: { since, commands }
+//   after(f)         f(w, command, result) once a command has been done. Not when it was refused
+//   carry(w, name, args)     one act carries out another: a proposal that is signed. The list has only the first
 //   begin(w, { since, commands })                 a saved game goes on with its list
 //   within(w, f)     the month turns while f runs
 // by: who gave it, 'dept:finance' or the id of a mod. Left out: the player.
@@ -40,6 +42,9 @@ const known = name => {
   return ACTS[name];
 };
 export const quote = (w, name, args) => known(name).quote(w, args ?? {});
+export const carry = (w, name, args) => known(name).does(w, plain(args));
+const HEAR = [];
+export const after = f => void HEAR.push(f);
 const turning = new WeakSet();
 export function within(w, f) {
   turning.add(w);
@@ -63,6 +68,7 @@ export function act(w, name, args, by) {
   try {
     const r = e.does(w, plain(c.args));
     ok = r?.ok !== false;
+    if (ok) for (const f of HEAR) f(w, c, r);
     return r;
   } finally {
     if (!ok) c.no = true;

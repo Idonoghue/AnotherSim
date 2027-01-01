@@ -7,6 +7,7 @@ import { open, reopen, write } from '../../core/save.mjs';
 import { play } from '../../kits/index.mjs';
 import { ready, start } from '../../sim/index.mjs';
 import '../../sim/newcomers.mjs'; // what can be done when packs come and go
+import '../../sim/departments/all.mjs';
 import { link } from './link.mjs';
 import { stale, slot } from './rounds.mjs';
 

@@ -5,6 +5,7 @@
 //   department(id, entry)       enters one. sim/departments/all.mjs loads them
 //   departments()               all there are: { id: entry }, in the order in which they decide
 //   decideAll(w)                at the end of a month, each of them once. Called by month() in sim/index.mjs
+//   opened(w)                   a game is begun or opened: ready() in sim/index.mjs
 //   office(w)                   w.departments, made if it isn't there: the first day, and older games
 //   handed(w, id)               what a department is handed (Me). For rules and the page too: me.able and me.strength
 //                               are the terms on which anything is done, whoever decides it
@@ -52,6 +53,9 @@ export function office(w) {
     }
   return D;
 }
+
+// A game is begun or opened: everybody is in their place before anybody looks. Without departments nothing is written
+export const opened = w => void (Object.keys(ALL).length && office(w));
 
 // ---- Whose matter it is, and how it is left to them
 const keys = ['road', 'field', 'firm', 'building', 'site', 'loan', 'letter', 'bargain', 'plot', 'dept', 'place'];
