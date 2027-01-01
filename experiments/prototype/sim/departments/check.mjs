@@ -68,14 +68,6 @@ ok('and may come again after it', w.departments.proposals.length === 1);
 wants = () => null;
 on(w, 3);
 ok('unsigned, it lapses', !w.departments.proposals.length);
-wants = () => borrow();
-on(w);
-p = w.departments.proposals[0];
-ok('brought again, it says when it lapsed', p?.again < p?.t, `${p?.again}, now ${p?.t}`);
-act(w, 'refuse', { id: p.id });
-ok('and that is forgotten once it is answered', !Object.keys(w.departments.lapsed).length);
-act(w, 'handBack', { key: p.key });
-wants = () => null;
 
 wants = () => borrow(700);
 act(w, 'leaveTo', { dept: 'finance', act: 'borrow', set: { set: 'run', upTo: 500 } });
@@ -95,6 +87,25 @@ ok('a key says what it is about', keyOf('road', { road: 'cray-gant', mode: 'meta
 act(w, 'size', { dept: 'finance', want: 3 });
 ok('a size stays fixed', w.departments.of.finance.fixed && w.departments.of.finance.want === 3);
 ok('a wrong setting is refused', act(w, 'leaveTo', { dept: 'finance', set: 'perhaps' }).ok === false);
+
+// What lapsed is known for it when it comes again. In a game of its own, and only the papers of this trial count
+{
+  const v = fresh(),
+    mine = () => v.departments.proposals.find(p => p.dept === 'trial');
+  wants = () => borrow();
+  on(v);
+  const first = mine();
+  on(v, 3);
+  const second = mine();
+  ok(
+    'what comes again says when it lapsed',
+    first.again == null && second.id !== first.id && second.again >= first.until,
+    `until ${first.until}, again in ${second.t}`,
+  );
+  act(v, 'refuse', { id: second.id });
+  ok('and that is forgotten once it is answered', !Object.keys(v.departments.lapsed).includes('borrow borrow'));
+  wants = () => null;
+}
 
 // How a head sees things
 const me = handed(w, 'finance'),
