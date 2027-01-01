@@ -919,7 +919,7 @@ body.paper {
 }
 .book .plate {
   margin: 0 0 4px -4px;
-  height: 330px;
+  height: calc(330px - var(--less, 0px));
   cursor: crosshair;
 }
 .paper .lying .plate:focus-visible {
@@ -1922,8 +1922,14 @@ body.paper {
 .paper #wire:has(#notice[hidden]) {
   display: none;
 }
+/* Over the cash book it lies at the head, where nothing can be pressed: the foot is full of what can */
+.paper:has(#side.lying:not([hidden]) .book) #wire {
+  bottom: auto;
+  top: 20px;
+}
 .paper #notice {
   position: static;
+  width: auto;
   max-width: none;
   padding: 13px 26px 12px 20px;
   background: none;
@@ -2091,6 +2097,20 @@ body.paper {
 }
 .paper .book .dos .do {
   margin: 0 0 0 26px;
+}
+.paper .book .stand .do {
+  display: inline-block;
+  margin: 0 0 0 34px;
+  padding: 0 1px;
+  font-size: 15px;
+  line-height: 18px;
+}
+.paper .book .order .who .qty {
+  margin-top: 9px;
+}
+/* The scale of a limit opens at the foot of the sheet, which then lies higher on the page */
+.paper .book .order:has(.who .qty) {
+  margin-top: -286px;
 }
 .paper .book .loans .do {
   display: inline-block;
@@ -4569,7 +4589,7 @@ body.paper {
   background: rgba(150, 110, 50, 0.16);
 }
 .paper .book .plate:has(~ .faces) {
-  height: 306px;
+  height: calc(306px - var(--less, 0px));
   margin-top: 36px;
 }
 .paper :is(#side, .ahead) .book .loans td:last-child {

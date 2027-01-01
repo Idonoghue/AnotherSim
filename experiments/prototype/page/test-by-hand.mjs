@@ -143,6 +143,64 @@ export const test = {
     );
     await d.run(() => game.desk.close());
 
+    // ---- A full month in the cash book: whatever can be pressed can be reached
+    const covered = () =>
+      d.run(() => {
+        const edge = document.querySelector('#rail').getBoundingClientRect().top;
+        return [...document.querySelectorAll('.book button, .book input')]
+          .filter(b => {
+            const r = b.getBoundingClientRect(),
+              e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+            // The sheet that is asked on lies over the chart's own switch, and is meant to
+            return r.width && !b.closest('.faces') && (r.bottom > edge || !(b.contains(e) || e?.contains(b)));
+          })
+          .map(b => b.getAttribute('aria-label') || b.textContent.trim() || b.dataset.field);
+      });
+    const flows = await d.run(() => {
+      const E = game.world.econ,
+        was = JSON.stringify([E.flows, E.loans]),
+        l = E.loans.find(l => l.to === 'administration');
+      for (let i = 0; i < 9; i++) {
+        E.flows[`administration>outside>matter ${i}`] = 20 + i * 7;
+        E.flows[`outside>administration>gain ${i}`] = 15 + i * 5;
+        if (i < 5) E.loans.push({ ...l, id: 'x' + i, left: 900, each: 5 });
+      }
+      game.desk.changed(true);
+      game.desk.open('money');
+      return was;
+    });
+    await calm();
+    const T = await d.run(() => {
+      const n = s => +s.replace(/[^\d]/g, ''),
+        L = [...document.querySelectorAll('.page.r table')].slice(0, 2);
+      return L.map(t => {
+        const R = [...t.querySelectorAll('tr')].map(r => [r.cells[0].textContent, n(r.cells[1].textContent), r.title]);
+        return { sum: R.slice(0, -1).reduce((s, r) => s + r[1], 0), total: R.at(-1)[1], other: R.at(-2) };
+      });
+    });
+    ok(
+      'the smallest entries stand together as Other, and the sums are the same',
+      T.every(q => Math.abs(q.sum - q.total) <= 4) && T.some(q => q.other[0] === 'Other' && /£/.test(q.other[2])),
+      JSON.stringify(T),
+    );
+    ok(
+      'a full month and eight loans: nothing that can be pressed is covered',
+      !(await covered()).length,
+      await covered(),
+    );
+    for (const q of ['outside', 'bond', 'rates', 'roads', 'dues']) {
+      await d.run(q => game.desk.press({ dataset: { press: q } }), q);
+      await calm();
+      ok(`nor while it asks: ${q}`, !(await covered()).length, await covered());
+    }
+    await press('#side [data-press=no]');
+    await press('#side .stand [data-press=rates]');
+    ok('a figure is set from its own line', (await d.run(() => game.desk.q?.act)) === 'rates');
+    await d.run(was => {
+      [game.world.econ.flows, game.world.econ.loans] = JSON.parse(was);
+      game.desk.close();
+    }, flows);
+
     // ---- A firm from Outside
     await d.run(() => {
       game.desk.open('build');

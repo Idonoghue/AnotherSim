@@ -13,12 +13,48 @@ const held = L =>
   L.filter(l => !l.bond || l.bond === l.id).map(l =>
     l.bond ? { ...l, left: L.filter(o => o.bond === l.bond).reduce((s, o) => s + o.left, 0) } : l,
   );
+// How much can stand on the two pages before it runs under the instruments of the desk: entries on the right, loans on
+// the left. Measured in the window at hand; at 1280 x 720 it is 9 and 4
+// Where the right page's last line would end if there were no entries at all. In a large window the book lies lower
+const last = () => (innerWidth >= 1700 ? 419 : 373);
+function room() {
+  const at = s => document.querySelector(s)?.offsetTop ?? 0,
+    desk = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--desk')) || 90,
+    edge = innerHeight - desk + Math.min(at('#almanac'), at('#sundial'), at('#north'));
+  return {
+    entries: Math.max(6, Math.floor((edge - last()) / ROW)),
+    loans: Math.max(4, Math.floor((edge - last() - 127) / ROW)),
+  };
+}
+// The smallest entries of a page together as one, as many as it takes. What they were is said when it is pointed at
+function short(got, gave, most) {
+  const sides = [got, gave],
+    all = sides.flat().sort((a, b) => a[1] - b[1]),
+    away = new Set(),
+    fold = L => {
+      const small = L.filter(e => away.has(e));
+      return small.length < 2 ? L.map(e => [...e]) : [...L.filter(e => !away.has(e)), ['Other', sum(small), small]];
+    };
+  while (sides.reduce((n, L) => n + fold(L).length, 0) > most && away.size < all.length) away.add(all[away.size]);
+  return sides.map(fold);
+}
+const sum = L => L.reduce((s, x) => s + x[1], 0);
 // d: { got, gave, loans, owed, cash, acts }: what desk.mjs worked out. The same words and figures as the plain sheet.
 export function money(desk, d) {
   const w = desk.w,
     E = w.econ,
-    sum = L => L.reduce((s, x) => s + x[1], 0),
-    rows = L => L.map(([k, x]) => `<tr><td>${esc(Cap(k))}</td><td>${pounds(x)}</td></tr>`).join(''),
+    fits = room(),
+    [got, gave] = short(d.got, d.gave, fits.entries),
+    rows = L =>
+      L.map(
+        ([k, x, of]) =>
+          `<tr${of ? ` title="${esc(of.map(([k, x]) => `${Cap(k)} ${pounds(x)}`).join(', '))}"` : ''}><td>${esc(Cap(k))}</td><td>${pounds(x)}</td></tr>`,
+      ).join(''),
+    // A figure that is ours to set has the way to it on its own line
+    ours = (name, v, press, what) =>
+      `<tr><td>${name} <button class="do" data-press="${press}" aria-label="${what}">Set</button></td><td>${v}</td></tr>`,
+    // The chart gives way to the loans if there are many
+    less = desk.q ? 0 : Math.min(6, Math.max(0, held(d.loans).length - fits.loans)) * ROW,
     net = sum(d.got) - sum(d.gave),
     H = (E.history || []).filter(h => h.got != null).slice(-120),
     any = d.got.length || d.gave.length,
@@ -49,11 +85,11 @@ export function money(desk, d) {
           : '<p class="line">None.</p>'
       }<div class="dos"><button class="do" data-press="outside">Borrow Outside</button><button class="do" data-press="pool">Borrow at the bank</button>${desk.can('bond') ? '<button class="do" data-press="bond">Issue bonds</button>' : ''}</div>`;
   return `<div class="book" data-paper="book:${esc(w.seed ?? 1)}">
-    <section class="page l" aria-label="The years so far, and loans">${H.length > 5 ? `<figure class="plate" data-paper="plate:${face}" data-chart tabindex="0" aria-label="${face === 'hand' ? 'Money in hand, and as Finance foresees it' : 'Money in and out'}, month by month. Left and right arrows read each month."></figure><p class="read" role="status" data-read data-paper="strip:money"></p>${desk.seesAhead ? `<p class="faces" role="radiogroup" aria-label="What the chart shows">${way('money', 'In and out')}${way('hand', 'In hand, and ahead')}</p>` : ''}` : `<h2>Money</h2><p class="line">Drawn after six months.</p>`}${left}</section>
+    <section class="page l" aria-label="The years so far, and loans"${less ? ` style="--less:${less}px"` : ''}>${H.length > 5 ? `<figure class="plate" data-paper="plate:${face}" data-chart tabindex="0" aria-label="${face === 'hand' ? 'Money in hand, and as Finance foresees it' : 'Money in and out'}, month by month. Left and right arrows read each month."></figure><p class="read" role="status" data-read data-paper="strip:money"></p>${desk.seesAhead ? `<p class="faces" role="radiogroup" aria-label="What the chart shows">${way('money', 'In and out')}${way('hand', 'In hand, and ahead')}</p>` : ''}` : `<h2>Money</h2><p class="line">Drawn after six months.</p>`}${left}</section>
     <section class="page r" aria-label="Last month's account"><button type="button" class="corner" data-do="shut" title="Close (Esc)">Close</button><h2>Cash Account</h2><p class="sub">${any ? `for ${when(Math.max(0, w.t - 1))}` : ''}</p>
-    ${any ? `<h3>In</h3><table>${rows(d.got)}<tr class="sum"><td>Total</td><td>${pounds(sum(d.got))}</td></tr></table><h3>Out</h3><table>${rows(d.gave)}<tr class="sum"><td>Total</td><td>${pounds(sum(d.gave))}</td></tr></table><table class="net"><tr class="${net < 0 ? 'bad' : ''}"><td>${net < 0 ? 'Against us' : 'In our favour'}</td><td>${pounds(Math.abs(net))}</td></tr></table>` : '<p class="line">No account yet.</p>'}
+    ${any ? `<h3>In</h3><table>${rows(got)}<tr class="sum"><td>Total</td><td>${pounds(sum(d.got))}</td></tr></table><h3>Out</h3><table>${rows(gave)}<tr class="sum"><td>Total</td><td>${pounds(sum(d.gave))}</td></tr></table><table class="net"><tr class="${net < 0 ? 'bad' : ''}"><td>${net < 0 ? 'Against us' : 'In our favour'}</td><td>${pounds(Math.abs(net))}</td></tr></table>` : '<p class="line">No account yet.</p>'}
     <table class="stand"><tr><td>In hand</td><td>${pounds(d.cash)}</td></tr><tr><td>Owed</td><td>${pounds(d.owed)}</td></tr></table>
-    <table class="stand"><tr><td>Rates, in the pound</td><td>${shillings(E.rates || 0)}</td></tr><tr><td>Roads, a month</td><td>${pounds(E.budget?.roads || 0)}</td></tr>${E.market ? `<tr><td>A pitch in the market, a month</td><td>${sterling(E.market.due)}</td></tr>` : ''}</table><div class="dos"><button class="do" data-press="rates">Set rates</button><button class="do" data-press="roads">Set roads</button>${E.market ? '<button class="do" data-press="dues">Change the market dues</button>' : ''}</div></section></div>`;
+    <table class="stand">${ours('Rates, in the pound', shillings(E.rates || 0), 'rates', 'Set the rates')}${ours('Roads, a month', pounds(E.budget?.roads || 0), 'roads', 'Set what is spent on roads')}${E.market ? ours('A pitch in the market, a month', sterling(E.market.due), 'dues', 'Set the market dues') : ''}</table></section></div>`;
 }
 
 // The book itself: cloth boards with leather corners, the leaves under the open ones, two pages bowing into the gutter,
@@ -304,8 +340,8 @@ export function book(seed, w, h, dpr) {
   };
   put(thumb('b1' + seed, 24, [70, 48, 24], 1.1), w - 36, h * 0.8, 1, 0.7);
   put(thumb('b2' + seed, 24, [70, 48, 24], 0.9), w - 48, h * 0.86, 1, 0.4);
-  put(spill('b' + seed, 7, { col: [34, 38, 70], dark: 2.2 }), w * 0.5 + 86, h - 52);
-  put(spill('c' + seed, 2.6, { col: [34, 38, 70], dark: 2.6 }), w * 0.5 + 101, h - 43);
+  put(spill('b' + seed, 7, { col: [34, 38, 70], dark: 2.2 }), w * 0.5 + 86, h - 28);
+  put(spill('c' + seed, 2.6, { col: [34, 38, 70], dark: 2.6 }), w * 0.5 + 101, h - 20);
   x.globalCompositeOperation = 'source-over';
   // A ribbon to keep the place
   x.save();
