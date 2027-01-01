@@ -262,13 +262,13 @@ for (let t = 0; t < 60; t++) {
   }
   if (ours().length) page('work in hand', list(w));
   let told = [];
-  month(w, {
-    due: x => {
-      told = O.due(x);
-    },
-  });
+  const due = x => {
+    told = O.due(x);
+  };
+  due.paper = O.post.paper;
+  month(w, { due });
   const all = paper(w);
-  for (const e of all.slice(papers)) words(e.letter || e.bargain ? 'a slip' : 'a cutting', [e.head, e.text, e.rows]);
+  for (const e of all.slice(papers)) words(e.slip ? 'a note' : 'in the newspaper', [e.head, e.bank, e.line, e.text]);
   papers = all.length;
   words(
     'told by the bargains',

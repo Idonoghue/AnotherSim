@@ -20,6 +20,7 @@
 //   renew        what is worn out is made anew
 //   accounts     the month goes into the books, and the next one begins: world.t is one more from here on
 //   departments  the Administration's departments decide, and stand where the player does
+//   paper        the newspaper of the month is made, and the telegrams
 // Say where yours belongs.
 //
 // One file is one step (steps/<name>.mjs) or one event (events/<name>.mjs). An event without `when` is only data and
@@ -112,6 +113,10 @@ export interface Event {
   when?(world: World, game: Ask): Facts | Facts[] | null | false | undefined;
   /** The key of its words, or one of several, if the facts decide it. */
   tells: string | ((facts: Facts) => string);
+  /** It can't wait for the newspaper: a telegram as well, which stops the clock. Its words are those of
+   *  'wire.<the key it tells>', in capitals and without stops, or else what it tells. Only for what a player would be
+   *  angry to hear of three weeks late: a great fire, a flood, a works gone. */
+  urgent?: boolean;
   /** The owner who writes it to us, as a letter that asks for no signature. Left out: it stands in the news.
    *  Nobody writes more than one letter a month; what falls due in the same month is told by that one. */
   from?: Id;

@@ -10,7 +10,10 @@ import signs from './signs.mjs';
 import surfaces from './surfaces.mjs';
 import timelines from './timelines.mjs';
 import trades from './trades.mjs';
+import paper from './paper/index.mjs';
 
 for (const [kind, entries] of Object.entries({ goods, land, trades, kits, signs, surfaces, jobs, timelines }))
   enter(kind, entries);
+// Of all its words only the newspaper's are played with already: trade/press/say.mjs asks for them by their keys
+enter('words', { say: paper });
 G.packs.push({ id: 'base', name: 'The Marrable Country, 1904', version: '1.0.0' }); // as pack.json has it

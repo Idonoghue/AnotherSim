@@ -16,8 +16,8 @@ const PAGE = ['page/main.mjs!', 'page/index.html!', 'page/serve.mjs!', 'page/sta
 const paper = (...L) => L.map(f => `page/paper/${f}`);
 // Paper, ink and the desk's edge: under every sheet
 const DESK = [
-  ...paper('index.mjs!', 'paper.css', 'rail.mjs', 'pile.mjs', 'cards.mjs', 'draw.mjs', 'worker.mjs', 'gather.mjs'),
-  ...['page/desk.mjs!', 'page/words.mjs', 'page/style.css'],
+  ...paper('index.mjs!', 'paper.css', 'rail.mjs', 'cards.mjs', 'draw.mjs', 'worker.mjs', 'gather.mjs'),
+  ...['page/desk.mjs!', 'page/words.mjs', 'page/style.css', 'page/news/'],
 ];
 const POST = [...DESK, ...paper('letters.mjs', 'contract.mjs', 'contract.css', 'scale.mjs', 'stamps.mjs'), 'trade/'];
 const GOODS = paper('trade.mjs', 'trade-panel.mjs');
@@ -51,6 +51,7 @@ export const TESTS = [
   ['finance', 'sums', 15, ['sim/departments/finance-check.mjs'], []],
   ['staff', 'sums', 60, ['sim/departments/staff-check.mjs'], []],
   ['trade', 'sums', 12, ['trade/check.mjs'], []],
+  ...['1', '2'].map(s => [`newspaper-${s}`, 'sums', 20, ['tools/paper-check.mjs', s], []]),
   ['join', 'sums', 5, ['life/check-join.mjs'], []],
   ['flat', 'sums', 12, ['kits/flat-check.mjs'], []],
   ['packs', 'sums', 28, ['tools/packs-check.mjs'], [], /costs no more/],
@@ -68,6 +69,13 @@ export const TESTS = [
   ['start', 'flat', 10, ['page/test-start.mjs'], [...PAGE, 'page/words.mjs']],
   ['letters', 'flat', 10, ['page/test-letters.mjs'], [...PAGE, ...POST]],
   ['replay', 'flat', 18, ['page/test-replay.mjs'], [...PAGE, ...POST, 'core/', 'sim/acts.mjs!', 'tools/replay.mjs!']],
+  [
+    'news',
+    'flat',
+    25,
+    ['page/test-news.mjs'],
+    [...PAGE, ...DESK, 'trade/gazette.mjs!', 'trade/press/', 'packs/base-1904/paper/', 'page/cabinet/papers.mjs!'],
+  ],
   ['cabinet', 'flat', 12, ['page/test-cabinet.mjs'], [...PAGE, ...DESK, 'page/cabinet/', 'sim/departments/index.mjs!']],
   [
     'by-hand',
@@ -134,6 +142,5 @@ export const TESTS = [
   ['jumps', 'timed', 85, ['view/test-jumps.mjs'], ['view/']],
 
   ['slow', 'hand', 30, ['page/test-slow.mjs'], []],
-  ['news', 'hand', 30, ['page/test-news.mjs'], []],
   ['film', 'hand', 60, ['page/test-film.mjs'], []],
 ];

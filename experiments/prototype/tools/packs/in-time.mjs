@@ -5,7 +5,7 @@ import * as S from '../../sim/index.mjs';
 import * as T from '../../core/time.mjs';
 import { load } from '../../core/packs.mjs';
 import { events } from '../../core/events.mjs';
-import { due } from '../../trade/offers.mjs';
+import { due, post } from '../../trade/offers.mjs';
 import { opinion } from '../../trade/garside.mjs';
 import { docket } from '../../trade/letters.mjs';
 import { inspect } from '../../page/inspect.mjs';
@@ -218,10 +218,11 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
     S.start(x);
     show(x);
     const first = R.date(x);
-    for (let i = 0; i < 40; i++) S.month(x, { due });
+    for (let i = 0; i < 40; i++) S.month(x, { due: post });
     const said = [
         ...x.trade.letters.flatMap(l => [l.text, opinion(x, l), docket(x, l, l.to)]),
-        ...[...x.econ.news, ...x.econ.cuttings].map(e => JSON.stringify([e.text, e.rows])),
+        ...x.econ.news.map(e => e.text),
+        ...x.econ.issues.map(q => JSON.stringify(q)),
         ...Object.keys(x.firms).map(firm => inspect(x, { firm })),
       ].join(' '),
       years = [...said.matchAll(/\b19\d\d\b/g)].map(m => +m[0]);

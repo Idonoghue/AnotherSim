@@ -3,6 +3,7 @@
 import GOODS from '../goods.mjs';
 import { name as goodName } from '../../../trade/goods.mjs';
 import { CAST } from '../../../trade/letters.mjs';
+import PAPER from '../paper/index.mjs';
 import * as U from '../../../page/units.mjs';
 import * as W from '../../../page/words.mjs';
 const FEW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'],
@@ -28,6 +29,7 @@ export default {
     'freeze.no-year': 'Say at which year',
     'freeze.done': 'Nothing new is taken up[ after {year}]. The years go on',
     'let-go.done': 'New things are taken up again, from where they had got to',
+    ...PAPER,
   },
   formats: {
     number: W.num,
