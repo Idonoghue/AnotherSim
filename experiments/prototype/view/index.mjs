@@ -34,11 +34,13 @@ export const NEAREST = 15,
 // COST: milliseconds on an M1 (out/speed2/slices.mjs), only to share work out. KEPT_WORK: how much of it goes into a
 // frame while the picture is kept. Such a frame is short, and a new light that filled it up would make it twice as long
 // as the one before; so the light round the camera is begun earlier instead, and gets as much of a frame as the speed
-// of the pan asks for: see making(). NEAR_COSTS: all of one. SETTLE: frames until a still picture stops changing
+// of the pan asks for: see making(). MORE: what a quick pan may put on top, out of what it saves. NEAR_COSTS: all of
+// one. SETTLE: frames until a still picture stops changing
 const WIDE = 2,
   SCALES = [1, 0.85, 0.72, 0.6, 0.5, 0.42],
   COST = { sun: 3.2, sky: 2.6, skypatch: 0.7, add: 1.8, relief: 0.5, broad: 2.4, wide: 0.8, back: 1.2 },
   KEPT_WORK = 5,
+  MORE = 4,
   NEAR_COSTS = 230,
   SETTLE = 44;
 const FADE = 450; // milliseconds in which one light takes over from another
@@ -489,7 +491,12 @@ export async function open(
   // and made in a few frames. The shaders go over from the one to the other within some metres.
   // It is made as soon as the first light round the camera stands, and again when the camera nears its end, so that it
   // is there before anybody needs it. Its sun may be a little behind.
+  // While a kept picture pans, it is made as fine as the light round the camera: a coarse one has no shadows of trunks,
+  // and the crowns' lay on the ground by themselves. The sun's map is a twelfth of what such a light costs; the light
+  // of the sky, which is the rest, may come later. It reaches less far, and for a zoom the coarse one is made again.
   const BACK = 2048,
+    FINE = 4096,
+    fineBack = () => !!stage.keep && slidFast() && g.available > 2e8,
     reachesOn = (w, s, ahead = 0) => {
       const m = local(s),
         v = cam.speed;
@@ -497,17 +504,18 @@ export async function open(
     },
     slidFast = () => slid && Math.hypot(...cam.speed) > 1;
   function* behindIt(s) {
-    const R = reach() * 2.2 + 120,
+    const fine = fineBack(),
+      R = reach() * 2.2 + (fine ? 0 : 120),
       at = local(s),
       v = cam.speed,
       k = Math.min(1.5, ((R - reach() - lead()) * 0.6) / (Math.hypot(...v) + 1e-6));
     at[0] += v[0] * k;
     at[1] += v[1] * k;
-    const w = new Quick(g, BACK);
+    const w = new Quick(g, fine ? FINE : BACK);
     w.edits = stats.edits;
     let done = false;
     try {
-      yield* w.build(s.town, aim.sun, at, R, 10, 'back');
+      yield* w.build(s.town, aim.sun, at, R, 10, 'back', fine ? 'near' : 'far');
       done = true;
     } finally {
       if (!done) w.dispose();
@@ -530,6 +538,10 @@ export async function open(
       }
       return 0;
     }
+    if (s.backing?.fine && !slid) {
+      s.backing.return();
+      s.backing = null;
+    } // begun in a pan, and now the camera zooms: that must not pay for it
     const w = s.back,
       fast = slidFast();
     if (
@@ -537,12 +549,14 @@ export async function open(
       (!w ||
         !reachesOn(w, s, fast ? 0.7 : 0) ||
         w.R > reach() * 5 + 400 ||
+        (w.size < FINE && fineBack()) ||
         ((fast || !s.task) &&
           (off(w.sun) > apartBy(3 * DAY.step) || w.leafy !== g.leafy || (w.edits !== stats.edits && !s.queue.size))))
     )
-      s.backing = behindIt(s);
+      s.backing = Object.assign(behindIt(s), { fine: fineBack() });
     if (!s.backing) return 0;
     if (s.backing.next().done) s.backing = null;
+    if (fast && stage.keep) owed = Math.min(owed, 0) - 2; // toil() does so much less in this frame
     return 1;
   }
 
@@ -1546,17 +1560,18 @@ export async function open(
   // While the camera slides the next light is made for where it will be when that is ready, so the slower it is made
   // the further ahead it lies. Each serves for as long as the camera takes from its one side to the other, and in that
   // time the next must be made: that says how much of it a frame has to carry. If that is more than 1.8 times
-  // KEPT_WORK, none is begun: it would be late anyway, and shelter() has a map behind it.
+  // KEPT_WORK and MORE, none is begun: it would be late anyway, and shelter() has a map behind it. Nobody asks for so
+  // much unless the camera slides fast, and then a kept frame has saved more than that.
   // work: in a frame. takes: seconds until it stands. outrun: too quick for it.
   let beatMs = 17,
     given = false;
-  const making = spare => {
+  const making = (spare, left) => {
     const k = Math.max(0.6, Math.min(1, Math.sqrt((stage.vw * stage.vh) / 2e6))),
       v = slid ? Math.hypot(...cam.speed) : 0,
       asked = (NEAR_COSTS * v * beatMs) / 1000 / Math.max(5, 1.7 * (spare - lead())),
-      most = KEPT_WORK * k * 1.8;
+      most = KEPT_WORK * k * 1.8 + MORE;
     given = asked > most * (given ? 0.8 : 1);
-    const work = Math.max(KEPT_WORK * k, Math.min(most, asked));
+    const work = left ? most : Math.max(KEPT_WORK * k, Math.min(most, asked));
     return { v, work, takes: ((NEAR_COSTS / work) * beatMs) / 1000, outrun: given };
   };
   let owed = 0;
@@ -1568,7 +1583,7 @@ export async function open(
       wake();
     }
     const spare = q.level < 0 ? 0 : NEAR[q.level][0] - q.r,
-      make = making(spare),
+      make = making(spare, slid && q.slack < 0 /* the camera has left the light behind */),
       pan = stage.keep ? make.v : 0,
       early = Math.min(spare * 0.97, lead() + pan * make.takes * 1.1),
       /* a kept picture is drawn that much further, and must find the light there */ due =
