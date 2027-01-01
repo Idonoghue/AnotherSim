@@ -23,6 +23,8 @@ export interface Departments {
   /** What the player wants of all of them: a word from BRIEFS in sim/departments/index.mjs. Left out: they go by their
    *  own leanings. */
   brief?: Brief;
+  /** When the player last gave one, or took it back. Left out: never. */
+  briefed?: number;
   /** What waits for a signature, oldest first. */
   proposals: Proposal[];
   /** What was done in our name, oldest first, the last five years. */
@@ -61,6 +63,7 @@ export interface Dept {
   /** Actions that don't go by the department's setting. */
   sets: { [act: Id]: ActSetting };
   brief?: Brief;
+  briefed?: number;
   /** What it is busy with, in a few words, for the page. */
   doing?: string;
   /** Its own memory between months. Plain data, and nobody else writes here. */
