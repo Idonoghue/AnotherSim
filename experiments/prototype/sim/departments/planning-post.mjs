@@ -18,8 +18,11 @@ import { about, feel, few, jobs, pays, roughly } from './planning-look.mjs';
 const find = (o, side, k) => o[side].find(p => p.k === k);
 const worth = (w, to, side, p) => sum(picks(w, to, side, p).map(q => plotPrice(w, q)));
 
-// A works of ours: what it would fetch, or what it ought to bring in over ten years, if that is more
+// A works of ours: what it would fetch, or what it ought to bring in over ten years, if that is more. Somebody who
+// can't pay the clerks next month looks at it otherwise
 function worthToUs(x, f) {
+  const { cash, income, outgo, service } = x.B;
+  if (cash < 1.2 * x.month && income < outgo + service) return 0.7 * worksWorth(f);
   const y = feel(x, 'firm:' + f.id, pays(x, f.way, f.place, f.size, f.work), 0.13);
   return Math.max(worksWorth(f), f.open ? 0.3 * f.plant + 7 * y * f.plant + f.cash : 0);
 }
@@ -117,7 +120,7 @@ const risks = g => (g.low < -20 ? ` It might cost us ${roughly(-g.low)}.` : ''),
     works: (x, l) => `${nameOf(x.w, l.to)} ${v(x, l, 'offers', 'offer')} less than it is worth.`,
     idle: (x, l) => `We have no use for the money that ${nameOf(x.w, l.to)} would lend us.`,
   };
-const put = (x, o, about) => x.me.put('send', { offer: o }, about);
+const put = (x, o, about) => x.put('send', { offer: o }, about);
 export function offer(x, o, why, g = gain(x, o)) {
   const f = x.w.firms[o.firm];
   (x.N.deals ??= {})[o.to] = { t: x.w.t, firm: o.firm, why };
@@ -191,7 +194,7 @@ export function answers(x) {
     return;
   }
   done();
-  me.put(
+  x.put(
     'decline',
     { letter: l.id, ...(l.kind === 'works' ? { all: true } : {}) },
     {
@@ -221,7 +224,7 @@ function road(x, l, done) {
     q.months < p.by - 1 &&
     me.sound({ key, cost: Math.max(0, q.cost - on), after: q.months, worth: saves * 2 * 60 + 200 });
   if (sound && sound.ok)
-    return me.put(
+    return x.put(
       'project',
       {
         steps: [
@@ -235,7 +238,7 @@ function road(x, l, done) {
         ...{ cost: q.cost - on, key },
       },
     );
-  return me.put(
+  return x.put(
     'decline',
     { letter: l.id },
     {

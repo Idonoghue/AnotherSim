@@ -50,7 +50,7 @@ export function homes(x) {
       worth: worthOfHomes(x, a.id, r.homes, r.cost),
     });
   if (!v.ok) return;
-  me.put(
+  x.put(
     'build',
     { plot: r.plot, kit: r.kit },
     {
@@ -65,8 +65,9 @@ export function homes(x) {
 // At what price for the ground would a private builder begin? They want a little more than the bank gives
 function cheaper(x, a, R) {
   const { w, me, E } = x,
-    over = (E.bank + 0.6) / 100;
-  if (me.setting('offerLand') === 'hand') return;
+    over = (E.bank + 0.6) / 100,
+    last = (x.N.cheaper ??= {});
+  if (me.setting('offerLand') === 'hand' || w.t - (last[a.id] ?? -9) < 4) return;
   for (const r of R.slice(0, 4)) {
     const p = w.plots[r.plot],
       asks = p.price ?? plotPrice(w, p);
@@ -74,7 +75,8 @@ function cheaper(x, a, R) {
     const rent = back(w, a.id, r.kit, r.homes, 0) / 100,
       most = (rent / over - 1) * houseCost(w, a.id, r.kit, r.homes);
     if (most < 0 || most > asks * 0.95) continue;
-    return me.put(
+    last[a.id] = w.t;
+    return x.put(
       'offerLand',
       { plot: r.plot, price: Math.max(0, Math.floor(most / 5) * 5) },
       {
@@ -107,7 +109,7 @@ export function streets(x) {
     return;
   }
   delete N.noGround[a.id];
-  me.put('layOut', args, {
+  x.put('layOut', args, {
     why: `${crowded(x, a.id)} There is hardly a plot left there to build on.`,
     expects: 'Ground for us and for private builders. What they buy of it pays for a part.',
     cost: q.cost,
@@ -140,7 +142,7 @@ export function fields(x) {
     // Land keeps its price
     v = me.sound({ key, cost: q.cost, brings: q['rent a year'] / 12, after: 1, worth: q.cost * 0.8 });
   if (!v.ok) return;
-  me.put(
+  x.put(
     'buyLand',
     { field: f.id },
     {

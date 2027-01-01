@@ -10,7 +10,6 @@
 // question of ability.
 import { G } from '../../core/game.mjs';
 import { holds } from '../../core/room.mjs';
-import { many, low } from '../../trade/goods.mjs';
 import { drawnAs, priceOf, setUp } from '../acts.mjs';
 import { heads } from '../builders.mjs';
 import { allWorks, houseCost, isLand, known, localPoly, recipe, RV, sizeOf, suited, travels } from '../index.mjs';
@@ -19,8 +18,21 @@ import { log } from '../../core/sums.mjs';
 import { wouldRaise } from './finance.mjs';
 import { invite } from './planning-firms.mjs';
 import { crowded, elsewhere, worthOfHomes } from './planning-land.mjs';
-import { A, Cap, WALK, about, few, freeGround, homeBrings, jobs, liking, pays, pounds } from './planning-look.mjs';
-import { roughly, rowsOf, years } from './planning-look.mjs';
+import {
+  A,
+  Cap,
+  WALK,
+  about,
+  feel,
+  few,
+  freeGround,
+  homeBrings,
+  jobs,
+  liking,
+  pays,
+  pounds,
+} from './planning-look.mjs';
+import { brought, roughly, rowsOf, years } from './planning-look.mjs';
 
 const ROWS = 6, // of houses in one project, beside a works
   PERSON = 0.11; // pounds a month that one more person here brings into our purse, in rates and dues
@@ -34,14 +46,23 @@ function trades(x) {
   return allWorks()
     .filter(way => {
       const r = recipe(w, way);
-      return !been.has(r.out) && known(w, way) && !Object.keys(r.use).some(g => travels(g) === 'local');
+      // What can't be sent away has no sale to speak of until somebody makes it
+      return (
+        !been.has(r.out) &&
+        travels(r.out) !== 'local' &&
+        known(w, way) &&
+        !Object.keys(r.use).some(g => travels(g) === 'local')
+      );
     })
-    .map(way => ({ way, y: pays(x, way, E.main) * me.guess(`works:${way}:brings`, 1, { rosy: 1 }) }))
+    .map(way => ({ way, y: trust(x, way, E.main) * me.guess(`works:${way}:brings`, 1, { rosy: 1 }) }))
     .filter(q => q.y > 0.03)
     .map(q => ({ ...q, v: q.y + 0.05 * (liking(x, q.way) - 0.5) }))
     .sort((a, b) => b.v - a.v || (a.way < b.way ? -1 : 1))
     .slice(0, 3);
 }
+// Somebody who knows little of trades may take one that loses money for a good one, and the more there are to choose
+// from, the likelier it is that they choose a mistake
+const trust = (x, way, place, size) => feel(x, `works:${way}`, pays(x, way, place, size), 0.14);
 // Where a building of that kind could stand today: { place: plot }
 function grounds(x, kit) {
   const { w } = x,
@@ -75,7 +96,7 @@ function worksIdea(x, way, place, plot, hands) {
   const { w, me, E } = x,
     size = hands / suited(w, way, place).work,
     S = setUp(w, way, place, size),
-    y = pays(x, way, place, size),
+    y = trust(x, way, place, size),
     rows = [];
   let want = homesFor(x, place, hands);
   const all = want;
@@ -179,7 +200,7 @@ function score(x, o, { v }) {
   const { me } = x,
     d = me.leans.daring,
     span = clamp(14 + 8 * d, 6, 22) * 12,
-    lean = o.what === 'homes' ? 0.7 * me.leans.care - 0.1 : o.what === 'buy' ? 0.5 * me.leans.public - 0.2 : 0;
+    lean = o.what === 'homes' ? 0.7 * me.leans.care - 0.1 : o.what === 'buy' ? 0.9 * me.leans.public - 0.2 : 0;
   return (
     log((v.brings * Math.max(24, span - o.after) + o.worth * (1 + 0.6 * me.leans.care)) / Math.max(1, v.cost)) +
     0.3 * d * log(Math.max(1, v.cost) / 4000) +
@@ -233,13 +254,6 @@ function look(x) {
 }
 
 // ---- In words
-const brought = (x, g) => {
-  const name = low(g),
-    is = many(g) ? 'are' : 'is';
-  return (x.E.need[g] || 0) > 0.05
-    ? `All the ${name} sold here ${is} brought in.`
-    : `Nobody here makes ${name}, and there is a sale for ${many(g) ? 'them' : 'it'} Outside.`;
-};
 export function sayOf(x, o) {
   const at = x.at[o.place].name;
   return o.what === 'works'
@@ -261,7 +275,11 @@ function whyOf(x, o, loan) {
       ? ` About ${about(a.idle)} people in ${a.name} want work and have none.`
       : a.empty > 0.05 * a.homes
         ? ` There are ${few(a.empty)} houses standing empty in ${a.name}.`
-        : ' Too much here hangs on the mill and the harvest.';
+        : [
+            ' Too much here hangs on the mill and the harvest.',
+            ` There is little to do in ${a.name} for anybody who is not wanted on the land.`,
+            ' The young people go elsewhere for work of that kind.',
+          ][Math.floor(3 * liking(x, 'folk' + o.key))];
   return brought(x, o.good) + folk + lent;
 }
 const hopes = (x, o, v) =>
@@ -430,7 +448,7 @@ function begin(x, p) {
       why += ` Finance is against it: ${says}.`;
     }
   }
-  const r = me.put(
+  const r = x.put(
     'project',
     { steps: c.steps, say: p.say },
     { why, expects: hopes(x, o, v), cost: q.cost, key: p.key, months: 4 },

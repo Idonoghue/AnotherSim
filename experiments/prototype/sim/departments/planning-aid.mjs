@@ -51,7 +51,7 @@ export function aid(x) {
         worth: jobs(x, f.place, n) + 0.25 * f.plant + 0.5 * f.cash,
       });
       if (v.ok && (seen[f.id] = w.t))
-        return me.put(
+        return x.put(
           'buyWorks',
           { firm: f.id },
           {
@@ -80,7 +80,7 @@ export function aid(x) {
   // Money. Given only by somebody who cares more for the people than for the sum
   const much = Math.round(Math.min(3 * cost, cash * 0.3, 0.35 * f.plant + 200) / 10) * 10;
   if (much < 20) return;
-  const gift = me.leans.care > 0.55 && loses * 4 < cash * 0.06,
+  const gift = me.leans.care > 0.45 && loses * 4 < cash * 0.08,
     sum_ = gift ? Math.round((loses * 4) / 10) * 10 : much,
     act = gift ? 'give' : 'lend';
   if (me.setting(act, sum_) === 'hand' || sum_ < 10) return;
@@ -90,7 +90,7 @@ export function aid(x) {
   });
   if (!v.ok || hopes < (gift ? 0.15 : 0.35)) return;
   seen[f.id] = w.t;
-  me.put(
+  x.put(
     act,
     { firm: f.id, amount: sum_, ...(gift ? {} : { rate: Math.round(w.econ.bank * 4) / 4, months: 60 }) },
     {
@@ -117,7 +117,7 @@ export function ours(x) {
     const y = outlook(x, f);
     // Given up at once by somebody who looks at the money, late by somebody who looks at the people
     if (y < 0.02 && f.lean > 9 + 9 * me.leans.care + 4 * me.leans.daring && me.setting('closeWorks') !== 'hand') {
-      me.put(
+      x.put(
         'closeWorks',
         { firm: f.id },
         {
@@ -136,7 +136,7 @@ export function ours(x) {
       });
     if (!v.ok || y < -0.02) continue;
     put[f.id] = w.t;
-    me.put(
+    x.put(
       'give',
       { firm: f.id, amount: much },
       {
@@ -167,7 +167,7 @@ export function shut(x) {
       worth: jobs(x, f.place, n * 0.6) + 0.15 * f.plant,
     });
   if (!v.ok) return;
-  me.put(
+  x.put(
     'reopen',
     { firm: f.id },
     {
@@ -194,7 +194,7 @@ export function relief(x) {
     worth = hands * months * (1.2 + 22 * share) * a.heed * (1 + 0.5 * care);
   const v = me.sound({ key: 'relief:' + a.id, cost, after: months, worth });
   if (!v.ok) return;
-  me.put(
+  x.put(
     'relief',
     { place: a.id, hands, months },
     {

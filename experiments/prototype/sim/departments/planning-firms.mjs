@@ -20,11 +20,12 @@ import * as R from '../../record.mjs';
 import { acts } from '../../core/door.mjs';
 import { G, called } from '../../core/game.mjs';
 import { holds } from '../../core/room.mjs';
-import { low, many } from '../../trade/goods.mjs';
 import { papers, setUp } from '../acts.mjs';
+import { heads } from '../builders.mjs';
 import { known, localPoly, plotPrice, promise, recipe, RV, site, suited, travels, ways } from '../index.mjs';
 import { clamp, lend, news, pay, unit } from '../money.mjs';
-import { A, Cap, US, about, feel, few, freeGround, jobs, pounds, roughly, worldLater } from './planning-look.mjs';
+import { A, Cap, US, about, brought, feel, few, freeGround, jobs, liking } from './planning-look.mjs';
+import { pounds, roughly, worldLater } from './planning-look.mjs';
 
 const NAMES = [
     ...['Hallam and Sons', 'Birtwell Brothers', 'Cheyney and Co.', 'Prentis and Sons', 'Orme Brothers'],
@@ -167,7 +168,7 @@ function settle(w, c, { ground, years = 0, loan = 0, rate = 0 }) {
     ...{ work: S.work, brick: (S.plant * 0.15) / E.prices[place].brick, other: S.plant * 0.5 },
     ...{ pace: Math.max(8, S.work / 14), what: A(way) },
   });
-  E.callers = E.callers.filter(o => o !== c);
+  gone(E, c);
   if (loan)
     (w.departments.promised ??= []).push({
       ...{ t: w.t, act: 'lend', args: { firm: id, amount: loan, rate, months: 120 }, cost: loan, firm: id },
@@ -176,8 +177,12 @@ function settle(w, c, { ground, years = 0, loan = 0, rate = 0 }) {
   news(w, `${c.name} have come to ${at(w, place)} from Outside, and are to build ${A(way)}`, { firm: id, place });
   return id;
 }
+const gone = (E, c) => {
+  E.callers = E.callers.filter(o => o !== c);
+  if (!E.callers.length) delete E.callers;
+};
 function leaves(w, c, why) {
-  w.econ.callers = w.econ.callers.filter(o => o !== c);
+  gone(w.econ, c);
   const p = w.plots[c.plot];
   if (p) delete p.held;
   news(w, `${c.name} will not come to ${at(w, c.place)}. ${why}`, { place: c.place });
@@ -221,7 +226,10 @@ function answered(w, q) {
     u = k => unit(w, 'caller', id, k),
     { way, place, plot } = q,
     r = recipe(w, way),
-    hands = Math.max(5, Math.round(r.usual * (0.5 + 0.7 * u('hands')))),
+    // No larger than can be built in three or four years with the men there are
+    men = Object.values(heads(w)).reduce((a, n) => a + n, 0) * 0.15 + heads(w)[place] * 0.6,
+    most = (men * 42 * E.wage) / 0.35 / (r.plant / suited(w, way, place).work),
+    hands = Math.max(5, Math.round(Math.min(r.usual * (0.5 + 0.7 * u('hands')), most))),
     fits =
       kitFor(way, hands) === kitFor(way, r.usual) ||
       holds(kitFor(way, hands), localPoly(w, w.plots[plot]), w.plots[plot].street),
@@ -288,7 +296,7 @@ export function come(w) {
       news(w, `The Administration has lent ${pounds(amount)} to ${w.firms[firm].name}, as agreed`, { firm });
     }
   if (D?.promised && !D.promised.length) delete D.promised;
-  for (const k of ['asked', 'callers']) if (E[k] && !E[k].length) delete E[k];
+  if (E.asked && !E.asked.length) delete E.asked;
 }
 
 // ---- What the head makes of it
@@ -307,7 +315,13 @@ export function invite(x, { o, j }) {
         }
       : null,
     about_ = {
-      why: `${many(o.good) ? `All the ${low(o.good)} we use are` : `All the ${low(o.good)} we use is`} brought in. Somebody who knows the trade would do it better than we should, and with their own money.`,
+      why: `${brought(x, o.good)} ${
+        [
+          'Somebody who knows the trade would do it better than we should, and with their own money.',
+          'It is no business for an Administration, and there are firms that might be glad of the ground.',
+          'A firm that is in the trade already would be quicker about it.',
+        ][Math.floor(3 * liking(x, 'firms' + o.key))]
+      }`,
       expects: `That a firm asks for ground at ${x.at[o.place].name}. It will want something for it.`,
       key: 'firm:' + o.way,
     },
@@ -317,9 +331,9 @@ export function invite(x, { o, j }) {
         holds(kitFor(o.way, recipe(w, o.way).usual), localPoly(w, p), p.street),
       ),
     r = ref
-      ? me.put('project', { ...ref, say: `Ground at ${x.at[o.place].name} for ${A(o.way)}` }, about_)
+      ? x.put('project', { ...ref, say: `Ground at ${x.at[o.place].name} for ${A(o.way)}` }, about_)
       : plot
-        ? me.put('invite', { way: o.way, place: o.place, plot: plot.id }, about_)
+        ? x.put('invite', { way: o.way, place: o.place, plot: plot.id }, about_)
         : { ok: false };
   if (!r.ok) return false;
   N.rest = w.t + 5;
@@ -355,7 +369,7 @@ export function callers(x) {
         worth: jobs(x, c.place, c.hands) + 0.6 * terms.loan,
       });
     if (!v.ok) {
-      me.put(
+      x.put(
         'turnAway',
         { caller: c.id },
         {
@@ -368,7 +382,7 @@ export function callers(x) {
       );
       continue;
     }
-    me.put('admit', terms, {
+    x.put('admit', terms, {
       why: `${c.name} would put up ${A(c.way)} at ${x.at[c.place].name}, with work for about ${about(c.hands)}. ${
         terms.loan || terms.years >= c.asks.years
           ? 'They would not come for less.'

@@ -13,12 +13,15 @@
 import { G, called } from '../../core/game.mjs';
 import { allGoods, bare, costOf, homesOn, houseCost, promise, toLet, trend, ways } from '../index.mjs';
 import { bell, clamp, unit } from '../money.mjs';
+import { low, many } from '../../trade/goods.mjs';
+import { keyOf } from './index.mjs';
 import { books } from './judge.mjs';
 
 export const US = 'administration',
   WALK = 6, // km, as far as somebody goes to work
   FAMILY = 4.7;
 const JOB = 45, // pounds
+  LAPSED = 10, // months
   AHEAD = 48; // months: when what is begun today has been at work for a year or two
 
 export function look(w, me) {
@@ -46,6 +49,7 @@ export function look(w, me) {
   let D, later, plots;
   return {
     ...{ w, me, E, N, B, at, keep },
+    put: (act, args, about) => put(w, me, act, args, about),
     month: Math.max(1, B.outgo + B.service),
     steady: me.brief?.aim === 'steady',
     // Months of all that we pay that this head wants to have left at the worst
@@ -62,6 +66,18 @@ export function look(w, me) {
   };
 }
 
+// As me.put. What nobody signed isn't laid before them again at once: it waits for ten months, unless they have signed
+// the same kind of thing since
+function put(w, me, act, args, about) {
+  const key = about.key ?? keyOf(act, args),
+    asked = (me.notes.asked ??= {});
+  for (const k in asked) if (asked[k] <= w.t) delete asked[k];
+  if (asked[key] && !w.departments.done.some(d => d.key === key && d.signed && d.t > asked[key] - LAPSED))
+    return { ok: false, why: 'it was laid before them not long ago' };
+  const r = me.put(act, args, about);
+  if (r.asked) asked[key] = w.t + LAPSED;
+  return r;
+}
 // The same region with the prices that will be usual in four years. Only for asking what a works would earn in it
 export function worldLater(w) {
   const E = w.econ,
@@ -124,6 +140,14 @@ export const jobs = (x, place, n) => {
 };
 
 // ---- Words
+// Why a trade is wanted here, as far as the goods go
+export const brought = (x, g) => {
+  const name = low(g),
+    [is, them] = many(g) ? ['are', 'them'] : ['is', 'it'];
+  return (x.E.need[g] || 0) > 0.05
+    ? `All the ${name} we use ${is} brought in.`
+    : `Nobody here makes ${name}, and there is a sale for ${them} Outside.`;
+};
 const ONES = [
     ...['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'],
     ...['thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'],
