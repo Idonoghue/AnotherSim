@@ -49,7 +49,7 @@ export function chair(desk, dept, { own }) {
     const was = here.find(([, who]) => who === q.who)?.[0],
       wished = wish?.args.who === q.who;
     return `<section class="indexcard head" data-paper="index:who.${esc(q.who)}" aria-label="${esc(q.name)}"><h2>${esc(q.name)}</h2><p class="facts">Aged ${q.age}. ${pounds(q['a year'])} a year</p>${q.life.map(t => `<p>${esc(t)}</p>`).join('')}
-      ${was ? `<p class="vacates">${mark(was)}<span>${esc(departments()[was].name)} would then be empty</span></p>` : ''}${minds(w, q)}${wished ? `<p class="wish">The ${esc(chief)}’s choice</p>` : ''}
+      ${was ? `<p class="vacates">${mark(was)}<span>${esc(departments()[was].name)} left empty</span></p>` : ''}${minds(w, q)}${wished ? `<p class="wish">The ${esc(chief)}’s choice</p>` : ''}
       ${sign(desk, 'Appoint', `data-cab="appoint" data-dept="${esc(dept)}" data-who="${esc(q.who)}" aria-label="Appoint ${esc(q.name)}"`, i)}</section>`;
   };
   return `<div class="cab chairs" style="--n:${Math.max(2, L.length)}"><section class="minute sill" data-paper="minute:chair.${esc(dept)}"><button type="button" class="corner" data-do="shut" title="Close (Esc)">Close</button>

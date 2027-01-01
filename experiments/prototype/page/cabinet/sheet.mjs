@@ -69,6 +69,8 @@ const icon = (d, cls) => `<svg class="crest ${cls}" viewBox="0 0 24 24" aria-hid
     L.slice(0, 4)
       .map(q => icon(q.items.length > 1 ? CLIP : PAPER, q.again ? 'old' : 'paper'))
       .join('');
+// In a narrow column: 'H. Hebblewhite'
+const initialled = name => name.replace(/^(\w)\w+ (?=\w)/, '$1. ');
 const deed = (w, d, { month = true } = {}) => {
   const go = goes(w, d),
     s = told(w, d.act, d.args);
@@ -89,7 +91,7 @@ export function cabinet(desk, { choosing }) {
           n = P.length,
           was = D.done.findLast(q => q.dept === id),
           doing = d.doing || (was ? told(w, was.act, was.args).did : '');
-        return `<div class="dept" data-dept="${esc(id)}"><button type="button" class="into" data-cab="dept" data-dept="${esc(id)}" aria-label="${esc(e.name)}"></button>${mark(id)}<span class="name"><b>${esc(e.name)}</b><small>${d.head ? esc(d.head.name) : filled() ? `<button type="button" class="link empty" data-cab="chair" data-dept="${esc(id)}">${icon(CHAIR, 'chair')}Empty chair</button>` : '<em>No head</em>'}</small></span><span class="clerks"><canvas data-clerks="${esc(id)}" role="img" aria-label="${count(d.staff, 'clerk')}${d.want !== d.staff ? `, ${num(d.want)} wanted` : ''}"></canvas><small>${num(d.staff)}${d.want > d.staff ? ` of ${num(d.want)}` : d.want < d.staff ? `, ${num(d.staff - d.want)} to go` : ''}</small></span><em class="doing">${esc(doing)}</em><span class="tosign">${n ? `<button type="button" data-go="proposal:${esc(P[0]?.id)}" aria-label="${n} to sign" title="${n} to sign">${waits(P)}</button>` : ''}</span>${boxes({ set: d.set, own: true }, `data-dept="${esc(id)}"`, e.name)}</div>`;
+        return `<div class="dept" data-dept="${esc(id)}"><button type="button" class="into" data-cab="dept" data-dept="${esc(id)}" aria-label="${esc(e.name)}"></button>${mark(id)}<span class="name"><b>${esc(e.name)}</b><small>${d.head ? esc(initialled(d.head.name)) : filled() ? `<button type="button" class="link empty" data-cab="chair" data-dept="${esc(id)}">${icon(CHAIR, 'chair')}Empty chair</button>` : '<em>No head</em>'}</small></span><span class="clerks"><canvas data-clerks="${esc(id)}" role="img" aria-label="${count(d.staff, 'clerk')}${d.want !== d.staff ? `, ${num(d.want)} wanted` : ''}"></canvas><small>${num(d.staff)}${d.want > d.staff ? ` of ${num(d.want)}` : d.want < d.staff ? `, ${num(d.staff - d.want)} to go` : ''}</small></span><em class="doing">${esc(doing)}</em><span class="tosign">${n ? `<button type="button" data-go="proposal:${esc(P[0]?.id)}" aria-label="${n} to sign" title="${n} to sign">${waits(P)}</button>` : ''}</span>${boxes({ set: d.set, own: true }, `data-dept="${esc(id)}"`, e.name)}</div>`;
       })
       .join('')}</div>
     <div class="lately"><h3>Done in our name</h3>${last.length ? `<ul>${last.map(d => `<li>${mark(d.dept)}${deed(w, d)}<small>${esc(short(d.why, 64))}</small></li>`).join('')}</ul><button type="button" class="do" data-cab="done">All of it</button>` : '<p>Nothing yet.</p>'}</div></section></div>`;

@@ -945,7 +945,8 @@ body:not(.paper) .choice.on {
   --dye: faint;
 }
 .cab.chairs {
-  grid-template-columns: repeat(var(--n), minmax(0, 18.2em));
+  grid-template-columns: repeat(var(--n), minmax(0, 19.6em));
+  align-items: stretch;
   gap: 16px 13px;
   padding: 2px 10px 0;
 }
@@ -954,8 +955,8 @@ body:not(.paper) .choice.on {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 30px;
-  padding: 11px 64px 12px 54px;
+  gap: 2px 20px;
+  padding: 11px 58px 12px 54px;
 }
 .paper #side .chairs .sill h2 {
   margin: 0;
@@ -1000,7 +1001,7 @@ body:not(.paper) .choice.on {
   --how: pencil;
   --dye: office;
 }
-.chairs .head p:not(.facts, .vacates, .wish) {
+:is(.chairs, .beside) .head p:not(.facts, .vacates, .wish) {
   font:
     17px/19px 'Aurore 1',
     'Belle Aurore',

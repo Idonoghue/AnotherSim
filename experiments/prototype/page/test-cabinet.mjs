@@ -253,6 +253,95 @@ export const test = {
       !(await D(D => D.proposals.some(p => p.act === 'road'))) && (await D(D => 'road:marrable-gant' in D.ours)),
     );
 
+    // ---- Small matters of one department, in one clip
+    await d.run(async () => {
+      const T = await import('./cabinet/test-trial.mjs');
+      game.world.departments.proposals = [];
+      window.laid = T.small(game.world);
+      game.desk.changed(true);
+    });
+    await calm();
+    ok(
+      'three small matters are one paper in the pile',
+      /Three small matters/.test(await text('#news .minuted')) && !/more/.test(await text('#news .minuted')),
+      (await text('#news .minuted')) + JSON.stringify(await d.run(() => window.laid)),
+    );
+    await press('#news .minuted button');
+    ok(
+      'what has lapsed before says so',
+      (await d.run(() => document.querySelectorAll('.matters .again').length)) === 1,
+    );
+    await press('.matters li:nth-child(3) .tickline');
+    await shot('clip');
+    const sites = () => d.run(() => game.world.econ.sites.filter(s => s.payer === 'administration').length),
+      begun = await sites();
+    await press('.minute .signline');
+    await d.until(() => document.querySelector('#side').hidden, 8000);
+    await calm();
+    ok(
+      'one signature for two of them, and the third waits',
+      (await sites()) === begun + 2 && (await D(D => D.proposals.map(p => p.act).join())) === 'buyLand',
+      `${begun}, ${await sites()}, ${await D(D => D.proposals.map(p => p.act).join())}`,
+    );
+    await d.run(() => {
+      game.world.departments.proposals[0].again = game.world.t - 2;
+      game.desk.changed(true);
+    });
+    await calm();
+    ok(
+      'brought again, it is not new',
+      /Again/.test(await text('#news .minuted')) && !/New/.test(await text('#news .minuted')),
+    );
+
+    // ---- An aim for one department
+    await open('works');
+    await press('[data-cab=aiming]');
+    await press('.sheet .aim [data-aim=steady]');
+    ok(
+      'one department can have an aim of its own',
+      (await D(D => D.of.works.brief?.aim)) === 'steady' &&
+        (await D(D => D.brief)) == null &&
+        /Hold steady/.test(await text('.ownaim')),
+    );
+    await press('.ownaim .rubout');
+    ok('rubbed out, it aims as all of them', (await D(D => D.of.works.brief)) == null);
+
+    // ---- An empty chair. Only where there is a Chief of Staff who knows how one is filled
+    if (await d.run(async () => (await import('../core/door.mjs')).can().some(a => a.name === 'appoint'))) {
+      const head = () => D(D => D.of.works.head?.id ?? null),
+        had = await head();
+      await press('.filed [data-cab=dismiss]');
+      ok('dismissing asks first', (await head()) === had && /Dismiss for £/.test(await text('.parting')));
+      await press('.parting .signline');
+      await d.until(() => !!document.querySelector('.chairs'), 8000);
+      await calm();
+      const who = await d.run(() =>
+        [...document.querySelectorAll('.chairs [data-cab=appoint]')].map(b => b.dataset.who),
+      );
+      ok(
+        'the chair is empty, and two to four could have it',
+        (await head()) === null && who.length > 1 && who.length < 5,
+        who.join(),
+      );
+      ok(
+        'each with a life, and no number of ability',
+        await d.run(() =>
+          [...document.querySelectorAll('.chairs .head')].every(
+            e => e.querySelectorAll('p').length > 2 && !/abl|%|0\.\d/.test(e.textContent),
+          ),
+        ),
+      );
+      await shot('chair');
+      await open('');
+      await press('.dept[data-dept=works] .empty');
+      ok('the cabinet leads there as well', await d.run(() => !!document.querySelector('.chairs')));
+      await press(`.chairs [data-who="${who[1]}"]`);
+      await d.until(() => !!document.querySelector('.cabinet'), 8000);
+      await calm();
+      ok('signed, they sit there', (await head()) === who[1], await head());
+    }
+    await d.run(() => game.desk.close());
+
     // ---- Who looks after this, on the sheets there are
     await d.run(() => {
       game.desk.open('money');
