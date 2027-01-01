@@ -2,7 +2,7 @@
 
 `page/cabinet/`. What it is for: [36 Departments](../../../docs/design/36-departments.md), "Where you see it". How its parts hang together is at the head of `index.mjs`.
 
-**To look at it:** `PICTURES=1 node page/test-cabinet.mjs look` puts a picture of every sheet into `out/` (`1920 1080` before `look` for the large window; names after it for some of them, `all one works`; `real` for what the departments did by themselves in three years; `more=3` for seven departments; `plain` for the page without the desk; what needs the 3D picture is in `page/test-ground.mjs`). `node tools/test.mjs cabinet` checks it. What is proposed there is made up in `test-trial.mjs`.
+**To look at it:** `PICTURES=1 node page/test-cabinet.mjs look` puts a picture of every sheet into `out/` (`1920 1080` before `look` for the large window; names after it for some of them, `all one works`; `real` for what the departments did by themselves in three years; `more=3` for seven departments; `plain` for the page without the desk). `node tools/test.mjs cabinet` checks it. Going down to a place and back needs the 3D picture, and is in `page/test-ground.mjs`. What is proposed there is made up in `test-trial.mjs`.
 
 ## The drawer, the folders, the files
 
@@ -38,7 +38,7 @@
 | The quote of a project: `steps: [{ cost, why }]`, `raises`, `rate` | The steps, what stands under their names on the map, and the month of its loan | Each step is asked for its own price |
 | `args.say` of a project | Its heading | Made from its steps |
 | *Finance is against it. ...* in the reason, as Economic Planning writes it, or `against: { dept, why }` in the quote or the arguments. Likewise *is for it*, and `for` | What the other department says, taken out of the reason, on a sheet of its own in its colour | Nothing is shown |
-| `life`, `name`, `age` in a quote (`appoint`) | A card beside the proposal | Left out |
+| `args.who` of `appoint` | Their personnel file beside the proposal | Left out |
 
 **A new act** is called by its own name until `words.mjs` has better words: one line in `SAY`, with the group it stands in and whether it has an amount. Groups are what keeps the list of settings short.
 
@@ -78,7 +78,7 @@ The whole line is what there is now. What this takes is hatched at its right end
 
 - **Red** waits for us, **violet** is only intended. Everything else about a mark is the same, and nothing that exists is broken, hatched and edged in white.
 - Under 0.3 pixels a metre the plans of a town gather in one square for each colour, with one label. A road and a field far from its town keep their own.
-- Labels keep clear of the names of the towns, of each other, of the key and of whatever lies on the map, in this order of importance. Each stays where it was if it can, so that none jumps about while the map is moved.
+- Labels keep clear of papers that lie on the map, of the key, of the names of the towns, of each other and of the marks, in this order of importance. What lies under a paper has none. Each stays where it was if it can, so that none jumps about while the map is moved.
 - A red label leads to its paper when it is pressed, a violet one to its department. While something is being built the hand goes through them.
 - The map fades while a paper lies beside it, and while the key is pointed at or pressed.
 

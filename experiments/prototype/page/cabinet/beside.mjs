@@ -58,11 +58,17 @@ export class Beside {
       sheet = root.querySelector('.cab.proposal > .minute'),
       id = L.length && sheet && this.desk.sheets ? this.cabinet.at : '';
     if (this.visiting) return;
-    this.edge = sheet ? sheet.offsetLeft + sheet.offsetWidth : 0;
-    if (!id) return this.leave();
     const stage = $('#stage').getBoundingClientRect(),
-      slid = root.getBoundingClientRect().top - root.offsetTop, // it is still sliding in
-      cover = [
+      slid = root.getBoundingClientRect().top - root.offsetTop; // it is still sliding in
+    this.edge = sheet ? sheet.offsetLeft + sheet.offsetWidth : 0;
+    // What else lies on the map, for the labels to keep clear of
+    this.papers = [...root.querySelectorAll('.cab.proposal > .beside > :not(.slips)')].map(e => {
+      const b = e.getBoundingClientRect();
+      return [b.left - 6, b.top - slid - stage.top - 6, b.right + 6, b.bottom - slid - stage.top + 6, 6, true];
+    });
+    this.desk.stir();
+    if (!id) return this.leave();
+    const cover = [
         Math.round(sheet.offsetLeft + sheet.offsetWidth),
         // What lies at the foot, on the right: an objection, and the way down
         Math.round(
@@ -241,9 +247,10 @@ export class Beside {
   draw(o) {
     const w = this.desk.w,
       paper = this.drawing(o),
-      R = this.keyBox;
+      R = this.keyBox,
+      P = this.desk.what === 'cabinet' ? (this.papers ?? []) : [];
     draw(
-      { ...o, room: paper?.room ?? this.room(o), keep: paper || !R ? [] : [[...R, 6]] },
+      { ...o, room: paper?.room ?? this.room(o), keep: paper ? [] : [...P, ...(R ? [[...R, 6]] : [])] },
       this.hidden ? null : w,
       paper,
     );

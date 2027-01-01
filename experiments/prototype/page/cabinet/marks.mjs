@@ -9,7 +9,7 @@
 //   spread(o, near, homes, how)   streets somewhere about here, nothing measured yet
 //   quarter(o, m, how)            streets as the surveyor has drawn them: { area, streets, plots }
 //   spot(o, p, how)               from far off: a small hatched square
-//   labels(o, L, keep)            the labels, clear of each other and of everything in keep
+//   labels(o, L, keep)            the labels, clear of each other and of everything in keep, as the lines to them are
 import { lay } from '../build/pencil.mjs';
 
 export const RED = '#c2201a',
@@ -203,13 +203,34 @@ export function spot(o, [x, y], how) {
 // L: [{ id, at: [x, y] in pixels, edge: how far from there its mark reaches, across and down, lines: [{ n?, text, col
 // }], sub, col, lit,
 // off }]. Each is given the box it got: box
-// keep: [[x0, y0, x1, y1, weight], ...] what shouldn't be covered, and how much it matters. room: [x0, y0, x1, y1]
+// keep: [[x0, y0, x1, y1, weight, over], ...] what shouldn't be covered, and how much it matters. over: a paper, and
+// what
+// lies under it needs no label. room: [x0, y0, x1, y1]
 // where
 // they may lie at all
 const AWAY = [14, 30, 54, 86, 128],
   ROUND = Array.from({ length: 12 }, (_, i) => [Math.cos((i * Math.PI) / 6), Math.sin((i * Math.PI) / 6)]),
   common = (a, b) =>
     Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+// Does the line from a to b go through this box?
+function through(ax, ay, bx, by, q) {
+  let from = 0,
+    to = 1;
+  for (const [p, d, lo, hi] of [
+    [ax, bx - ax, q[0], q[2]],
+    [ay, by - ay, q[1], q[3]],
+  ]) {
+    if (!d) {
+      if (p < lo || p > hi) return false;
+      continue;
+    }
+    const s = (lo - p) / d,
+      t = (hi - p) / d;
+    from = Math.max(from, Math.min(s, t));
+    to = Math.min(to, Math.max(s, t));
+  }
+  return from < to;
+}
 let last = new Map(); // where each lay the last time, so that none jumps about while the map is moved
 export function labels(o, L, keep, room) {
   const { c } = o,
@@ -228,6 +249,7 @@ export function labels(o, L, keep, room) {
     const [x, y] = t.at;
     t.box = null;
     if (x < room[0] - 4 || y < -20 || x > room[2] + 20 || y > o.H + 20) continue; // out of sight, or under a paper
+    if (keep.some(q => q[5] && x > q[0] && x < q[2] && y > q[1] && y < q[3])) continue;
     c.font = fonts[0];
     const wide = t.lines.map(l => c.measureText(l.text).width + (l.n ? big * 1.15 : 0));
     c.font = fonts[1];
@@ -236,7 +258,8 @@ export function labels(o, L, keep, room) {
       [ex, ey] = t.edge ?? [6, 4],
       was = last.get(t.id);
     let best = null;
-    for (const [i, d] of AWAY.entries())
+    for (const [i, d] of AWAY.entries()) {
+      if (best && i * 0.16 - 0.22 >= best.cost) break; // further off it can't be better
       for (const [j, [u, v]] of ROUND.entries()) {
         // The nearest edge of the label lies so far away from what it is about
         const X = x + u * (d + w / 2 + ex) - w / 2,
@@ -244,12 +267,17 @@ export function labels(o, L, keep, room) {
           b = [X, Y, X + w, Y + h],
           out = w * h - common(b, room);
         let cost = i * 0.16 + (Math.abs(v) > 0.9 ? 0.1 : 0) + (out / (w * h)) * 9 - (was === i * 12 + j ? 0.22 : 0);
+        const A = Math.max(X, Math.min(X + w, x)), // where the line to it ends
+          B = Math.max(Y, Math.min(Y + h, y));
         for (const q of put) {
+          if (best && cost >= best.cost) break;
           const s = common(b, q);
           if (s) cost += (q[4] ?? 1) * (0.35 + (2.4 * s) / Math.min(w * h, (q[2] - q[0]) * (q[3] - q[1])));
+          else if (q[4] >= 2 && through(x, y, A, B, q)) cost += 1;
         }
         if (!best || cost < best.cost) best = { cost, b, key: i * 12 + j };
       }
+    }
     now.set(t.id, best.key);
     put.push([...best.b, 2.4]);
     t.box = best.b.map(Math.round);
