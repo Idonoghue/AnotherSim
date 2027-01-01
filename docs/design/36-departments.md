@@ -17,7 +17,7 @@ The user's direction, 1 January 2027: **whatever the player can do, a department
 | Department | Its actions today | To come | A better head | More staff |
 |---|---|---|---|---|
 | **Chief of Staff** | None | Hiring, pay, the size of each department, choosing heads | Better candidates, and sizes that fit the work | Posts are filled sooner |
-| **Finance** | Borrow, repay, rates, market dues | Renegotiating, bonds, the year's budget, forecasts | Cheaper interest, truer forecasts | A higher ceiling for loans, more of the rates collected |
+| **Finance** | Borrow, repay, rates, market dues | Renegotiating, bonds, forecasts | Cheaper interest, truer forecasts | A higher ceiling for loans, more of the rates collected |
 | **Economic Planning** | Homes, land, plots, loans and gifts to works, buying, reopening and closing works, relief, answers to owners | State-run works by its own proposal, incentives to attract a firm | Knows what would pay here, who is bluffing, and the least an owner would take | Each matter takes less time |
 | **Works** | Roads, mending, pulling down, the order of building | Renewal planned ahead | Truer costs and dates, sounder work | More gangs looked after, less delay |
 
@@ -54,7 +54,7 @@ A head also has **leanings**: thrift or growth, public or private, care or order
 - **Each action follows its department** until it is set by itself (user). It may have a limit: *borrow up to £5,000 without asking*.
 - **It can be set where it comes up.** A proposal carries *don't ask me about this again*, and every sheet says who looks after this action and how. Nobody needs to fill in a table.
 - **You can always step in**, whatever the setting. What you have decided, a department leaves alone for a year, unless you hand it back.
-- **Where a game begins:** the start page asks once, for everything: by hand, ask me or run it. *Ask me* is chosen at first, with the common-sense duties already running (user): repayments, routine mending, collecting the rates.
+- **Where a game begins:** on *ask me*, with the common-sense duties already running (user): repayments, routine mending, collecting the rates. **The start page asks nothing and lists nothing** (user). Settings are met later, each where it comes up.
 
 ## What they aim at
 
@@ -63,9 +63,14 @@ An action that is set to run needs a direction, or the region would only ever be
 1. **Your brief**, if there is one: *grow*, *hold steady*, *pay off what we owe*, *keep Gant alive*. One line for the whole Administration, and one for a department if you like.
 2. **Without a brief, the heads' leanings.** A thrifty head of Finance and an eager planner pull apart, and the region shows who is in office.
 
-**Money is settled once a year.** Finance divides what will come in between the departments, with something kept back. A department spends within its share, or asks for more. Without that, whichever is asked first would spend it all.
+**Nobody divides the money between the departments** (user). With shares, a large project would never be paid for, and every region left to itself would go the same middling way. Instead:
 
-They should be **sound at routine work and careful about growth.** A region that runs itself ought to do better than one where nobody does anything, and worse than one that is played well.
+- **Each head judges for themselves whether a thing is sound**: what it costs, what it will bring, what the loan for it takes each month, and what happens if it goes wrong. Ability is how near they come to the truth. Leanings are how much they would risk.
+- **A project may bring its own loan.** Economic Planning lays it before Finance, and the head there judges it again by their own lights. They may say no, and that is a quarrel worth watching.
+- **What is promised already is known to all**: what the building under way will still cost, and what is owed next. That is a fact and no allowance. An able head reckons with it, a poor one forgets some of it.
+- **A head may save up** for something large, or stake nearly everything on it.
+
+So regions left to themselves ought to come out very differently: some dull, some grand, some deep in debt for a works nobody needed. **A bold head who fails is the game working, not a fault in it.** A fault is only what no head of sense would do, such as missing a payment that anybody could see coming.
 
 ## Hiring, and empty chairs
 
@@ -85,7 +90,7 @@ On *ask me* the same people are proposed to you. At random means out of the game
 
 There is no screen of controls for each department.
 
-1. **One cabinet sheet.** A row each: head, staff now and wanted, share of the money, what it is doing, setting. A row opens into that department: its actions with their settings, and what it has done.
+1. **One cabinet sheet.** A row each: head, staff now and wanted, what it is doing, setting. A row opens into that department: its actions with their settings, and what it has done.
 2. **Proposals are the sheets there are**, filled in by the department.
 3. **A limit says so where it is met**, and what would move it: *Two more clerks could look after £2,000 more.*
 4. **What Economic Planning intends is pencilled on the map** before anything is paid for.
@@ -105,27 +110,26 @@ It also lets us try the balance without a player. `sim/players.mjs` has simple s
 
 ## Order
 
-Each part ends with something to play.
+**All at once** (user), on a frame they share: who sits where, settings, proposals, the list of what was done, how a head sees a figure, and trial games without a player. The frame comes first and is small. Then five agents, each with files of their own:
 
-| | Part | Done when |
-|---|---|---|
-| 1 | **Finance, complete**: head, clerks, terms, ceiling, forecast, renegotiating, settings, cabinet sheet, proposals, the list of what was done | Ten years on *run it*, over several seeds, without missing a payment that could have been foreseen, and a player can say why a loan is dear |
-| 2 | **Economic Planning**: first what exists, then state-run works and incentives of its own, pencilled on the map | On *run it* a region does better than with nobody, and no seed is ruined by it |
-| 3 | **Works**, and the year's budget between the three | Roads hold, and no department empties the till |
-| 4 | **Chief of Staff**: sizes, hiring, leanings, empty chairs | Everything on *run it* for thirty years with all heads lost once, and nothing waits |
-| 5 | Bonds | |
+| Part | Done when |
+|---|---|
+| **Finance**, with renegotiating and bonds | Over ten years and several seeds no able head misses a payment that could have been foreseen, and a player can say why a loan is dear |
+| **Economic Planning**, with state-run works and incentives | Heads of different leanings leave regions that differ plainly, and some of them build something large with borrowed money |
+| **Works** | Roads hold where the head cares about them, and work isn't left half done for want of money |
+| **Chief of Staff**, with the heads themselves | Thirty years with all heads lost once, and no chair stays empty |
+| **The page**: cabinet sheet, proposals, settings where they come up, the list, pencil on the map | Somebody who hasn't read this can sign a proposal, hand an action over and find out why something was done |
 
-Until part 4, you choose heads from a few candidates and fix the sizes yourself, or leave them as the game sets them.
-
-Part 1 begins when step 3 has given every action its command.
+Together they make one state to play: the four departments, and every action there is left to them or not, as you like.
 
 ## What could go wrong
 
 | Risk | Answer |
 |---|---|
-| It plays so well that there is nothing to do | Careful about growth. Briefs, large bets and disputes are yours |
-| It plays so badly that nobody leaves it on | The gate of each part, in games without a player |
+| It plays so well that there is nothing to do | Heads are people with leanings and limits. Choosing them, briefs and disputes are yours |
+| It plays so badly that nobody leaves it on | The gate of each part, in games without a player. An able head should do better than nobody |
+| Every region left to itself goes the same way | No shares of the money. The spread between seeds and heads is measured |
 | Something changed and nobody knows why | No command from a department without a reason in the list |
 | Proposals become a pile of chores | Limits, *don't ask me again*, one at a time |
-| Economic Planning is a game of its own | Part 2 in two pieces, what exists first |
+| Economic Planning is a game of its own | What exists first, then works and incentives of its own |
 | The heads are only percentages | Each effect has to show in something you can read: a rate of interest, a date, a wrong guess |
