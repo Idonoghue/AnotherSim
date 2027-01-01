@@ -53,7 +53,7 @@
 
 `portrait(person, cls)` gives a photograph, `halftone(person, cls)` the same in dots on a clear ground, for a newspaper. `--near` on the box brings the face closer where there is little room.
 
-- **The pool is a folder:** `packs/base-1904/portraits/`, pictures and `list.json` (shape: `Portrait` in `contracts/departments.d.ts`). Another pool takes its place without a line of code. A mod's `portraits/` comes beside it. **These are placeholders**, 33 photographs of 1880 to 1908, until there is a pool of invented people. Each has its source, photographer and licence on the list.
+- **The pool is a folder:** `packs/base-1904/portraits/`, pictures and `list.json` (shape: `Portrait` in `contracts/departments.d.ts`). Another pool takes its place without a line of code. A mod's `portraits/` comes beside it. **These are placeholders**, 33 photographs of 1880 to 1907, until there is a pool of invented people. Each has its source, photographer and licence on the list.
 - **Nothing is in the record.** `faces.mjs` works out who has which face from the news and the seed, the same every time. Whoever is heard of first chooses first and keeps it, so a face never changes, whatever happens later. It does change if the pool does, or if a mod brings faces into a running game.
 - **It reads the news by its wording** (`seat()` and `gone()` in `heads.mjs`): *X is now head of Works*, and a chair is empty after any line that begins with the name of whoever sat there. Change those sentences and `node tools/test.mjs faces` says so.
 - **The sex of a head isn't in the record**, only in their first name. `person()` in `heads.mjs` would have to keep `sex`; `sexOf()` takes it from there as soon as it does.

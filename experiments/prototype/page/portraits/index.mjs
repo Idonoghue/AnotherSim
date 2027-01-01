@@ -61,15 +61,17 @@ function faceOf(person) {
 const folder = id =>
   id.includes(':') ? `/mods/${id.split(':')[0]}/portraits/` : '/experiments/prototype/packs/base-1904/portraits/';
 
-// The html is the same before a picture has come and after, or the sheet would be drawn again for it. Pictures that
-// were
-// asked for are held on to, so that a sheet that is drawn again has them at once
+// The html is the same before a picture has come and after, or the sheet would be drawn again for it. Pictures are held
+// on to once they were asked for, and a sheet that is drawn again has them at once
 const kept = new Map();
 function show(person, cls, kind) {
   const f = person && faceOf(person),
     url = f?.[kind] && folder(f.id) + f[kind];
   if (url && typeof Image !== 'undefined' && !kept.has(url)) kept.set(url, Object.assign(new Image(), { src: url }));
-  return `<span class="portrait ${kind === 'halftone' ? 'dots ' : ''}${cls}" role="img" aria-label="${person ? esc(person.name) : 'Empty chair'}">${shape(person)}${url ? `<img src="${esc(url)}" alt="" decoding="sync" draggable="false" onload="this.parentElement.classList.add('there')">` : ''}</span>`;
+  const img = url
+    ? `<img src="${esc(url)}" alt="" decoding="sync" draggable="false" onload="this.closest('.portrait').classList.add('there')">`
+    : '';
+  return `<span class="portrait ${kind === 'halftone' ? 'dots ' : ''}${cls}" role="img" aria-label="${person ? esc(person.name) : 'Empty chair'}"><span>${shape(person)}${img}</span></span>`;
 }
 export const portrait = (person, cls = '') => show(person, cls, 'file');
 export const halftone = (person, cls = '') => show(person, cls, 'halftone');

@@ -2,20 +2,25 @@
  * whoever shows it. --near brings the face closer where there is little room: 1 is the whole picture, as in a
  * personnel file. */
 .portrait {
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   --near: 1;
   /* A picture is no writing: it stays as it is, and nothing of it is drawn again in ink */
   --how: none;
 }
-.portrait > :is(#none, svg, img) {
-  grid-area: 1 / 1;
+.portrait > span {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.portrait > span > :is(#none, svg, img) {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   margin: 0;
 }
-.portrait.there > :is(#none, svg) {
+.portrait.there > span > :is(#none, svg) {
   visibility: hidden;
 }
 .paper #side .portrait svg * {
