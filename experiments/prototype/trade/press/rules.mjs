@@ -46,32 +46,39 @@ const RULES = [
   [
     /^(.+), once a foreman there, has opened (.+) again with half the machines(?: and (.+)'s backing)?/,
     (m, c, e, f) => ({
-      ...{ kind: 'reopened', w: 46, ...c.works(f), ...c.hands(f), foreman: m[1], old: c.old(m[2]) },
+      ...{ kind: 'reopened', w: 46, ...c.works(f), ...c.hands(f), foreman: m[1], old: c.old(m[2], f) },
       ...{ who: m[3] && c.named(m[3]) },
     }),
   ],
   [
     /^(.+), who was a foreman at (.+), has been trying to raise (£[\d,]+) to open it again, and could not/,
-    (m, c, e, f) => ({ kind: 'foreman-failed', w: 20, noun: c.noun(f), foreman: m[1], old: c.old(m[2]), need: m[3] }),
+    (m, c, e, f) => ({
+      kind: 'foreman-failed',
+      w: 20,
+      noun: c.noun(f),
+      foreman: m[1],
+      old: c.old(m[2], f),
+      need: m[3],
+    }),
   ],
   [
     /^A company Outside has reopened (.+) with (£[\d,]+)/,
-    (m, c, e, f) => ({ kind: 'reopened', w: 46, ...c.works(f), ...c.hands(f), old: c.old(m[1]), capital: m[2] }),
+    (m, c, e, f) => ({ kind: 'reopened', w: 46, ...c.works(f), ...c.hands(f), old: c.old(m[1], f), capital: m[2] }),
   ],
   [
     /^(.+) (?:has|have) bought (.+), which had stood shut, and opened it again: (.+)/,
-    (m, c, e, f) => ({ kind: 'reopened', w: 46, ...c.works(f), ...c.hands(f), old: c.old(m[2]), ...c.who(e.who) }),
+    (m, c, e, f) => ({ kind: 'reopened', w: 46, ...c.works(f), ...c.hands(f), old: c.old(m[2], f), ...c.who(e.who) }),
   ],
   [
     /^The Administration has reopened (.+)/,
     (m, c, e, f) => ({
-      ...{ kind: 'reopened', w: 46, ...c.works(f), ...c.hands(f), old: c.old(m[1]), ours: true, mood: 0.25 },
+      ...{ kind: 'reopened', w: 46, ...c.works(f), ...c.hands(f), old: c.old(m[1], f), ours: true, mood: 0.25 },
       stood: c.shutFor(f),
     }),
   ],
   [
     /^The Administration has bought (.+)/,
-    (m, c, e, f) => ({ kind: 'bought', w: 34, ...c.works(f), ...c.hands(f), old: c.old(m[1]) }),
+    (m, c, e, f) => ({ kind: 'bought', w: 34, ...c.works(f), ...c.hands(f), old: c.old(m[1], f) }),
   ],
   [
     /^(.+) now belongs to (.+)/,
@@ -97,7 +104,7 @@ const RULES = [
   ],
   [
     /^(.+) has opened, with room for (.+) hands/,
-    (m, c, e, f) => ({ kind: 'reopened', w: 46, ...c.works(f), ...c.hands(f), old: c.old(m[1]) }),
+    (m, c, e, f) => ({ kind: 'reopened', w: 46, ...c.works(f), ...c.hands(f), old: c.old(m[1], f) }),
   ],
   [
     /^(.+) has opened$/,

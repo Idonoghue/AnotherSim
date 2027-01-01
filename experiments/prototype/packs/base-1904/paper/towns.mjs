@@ -756,7 +756,7 @@ export default {
   ],
   'year.line': [
     ['shut', 'Shut in the year: {shut}'],
-    ['up', 'And where are they all to sleep?'],
+    ['up crowded', 'And where are they all to sleep?'],
     ['down', 'And what are we going to do about it?'],
     'With the compliments of the season to all our readers',
   ],
@@ -765,7 +765,7 @@ export default {
     'If {year} were to be judged like a shopkeeper, by what is in the till, here is the till. People: {people}[, or {moved} more][, or {lost} fewer].[ New houses: {homes}.][ Opened: {opened}.][ Shut: {shut}.]',
     'We asked people in the street what sort of year {year} had been, and had as many answers as people. Here are the figures, which do not argue. There are {people} of us, and at the beginning there were {was}.[ There are {homes} more houses.][ {opened} came.][ {shut} went.]',
     'We have been through the figures for {year}, so that our readers need not. On the last day of it there were {people} people in the district[, which is {moved} more than a year before][, which is {lost} fewer than a year before].[ There are {homes} more houses to live in than there were.][ We have gained {opened}.][ We have lost {shut}.]',
-    'So that was {year}. It leaves {people} of us[, or {moved} more than it found][, or {lost} fewer than it found].[ {homes} houses were added in it.][ On the good side of the ledger we write {opened}.][ On the other side stand{s} {shut}.]',
+    'So that was {year}. It leaves {people} of us[, or {moved} more than it found][, or {lost} fewer than it found].[ {homes} houses were built.][ To its credit stands {opened}.][ We have to take off {shut}.]',
   ],
   'year.more': [
     ['dearer', 'The rate began the year at {ratewas} in the pound and ended it at {rate}.'],

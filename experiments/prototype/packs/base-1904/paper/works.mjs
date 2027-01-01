@@ -320,7 +320,10 @@ export default {
   'opened.tell': [
     'The doors of {works} were opened, the fires were lit, and by evening there was smoke over {place}.[ When it is in full work there will be places for {room}.]',
     'For months we have watched the walls of it go up. Now {works} is at work[, with room for {room} hands], and the noise of it can be heard from the road.',
-    ['room', 'There is a new gate to go in by at {place} of a morning. {works} is open, and can find work for {room} when it has got into its stride.'],
+    [
+      'room',
+      'There is a new gate to go in by at {place} of a morning. {works} is open, and can find work for {room} when it has got into its stride.',
+    ],
     'They have begun at {works}. Everybody within a mile found some reason to walk past it on the first day, and the editor was no better than the rest.[ It is built for {room} hands.]',
   ],
   'opened.more': [
@@ -363,12 +366,12 @@ export default {
     ],
     [
       'ours',
-      'The Administration has taken over the {noun} that belonged to {old}, and has begun there again with about half the machinery.[ It had stood shut for {stood}.]',
+      'The Administration has taken over {old}, and has begun there again with about half the machinery.[ It had stood shut for {stood}.]',
     ],
     ['capital', 'A company from Outside has put {capital} into {works} and opened it again. Hands are being engaged.'],
     [
       'who !foreman !capital',
-      'The {noun} that was {old} is at work again. {who} bought it standing empty, and did not leave it so.',
+      'There is smoke again from {old}. {who} bought it standing empty, and did not leave it so.',
     ],
     [
       '!foreman',
@@ -401,7 +404,7 @@ export default {
   ],
   'foreman-failed.note': ['{foreman} has failed to raise the {need} that would open {old} again.'],
 
-  'turned.head': ['A new use for an old roof', 'The old {old} to be used again'],
+  'turned.head': ['A new use for an old roof', 'Old walls, new work'],
   'turned.tell': [
     'The building that was {old}, shut for {stood}, has found a buyer Outside, who means to make {what} of it.',
   ],
@@ -521,9 +524,9 @@ export default {
   'rock.note': ['The boring at {place} has met nothing but rock, and is given up.'],
 
   // ---- Changing hands, and newcomers
-  'bought.head': ['The public buys {anoun}', '{old} bought by the Administration'],
+  'bought.head': ['The public buys {anoun}', 'The {noun} bought by the Administration'],
   'bought.tell': [
-    '{works}, lately the property of {old}, now belongs to the Administration, which is to say to everybody who pays a rate.[ {hands} hands are employed there.]',
+    '{old} now belongs to the Administration, which is to say to everybody who pays a rate.[ {hands} hands are employed there.]',
   ],
   'bought.more': ['They have a new master this week, and the same foreman.'],
   'bought.view': [

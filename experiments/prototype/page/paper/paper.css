@@ -2341,12 +2341,6 @@ body.paper {
   --dye: soot;
   pointer-events: none;
 }
-.paper #news > .do {
-  pointer-events: auto;
-  margin: 7px 0 0 34px;
-  width: max-content;
-  padding: 2px 9px 3px;
-}
 /* The leather between the letter and the terms; what can't be used is pushed under the terms, out of reach */
 .stamps {
   min-height: calc(100vh - 86px);
@@ -2476,12 +2470,6 @@ body.paper {
 }
 .paper #side .card dl {
   align-items: baseline;
-}
-.paper #news > .do {
-  margin: 5px 0 0 6px;
-  padding: 7px 18px 8px;
-  border: 0;
-  font: italic 15px/1.2 var(--type);
 }
 
 /* ---- The post ---- */

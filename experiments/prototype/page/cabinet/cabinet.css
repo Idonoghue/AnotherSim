@@ -391,7 +391,6 @@ body:not(.paper) .choice.on {
 }
 
 /* ---- In the pile at the left, and among the post ---- */
-.paper #news li.minuted button,
 .postdesk .minuted button {
   font: 700 15.5px/1.24 var(--type);
   text-align: left;
@@ -400,20 +399,10 @@ body:not(.paper) .choice.on {
   color: var(--print);
   cursor: pointer;
 }
-.paper #news li.minuted {
-  padding: 8px 15px 9px 20px;
-}
-.paper #news li.minuted time {
-  display: block;
-  font: italic 14px/18px var(--type);
-}
 .minuted time svg:is(#none, .crest) {
   width: 16px;
   height: 16px;
   margin-right: 5px;
-}
-.paper #news li.want.minuted .by {
-  font-weight: 400;
 }
 .minuted .by i {
   float: right;

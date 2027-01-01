@@ -31,12 +31,13 @@ export const FEATURES = {
         w: 38,
         year: String(c.year - 1),
         people: c.figure(a.people),
-        homes: a.homes > b.homes && c.figure(a.homes - b.homes),
+        homes: a.homes > b.homes && c.n(a.homes - b.homes),
       },
       ...{
         up: d > 4,
         down: d < -4,
         same: Math.abs(d) < 5,
+        crowded: Object.values(a.places).reduce((n, q) => n + q.empty, 0) < 0.03 * a.homes,
         moved: d > 4 && c.figure(d),
         was: c.figure(b.people),
         lost: d < -4 && c.figure(-d),
@@ -113,7 +114,7 @@ export const FEATURES = {
       ...{
         w: 21,
         of: f.id + years,
-        old: c.old(f.name),
+        old: c.old(f.name, f),
         noun: c.noun(f),
         years: c.lasting(years * 12),
         gave: gave > 7 && c.n(gave),
@@ -337,7 +338,7 @@ export const LETTERS = {
     const f = Object.values(c.w.firms).find(
       f => !f.open && f.closed != null && c.t - f.closed > 5 && c.w.buildings[f.building]?.gone == null,
     );
-    return f && { old: c.old(f.name), place: c.name(f.place), go: { firm: f.id } };
+    return f && { old: c.old(f.name, f), place: c.name(f.place), go: { firm: f.id } };
   },
   'few-shops': c => c.where(q => q.people > 300 && q.shops < q.people / 90),
   'no-reading': c => c.where((q, p) => q.people > 350 && !c.reading(p)),
@@ -423,16 +424,26 @@ export function RUMOURS(c) {
       });
   for (const q of c.w.econ.callers ?? [])
     if (q.t >= c.t - 1 && q.until > c.t)
-      L.push({ kind: 'caller-talk', w: 22, trade: c.called(q.way),
-        atrade: c.a(c.called(q.way)), at: q.place, place: c.name(q.place) });
-  for (const l of c.w.trade?.letters ?? []) {
-    const f =
-      l.state === 'open' &&
-      l.t >= c.t - 1 &&
-      l.kind === 'works' &&
-      c.w.firms[l.offer.give?.find(g => g.k === 'works')?.works];
-    if (f && f.owner === US)
-      L.push({ kind: 'buy-talk', w: 18, ...c.works(f), ...c.who(l.to), at: f.place, go: { firm: f.id } });
+      L.push({
+        kind: 'caller-talk',
+        w: 22,
+        trade: c.called(q.way),
+        atrade: c.a(c.called(q.way)),
+        at: q.place,
+        place: c.name(q.place),
+      });
+  // Who would buy a works of ours: all of them together, and not every month
+  const buyers = {};
+  for (const l of c.w.trade?.letters ?? [])
+    if (l.state === 'open' && l.kind === 'works' && l.t > c.t - 4)
+      (buyers[l.offer.give?.find(g => g.k === 'works')?.works] ??= []).push(l);
+  for (const [id, X] of Object.entries(buyers)) {
+    const f = c.w.firms[id];
+    if (f?.owner !== US || !X.some(l => l.t >= c.t - 1) || c.recent('buy-talk', id, 9)) continue;
+    L.push({
+      ...{ kind: 'buy-talk', w: 18, ...c.works(f), who: c.list([...new Set(X.map(l => c.who(l.to).who))]) },
+      ...{ at: f.place, go: { firm: id } },
+    });
   }
   return L;
 }

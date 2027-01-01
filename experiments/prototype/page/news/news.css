@@ -346,7 +346,7 @@
 .answers {
   box-sizing: border-box;
   width: 100%;
-  padding: 1.2em 0 1em;
+  padding: 1.2em 0 3.2em;
   font-size: max(1em, 14.5px);
 }
 .answers h2 {
@@ -459,6 +459,40 @@
   line-height: 1.25;
   --how: pen;
   --dye: var(--dye0, blueblack);
+}
+/* Where there are more than the window has room for, each takes less */
+.answers.tight .ask {
+  margin-bottom: 0.5em;
+}
+.answers.tight .ask > button {
+  padding: 0.4em 1em 0.38em;
+}
+.answers.tight .face {
+  grid-row: 1 / 4;
+}
+.answers.tight .ask .portrait {
+  width: 2.6em;
+  height: 3.3em;
+  border-width: 2px;
+}
+.answers.tight .ask.paper :is(.from, .what, .foot) {
+  grid-column: 2;
+  margin-top: 0;
+}
+.answers.tight .ask .from small {
+  display: inline;
+  margin-left: 0.5em;
+  font-size: 1em;
+}
+.answers.tight .ask .what {
+  overflow: hidden;
+  font-size: 1.12em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.answers.tight .ask .says {
+  font-size: 1.04em;
+  line-height: 1.12;
 }
 .ask .fresh,
 .ask .again,

@@ -72,7 +72,9 @@ ok(
 // ---- 2. Played
 const w = await region(seed),
   plain = structuredClone(w),
-  region_ = [...Object.values(w.places), ...Object.values(w.parties)].map(p => p.name).filter(n => !['The Administration', 'Outside', 'Private landlords'].includes(n));
+  region_ = [...Object.values(w.places), ...Object.values(w.parties)]
+    .map(p => p.name)
+    .filter(n => !['The Administration', 'Outside', 'Private landlords'].includes(n));
 ok(
   'no place or owner of this region in the tables',
   lines.filter(([, s]) => region_.some(n => new RegExp(`\\b${n}\\b`).test(bare(s)))).map(l => l.slice(0, 2).join(': ')),
@@ -203,7 +205,7 @@ const look = (s, m, c) => {
   for (const [, x] of text.replace(/Sir, \w+/, 'Sir').matchAll(/(?<=[a-z,;] )([A-Z][\w']+)/g))
     if (!COMMON.has(x) && !F.toLowerCase().includes(x.toLowerCase())) wrong.name.push(`${where}${x} in "${text}"`);
   if (
-    /\{|\}|\[|\]|undefined|NaN|null|  |\.\.|[.,;] ?[.,;]|\ba [aeio]\w+ (?!one)|\bone hands\b/.test(
+    /\{|\}|\[|\]|undefined|NaN|null|  |\.\.|[.,;] ?[.,;]|\ba [aeio]\w+ (?!one)|(?<!-)\bone hands\b/.test(
       text.replace(/ \. /g, ' '),
     ) &&
     !/\ba (one|once|uni|use|eu)/.test(text)
@@ -247,6 +249,7 @@ const due = Object.assign(x => post(x), {
       if (!Object.keys(P).some(k => sterling(+P[k].toPrecision(3)) === p))
         wrong.fact.push(`${w.t}: nothing costs ${p} (${g})`);
     for (const r of q.works?.rows ?? []) {
+      if (r.n) continue; // several of them in one row
       const s = E.sites.find(
         s =>
           s.payer === US &&
@@ -294,6 +297,29 @@ const big = issues(w)
   .filter(q => [q.lead, ...q.pieces].reduce((a, s) => a + s.text.join(' ').split(' ').length, 0) > 420)
   .map(q => `${q.t}`);
 ok('and no issue is a book', big);
+
+// ---- 3. What a mod brings: an event that can't wait, with words for the telegram and without
+{
+  const tell = (say, more) => {
+    const x = structuredClone(w),
+      f = Object.values(x.firms).find(f => f.open && f.way === 'linen mill') ?? Object.values(x.firms)[0];
+    const was = [G.events, G.words.say];
+    G.events = { ...G.events, 'trial:fire': { urgent: true, tells: 'trial-fire' } };
+    G.words.say = { ...G.words.say, ...more };
+    x.econ.news.push({ t: x.t, text: say, event: 'trial:fire', firm: f.id, place: f.place });
+    press(x);
+    [G.events, G.words.say] = was;
+    return { q: issues(x).at(-1), wire: wires(x).findLast(y => y.t === x.t && y.kind === 'trial:fire') };
+  };
+  const a = tell("Fire has gutted the engine house at Pallister's mill", {
+      'wire.trial-fire': [{ say: 'FIRE AT {PLACE} ENGINE HOUSE GONE' }],
+    }),
+    b = tell("Fire has gutted the engine house at Pallister's mill"),
+    printed = JSON.stringify(a.q);
+  ok('a fire that a mod brings is in the paper', /Fire has gutted the engine house/.test(printed) ? [] : [printed.slice(0, 300)]);
+  ok('and comes by telegram, in its own words', /^FIRE AT [A-Z ]+ ENGINE HOUSE GONE$/.test(a.wire?.text) ? [] : [JSON.stringify(a.wire)]);
+  ok('or in those of the event', b.wire?.text === 'FIRE HAS GUTTED THE ENGINE HOUSE AT PALLISTERS MILL' ? [] : [JSON.stringify(b.wire)]);
+}
 
 if (process.argv.includes('--unsaid'))
   for (const [k, s, cond] of lines) {

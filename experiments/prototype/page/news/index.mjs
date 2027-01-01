@@ -88,6 +88,8 @@ export function news(game, { pace, dress, jump, look }) {
       html(w(), q, { auto: wish.get(), first: i === 0, last, now: w().t }) +
       (last ? column(w(), q.t, notes) : notes ? `<section class="answers old">${notes}</section>` : '');
     lay(box, page);
+    const beside = box.querySelector('.answers');
+    if (beside && beside.offsetHeight > box.clientHeight + 24) beside.classList.add('tight');
     fits = innerWidth + 'x' + innerHeight;
     dress(box, w());
     if (fresh) box.scrollTop = 0;
@@ -156,7 +158,7 @@ export function news(game, { pace, dress, jump, look }) {
     const held = folded.contains(document.activeElement);
     folded.was = h;
     folded.innerHTML = h;
-    folded.setAttribute('aria-live', 'polite');
+    folded.setAttribute('aria-live', game.speed > 2 ? 'off' : 'polite');
     dress(folded, w());
     if (held) folded.querySelector('button').focus({ preventScroll: true });
     if (landed && !calm())

@@ -497,9 +497,9 @@ export default {
   ],
   'shut-year.head': [
     '{years} shut',
-    'The silence at {old}',
+    'Silence at the {noun}',
     'Nobody has come',
-    '{old}: the {noun} that was',
+    'The {noun} that was',
     'Nettles in the yard',
   ],
   'shut-year.tell': [
@@ -602,8 +602,8 @@ export default {
   ],
   'busy.tell': [
     'There are {hands} hands at {works} now, and a year ago there were {before}. When the whistle goes it is as well to stand aside.',
-    '{firm} have gone in a year from {before} hands to {hands}.[ They make {goods}, and cannot make enough.]',
-    'A year ago {before} people worked at {works}. On Saturday {hands} were paid there.[ It is {goods} that they make, and somebody Outside has found out how good.]',
+    '{firm} have gone in a year from {before} hands to {hands}.[ It is {goods} that is wanted, and they cannot send enough.]',
+    'A year ago {before} people worked at {works}. On Saturday {hands} were paid there.[ Somebody Outside has found out about their {goods}.]',
   ],
   'busy.more': [
     'The shops of {place} keep open late on pay nights.',
@@ -725,6 +725,23 @@ export default {
     'There is so little to tell that we give more room than usual to the prices.',
     'No fire, no failure and no fight to speak of. We went round to ask, and were given tea.',
     'Our reporter was sent out for news and came back with a cold.',
+    [
+      'spring',
+      'The hedges are green and the cows are out, and nobody has done anything that would look well in print.',
+    ],
+    ['spring', 'Everybody is digging. We called at a good many doors for news, and were shown seedlings.'],
+    ['summer', 'Half our readers are in the hayfield, and the other half are asleep. We do not blame either.'],
+    ['summer', 'It is too fine for news. The boys are in the water, and the Offices have their windows open.'],
+    ['autumn', 'The evenings are drawing in, and people sit at home and do nothing that can be reported.'],
+    [
+      'autumn',
+      'There is a smell of bonfires and there is very little else. We print the prices, and wish everybody a good night.',
+    ],
+    [
+      'winter',
+      'It is the time of year for chilblains and accounts. We have been busy with both, and can report progress with neither.',
+    ],
+    ['winter', 'People have kept close to their fires, and news does not come down a chimney.'],
   ],
   'buy-talk.head': [
     'A buyer about?',

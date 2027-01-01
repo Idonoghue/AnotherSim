@@ -29,7 +29,7 @@ export const pressStock = (id, w, h) => {
     turn: small ? -1.1 : -0.45,
     shadow: small ? 1 : 1.2,
     folds: small ? {} : { h: [0.5], v: [0.5] },
-    worn: 0.16 + old * 0.2,
+    worn: 0.06 + old * 0.2, // a line of print runs along the fold, and has to be read
     ...(small ? { leaves: 3, under: ['#cfcabb', '#d8d3c5', '#c9c4b4'] } : {}),
     print: (x, a, b) => {
       x.save();

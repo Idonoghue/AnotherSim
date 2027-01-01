@@ -85,8 +85,17 @@ function works(w, f) {
   const p = w.parties[f.owner];
   if (p?.kind === 'person' && f.name.startsWith(p.name + "'s ")) return 'Mr ' + f.name;
   if (f.name.endsWith(' ' + called(f.way))) return 'the ' + f.name;
+  if (f.owner === US) return `the ${f.name} ${noun(f)}`;
   return `Messrs ${f.name}'${f.name.endsWith('s') ? '' : 's'} ${noun(f)}`;
 }
+// 'nearly four years'
+const span = n => {
+  const y = Math.floor(n / 12),
+    r = n % 12,
+    years = k => `${spell(k)} years`;
+  if (n < 25 || !r) return lasting(n);
+  return r < 4 ? `more than ${years(y)}` : r > 8 ? `nearly ${years(y + 1)}` : `${years(y)} and a half`;
+};
 const person = (w, id) => {
     const p = w.parties[id];
     return id === 'landlords'
@@ -108,6 +117,7 @@ const acres = ha => {
   const a = Math.max(1, ha * ACRES);
   return a < 20 ? spell(Math.round(a)) : spell(Math.round(a / 5) * 5);
 };
+const SEASON = 'winter winter spring spring spring summer summer summer autumn autumn autumn winter'.split(' ');
 const quarter = x => percent(Math.round(x * 4) / 4);
 const list = L => (L.length < 2 ? (L[0] ?? '') : `${L.slice(0, -1).join(', ')} and ${L.at(-1)}`);
 const ABOUT = ['place', 'building', 'field', 'plot', 'firm', 'road', 'who', 'dept'];
@@ -160,14 +170,12 @@ function known(w, P, L) {
     deals: g => Math.abs(E.deal?.[g] ?? 0) > 1 || Object.values(E.made).some(m => m[g] > 1),
     makes: f => recipe(w, f.way).out,
     land: f => isLand(f.way),
-    old: s =>
-      /^(the|Messrs|Mr) /.test(s)
-        ? s
-        : / (works|colliery|mill|foundry|brewery|tannery|shed|factory|pit|quarry|press|brickworks|printworks)$/.test(
-              s,
-            ) || /^Broome/.test(s)
-          ? `the ${s}`
-          : `Messrs ${s}`,
+    // A works that is gone, or belongs to somebody else now. s: its name then
+    old: (s, f) =>
+      / (works|colliery|mill|foundry|brewery|tannery|shed|factory|pit|quarry|press)$|works$/i.test(s)
+        ? `the ${s}`
+        : `Messrs ${s}'${/s$/.test(s) ? '' : 's'} ${f ? noun(f) : 'works'}`,
+    recent: (kind, id, months) => w.t - (P.talk?.[`${kind}.${id}`] ?? -99) < months,
     // What goes Outside, the dearest first
     sent: () =>
       Object.entries(E.sent ?? {})
@@ -198,7 +206,7 @@ function known(w, P, L) {
     },
     only: f => !Object.values(w.firms).some(q => q.open && q.place === f.place && !isLand(q.way)),
     idle: p => ((n = Math.round(E.at[p]?.idle || 0)) => (n > 14 ? spell(c.fives(n)) : ''))(),
-    shutFor: f => (f.closed != null && w.t - f.closed > 1 ? lasting(w.t - f.closed) : ''),
+    shutFor: f => (f.closed != null && w.t - f.closed > 1 ? span(w.t - f.closed) : ''),
     lost(f) {
       const X = L.filter(x => x.firm === f.id)
         .map(x => x.text.match(/^(.*) lost (£[\d,]+) lent/))
@@ -502,21 +510,41 @@ function publicWorks(w, c, P, got) {
       papers: 'papers not ready',
       clerks: 'no clerk for it',
     },
-    rows = ours
-      .filter(j => j.site.kind !== 'mend')
-      .sort((a, b) => (b.site.workAll ?? 0) - (a.site.workAll ?? 0))
-      .map(({ site: s, part, done, why }) => ({
-        what:
-          s.kind === 'road'
-            ? `${w.roads[s.road].a === w.econ.main || w.roads[s.road].b === w.econ.main ? c.road(s.road).end : `${c.road(s.road).a} to ${c.road(s.road).b}`} road`
-            : s.kind === 'streets'
-              ? 'New streets'
-              : cap((s.what || 'Work').replace(/^an? (row of )?/, '')),
+    label = s =>
+      s.kind === 'road'
+        ? `${[w.roads[s.road].a, w.roads[s.road].b].includes(w.econ.main) ? c.road(s.road).end : `${c.road(s.road).a} to ${c.road(s.road).b}`} road`
+        : s.kind === 'streets'
+          ? 'New streets'
+          : cap((s.what || 'Work').replace(/^an? (row of )?/, '')),
+    weight = j => j.site.workAll ?? j.site.work ?? 0,
+    sets = [];
+  // Houses at one place are one work, however many orders they were
+  for (const j of ours.filter(j => j.site.kind !== 'mend').sort((a, b) => weight(b) - weight(a))) {
+    const s = j.site,
+      homes = s.kind === 'building' && /house/.test(s.what ?? '') ? Math.max(1, unspell(s.what)) : 0,
+      same = homes && sets.find(q => q.homes && q.L[0].site.place === s.place);
+    if (same) {
+      same.L.push(j);
+      same.homes += homes;
+    } else sets.push({ L: [j], homes });
+  }
+  const rows = sets
+    .sort((a, b) => sum(b.L.map(weight)) - sum(a.L.map(weight)))
+    .map(({ L, homes }) => {
+      const s = L[0].site,
+        going = L.filter(j => j.done && !j.why),
+        by = going.length ? w.t + Math.max(...going.map(j => j.done)) : null,
+        part = L.length > 1 ? sum(L.map(j => weight(j) * j.part)) / Math.max(1, sum(L.map(weight))) : L[0].part,
+        late = going.some(j => promised[j.site.id] && w.t + j.done > promised[j.site.id].by + 1);
+      return {
+        what: L.length > 1 ? `${cap(spell(homes))} houses` : label(s),
         ...(s.kind === 'road' ? { from: w.places[s.place]?.name } : { at: w.places[s.place].name }),
-        ...{ part: Math.round(100 * part), ...(done && !why ? { by: w.t + done } : { why: SHORT[why] ?? 'waiting' }) },
-        ...(promised[s.id] && done && w.t + done > promised[s.id].by + 1 ? { late: true } : {}),
+        ...{ part: Math.round(100 * part), ...(by ? { by } : { why: SHORT[L[0].why] ?? 'waiting' }) },
+        ...(L.length > 1 ? { n: L.length } : {}),
+        ...(late ? { late } : {}),
         ...lies(w, s),
-      }));
+      };
+    });
   return rows.length ? { rows: rows.slice(0, 5), more: Math.max(0, rows.length - 5) } : null;
 }
 // Why an office did a thing, in its own words, if they are short and haven't been heard lately
@@ -666,7 +694,9 @@ const long = s => [s.head, s.bank, s.line, ...(s.text ?? [])].join(' ').split(/\
 const dressed = m => ({ ...m, What: m.what && cap(m.what), Post: m.post && cap(m.post), who0: m.who });
 function story(w, say, m, size) {
   const F = dressed(m),
-    T = (k, how) => say(`paper.${m.kind}.${k}`, F, how),
+    // What comes once a year isn't said in the same words the next year
+    rest = ['year', 'harvest'].includes(m.kind) ? { least: 26 } : {},
+    T = (k, how) => say(`paper.${m.kind}.${k}`, F, { ...rest, ...how }),
     must = m.w >= 28,
     head = T('head', { must }),
     tell = m.kind === 'said' ? m.said : T('tell', { must });
@@ -765,6 +795,7 @@ export function press(w, look) {
     heard(P, w.t);
     look?.(s, m, c);
     kinds.add(m.kind);
+    if (m.kind === 'buy-talk') (P.talk ??= {})[`buy-talk.${m.go.firm}`] = w.t;
     words += long(s);
     // Facts that a letter about it may want later on
     if (['road-done', 'rates-up', 'rates-down', 'late', 'reading-open', 'schools-shut'].includes(m.kind))
@@ -773,7 +804,7 @@ export function press(w, look) {
     else issue.lead = s;
   }
   if (!issue.lead) {
-    issue.lead = story(w, say, { kind: 'quiet', w: 30, go: {} }, 'modest');
+    issue.lead = story(w, say, { kind: 'quiet', w: 30, go: {}, [SEASON[c.month]]: true }, 'modest');
     say.keep();
     look?.(issue.lead, { kind: 'quiet' }, c);
   }
@@ -811,8 +842,11 @@ function monday(w) {
 }
 
 // The small news, place by place. What lasts longest in the mind comes first, and what can't be said afresh is left out
+// Months between two lines about the same sort of thing, where it would be in every issue
+const OFTEN = { neglect: 5, 'drained-done': 4, barn: 4, grown: 2, 'starts-growing': 3 };
 function small(w, say, L, words, look, c) {
-  const at = new Map();
+  const at = new Map(),
+    often = (w.econ.press.often ??= {});
   let n = 0;
   for (const m of L) {
     if (n > 6 || (m.w < 4 && n > 2) || words > ROOM) break;
@@ -822,11 +856,12 @@ function small(w, say, L, words, look, c) {
         ...(m.sum ? { where: m.single ? ' ' : m.where, list: m.single ? m.short : m.list } : { where: m.where ?? ' ' }),
       },
       text = m.kind === 'said' ? m.said : say(`paper.${m.kind}.note`, F, { least: m.w > 12 ? 8 : 12 });
-    if (!text) {
+    if (!text || (OFTEN[m.kind] && w.t - (often[m.kind] ?? -99) < OFTEN[m.kind])) {
       say.drop();
       continue;
     }
     say.keep();
+    if (OFTEN[m.kind]) often[m.kind] = w.t;
     n++;
     words += text.split(/\s+/).length;
     look?.({ kind: m.kind, text: [tidy(text)], ...m.go }, m, c);
@@ -851,8 +886,9 @@ function post(w, c, P, say, look) {
           throwOf(w.seed, a[0], w.t) - throwOf(w.seed, b[0], w.t),
       );
   for (const [k, { go, ...F }] of X) {
-    const text = say('paper.letter.' + k, F, { least: 40 }),
-      by = text && say('paper.signed.' + k, F, { least: 12, must: true });
+    // Some are signed already
+    const [text, own] = say('paper.letter.' + k, F, { least: 40 }).split('|'),
+      by = text && (own || say('paper.signed.' + k, F, { least: 12, must: true }));
     if (!by) {
       say.drop();
       continue;
@@ -871,7 +907,8 @@ function adverts(w, c, P, say, got, look) {
   const out = [];
   const set = (kind, F, go, how) => {
     const up = Object.fromEntries(['place', 'NAME'].filter(k => F[k]).map(k => [k.toUpperCase(), F[k].toUpperCase()])),
-      text = say('paper.advert.' + kind, { ...dressed(F), ...up }, how);
+      firm = /^Messrs|^Mr /.test(F.works ?? '') ? F.firm : F.works,
+      text = say('paper.advert.' + kind, { ...dressed(F), ...up, ...(firm ? { firm } : {}) }, how);
     if (!text) return say.drop();
     say.keep();
     const [head, body, price] = text.split('|');
