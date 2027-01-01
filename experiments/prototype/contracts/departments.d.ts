@@ -27,9 +27,22 @@ export interface Departments {
   proposals: Proposal[];
   /** What was done in our name, oldest first, the last five years. */
   done: Done[];
+  /** Signed for, and can't be begun yet: a works whose street isn't finished. Counted as spent by everybody who reckons
+   *  what we have (books(w).left). Left out: nothing. */
+  promised?: Promised[];
   /** What the player decided, and when: 'road:cray-gant': 41. A department leaves it alone for a year. */
   ours: { [key: string]: number };
   next: number;
+}
+export interface Promised {
+  t: number;
+  /** What is done when it can be, and what it will cost in pounds. */
+  act: Id;
+  args: { [name: string]: any };
+  cost: number;
+  /** The plot it waits for. */
+  plot?: Id;
+  [more: string]: any;
 }
 export type Brief = { aim: 'grow' | 'steady' | 'debt' } | { aim: 'keep'; place: Id };
 

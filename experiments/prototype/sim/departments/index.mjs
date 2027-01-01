@@ -58,8 +58,23 @@ export function office(w) {
 export const opened = w => void (Object.keys(ALL).length && office(w));
 
 // ---- Whose matter it is, and how it is left to them
-const keys = ['road', 'field', 'firm', 'building', 'site', 'loan', 'letter', 'bargain', 'plot', 'dept', 'place'];
+const keys = [
+  'road',
+  'field',
+  'firm',
+  'building',
+  'site',
+  'loan',
+  'letter',
+  'bargain',
+  'caller',
+  'plot',
+  'dept',
+  'place',
+];
 export const keyOf = (name, args = {}) => {
+  // An offer is about the letter that it answers, or about whoever it is made to
+  if (args.offer?.to) return args.offer.from ? `letter:${args.offer.from}` : `owner:${args.offer.to}`;
   const k = keys.find(k => typeof args[k] === 'string');
   return k ? `${k}:${args[k]}` : name;
 };
@@ -71,6 +86,12 @@ export function settingOf(w, name, cost = 0) {
     s = own ?? d?.set ?? 'hand';
   return { dept, own: own != null, set: typeof s === 'string' ? s : cost > s.upTo ? 'ask' : s.set };
 }
+// Several acts at one signature (project): it is left to a department only as far as each of its steps is
+const FREE = ['hand', 'ask', 'run'];
+const settingFor = (w, name, args, much) =>
+  [[name, much], ...(args.steps ?? []).map(s => [s.act, s.args?.amount ?? much])]
+    .map(([name, much]) => settingOf(w, name, much).set)
+    .sort((a, b) => FREE.indexOf(a) - FREE.indexOf(b))[0];
 const ours = (w, key) => w.t - (w.departments.ours[key] ?? -99) < OURS;
 
 // ---- What a department is handed
@@ -105,7 +126,7 @@ function put(w, id, name, args, { why, expects, cost, key = keyOf(name, args), m
   const q = quote(w, name, args);
   if (!q.ok) return { ok: false, why: q.why };
   const much = q.cost || args.amount || 0, // a loan costs nothing today, and it is a large matter all the same
-    { set } = settingOf(w, name, much);
+    set = settingFor(w, name, args, much);
   if (set === 'hand') return { ok: false, why: 'it is not left to us' };
   const about = { dept: id, act: name, args, why, key, cost: cost ?? much, ...(expects ? { expects } : {}) };
   if (set === 'ask') {
@@ -133,7 +154,7 @@ export function decideAll(w) {
   if (!Object.keys(ALL).length) return;
   const D = office(w);
   // What nobody signed lapses, and what can no longer be done goes. Neither is a refusal
-  D.proposals = D.proposals.filter(p => p.until > w.t && quote(w, p.act, p.args).ok);
+  D.proposals = D.proposals.filter(p => p.until > w.t && quote(w, p.act, p.args, true).ok);
   for (const k in D.ours) if (w.t - D.ours[k] >= OURS) delete D.ours[k];
   for (const [id, e] of Object.entries(departments())) e.decide(w, handed(w, id));
 }

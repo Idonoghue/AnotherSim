@@ -202,6 +202,8 @@ const harvests = w => {
   };
   return of(w.t) - of(0);
 };
+// What a thing would fetch in month t if times were neither good nor bad: prices wander about this
+export const trend = (w, g, t = w.t) => listed(w, g) * pow(1 + (unit(w, g, 'trend') - 0.5) * 0.004, t);
 function outside(w) {
   const E = w.econ,
     t = w.t,
@@ -217,8 +219,7 @@ function outside(w) {
   S.now += ((S.left > 0 ? S.deep : 0) - S.now) * 0.15;
   const crop = clamp(1 + 0.13 * bell(w, 'harvest outside', y), 0.7, 1.3);
   for (const g of allGoods()) {
-    const drift = 1 + (unit(w, g, 'trend') - 0.5) * 0.004,
-      base = listed(w, g) * pow(drift, t) * (1 - S.now * swings(g)) * (g === 'grain' ? 1 + (1 - crop) * 0.6 : 1);
+    const base = trend(w, g, t) * (1 - S.now * swings(g)) * (g === 'grain' ? 1 + (1 - crop) * 0.6 : 1);
     E.world[g] *= exp(0.02 * bell(w, 'price', g, t) - 0.1 * log(E.world[g] / base));
   }
   const scare = S.left > 0 && S.now < S.deep * 0.8;
@@ -1113,7 +1114,8 @@ function turn(w, opts = {}) {
     const me = 'firm:' + f.id;
     if (f.open) {
       f.m.upkeep += pay(w, me, 'outside', (f.plant * 0.012) / 12, 'parts and repairs');
-      f.m.rates = pay(w, me, adm, ((f.plant * RV) / 12) * E.rates * paidUp(E), 'rates');
+      const off = f.free && t - f.since < f.free ? 0 : 1; // promised to whoever was asked to come
+      f.m.rates = pay(w, me, adm, ((f.plant * RV) / 12) * E.rates * paidUp(E) * off, 'rates');
       if (isLand(f.way) && land[f.place])
         for (const [o, ha] of Object.entries(land[f.place].of))
           if (o !== f.owner) f.m.upkeep += pay(w, me, o, (ha * landRent(w, f.way)) / 12, 'rent for land');
@@ -1756,7 +1758,7 @@ function sites(w, G, craft) {
       s.paid += x;
     }
     const why = G.get(s)?.why;
-    if (s.at < 0.5 && s.work > 0.5 && why !== 'held') {
+    if (s.at < 0.5 && s.work > 0.5 && why !== 'held' && why !== 'papers') {
       s.stopped = (s.stopped || 0) + 1;
       if (s.stopped === 3 && why !== 'clerks' && (why === 'money' || s.work < s.workAll))
         news(
