@@ -9,7 +9,7 @@
 //   short(s, n)           so many letters of it, to the end of a word: the inkwell writes whatever is there
 // An act nobody has told us about, from a mod or a new one of a department's, goes by its own name: say(act, entry)
 // gives it better words.
-import { can } from '../../core/door.mjs';
+import { can, quote } from '../../core/door.mjs';
 import { departments, nameOf } from './read.mjs';
 import { num, pounds, count, kitName, firmName, buildingName, shillings, sterling, US } from '../words.mjs';
 import { title } from '../build/hand.mjs';
@@ -84,7 +84,7 @@ const SAY = {
   relay: ['Roads', 'Lay afresh', 'Lay afresh the road,', 'Laid afresh the road,', ends, '£'],
   giveUp: ['Order of work', 'Give up', 'Give up', 'Gave up', work],
   posts: ['Clerks', 'Clerks', '', '', (w, a) => heads(a.want)],
-  appoint: ['Heads', 'Appoint', '', '', (w, a) => `A head for ${dept(a.dept)}`],
+  appoint: ['Heads', 'Appoint', '', '', (w, a) => `${person(w, a) ?? 'A head'} for ${dept(a.dept)}`],
   dismiss: ['Heads', 'Dismiss', 'Dismiss the head of', 'Dismissed the head of', (w, a) => dept(a.dept)],
   size: [
     ...['Clerks', 'Clerks', '', ''],
@@ -95,8 +95,11 @@ const caller = (w, a) => w.econ.callers?.find(c => c.id === a.caller)?.name ?? '
   dept = id => departments()[id]?.name ?? id,
   heads = want =>
     Object.entries(want ?? {})
-      .map(([id, n]) => `${count(n, 'clerk')} for ${dept(id)}`)
-      .join(', ');
+      .map(([id, n], i) => `${i ? num(n) : count(n, 'clerk')} for ${dept(id)}`)
+      .join(', '),
+  // Their name is in the record once they sit here, and until then the Chief of Staff's office knows it
+  person = (w, a) =>
+    Object.values(w.departments.of).find(d => d.head?.id === a.who)?.head.name ?? quote(w, 'appoint', a).name;
 const DIG = {
     coal: 'colliery',
     ore: 'ore pit',

@@ -522,7 +522,7 @@ function bar() {
   const n = game.offers ? game.letters?.(w).length || 0 : 0;
   $('#letters').hidden = !n;
   $('#letters').textContent = n;
-  $('#tools [data-open=cabinet]').dataset.n = w.departments?.proposals.length ?? 0;
+  $('#tools [data-open=cabinet]').dataset.n = game.desk?.cabinet.waiting ?? 0;
 }
 const pence = s => (/in the pound/.test(s) ? s.replace(/\b(\d+)p\b/g, (_, n) => shillings(n / 100)) : s);
 let allNews = false;
