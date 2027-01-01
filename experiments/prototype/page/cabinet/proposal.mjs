@@ -8,8 +8,8 @@
 // in
 // their words: against: { dept, why } or a list of them, in the quote or among the arguments of the act. A quote with a
 // life in it is about somebody (appoint), whose card lies beside the sheet.
-import { quote as ask } from '../../core/door.mjs';
-import { books, departments, office } from './read.mjs';
+import { act as through, quote as ask } from '../../core/door.mjs';
+import { books, departments, office, sentence } from './read.mjs';
 import { dateAt, esc, MONTHS, pounds, told as oldMoney, when } from '../words.mjs';
 import { mark, sums, told, goes } from './words.mjs';
 import { limit } from './who.mjs';
@@ -75,8 +75,22 @@ const HANDS = ['plain', 'fine', 'dawning'],
   hand = id => HANDS[[...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % HANDS.length];
 const dot = s => (/[.?!]$/.test(s || '') ? s : (s || '') + '.');
 // The quote's own words. What it costs stands on the bar, so that a quote that has it apart (say) goes without
-const terms = (w, q) =>
-  `${dot(oldMoney(q.say ?? q.why ?? ''))}${q.say && q.months ? ` Done ${when(w.t + q.months)}.` : ''}`;
+// An offer to an owner says what is in it.
+const terms = (w, q, p) =>
+  p.args.offer
+    ? dot(oldMoney(sentence(w, p.args.offer)))
+    : `${dot(oldMoney(q.say ?? q.why ?? ''))}${q.say && q.months ? ` Done ${when(w.t + q.months)}.` : ''}`;
+// Who is against it: as the quote or the act has it, or as the reason itself says, 'Finance is against it: ...'
+function objections(p, q) {
+  const against = [q.against ?? p.args.against ?? []].flat();
+  let { why } = p;
+  for (const [dept, e] of Object.entries(departments()))
+    why = why.replace(new RegExp(` ?${e.name} is against it: ([^.]*)\\.?`), (_, s) => {
+      against.push({ dept, why: s[0].toUpperCase() + s.slice(1) });
+      return '';
+    });
+  return { why, against };
+}
 
 export function minute(desk, p, { never, upTo, marks = '' }) {
   const w = desk.w,
@@ -90,18 +104,18 @@ export function minute(desk, p, { never, upTo, marks = '' }) {
     go = goes(w, p),
     month = eachMonth(steps, q.rate),
     who = d.head?.name ?? 'The senior clerk',
-    against = [q.against ?? p.args.against ?? []].flat();
+    { why, against } = objections(p, q);
   const line = (x, i) => {
     const t = told(w, x.act, x.args),
       c = q.steps?.[i]?.cost ?? x.cost ?? stepCost(w, x);
-    return `<li><span>${esc(t.do)}${t.at && t.at !== s.at ? `, ${esc(t.at)}` : ''}</span><b>${c > 0.5 ? pounds(c) : x.act === 'borrow' && month ? `${pounds(month)} a month` : ''}</b></li>`;
+    return `<li><span>${esc(t.do)}${t.at && t.at !== s.at ? `, ${esc(t.at)}` : ''}</span><b>${c > 0.5 ? pounds(c) : x.act === 'borrow' && month ? `${pounds(month)} a month` : ''}</b>${x.args.offer ? `<small>${esc(oldMoney(dot(sentence(w, x.args.offer))))}</small>` : ''}</li>`;
   };
   return `<div class="cab proposal${against.length ? ' opposed' : ''}${steps.length ? ' long' : ''}"><section class="minute" data-paper="minute:${esc(p.id)}" aria-label="${esc(name)} proposes">
     <button type="button" class="corner" data-do="shut" title="Close (Esc)">Close</button>
     <p class="from">${mark(p.dept)}<b>${esc(name)}</b><span>${when(p.t)}</span></p>
     <h2>${esc(s.do)}${s.at ? `<span>, ${esc(s.at)}</span>` : ''}</h2>
-    ${steps.length ? `<ol class="steps">${steps.map(line).join('')}</ol>` : `<p class="terms">${esc(q.ok ? terms(w, q) : '')}</p>`}
-    <div class="says ${hand(d.head?.id ?? 'clerk')}"><p>${esc(oldMoney(dot(p.why)))}</p>${p.expects ? `<p><i>Hoped for</i> ${esc(oldMoney(dot(p.expects)))}</p>` : ''}<p class="sign">${esc(who)}</p></div>
+    ${steps.length ? `<ol class="steps">${steps.map(line).join('')}</ol>` : `<p class="terms">${esc(q.ok ? terms(w, q, p) : '')}</p>`}
+    <div class="says ${hand(d.head?.id ?? 'clerk')}"><p>${esc(oldMoney(dot(why)))}</p>${p.expects ? `<p><i>Hoped for</i> ${esc(oldMoney(dot(p.expects)))}</p>` : ''}<p class="sign">${esc(who)}</p></div>
     ${bars(w, p, q).map(sheetBar).join('')}
     ${q.ok ? '' : `<p class="bad" role="status">${esc(dot(q.why))}</p>`}
     <div class="foot"><div class="dos"><button type="button" class="do" data-cab="refuse" data-id="${esc(p.id)}">Refuse</button>${changes(p) ? `<button type="button" class="do" data-cab="change" data-id="${esc(p.id)}">Change</button>` : ''}</div>${desk.sheets ? desk.sheets.signed(sign(p, q)) : sign(p, q)}</div>
@@ -215,10 +229,22 @@ function about(kind) {
     if (q) desk.ask(q);
   };
 }
-export const changes = p => !!ON[p.act] || letterOf(p) != null;
+export const changes = p => !!ON[p.act] || p.act === 'send' || letterOf(p) != null;
 const letterOf = p => p.args?.letter ?? p.args?.offer?.from ?? null;
 export function change(desk, p) {
-  const id = letterOf(p);
+  const id = letterOf(p),
+    { offer } = p.args;
+  // An offer lies drafted on the contract, as if we had written it there ourselves
+  if (offer) {
+    const draft = structuredClone(offer);
+    if (id) through(desk.w, 'desk', { letter: id, change: { draft } });
+    else
+      through(desk.w, 'draft', {
+        to: `${offer.to}|${offer.firm || ''}`,
+        paper: { t: desk.w.t, draft, own: { base: structuredClone(offer), rounds: [], blank: '' } },
+      });
+    return desk.open('offers', id ?? offer.firm ?? offer.to);
+  }
   if (id) return desk.open('offers', id);
   ON[p.act](desk, p.args, p.act);
   desk.changing = p;
