@@ -53,7 +53,8 @@ export function books(w) {
       sum(mine.map(l => (l.due ? (l.left * (w.t - l.since)) / Math.max(1, l.due - l.since) : 0))),
   };
 }
-// The same to somebody daring, who doesn't put by for the day on which bonds fall due: new ones will be taken up by then.
+// The same to somebody daring, who doesn't put by for the day on which bonds fall due: new ones will be taken up by
+// then.
 // Nine times in ten they are right
 export const NOT_BY = 0.4;
 export function purse(w, me, B = books(w)) {

@@ -128,7 +128,9 @@ function put(x, act, args, about) {
 // in it
 export function worldLater(w) {
   const E = w.econ,
-    world = Object.fromEntries(allGoods().map(g => [g, (sum(AHEAD.map(n => trend(w, g, w.t + n))) / AHEAD.length) * deals(w, g)])),
+    world = Object.fromEntries(
+      allGoods().map(g => [g, (sum(AHEAD.map(n => trend(w, g, w.t + n))) / AHEAD.length) * deals(w, g)]),
+    ),
     prices = {};
   for (const p in E.prices) {
     prices[p] = {};

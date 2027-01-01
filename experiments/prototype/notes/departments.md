@@ -20,7 +20,8 @@ Somebody else is working in the same minutes on the core (freezing, timelines, c
 
 - **The user's rules**, and nobody softens them: the head decides how well, staff only how much or how fast. Nobody gets a share of the money: each head judges for themselves. Every action can be left to its department. There is no limit on plans. Nothing waits for the player when all is on *run*.
 - **No middling road.** Different heads have to leave plainly different regions. A bold one borrows and builds something large, and may fail at it. A careful one does little and sleeps well. Don't smooth that away. A fault is only what no head of sense would do, such as a payment missed that anybody could see coming.
-- **Able .5, as many clerks as usual, no leanings: the terms of today.** So a game in which everything is left at *by hand* comes out as it did before.
+- **Able .5 and as many clerks as usual: the terms of today**, whatever their leanings. So a game in which everything is left at *by hand* doesn't depend on who sits there. The heads of the first day are about .5, and lean this way or that.
+- **What money, works, rates and roads are worth** was measured on 1 January 2027: [balance](balance.md). Measure again after changing any of it.
 - **A department decides from the world and its seed** (`unit`, `bell` in `sim/money.mjs`) and through `me.put`. A figure that it guesses goes through `me.guess`, so that an able head is nearer the truth. Whether a thing is worth it: `me.sound`, or your own judgement if that doesn't fit, by the same rules.
 - **Look at a handful of possibilities a month.** A quote for each plot is too much. All departments together may cost 2 ms a month on a quiet Mac.
 - **Every deed has a reason that the player can read**, in the department's words: what it is for, what it is hoped will come of it. Plain and short. Period people, and no jokes. `.claude/skills/period-letters` has the tone. No numbers of ability or leaning are ever shown.

@@ -1,10 +1,13 @@
 // The people at the head of the departments: who they are, who could be had in their place, and what becomes of them.
 // Who decides about them is in staff.mjs.
-//   plain(w, id)          who sits there on the first day: able as the game was balanced with, everybody's own department
-//                         within .08 of .5. But they are people, and lean this way or that like anybody: a region that is
+//   plain(w, id)          who sits there on the first day: able as the game was balanced with, everybody's own
+//   department
+//                         within .08 of .5. But they are people, and lean this way or that like anybody: a region that
+//                         is
 //                         left to them shows from the first year whose it is. By hand nothing depends on leanings
 //   candidates(w, dept)   who could be had for a chair at present: the longest-serving clerk, and some from elsewhere.
-//                         An able Chief of Staff knows whom to write to, and has five to choose from. A dull one has the
+//                         An able Chief of Staff knows whom to write to, and has five to choose from. A dull one has
+//                         the
 //                         one or two who wrote themselves, a middling one three. Asking changes nothing, and the answer
 //                         is the same for half a year
 //   find(w, who)          one of them by id, or somebody who sits in another chair. null if they can't be had any more

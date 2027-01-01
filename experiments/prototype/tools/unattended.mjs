@@ -16,7 +16,8 @@
 //   node tools/unattended.mjs --table --seeds 1,2,3,4 --years 30 --jobs 4
 //   --at 3,10,15,30    the years that are shown. --heads as above, and there are others for this: see HEADS
 //   --json > a.json    keeps the figures, and --table --from a.json shows them again
-//   --table --levers --years 10    the region that nobody runs with one thing altered on the first day, such as rates of
+//   --table --levers --years 10    the region that nobody runs with one thing altered on the first day, such as rates
+//   of
 //                      twelve shillings: what each lever costs and brings by itself
 // Three tables. GAMES: a row for each game and year. OURS is what our works cleared in the last twelve months, in the
 // hundred of their plant, THEIRS the same for everybody else's; BEST the best of ours; IDLE what we have in hand beyond
@@ -79,7 +80,8 @@ const LEVERS = {
   rates10: w => act(w, 'rates', { rate: 0.5 }),
   rates5: w => act(w, 'rates', { rate: 0.25 }),
   // Every road laid with hard stone, for nothing
-  hard: w => void Object.values(w.roads).forEach(l => l.mode !== 'rail' && Object.assign(l, { mode: 'metalled', wear: 0.05 })),
+  hard: w =>
+    void Object.values(w.roads).forEach(l => l.mode !== 'rail' && Object.assign(l, { mode: 'metalled', wear: 0.05 })),
   mud: w => act(w, 'spend', { roads: 0 }),
 };
 const own = w =>
@@ -234,7 +236,9 @@ function tables(rows) {
     some = L => L.filter(x => x != null),
     k = x => (Math.abs(x) >= 9950 ? `${Math.round(x / 1000)}k` : Math.abs(x) >= 950 ? `${(x / 1000).toFixed(1)}k` : x),
     range = (L, f = k) =>
-      L.length ? `${f(Math.round(mean(L)))} (${f(Math.round(Math.min(...L)))} to ${f(Math.round(Math.max(...L)))})` : '',
+      L.length
+        ? `${f(Math.round(mean(L)))} (${f(Math.round(Math.min(...L)))} to ${f(Math.round(Math.max(...L)))})`
+        : '',
     top = (o, n) =>
       Object.entries(o)
         .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
@@ -269,9 +273,25 @@ function tables(rows) {
         const S = rows.filter(r => r.heads === kind).map(r => r.seen[y]),
           of = f => some(S.map(f));
         return {
-          ...{ heads: kind, year: y, people: range(of(s => s.people), x => x) },
+          ...{
+            heads: kind,
+            year: y,
+            people: range(
+              of(s => s.people),
+              x => x,
+            ),
+          },
           ...{ debt: range(of(s => s.debt)), cash: range(of(s => s.cash)), idle: Math.round(mean(of(s => s.lies))) },
-          ...{ ours: range(of(s => s.ours), x => x), theirs: range(of(s => s.theirs), x => x) },
+          ...{
+            ours: range(
+              of(s => s.ours),
+              x => x,
+            ),
+            theirs: range(
+              of(s => s.theirs),
+              x => x,
+            ),
+          },
           ...{ mine: +mean(of(s => s.mine)).toFixed(1), failed: +mean(of(s => s.failed)).toFixed(1) },
           ...{ missed: S.filter(s => s.missed).length, wage: +mean(of(s => s.wage)).toFixed(2) },
         };

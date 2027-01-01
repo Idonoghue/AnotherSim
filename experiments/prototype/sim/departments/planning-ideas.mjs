@@ -143,8 +143,7 @@ function sizes(x, way) {
     most = (x.means * (0.8 + 0.3 * d)) / (S.cost / (q * S.s.work));
   return some(clamp(Math.max(most, 0.5 * usual), 5, 400), [1, 0.8, 0.62, 0.45, 0.3]);
 }
-const some = (first, L) =>
-  L.map(k => Math.round(first * k)).filter((n, i, L) => n >= 5 && L.indexOf(n) === i);
+const some = (first, L) => L.map(k => Math.round(first * k)).filter((n, i, L) => n >= 5 && L.indexOf(n) === i);
 // What lenders would still give, as they say it when they are asked for a large sum
 const lent = x => (borrows(x) ? (x.me.quote('bond', { amount: 12000, months: 180 }).limits?.room ?? 0) : 0);
 const room = (x, p) => x.at[p].empty + x.at[p].idle,

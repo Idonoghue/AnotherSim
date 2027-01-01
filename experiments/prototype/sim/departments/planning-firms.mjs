@@ -3,7 +3,8 @@
 //   invite { way, place, plot? }      firms in that trade are written to, and ground of ours is kept for them. In a few
 //                                     months one of them answers, or nobody does
 //   admit { caller, ground, years, bonus, loan, rate }   our terms: pounds for the ground, years without rates, pounds
-//                                     towards their building, paid when they come, and a loan when they open. They come,
+//                                     towards their building, paid when they come, and a loan when they open. They
+//                                     come,
 //                                     or they want more. Three tries, as with any owner
 //   turnAway { caller }               no
 // w.econ.callers, for the page: whoever has answered and waits to hear from us.
@@ -14,7 +15,8 @@
 //                                               admit to answer by, and for an able head to guess at
 // Some of them would have come anyway (least is nothing), ask all the same, and come if they are sent away. Most have
 // letters like ours from other towns, and go where they get most.
-// NOBODY NEED ASK THEM. Where a trade pays far more than it does elsewhere, it is talked of (econ.talk: so much for each
+// NOBODY NEED ASK THEM. Where a trade pays far more than it does elsewhere, it is talked of (econ.talk: so much for
+// each
 // trade, by what it has cleared here above the usual). In some years a firm in that trade writes of itself, or somebody
 // here sets up in it (owners.mjs). It does not matter whose the works is that does so well.
 // The department's side:
@@ -92,10 +94,7 @@ function inviting(w, { way, place, plot } = {}) {
   };
 }
 const callerOf = (w, id) => w.econ.callers?.find(c => c.id === id);
-function admitting(
-  w,
-  { caller, ground, years = 0, bonus = 0, loan = 0, rate = Math.round(w.econ.bank * 4) / 4 } = {},
-) {
+function admitting(w, { caller, ground, years = 0, bonus = 0, loan = 0, rate = Math.round(w.econ.bank * 4) / 4 } = {}) {
   const c = callerOf(w, caller);
   if (!c) return no('They are no longer waiting to hear from us');
   const price = priceOf(w, c);
@@ -224,31 +223,29 @@ function letter(w, c) {
             `In reply to yours, we have had it in mind for some time to put up ${A(c.way)} for about ${hands} hands.`,
           ]
     )[n('begin')],
-    ask = asks.years
+    // One figure, the one that matters most to them
+    ask = asks.bonus
       ? [
-          `We should have to be let off the rates for ${few(asks.years)} years.`,
-          `Elsewhere we have been promised ${few(asks.years)} years without rates.`,
-          `We could not pay rates for the first ${few(asks.years)} years.`,
-        ][n('ask')]
-      : asks.loan
-        ? `We should want ${pounds(asks.loan)} lent to us when we open.`
-        : 'We should expect to have the ground for nothing.',
-    gift = asks.bonus
-      ? ` ${
-          [
-            `Another town has offered us ${pounds(asks.bonus)} towards the building, and we should look for as much from you.`,
-            `We should need ${pounds(asks.bonus)} towards the building. We have been offered it elsewhere.`,
-            `We could not build there for less than ${pounds(asks.bonus)} towards the cost of it.`,
-          ][n('gift')]
-        }`
-      : '',
+          `Another town will give us ${pounds(asks.bonus)} towards the building.`,
+          `We should want ${pounds(asks.bonus)} towards the building, which we have been offered elsewhere.`,
+          `We could not begin without ${pounds(asks.bonus)} towards the building.`,
+        ][n('gift')]
+      : asks.years
+        ? [
+            `We should have to be let off the rates for ${few(asks.years)} years.`,
+            `Elsewhere we have been promised ${few(asks.years)} years without rates.`,
+            `We could not pay rates for the first ${few(asks.years)} years.`,
+          ][n('ask')]
+        : asks.loan
+          ? `We should want ${pounds(asks.loan)} lent to us when we open.`
+          : 'We should expect to have the ground for nothing.',
     list = [
       asks.ground < 1 ? 'the ground for nothing' : `the ground for ${pounds(asks.ground)}`,
       ...(asks.years ? [`no rates for ${few(asks.years)} years`] : []),
       ...(asks.bonus ? [`${pounds(asks.bonus)} towards the building`] : []),
       ...(asks.loan ? [`${pounds(asks.loan)} lent at ${asks.rate} per cent`] : []),
     ];
-  c.text = `${begin} ${ask}${gift}`;
+  c.text = `${begin} ${ask}`;
   c.docket = `${c.name}. ${Cap(called(c.way))} at ${p}, about ${hands} hands. They ask ${list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0]}.`;
 }
 const nobodys = (w, u) => {
@@ -357,8 +354,7 @@ export function come(w) {
       });
     } else {
       if (p) delete p.held;
-      if (!q.talk)
-        news(w, `No firm Outside has any wish to put ${A(q.way)} at ${at(w, q.place)}`, { place: q.place });
+      if (!q.talk) news(w, `No firm Outside has any wish to put ${A(q.way)} at ${at(w, q.place)}`, { place: q.place });
     }
   }
   for (const c of [...(E.callers ?? [])])

@@ -215,10 +215,12 @@ function rates(w, me, S, urgent) {
     hole = urgent ? Math.max(0, 1.5 * S.pays - Math.min(...S.line.slice(0, 12))) / 12 : 0,
     lacks = (S.got - S.over) * margin - S.over - give + hole,
     want = lacks >= 0 ? lacks : Math.min(0, lacks + (S.got - S.over) * means),
-    // People and firms go where the rates are lower. An able head has seen it happen, a poor one sees only what comes in
+    // People and firms go where the rates are lower. An able head has seen it happen, a poor one sees only what comes
+    // in
     // next month
     cap =
-      first * clamp(1.35 - 0.3 * me.able + 0.3 * pub + 0.2 * bold - 0.25 * care + (aim === 'debt' ? 0.15 : 0), 1.05, 1.8),
+      first *
+      clamp(1.35 - 0.3 * me.able + 0.3 * pub + 0.2 * bold - 0.25 * care + (aim === 'debt' ? 0.15 : 0), 1.05, 1.8),
     most = urgent ? cap * (1.35 - 0.2 * me.able) : cap,
     step = clamp(want / got, -0.15, urgent ? 0.3 : 0.11),
     to = Math.round(120 * clamp(now * (1 + step), Math.min(now, first * 0.6), Math.max(now, most))) / 120;
@@ -324,7 +326,8 @@ function forUse(w, me, S) {
   const U = uses(w),
     spare = S.B.cash - S.B.left - S.keep,
     amount = down(Math.min(U.amount, S.laid * (18 + 18 * bold)) - Math.max(0, spare), 250);
-  // Not while what is in hand lasts for a year of building yet, and not in driblets: each of them takes a little of what
+  // Not while what is in hand lasts for a year of building yet, and not in driblets: each of them takes a little of
+  // what
   // lenders will still give us, until there is nothing left for anything large
   if (amount < 2000 || spare > S.laid * 12 || w.t - (me.notes.used ?? -99) < 18) return false;
   const R = raise(w, me, { amount, months: 12 * Math.round(25 + 5 * bold), part: true });
@@ -332,12 +335,12 @@ function forUse(w, me, S) {
   const much = R.args.amount;
   if (much < 2000) return false;
   const v = me.sound({
-      key: 'use:' + U.place,
-      cost: much,
-      brings: (much * U.pays) / 1200,
-      after: 12,
-      loan: { amount: much, months: R.q.months, rate: R.q.rate },
-    });
+    key: 'use:' + U.place,
+    cost: much,
+    brings: (much * U.pays) / 1200,
+    after: 12,
+    loan: { amount: much, months: R.q.months, rate: R.q.rate },
+  });
   if (!v.ok) return false;
   const r = me.put(R.act, R.args, {
     why: `Houses are full in ${w.places[U.place].name}, and what we build there pays better than ${percent(+R.q.rate.toFixed(1))}. What is in hand will not go far`,

@@ -311,6 +311,16 @@ export interface Econ {
   marks: number[];
   /** Ours in an ordinary month. */
   income: number;
+  /** What the region sends Outside less what it fetches, in tonnes a month over about a year, and what buyers there are
+   *  used to. What goes beyond it presses the price: deals() in sim/index.mjs. */
+  deal?: Goods;
+  custom?: Goods;
+  /** How well each trade is understood here, 0 to 1. .5: as those of 1904. knack() in sim/index.mjs. */
+  known?: { [way: Id]: number };
+  /** How much is said Outside of what a trade clears here. From 4 on a firm comes of itself. */
+  talk?: { [way: Id]: number };
+  /** The rates in the towns by the railway, as `rates`. */
+  ratesThere?: number;
   news: News[];
   history: any[];
   [more: string]: any;

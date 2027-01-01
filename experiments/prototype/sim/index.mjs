@@ -263,7 +263,8 @@ function dealt(w) {
     const n = (E.sent[g] || 0) - (E.brought[g] || 0);
     D[g] = (D[g] ?? n) + 0.08 * (n - (D[g] ?? n));
   }
-  // An older game, and the first day: this is what they are used to. They get used to more, but it takes them as long as
+  // An older game, and the first day: this is what they are used to. They get used to more, but it takes them as long
+  // as
   // it takes a merchant to grow old
   const C = (E.custom ??= { ...D });
   for (const g in D) C[g] = (C[g] ?? 0) + 0.004 * (D[g] - (C[g] ?? 0));
@@ -283,8 +284,7 @@ function outside(w) {
   S.now += ((S.left > 0 ? S.deep : 0) - S.now) * 0.15;
   const crop = clamp(1 + 0.13 * bell(w, 'harvest outside', y), 0.7, 1.3);
   for (const g of allGoods()) {
-    const base =
-      trend(w, g, t) * deals(w, g) * (1 - S.now * swings(g)) * (g === 'grain' ? 1 + (1 - crop) * 0.6 : 1);
+    const base = trend(w, g, t) * deals(w, g) * (1 - S.now * swings(g)) * (g === 'grain' ? 1 + (1 - crop) * 0.6 : 1);
     E.world[g] *= exp(0.02 * bell(w, 'price', g, t) - 0.1 * log(E.world[g] / base));
   }
   const scare = S.left > 0 && S.now < S.deep * 0.8;
@@ -1967,8 +1967,10 @@ function sites(w, G, craft) {
   }
 }
 
-// How far the rates here are above those of the towns by the railway, which are what they were here in 1904: 0, or .1 for
-// two shillings in the pound more. Everybody who could live or work somewhere else looks at that, and looks at it harder
+// How far the rates here are above those of the towns by the railway, which are what they were here in 1904: 0, or .1
+// for
+// two shillings in the pound more. Everybody who could live or work somewhere else looks at that, and looks at it
+// harder
 // than at a shilling on the rent, because it is in the paper every March.
 //   people       fewer come, and some go who have work (moving)
 //   companies    their machines can stand anywhere. A part of them goes each year (dearer), and who is asked to come
@@ -1995,12 +1997,15 @@ const dearer = (w, f) => {
 // How well a place can be got at, against the day when the game began: 0 as it was then, 1 when all its roads have been
 // laid with hard stone that were gravel, and less than nothing when they have gone to mud. Carters have it in their
 // bills (ways). Besides, people like to live where they can get to and from (moving), and pay for it (landlords). The
-// country comes to shop where the road is good (shopping), from beyond the region too. And whoever looks for a place for
+// country comes to shop where the road is good (shopping), from beyond the region too. And whoever looks for a place
+// for
 // a works asks for the road first
 export const ROAD = { metalled: 1, road: 0, track: -0.5, marsh: -0.9 };
 const stands = (w, p) => {
   const L = Object.values(w.roads).filter(l => l.mode !== 'rail' && (l.a === p || l.b === p));
-  return L.length ? sum(L.map(l => (l.shut ? -1.5 : (ROAD[l.mode] ?? 0) - 1.4 * Math.max(0, (l.wear || 0) - 0.4)))) / L.length : 0;
+  return L.length
+    ? sum(L.map(l => (l.shut ? -1.5 : (ROAD[l.mode] ?? 0) - 1.4 * Math.max(0, (l.wear || 0) - 0.4)))) / L.length
+    : 0;
 };
 export const reached = (w, p) => clamp(stands(w, p) - (w.econ.at[p].ways0 ??= stands(w, p)), -1, 1.5);
 
@@ -2454,11 +2459,7 @@ function landlords(w, C, D) {
       cost = houseCost(w, p, 'cottage');
     // Rents go up when nothing stands empty and people double up, down when houses can't be let. Nobody can ask more
     // than people have, or lets for less than the repairs
-    const pull = clamp(
-        0.1 * (0.04 - empty) + 0.02 * Math.max(0, full - 5.2) + 0.0015 * reached(w, p),
-        -0.005,
-        0.008,
-      ),
+    const pull = clamp(0.1 * (0.04 - empty) + 0.02 * Math.max(0, full - 5.2) + 0.0015 * reached(w, p), -0.005, 0.008),
       most1 = (0.26 * a.inc) / Math.max(1, c.lived) / (1 + E.rates);
     if (pull < 0 ? E.rent[p] > (cost * 0.02) / 12 : E.rent[p] < most1) E.rent[p] *= 1 + pull;
     if (E.rent[p] > most1 * 1.15) E.rent[p] *= 0.995;
@@ -2535,7 +2536,8 @@ export const scale = (w, way, size) => {
   const x = Math.max(200, recipe(w, way).plant * size) / MIDDLING;
   return { plant: clamp(pow(x, -0.1), 0.8, 1.25), work: clamp(pow(x, -0.06), 0.88, 1.14) };
 };
-// How well a trade is understood here. Hands who have never made a boot spoil leather and take their time over it. After
+// How well a trade is understood here. Hands who have never made a boot spoil leather and take their time over it.
+// After
 // some years they know their trade, their children grow up in it, and buyers Outside know the name of the place. It
 // belongs to the region and not to a works: whoever sets up beside the first one finds the hands there. The more people
 // live by it, against what one works of that kind usually employs, the further it goes, and when the last of them has

@@ -270,12 +270,7 @@ function options(x) {
         ret = ((edge * f.size * more * 12) / cost - 0.09) * 100;
       add('grow', 24, {
         cost,
-        u:
-          pays(x, ret, 0.35) +
-          0.8 * T.building +
-          0.2 * T.restless -
-          (short || idle < 2 ? 0.7 : 0) -
-          2 * steep(w),
+        u: pays(x, ret, 0.35) + 0.8 * T.building + 0.2 * T.restless - (short || idle < 2 ? 0.7 : 0) - 2 * steep(w),
         why: heavy ? `it has more orders than it can fill` : `every tonne clears ${P$(edge)} and the works is full`,
         text: `built on for ${P$(cost)}, room for ${Math.round(100 * more)} per cent more`,
         do: () => {
