@@ -11,6 +11,8 @@ import { fortunes, pinched, finish, yieldOf, startMoney, promised, temper } from
 import { settling } from './settling.mjs';
 import { mended, NEW_KEEPER, renewal } from './renewal.mjs';
 import { OVER, muster, allot, skilled, train } from './builders.mjs';
+import { FORMAT } from '../core/save.mjs';
+import { upTo } from './older.mjs';
 import {
   clamp,
   sum,
@@ -713,7 +715,8 @@ export function start(w) {
   copyDebts(w);
   busy(w);
   E.builders = muster(w);
-  ready(w);
+  remember(w); // whoever was put there before the first day
+  ready(w, FORMAT);
   return w;
 }
 const blank = () => ({ sales: 0, sold: 0, goods: 0, wages: 0, upkeep: 0, rates: 0, interest: 0, hands: 0 });
@@ -896,7 +899,6 @@ export function month(w, opts = {}) {
           r.at = n;
         },
       });
-  if (!still) E.builders ??= muster(w);
   const G = still ? new Map() : allot(w);
   for (const [s, g] of G) {
     s.at = 0;
@@ -1776,7 +1778,7 @@ function sites(w, G) {
           ...(s.firm ? { firm: s.firm } : {}),
           ...(s.name ? { name: s.name } : {}),
           ...(s.own ? { own: true } : {}),
-          ...(s.made ? { made: s.made } : s.style ? { style: s.style } : {}),
+          made: s.made,
           state: { empty: s.homes ? 0.1 : 0, settled: 0 },
         },
         `${nameOf(w, s.payer)} had it built for ${pounds(s.paid)}`,
@@ -2160,13 +2162,14 @@ export function bare(w) {
     );
   return m.list;
 }
-// Measures every free plot for every kind of house, which takes a tenth of a second or two. start() does it, and a page
-// that opens a saved game should call it while it is still opening. Otherwise it falls in the first month
+// Brings an older save up to today (older.mjs; format is the number it came with), and measures every free plot for
+// every kind of house, which takes a tenth of a second or two. start() does it, and a page that opens a saved game
+// should
+// call it while it is still opening. Otherwise it falls in the first month
 const readied = new WeakSet();
-// A game saved before looks were written down gets them here too
-export function ready(w) {
+export function ready(w, format) {
   readied.add(w);
-  remember(w);
+  upTo(w, format);
   for (const p of bare(w)) for (const k of [...toLet(), 'shop']) homesOn(w, p, k);
 }
 const measured = new WeakMap(); // only a memory: never saved, and forgetting it changes nothing

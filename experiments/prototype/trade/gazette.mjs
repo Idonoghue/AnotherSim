@@ -1123,10 +1123,9 @@ export function paper(w) {
 
 // ---- What has been read
 // ---------------------------------------------------------------------------------------------------------
-// Letters aren't among these: a letter waits in the post until it is answered or lapses. In a game saved before notices
-// were filed, all but the last month's count as read
-const since = w => (w.econ.readSince ??= w.t - 1),
-  done = (w, e) => (e.from || e).read != null || e.t < since(w);
+// Letters aren't among these: a letter waits in the post until it is answered or lapses. readSince: in a game from
+// before notices were filed, all up to there count as read (sim/older.mjs)
+const done = (w, e) => (e.from || e).read != null || e.t < (w.econ.readSince ?? -1);
 export const unread = w => paper(w).filter(e => !e.letter && !done(w, e)),
   filed = w => paper(w).filter(e => !e.letter && done(w, e));
 export function seen(w, e) {

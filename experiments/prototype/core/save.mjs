@@ -1,7 +1,28 @@
-// A saved game and its packs: contracts/save.d.ts. A trial for step 3.
+// A saved game: contracts/save.d.ts. One line of JSON, with the seed and the month at its head, so that whoever only
+// wants to know how far a game has got reads no further (page/serve.mjs):
+//   { seed, t, format, world }
+//   write(world) -> text
+//   open(text) -> { format, world }        an Error says in words for the player why it can't be opened
+// format is a number that goes up whenever the world changes its shape. What an older world lacks is made good step by
+// step in sim/older.mjs. Before the 1st of January 2027 a save was the bare world, without a number.
+//
+// Further down a trial, which the running game doesn't use yet:
 //   keep(world, game, { scenario, commands }) -> a save
 //   reopen(save, packs) -> { world, game, told }       packs: what this player has switched on, base game first
+import { check } from '../record.mjs';
 import { load, full } from './packs.mjs';
+
+export const FORMAT = 7;
+export const write = w => JSON.stringify({ seed: w.seed, t: w.t, format: FORMAT, world: w });
+export function open(text) {
+  const x = JSON.parse(text),
+    world = x?.world ?? x;
+  if (!world?.places || !world.econ?.at) throw Error('it is not a game');
+  if (x.format > FORMAT) throw Error('a newer version of the game saved it');
+  const [bad] = check(world);
+  if (bad) throw Error(bad);
+  return { format: x.world ? x.format : undefined, world };
+}
 
 // Where the world names goods, trades and kits: [registry, every place it stands]. As [table, field] or as a table of
 // amounts by good

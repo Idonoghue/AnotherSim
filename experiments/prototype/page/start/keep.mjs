@@ -1,6 +1,7 @@
 // The game saves itself: to the server, in a folder apart from the games the player named, and in this browser
 // (IndexedDB) as well, so that it is still there when the server is gone.
 // A few saves go round (rounds.mjs): one for each half year of play, the newest always as it was a moment ago.
+import { write } from '../../core/save.mjs';
 import { link } from './link.mjs';
 import { stale, slot } from './rounds.mjs';
 const mint = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''),
@@ -101,7 +102,7 @@ export const keep = {
     t = w.t;
     let text;
     try {
-      text = JSON.stringify(w);
+      text = write(w);
     } catch (e) {
       console.warn('Not saved: ' + e.message);
       return;

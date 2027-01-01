@@ -42,6 +42,7 @@ export const TESTS = [
     ['world/test-extend.mjs', `only=${k}`],
     k === 'money' ? [] : ['-rules'],
   ]),
+  ['older', 'sums', 5, ['sim/older-check.mjs'], ['sim/older.json.br']],
   ['trade', 'sums', 12, ['trade/check.mjs'], []],
   ['join', 'sums', 5, ['life/check-join.mjs'], []],
   ['flat', 'sums', 12, ['kits/flat-check.mjs'], []],

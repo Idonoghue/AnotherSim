@@ -3245,7 +3245,7 @@ export function docket(w, l, name) {
   });
 }
 // One line for the list of news: who, and what about. subject(w, l) is the line as it stood when the letter came
-export const subject = (w, l) => l.brief ?? w.econ.news.find(e => e.letter === l.id)?.text ?? nameOf(w, l.to);
+export const subject = (w, l) => l.brief ?? nameOf(w, l.to);
 export function brief(w, l, name) {
   const F = facts(w, l),
     g = w.firms[l.offer.give.find(p => p.k === 'works')?.works],
