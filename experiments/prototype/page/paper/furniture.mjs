@@ -14,6 +14,7 @@ export const DRAWERS = [
   ['build', 1.18],
   ['goods', 1],
   ['offers', 1.16],
+  ['cabinet', 0.94],
   ['games', 0.86],
   ['map', 1.1],
 ];
@@ -1261,7 +1262,7 @@ export function drawer(id, w, h, d, facts) {
       x.lineWidth = 0.7 * s;
       x.stroke();
     }
-  } else if (name === 'offers' && +n) peeping(x, d, P, q, y0, r, +n);
+  } else if ((name === 'offers' || name === 'cabinet') && +n) peeping(x, d, P, q, y0, r, +n, name === 'offers');
   const t = y0 + out,
     b = P.foot + 6 * s,
     F = box(0, t, 1, b);
@@ -1656,7 +1657,7 @@ const paperEdge = (x, d, Q, col, r, s) => {
   x.stroke();
 };
 // Letters nobody has answered: their edges stand up out of the shut drawer, one for each
-function peeping(x, d, P, q, y0, r, n) {
+function peeping(x, d, P, q, y0, r, n, posted) {
   const { s } = P,
     m = Math.min(n, 9),
     W = Math.min((q.b - q.a) * 0.8, m * 44 * s),
@@ -1679,7 +1680,7 @@ function peeping(x, d, P, q, y0, r, n) {
       r,
       s,
     );
-    if (i % 2 === 0) {
+    if (posted && i % 2 === 0) {
       x.fillStyle = '#a83a2c';
       x.fillRect(X + w / 2 - 8 * s, y0 - up + 2 * s, 5.4 * s, 6.4 * s);
       x.strokeStyle = 'rgba(255,232,206,.8)';
@@ -1811,6 +1812,52 @@ function contents(x, d, name, P, q, y0, out, r, n) {
       x.fillStyle = g;
       x.fillRect(a, b, w, h);
       x.restore();
+    }
+  // A file for each department, standing one behind the other, each with its tab further along
+  else if (name === 'cabinet')
+    for (let i = 0; i < 6; i++) {
+      const t = y0 + (5 + i * 6.4) * s,
+        col = ['#c9a873', '#d6b782', '#bfa06c'][i % 3],
+        a = X(0.05 + i * 0.006),
+        e = X(0.95 - i * 0.006),
+        u = lerp(a, e, 0.08 + (i % 4) * 0.21),
+        v = u + (e - a) * 0.17;
+      paperEdge(
+        x,
+        d,
+        [
+          [a + 3 * s, t - 1.6 * s],
+          [e - 4 * s, t - 1 * s],
+          [e - 3 * s, y + 3 * s],
+          [a + 3 * s, y + 3 * s],
+        ],
+        '#efe4c6',
+        r,
+        s,
+      );
+      paperEdge(
+        x,
+        d,
+        [
+          [a, t],
+          [u, t],
+          [u + 2 * s, t - 4.6 * s],
+          [v - 2 * s, t - 4.6 * s],
+          [v, t],
+          [e, t],
+          [e, y + 3 * s],
+          [a, y + 3 * s],
+        ],
+        col,
+        r,
+        s,
+      );
+      x.strokeStyle = 'rgba(70,42,14,.6)';
+      x.lineWidth = 0.8 * s;
+      x.beginPath();
+      x.moveTo(u + 5 * s, t - 1.8 * s);
+      x.lineTo(v - 6 * s, t - 2 * s);
+      x.stroke();
     }
   else if (name === 'games')
     for (const i of [0, 3, 1, 2])

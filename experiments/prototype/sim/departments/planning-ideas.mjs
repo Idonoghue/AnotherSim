@@ -32,7 +32,7 @@ import {
   pays,
   pounds,
 } from './planning-look.mjs';
-import { brought, roughly, rowsOf, years } from './planning-look.mjs';
+import { ENOUGH, brought, roughly, rowsOf, years } from './planning-look.mjs';
 
 const ROWS = 6, // of houses in one project, beside a works
   PERSON = 0.11; // pounds a month that one more person here brings into our purse, in rates and dues
@@ -137,10 +137,11 @@ const room = (x, p) => x.at[p].empty + x.at[p].idle,
   patient = x => liking(x, 'patience') > 0.5;
 
 // A quarter of houses, where a place has long been short of them
-function homesIdea(x) {
+// on asking: what would otherwise be a cottage now and a cottage then is one paper for the whole place
+function homesIdea(x, asking = false) {
   const care = x.me.leans.care,
     a = Object.values(x.at)
-      .filter(a => a.short >= 9 - 5 * care)
+      .filter(a => a.short >= (asking ? 3 : 9 - 5 * care))
       .sort((a, b) => b.short * b.heed - a.short * a.heed || (a.id < b.id ? -1 : 1))[0];
   if (!a) return null;
   const aim = Math.round(a.short * (1.15 + 0.4 * x.me.leans.daring)),
@@ -150,7 +151,7 @@ function homesIdea(x) {
   const more = n < aim * 0.6 && !locked(x, 'noGround', a.id) ? aim - n : 0,
     homes = n + more,
     cost = sum(rows.map(r => r.cost)) + more * (22 + houseCost(x.w, a.id, 'terrace', 6) / 6);
-  if (homes < 6) return null;
+  if (homes < (asking ? 3 : 6)) return null;
   return {
     ...{ what: 'homes', key: `quarter:${a.id}`, place: a.id, rows, homes, cost },
     ...(more ? { lay: { place: a.id, homes: more } } : {}),
@@ -189,10 +190,11 @@ function judge(x, o) {
   const months = me.leans.daring > 0.4 ? 360 : 300;
   for (const more of [0, x.want * x.month]) {
     const amount = Math.ceil((Math.max(0, lacks) * 1.03 + more) / 500) * 500,
-      q = amount > 0 && me.quote('borrow', { amount, months });
-    if (!q) continue;
-    if (!q.ok) return short;
-    const loan = { amount, months, rate: q.rate },
+      F = amount > 0 && wouldRaise(x.w, { ...about, amount, months });
+    if (!F) continue;
+    // What Finance thinks of it is heard when it is laid before them. Here only whether anybody lends so much
+    if (F.why === 'lenders') return short;
+    const loan = { amount, months: F.months ?? months, rate: F.rate, ...(F.step ? { step: F.step } : {}) },
       u = me.sound({ ...about, loan });
     if (u.ok) return { v: u, loan };
     if (u.why !== 'bare' && u.why !== 'dear') return { v: u };
@@ -270,7 +272,8 @@ export function sayOf(x, o) {
 function whyOf(x, o, loan) {
   const a = x.at[o.place],
     lent = loan ? ` It is more than we have, so ${pounds(loan.amount)} of it is to be borrowed.` : '';
-  if (o.what === 'homes') return `${crowded(x, o.place)} A house here and there will not mend it.${lent}`;
+  if (o.what === 'homes')
+    return `${crowded(x, o.place)}${o.homes > 8 ? ' A house here and there will not mend it.' : ''}${lent}`;
   if (o.what === 'buy') {
     const f = x.w.firms[o.firm];
     return `${f.name} cleared about ${roughly(Math.max(0, sum(f.books.slice(-12).map(b => b.profit))))} last year. Bought, that would come to us.${lent}`;
@@ -301,7 +304,8 @@ function compose(x, p) {
     steps = [],
     marks = [],
     free = new Set(x.plots.map(q => q.id));
-  if (p.loan) steps.push({ act: 'borrow', args: { amount: p.loan.amount, months: p.loan.months } });
+  // Finance may know a better way to raise it than a loan
+  if (p.loan) steps.push(p.loan.step ?? { act: 'borrow', args: { amount: p.loan.amount, months: p.loan.months } });
   if (p.what === 'buy') {
     steps.push({ act: 'buyWorks', args: { firm: p.firm } });
     return { steps, marks: [{ firm: p.firm }] };
@@ -377,10 +381,10 @@ function intend(x, { o, j }, state) {
   return p;
 }
 const OBJECTS = {
-  dear: 'it would leave us with nothing',
-  bare: 'it would leave us too little in hand',
-  poor: 'they do not believe that it will pay',
-  pinched: 'too much of what comes in would go on loans',
+  dear: 'It would leave us with nothing in hand',
+  bare: 'It would leave us too little in hand',
+  poor: 'They do not believe that it will pay',
+  pinched: 'Too much of what comes in would go on loans',
 };
 // The same idea with the figures of today
 function again(x, p) {
@@ -430,7 +434,8 @@ function begin(x, p) {
     c = compose(x, p);
     q = me.quote('project', { steps: c.steps, say: p.say });
     if (!q.ok) return not(1, 6);
-    o = { ...o, cost: q.cost, after: q.months };
+    // Where Works is not to be relied on, somebody able allows for it
+    o = { ...o, cost: q.cost * (1 + (q.reckoned?.more ?? 0) * clamp(me.able + 0.1)), after: q.months };
   }
   if (o.after > 84) return not(2, 24);
   p.marks = c.marks;
@@ -442,16 +447,16 @@ function begin(x, p) {
     const F = wouldRaise(w, { ...about, ...p.loan });
     if (!F.ok) {
       N.noLoan = w.t + 12;
-      const says = OBJECTS[F.why] ?? 'nobody will lend us so much';
+      const says = (F.says ?? OBJECTS[F.why] ?? 'Nobody will lend us so much').replace(/\.$/, '');
       if (me.setting('project', q.cost) !== 'ask' && me.setting('borrow', p.loan.amount) !== 'ask') {
         news(
           w,
-          `Economic Planning wished to borrow ${pounds(p.loan.amount)}. ${p.say}. Finance would not put its name to it: ${says}`,
+          `Economic Planning wished to borrow ${pounds(p.loan.amount)}. ${p.say}. Finance would not put its name to it. ${says}`,
           { place: p.place },
         );
         return drop(x, p, 4);
       }
-      why += ` Finance is against it: ${says}.`;
+      why += ` Finance is against it. ${says}.`;
     }
   }
   const r = x.put(
@@ -463,6 +468,7 @@ function begin(x, p) {
     p.state = 'asked';
     p.proposal = D.proposals.at(-1).id;
   } else if (r.done) begun(x, p);
+  else if (r.why === ENOUGH) p.ready = w.t + 1;
   else not(3, 6);
 }
 // Too much for us as it was thought out. The same thing on a smaller scale, if that is still worth having
@@ -492,7 +498,8 @@ function goOn(x, p) {
     if (D.done.some(d => d.key === p.key && d.signed && d.t >= p.t)) return begun(x, p);
     // Refused, or nobody signed it. Either way they don't come running with the next
     N.gone = { ...N.gone, [p.key]: w.t + 12 };
-    drop(x, p, me.ours(p.key) ? 8 : 6);
+    if (p.what === 'homes') (N.was ??= {})[p.key] = p.homes;
+    drop(x, p, 8);
   } else if (p.state === 'saving') {
     if (w.t > p.until) {
       N.gone = { ...N.gone, [p.key]: w.t + 24 };
@@ -501,11 +508,23 @@ function goOn(x, p) {
   } else if (w.t >= p.ready) begin(x, p);
 }
 
+// Homes for a place, laid before the player in one. What lapsed comes again within the year only if it has got much
+// worse
+function quarter(x) {
+  const { w, N } = x;
+  if (w.t % 3 !== 2 || x.me.setting('build') === 'hand' || N.plans.some(p => p.what === 'homes')) return;
+  const o = homesIdea(x, true),
+    lapsed = o && N.gone?.[o.key] > w.t;
+  if (!o || x.me.ours(o.key) || (lapsed && !(o.homes > 1.75 * (N.was?.[o.key] ?? Infinity)))) return;
+  const j = judge(x, o);
+  if (j.v.ok) intend(x, { o, j }, 'drawing');
+}
 export function think(x) {
   const { w, me, N } = x;
   N.plans ??= [];
   for (const p of [...N.plans]) goOn(x, p);
   for (const k in N.gone ?? {}) if (N.gone[k] <= w.t) delete N.gone[k];
+  if (me.setting('project') === 'ask' || me.setting('build') === 'ask') quarter(x);
   if (me.setting('project') === 'hand' || w.t < (N.rest ?? 3) || w.t % 3 !== 1) return;
   // There may be as many plans as they like. But money that is put by for one isn't spent on another
   if (N.plans.some(p => p.state === 'saving')) return;

@@ -46,6 +46,7 @@ export const TESTS = [
   ['older', 'sums', 5, ['sim/older-check.mjs'], ['sim/older.json.br']],
   ['departments', 'sums', 15, ['sim/departments/check.mjs'], []],
   ['planning', 'sums', 35, ['sim/departments/planning-check.mjs'], []],
+  ['works-office', 'sums', 60, ['sim/departments/works-check.mjs'], []],
   ['trade', 'sums', 12, ['trade/check.mjs'], []],
   ['join', 'sums', 5, ['life/check-join.mjs'], []],
   ['flat', 'sums', 12, ['kits/flat-check.mjs'], []],
@@ -62,6 +63,7 @@ export const TESTS = [
   ['start', 'flat', 10, ['page/test-start.mjs'], [...PAGE, 'page/words.mjs']],
   ['letters', 'flat', 10, ['page/test-letters.mjs'], [...PAGE, ...POST]],
   ['replay', 'flat', 18, ['page/test-replay.mjs'], [...PAGE, ...POST, 'core/', 'sim/acts.mjs!', 'tools/replay.mjs!']],
+  ['cabinet', 'flat', 12, ['page/test-cabinet.mjs'], [...PAGE, ...DESK, 'page/cabinet/', 'sim/departments/index.mjs!']],
   ['figures', 'flat', 10, ['page/test-figures.mjs'], [...PAGE, ...DESK, ...LEDGER, 'page/figures/', 'page/layers/']],
   [
     'panels',

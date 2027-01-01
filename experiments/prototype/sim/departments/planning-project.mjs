@@ -12,9 +12,12 @@ import { acts, carry, quote } from '../../core/door.mjs';
 import { drawnAs } from '../acts.mjs';
 import { news, r2 } from '../money.mjs';
 import { US, pounds } from './planning-look.mjs';
+import { doubt } from './works-terms.mjs';
 
 const no = why => ({ ok: false, why }),
   REF = /^\$(\d+)\.(\d+)$/,
+  // How money is raised: sim/acts.mjs, and bonds in finance-acts.mjs
+  RAISES = new Set(['borrow', 'bond']),
   MOST = 40;
 
 // Every step is asked about as if those before it were done: their money gone or come, their plots there, and the
@@ -27,7 +30,7 @@ function reckon(w, steps) {
     lent = [],
     laid = [],
     out = [];
-  const t = { cost: 0, now: 0, months: 0, begins: Infinity, raises: 0, rate: 0, needs: {} };
+  const t = { cost: 0, now: 0, months: 0, begins: Infinity, raises: 0, rate: 0, needs: {}, doubt: 0, by: undefined };
   try {
     for (const [i, s] of steps.entries()) {
       const { plot } = s.args ?? {},
@@ -46,11 +49,13 @@ function reckon(w, steps) {
       if (!q.ok) return no(q.why);
       if (s.act === 'layOut') laid[i] = { plots: drawnAs(w, s.args)?.plots ?? [], months: q.months };
       const pays = q.now ?? (q.months ? 0 : q.cost || 0);
-      if (s.act === 'borrow') {
+      if (RAISES.has(s.act)) {
         t.raises += s.args.amount;
         t.rate = q.rate;
-        P.cash += s.args.amount;
+        P.cash += s.args.amount - (q['printing and brokers'] || 0);
       } else {
+        t.doubt += (q.reckoned?.more ?? 0) * q.cost;
+        t.by ??= q.reckoned?.by;
         t.cost += q.cost || 0;
         t.now += pays;
         P.cash -= pays;
@@ -62,7 +67,7 @@ function reckon(w, steps) {
           ...{ place: w.plots[plot]?.place ?? s.args.place ?? w.roads[s.args.road]?.a, brick: 0, other: 0 },
         });
       // The months of a loan are its years
-      if (q.months && s.act !== 'borrow') {
+      if (q.months && !RAISES.has(s.act)) {
         t.months = Math.max(t.months, q.months + wait);
         t.begins = Math.min(t.begins, q.begins ?? 0);
       }
@@ -82,13 +87,16 @@ function plan(w, { steps, say } = {}) {
   if (steps.some(s => !s?.act || s.act === 'project')) return no('One project cannot hold another');
   const t = reckon(w, steps);
   if (!t.ok) return t;
-  const what = say ?? t.out.find(s => s.act !== 'borrow')?.why.split('. ')[0] ?? 'A loan';
+  const more = t.cost ? t.doubt / t.cost : 0,
+    what = say ?? t.out.find(s => !RAISES.has(s.act))?.why.split('. ')[0] ?? 'A loan';
   return {
     ok: true,
     ...{ cost: r2(t.cost), now: r2(t.now), months: t.months, begins: Number.isFinite(t.begins) ? t.begins : 0 },
     ...(t.raises ? { raises: t.raises, rate: t.rate } : {}),
+    // Whose word the cost is, and how much more it may come to: as in the quote of each step
+    ...(more > 0.01 ? { reckoned: { by: t.by, more: r2(more) } } : {}),
     ...{ say: what, steps: t.out, needs: Object.entries(t.needs).map(([what, n]) => ({ what, n })) },
-    why: `${what}. About ${pounds(t.cost)} in all${t.raises ? `, ${pounds(t.raises)} of it borrowed` : ''}${t.months ? `, and ${t.months} months until all of it is done` : ''}`,
+    why: `${what}. About ${pounds(t.cost)} in all${t.raises ? `, ${pounds(t.raises)} of it borrowed` : ''}${t.months ? `, and ${t.months} months until all of it is done` : ''}${more > 0.01 ? `. ${doubt({ by: t.by, more })}` : ''}`,
     do: () => carryOut(w, steps, what, t.out),
   };
 }

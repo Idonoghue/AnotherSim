@@ -1,0 +1,193 @@
+// What the departments' papers call things: each act by name, in a few groups, what a command comes to in half a line,
+// where it lies, and each department's mark. Runs in Node too; nothing here decides or changes anything.
+//   groups(id)            [{ name, acts: ['borrow', ...] }] what a department may do, as its sheet lists it
+//   called(act)           'Borrow'
+//   told(w, act, args)    { do: 'Borrow £2,000', did: 'Borrowed £2,000', at: 'Marrable' or '' }
+//   goes(w, deed)         'road:cray-gant', what a line of the list leads to, as jumpTo() in main.mjs takes it, or ''
+//   sums(act)             has it an amount, so that a limit in pounds means something?
+//   mark(id)              the department's mark, as svg for the inkwell
+//   short(s, n)           so many letters of it, to the end of a word: the inkwell writes whatever is there
+// An act nobody has told us about, from a mod or a new one of a department's, goes by its own name: say(act, entry)
+// gives it better words.
+import { can } from '../../core/door.mjs';
+import { departments, nameOf } from './read.mjs';
+import { num, pounds, count, kitName, firmName, buildingName, shillings, sterling, US } from '../words.mjs';
+import { title } from '../build/hand.mjs';
+
+const firm = (w, a) => (w.firms[a.firm] ? firmName(w.firms[a.firm]) : 'a works'),
+  placeOf = (w, a) =>
+    a.place ??
+    w.plots[a.plot]?.place ??
+    w.buildings[a.building]?.place ??
+    w.fields[a.field]?.place ??
+    w.firms[a.firm]?.place ??
+    w.econ.sites.find(s => s.id === a.site)?.place,
+  ends = (w, a) => {
+    const r = w.roads[a.road];
+    return r ? `${w.places[r.a].name} to ${w.places[r.b].name}` : '';
+  },
+  work = (w, a) => {
+    const s = w.econ.sites.find(s => s.id === a.site);
+    return s ? title(s).toLowerCase() : 'work';
+  },
+  whom = (w, a) => {
+    const l = w.trade?.letters.find(l => l.id === a.letter),
+      b = w.trade?.bargains?.find(b => b.id === a.bargain),
+      id = a.offer?.to ?? l?.to ?? b?.to;
+    return id ? nameOf(w, id) : 'an owner';
+  },
+  A = s => (/^[aeiou]/i.test(s) ? 'an ' : 'a ') + s.toLowerCase();
+
+// group, its name on the sheet, what is done and what was done, and the rest of the half line. £: it has an amount
+const SAY = {
+  borrow: ['Loans', 'Borrow', 'Borrow', 'Borrowed', (w, a) => pounds(a.amount), '£'],
+  repay: ['Loans', 'Repay', 'Repay', 'Repaid', (w, a) => (a.amount ? pounds(a.amount) : 'a loan'), '£'],
+  rates: ['Rates and dues', 'Rates', 'Set the rates at', 'Set the rates at', (w, a) => shillings(a.rate)],
+  dues: ['Rates and dues', 'Market dues', 'Market dues at', 'Market dues at', (w, a) => sterling(a.due)],
+  project: ['Projects', 'Projects', '', '', (w, a) => project(w, a), '£'],
+  build: ['Building', 'Build', 'Build', 'Began', (w, a) => A(a.way ? works(a.way) : kitName(a.kit)), '£'],
+  layOut: ['Building', 'Streets', 'Lay out', 'Laid out', (w, a) => `streets for ${num(a.homes ?? 12)} homes`, '£'],
+  buyLand: ['Land', 'Buy land', 'Buy', 'Bought', (w, a) => ground(w, a), '£'],
+  offerLand: ['Land', 'Offer land', '', '', (w, a) => (a.held ? 'Keep a plot' : 'Offer a plot for sale')],
+  lend: ['Works', 'Lend', 'Lend', 'Lent', (w, a) => `${firm(w, a)} ${pounds(a.amount)}`, '£'],
+  give: ['Works', 'Give', 'Give', 'Gave', (w, a) => `${a.firm ? firm(w, a) : 'help of'} ${pounds(a.amount)}`, '£'],
+  buyWorks: ['Works', 'Buy works', 'Buy', 'Bought', firm, '£'],
+  reopen: ['Works', 'Reopen', 'Reopen', 'Reopened', firm, '£'],
+  closeWorks: ['Works', 'Close', 'Close', 'Closed', firm],
+  relief: [
+    'Relief',
+    'Relief work',
+    '',
+    '',
+    (w, a) => `Relief work for ${count(a.hands ?? 1, 'person', 'people')}`,
+    '£',
+  ],
+  send: ['Letters', 'Answer', 'Write to', 'Wrote to', whom],
+  decline: ['Letters', 'Decline', 'Decline', 'Declined', (w, a) => `the letter from ${whom(w, a)}`],
+  leave: ['Letters', 'Break a bargain', 'Break with', 'Broke with', whom],
+  invite: ['Firms', 'Invite', 'Invite', 'Invited', (w, a) => A(works(a.way))],
+  admit: ['Firms', 'Make terms', 'Terms to', 'Made terms to', (w, a) => caller(w, a)],
+  turnAway: ['Firms', 'Turn away', 'Turn away', 'Turned away', (w, a) => caller(w, a)],
+  spend: ['Roads', 'Upkeep', '', '', (w, a) => `${pounds(a.roads)} a month on roads`],
+  road: [
+    ...['Roads', 'Better roads', '', ''],
+    (w, a) => `${a.mode === 'road' ? 'Gravel' : 'Hard stone'}, ${ends(w, a)}`,
+    '£',
+  ],
+  mend: ['Buildings', 'Mend', 'Mend', 'Mended', (w, a) => house(w, a), '£'],
+  demolish: ['Buildings', 'Pull down', 'Pull down', 'Pulled down', (w, a) => house(w, a), '£'],
+  stopWork: ['Order of work', 'Stop', 'Stop', 'Stopped', work],
+  goOn: ['Order of work', 'Go on', 'Go on with', 'Went on with', work],
+  putFirst: ['Order of work', 'Put first', 'Put first:', 'Put first:', work],
+  bond: ['Loans', 'Bonds', 'Issue bonds for', 'Issued bonds for', (w, a) => pounds(a.amount), '£'],
+  renegotiate: ['Loans', 'New terms', 'Settle a loan anew', 'Settled a loan anew', () => ''],
+  relay: ['Roads', 'Lay afresh', 'Lay afresh the road,', 'Laid afresh the road,', ends, '£'],
+  giveUp: ['Order of work', 'Give up', 'Give up', 'Gave up', work],
+  posts: ['Clerks', 'Clerks', '', '', (w, a) => heads(a.want)],
+  appoint: ['Heads', 'Appoint', '', '', (w, a) => `A head for ${dept(a.dept)}`],
+  dismiss: ['Heads', 'Dismiss', 'Dismiss the head of', 'Dismissed the head of', (w, a) => dept(a.dept)],
+  size: [
+    ...['Clerks', 'Clerks', '', ''],
+    (w, a) => `${a.want == null ? 'Clerks' : count(a.want, 'clerk')} for ${dept(a.dept)}`,
+  ],
+};
+const caller = (w, a) => w.econ.callers?.find(c => c.id === a.caller)?.name ?? 'a firm from Outside',
+  dept = id => departments()[id]?.name ?? id,
+  heads = want =>
+    Object.entries(want ?? {})
+      .map(([id, n]) => `${count(n, 'clerk')} for ${dept(id)}`)
+      .join(', ');
+const DIG = {
+    coal: 'colliery',
+    ore: 'ore pit',
+    clay: 'clay pit',
+    stone: 'quarry',
+    sand: 'sand pit',
+    salt: 'salt works',
+  },
+  works = way => DIG[way] ?? way,
+  house = (w, a) =>
+    A(w.buildings[a.building] ? buildingName(w, w.buildings[a.building]) : 'house').replace(/^an? the /, 'the '),
+  ground = (w, a) => (a.field ? 'a field' : w.plots[a.plot]?.building ? 'a building' : 'a plot');
+// A project is called after what will stand there, and not after the loan or the letter that belongs to it:
+// 'A brewery and streets for 24 homes', 'Hard stone, Marrable to Stennet, with Broome'
+const LETTER = ['send', 'decline', 'admit', 'invite'];
+const project = (w, a) => {
+  if (a.say) return a.say;
+  const L = (a.steps ?? []).filter(s => s.act !== 'borrow'),
+    does = L.filter(s => !LETTER.includes(s.act)),
+    N = [...new Set((does.length ? does : L).map(s => told(w, s.act, s.args).do.replace(/^(Build|Lay out|Buy) /, '')))],
+    s =
+      N.length > 3
+        ? `${N.slice(0, 2).join(', ')} and more`
+        : N.join(', ').replace(N.length > 1 ? /, ([^,]*)$/ : /$^/, ' and $1'),
+    other = does.length && L.find(s => s.act === 'send');
+  return s ? s[0].toUpperCase() + s.slice(1) + (other ? `, with ${whom(w, other.args)}` : '') : 'A project';
+};
+export const short = (s, n) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)).replace(/[,;.]$/, '') + '…');
+export const say = (act, entry) => void (SAY[act] = entry);
+
+const plain = s =>
+  s.replace(/([a-z])([A-Z])/g, (_, a, b) => `${a} ${b.toLowerCase()}`).replace(/^./, c => c.toUpperCase());
+export const called = act => SAY[act]?.[1] ?? plain(act),
+  sums = act => SAY[act]?.[5] === '£';
+export function told(w, act, args = {}) {
+  const q = SAY[act],
+    p =
+      act === 'project'
+        ? (args.place ?? placeOf(w, args.steps?.find(s => s.act !== 'borrow')?.args ?? {}))
+        : placeOf(w, args),
+    at = ['road', 'relay'].includes(act) || args.say ? '' : (w.places[p]?.name ?? ''); // it is in the words already
+  let rest = '';
+  try {
+    rest = q ? q[4](w, args) : plain(act);
+  } catch {
+    rest = called(act); // what it was about is no longer in the record
+  }
+  return { do: [q?.[2], rest].filter(Boolean).join(' '), did: [q?.[3], rest].filter(Boolean).join(' '), at };
+}
+export function groups(id) {
+  const G = new Map();
+  const all = can(),
+    // `size` is our own word about the clerks; the Chief of Staff has an act of their own for it, once there is one
+    posts = all.some(a => a.name === 'posts');
+  for (const { name, dept } of all)
+    if (dept === id && !(name === 'size' && posts)) {
+      const g = SAY[name]?.[0] ?? plain(name);
+      (G.get(g) ?? G.set(g, []).get(g)).push(name);
+    }
+  return [...G].map(([name, acts]) => ({ name, acts }));
+}
+
+// Where a deed or a proposal is to be seen
+const KINDS = { road: 'roads', building: 'buildings', plot: 'plots', field: 'fields', firm: 'firms', place: 'places' };
+export function goes(w, { act, args = {}, made = {}, key = '' }) {
+  const inner = (args.steps ?? []).map(s => s.args ?? {});
+  for (const a of [made, args, ...inner])
+    for (const [k, list] of Object.entries(KINDS)) {
+      const it = typeof a[k] === 'string' && w[list]?.[a[k]];
+      if (it && it.gone == null) return `${k}:${a[k]}`;
+    }
+  const site = made.site ?? args.site;
+  if (site && w.econ.sites.some(s => s.id === site)) return `site:${site}`;
+  if (args.letter || args.offer?.from) return `letter:${args.letter ?? args.offer.from}`;
+  if (args.bargain || made.bargain) return `letter:${args.bargain ?? made.bargain}`;
+  const [k, id] = key.split(':');
+  if (k === 'site') return '';
+  if (KINDS[k] && w[KINDS[k]]?.[id]) return key;
+  if (args.dept) return `dept:${args.dept}`;
+  return ['borrow', 'repay', 'rates', 'dues', 'spend'].includes(act) ? 'money:' : '';
+}
+
+// ---- The marks: a key, a pound, dividers on a plan, pick and shovel. One for whoever a mod brings
+const MARK = {
+  staff: 'M8 12.6a4.3 4.3 0 1 0-.1 0M11 11.4L20.6 21M17.4 17.8L20 15.2M14.8 15.2L16.8 13.2',
+  finance:
+    'M17 7.4C16.2 3.6 9.4 3.2 9.2 8.4 9.2 12 11.6 14.4 9.8 18.4 9 20 7.6 20.6 6.4 20.6 10 18.4 13 21.8 18 19.4M6.8 12.6H14.6',
+  planning: 'M12 2.4V5.6M12 5.6L5.6 21M12 5.6L18.4 21M8.2 14.4Q12 17 15.8 14.4M9.9 5.6H14.1',
+  works:
+    'M4 21L17.2 7.8M10.8 4.6C15.4 4 20 8.6 19.4 13.2M20.4 21L11.4 12M4.2 8.6L8.6 4.2 11.4 7.2C11.6 9.6 9.6 11.6 7.2 11.4Z',
+};
+export const mark = (id, cls = '') =>
+  `<svg class="crest ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${MARK[id] ?? 'M12 3L20 12 12 21 4 12Z'}"/></svg>`;
+export { US };

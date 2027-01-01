@@ -21,8 +21,18 @@ export const US = 'administration',
   WALK = 6, // km, as far as somebody goes to work
   FAMILY = 4.7;
 const JOB = 45, // pounds
-  LAPSED = 10, // months
-  AHEAD = 48; // months: when what is begun today has been at work for a year or two
+  LAPSED = 12; // months
+
+// On asking, somebody has to read it all. Papers of each kind are laid before them only while there have been fewer
+// than
+// so many in a year, of whatever kind, and none the month before. None at all of what they can see lying there as it
+// is, or what comes as one paper for a whole place (the homes, planning-ideas.mjs). urgent: whatever there has been
+const PAPERS = {
+  ...{ project: 7, invite: 6, buyWorks: 6, lend: 6, give: 6, send: 6, reopen: 6, relief: 4, buyLand: 2, offerLand: 2 },
+  ...{ build: 0, layOut: 0, decline: 0, turnAway: 0 },
+};
+export const ENOUGH = 'enough lies before them';
+const AHEAD = 48; // months: when what is begun today has been at work for a year or two
 
 export function look(w, me) {
   const E = w.econ,
@@ -62,7 +72,7 @@ export function look(w, me) {
     steady: me.brief?.aim === 'steady',
     // Months of all that we pay that this head wants to have left at the worst. least: pounds, below which nothing is
     // begun at all, and free: what may still be spent this month, above that
-    ...{ want, least, free: B.cash - B.left - least + 6 * Math.max(0, spare) },
+    ...{ want, least, free: B.cash - B.left - least + 3 * Math.max(0, spare) },
     get D() {
       return (D ??= ways(w));
     },
@@ -75,6 +85,8 @@ export function look(w, me) {
   };
 }
 
+const asks = (me, act, args, cost = 0) =>
+  me.setting(act, cost) === 'ask' || !!args.steps?.some(s => me.setting(s.act, s.args?.amount ?? cost) === 'ask');
 const SPENDS = new Set([
   'build',
   'layOut',
@@ -87,20 +99,27 @@ const SPENDS = new Set([
   'invite',
   'admit',
 ]);
-// As me.put, and nobody begins what there is no money for. What nobody signed isn't laid before them again at once: it
-// waits for ten months, unless they have signed
-// the same kind of thing since
+// As me.put, and nobody begins what there is no money for. What nobody signed isn't laid before them again for a year,
+// unless they have signed the same kind of thing since
 function put(x, act, args, about) {
   const { w, me } = x,
     pays = SPENDS.has(act) ? (about.cost ?? 0) : 0;
   if (pays > 0 && pays > x.free) return { ok: false, why: 'there is not the money for it' };
   const key = about.key ?? keyOf(act, args),
-    asked = (me.notes.asked ??= {});
+    asked = (me.notes.asked ??= {}),
+    papers = (me.notes.papers = (me.notes.papers ?? []).filter(t => w.t - t < 12));
+  if (asks(me, act, args, about.cost) && !about.urgent) {
+    if (papers.length >= (PAPERS[act] ?? 99) || (act in PAPERS && w.t - (papers.at(-1) ?? -9) < 2))
+      return { ok: false, why: ENOUGH };
+  }
   for (const k in asked) if (asked[k] <= w.t) delete asked[k];
   if (asked[key] && !w.departments.done.some(d => d.key === key && d.signed && d.t > asked[key] - LAPSED))
     return { ok: false, why: 'it was laid before them not long ago' };
   const r = me.put(act, args, about);
-  if (r.asked) asked[key] = w.t + LAPSED;
+  if (r.asked) {
+    asked[key] = w.t + LAPSED;
+    papers.push(w.t);
+  }
   if (r.done) x.free -= pays;
   return r;
 }

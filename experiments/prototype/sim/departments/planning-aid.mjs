@@ -57,7 +57,7 @@ export function aid(x) {
           {
             why: `${trouble} Its owners may not go on. We could.`,
             expects: `That it pays again when the trade in ${makes(x, f)} mends.`,
-            ...{ cost: v.cost, key },
+            ...{ cost: v.cost, key, urgent: n >= 30 },
           },
         );
     }
@@ -74,7 +74,7 @@ export function aid(x) {
       },
       g = gain(x, o);
     if (g.ok && (seen[f.id] = w.t))
-      return offer(x, o, `${trouble} If we bear a part of the loss the hands can be kept on.`, g);
+      return offer(x, o, `${trouble} If we bear a part of the loss the hands can be kept on.`, g, n >= 30);
   }
   if (f.cash > 2 * cost) return;
   // Money. Given only by somebody who cares more for the people than for the sum

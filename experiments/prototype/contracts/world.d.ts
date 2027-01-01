@@ -99,6 +99,8 @@ export interface Road {
   surface: string;
   made?: import('./time').Made;
   mended?: number;
+  /** How well it was last laid: 1.3 wears by so much more slowly than usual, .7 sooner. Left out: 1, as ever. */
+  sound?: number;
   pts: Point[];
   shut?: boolean;
 }
@@ -165,6 +167,8 @@ export interface Building extends MayGo {
   firm?: Id;
   name?: string;
   vacated?: number;
+  /** Below 1: a building of ours that was badly built or mended, and will need mending before its time. */
+  sound?: number;
 }
 export interface State {
   /** Years it has stood empty. 0 while in use. */
@@ -363,6 +367,13 @@ export interface Site {
   held?: boolean;
   /** Nobody comes before this month: the office isn't ready with the papers. */
   ready?: number;
+  /** What the head of Works said that it would cost, and who that was: only if they were not to be relied on. */
+  said?: number;
+  by?: string;
+  /** Months of its work that were badly done, and below 0 those that were done better than usual. */
+  faults?: number;
+  /** A road that is laid again as what it is: the surface it gets. */
+  afresh?: Id;
   [more: string]: any;
 }
 /** One line of news. Today `text` is the finished sentence. From step 4 on it is the key and the facts: words.d.ts. */

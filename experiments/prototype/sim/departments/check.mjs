@@ -30,7 +30,8 @@ department('trial', {
 const first = JSON.stringify(await load(1)),
   fresh = () => {
     const w = start(JSON.parse(first));
-    office(w);
+    // Works has papers of its own, and here they are counted
+    Object.assign(office(w).of.works, { set: 'hand', sets: {} });
     begin(w);
     return w;
   },

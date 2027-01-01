@@ -121,11 +121,11 @@ const risks = g => (g.low < -20 ? ` It might cost us ${roughly(-g.low)}.` : ''),
     idle: (x, l) => `We have no use for the money that ${nameOf(x.w, l.to)} would lend us.`,
   };
 const put = (x, o, about) => x.put('send', { offer: o }, about);
-export function offer(x, o, why, g = gain(x, o)) {
+export function offer(x, o, why, g = gain(x, o), urgent = false) {
   const f = x.w.firms[o.firm];
   (x.N.deals ??= {})[o.to] = { t: x.w.t, firm: o.firm, why };
   return put(x, o, {
-    ...{ why, key: 'owner:' + o.to, cost: Math.max(0, -g.low) },
+    ...{ why, key: 'owner:' + o.to, cost: Math.max(0, -g.low), urgent },
     expects: f ? `${f.name} keeps its hands for ${few(o.months / 12)} years.` : undefined,
   });
 }
@@ -173,6 +173,8 @@ export function answers(x) {
     done = () => (tried[l.id] = { t: w.t, done: true });
   if (l.kind === 'road') return road(x, l, done);
   const g = gain(x, l.offer);
+  // Their letter lies before the player in any case. Only what matters needs a paper of ours beside it
+  if (me.setting('send') === 'ask' && Math.abs(g.v) < 100) return void done();
   // Somebody they can do without, or who asks too much of us, may still come down
   if (!tried[l.id] && Math.max(Math.abs(g.v), -g.low) > 25) {
     const better = bargain(x, l);

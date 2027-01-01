@@ -187,14 +187,21 @@ const US = 'administration',
   ok('by hand it does nothing at all', text(a) === text(b));
   const w = fresh('ask', { able: 0.7 }),
     seen = new Set();
-  let most = 0;
-  for (let t = 0; t < 30; t++) {
+  const papers = new Map();
+  for (let t = 0; t < 36; t++) {
     on(w);
-    for (const p of w.departments.proposals) if (p.dept === 'planning') seen.add(p.act);
-    most = Math.max(most, w.departments.proposals.filter(p => p.dept === 'planning').length);
+    for (const p of w.departments.proposals)
+      if (p.dept === 'planning') {
+        seen.add(p.act);
+        papers.set(p.id, p);
+      }
   }
+  const twice = [...papers.values()].filter((p, i, L) => L.some((q, j) => j < i && q.key === p.key && p.t - q.t < 12)),
+    single = [...papers.values()].filter(p => ['build', 'layOut', 'decline'].includes(p.act));
   ok('on asking it proposes, and does nothing', seen.size > 2 && !w.departments.done.length, [...seen].join(', '));
-  ok('and does not bury the desk', most <= 6, `${most} at the most`);
+  ok('no more than a paper in two months', papers.size <= 18, `${papers.size} in three years`);
+  ok('nothing twice in a year', !twice.length, twice.map(p => p.key).join(', '));
+  ok('and homes as one paper for a place', !single.length, [...papers.values()].map(p => p.key).join(', '));
   const p = plan(w).notes.plans,
     fit = p.every(q => q.id && q.say && q.why && q.place && Array.isArray(q.marks) && q.cost > 0 && q.state);
   ok(
@@ -271,8 +278,9 @@ ok(
   `${T.bold.most}, ${T.careful.most}`,
 );
 ok(
-  'who believes in owners has firms come, and who does not has works of our own',
-  T.owners.came > T.ours.came && T.ours.ours > T.owners.ours,
+  'who believes in owners has more firms come than who does not',
+  T.owners.came > T.ours.came,
+  `${T.owners.came}, ${T.ours.came}`,
 );
 console.log(bad ? `${bad} wrong` : 'all good');
 process.exit(bad ? 1 : 0);

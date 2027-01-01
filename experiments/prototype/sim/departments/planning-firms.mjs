@@ -24,7 +24,7 @@ import { papers, setUp } from '../acts.mjs';
 import { heads } from '../builders.mjs';
 import { known, localPoly, plotPrice, promise, recipe, RV, site, suited, travels, ways } from '../index.mjs';
 import { clamp, lend, news, pay, unit } from '../money.mjs';
-import { A, Cap, US, about, brought, feel, few, freeGround, jobs, liking } from './planning-look.mjs';
+import { A, Cap, ENOUGH, US, about, brought, feel, few, freeGround, jobs, liking } from './planning-look.mjs';
 import { pounds, roughly, worldLater } from './planning-look.mjs';
 
 const NAMES = [
@@ -336,6 +336,7 @@ export function invite(x, { o, j }, beyond = false) {
       : plot
         ? x.put('invite', { way: o.way, place: o.place, plot: plot.id }, about_)
         : { ok: false };
+  if (r.why === ENOUGH) return true; // and not something else instead
   if (!r.ok) return false;
   N.rest = Math.max(N.rest ?? 0, w.t + 5);
   return true;

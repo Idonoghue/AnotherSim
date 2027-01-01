@@ -41,7 +41,7 @@ export function homes(x) {
   const own = me.leans.public + 0.5 * me.leans.care > -0.3,
     R = rowsOf(x, a.id, Math.max(1, Math.ceil(a.short * 1.4)));
   if (!own) return cheaper(x, a, R);
-  if (me.setting('build') === 'hand') return;
+  if (me.setting('build') !== 'run') return; // on asking it comes as one paper for the place: planning-ideas.mjs
   const r = R[0];
   if (!r || me.ours('homes:' + a.id)) return;
   const brings = r.homes * homeBrings(x, a.id),
@@ -90,7 +90,7 @@ function cheaper(x, a, R) {
 
 export function streets(x) {
   const { w, me, N } = x;
-  if (me.setting('layOut') === 'hand') return;
+  if (me.setting('layOut') !== 'run') return;
   const a = Object.values(x.at)
     .filter(a => a.short >= 2 && !rowsOf(x, a.id).some(r => r.homes >= Math.min(4, a.short)))
     .sort((a, b) => b.short * b.heed - a.short * a.heed || (a.id < b.id ? -1 : 1))[0];
@@ -137,7 +137,8 @@ export function fields(x) {
     f = [...short, ...some].filter(f => f && f.gone == null && fieldPrice(w, f) * 1.2 < idle * 0.5)[0];
   if (!f) return;
   const q = me.quote('buyLand', { field: f.id });
-  if (!q.ok) return;
+  // Nobody is asked to read a paper about three acres
+  if (!q.ok || (q.cost < 250 && me.setting('buyLand', q.cost) === 'ask')) return;
   const key = 'field:' + f.id,
     // Land keeps its price
     v = me.sound({ key, cost: q.cost, brings: q['rent a year'] / 12, after: 1, worth: q.cost * 0.8 });

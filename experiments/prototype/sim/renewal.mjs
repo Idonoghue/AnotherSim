@@ -2,11 +2,25 @@
 // gives a wall another sign or a road another surface, and whatever does it chooses what is usual by then
 // (core/time.mjs), so that the years show where something was renewed and nowhere else.
 //   a sign    after its life, when the building has changed hands, and when a works has shut or opened
-//   a road    between two towns, when as much of it has been mended as there is of it
+//   a road    between two towns, when as much of it has been mended as there is of it, or when it is ordered
+// And how things wear, which is where the head of Works shows (departments/works-terms.mjs):
+//   wears(w, l, o)     what a month of weather and carts does to a road
+//   mends(w, l, o)     what the road men put back in a month
+//   foresee(w, l, o)   both of them, month after month from now on: the wear at the end of each
+//   begun(w, craft), delivered(w, s)    under whom a job of ours was done, month by month, and what it is worth when it
+//   is
+//                      finished: road.sound and building.sound, 1 or left out as it always was. An unsound road wears
+//                      sooner, and a house of ours that was badly built has to be mended after some years
 import * as R from '../record.mjs';
 import { G } from '../core/game.mjs';
-import { calendar, choose, life, made } from '../core/time.mjs';
+import { calendar, choose, date, life, made } from '../core/time.mjs';
 import { repaint } from '../core/looks.mjs';
+import { clamp, count, news, tell, unit } from './money.mjs';
+import { terms } from './departments/works-terms.mjs';
+
+const US = 'administration',
+  WET = [10, 11, 0, 1, 2],
+  pounds = x => '£' + Math.round(x).toLocaleString('en-GB');
 
 const lives = new WeakMap(); // only a memory: months that a sign lasts
 // A sign is painted so many months after the last time, and if nobody wrote down when that was, as if it had always
@@ -31,6 +45,7 @@ export function renewal(w) {
   for (const id in w.buildings) {
     const b = w.buildings[id];
     if (b.gone == null && b.made && (due.has(id) || (b.made.sign && worn(w, b)))) repaint(w, b);
+    if (b.sound < 1 && b.gone == null && b.owner === US) fails(w, b);
   }
 }
 export const NEW_KEEPER = 'taken by a new keeper';
@@ -39,16 +54,88 @@ export const NEW_KEEPER = 'taken by a new keeper';
 // to
 // the whole of it, and then in the country, and in the towns where it was laid with the same
 const JOB = { metalled: 'hard road', track: 'lane' };
+export const usually = (w, l, mode = l.mode) => choose(G, w, JOB[mode] ?? 'road', l.id);
 export function mended(w, l, part, still) {
   l.mended = (l.mended ?? 0) + part;
   if (l.mended < 1) return;
   l.mended -= 1;
   if (still) return; // the years before the first day: whatever lies there has been laid by then
-  const was = l.surface,
-    got = choose(G, w, JOB[l.mode] ?? 'road', l.id);
-  if (!got) return; // nothing can be had to lay it with: it goes on being mended with what there is
-  l.surface = got.id;
-  l.made = made(G, w, 'streets', got.id);
+  sounds(l, terms(w).craft);
+  const got = usually(w, l);
+  if (got) lay(w, l, got.id); // nothing can be had to lay it with: it goes on being mended with what there is
+}
+function lay(w, l, surface) {
+  const was = l.surface;
+  l.surface = surface;
+  l.made = made(G, w, 'streets', surface);
   for (const s of Object.values(w.streets))
-    if (s.road === l.id && s.gone == null && s.surface === was) Object.assign(s, { surface: got.id, made: l.made });
+    if (s.road === l.id && s.gone == null && s.surface === was) Object.assign(s, { surface, made: l.made });
+}
+
+// ---- How a road wears
+// With the weather and with what goes over it, and the road men put back a part of what is wrong each month. At the
+// usual spending it settles at fair; with nobody mending it is mud in about five years
+export const wears = (w, l, { tonnes = w.econ.links[l.id].tonnes, month = date(w).month, sound = l.sound ?? 1 } = {}) =>
+  ((WET.includes(month) ? 1.6 : 0.6) * (0.009 + tonnes * 1e-5) * (G.surfaces[l.surface]?.wears ?? 1)) / sound;
+// roads: pounds a month, and crew: the part of the men who have been paid
+export const mends = (w, l, { roads = w.econ.budget.roads, crew = w.econ.crew.roads, craft = terms(w).craft } = {}) =>
+  0.04 * (clamp(roads / w.econ.roadsNeed, 0, 3) * crew * craft) * (l.wear || 0);
+export function foresee(w, l, { months, rate = 1, ...o }) {
+  const L = { ...l },
+    now = date(w).month,
+    out = [];
+  for (let i = 0; i < months; i++) {
+    L.wear = clamp((L.wear || 0) + rate * wears(w, L, { ...o, month: (now + i) % 12 }) - mends(w, L, o));
+    out.push(L.wear);
+  }
+  return out;
+}
+
+// A job, as one speaks of it: 'the road from Marrable to Stennet', 'a house in Cray'
+export const jobOf = (w, s) => {
+  const l = s.kind === 'road' && w.roads[s.road];
+  return l
+    ? `the road from ${w.places[l.a].name} to ${w.places[l.b].name}`
+    : `${s.what || 'the work'} in ${w.places[s.place].name}`;
+};
+
+// ---- Under whom it was done
+const sounds = (x, good) => {
+  if (Math.abs(good - 1) > 0.005) x.sound = Math.round(good * 1000) / 1000;
+  else delete x.sound;
+};
+export function begun(w, craft) {
+  if (craft !== 1)
+    for (const s of w.econ.sites) if (s.payer === US && s.at > 0) s.faults = (s.faults || 0) + (1 - craft) * s.at;
+}
+export function delivered(w, s) {
+  if (s.payer !== US) return;
+  const good = clamp(1 - (s.faults || 0) / (s.workAll || 1), 0.5, 1.5),
+    l = w.roads[s.road],
+    b = w.buildings[s.building] ?? w.buildings[w.plots[s.plot]?.building],
+    about = { place: s.place, ...(l ? { road: l.id } : b ? { building: b.id } : {}) };
+  if (l) {
+    if (s.afresh) lay(w, l, s.afresh);
+    sounds(l, good);
+  } else if (b) sounds(b, Math.min(1, good)); // better than sound is only a house that needs nothing
+  // What we were told beforehand, if it was far out
+  if (s.said && Math.abs(s.paid / s.said - 1) > 0.1)
+    news(
+      w,
+      `${(t => t[0].toUpperCase() + t.slice(1))(jobOf(w, s))} came to ${pounds(s.paid)}. ${s.by ?? 'The clerk'} had reckoned ${pounds(s.said)}`,
+      about,
+    );
+}
+// Bad work shows in winter: first a neglected look, then a bad roof. Nobody notices until then
+function fails(w, b) {
+  if (!WET.includes(date(w).month) || b.state.ruin >= (b.people ? 1 : 2)) return;
+  if (unit(w, w.t, b.id, 'fails') > (1 - b.sound) * (b.state.vac ? 0.2 : 0.1)) return;
+  R.alter(w, b.id, b.state.vac ? { ruin: Math.min(2, (b.state.ruin || 0) + 1) } : { vac: true }, 'it was badly built');
+  tell(
+    w,
+    'fails ' + b.place,
+    n =>
+      `${n > 1 ? `${count(n)} of our buildings` : 'A building of ours'} in ${w.places[b.place].name} ${n > 1 ? 'need' : 'needs'} mending before ${n > 1 ? 'their' : 'its'} time. The work was not sound`,
+    { place: b.place, building: b.id },
+  );
 }
