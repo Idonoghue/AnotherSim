@@ -53,6 +53,12 @@ export const SIGNS = [
   S('mill', 'PALLISTER / LINEN MILL', 'pallister'),
   S('pit', 'BROOME / COLLIERY', 'broome'),
   S('kiln', 'LORRIMER / BRICKMAKER', 'lorrimer'),
+  // Ours. ADMINISTRATION is two letters too long for a line, and painters took them out of the middle of a long word
+  S('brewery', "ADMINISTR'N / WORKS", 'administration'),
+  S('foundry', "ADMINISTR'N / WORKS", 'administration'),
+  S('mill', "ADMINISTR'N / MILLS", 'administration'),
+  S('pit', "ADMINISTR'N / PIT", 'administration'),
+  S('kiln', "ADMINISTR'N / KILNS", 'administration'),
 ];
 // The same as entries of the registry, by name: 'inn-good-stabling'. What is painted on a wall is written down by this
 // name (made.sign.look); the shader knows it by its place in the list.

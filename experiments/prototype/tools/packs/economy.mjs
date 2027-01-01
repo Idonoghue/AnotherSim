@@ -111,7 +111,6 @@ export function play(
     for (const id in G.owners) if (mine(id)) settled[id] = pour.settle(G, w, id);
     S.start(w);
     begin(w);
-    globalThis.SHORT = good => T.short(w, good);
     const g = door(w, G);
     const seen = {};
     popped(w, seen);
@@ -175,7 +174,6 @@ export function play(
           }
         },
       });
-      T.tick(G, w);
       took.push(performance.now() - a);
       spent.push(mineOnly);
       beats.push(beat());
@@ -217,7 +215,7 @@ export function play(
       spent: fair(median(spent), beats),
     };
   } finally {
-    globalThis.HIRE = globalThis.SHORT = undefined;
+    globalThis.HIRE = undefined;
     undo();
   }
 }

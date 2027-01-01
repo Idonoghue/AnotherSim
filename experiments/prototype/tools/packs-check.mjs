@@ -42,7 +42,6 @@ const { flat } = await import('../kits/flat-check.mjs');
 const { curves, relaid } = await import('./packs/curves.mjs');
 const { inTime } = await import('./packs/in-time.mjs');
 const { forAgents } = await import('./packs/for-agents.mjs');
-const { lending } = await import('./packs/lending.mjs');
 
 // ---- Saying it
 let bad = 0;
@@ -604,7 +603,6 @@ head('Skelder Vale, 1930');
 
 inTime({ head, ok, alike, base, MODS, raw, w, triangles: model });
 forAgents({ head, ok, base, MODS, w });
-lending({ head, ok, alike, base, MODS });
 
 // ---- Breaking it
 head('Faults and clashes');

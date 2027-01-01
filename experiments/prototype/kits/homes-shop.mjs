@@ -240,9 +240,9 @@ const roll = (r, T) => {
   for (const k in T) if ((t -= T[k].odds) <= 0) return k;
   return 'general';
 };
-// How often a shop is one of these: for its card. Which one this is, kindOf() in core/looks.mjs says by the second
-// throw
-// of the building's dice, after the style, and shop() below throws the same.
+// How often a shop is one of these: for its card. Which one this is, kindOf() in core/looks.mjs says by the trade of
+// whoever works in it, or by the second throw of the building's dice, after the style, and shop() below throws the
+// same.
 export const KINDS = Object.fromEntries(Object.entries(TRADES).map(([k, q]) => [k, q.odds]));
 // The shop opens with a counter and a painted board. Blinds, hanging signs, a wall round the yard, a store and the
 // clutter come as trade allows.
@@ -260,7 +260,9 @@ export function shop(s, r, W, D, st) {
   const name = P.pick(r, SHOPS, st),
     S = SHOPS[name];
   P.settle(st, S.tough, S.care);
-  const trade = roll(r, TRADES),
+  const rolled = roll(r, TRADES), // thrown in any case, so that all that comes after falls as it always has
+    follows = st.made?.front?.look,
+    trade = TRADES[follows] ? follows : rolled,
     T = TRADES[trade],
     shut = st.empty > 0 || st.ruin > 0;
   if (s.info) {

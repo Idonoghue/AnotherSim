@@ -7,7 +7,7 @@
 // Who changes the world's shape puts the number up in core/save.mjs, writes a step here, and keeps a save of the kind
 // that was, made by the code that made it (sim/older-check.mjs).
 import { FORMAT } from '../core/save.mjs';
-import { chosen, remember } from '../core/looks.mjs';
+import { begun, remember } from '../core/looks.mjs';
 import { muster } from './builders.mjs';
 import { nameOf } from './money.mjs';
 
@@ -49,7 +49,7 @@ export const STEPS = [
     up(w) {
       remember(w);
       for (const s of sites(w)) {
-        s.made = { whole: chosen(w, s) };
+        s.made = begun(w, s);
         s.style = undefined;
       }
     },

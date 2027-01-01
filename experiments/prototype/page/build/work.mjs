@@ -3,7 +3,7 @@
 import { extend } from '../../world/extend.mjs';
 import { join, raise } from '../../raise.mjs';
 import { fits, homesIn } from '../../core/room.mjs';
-import { chosen, remember } from '../../core/looks.mjs';
+import { begun, remember } from '../../core/looks.mjs';
 import * as R from '../../record.mjs';
 import { sketch } from './sketch.mjs';
 let world = null,
@@ -52,7 +52,7 @@ const jobs = {
         },
         q = R.build(w, plot, { ...b, id: undefined });
       // as site() in sim/index.mjs will choose it
-      q.made = { whole: chosen(w, q) };
+      q.made = begun(w, q);
       remember(w, q);
       q.id = 'b1000000';
       m = raise(w, q.id);

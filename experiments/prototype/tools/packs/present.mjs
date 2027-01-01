@@ -1,6 +1,5 @@
 // The code of today with a few doors cut into it, for tools/packs-check.mjs alone. The files stay as they are: Node is
 // given a changed copy of the text as it loads them. Import this before anything else of the game.
-//   globalThis.SHORT(good), if it is there, says what the Outside neither sends nor takes
 //   globalThis.HIRE, if it is there, hires in place of hireAll() in sim/index.mjs
 import { registerHooks } from 'node:module';
 if (!registerHooks) throw Error(`This needs Node 22.15 or newer, and this is ${process.version}`);
@@ -8,11 +7,6 @@ if (!registerHooks) throw Error(`This needs Node 22.15 or newer, and this is ${p
 const CUTS = {
   'sim/index.mjs': [
     ['  hireAll(w, D, C, offers);', '  (globalThis.HIRE ?? hireAll)(w, D, C, offers);'],
-    [
-      "      if (q > 1e-6 && kind !== 'local') {",
-      "      if (q > 1e-6 && kind !== 'local' && !globalThis.SHORT?.(g)) {",
-    ],
-    ['      if (n < 1e-6 || net <= 0 ||', '      if (globalThis.SHORT?.(g) || n < 1e-6 || net <= 0 ||'],
     [/$/, '\nexport { OLD };\n'],
   ],
   'sim/owners.mjs': [[/$/, '\nexport { AGE };\n']],

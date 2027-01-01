@@ -50,6 +50,8 @@ export const TESTS = [
   ['join', 'sums', 5, ['life/check-join.mjs'], []],
   ['flat', 'sums', 12, ['kits/flat-check.mjs'], []],
   ['packs', 'sums', 28, ['tools/packs-check.mjs'], [], /costs no more/],
+  ['lending', 'sums', 15, ['tools/lending-check.mjs'], ['mods/']],
+  ['clock', 'sums', 25, ['tools/clock-check.mjs'], ['mods/great-break/']],
   ...mods.map(m => [`mod-${m}`, 'sums', 15, ['tools/mod.mjs', 'check', `mods/${m}`], [`mods/${m}/`]]),
   ...[1, 2, 3, 4].map(s => [
     `absent-${s}`,

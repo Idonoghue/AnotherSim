@@ -367,7 +367,7 @@ function join(L, scenario) {
   for (const id in G.signs) {
     const e = G.signs[id],
       p = packs[from[`signs/${id}`]];
-    if (!e.owner) continue;
+    if (!e.owner || e.owner === 'administration') continue; // we are always there, and no pack brings us
     const who = [full(p.manifest.id, e.owner), e.owner].find(q => people.includes(q));
     if (who) G.signs[id] = { ...e, owner: who };
     else

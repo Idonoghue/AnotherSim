@@ -194,11 +194,12 @@ for (const s of saves) await again(`and from the save of month ${open(s).world.t
   const of = can(),
     none = of.filter(a => !a.dept).map(a => a.name);
   ok(
-    "every act is some department's matter, but for papers, packs and what is said to the departments",
+    "every act is some department's matter, but for papers, years, packs and what is said to the departments",
     none.every(k =>
-      [...['read', 'desk', 'draft', 'packs', 'gift'], ...['sign', 'refuse', 'leaveTo', 'brief', 'handBack']].includes(
-        k,
-      ),
+      [
+        ...['read', 'desk', 'draft', 'freeze', 'letGo', 'packs', 'gift'],
+        ...['sign', 'refuse', 'leaveTo', 'brief', 'handBack'],
+      ].includes(k),
     ) && of.length - none.length >= 25,
     ['staff', 'finance', 'planning', 'works']
       .map(

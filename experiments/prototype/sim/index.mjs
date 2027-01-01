@@ -5,7 +5,7 @@
 // Money moves only through pay() in money.mjs. Nothing here looks at how the player is doing.
 import * as R from '../record.mjs';
 import { fits, holds, homesIn } from '../core/room.mjs';
-import { chosen, remember, row } from '../core/looks.mjs';
+import { begun, remember, row } from '../core/looks.mjs';
 import { tillage, sideline } from './farms.mjs';
 import { fortunes, pinched, finish, yieldOf, startMoney, promised, temper } from './owners.mjs';
 import { settling } from './settling.mjs';
@@ -54,7 +54,7 @@ import {
 import { marketDay } from './market.mjs';
 import { G as GAME } from '../core/game.mjs';
 import { within } from '../core/door.mjs';
-import { choose } from '../core/time.mjs';
+import { choose, short, tick } from '../core/time.mjs';
 import { decideAll, opened } from './departments/index.mjs';
 import { terms } from './departments/works-terms.mjs';
 import { exp, log, pow } from '../core/sums.mjs';
@@ -314,7 +314,7 @@ function market(w, D, orders, X) {
         o.got += n;
         if (q < 1e-6) break;
       }
-      if (q > 1e-6 && kind !== 'local') {
+      if (q > 1e-6 && kind !== 'local' && !short(w, g)) {
         const way = D[E.gate][o.place],
           price = E.world[g] + HAND[kind],
           n = Math.min(q, purseOf(w, o.who) / (price + way.c));
@@ -372,7 +372,13 @@ function sendOut(w, D) {
         n = f.stock[g] - keep,
         way = D[f.place][E.gate],
         net = E.world[g] - HAND[kind] - way.c;
-      if (n < 1e-6 || net <= 0 || (f.open && !f.dump && g === recipe(w, f.way).out && net < 0.5 * f.cost)) continue;
+      if (
+        short(w, g) ||
+        n < 1e-6 ||
+        net <= 0 ||
+        (f.open && !f.dump && g === recipe(w, f.way).out && net < 0.5 * f.cost)
+      )
+        continue;
       const x = pay(w, 'outside', 'firm:' + f.id, n * (E.world[g] - HAND[kind] + LOAD), g);
       pay(w, 'firm:' + f.id, 'carters:' + E.gate, n * LOAD, 'loading at the station');
       const c = cartage(w, 'firm:' + f.id, f.place, n * way.c);
@@ -1257,6 +1263,8 @@ function turn(w, opts = {}) {
   });
   if (!still) forSheet(w); // read by page/figures/ alone
   w.t++;
+  // Only a world that is held back, cut off or on another course has a clock of its own
+  if (w.time && !still) tick(GAME, w);
   // Last of all, so that they stand where the player does: the month is over and its figures are there
   if (!still) decideAll(w);
   return w;
@@ -2234,7 +2242,7 @@ export function site(w, s) {
   };
   // What it will look like is settled when it is begun: it rises as the house that will stand there
   if (S.kind === 'building') {
-    S.made = { whole: chosen(w, S) };
+    S.made = begun(w, S);
     S.style = undefined; // it was only asked for
   }
   S.workAll = S.work;
