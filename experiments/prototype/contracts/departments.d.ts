@@ -29,8 +29,8 @@ export interface Departments {
   done: Done[];
   /** What the player decided, and when: 'road:cray-gant': 41. A department leaves it alone for a year. */
   ours: { [key: string]: number };
-  /** What was laid before the player and lapsed unanswered, and when: 'build homes:cray': 41. Forgotten after two years,
-   *  or once it is signed or refused. Left out: nothing. */
+  /** What was laid before the player and lapsed unanswered, and when: 'build homes:cray': 41. Forgotten after two
+   *  years, or once it is signed or refused. Left out: nothing. */
   lapsed?: { [actAndKey: string]: number };
   next: number;
 }
