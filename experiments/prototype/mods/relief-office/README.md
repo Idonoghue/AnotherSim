@@ -12,6 +12,8 @@ From 1930 it is called Public Assistance, and it has more clerks for the same nu
 
 **What its head and clerks are worth:** a good head knows who is out of work and where, a poor one goes by hearsay. With too few clerks fewer homes are visited.
 
+**What it costs:** with everything left to it we had about £15,600 less after ten years in the trial games, and about a hundred people more.
+
 **Guessed:** a hundredweight of coal a week to a home; clerks by the thousand people.
 
 **Not in it:** nobody's health or temper is the better for the coal. The homes have the money, and spend it.
