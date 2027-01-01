@@ -1,6 +1,7 @@
 // A firm from Outside that we have written to and that has answered: its letter, and beside it the agreement it has
-// sent, on which the three things that can be settled are altered in pencil as on any contract: what it pays for the
-// ground, how long it is let off the rates, and what we lend it. It is stamped like any other letter.
+// sent, on which the four things that can be settled are altered in pencil as on any contract: what it pays for the
+// ground, how long it is let off the rates, what we pay towards its building, and what we lend it. It is stamped like
+// any other letter.
 //   callers(w)              whoever waits to hear from us (w.econ.callers, sim/departments/planning-firms.mjs)
 //   sheet(desk, c, o)       o: { terms: as we have altered them, or null, said: what they answered last, marks }
 //   alive(cabinet, box)     hears the pencil and the stamps, once the sheet is in the page
@@ -28,15 +29,18 @@ export const envelope = (w, c, H) =>
 const SAYS = {
   ground: v => (v ? pounds(v) : 'nothing'),
   years: v => (v ? `${few[v] ?? v} year${v > 1 ? 's' : ''}` : 'no time'),
+  bonus: v => (v ? pounds(v) : 'nothing'),
   loan: v => (v ? pounds(v) : 'nothing'),
   rate: v => `${Math.floor(v) || ''}${{ 0.25: '¼', 0.5: '½', 0.75: '¾' }[v % 1] ?? ''} per cent`,
 };
-export const same = (a, b) => ['ground', 'years', 'loan'].every(k => a[k] === b[k]) && (!a.loan || a.rate === b.rate);
+export const same = (a, b) =>
+  ['ground', 'years', 'bonus', 'loan'].every(k => (a[k] ?? 0) === (b[k] ?? 0)) && (!a.loan || a.rate === b.rate);
 const range = (w, c) => {
   const price = Math.round(c.asks.ground || w.plots[c.plot]?.price || 300);
   return {
     ground: [0, Math.max(500, Math.ceil((price * 1.5) / 50) * 50), 10, 'Pounds for the ground'],
     years: [0, 12, 1, 'Years without rates'],
+    bonus: [0, Math.max(500, Math.ceil((c.plant * 0.3) / 500) * 500), 50, 'Towards the building'],
     loan: [0, Math.max(1000, Math.ceil((c.plant * 0.5) / 500) * 500), 100, 'Lent when they open'],
     rate: [0.5, 8, 0.25, 'Interest'],
   };
@@ -58,14 +62,15 @@ export function sheet(desk, c, { terms, said, marks }) {
     q = quote(w, 'admit', { caller: c.id, ...now });
   const fig = k => {
     const [lo, hi, step, label] = R[k],
-      was = c.asks[k],
-      v = now[k];
+      was = c.asks[k] ?? 0,
+      v = now[k] ?? 0;
     says.set(k, SAYS[k]);
     return `<span class="figure open"${v === was ? '' : ' style="--deep:1"'} role="slider" tabindex="0" data-fig="${k}" data-lo="${Math.min(lo, v)}" data-hi="${Math.max(hi, v)}" data-step="${step}" data-v="${v}" data-his="${was}" aria-label="${label}" aria-valuemin="${lo}" aria-valuemax="${hi}" aria-valuenow="${v}" aria-valuetext="${SAYS[k](v)}"><span class="w first him ${H.hand}"${v === was ? '' : ' data-strike="us"'}>${SAYS[k](was)}</span>${v === was ? '' : `<span class="over"><span class="round"><span class="w our">${SAYS[k](v)}</span></span></span>`}</span>`;
   };
   const clauses = [
     `The Administration shall hand over its ground at ${esc(place)} to the Works for ${fig('ground')}.`,
     `The Works shall be let off the rates for ${fig('years')} from the day it opens.`,
+    `The Administration shall pay ${fig('bonus')} towards the building.`,
     `The Administration shall lend the Works ${fig('loan')} when it opens${now.loan || c.asks.loan ? `, at <span class="whole">${fig('rate')},</span> to be paid back in ten years` : ''}.`,
   ];
   return `<div class="cab caller drafting"><div class="post">${letter(w, l, c.name, 0).replace('data-shut=""', 'data-do="shut"')}</div>

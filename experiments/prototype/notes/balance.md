@@ -32,3 +32,18 @@ node sim/players.mjs 1,3                                                   scrip
 - **The first three years with nobody at it** have to stay as they are. All of these causes are nothing on the first day: they count from what the region sends, charges and has for roads in March 1904.
 - What a works of ours clears: about 10% of its plant in the mean, over a lifetime from -5 to 30. Money costs 4.5 to 5.5%. At 20% in the mean everybody gets rich whatever they build; at 5% nobody should build at all.
 - Able and bold must be the best there is now and then, and not every time.
+
+## Before and after
+
+Eight seeds, everything left to the heads. People, from the least to the most; what our works clear in a year, in the hundred of their plant; what lies in hand beyond what is promised, in months of all that we pay.
+
+| After 20 years | Before | After |
+|---|---|---|
+| Nobody decides | 4,070 (3,220 to 4,800) | 3,740 (3,000 to 5,160) |
+| The heads of the first day | 5,830 (4,160 to 7,110) | 4,580 (3,370 to 5,950) |
+| Able | 6,080 (4,630 to 7,330) | 5,220 (3,750 to 7,360) |
+| Able and bold | 6,290 (4,610 to 7,380), debts £48,000 to £77,000 | 6,080 (3,850 to 7,330), £75,000 to £192,000 |
+| Poor and bold | 5,490 (4,380 to 7,030) | 4,020 (2,100 to 5,660), and all eight left somebody unpaid |
+| Able and careful | 5,670 (4,170 to 6,650) | 4,010 (3,160 to 5,570), and hardly any debt |
+| Works of ours | 39% | 9% |
+| After 30 years: in hand | 154 months | nothing to speak of |
