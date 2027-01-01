@@ -2,7 +2,8 @@
 // Who decides about them is in staff.mjs.
 //   plain(w, id)          who sits there on the first day: able as the game was balanced with, everybody's own
 //   department
-//                         within .08 of .5. But they are people, and lean this way or that like anybody: a region that
+//                         within .18 of .5, and most of them nearer. But they are people, and lean this way or that
+//                         like anybody: a region that
 //                         is
 //                         left to them shows from the first year whose it is. By hand nothing depends on leanings
 //   candidates(w, dept)   who could be had for a chair at present: the longest-serving clerk, and some from elsewhere.
@@ -48,6 +49,10 @@ const people = w => w.econ.history.at(-1)?.people ?? SMALL,
 // ---- Who somebody is
 // Years in a trade bring a person as far as their gifts go, most of it in the first ten
 const grown = y => 0.45 + 0.55 * (1 - exp(-y / 7));
+// Those of the first day are middling, and yet not all alike: in about one chair of four they are a step better or
+// worse
+// at their own work than 'Fair' (WORDS in traits.mjs), and never more than one
+const FIRST = 0.09;
 function person(w, id, { field, n, t, from = 26, to = 62, here = false, middling = false }) {
   const u = (...k) => unit(w, 'person', id, ...k),
     b = (...k) => clamp(bell(w, 'person', id, ...k), -2, 2),
@@ -71,7 +76,7 @@ function person(w, id, { field, n, t, from = 26, to = 62, here = false, middling
       trade = kind(k),
       y = trade === field ? long : trade === other ? before : 0;
     able[k] = middling
-      ? 0.5 + (trade === field ? 0.04 : 0.07) * b('able', k) - (trade === field ? 0 : 0.06)
+      ? 0.5 + (trade === field ? FIRST : 0.11) * b('able', k) - (trade === field ? 0 : 0.06)
       : g * grown(y);
     room[k] = middling ? 0.02 + 0.1 * u('room', k) : Math.max(0, g - able[k]) * clamp((68 - old) / 35, 0.1, 1);
   }

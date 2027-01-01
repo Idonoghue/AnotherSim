@@ -1593,7 +1593,7 @@ const THRELFALL = {
     line(
       'ask',
       F =>
-        `We are in some difficulty here, with corn at ${F.price} and ${F.hands} to pay, and I do not know what we shall do if it goes lower, but it means about ${F.cut} of them going, and they have nowhere to go to, so I was asked to write and see if the Administration could help us over the bad months.`,
+        `We are in some difficulty here, with ${F.sells ?? 'corn'} at ${F.price} and ${F.hands} to pay, and I do not know what we shall do if it goes lower, but it means about ${F.cut} of them going, and they have nowhere to go to, so I was asked to write and see if the Administration could help us over the bad months.`,
     ),
   ],
   end: [
@@ -1751,7 +1751,7 @@ const GARTH = {
     line(
       'ask',
       F =>
-        `I have been through the accounts twice, and with corn at ${F.low} we cannot pay everybody. It means giving notice to about ${F.cut}. I should be glad to know whether the Administration could take some part of the loss.`,
+        `I have been through the accounts twice, and with ${F.sells ?? 'corn'} at ${F.low} we cannot pay everybody. It means giving notice to about ${F.cut}. I should be glad to know whether the Administration could take some part of the loss.`,
     ),
   ],
   end: [

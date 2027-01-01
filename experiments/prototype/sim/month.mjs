@@ -1,6 +1,7 @@
 // The month: named steps, one after the other (contracts/month.d.ts). Each of ours is a file in steps/. What one leaves
 // for the next is in M, which is gone when the month is over.
-//   month(w, { due, watch })    runs one. due(w) is the post: trade/ knows it, and the rules don't
+//   month(w, { due, watch })    runs one. due(w) is the post: trade/ knows it, and the rules don't. due.paper(w), if it
+//                               has one, makes the newspaper when all is done
 //             still, move       for start() in index.mjs: the years before the first day, in which nobody builds,
 //                               borrows or writes. move: people may come and go
 //             watch             for tools that look on: step(id, run, g) runs a mod's step, run(g), and theirs(f) the
@@ -48,13 +49,10 @@ export const STEPS = {
   letters: {
     writes: [
       'econ.at',
-      'econ.cuttings',
       'econ.flows',
       'econ.loans',
       'econ.news',
-      'econ.paperSince',
       'econ.pool',
-      'econ.printed',
       'econ.sites',
       'firms',
       'parties',
@@ -63,8 +61,10 @@ export const STEPS = {
     ],
     run: (w, M) => M.due?.(w),
   },
-  events: { writes: ['events', 'econ.news', 'econ.printed', 'time'], run: (w, M) => happened(w, M.watch) },
+  events: { writes: ['events', 'econ.news', 'time'], run: (w, M) => happened(w, M.watch) },
   ...{ renew, accounts, departments },
+  // The newspaper, once everybody has decided: what trade/ knows how to do with the month, if it came along
+  paper: { writes: ['econ.issues', 'econ.press', 'econ.printed', 'econ.wires'], run: (w, M) => M.due?.paper?.(w) },
 };
 // The years before the first day have no others than these
 const STILL = [

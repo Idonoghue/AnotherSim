@@ -76,8 +76,7 @@ export const test = {
     await open(ID);
     await t.photo('offices-asks');
     const paper = await d.run(() => game.world.departments.proposals.find(p => p.act === 'relief-office:coals')?.id);
-    // Several of one office are clipped together, and the first is on top
-    ok('its paper lies before us', !!paper && /Relief Office/.test(await text('#news')), await text('#news'));
+    ok('its paper lies before us', !!paper && /\d to sign/.test(await text('.openfile')), await text('.openfile'));
     await d.run(async id => (await import('../core/door.mjs')).act(game.world, 'sign', { id }), paper);
     ok(
       'signed, it is done and in the record',

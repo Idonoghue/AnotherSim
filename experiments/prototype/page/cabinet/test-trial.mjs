@@ -59,7 +59,7 @@ const MONTHS = {
     11: () => ['repay', { amount: 600 }, 'There is more in hand than we have a use for before the spring.', 'repay:11'],
     16: () => ['dues', { due: 0.55 }, 'The market is full every week, and nobody has gone away for want of a pitch.'],
   },
-  staff: { 7: () => ['size', { dept: 'works', want: 4 }, 'Two jobs wait for a gang, and the roads cannot spare one.'] },
+  staff: { 7: () => ['posts', { want: { works: 4 } }, 'Two jobs wait for a gang, and the roads cannot spare one.'] },
 };
 const DOING = {
   staff: 'Looking for a gang for Works',

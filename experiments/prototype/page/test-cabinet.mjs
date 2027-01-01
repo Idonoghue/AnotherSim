@@ -176,22 +176,29 @@ export const test = {
       return;
     }
 
-    // ---- The pile, and the clock
-    ok(
-      'one asks for attention, and the rest lie under it',
-      /3 more/.test(await text('#news .minuted')),
-      await text('#news .minuted'),
-    );
+    // ---- Beside the newspaper, and the clock
+    const beside = async () => {
+      await d.run(() => game.news.open());
+      await calm();
+    };
     await d.run(() => document.querySelector('#clock [data-speed="1"]').click());
-    await press('#news .minuted button');
+    await beside();
     ok(
-      'opened from the pile, time stands still',
+      'all four lie beside the paper, the soonest to lapse first',
+      (await d.run(() => document.querySelectorAll('#press .ask.paper').length)) === 4,
+      await text('#press .answers'),
+    );
+    await press('#press .ask.paper button');
+    ok(
+      'opened from there, time stands still',
       await d.run(() => !!document.querySelector('#side .minute') && game.speed === 0),
     );
     await shot('proposal');
     await d.key('Escape');
+    await d.until(() => game.news.state === 'open', 5000);
+    await d.key('Escape');
     await calm();
-    ok('put away, it goes on', await d.run(() => document.querySelector('#side').hidden && game.speed === 1));
+    ok('all put away, it goes on', await d.run(() => document.querySelector('#side').hidden && game.speed === 1));
     await d.run(() => document.querySelector('#clock [data-speed="0"]').click());
 
     await d.key('p');
@@ -295,6 +302,22 @@ export const test = {
     }
     await open('works');
     ok('and no clerks at Works', !/clerk/i.test(await text('.openfile .account')));
+    // ---- A gang sent somewhere by hand, and left to the head of Works again
+    await press('.gangs5 [data-cab=sending]');
+    ok(
+      'where a gang could go, and what it would mean',
+      /Send .*gang.*Wherever .* wants them.*Road, .*Streets of /.test(await text('.openfile .set5')) &&
+        !/undefined|NaN/.test(await text('.openfile .set5')),
+      await text('.openfile .set5'),
+    );
+    await shot('send');
+    await press('.opts.send [data-to*=place]');
+    const sent = await d.run(() => game.world.econ.gangs.filter(g => g.sent != null).map(g => g.at));
+    ok('sent to the streets of a town', sent.length === 1 && /streets|relief/.test(sent[0].kind), JSON.stringify(sent));
+    ok('and the page says until when', /Until /.test(await text('.gangs5')), await text('.gangs5'));
+    await press('.opts.send .opt');
+    ok('or left to the head again', await d.run(() => game.world.econ.gangs.every(g => g.sent == null)));
+    await press('.opts.send ~ .links [data-cab=decisions]');
     ok(
       'its record: what, when and why',
       /May 1904.*Hard stone.*The carts from Lowmere/.test(await text('.record')),
@@ -507,13 +530,13 @@ export const test = {
       window.laid = T.small(game.world);
       game.desk.changed(true);
     });
-    await calm();
+    await beside();
     ok(
-      'three small matters are one paper in the pile',
-      /Three small matters/.test(await text('#news .minuted')) && !/more/.test(await text('#news .minuted')),
-      (await text('#news .minuted')) + JSON.stringify(await d.run(() => window.laid)),
+      'three small matters are one paper beside it',
+      /Three small matters/.test(await text('#press .ask.paper')),
+      (await text('#press .answers')) + JSON.stringify(await d.run(() => window.laid)),
     );
-    await press('#news .minuted button');
+    await press('#press .ask.paper button');
     ok(
       'what has lapsed before says so',
       (await d.run(() => document.querySelectorAll('.matters .again').length)) === 1,
@@ -539,11 +562,12 @@ export const test = {
       game.world.departments.proposals[0].again = game.world.t - 2;
       game.desk.changed(true);
     });
-    await calm();
+    await beside();
     ok(
       'brought again, it is not new',
-      /Again/.test(await text('#news .minuted')) && !/New/.test(await text('#news .minuted')),
+      /Again/.test(await text('#press .ask.paper')) && !/New/.test(await text('#press .ask.paper')),
     );
+    await d.run(() => game.news.away());
 
     // ---- A directive for one department
     await open('works');

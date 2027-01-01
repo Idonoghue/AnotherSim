@@ -145,6 +145,7 @@ export function facts(w, l) {
       }
     }
   const S = l.say || {};
+  if (S.good) F.sells = GOODNAME(S.good); // what their price is the price of: not every farm lives by corn
   if (S.was != null) {
     F.rateWas = shillings(S.was);
     F.rateNow = shillings(S.now);

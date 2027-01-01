@@ -17,7 +17,7 @@ How the rest works (page/paper/)
 - furniture.mjs: the desk; plan(w, vh) says where everything is. rail.mjs its page side, stamps.mjs deciding by stamp (on the contract when it is out, else on the letter).
 - stock.mjs: `dog` turns a corner down, `leaves` are sheets under it in the same file. index.mjs fit() and squeeze(): a long letter or contract is drawn smaller in a low window.
 - scale.mjs: quantity() for forms of our own (loans, rates, roads, dues, building); axis() is the line alone, also pencilled under a figure of the contract.
-- News: main.mjs paperNews(), cuttingStock and memoStock in cards.mjs. A clip holds the pile and spreads it.
+- News: page/news/, see news.md. cuttingStock and memoStock in cards.mjs.
 
 Goods, map, saved games
 - trade.mjs draws the chart of one trade (layout() is shared with the page), trade-panel.mjs says what is on it: streams(), sticks(). For one place the record doesn't tell where goods came from, so it says 'From elsewhere'.

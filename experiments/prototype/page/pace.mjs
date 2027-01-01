@@ -1,18 +1,20 @@
-// The pace while a letter or a contract lies on the desk: time stops, and goes on as it went once the papers are put
-// away. If the player sets a pace meanwhile, that one stays.
-//   const pace = holding(game, set);  pace.sheet(true or false) from the letters panel;  pace.theirs() whenever anybody
-//   else sets the pace
+// The pace while papers lie on the desk: time stops, and goes on as it went once the last of them is put away. If the
+// player sets a pace meanwhile, that one stays.
+//   const pace = holding(game, set);  pace.sheet(true or false, who) from the letters, the cabinet, the newspaper and a
+//   telegram, each for itself;  pace.theirs() whenever anybody else sets the pace
 export function holding(game, set) {
   let was = 0;
+  const out = new Set();
   return {
-    sheet(out) {
-      if (out) {
+    sheet(lies, who = 'letters') {
+      if (lies) {
+        out.add(who);
         if (game.speed) {
           const n = game.speed;
           set(0);
           was = n;
         }
-      } else if (was) {
+      } else if (out.delete(who) && !out.size && was) {
         const n = was;
         was = 0;
         set(n);

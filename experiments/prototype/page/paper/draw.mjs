@@ -30,6 +30,7 @@ import {
   standingStock,
 } from '../cabinet/stocks.mjs';
 import { chest, chestfront, folder, opened, tab } from '../cabinet/furnish.mjs';
+import { askStock, pressStock } from '../news/stocks.mjs';
 const CABINET = { chest, chestfront, folder, opened, tab }; // what its papers lie in
 // How a sheet lies: its turn and folds, which the ink has to follow
 const LIE = {
@@ -49,6 +50,8 @@ const LIE = {
   order: orderStock,
   minute: (k, w, h) => minuteStock(k.slice(6), w, h),
   objection: (k, w, h) => objectionStock(k.slice(9), w, h),
+  press: (k, w, h) => pressStock(k.slice(5), w, h),
+  ask: (k, w, h) => askStock(k.slice(3), w, h),
   directive: (k, w, h) => directiveStock(k.slice(9), w, h),
   dossier: (k, w, h) => dossierStock(k.slice(7), w, h),
   record: (k, w, h) => recordStock(k.slice(6), w, h),

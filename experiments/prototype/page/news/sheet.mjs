@@ -1,0 +1,179 @@
+// The newspaper as it is set: The Marrable Advertiser of one month (trade/gazette.mjs has made it) as html, and laid
+// out in three columns on as many pages as it needs.
+//   html(w, issue, o)   o: { page, auto, first, last }. All of it in one heap, and not to be seen yet
+//   lay(root, page)     into columns, by what is there to be seen: the height that it needs and no more, so that a dull
+//                       month is a smaller sheet. -> how many pages there are
+//   front(w, issue, n)  the same, folded small
+import { leads, title } from '../../trade/gazette.mjs';
+import { portrait } from '../portraits/index.mjs';
+import { dated, dateAt, esc, MONTHS, when } from '../words.mjs';
+
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const dayOf = ([y, m, d]) => `${DAYS[new Date(Date.UTC(y, m, d)).getUTCDay()]}, ${d} ${MONTHS[m]} ${y}`;
+// The apostrophe of a printer. A word with a hyphen isn't broken at it: the ink couldn't follow
+const set = s => esc(String(s).replace(/'/g, '’')).replace(/[^\s<>]+-[^\s<>]+/g, '<span class="whole">$&</span>'),
+  // What leads somewhere is a button all over. Several places at once are shown together
+  piece = (w, s, cls, head, rest) => {
+    const go = s.buildings?.length > 1 || s.plots?.length > 1 ? 'several' : leads(s, w);
+    return `<article class="${cls}"${go ? ' data-leads' : ''}>${go && head ? `<h3><button type="button" data-go="${esc(go)}"${go === 'several' ? ` data-plots="${esc([...(s.plots ?? []), ...(s.buildings ?? []).map(b => w.buildings[b]?.plot)].filter(Boolean).join())}"` : ''}>${head}</button></h3>` : head ? `<h3>${head}</h3>` : ''}${rest}</article>`;
+  };
+const story = (w, s, cls) =>
+  piece(
+    w,
+    s,
+    `story ${cls} ${s.size}`,
+    set(s.head),
+    `${s.bank ? `<p class="bank">${set(s.bank)}</p>` : ''}${s.line ? `<p class="line">${set(s.line)}</p>` : ''}${s.person ? `<div class="chart face">${portrait(s.person, 'print')}</div>` : ''}<div class="text">${s.text.map(p => `<p>${set(p)}</p>`).join('')}</div>`,
+  );
+// A short line that leads somewhere stands in a paragraph with others
+const inline = (w, e) => {
+  const go = leads(e, w);
+  // No button: a button never breaks its lines with those before it
+  return go
+    ? `<span class="in" role="link" tabindex="0" data-go="${esc(go)}">${set(e.text)}</span>`
+    : `<span>${set(e.text)}</span>`;
+};
+
+export function html(w, q, { auto, first, last, now }) {
+  const B = [];
+  B.push(story(w, q.lead, 'lead'));
+  if (q.works)
+    B.push(
+      `<article class="box works"><h3>Public works</h3><ul>${q.works.rows
+        .map(r => {
+          const go = leads(r, w),
+            late = r.late ? ' <i>late</i>' : '',
+            at = r.by
+              ? `by ${dateAt(r.by).year > dateAt(q.t).year + 1 ? when(r.by, true) : MONTHS[dateAt(r.by).month]}${dateAt(r.by).year === dateAt(q.t).year + 1 && dateAt(r.by).month >= dateAt(q.t).month ? ` ${dateAt(r.by).year}` : ''}`
+              : r.why;
+          return `<li${go ? ' data-leads' : ''}>${go ? `<button type="button" data-go="${esc(go)}">` : '<span>'}${set(r.what)}${r.at ? `, ${set(r.at)}` : ''}${go ? '</button>' : '</span>'}<em>${set(at)}${late}</em><i class="bar" role="img" aria-label="${r.part}% done" style="--part:${r.part}%"></i></li>`;
+        })
+        .join('')}</ul>${q.works.more ? `<p class="more">and ${q.works.more} more</p>` : ''}</article>`,
+    );
+  B.push(...q.pieces.map(s => story(w, s, '')));
+  if (q.small.length)
+    B.push(
+      `<article class="small"><h3>Town and country</h3>${q.small.map(s => `<p>${s.place ? `<b>${set(s.place)}.</b> ` : ''}${s.items.map(e => inline(w, e)).join(' ')}</p>`).join('')}</article>`,
+    );
+  if (q.offices)
+    B.push(
+      `<article class="offices"><h3>From the Offices</h3><p>${q.offices.map(e => inline(w, e)).join(' ')}</p></article>`,
+    );
+  if (q.letter)
+    B.push(
+      `<article class="letter"><h3>To the Editor</h3><p>${inline(w, q.letter)}</p><p class="by">${set(q.letter.by)}</p></article>`,
+    );
+  B.push(
+    `<article class="market"><h3>Markets</h3>${q.market.text ? `<p>${set(q.market.text)}</p>` : ''}<table><caption>At ${set(w.places[q.market.place]?.name ?? '')}, the ton</caption><tbody>${q.market.rows.map(([g, p, d]) => `<tr><th scope="row">${set(g)}</th><td>${set(p)}${d ? `, <i>${set(d)}</i>` : ''}</td></tr>`).join('')}</tbody></table></article>`,
+  );
+  for (const a of q.adverts ?? [])
+    B.push(
+      piece(
+        w,
+        a,
+        'advert',
+        set(a.head),
+        `<p>${set(a.text)}</p>${a.price ? `<p class="price">${set(a.price)}</p>` : ''}`,
+      ),
+    );
+  return `<div class="newspaper ${q.size}" data-paper="press:${q.t}.1~${now - q.t}"><button type="button" class="corner" data-news="away" title="Close (Esc)">Close</button>
+    <header><h1>${set(title(w))}</h1><p class="dateline"><span>No. ${q.n}</span><span>${dayOf(q.day)}</span><span>One Penny</span></p></header>
+    <div class="set">${B.join('')}</div>
+    <footer><button type="button" role="checkbox" aria-checked="${auto}" class="byitself" data-news="auto"><i class="check">${auto ? '<svg viewBox="0 0 22 20"><path d="M2.5 10.5L7.5 16.5 19.5 2.5"/></svg>' : ''}</i>Open by itself every month</button><span class="leafing">${first ? '' : '<button type="button" class="link" data-news="earlier">Earlier</button>'}${last ? '' : '<button type="button" class="link" data-news="later">Later</button>'}<button type="button" class="link turn" data-news="turn" hidden>Turn over</button></span></footer></div>`;
+}
+
+// ---- Into columns. The lead stands at the head of the first, and across two if it matters much; the public works at
+// the
+// head of the last; then whatever comes next goes where there is the most room
+export function lay(root, page) {
+  const paper = root.querySelector('.newspaper'),
+    heap = paper.querySelector('.set'),
+    great = paper.classList.contains('great'),
+    B = [...heap.children],
+    css = getComputedStyle(paper),
+    most = parseFloat(css.getPropertyValue('--most')) * 1,
+    room = Math.max(260, root.clientHeight - (paper.offsetHeight - heap.offsetHeight) - most);
+  const wide = heap.clientWidth,
+    gap = parseFloat(css.fontSize) * 1.9,
+    col = (wide - 2 * gap) / 3;
+  heap.classList.add('measured');
+  const tall = B.map((e, i) => {
+    e.style.width = (i === 0 && great ? 2 * col + gap : col) + 'px';
+    return e.getBoundingClientRect().height + gap * 0.62;
+  });
+  // In the order in which it was set, or else the longest pieces first, which leaves less over
+  const usual = B.map((e, i) => i).slice(1),
+    packed = [...usual].sort(
+      (a, b) => B[b].classList.contains('works') - B[a].classList.contains('works') || tall[b] - tall[a],
+    );
+  const fit = (H, order = usual) => {
+    const pages = [[[], [], []]],
+      free = [[H, H, H]],
+      over = [];
+    if (great) {
+      over.push(0);
+      free[0][0] -= tall[0];
+      free[0][1] -= tall[0];
+    } else {
+      pages[0][0].push(0);
+      free[0][0] -= tall[0];
+    }
+    for (const i of order) {
+      for (let p = 0; ; p++) {
+        if (!pages[p]) {
+          pages.push([[], [], []]);
+          free.push([H, H, H]);
+        }
+        const c = B[i].classList.contains('works') && p === 0 ? 2 : free[p].indexOf(Math.max(...free[p]));
+        if (free[p][c] >= tall[i] || (!pages[p].some(c => c.length) && p > 0)) {
+          pages[p][c].push(i);
+          free[p][c] -= tall[i];
+          break;
+        }
+      }
+    }
+    for (const p of pages) for (const c of p) c.sort((a, b) => a - b);
+    return { pages, free, over };
+  };
+  // As low as it can be with everything on the front page; if that is higher than the window, more pages
+  const sum = tall.reduce((a, b) => a + b, 0) + (great ? tall[0] : 0);
+  let H = Math.min(room, Math.max(sum / 3, tall[0] * 1.02, 250)),
+    got = fit(H);
+  while (got.pages.length > 1 && H < room) {
+    H = Math.min(room, H + 14);
+    got = fit(H);
+    if (got.pages.length > 1) got = ((q = fit(H, packed)) => (q.pages.length < 2 ? q : got))();
+  }
+  const n = Math.min(page, got.pages.length - 1);
+  for (const e of B) {
+    e.style.width = '';
+    e.remove();
+  }
+  heap.classList.remove('measured');
+  const { pages, over } = got,
+    cols = pages[n].map(L => L.map(i => B[i]));
+  heap.classList.toggle('second', n > 0);
+  const div = (cls, L) => {
+    const d = document.createElement('div');
+    d.className = cls;
+    d.append(...L);
+    return d;
+  };
+  if (over.length && n === 0) {
+    const left = div('across', [B[0], div('pair', [div('col', cols[0]), div('col', cols[1])])]);
+    heap.append(left, div('col', cols[2]));
+    heap.classList.add('wide');
+  } else {
+    heap.classList.remove('wide');
+    heap.append(...cols.map(L => div('col', L)));
+  }
+  heap.style.minHeight = Math.round(Math.min(H, room)) + 'px';
+  const t = paper.querySelector('.turn');
+  t.hidden = got.pages.length < 2;
+  t.textContent = n ? 'Front page' : 'Turn over';
+  if (n) paper.dataset.paper = paper.dataset.paper.replace(/\.\d~/, `.${n + 1}~`);
+  return got.pages.length;
+}
+
+export const front = (w, q, { n, until, fresh }) =>
+  `<button type="button" class="folded" data-news="open" data-paper="press:folded" title="Read the paper (J)"><span class="name">${set(title(w))}</span><span class="of">${q ? dated(dateAt(q.t)) : ''}${q && q.read == null ? ' <em class="fresh">New</em>' : ''}</span>${q ? `<span class="top">${set(q.lead.head)}</span>` : '<span class="top">Out on Monday</span>'}<span class="by">${n ? `${n} to answer${fresh ? `, ${fresh} new` : ''}. The first by ${MONTHS[dateAt(until).month]}` : 'Nothing to answer'}</span></button>`;

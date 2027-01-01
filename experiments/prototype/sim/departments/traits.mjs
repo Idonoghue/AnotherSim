@@ -170,7 +170,7 @@ const LEANS = {
           ],
   },
   public: {
-    names: ['For private ownership', 'For public ownership'],
+    names: ['Favours private firms', 'Favours public ownership'],
     finance: p =>
       p > 0
         ? [good('More comes in to build with.'), bad('Sets higher rates.')] // rates: margin, cap
@@ -194,7 +194,7 @@ const LEANS = {
         : [good(`Hires ${percent(1 - exp(0.3 * p))} fewer than usual.`), bad('Fewer people: work takes longer.')],
   },
   care: {
-    names: ['Hard', 'Kind'],
+    names: ['Hard-hearted', 'Kind'],
     finance: c =>
       c > 0
         ? [

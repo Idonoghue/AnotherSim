@@ -14,7 +14,7 @@ import { Desk } from './desk.mjs';
 import { callerOf, callers } from './cabinet/caller.mjs';
 import { link } from './start/link.mjs';
 import { begin } from './start/index.mjs';
-import { esc, num, pounds, show, when, dayOf, middle, buildingName, shillings, US } from './words.mjs';
+import { esc, num, pounds, show, when, dayOf, middle, buildingName, US } from './words.mjs';
 import { Layers } from './layers/draw/layers.mjs';
 import { wire } from './figures/index.mjs';
 const $ = s => document.querySelector(s),
@@ -55,12 +55,15 @@ const address = new URLSearchParams(location.search),
     location.replace('?' + address);
     return new Promise(() => {});
   };
+// The newspaper comes with the desk, and not without it
+let press = null;
 const paper =
   address.get('paper') === '0'
     ? null
     : await import('./paper/index.mjs')
         .then(async p => {
           await p.start();
+          press = (await import('./news/index.mjs')).news;
           p.desk(game);
           return p;
         })
@@ -439,7 +442,7 @@ let shown = '',
 function paperwork(fresh) {
   const html = desk?.page() ?? (game.sel ? inspect(game.world, game.sel) : null),
     lying = paper && ['money', 'games', 'cabinet'].includes(desk?.what);
-  if (reading !== !!desk?.reading) pace.sheet((reading = !reading));
+  if (reading !== !!desk?.reading) pace.sheet((reading = !reading), 'cabinet');
   side.classList.toggle('lying', !!html && !!lying);
   if (!html) {
     side.hidden = true;
@@ -532,15 +535,15 @@ function bar() {
   $('#letters').textContent = n;
   $('#tools [data-open=cabinet]').dataset.n = game.desk?.cabinet.waiting ?? 0;
 }
-const pence = s => (/in the pound/.test(s) ? s.replace(/\b(\d+)p\b/g, (_, n) => shillings(n / 100)) : s);
+// On the desk the news is a paper of its own (news/index.mjs). The plain page has a list
 let allNews = false;
 const newsLine = e => `<li${e.kind || e.slip ? ` class="${e.kind || 'office-slip'}"` : ''}>${newsText(e)}</li>`,
-  newsText = (e, mark = '') => {
+  newsText = e => {
     const go = e.caller && callerOf(game.world, e.caller) ? `caller:${e.caller}` : leads(e, game.world);
-    return `<button ${go ? `data-go="${esc(go)}"` : paper ? 'data-do="seen"' : 'disabled'}><time>${when(e.t, true)}${mark}</time>${e.head ? `<b class="head">${esc(e.head)}.</b> ` : ''}${esc(e.text)}${e.rows ? `<table class="prices"><thead><tr>${e.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${e.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : ''}</button>`;
+    return `<button ${go ? `data-go="${esc(go)}"` : 'disabled'}><time>${when(e.t, true)}</time>${e.head ? `<b class="head">${esc(e.head)}.</b> ` : ''}${esc(e.text)}${e.rows ? `<table class="prices"><thead><tr>${e.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${e.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : ''}</button>`;
   };
 function news() {
-  if (paper) return paper.news($('#news'), game.world, newsText, pence, news);
+  if (paper) return game.news.update();
   const L = printed(game.world),
     n = allNews ? 150 : innerHeight < 640 ? 2 : 3,
     html = `<header><h2>News</h2>${L.length > 3 ? `<button data-do="allnews">${allNews ? 'Show less' : 'Show more'}</button>` : ''}</header>${L.length ? `<ol>${L.slice(-n).reverse().map(newsLine).join('')}</ol>` : '<p>No news.</p>'}`,
@@ -556,6 +559,7 @@ function news() {
 // ---- Time ----
 // game.part: how much of the month has gone, 0 to 1. A pause or a change of speed keeps it.
 function setSpeed(n) {
+  game.news?.paced(n);
   pace.theirs();
   setPace(n);
 }
@@ -586,6 +590,14 @@ const due = w => {
     notice('Bargains have stopped. The game goes on.', 9000);
   }
 };
+// No month is lost for a fault in the newspaper
+due.paper = w => {
+  try {
+    game.due?.paper(w);
+  } catch (e) {
+    problem('No newspaper this month: ' + e.stack);
+  }
+};
 function month() {
   const w = game.world,
     t = performance.now();
@@ -598,6 +610,7 @@ function month() {
     return;
   }
   changed();
+  if (paper) game.news.month();
   game.monthMs = performance.now() - t;
 }
 // The world has moved on, by a month or by something we did.
@@ -627,6 +640,7 @@ function adopt(w) {
   game.part = 0;
   setSpeed(0);
   $('#news').dataset.was = '';
+  game.news?.reset();
   mountPanels(w);
   changed(true);
 }
@@ -753,6 +767,7 @@ function frame(now) {
       overDirty = false;
       drawOver();
     }
+    if (paper) game.news.tick();
     if (game.speed && !document.hidden) {
       game.part += Math.min(dt, 200) / SPEED[game.speed];
       if (game.part >= 1) {
@@ -773,27 +788,32 @@ const jumpTo = s => {
     if (k === 'caller') return desk.open('cabinet', s);
     if (k === 'money') return desk.open('money');
     if (k === 'site') return desk.goTo(id);
+    if (k === 'goods') return desk.open('goods', id);
+    if (k === 'issue') return paper && game.news.open(+id);
     if (k === 'road') return desk.turnTo({ road: id });
     jump({ [k]: id });
   },
-  follow = b => {
-    const e = b.closest('#news [data-n]') && paper.pressed(game.world, b.closest('[data-n]')),
-      all = e && paper.several(game.world, e);
-    if (all) {
-      select(null);
-      game.about = all.plots;
-      go(all.place, all);
-      notice(all.say, 7000);
-    } else if (b.dataset.go) jumpTo(b.dataset.go);
-    if (e) news();
+  // Several places at once: all of them marked, and as much of the country as they need
+  look = plots => {
+    const all = paper.several(game.world, plots);
+    if (!all) return null;
+    desk.close();
+    select(null);
+    game.about = all.plots;
+    if (all.place) go(all.place, all);
+    else showMap(all.x, all.y, all.ppm);
+    notice(all.say, 7000);
+    return all;
   };
+if (paper) game.news = press(game, { pace, look, dress: paper.dress, jump: jumpTo });
 document.addEventListener('click', e => {
   const b = e.target.closest('button');
   // The letters and the goods hear their own buttons, but for those that lead away from them
   if (!b || !b.isConnected || (b.closest('.big') && !b.dataset.go)) return;
   const d = b.dataset;
+  if (d.news) return; // its own
   if (d.speed !== undefined) setSpeed(+d.speed);
-  else if (d.go || d.do === 'seen') follow(b);
+  else if (d.go) b.closest('#press') ? game.news.follow(b) : jumpTo(d.go);
   else if (d.offer) desk.open('offers', d.offer);
   else if (d.open) desk.open(d.open);
   else if (d.do === 'map') {
@@ -803,7 +823,7 @@ document.addEventListener('click', e => {
     desk.close();
     select(null);
   } else if (d.do === 'allnews') {
-    paper ? paper.turn(game.world) : (allNews = !allNews);
+    allNews = !allNews;
     news();
   } else desk.press(b);
 });
@@ -825,6 +845,7 @@ side.addEventListener('submit', e => {
 });
 addEventListener('keydown', e => {
   if (e.target.closest('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (game.news?.key(e)) return e.preventDefault();
   if (e.key === 'Escape') {
     if (desk.cabinet.beside.back()) return;
     if (!desk.close()) select(null);

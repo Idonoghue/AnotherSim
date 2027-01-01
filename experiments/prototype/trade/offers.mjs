@@ -55,7 +55,7 @@ import { books, weigh, least, three, running, mix, picks, roadGain, reckon, whol
 import { write, docket, brief } from './letters.mjs';
 import { roadBy } from './clauses.mjs';
 import { answer } from './replies.mjs';
-import { print } from './gazette.mjs';
+import { press } from './gazette.mjs';
 import { acts } from '../core/door.mjs';
 export { when, parts, options, optionFor, sentence, habits, sure, plain, able, trade, roadName } from './terms.mjs';
 export { reckon } from './mind.mjs';
@@ -319,10 +319,7 @@ export function due(w, { mail = true } = {}) {
   const clock = w.t;
   w.t = monthsDone(w);
   try {
-    const ev = settle(w, mail);
-    w.t = clock;
-    print(w);
-    return ev;
+    return settle(w, mail);
   } finally {
     w.t = clock;
   }
@@ -336,6 +333,8 @@ export function post(w) {
       ...(e.bargain ? { bargain: e.bargain } : {}),
     });
 }
+// And when the month is over, the newspaper (sim/month.mjs, the step `paper`)
+post.paper = w => press(w);
 function settle(w, mail) {
   const T = trade(w),
     ev = [];
@@ -844,10 +843,13 @@ acts({
     },
     does: (w, { bargain }) => leave(w, bargain),
   },
-  // { letter }, or a notice by its place in the news or among the cuttings
+  // { letter }, or by its place in its list a newspaper, a telegram, a line of the news, a cutting
   read: {
-    does(w, { letter, news, cutting }) {
-      const e = letter ? trade(w).letters.find(l => l.id === letter) : (w.econ.news[news] ?? w.econ.cuttings[cutting]);
+    does(w, { letter, issue, wire, news, cutting }) {
+      const { issues, wires, news: N, cuttings } = w.econ,
+        e = letter
+          ? trade(w).letters.find(l => l.id === letter)
+          : (issues?.[issue] ?? wires?.[wire] ?? N[news] ?? cuttings?.[cutting]);
       e.read ??= w.t;
     },
   },

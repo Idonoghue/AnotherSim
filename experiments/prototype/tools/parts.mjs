@@ -77,6 +77,7 @@ const PARTS = {
     ...['index', 'goods', 'land', 'trades', 'kits', 'signs', 'surfaces', 'jobs', 'timelines'].map(
       f => `packs/base-1904/${f}.mjs`,
     ),
+    'packs/base-1904/paper/',
     'world/region.mjs',
     'world/roads.mjs',
     'world/sites.mjs',
@@ -86,6 +87,7 @@ const PARTS = {
     'trade/clauses.mjs',
     'trade/garside.mjs',
     'trade/gazette.mjs',
+    'trade/press/',
     'trade/voices.mjs', // what people write
   ],
   mod: ['mods/'],

@@ -80,8 +80,9 @@ export const test = {
     await calm();
     const [first] = (await letters()).filter(l => l[1] === 'open');
     await haggle(first[0]);
-    await d.run(() => [...document.querySelectorAll('#news .cuttings li')].at(-1)?.click());
+    await d.run(() => game.news.open());
     await calm();
+    await d.run(() => game.news.away());
     // Where we write first: begun, put away, and sent another month
     const own = async go => {
       await d.run(() => game.desk.open('offers'));
