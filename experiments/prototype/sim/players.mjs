@@ -6,7 +6,8 @@ import { start, month, census, WANT } from './index.mjs';
 import * as A from './acts.mjs';
 import * as R from '../record.mjs';
 import { region } from './probes/regions.mjs';
-import { recipe, sum, LAND } from './money.mjs';
+import { sum } from './money.mjs';
+import { isLand, recipe } from './goods.mjs';
 const [seeds, kind, only, months] = [
     (process.argv[2] || '2,4,6').split(',').map(Number),
     process.argv[3] || 'real',
@@ -71,7 +72,7 @@ export const PLAYERS = {
   },
   'covers losses at works': w => {
     for (const f of Object.values(w.firms)) {
-      if (!f.open || LAND[f.way] || f.owner === US) continue;
+      if (!f.open || isLand(f.way) || f.owner === US) continue;
       const L = f.books.slice(-4);
       if (L.length > 3 && L.every(b => b.profit < 0) && !f.keep) f.keep = Math.round(f.hands + (f.office || 0));
       if (f.keep) {
@@ -187,7 +188,7 @@ export const PLAYERS = {
   ),
 };
 function sizeFor(w, way) {
-  const r = recipe(way),
+  const r = recipe(w, way),
     folk = sum(Object.values(census(w)).map(c => c.people));
   return Math.max(0.5, Math.min(r.usual / r.work, 8000 / (r.plant + 12)));
 }

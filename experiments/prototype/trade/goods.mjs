@@ -1,8 +1,7 @@
-// The goods list, safe in a browser, with the names people use.
-import './shim.mjs';
-import { GOODS, OUTSIDE, LAND, DIG, WAYS, CENSUS, GUESS, EATS, WAGE } from '../../../docs/design/models/goods-1900.mjs';
-if (globalThis.process?.lent) delete globalThis.process;
-export { GOODS, OUTSIDE, LAND, DIG, WAYS, EATS, WAGE };
+// What people call the goods, and what a way of working takes, as the sheets want it. The list itself is asked of the
+// registries: sim/goods.mjs.
+import { G } from '../core/game.mjs';
+import { acre, lies, recipe } from '../sim/goods.mjs';
 const NAME = {
   grain: 'Corn',
   power: 'Electricity',
@@ -37,23 +36,25 @@ export const many = g =>
     'electrical',
   ].includes(g); // "clothes are", "coal is"
 export { unit, units } from '../page/units.mjs'; // how much of a good is spoken of at a time
-export const worthAt = (o, p) => Object.entries(o || {}).reduce((a, [g, q]) => a + q * p(g), 0),
-  listed = g => GOODS[g][0],
-  value = n => listed(WAYS[n][0]) + worthAt(WAYS[n][2], listed);
-export const payShare = n => GUESS[n]?.[0] ?? CENSUS[WAYS[n][3]][2] / CENSUS[WAYS[n][3]][0],
-  usual = n => GUESS[n]?.[1] ?? Math.round(CENSUS[WAYS[n][3]][3] / CENSUS[WAYS[n][3]][4]);
-// What a way of working makes, uses and leaves over, and its months of work a tonne. Land and digging too.
-export const wayOf = n =>
-  WAYS[n]
-    ? {
-        out: WAYS[n][0],
-        use: WAYS[n][1],
-        also: WAYS[n][2] || {},
-        work: (payShare(n) * value(n)) / WAGE,
-        hands: usual(n),
-      }
-    : LAND[n]
-      ? { out: n, use: {}, also: {}, work: LAND[n][1] / LAND[n][0], hands: 0, land: LAND[n][0] }
-      : DIG[n]
-        ? { out: n, use: {}, also: {}, work: DIG[n][0], hands: 0, dig: DIG[n][1] }
-        : null;
+export const worthAt = (o, p) => Object.entries(o || {}).reduce((a, [g, q]) => a + q * p(g), 0);
+// Who buys it in the end, beside the works that use it, for the heads of the sheets
+const BUYER = {
+  people: ['firewood', 'coal', 'salt', 'cloth', 'carts', 'cycles'],
+  building: ['planks', 'joinery', 'brick', 'lime', 'cement', 'steel'],
+  works: ['rope', 'castings', 'machines', 'electrical', 'power'],
+  farms: ['implements', 'fertiliser'],
+  horses: ['hay', 'bran'],
+  roads: ['stone'],
+};
+export const buyer = g =>
+  Object.keys(BUYER).find(k => BUYER[k].includes(g)) ?? (G.goods[g].bought ? 'people' : undefined);
+// What a way of working makes, uses and leaves over, and its months of work a tonne. Land and digging too. hands: a
+// usual works has so many
+export const wayOf = (w, way) => {
+  const { kind, out, use, also, work, usual, value } = recipe(w, way);
+  return {
+    ...{ out, use, also, work, value, hands: kind === 'works' ? Math.round(usual) : 0 },
+    ...(kind === 'farm' ? { land: acre(w, way).tonnes } : {}),
+    ...(kind === 'dig' ? { dig: lies(way) } : {}),
+  };
+};

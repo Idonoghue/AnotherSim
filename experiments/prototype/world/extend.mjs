@@ -20,7 +20,7 @@
 import { divide, gateFor } from './divide.mjs';
 import * as R from '../record.mjs';
 import * as G from './region.mjs';
-import { fits, homesIn, PLAN } from '../raise.mjs';
+import { fits, homesIn } from '../core/room.mjs';
 import { rng } from '../../buildings/core.mjs';
 import { nearest } from '../../planning/geo.mjs';
 import { dist, inPoly, mean, toSeg, sub, unit, left, add, mixp } from '../../buildings/parcels.mjs';
@@ -196,7 +196,7 @@ export function extend(
     no = why => ({ ok: false, why });
   if (!P) return no('There is no such place');
   const works = use === 'works',
-    one = kit && PLAN[kit];
+    one = kit && GAME.kits[kit]?.size;
   if (kit && !one) return no('Nobody here can build that');
   if (works || one) homes = 1;
   if (!(homes >= 1)) return no('Say how many homes there should be room for');

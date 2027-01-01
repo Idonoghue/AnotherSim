@@ -2,7 +2,8 @@
 // there.
 // offer: { to, firm?, give: [part], ask: [part], months, from?: 'letter id' }. "give" is what we do, "ask" is what they
 // do. firm: which of their works it is about, their biggest if left out. A part is { k, ... } from options().
-import { GOODS, wayOf, name, low } from './goods.mjs';
+import { name, low } from './goods.mjs';
+import { travels } from '../sim/goods.mjs';
 import { amount as weight, percent, tons as tons_, unit, each, part, lasting, count } from '../page/units.mjs';
 import { sterling } from '../page/words.mjs';
 import { roadBy } from './clauses.mjs';
@@ -360,7 +361,7 @@ export function options(w, id, side, firm, proposing = false) {
           show: x => `${['power', 'gas'].includes(g) ? weight(g, x) : tons_(x, true)} a month`,
         };
       };
-    if (room > n.size * 0.05 && GOODS[n.good][1] !== 'local')
+    if (room > n.size * 0.05 && travels(n.good) !== 'local')
       add('buy', { good: n.good }, [fair(n.p, 0.7, 1.3, n.good), tons(room, 0.5, n.good)]);
     for (const [g, u] of Object.entries(n.use).sort((a, b) => b[1] * outside(w, b[0]) - a[1] * outside(w, a[0]))) {
       const v = u * n.size - taken(w, id, 'supply', 'give', p => (p.good === g ? p.tonnes : 0), f.id);

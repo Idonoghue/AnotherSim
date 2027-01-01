@@ -1,14 +1,18 @@
 {
   "id": "saddler",
   "name": "The saddler and the motors",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "needs": { "base": "1" },
   "goods": {
-    "harness": { "price": 270, "travels": "local", "bought": 0.0014 },
+    "harness": {
+      "price": 270,
+      "travels": "local",
+      "bought": { "1904": 0.0014, "1908": 0.0013, "1914": 0.0008, "1920": 0.0004, "1930": 0.0001 }
+    },
     "motors": {
       "price": { "1904": 450, "1914": 330, "1930": 190 },
       "travels": "light",
-      "bought": { "1904": 0, "1905": 0.00005, "1914": 0.0008, "1930": 0.003 }
+      "bought": { "1904": 0.00008, "1908": 0.0005, "1914": 0.0019, "1920": 0.004, "1930": 0.0096 }
     }
   },
   "trades": {

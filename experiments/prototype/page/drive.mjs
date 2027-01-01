@@ -1,5 +1,6 @@
 // Drives a page in headless Chrome, with no packages: for tests and pictures.   import { drive } from './drive.mjs'
 // Always run scripts that use it through the queue:   node experiments/prototype/gpu.mjs node <script>
+import '../packs/base-1904/index.mjs'; // a test may run the rules here in Node as well
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

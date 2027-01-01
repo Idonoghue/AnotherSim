@@ -6,7 +6,9 @@
 // Each piece has its own year, drawn from the building's seed, what it is and where it stands. Once everything has
 // come, the plot is triangle for triangle what the kit drew before this file existed, plus the few late things marked
 // NEW in the kits.
+import { clamp, odds } from '../../buildings/core.mjs';
 import { hypot } from '../core/sums.mjs';
+export { clamp, odds };
 export const LAST = {
   cottage: 40,
   terrace: 16,
@@ -25,21 +27,6 @@ export const LAST = {
   barn: 12,
   market: 0,
 }; // after so many years nothing more changes
-export const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
-// A number from 0 to 1 for anything you can name.
-export function odds(...k) {
-  let h = 2166136261;
-  for (const x of k) {
-    const q = typeof x === 'number' ? String(Math.round(x * 100)) : String(x);
-    for (let i = 0; i < q.length; i++) h = Math.imul(h ^ q.charCodeAt(i), 16777619);
-    h = Math.imul(h ^ 59, 16777619);
-  }
-  h ^= h >>> 15;
-  h = Math.imul(h, 2246822519);
-  h ^= h >>> 13;
-  h = Math.imul(h, 3266489917);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
 export function dice(...k) {
   let n = 0;
   const key = odds(...k),
@@ -294,17 +281,3 @@ export function later(s, there, fn) {
   if (!there) drop(s, m);
   return v;
 }
-
-// ---- The steps sim/ moves state.settled on by: often at first, seldom later, and at different times for every
-// building.
-const LADDER = [0.12, 0.3, 0.55, 0.9, 1.35, 1.9, 2.6, 3.4, 4.4, 5.6, 7, 9, 12, 16, 21, 28, 37, 48, 62, 80];
-// less goes on there, so every other step will do
-const SELDOM = { shop: 1, inn: 1, church: 1, school: 1, station: 1, mill: 1, foundry: 1, brewery: 1, barn: 1 };
-export function step(kit, seed, y) {
-  const last = LAST[kit] ?? 0;
-  for (let i = SELDOM[kit] ? 1 : 0; i < LADDER.length; i += SELDOM[kit] ? 2 : 1) {
-    const at = Math.round(LADDER[i] * (0.88 + 0.24 * odds(seed, 'step', i)) * 100) / 100;
-    if (at > y + 1e-6) return LADDER[i] > last * 1.15 ? Infinity : at;
-  }
-  return Infinity;
-} // the next one after y

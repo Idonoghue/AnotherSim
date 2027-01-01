@@ -240,12 +240,10 @@ const roll = (r, T) => {
   for (const k in T) if ((t -= T[k].odds) <= 0) return k;
   return 'general';
 };
-// What a shop of this seed sells: the second throw of its dice, after the style. shop() below throws the same.
-export const tradeOf = seed => {
-  const r = rng(seed * 101 + 'shop'.length * 7);
-  r();
-  return roll(r, TRADES);
-};
+// How often a shop is one of these: for its card. Which one this is, kindOf() in core/looks.mjs says by the second
+// throw
+// of the building's dice, after the style, and shop() below throws the same.
+export const KINDS = Object.fromEntries(Object.entries(TRADES).map(([k, q]) => [k, q.odds]));
 // The shop opens with a counter and a painted board. Blinds, hanging signs, a wall round the yard, a store and the
 // clutter come as trade allows.
 const WHEN = {

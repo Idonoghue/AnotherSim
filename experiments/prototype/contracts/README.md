@@ -22,7 +22,7 @@ Types, and nothing that runs. Start with `index.d.ts`; each file says at its hea
 
 ## The 170 exceptions in `tools/parts-exceptions.mjs`
 
-Read one by one, by what each really imports. **88 go with a contract, 82 don't.**
+Read one by one at the end of step 2, by what each really imports. **88 go with a contract, 82 don't.** Since then 147 are left of them: the 12 of the card have gone, the two lists of goods, and what the page asked of both.
 
 | Goes with | How many | Which |
 |---|---|---|
@@ -60,7 +60,7 @@ The registries of surfaces, materials, signs and lamps feed tables that the shad
 In order of weight. After each stands who needed it: a mod in `mods/`, or this work.
 
 1. **Done: the look of every building, written down** (`building.made`) when work on it begins, and for old saves when they are opened. And one way of choosing (`core/time.mjs`) for style, sign, surface, the landlords' house and what joins a row. *For time.*
-2. **Numbers as curves that move while a game runs**: prices, work, what people buy. Today the lists of goods and trades are read once, and `recipe()` remembers what it has worked out. A works keeps the numbers of the year its machines were made. This cost its author more than anything else. *saddler; skelder-1930.*
+2. **Done: numbers as curves that move while a game runs**: prices, work, hands, crops, what people buy (`sim/goods.mjs`). A works keeps the numbers of the year its machines were made. *saddler; skelder-1930.*
 3. **Saves that lend everything a world names.** `core/save.mjs` lends goods, land, trades and kits of a mod that is gone, and not yet surfaces, styles, forms, signs and timelines. A street of concrete has to open without its mod. *concrete, great-break.*
 4. **What the trial hands to a step and an event, from the running game**: `month.places` and `month.ways`, `world.mods`, `game.told()`, and the lists of `game.buildings()` that are kept. The trial does all of it now. *saddler, no-railway, vicar.*
 5. **The table of surfaces in the ground shader as long as the registry**, sixteen at most. *concrete, tar-roads.*
@@ -95,7 +95,7 @@ Clauses, new reasons to write, new habits of owners, answers to our offers. Regi
 5. **An id with a colon is taken for an account** (`home:cray`) by `nameOf()`, and names are guessed from ids, so the news would write "cider:cider sells".
 6. **Only what a trade makes has a price of its own.** Milk, beasts and fruit from the land cost what they cost Outside.
 7. **Orchards are drawn, and grow corn in the books.** The 66 orchards of the region count as ploughland. Fruit exists only as money that a farmer is paid.
-8. **Lists that nobody can get at**: what people buy, how prices follow the times, the owners' ages, the old works' hands. They are written down twice now, and the test holds the copies together.
+8. **Lists that nobody can get at**: the owners' ages and the old works' hands. They are written down twice now, and the test holds the copies together.
 9. **The pumps in the towns are only in the picture.** The world doesn't know them, so no mod can ask how far one is.
 10. **The Outside can't break down.** Goods can be cut off from it (`short`), but freight, loans, wages and people go on as if nothing had happened: see [35](../../../docs/design/35-time.md#when-the-world-breaks).
 11. **The margin of a trade counts for little.** Whatever its price leaves beyond goods, wages and about a seventh, the rules take away as duty, office and waste (`suited()` in `sim/index.mjs`). So a works lives by what its goods cost where it stands and by its sales, and not by the numbers its maker chose. The check says so in figures.

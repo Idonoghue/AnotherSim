@@ -1,6 +1,7 @@
 // English, as they wrote it in 1904. The names, the ways of writing numbers and the voices are today's, from page/ and
 // trade/letters.mjs. The sentences are those of the acts and events that have been brought over so far.
-import { GOODS, name as goodName } from '../../../trade/goods.mjs';
+import GOODS from '../goods.mjs';
+import { name as goodName } from '../../../trade/goods.mjs';
 import { CAST } from '../../../trade/letters.mjs';
 import * as U from '../../../page/units.mjs';
 import * as W from '../../../page/words.mjs';

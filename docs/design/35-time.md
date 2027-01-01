@@ -97,12 +97,12 @@ The user's idea, 31 December: a mod or a scenario can define **a timeline of its
 
 ## Where today's game stands
 
-- Everything is 1904, for good. Goods, prices and hands are one table for one year.
+- Goods, prices, work and hands are those of 1904 in the base game, for good. Since step 3 any of them may be a curve, and a mod's are.
 - What a building looks like is written down since 31 December (step 3): its style and its sign, each with the day it was made. Until then the style was worked out anew each time a house was drawn. A kit is told when its building was made and how long it has stood, and never today's year.
+- **Renewal has begun** (`sim/renewal.mjs`): a sign is painted anew after 8 to 20 years, when the building changes hands and when a works shuts or opens, about seven a year in the region. A road between towns is laid anew when as much of it has been mended as there is of it, after six to nine years, in what is usual by then. In the base game that is what it was; with the mod tar roads all five roads have tar by 1929, one after another from 1909 on.
 - The styles end with 1904. After 1907 every new terrace has bays, and after 1918 every new cottage is of corrugated iron.
-- A road is mended for ever and never laid anew. What the road men put back comes to a whole road in six to nine years, so that is when it changes.
-- `sim/acts.mjs` writes the surface of a new road down as setts or gravel, whatever the year.
-- A building is mended whole and has one date. Roof, windows and sign have none of their own.
+- The streets of a town don't wear and are never laid anew, but for the stretches that are part of a road.
+- A building is mended whole. Its sign has a date of its own, roof, windows and paint have none.
 - Surfaces, materials, signs, lamps and forms have a registry in the trial pack now. Crops have none. What a shader can't do from them stands in `contracts/README.md`.
 
 ## What all those assets weigh

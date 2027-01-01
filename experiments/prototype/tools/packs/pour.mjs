@@ -1,21 +1,20 @@
-// For tools/packs-check.mjs: the entries of a mod poured into the lists of today, so that the real economy can be
-// played with them. It shows that an entry says all the rules want to know. In step 3 the rules read the registries
-// themselves, and this file goes.
+// For tools/packs-check.mjs: the real economy played with a mod. Goods, trades and uses of land are read from the
+// registries by the rules themselves, and the cards of kits; drawings, voices and what an owner brings are still poured
+// into the lists of today.
+// In step 3 that goes too, and this file with it.
 //   pour(game, [mods]) -> undo()
 //   pour.settle(game, world, owner)     what the core will do for an owner on the first day
 //   pour.crops(game, world, [mods])     what the step `make` will do for a use of land that names its fields
 //   castOf(voice, id)                   a voice as trade/letters.mjs wants it
 import * as R from '../../record.mjs';
-import { GOODS, WAYS, GUESS, EATS, LAND, DIG } from '../../../../docs/design/models/goods-1900.mjs';
-import { BASKET, HOUSE } from '../../sim/index.mjs';
-import { recipe, made } from '../../sim/money.mjs';
+import { use } from '../../core/game.mjs';
 import { KITS, ADDED, TABLES } from '../../kits/index.mjs';
-import { LAST } from '../../kits/years.mjs';
 import { CAST } from '../../trade/letters.mjs';
 import { extend } from '../../world/extend.mjs';
-import { fits } from '../../raise.mjs';
+import { fits } from '../../core/room.mjs';
 import { fill, holes } from '../../core/words.mjs';
-import { at, pick, weight } from '../../core/time.mjs';
+import { pick } from '../../core/time.mjs';
+import { acre, recipe } from '../../sim/goods.mjs';
 import { TOOLS, looks } from './door.mjs';
 
 // "#9c5a44" as the drawings want it
@@ -80,36 +79,21 @@ export const styled = (G, id, name) => {
 };
 const BORN = Object.fromEntries(Object.entries(ADDED).map(([k, x]) => [k, new Set(Object.keys(x.styles))]));
 
-// year: of the prices, and of what there is. all: everything, whenever it may come, for trying the drawings
-export function pour(G, mods, { year = 1904, all = false } = {}) {
+// Everything the mods bring, whenever it may come: the rules know by themselves what there is by now
+export function pour(G, mods) {
   const back = [];
   const put = (T, k, v) => {
     const was = T[k];
     T[k] = v;
     back.push(() => (was === undefined ? delete T[k] : (T[k] = was)));
   };
-  const open = e =>
-      all || (!(e.years && weight(e.years, year).early != null) && (e.timeline ?? 'history') === 'history'),
-    ours = T => Object.entries(T).filter(([id, e]) => mods.includes(id.split(':')[0]) && id.includes(':') && open(e)),
-    n = x => at(x, year);
-  for (const [id, e] of ours(G.goods)) {
-    put(GOODS, id, [n(e.price), e.travels]);
-    if (!n(e.bought) || BASKET.includes(id)) continue;
-    put(EATS, id, n(e.bought));
-    BASKET.push(id);
-    back.push(() => BASKET.splice(BASKET.indexOf(id), 1));
-  }
-  const worth = o => Object.entries(o || {}).reduce((s, [g, q]) => s + q * GOODS[g][0], 0);
-  for (const [id, t] of ours(G.trades)) {
-    put(WAYS, id, [t.makes, t.uses || {}, t.also || {}]);
-    put(GUESS, id, [(n(t.work) * 5.4) / (GOODS[t.makes][0] + worth(t.also)), n(t.hands)]);
-  }
+  const ours = T => Object.entries(T).filter(([id]) => mods.includes(id.split(':')[0]) && id.includes(':'));
+  back.push(use(G));
   for (const [id, c] of ours(G.kits)) {
     const draw = dressed(G, id);
     put(KITS, id, [draw, ...c.size]);
-    put(ADDED, id, { make: draw, W: c.size[0], D: c.size[1], stretch: c.stretch, uses: [c.for ?? 'works'] });
+    put(ADDED, id, { make: draw });
     put(TABLES, id, {});
-    put(LAST, id, c.settles ?? 0);
   }
   for (const [id, v] of ours(G.words.voices)) put(CAST, id, castOf(v, id));
   // And what the mods have changed in the base game's own entries
@@ -117,41 +101,11 @@ export function pour(G, mods, { year = 1904, all = false } = {}) {
     .map(k => [k.split('/')[0], k.split('/').slice(1).join('/')])
     .filter(([, id]) => !id.includes(':'));
   const of = kind => touched.filter(([k]) => k === kind).map(([, id]) => id);
-  for (const id of of('goods')) {
-    put(GOODS, id, [n(G.goods[id].price), G.goods[id].travels, GOODS[id]?.[2]]);
-    if (G.goods[id].bought) put(EATS, id, n(G.goods[id].bought));
-  }
-  if (of('goods').length || of('trades').length)
-    for (const [id, t] of Object.entries(G.trades)) {
-      if (id.includes(':')) continue;
-      if (t.digs) {
-        put(DIG, id, [n(t.work), t.digs]);
-        continue;
-      }
-      put(WAYS, id, [t.makes, t.uses || {}, t.also || {}]);
-      put(GUESS, id, [(n(t.work) * 5.4) / (GOODS[t.makes][0] + worth(t.also)), n(t.hands)]);
-    }
-  for (const id of of('land')) put(LAND, id, [n(G.land[id].tonnes), n(G.land[id].work)]);
   for (const id of of('kits')) {
     const c = G.kits[id];
-    if (HOUSE[id] && c.cost) put(HOUSE, id, { ...HOUSE[id], ...c.cost });
-    if (ADDED[id])
-      put(ADDED, id, { ...ADDED[id], W: c.size[0], D: c.size[1], stretch: c.stretch ?? ADDED[id].stretch });
     if (KITS[id]) put(KITS, id, [KITS[id][0], ...c.size]);
     if (KITS[id] && Object.values(c.styles).some(q => q.numbers || q.like)) put(KITS, id, [dressed(G, id), ...c.size]);
   }
-  const forget = () => {
-    for (const k in made) delete made[k];
-  };
-  // Only what a trade makes gets a price of its own today, and farms are down as makers of corn. Without this line
-  // nobody would know that there is fruit to be had here
-  forget();
-  for (const [, l] of ours(G.land)) recipe('grain').also[l.gives] = 0;
-  // Pounds of buildings and machines for each tonne a month, where the trade says so
-  for (const [id, t] of Object.entries(G.trades))
-    if (t.plant && (id.includes(':') ? WAYS[id] && mods.includes(id.split(':')[0]) : of('trades').includes(id)))
-      recipe(id).plant = n(t.plant);
-  back.unshift(forget); // the last thing to be undone
   return () => back.reverse().forEach(f => f());
 }
 
@@ -174,8 +128,8 @@ export function placeFor(G, w, t) {
       // Works stand where their clay, stone or sand is, so where one is there is some
       if (G.trades[good]?.digs && G.trades[f.way]?.uses?.[good]) at[f.place] += f.size * G.trades[f.way].uses[good];
     }
-    const use = Object.values(G.land).find(l => l.gives === good && l.field);
-    for (const [p, ha] of Object.entries(fields(w, use))) at[p] += (ha * (use?.tonnes ?? 0)) / 12;
+    const [id, use] = Object.entries(G.land).find(([, l]) => l.gives === good && l.field) ?? [];
+    for (const [p, ha] of Object.entries(fields(w, use))) at[p] += use ? (ha * acre(w, id).tonnes) / 12 : 0;
     if (total(at) > 0) return { place: best(at), why: `for the ${good}`, tonnes: total(at) / t.uses[good] };
   }
   const people = Object.fromEntries(Object.keys(w.places).map(p => [p, R.totals(w, p).people]));
@@ -191,7 +145,8 @@ pour.settle = (G, w, id) => {
   const found = o.works.place ? { place: o.works.place, why: 'as it says', tonnes: Infinity } : placeFor(G, w, t),
     { place } = found,
     // Whole tonnes, but for somebody who makes a few hundredweight
-    most = Math.min(at(t.hands, 1904) / at(t.work, 1904), found.tonnes),
+    { usual, work } = recipe(w, o.works.trade),
+    most = Math.min(usual / work, found.tonnes),
     size = o.works.size ?? (most >= 3 ? Math.round(most) : +most.toPrecision(2));
   if (!w.places[place]) return { why: `there is no place ${place} in this region` };
   let p = R.plotsIn(w, place).find(p => !p.building && p.use === 'works' && fits(t.kit, p.poly, p.street));
@@ -230,7 +185,7 @@ pour.crops = (G, w, mods) => {
     if (!id.includes(':') || !mods.includes(id.split(':')[0]) || !use.field) continue;
     for (const [p, ha] of Object.entries(fields(w, use))) {
       const farms = Object.values(w.firms).find(f => f.place === p && f.way === 'grain');
-      if (farms) farms.stock[use.gives] = (farms.stock[use.gives] || 0) + (ha * use.tonnes) / 12;
+      if (farms) farms.stock[use.gives] = (farms.stock[use.gives] || 0) + (ha * acre(w, id).tonnes) / 12;
     }
   }
 };

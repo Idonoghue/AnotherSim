@@ -3,7 +3,6 @@
 // anything we may choose, and nothing happens until the second button is pressed.
 import * as R from '../record.mjs';
 import * as sim from '../sim/index.mjs';
-import { recipe, WAYS, DIG, LAND } from '../sim/money.mjs';
 import { name as goodName, low } from '../trade/goods.mjs';
 import { esc, num, pounds, exact, when, count, kitName, firmName, owner, shillings, sterling, US } from './words.mjs';
 import { chart, key } from './inspect.mjs';
@@ -286,9 +285,11 @@ export class Desk {
   model() {
     if (!this.way) return this.kit;
     const size = this.q?.args.way && this.q.args.size;
-    return sim.KIT(
+    return sim.kitOf(
       this.way,
-      size ? size * sim.suited(this.w, this.way, this.w.plots[this.plot].place).work : recipe(this.way).usual,
+      size
+        ? size * sim.suited(this.w, this.way, this.w.plots[this.plot].place).work
+        : sim.recipe(this.w, this.way).usual,
     );
   }
   // Which of our plots would take it
@@ -413,7 +414,7 @@ export class Desk {
       this.plot = null;
     };
     if (this.way) {
-      const usual = Math.max(1, recipe(this.way).usual / recipe(this.way).work),
+      const usual = Math.max(1, sim.recipe(this.w, this.way).usual / sim.recipe(this.w, this.way).work),
         top = usual * 2.5,
         step = top > 200 ? 10 : top > 40 ? 1 : top > 8 ? 0.5 : 0.1;
       this.ask({
@@ -422,14 +423,21 @@ export class Desk {
           plot,
           way: this.way,
           size: +(Math.round(usual / step) * step).toFixed(1),
-          seed: seedFor(w, plot, sim.KIT(this.way)),
+          seed: seedFor(w, plot, sim.kitOf(this.way)),
         },
         title: `${Cap(this.way)} in ${at}`,
         go: 'Build',
         no: 'Another plot',
         then,
         fields: [
-          { key: 'size', label: 'Output a month', lo: step, hi: top, step, show: v => amount(recipe(this.way).out, v) },
+          {
+            key: 'size',
+            label: 'Output a month',
+            lo: step,
+            hi: top,
+            step,
+            show: v => amount(sim.recipe(this.w, this.way).out, v),
+          },
         ],
       });
     } else
@@ -483,17 +491,18 @@ export class Desk {
       const under = w.econ.under?.[here] || [];
       return (
         o +
-        [...Object.keys(DIG).filter(k => under.includes(k)), ...Object.keys(WAYS)]
+        [...sim.allDiggings().filter(k => under.includes(k)), ...sim.allWorks().filter(k => sim.known(w, k))]
           .map(k => {
-            const r = recipe(k);
-            return `<button class="pick ${this.way === k ? 'on' : ''}" data-way="${esc(k)}"><span>${count(r.usual, 'hand')}</span>${esc(DIG[k] ? goodName(k) + ' pit' : Cap(k))}<small>${esc(goodName(r.out))}${Object.keys(r.use).length ? ' from ' + esc(Object.keys(r.use).map(low).join(', ')) : ''}</small></button>`;
+            const r = sim.recipe(this.w, k);
+            return `<button class="pick ${this.way === k ? 'on' : ''}" data-way="${esc(k)}"><span>${count(r.usual, 'hand')}</span>${esc(sim.lies(k) ? goodName(k) + ' pit' : Cap(k))}<small>${esc(goodName(r.out))}${Object.keys(r.use).length ? ' from ' + esc(Object.keys(r.use).map(low).join(', ')) : ''}</small></button>`;
           })
           .join('')
       );
     }
     return (
       o +
-      Object.keys(sim.HOUSE)
+      sim
+        .buildable()
         .map(
           k =>
             `<button class="pick ${this.kit === k ? 'on' : ''}" data-kit="${k}"><span>about ${pounds(sim.houseCost(w, place, k))}</span>${kitName(k)}<small>${WHAT[k] || ''}</small></button>`,
@@ -556,7 +565,7 @@ export class Desk {
         main = f && f.building === b.id;
       if (main) {
         if (f.open) {
-          if (!LAND[f.way])
+          if (!sim.isLand(f.way))
             f.owner === US
               ? add('Close', { act: 'closeWorks', args: { firm: f.id }, title: `Close ${firmName(f)}`, go: 'Close' })
               : add('Buy', { act: 'buyWorks', args: { firm: f.id }, title: `Buy ${firmName(f)}`, go: 'Buy' });

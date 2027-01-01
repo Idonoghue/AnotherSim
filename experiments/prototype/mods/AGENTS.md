@@ -48,8 +48,7 @@ Run them from `experiments/prototype`.
 
 | Not yet | From | Meanwhile |
 |---|---|---|
-| Prices, work and what people buy that go with the years (`{ "1904": 11, "1925": 6 }`) stand still while a game runs. They are those of the year it begins in | step 3 | A step that writes `econ.world[good]`, the price Outside; the game pulls it a tenth of the way back each month. For what people buy there is no way: let them buy it in a step, with `game.pay` |
-| What people buy that depends on something in the world | step 4 | the same |
+| What people buy that depends on something in the world. With the years it does go: `"bought": { "1904": 0.0014, "1920": 0.0004 }` | step 4 | A curve that says how it will have gone by then, as the saddler has |
 | Your step in its place among the others: it runs at the end of the month | step 4 | Write `after` as it ought to be, and say in the README what changes then |
 | Streets of a town that wear and are laid again. Only roads between towns do (`world.roads`) | step 4 | Judge streets by surface and slope. A stretch with `road` has that road's wear |
 | Somebody who pays for a surface | step 4 | |
@@ -75,7 +74,7 @@ Everything has its years, and nothing changes overnight. `"years": { "from": 190
 
 - `from` alone is enough. `fading` and `until` are for what goes out.
 - Usual means as likely as any other that is there for the job. Beside gravel alone that is every second street. If yours should become the rule, say how much oftener: `"often": 9` is nine of ten. That is better than making the other fade, which may serve other jobs too: gravel is for country roads as well as streets.
-- Prices, work and what people buy may go with the years: `{ "1908": 420, "1930": 190 }`. Until step 3 a game keeps those of the year in which it begins.
+- Prices, work, hands, crops and what people buy may go with the years, while a game runs: `{ "1908": 420, "1930": 190 }`. The price Outside follows its curve within a year or so. A works keeps what its machines took when they were bought, and new machines are an owner's choice. A good with `years` is taken up as slowly as they say, besides what `bought` says; a trade with `years` can't be begun before them.
 - The years are those of the state of the art, which can be frozen or held up. Never compare `game.year` with a year of your own: ask `game.art('building')`.
 - Name what a thing can't be made without: `"needs": ["glass"]`. If trade is cut off, people make do with something else.
 - An entry belongs to history unless it says `"timeline": "yours"`. Then its years count from the day that timeline began. An event that turns the game to it has to say from which: `"parents": ["history"]`.

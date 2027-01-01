@@ -1,7 +1,7 @@
 // The part of tools/packs-check.mjs about what agents were tripped up by when they wrote the first mods from the guide:
 // borrowed drawings, lists that cost, a works that has shut, recipes that didn't work
 import * as R from '../../record.mjs';
-import * as M from '../../sim/money.mjs';
+import { recipe } from '../../sim/goods.mjs';
 import { ADDED } from '../../kits/index.mjs';
 import { load } from '../../core/packs.mjs';
 import * as T from '../../core/time.mjs';
@@ -41,7 +41,7 @@ export function forAgents({ head, ok, base, MODS, w }) {
     );
     const G = load([base, pack({ kits })]),
       off = G.told.filter(q => q.kind !== 'note').map(q => q.text),
-      undo = pour(G, ['new'], { all: true });
+      undo = pour(G, ['new']);
     for (const k of Object.keys(kits))
       for (const s of ['a name', 'another'])
         try {
@@ -78,7 +78,7 @@ export function forAgents({ head, ok, base, MODS, w }) {
           },
         }),
       ]),
-      back = pour(C, ['cider', 'new'], { all: true }),
+      back = pour(C, ['cider', 'new']),
       q = tryKit(C, 'new:barrels');
     back();
     ok("another mod's drawing with other numbers", !q.wrong.length && /dark/.test(q.says), q.wrong[0] ?? q.says);
@@ -122,7 +122,7 @@ export function forAgents({ head, ok, base, MODS, w }) {
     two.trades.pottery.plant = 40;
     const Q = load([base, { ...MODS.pottery, manifest: two }]),
       back = pour(Q, ['pottery']),
-      plant = M.recipe('pottery:pottery').plant;
+      plant = recipe(null, 'pottery:pottery').plant;
     back();
     ok('plant is what the trade says', plant === 40, `£${plant}`);
   }

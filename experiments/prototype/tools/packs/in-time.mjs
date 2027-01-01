@@ -6,7 +6,8 @@ import * as T from '../../core/time.mjs';
 import { load } from '../../core/packs.mjs';
 import { events } from '../../core/events.mjs';
 import { due } from '../../trade/offers.mjs';
-import { raise, remember } from '../../raise.mjs';
+import { raise } from '../../raise.mjs';
+import { remember } from '../../core/looks.mjs';
 import { ADDED } from '../../kits/index.mjs';
 import { ADD as HOMES } from '../../kits/homes.mjs';
 import { signNo, SIGNS } from '../../kits/signs.mjs';
@@ -73,7 +74,8 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
     );
   }
   {
-    // Written down when it goes up, and drawn from what is written
+    // Written down when it goes up, and drawn from what is written. On the first day, before anything is renewed
+    const w = raw;
     const standing = R.buildingsIn(w),
       bare = standing.filter(b => !b.made?.whole.look || b.style);
     ok(
@@ -110,7 +112,8 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
     );
   }
   {
-    const L = Object.values(w.buildings).filter(b => b.gone == null),
+    const w = raw,
+      L = Object.values(w.buildings).filter(b => b.gone == null),
       off = L.filter(b => signNo(b.made.sign?.look) !== signOf(w, b));
     ok(
       `the sign on each of ${L.filter(b => b.made.sign).length} walls, none twice in a street`,
@@ -492,7 +495,7 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
     const kit = pack({ kits: { shed: { size: [12, 12] } } });
     kit.scripts['drawings/shed'] = (s, r, W, D, st) => (st.year > 1920 ? 5 : 4);
     const K = load([base, kit]),
-      undo = pour(K, ['bad'], { all: true }),
+      undo = pour(K, ['bad']),
       t = tryKit(K, 'bad:shed');
     undo();
     ok(

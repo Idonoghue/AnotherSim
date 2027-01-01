@@ -10,6 +10,7 @@ main {flex:1;min-height:0} output {font-size:14px;overflow:hidden;white-space:no
 <nav><button id="goods">Goods</button><button id="talk">Offers</button><button id="step">Next month</button><output>Opening the books…</output></nav>
 <main id="web"></main><main id="offers"></main>
 <script type="module">
+import '../packs/base-1904/index.mjs';
 import {mount as goods} from './web-panel.mjs';
 import {mount as talks} from './offer-panel.mjs';
 import {start,month} from '../sim/index.mjs';

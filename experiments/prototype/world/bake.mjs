@@ -17,14 +17,16 @@ const OUT = path.join(import.meta.dirname, '..', 'out'),
   HERE = path.join(import.meta.dirname, '..', '..');
 export const fileFor = (seed, place) => path.join(OUT, `bake-${seed}-${place}.bin`);
 
-// Every file of code a bake depends on: found by following the imports, so nothing has to be listed by hand.
+// Every file of code a bake depends on: found by following the imports, so nothing has to be listed by hand. But for
+// what comes with the kits and is never drawn: another price is no reason to draw the towns again
+const UNSEEN = ['goods', 'land', 'trades'].map(f => path.join(HERE, 'prototype', 'packs', 'base-1904', f + '.mjs'));
 const codeKeys = new Map();
 export function code(from = [path.join(import.meta.dirname, 'scape.mjs'), import.meta.filename]) {
   const name = from.join();
   if (codeKeys.has(name)) return codeKeys.get(name);
   const seen = new Map(),
     go = f => {
-      if (seen.has(f) || !fs.existsSync(f)) return;
+      if (seen.has(f) || UNSEEN.includes(f) || !fs.existsSync(f)) return;
       const t = fs.readFileSync(f, 'utf8');
       seen.set(f, t);
       for (const m of t.matchAll(/(?:from\s*|import\s*\(?\s*)['"](\.[^'"]+\.mjs)['"]/g)) {

@@ -1,7 +1,9 @@
 // The draughtsman: plans streets, fits buildings on plots and sketches them, away from the page. He has a copy of the
 // world of his own, and works on a copy of that, so nothing he draws is ever in the real one.
 import { extend } from '../../world/extend.mjs';
-import { chosen, fits, homesIn, raise, remember } from '../../raise.mjs';
+import { raise } from '../../raise.mjs';
+import { fits, homesIn } from '../../core/room.mjs';
+import { chosen, remember } from '../../core/looks.mjs';
 import * as R from '../../record.mjs';
 import { sketch } from './sketch.mjs';
 let world = null,

@@ -150,7 +150,7 @@ export async function check(dirs, { base, quick, folder, from, years = 10 }) {
   if (mine.kits.length) {
     head('Kits');
     const { tryKit } = await import('./kits.mjs');
-    const undo = pour(G, ids, { all: true });
+    const undo = pour(G, ids);
     for (const k of mine.kits) {
       const q = tryKit(G, k);
       const borrowed = G.drawn[k] !== k;

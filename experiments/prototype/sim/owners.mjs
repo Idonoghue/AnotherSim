@@ -8,33 +8,19 @@
 //   want(w, x): what they do when money is short, before anybody is put off.
 // Money moves through pay(). Building is a site like any other: paid month by month, with real hands and real bricks.
 import * as R from '../record.mjs';
-import {
-  GOODS,
-  WAYS,
-  LAND,
-  recipe,
-  clamp,
-  sum,
-  r2,
-  unit,
-  account,
-  pay,
-  news,
-  nameOf,
-  draw,
-  free,
-  lend,
-  repayLoan,
-} from './money.mjs';
+import { clamp, sum, r2, unit, account, pay, news, nameOf, draw, free, lend, repayLoan } from './money.mjs';
+import { acre, allWorks, isLand, kitOf, listed, offered, recipe, travels } from './goods.mjs';
+import { G } from '../core/game.mjs';
+import { choose } from '../core/time.mjs';
+import { row } from '../core/looks.mjs';
 import { farms, farmName, changes, dry, poorest, turn } from './farms.mjs';
 import {
   bare,
-  HOUSE,
-  KIT,
+  costOf,
   houseCost,
   sizeOf,
   homesOn,
-  row,
+  toLet,
   back,
   plotPrice,
   site,
@@ -189,10 +175,11 @@ const usual = (w, g) => {
       .map(h => h.world[g])
       .filter(Boolean),
     n = H.length;
-  return (sum(H) + 24 * GOODS[g][0]) / (n + 24);
+  return (sum(H) + 24 * listed(w, g)) / (n + 24);
 }; // what a thing has usually fetched, as anybody could tell you
 
 // Plots anybody may build on: their own, or ours at the price we ask
+const TO_LET = 'to let';
 function plot(x, place, use, kits, n = 1) {
   const { w, id, E } = x,
     out = [];
@@ -209,13 +196,17 @@ function plot(x, place, use, kits, n = 1) {
       E.sites.some(s => s.plot === q.id)
     )
       continue;
-    for (const k of kits) {
-      const homes = HOUSE[k] ? homesOn(w, q, k) : 0;
-      if (homes || (k === 'barn' && homesOn(w, q, 'terrace'))) {
-        out.push({ q, k, homes, price: q.owner === id ? 0 : (q.price ?? plotPrice(w, q)) });
-        break;
-      }
-    }
+    const price = q.owner === id ? 0 : (q.price ?? plotPrice(w, q)),
+      room = k => homesOn(w, q, k) > 0;
+    // To let, what pays best of what is usual by now; else the first of these that fits
+    const k =
+      kits === TO_LET
+        ? choose(G, w, 'home', q.id, {
+            fits: k => toLet().includes(k) && room(k),
+            worth: k => back(w, place, k, homesOn(w, q, k), price),
+          })?.id
+        : kits.find(k => (k === 'barn' ? homesOn(w, q, 'terrace') : costOf(k) && room(k)));
+    if (k) out.push({ q, k, homes: costOf(k) ? homesOn(w, q, k) : 0, price });
   }
   return out;
 }
@@ -238,7 +229,7 @@ function raise(x, P, use, more) {
     use,
     ...row(w, P.q.id, P.k),
     ...sizeOf(P.k, P.homes || undefined),
-    pace: P.k === 'terrace' ? 8 : 6,
+    pace: G.kits[P.k].homes?.each ? 8 : 6,
     ...more,
   });
 }
@@ -257,15 +248,15 @@ function options(x) {
         L.push({ k, ...o, u: o.u - (k === 'redeem' || k === 'mend' || k === 'shares' ? 0.1 : 0.35) * been });
       }
     },
-    short = f && !LAND[f.way] && f.hands * (f.hours || 1) < f.can * f.work * 0.95,
+    short = f && !isLand(f.way) && f.hands * (f.hours || 1) < f.can * f.work * 0.95,
     idle = a.idle || 0,
     tightHomes = c.homes && 1 - c.lived / c.homes < 0.03,
     last = f?.books.at(-1),
-    r = f && recipe(f.way),
+    r = f && recipe(w, f.way),
     good = r?.out;
   // In the business
   if (f && r.kind !== 'farm') {
-    const heavy = GOODS[good][1] !== 'light' && f.away < f.cost,
+    const heavy = travels(good) !== 'light' && f.away < f.cost,
       edge = f.got - f.goods1 - f.wage1,
       busy = f.plan > 0.97 && (!heavy || (f.asked || 0) > f.size * 0.9),
       growing = E.sites.some(s => s.firm === f.id);
@@ -294,7 +285,7 @@ function options(x) {
         },
       });
     }
-    if (r.kind === 'works' && f.work > recipe(f.way).work * 1.2 && !growing) {
+    if (r.kind === 'works' && f.work > recipe(w, f.way).work * 1.2 && !growing) {
       const cost = f.plant * 0.22,
         off = f.work * 0.1 * f.size * f.plan,
         ret = ((off * E.wage * 12) / cost) * 100;
@@ -364,7 +355,7 @@ function options(x) {
     });
   }
   if (f && r.kind === 'farm') {
-    const ha = f.corn || (f.size * 12) / LAND.grain[0],
+    const ha = f.corn || (f.size * 12) / acre(w, 'grain').tonnes,
       L = farms(w, f.place),
       each = L.length ? ha / L.length : ha,
       me = 'firm:' + f.id,
@@ -425,7 +416,7 @@ function options(x) {
     // Another place's farms, short of money, will part with a field
     for (const g of Object.values(w.firms)) {
       if (
-        !LAND[g.way] ||
+        !isLand(g.way) ||
         !g.open ||
         g.id === f.id ||
         !g.books.length ||
@@ -456,7 +447,7 @@ function options(x) {
         P = n < Math.ceil(ha / 250) && plot(x, f.place, ['home', 'works'], ['barn'])[0];
       if (P) {
         const cost = 380 + P.price,
-          ret = ((0.025 * 250 * LAND.grain[0] * E.world.grain) / cost) * 100;
+          ret = ((0.025 * 250 * acre(w, 'grain').tonnes * E.world.grain) / cost) * 100;
         add('barn', 40, {
           cost,
           u: pays(x, ret, 0.05) + 0.9 * T.building + 0.3 * T.careful - 0.3 * T.restless + (E.harvest < 0.92 ? 0.4 : 0),
@@ -552,7 +543,7 @@ function options(x) {
   }
   // In their people
   if (f && r.kind !== 'farm' && f.hands > 8 && tightHomes) {
-    const P = plot(x, x.place, ['home'], ['terrace', 'cottage'])[0];
+    const P = plot(x, x.place, ['home'], TO_LET)[0];
     if (P) {
       const cost = houseCost(w, x.place, P.k, P.homes) + P.price,
         ret = back(w, x.place, P.k, P.homes, P.price);
@@ -623,7 +614,7 @@ function options(x) {
     for (const p of [x.place, ...Object.keys(w.places).filter(q => q !== x.place)]) {
       const q = x.C[p];
       if (1 - q.lived / Math.max(1, q.homes) > 0.025 || E.at[p].work < 0.9) continue;
-      const P = plot(x, p, ['home'], ['terrace', 'cottage'])[0];
+      const P = plot(x, p, ['home'], TO_LET)[0];
       if (!P) continue;
       const cost = houseCost(w, p, P.k, P.homes) + P.price,
         ret = back(w, p, P.k, P.homes, P.price);
@@ -745,7 +736,7 @@ function options(x) {
       add('reopen', 30, {
         cost,
         u: pays(x, ret, 0.7) + 0.8 * T.restless + 0.5 * T.building + (g.place === x.place ? 0.5 * T.rooted : 0),
-        why: `${GOODS[recipe(g.way).out] ? cap(recipe(g.way).out) : 'What it makes'} pays again`,
+        why: `${cap(recipe(w, g.way).out)} pays again`,
         text: `bought ${g.name}, which had stood shut, and opened it again`,
         about: { firm: g.id },
         do: () => {
@@ -844,7 +835,7 @@ function options(x) {
           .slice(0, n)
           .map(
             b =>
-              houseCost(w, b.place, HOUSE[b.kit] ? b.kit : 'cottage', b.homes || undefined) *
+              houseCost(w, b.place, costOf(b.kit) ? b.kit : 'cottage', b.homes || undefined) *
               (b.state.ruin ? 0.2 : 0.08),
           ),
       );
@@ -856,7 +847,7 @@ function options(x) {
         text: `put ${few(n)} neglected houses right for ${P$(cost)}`,
         do: () => {
           for (const y of b.slice(0, n)) {
-            const h = sizeOf(HOUSE[y.kit] ? y.kit : 'cottage', y.homes || undefined),
+            const h = sizeOf(costOf(y.kit) ? y.kit : 'cottage', y.homes || undefined),
               k = y.state.ruin ? 0.2 : 0.08;
             site(w, {
               kind: 'mend',
@@ -890,13 +881,13 @@ function trade(x) {
   const { w, E, T, id } = x;
   if (x.spare < 600 || T.restless + T.building + T.generous < 1.1) return null;
   const credit = T.careful < 0.6 && !x.o.owes ? Math.min(x.spare * 0.8, free(w) * 0.3, 2500) : 0,
-    been = new Set(Object.values(w.firms).map(f => recipe(f.way).out));
+    been = new Set(Object.values(w.firms).map(f => recipe(w, f.way).out));
   let best = null;
-  for (const way in WAYS) {
-    const r = recipe(way);
-    if (been.has(r.out) || (r.usual || 99) > 60) continue;
+  for (const way of allWorks()) {
+    const r = recipe(w, way);
+    if (been.has(r.out) || (r.usual || 99) > 60 || !offered(w, way, id)) continue;
     for (const p of new Set([x.place, E.main])) {
-      if (Object.keys(r.use).some(g => GOODS[g][1] === 'local')) continue;
+      if (Object.keys(r.use).some(g => travels(g) === 'local')) continue;
       const y = promise(w, x.D, way, p);
       if (y < 0.1) continue;
       const s = suited(w, way, p),
@@ -917,7 +908,7 @@ function trade(x) {
   }
   if (!best) return null;
   const { way, p, s, r, size, hands, y } = best,
-    kit = KIT(way, hands),
+    kit = kitOf(way, hands),
     P = plot(x, p, ['works', 'home', 'shop'], [kit])[0];
   if (!P) return null;
   const plant = r.plant * size,
@@ -1030,7 +1021,7 @@ export function pinched(w, f, costs) {
   const T = temper(w, id),
     about = { firm: f.id, place: f.place, who: id },
     last = f.books.at(-1),
-    r = recipe(f.way),
+    r = recipe(w, f.way),
     lost = `It lost ${P$(-last.profit)} last month`;
   const tell = (k, text, past, why) => {
     f.pinch = t;
@@ -1054,7 +1045,7 @@ export function pinched(w, f, costs) {
   }
   const heap = f.stock[r.out] || 0;
   if (
-    GOODS[r.out][1] !== 'light' &&
+    travels(r.out) !== 'light' &&
     heap > 3 &&
     heap > 1.4 * (last.sold || 0.1) &&
     heap * f.got > costs * 0.3 &&
@@ -1139,14 +1130,14 @@ const SURNAMES = [
     'Sleath',
   ],
   sells = (w, f, D) => {
-    const g = recipe(f.way).out,
-      k = GOODS[g][1],
+    const g = recipe(w, f.way).out,
+      k = travels(g),
       out = k === 'local' ? 0 : w.econ.world[g] - 0.35 - D[f.place][w.econ.gate].c,
       room =
         (w.econ.need[g] || 0) -
         sum(
           Object.values(w.firms)
-            .filter(o => o.open && recipe(o.way).out === g)
+            .filter(o => o.open && recipe(w, o.way).out === g)
             .map(o => o.out),
         );
     return k !== 'light' && room > f.size * 0.3 ? out + 0.6 * (w.econ.prices[f.place][g] - out) : out;
@@ -1221,7 +1212,7 @@ function shutWorks(w, C, D) {
       const was = f.name;
       f.size = r2(size);
       f.plant *= 0.5;
-      f.name = `${name}'s ${w.parties[f.owner]?.name === was || !f.name ? (recipe(f.way).kind === 'dig' ? 'pit' : f.way) : was}`;
+      f.name = `${name}'s ${w.parties[f.owner]?.name === was || !f.name ? (recipe(w, f.way).kind === 'dig' ? 'pit' : f.way) : was}`;
       begin(w, f, id, w.parties[id].cash - shutPrice(f) - 1);
       f.pay = 0.92;
       f.plan = 0.8;
@@ -1245,16 +1236,17 @@ function shutWorks(w, C, D) {
       const been = new Set(
         Object.values(w.firms)
           .filter(o => o.open)
-          .map(o => recipe(o.way).out),
+          .map(o => recipe(w, o.way).out),
       );
       let best = null;
-      for (const way in WAYS) {
-        const r = recipe(way);
+      for (const way of allWorks()) {
+        const r = recipe(w, way);
         if (
           way === f.way ||
           been.has(r.out) ||
-          KIT(way) !== b.kit ||
-          Object.keys(r.use).some(g => GOODS[g][1] === 'local')
+          kitOf(way) !== b.kit ||
+          !offered(w, way, f.id) ||
+          Object.keys(r.use).some(g => travels(g) === 'local')
         )
           continue;
         const y = promise(w, D, way, f.place);
@@ -1387,7 +1379,7 @@ export function fortunes(w, C, D) {
   // After a bad harvest the tenant on the worst land in the region may give up
   if ((t + 2) % 12 === 9 && E.harvest < 0.9) {
     const worst = Object.values(w.firms)
-      .filter(f => f.open && LAND[f.way] && w.parties[f.owner] && f.owner !== US && (f.lostAt ?? -99) < t - 48)
+      .filter(f => f.open && isLand(f.way) && w.parties[f.owner] && f.owner !== US && (f.lostAt ?? -99) < t - 48)
       .map(f => ({ f, q: poorest(w, f.place) }))
       .filter(x => x.q && x.q.y * E.harvest < 2.4)
       .sort((a, b) => a.q.y - a.q.share - b.q.y + b.q.share)[0];
@@ -1552,7 +1544,8 @@ export function finish(w, s) {
   }
 }
 // corn under a roof isn't lost. What the land itself bears is in farms.mjs
-export const yieldOf = f => 1 + (f.barns ? 0.025 * Math.min(1, (f.barns * 250) / ((f.size * 12) / LAND.grain[0])) : 0);
+export const yieldOf = (w, f) =>
+  1 + (f.barns ? 0.025 * Math.min(1, (f.barns * 250) / ((f.size * 12) / acre(w, 'grain').tonnes)) : 0);
 
 // ---- What is worth a letter to us
 // ------------------------------------------------------------------------------------------------
@@ -1581,7 +1574,7 @@ export function wishes(w, id) {
   const was = E.history.at(-19)?.rates;
   if (
     f &&
-    !LAND[f.way] &&
+    !isLand(f.way) &&
     was &&
     E.rates > was * 1.12 &&
     month.rates > 0.5 &&
@@ -1591,7 +1584,7 @@ export function wishes(w, id) {
   )
     out.push({ kind: 'rates', firm: f.id, was });
   // Houses for hands, if we'd let the ground go cheap for it
-  if (f && !LAND[f.way] && f.hands > 8 && spare > 500 && T.generous + T.building > 1.15) {
+  if (f && !isLand(f.way) && f.hands > 8 && spare > 500 && T.generous + T.building > 1.15) {
     const c = E.history.at(-1)?.places[f.place];
     if (c && c.empty <= 0.03 * c.homes && !o.given) out.push({ kind: 'plots', firm: f.id, place: f.place });
   }
@@ -1600,8 +1593,8 @@ export function wishes(w, id) {
     for (const g of Object.values(w.firms))
       if (g.owner === US && g.building && (g.open || g.closed != null)) out.push({ kind: 'works', works: g.id, spare });
   // Selling ahead while the price is good
-  if (f && GOODS[recipe(f.way).out][1] === 'light' && T.careful > 0.5 && f.plan > 0.8) {
-    const g = recipe(f.way).out;
+  if (f && travels(recipe(w, f.way).out) === 'light' && T.careful > 0.5 && f.plan > 0.8) {
+    const g = recipe(w, f.way).out;
     if (E.world[g] > usual(w, g) * 1.03) out.push({ kind: 'ahead', firm: f.id });
   }
   return out;

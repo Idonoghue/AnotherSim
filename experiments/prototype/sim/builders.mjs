@@ -18,7 +18,7 @@
 // Nothing here looks at how the player is doing.
 import * as R from '../record.mjs';
 import { sum, clamp, account } from './money.mjs';
-import { HOUSE, KM, sizeOf, ways } from './index.mjs';
+import { costOf, KM, sizeOf, ways } from './index.mjs';
 
 export const OVER = 1.05; // a builder's month is paid a twentieth more than the going rate
 const PART = { engine: 0.4, refit: 0.6, bore: 0.25, streets: 0.2, road: 0.15, drain: 0.1 },
@@ -51,7 +51,7 @@ export function muster(w) {
   for (const id in w.buildings) {
     const b = w.buildings[id];
     if (b.built > year - YEARS - 1)
-      work[b.place] += HOUSE[b.kit]
+      work[b.place] += costOf(b.kit)
         ? sizeOf(b.kit, b.homes || undefined).work
         : ((w.firms[b.firm]?.plant || 0) * 0.35) / w.econ.wage;
   }

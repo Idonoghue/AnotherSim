@@ -393,7 +393,7 @@ function settle(w, mail) {
         bill((p.price - (r.sold ? r.sales / r.sold : r.price)) * q);
       }
       if (p.k === 'supply' && r)
-        bill((costs(w, p.good, f.place) - p.price) * quantity(p.good, r.out * (inputs(f)[p.good] || 0), p.tonnes));
+        bill((costs(w, p.good, f.place) - p.price) * quantity(p.good, r.out * (inputs(w, f)[p.good] || 0), p.tonnes));
       if (p.k === 'bear' && r?.profit < 0) bill(-r.profit * p.share);
       if (p.k === 'rates') bill((r?.rates || 0) * p.share);
       if (p.k === 'road' && !p.done) {

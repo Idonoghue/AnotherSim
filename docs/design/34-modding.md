@@ -2,7 +2,7 @@
 
 What a mod can be, and what you may want otherwise. Step 2 of the [rearchitecture](33-rearchitecture.md), 31 December 2026.
 
-**In short:** a mod is a folder. You tell an agent what you want, it writes the folder, and one command tells it whether it's right. The running game doesn't read mods yet; that begins with step 3. Eleven small mods exist, and those that make or sell something have been tried in the real economy. Six were written by agents that had never seen the game and had only the guide.
+**In short:** a mod is a folder. You tell an agent what you want, it writes the folder, and one command tells it whether it's right. The running game reads its own goods, trades and buildings as a mod would bring them since step 3; switching mods on comes at the end of it. Eleven small mods exist, and those that make or sell something have been tried in the real economy. Six were written by agents that had never seen the game and had only the guide.
 
 | Mod | What it does | What happened |
 |---|---|---|
@@ -11,7 +11,7 @@ What a mod can be, and what you may want otherwise. Step 2 of the [rearchitectur
 | **Skelder Vale, 1930** | Another valley, other prices, a motor works, council houses | The game laid out five towns, 50 farms and a thousand fields from 90 lines of numbers, and 3,600 people lived there for ten years |
 | **Tar roads** | From 1908 a road or street may get tar when it is laid anew | Road by road: 58 of a hundred country roads have it by 1920, all by 1930, the streets by 1940 |
 | **A pottery, the vicar, concrete streets** | A works that makes earthenware; a letter when a school has been shut for a year; concrete in the towns from 1919 | All three right without a look at the game's code. What they stumbled over has been mended |
-| **Streets for carts, the saddler, no railway** | Which streets are hardest on horses; a saddler who shuts as motors come; the line closed for good in 1915 | Right as well. He shuts after seven to nine years, and only if motors come. Without the railway the region loses 200 of 3,400 people in fifteen years |
+| **Streets for carts, the saddler, no railway** | Which streets are hardest on horses; a saddler who shuts as motors come; the line closed for good in 1915 | Right as well. He shuts for want of custom, in the twenties or thirties, by his own books. Without the railway the region loses 200 of 3,400 people in fifteen years |
 | **The great break** | Some year after 1931 trade stops, and the world goes on without us: patched houses, homes in old motor bodies, rubble roads | Terraces stop while there is no glass, and come back. In 1912 nobody has a motor body to live in, in 1940 they do |
 
 ## What can be changed

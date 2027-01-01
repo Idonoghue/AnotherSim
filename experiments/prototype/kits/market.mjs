@@ -29,7 +29,8 @@ import { rng } from '../../buildings/core.mjs';
 import { garden } from '../../buildings/greenery.mjs';
 import { inPoly, crs, sub } from '../../buildings/parcels.mjs';
 import { stuff, spot, LIFT, SELL, tail, pens, shed, bare, tackle, litter, hallBench } from './market-stalls.mjs';
-import { marketPlan, takenOf, facing, hallOf } from './market-plan.mjs';
+import { marketPlan, takenOf, hallOf } from './market-plan.mjs';
+import { facing } from '../../buildings/parcels.mjs';
 import { atan2, cos, hypot, sin } from '../core/sums.mjs';
 export { marketPlan, planOf, takenOf, hallOf, TRADES } from './market-plan.mjs';
 

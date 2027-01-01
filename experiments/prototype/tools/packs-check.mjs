@@ -14,6 +14,7 @@ const PROTO = path.join(import.meta.dirname, '..');
 const quick = process.argv.includes('quick');
 const T0 = performance.now();
 const { SUMS } = await import('../core/sums.mjs');
+const { G: GAME, use } = await import('../core/game.mjs');
 const { SHAPES } = await import('../core/shapes.mjs');
 const { load } = await import('../core/packs.mjs');
 const { inYear, at } = await import('../core/time.mjs');
@@ -31,12 +32,15 @@ const { AGE } = await import('../sim/owners.mjs');
 const { due } = await import('../trade/offers.mjs');
 const { write, CAST } = await import('../trade/letters.mjs');
 const { load: region, OWNERS } = await import('../world/make.mjs');
-const { raise, fits, homesIn, PLAN } = await import('../raise.mjs');
+const { raise } = await import('../raise.mjs');
+const { fits, homesIn } = await import('../core/room.mjs');
+const { KIT } = await import('./packs/as-it-was.mjs');
 const { KITS, ADDED } = await import('../kits/index.mjs');
 const { answer, tally } = await import('../page/layers/index.mjs');
 const layerNow = (await import('../page/layers/homes.mjs')).default;
 const { TABS } = await import('../page/figures/read.mjs');
 const { flat } = await import('../kits/flat-check.mjs');
+const { curves, relaid } = await import('./packs/curves.mjs');
 const { inTime } = await import('./packs/in-time.mjs');
 const { forAgents } = await import('./packs/for-agents.mjs');
 
@@ -170,73 +174,53 @@ const g = door(w, G);
 
 head('Goods, land, trades');
 {
-  // What the rules will work out from an entry, against what recipe() works out from the three lists of today
-  const worth = o => Object.entries(o || {}).reduce((s, [id, q]) => s + q * G.goods[id].price, 0);
-  const off = [];
-  for (const [id, t] of Object.entries(G.trades).filter(([id]) => !id.includes(':'))) {
-    const r = M.recipe(id);
-    const value = G.goods[t.makes].price + worth(t.also);
-    const mine = {
-      out: t.makes,
-      use: t.uses ?? {},
-      also: t.also ?? {},
-      work: t.work,
-      plant: t.plant ?? 12 * 0.8 * value,
-      usual: t.hands,
-    };
-    const { out, use, also, work, plant, usual } = r;
-    if (!same(mine, { out, use, also, work, plant, usual }))
-      off.push(`${id}: ${parted(mine, { out, use, also, work, plant, usual })}`);
-    for (const hands of [4, 15, 16, 200])
-      if (S.KIT(id, hands) !== (hands < 16 ? (t.small ?? t.kit) : t.kit)) off.push(`${id} with ${hands} hands`);
+  // The game that runs has these very entries, and goes by nothing else
+  for (const kind of ['goods', 'land', 'trades']) {
+    const mine = Object.fromEntries(Object.entries(G[kind]).filter(([id]) => !id.includes(':')));
+    ok(
+      `${Object.keys(mine).length} ${kind}: the running game has what the pack says, in the same order`,
+      JSON.stringify(mine) === JSON.stringify(GAME[kind]),
+    );
   }
-  ok(`${Object.keys(M.WAYS).length + Object.keys(M.DIG).length} trades and diggings`, !off.length, off.join('; '));
-  const land = Object.entries(G.land).filter(([id]) => !id.includes(':'));
-  ok(
-    `${land.length} uses of land`,
-    land.every(([id, l]) => {
-      const r = M.recipe(id);
-      return r.out === l.gives && r.work === l.work / l.tonnes && r.hectares === 12 / l.tonnes;
-    }),
-  );
-  const bought = [...S.BASKET, ...S.TOWNONLY, 'bread'].sort();
+  const off = [];
+  for (const id in GAME.trades)
+    for (const hands of [4, 15, 16, 200])
+      if (S.kitOf(id, hands) !== KIT(id, hands)) off.push(`${id} with ${hands} hands`);
+  ok('every trade names the kit that it gets', !off.length, off.join('; '));
+  // With cider loaded the rules buy and sell apples, and without it they have never heard of them
+  const undo = use(G),
+    with_ = S.recipe(w, 'cider:press').out;
+  undo();
+  let gone = '';
+  try {
+    S.recipe(w, 'cider:press');
+  } catch (e) {
+    gone = e.message;
+  }
   alike(
-    'what people buy, which nobody can get at today',
-    Object.keys(G.goods)
-      .filter(k => G.goods[k].bought && !k.includes(':'))
-      .sort(),
-    bought,
-  );
-  ok(
-    'and how prices follow the times',
-    Object.keys(M.GOODS).every(k => (G.goods[k].swings ?? 0.5) === (S.CYCLE[k] ?? 0.5)),
+    'other packs are played with as soon as they are loaded',
+    [with_, gone],
+    ['cider:cider', 'nobody knows how to run a cider:press'],
   );
 }
 
+curves({ head, ok, alike, raw });
+relaid({ head, ok, raw, TAR: load([base, MODS['tar-roads']], { scenario: '1904' }) });
+
 head('Kits: the card');
 {
-  const off = [];
-  for (const [id, c] of Object.entries(G.kits).filter(([id]) => ADDED[id])) {
-    const k = ADDED[id];
-    if (c.size[0] !== k.W || c.size[1] !== k.D) off.push(`${id}: size`);
-    if (!same(c.stretch ?? [0.75, 1.25], k.stretch ?? [0.75, 1.25])) off.push(`${id}: stretch`);
-    if (!!c.whole !== !!k.whole) off.push(`${id}: whole`);
-    for (let W = c.size[0] * 0.6; W < c.size[0] * 1.4; W += 0.5) {
-      const homes =
-        c.homes == null ? 0 : typeof c.homes === 'number' ? c.homes : Math.max(2, Math.round(W / c.homes.each));
-      if (homes !== homesIn(id, W, c.size[1])) off.push(`${id}: homes at ${W} m`);
-    }
-    const h = S.HOUSE[id];
-    if (h && !same(S.sizeOf(id), { homes: h.homes, ...c.cost })) off.push(`${id}: cost`);
-  }
+  const mine = Object.fromEntries(Object.entries(G.kits).filter(([id]) => !id.includes(':')));
   ok(
-    `${Object.keys(ADDED).length} kits say on their cards all that the rules ask the drawings today`,
-    !off.length,
-    off.slice(0, 4).join('; '),
+    `${Object.keys(mine).length} cards: the running game has what the pack says`,
+    JSON.stringify(mine) === JSON.stringify(GAME.kits),
   );
-  const plan = Object.keys(PLAN).filter(k => ADDED[k] && !same(PLAN[k], [ADDED[k].W, ADDED[k].D]));
-  if (plan.length)
-    console.log(`        beside it: PLAN in raise.mjs gives other sizes for ${plan.join(', ')}. A card ends that`);
+  // What the card says of homes, its drawing has to keep
+  const off = Object.entries(ADDED).flatMap(([id, k]) =>
+    [0.75, 0.9, 1, 1.2]
+      .filter(q => homesIn(id, k.W * q) !== Math.round(k.homes?.(k.W * q, k.D, {}) ?? 0))
+      .map(() => id),
+  );
+  ok('a card promises as many homes as its drawing has', !off.length, off.join(', '));
 }
 
 head('Kits: the drawing');

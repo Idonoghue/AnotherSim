@@ -10,7 +10,7 @@ export const test = {
     await d.until(() => !!window.life?.sites, 30000);
     const at = await d.run(async () => {
       const w = game.world,
-        { fits } = await import('/experiments/prototype/raise.mjs'),
+        { fits } = await import('/experiments/prototype/core/room.mjs'),
         sim = await import('/experiments/prototype/sim/index.mjs'),
         o = w.places.marrable.at,
         P = Object.values(w.plots)

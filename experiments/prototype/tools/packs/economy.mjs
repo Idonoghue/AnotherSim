@@ -52,6 +52,7 @@ const popped = (w, seen) => {
   for (const [kind, now, made] of [
     ['buildings', b => `${b.kit} ${b.seed} ${b.made.whole.look}`, b => `${b.made.whole.at} ${b.gone}`],
     ['streets', s => s.surface, s => `${s.t} ${s.gone} ${s.made?.at}`],
+    ['roads', r => r.surface, r => `${r.mode} ${r.made?.at}`],
   ])
     for (const [id, x] of Object.entries(w[kind])) {
       const is = [now(x), made(x)],
@@ -94,7 +95,7 @@ export function play(
   const w = copy(raw);
   w.seed = dice; // the region stays, only chance is another
   if (year !== 1904) w.starts = [year, 3];
-  const undo = mods.length ? pour(G, mods, { year }) : () => {};
+  const undo = mods.length ? pour(G, mods) : () => {};
   const mine = id => mods.includes(id.split(':')[0]) && id.includes(':');
   const settled = {};
   const told = [];

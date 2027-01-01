@@ -1,5 +1,5 @@
 // How the page says things: money, dates, names. Nothing here decides anything.
-import { LAND } from '../sim/money.mjs';
+import { G } from '../core/game.mjs';
 import { oldUnits } from './units.mjs';
 export const MONTHS = [
   'January',
@@ -102,7 +102,7 @@ const WAY = {
   salt: 'salt works',
 };
 export const firmName = f =>
-  LAND[f.way] || f.name.toLowerCase().endsWith(f.way) ? f.name : `${f.name} ${WAY[f.way] || f.way}`;
+  G.land[f.way] || f.name.toLowerCase().endsWith(f.way) ? f.name : `${f.name} ${WAY[f.way] || f.way}`;
 export const buildingName = (w, b) =>
   b.name || (b.firm && w.firms[b.firm] ? firmName(w.firms[b.firm]) : kitName(b.kit, b.homes));
 export const owner = (w, id) => (id === US ? 'The Administration' : w.parties[id]?.name || id);

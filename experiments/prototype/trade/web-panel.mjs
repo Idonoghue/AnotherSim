@@ -1,7 +1,8 @@
 // The layout is a printing plan, independent of last month's production.
 // Crossing a line never reorders the goods underneath the pointer.
-import { GOODS, name, low, cap, wayOf } from './goods.mjs';
-import { flows, without, makersOf, EDGES } from './web.mjs';
+import { G } from '../core/game.mjs';
+import { name, low, cap, wayOf } from './goods.mjs';
+import { flows, without, makersOf, edges as all } from './web.mjs';
 import { ownerOf, US } from './books.mjs';
 import { panel, passage, esc, option, button, num, pounds, signed } from './panel.mjs';
 import { when } from './terms.mjs';
@@ -21,7 +22,7 @@ columns.forEach((col, x) =>
     if (g !== '-') spots[g] = [x, y];
   }),
 );
-const goods = Object.keys(GOODS).sort((a, b) => name(a).localeCompare(name(b)));
+const sorted = () => Object.keys(G.goods).sort((a, b) => name(a).localeCompare(name(b)));
 const link = g => button('good', g, name(g));
 const css = `
 .tr .tools {margin-bottom:12px}
@@ -83,6 +84,8 @@ export function mount(el, opts) {
     mode = 0,
     book,
     hover;
+  const goods = sorted(),
+    EDGES = all();
   box.innerHTML = `<div class="row spread tools">
     <div class="tabs">${['Now', 'Worth making', 'If it stops'].map((s, i) => button('mode', i, s, '')).join('')}</div>
     <select aria-label="Place" data-place></select>
@@ -195,11 +198,11 @@ export function mount(el, opts) {
         ? `<h3>Without ${low(g)}</h3><p>${cut.stops.length ? `${cut.stops.map(link).join(', ')} would stop. <b>${Math.round(cut.hands)} hands</b> at risk, about ${pounds(cut.hands * w.econ.wage)} a month in wages.` : 'No works here needs it.'}</p>`
         : mode === 1
           ? `<h3>${esc(idea.at || 'Here')}${idea.tag ? ' · ' + esc(idea.tag) : ''}</h3><p>${esc(idea.why)}</p>${d.bill ? `<p>Bringing it in costs about ${pounds(d.bill)} a year.</p>` : ''}`
-          : `<h3>How it is made</h3>${makersOf[g] ? '<p class="muted">Usual hands, and what one ' + d.unit + ' takes</p>' : ''}${
-              (makersOf[g] || [])
+          : `<h3>How it is made</h3>${makersOf(g).length ? '<p class="muted">Usual hands, and what one ' + d.unit + ' takes</p>' : ''}${
+              makersOf(g)
                 .map(
                   m =>
-                    `<p><b>${cap(m.way)}</b> · ${wayOf(m.way).hands} hands<br>${
+                    `<p><b>${cap(m.way)}</b> · ${wayOf(w, m.way).hands} hands<br>${
                       m.by
                         ? 'Left over from making ' + link(m.by)
                         : Object.entries(m.use)
@@ -284,10 +287,10 @@ export function mount(el, opts) {
     scroll.scrollTop = y;
   }
   function open(id) {
-    if (GOODS[id]) pin = id;
+    if (G.goods[id]) pin = id;
     hover = null;
     el.hidden = false;
-    if (GOODS[id]) scroll.scrollTop = 0;
+    if (G.goods[id]) scroll.scrollTop = 0;
     update(w);
   }
   get('[data-place]').onchange = e => {

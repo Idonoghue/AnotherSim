@@ -253,3 +253,19 @@ export function faces(s, x0, y0, x1, y1) {
     mk(y1 - y0, (u, v, d) => [x0 - d * q, y1 - u, v], 3),
   ];
 }
+
+export const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+// A number from 0 to 1 for anything you can name.
+export function odds(...k) {
+  let h = 2166136261;
+  for (const x of k) {
+    const q = typeof x === 'number' ? String(Math.round(x * 100)) : String(x);
+    for (let i = 0; i < q.length; i++) h = Math.imul(h ^ q.charCodeAt(i), 16777619);
+    h = Math.imul(h ^ 59, 16777619);
+  }
+  h ^= h >>> 15;
+  h = Math.imul(h, 2246822519);
+  h ^= h >>> 13;
+  h = Math.imul(h, 3266489917);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}

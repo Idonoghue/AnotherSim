@@ -5,13 +5,8 @@
 // Costs are pounds. Building work is paid month by month as it is done, by the same rules as anybody else's, so it can
 // be begun with less than the whole cost in hand, and it stops if the money does.
 import * as R from '../record.mjs';
-import { fits, homesIn } from '../raise.mjs';
+import { fits, homesIn } from '../core/room.mjs';
 import {
-  GOODS,
-  WAYS,
-  LAND,
-  DIG,
-  recipe,
   sum,
   r2,
   clamp,
@@ -25,9 +20,9 @@ import {
   free,
   copyDebts,
 } from './money.mjs';
+import { acre, isLand, isWorks, kitOf, known, lies, recipe, travels } from './goods.mjs';
 import {
-  HOUSE,
-  KIT,
+  costOf,
   houseCost,
   sizeOf,
   row,
@@ -164,7 +159,7 @@ const plans = {
     const { p } = g,
       E = w.econ;
     if (!way) {
-      if (!HOUSE[kit]) return no(`Nobody here can build ${kit ? A(kit) : 'that'}`);
+      if (!costOf(kit)) return no(`Nobody here can build ${kit ? A(kit) : 'that'}`);
       const f = fits(kit, localPoly(w, p), p.street);
       if (!f) return no(`${A(kit)[0].toUpperCase() + A(kit).slice(1)} does not fit on that plot`);
       const homes = homesIn(kit, f.W, f.D),
@@ -194,17 +189,17 @@ const plans = {
         }),
       );
     }
-    if (LAND[way]) return no('Farming needs fields, not a building plot');
-    if (!WAYS[way] && !DIG[way]) return no(`Nobody here knows how to run ${A(way)}`);
-    if (DIG[way] && !E.under[p.place]?.includes(way)) return no(`Nobody has found ${DIG[way][1]} under ${at(w, p)}`);
-    const r = recipe(way),
+    if (isLand(way)) return no('Farming needs fields, not a building plot');
+    if (!(isWorks(way) || lies(way)) || !known(w, way)) return no(`Nobody here knows how to run ${A(way)}`);
+    if (lies(way) && !E.under[p.place]?.includes(way)) return no(`Nobody has found ${lies(way)} under ${at(w, p)}`);
+    const r = recipe(w, way),
       s = suited(w, way, p.place),
       q = num(size) ? size : Math.max(1, r.usual / s.work),
-      k = KIT(way, q * s.work),
+      k = kitOf(way, q * s.work),
       none = Object.keys(s.use).filter(
         g =>
-          GOODS[g][1] === 'local' &&
-          !Object.values(w.firms).some(f => f.open && f.place === p.place && recipe(f.way).out === g),
+          travels(g) === 'local' &&
+          !Object.values(w.firms).some(f => f.open && f.place === p.place && recipe(w, f.way).out === g),
       );
     if (!(q > 0)) return no('Say how much it is to make');
     if (!fits(k, localPoly(w, p), p.street))
@@ -218,8 +213,8 @@ const plans = {
       title = name || `${at(w, p)} ${way}`;
     if (none.length) {
       const g = none[0],
-        left = g => LAND[g][0] * E.world[g] - LAND[g][1] * E.wage,
-        want = LAND[g] && (left('grain') + LAND[g][1] * E.wage) / LAND[g][0];
+        left = g => acre(w, g).tonnes * E.world[g] - acre(w, g).work * E.wage,
+        want = isLand(g) && (left('grain') + acre(w, g).work * E.wage) / acre(w, g).tonnes;
       if (!want || want <= E.world[g])
         return no(
           `It needs ${none.join(' and ')}. There is none to be had in ${at(w, p)}, and it cannot be brought in`,
@@ -495,7 +490,7 @@ const plans = {
     if (b.firm && w.firms[b.firm]?.open) return no(`${w.firms[b.firm].name} is at work there`);
     if (w.econ.sites.some(s => s.building === building || (s.firm && s.firm === b.firm)))
       return no('Work is going on there');
-    const cost = HOUSE[b.kit]
+    const cost = costOf(b.kit)
       ? houseCost(w, b.place, b.kit, b.homes || undefined) * 0.04
       : (w.firms[b.firm]?.plant || 4000) * 0.01;
     if (cash(w) < cost) return no(`It would cost ${pounds(cost)}, and we have ${pounds(cash(w))}`);
@@ -621,7 +616,7 @@ const plans = {
     const f = w.firms[firm];
     if (!f) return no('There is no such works');
     if (f.owner === US) return no('It is ours already');
-    if (LAND[f.way]) return no('The farms are not for sale. Fields are');
+    if (isLand(f.way)) return no('The farms are not for sale. Fields are');
     const gain = (sum(f.books.slice(-12).map(b => b.profit)) * 12) / Math.max(1, Math.min(12, f.books.length)),
       x = f.open ? Math.max(0.3 * f.plant, 10 * gain) + f.cash : shutPrice(f),
       who = f.owner === 'outside' ? 'Its owners Outside' : Cap(whom(w, f.owner));
@@ -841,7 +836,7 @@ const plans = {
     const b = w.buildings[building];
     if (!b || b.gone != null) return no('There is nothing there');
     if (b.owner !== US) return no(`It belongs to ${whom(w, b.owner)}. Buy it first`);
-    if (!HOUSE[b.kit]) return no('Nobody here can mend that');
+    if (!costOf(b.kit)) return no('Nobody here can mend that');
     if (!(b.state.ruin > 0 || b.state.vac)) return no('There is nothing wrong with it');
     if (w.econ.sites.some(s => s.building === building)) return no('It is being mended already');
     const k = [0.08, 0.2, 0.5][Math.round(b.state.ruin || 0)] ?? 0.5,
@@ -934,7 +929,7 @@ export function worth(w, p) {
       (b.use === 'shop' || b.use === 'inn' ? shopLet(w, p.place) * (b.state.shut || b.state.empty ? 0.4 : 1) : 0);
   return (
     land +
-    Math.min(let_ * 12 * 0.87 * 12, HOUSE[b.kit] ? houseCost(w, p.place, b.kit, b.homes || undefined) : 1e9) *
+    Math.min(let_ * 12 * 0.87 * 12, costOf(b.kit) ? houseCost(w, p.place, b.kit, b.homes || undefined) : 1e9) *
       [1, 0.6, 0.1][Math.round(b.state.ruin || 0)]
   );
 }

@@ -5,7 +5,8 @@
 import * as G from './region.mjs';
 import { landOf, yardStrips } from './level.mjs';
 import { netOf } from './lay.mjs';
-import { raise, fits } from '../raise.mjs';
+import { raise } from '../raise.mjs';
+import { fits } from '../core/room.mjs';
 import { date } from '../record.mjs';
 import { dress, SURFACES } from '../kits/land.mjs';
 import * as Land from '../kits/land.mjs';

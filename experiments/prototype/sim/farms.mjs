@@ -10,7 +10,8 @@
 //   land brings in.
 import * as R from '../record.mjs';
 import * as G from '../world/region.mjs';
-import { GOODS, LAND, recipe, clamp, sum, r2, unit, pay } from './money.mjs';
+import { clamp, sum, r2, unit, pay } from './money.mjs';
+import { acre, recipe } from './goods.mjs';
 import { hypot } from '../core/sums.mjs';
 
 // ---- The ground
@@ -228,13 +229,13 @@ export function leaves(w, h, use, k) {
     haul = 0.35 + (E.haulNow?.[h.place] ?? 0.5),
     y = (k === 'fair' ? 1 : POOR[k]) / mean(w, h.place);
   return use === 'corn'
-    ? y * LAND.grain[0] * (P.grain - haul) - LAND.grain[1] * a
+    ? y * acre(w, 'grain').tonnes * (P.grain - haul) - acre(w, 'grain').work * a
     : use === 'cows'
-      ? LAND.milk[0] * MILK[k] * (h.km < 3 ? 4.4 : P.butter / 24) - LAND.milk[1] * a
+      ? acre(w, 'milk').tonnes * MILK[k] * (h.km < 3 ? 4.4 : P.butter / 24) - acre(w, 'milk').work * a
       : use === 'stock'
-        ? LAND.animals[0] * BEASTS[k] * (P.animals - haul) - LAND.animals[1] * a
+        ? acre(w, 'animals').tonnes * BEASTS[k] * (P.animals - haul) - acre(w, 'animals').work * a
         : use === 'let'
-          ? 0.17 * LAND.grain[0] * P.grain * (k === 'high' ? 0.85 : 1)
+          ? 0.17 * acre(w, 'grain').tonnes * P.grain * (k === 'high' ? 0.85 : 1)
           : use === 'fruit'
             ? FRUIT * (k === 'fair' ? 1 : 0.55) - 2 * a
             : 0;
@@ -256,12 +257,12 @@ export function tillage(w, f) {
     for (const [k, s] of Object.entries(kept(w, h).parts || {})) {
       const n = room(h, k, s) / 12;
       if (s.use === 'cows') {
-        side.milk += n * LAND.milk[0] * MILK[k];
-        side.work += n * LAND.milk[1];
+        side.milk += n * acre(w, 'milk').tonnes * MILK[k];
+        side.work += n * acre(w, 'milk').work;
       }
       if (s.use === 'stock') {
-        side.animals += n * LAND.animals[0] * BEASTS[k];
-        side.work += n * LAND.animals[1];
+        side.animals += n * acre(w, 'animals').tonnes * BEASTS[k];
+        side.work += n * acre(w, 'animals').work;
       }
       if (s.use === 'let') side.rent += n * leaves(w, h, 'let', k);
       if (s.use === 'fruit') {
@@ -273,9 +274,9 @@ export function tillage(w, f) {
   }
   f.tool ??= f.work;
   f.corn = r2(ha);
-  f.size = Math.max(0.1, r2((bears * LAND.grain[0]) / 12));
+  f.size = Math.max(0.1, r2((bears * acre(w, 'grain').tonnes) / 12));
   f.work = f.tool * (bears > 0.1 ? ha / bears : 1);
-  f.plant = recipe(f.way).plant * f.size;
+  f.plant = recipe(w, f.way).plant * f.size;
   f.side = side;
 }
 // What the other land brings in, once the month's corn is in the yard
@@ -358,7 +359,7 @@ export function changes(w, place) {
         h,
         cost: 12 * ha,
         ha,
-        gain: ((1 - POOR.wet) / mean(w, h.place)) * LAND.grain[0] * w.econ.world.grain * ha * 0.85,
+        gain: ((1 - POOR.wet) / mean(w, h.place)) * acre(w, 'grain').tonnes * w.econ.world.grain * ha * 0.85,
         text: `drained ${H(ha)} of wet ground at ${h.name}`,
         why: 'a fifth of the corn was lost to the water',
       });
