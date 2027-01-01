@@ -26,6 +26,14 @@ Somebody else is working in the same minutes on the core (freezing, timelines, c
 - **Every deed has a reason that the player can read**, in the department's words: what it is for, what it is hoped will come of it. Plain and short. Period people, and no jokes. `.claude/skills/period-letters` has the tone. No numbers of ability or leaning are ever shown.
 - **Old saves open**, and a game played again comes out the same.
 
+## Where the parts meet
+
+- **A project with a loan.** Planning (or Works) asks `wouldRaise()` in `sim/departments/finance.mjs`. Finance's head judges the whole thing again. The project is one act, `project { steps: [{ act, args }, ...] }`, with the loan as its first step: one quote, one proposal, one signature, one line of what was done. **planning** writes that act, **finance** writes the judgement, **page** shows it like any other proposal with its steps listed. It is left to a department only if all its steps are. If Finance says no, nothing is done on *run*; on *ask* it may be laid before the player all the same, with Finance's objection in it, and the player can overrule them.
+- **Whose terms.** `handed(w, 'finance').able` and `.strength` are the terms on which anything of Finance's is done, by whomever. The same for the others.
+- **Money that is promised** is in `books(w).left`. Whoever promises money in another way adds it there.
+- **Who sits there.** `D.of[id].head` may be anybody, or nobody, in any month, and may change. Keep nothing about a head in your notes but by their `id`.
+- **What the page reads:** `w.departments`, `can()`, `quote`, `settingOf`, `departments()`. If it needs a figure that only you know, such as the ceiling for loans and what would raise it, give it in the quote.
+
 ## How to work
 
 - Work in your own checkout and branch. Commit as you go, push your branch at each state that works. Commit messages end with `Co-Authored-By: Claude Code <noreply@anthropic.com>`.
