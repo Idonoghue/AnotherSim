@@ -911,7 +911,8 @@ function turn(w, opts = {}) {
           r.at = n;
         },
       });
-  const G = still ? new Map() : allot(w);
+  const { craft, hold } = terms(w),
+    G = still ? new Map() : allot(w, { hold });
   for (const [s, g] of G) {
     s.at = 0;
     if (g.men && (s.road || s.kind === 'streets')) s.from = g.from;
@@ -1142,7 +1143,6 @@ function turn(w, opts = {}) {
       }
     }
   } else E.broke = 0;
-  const { craft } = terms(w);
   for (const l of Object.values(w.roads))
     if (l.mode !== 'rail') {
       const back = mends(w, l, { craft });
@@ -1185,7 +1185,7 @@ function turn(w, opts = {}) {
   if (!still) {
     for (const f of firms) decide(w, f, X);
     owners(w, go, X, C);
-    sites(w, G);
+    sites(w, G, craft);
     moving(w, C, D);
     train(w, G, C);
     landlords(w, C, D);
@@ -1730,11 +1730,11 @@ function owners(w, go, X, C, still) {
   if (idle > 200) P.abroad += pay(w, 'pool', 'outside', idle * 0.3, 'savings lent Outside');
 }
 
-function sites(w, G) {
+function sites(w, G, craft) {
   // building work under way: the customer pays the men and the brickworks month by month, and the job stops if they
   // can't
   const E = w.econ;
-  begun(w);
+  begun(w, craft);
   for (const s of [...E.sites]) {
     if (s.other > 0 && s.at > 0) {
       const x = pay(

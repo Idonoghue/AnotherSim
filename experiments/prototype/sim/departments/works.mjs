@@ -17,7 +17,7 @@ import { making, repair } from '../acts.mjs';
 import { allot, OVER } from '../builders.mjs';
 import { costOf, FREIGHT, rough } from '../index.mjs';
 import { clamp, sum } from '../money.mjs';
-import { foresee, usually, wears } from '../renewal.mjs';
+import { foresee, jobOf, usually, wears } from '../renewal.mjs';
 import { wouldRaise } from './finance.mjs';
 import { plain } from './heads.mjs';
 import { department } from './index.mjs';
@@ -53,7 +53,7 @@ function look(w, me) {
     jobs = E.sites.filter(s => s.payer === US),
     name = l => `the road from ${w.places[l.a].name} to ${w.places[l.b].name}`;
   return {
-    ...{ B, T, month, jobs, asks: 0 },
+    ...{ B, T, month, jobs },
     spare: B.income - B.outgo - B.service,
     // What the head takes their own men's work for. A poor one doesn't know that it is poor
     craft: me.able >= 0.5 ? T.craft : 1,
@@ -72,7 +72,7 @@ function look(w, me) {
   };
 }
 
-// Brings a thing forward, and what nobody signed only once a year. rest: about, as for me.put
+// Brings a thing forward, and what nobody signed only once a year
 function bring(w, me, act, args, about) {
   const asked = (me.notes.asked ??= {}),
     k = `${act} ${about.key}`;
@@ -113,7 +113,7 @@ function purse(w, me, V) {
     left = sum(live.map(s => rest(w, s)));
   V.left = left;
   // What they take in a month, as the builders stand
-  const Q = live.length ? (V.at = allot(w)) : new Map(),
+  const Q = live.length ? (V.at = allot(w, { hold: V.T.hold })) : new Map(),
     draws = sum(live.map(s => (s.work > 0 ? (rest(w, s) * Math.max(Q.get(s).t, 0)) / s.work : 0))),
     sees = me.able >= 0.7 ? 6 : me.able >= 0.4 ? 3 : 1,
     then = B.cash + sees * spare - Math.min(left, sees * draws);
@@ -135,7 +135,7 @@ function purse(w, me, V) {
         { site: s.id },
         {
           key: 'site:' + s.id,
-          why: `There is not the money for ${s.what || 'this'} and for everything else we have to pay. What is done stays done.`,
+          why: `There is not the money for ${jobOf(w, s)} and for everything else we have to pay. What is done stays done.`,
           expects: 'It can be taken up again when there is money.',
         },
       );
@@ -155,10 +155,7 @@ function purse(w, me, V) {
         me,
         'goOn',
         { site: s.id },
-        {
-          key: 'site:' + s.id,
-          why: `There is money again for ${s.what || 'this'}, and it was a pity to let it stand.`,
-        },
+        { key: 'site:' + s.id, why: `There is money again for ${jobOf(w, s)}, and it is a pity to let it stand.` },
       );
       if (r.done) delete held[s.id];
       return;
@@ -171,7 +168,7 @@ function purse(w, me, V) {
         { site: s.id },
         {
           key: 'site:' + s.id,
-          why: `${Cap(s.what || 'this work')} has stood still for two years, and there is no money for it in sight.`,
+          why: `${Cap(jobOf(w, s))} has stood still for two years, and there is no money for it in sight.`,
         },
       );
       return;
@@ -237,12 +234,16 @@ function spending(w, me, V) {
       expects: 'Better roads by degrees, over two or three years.',
     });
   } else {
-    const worse = V.craft <= 1.05;
+    // Hard roads want little, and able men get through more of it. Otherwise it is paid for in ruts
+    const hard = V.roads.filter(r => r.l.mode === 'metalled').length > 1,
+      able = V.craft > 1.05;
     put(best, {
-      why: worse
-        ? `The roads can do with less. ${pounds(best)} a month will keep carts moving.`
-        : `The men get through more than they did, and ${pounds(best)} a month will keep the roads as they are.`,
-      expects: worse ? 'They will be a little rougher for it.' : 'The roads hold, and we have the difference.',
+      why: hard
+        ? `Roads of hard stone want less mending. ${pounds(best)} a month is enough for all of them now.`
+        : able
+          ? `The men get through more than they did, and ${pounds(best)} a month will keep the roads as they are.`
+          : `The roads can do with less. ${pounds(best)} a month will keep carts moving.`,
+      expects: hard || able ? 'The roads hold, and we have the difference.' : 'They will be a little rougher for it.',
     });
   }
 }
@@ -303,7 +304,7 @@ function renewals(w, me, V) {
         {
           key: r.key,
           why: r.at
-            ? `${Cap(r.name)} will not last ${r.at > 12 ? 'two winters more' : 'another winter'}.${others > 0 ? ` ${Cap(few(others))} more ${others > 1 ? 'are' : 'is'} going the same way, and they can't all be dug up at once.` : ''}`
+            ? `${Cap(r.name)} will not last ${r.at > 12 ? 'two winters more' : 'another winter'}.${others > 0 ? ` ${Cap(few(others))} more ${others > 1 ? 'are' : 'is'} going the same way, and they cannot all be dug up at once.` : ''}`
             : `${Cap(r.name)} is worn out. Every load on it costs more than it should.`,
           expects: 'A sound road, and no more than the usual mending for some years.',
         },
@@ -316,7 +317,7 @@ function renewals(w, me, V) {
       me,
       V,
       dear,
-      `${Cap(few(dear.length))} of our roads are going at the same time, and we can't pay for them out of hand.`,
+      `${Cap(few(dear.length))} of our roads are going at the same time, and we cannot pay for them out of hand.`,
     );
 }
 
@@ -409,9 +410,8 @@ function grounds(w, me, c) {
 }
 
 // Several roads in one project, with the loan as its first step. Finance judges it again.
-// shares: how much of it they would borrow, though we had the money. They ask for the most first, and come back with
-// less
-// if lenders or Finance won't have it
+// shares: how much of it they would borrow, though we had the money. They ask for the most first, and for less if
+// lenders or Finance won't have it
 function large(w, me, V, L, why, shares = [0]) {
   if (!can().some(a => a.name === 'project') || w.t - (me.notes.large ?? -99) < 24) return false;
   const c = sum(L.map(x => x.cost)),
@@ -500,7 +500,7 @@ function mending(w, me, V) {
         { buildings: take.map(x => x.b.id) },
         {
           key: 'mend',
-          why: `${month === 3 ? 'The year’s mending' : 'Roofs that won’t keep the winter out'}: ${list(Object.entries(at).map(([p, n]) => `${few(n)} at ${w.places[p].name}`))}.`,
+          why: `${month === 3 ? "The year's mending" : 'Roofs that will not keep the winter out'}: ${list(Object.entries(at).map(([p, n], i) => `${few(n)}${i ? '' : n > 1 ? ' buildings' : ' building'} at ${w.places[p].name}`))}.`,
           expects: month === 3 ? 'All sound before the winter.' : 'Dry by Christmas.',
         },
       );
@@ -526,7 +526,7 @@ function mending(w, me, V) {
 // ---- Whose turn it is
 function turns(w, me, V) {
   if (me.able < 0.3 || me.setting('putFirst') === 'hand' || V.jobs.length < 2 || V.short) return;
-  const Q = V.at ?? allot(w),
+  const Q = V.at ?? allot(w, { hold: V.T.hold }),
     live = V.jobs.filter(s => !s.held && s.work > 0),
     press = s => {
       const p = promised(w, s.road);
@@ -546,8 +546,8 @@ function turns(w, me, V) {
       {
         key: 'site:' + s.id,
         why: p
-          ? `It is promised by ${when(w, p.due)}. ${Cap(before.what || 'the other')} can wait.`
-          : `${Cap(s.what || 'this')} is wanted sooner than ${before.what || 'the other'}.`,
+          ? `It is promised by ${when(w, p.due)}. ${Cap(jobOf(w, before))} can wait.`
+          : `${Cap(jobOf(w, s))} is wanted sooner than ${jobOf(w, before)}.`,
       },
     );
     return;
@@ -558,7 +558,7 @@ const busyWith = (w, V) => {
   const s = V.jobs.find(s => !s.held && s.at > 0) ?? V.jobs.find(s => !s.held),
     n = V.jobs.filter(s => !s.held).length - 1;
   if (!s) return V.jobs.length ? 'Waiting for money' : 'Keeping the roads up';
-  return `${s.kind === 'mend' ? 'Mending' : Cap(s.what || 'Building')}${s.kind === 'mend' ? '' : ` in ${w.places[s.place].name}`}${n > 0 ? `, and ${few(n)} more` : ''}`;
+  return `${s.kind === 'mend' ? 'Mending' : Cap(jobOf(w, s))}${n > 0 ? `, and ${few(n)} more` : ''}`;
 };
 
 department('works', {

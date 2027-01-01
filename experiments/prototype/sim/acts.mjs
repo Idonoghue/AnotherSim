@@ -39,7 +39,7 @@ import {
   shopLet,
 } from './index.mjs';
 import { takes } from './builders.mjs';
-import { doubt, reckon } from './departments/works-terms.mjs';
+import { doubt, load, reckon, terms } from './departments/works-terms.mjs';
 import { stalls } from './market.mjs';
 import { acres, miles, yards, feet, tons, amount as weight, percent } from '../page/units.mjs';
 import { sterling, shillings } from '../page/words.mjs';
@@ -88,7 +88,8 @@ function ground(w, id) {
 // in hand already (builders.mjs). months is until it is done, begins how many of those go by before anybody comes, and
 // only the others are paid for.
 // cost is what it will come to. What the quote says is what the head of Works takes it for, with `reckoned`: whose word
-// it is, and how much more it may come to (a part of the cost: 0 if they are to be relied on). first, what the ground
+// it is, and how much more it may come to (a part of the cost: 0 if they are to be relied on). `office`: how many jobs
+// of ours Works has in hand, and how many it can look after with the clerks it has. first, what the ground
 // costs, is paid at once and known to the penny
 const BUILT = /^months of work|^tons of brick|timber|stone/;
 export const works = (w, cost, job, say, needs, act, first = 0) => {
@@ -103,7 +104,10 @@ export const works = (w, cost, job, say, needs, act, first = 0) => {
     needs = needs.map(x => (BUILT.test(x.what) ? { ...x, n: Math.max(1, Math.round(x.n * R.k)) } : x));
   }
   const each = (cost - first) / months,
-    have = cash(w);
+    have = cash(w),
+    most = terms(w).hold,
+    has = sum(w.econ.sites.filter(s => s.payer === US && !s.held).map(load)),
+    full = has + load(job) > most;
   return have < first + Math.min(each, cost - first)
     ? no(`It would cost ${pounds(cost)}. We have ${pounds(have)}, which is not enough to begin upon`)
     : {
@@ -114,8 +118,9 @@ export const works = (w, cost, job, say, needs, act, first = 0) => {
         now: r2(first),
         say,
         needs,
-        why: `${say}. About ${pounds(cost)}, to be paid over ${few(months)} month${months > 1 ? 's' : ''}${begins ? `. The builders are busy, and could begin in ${few(begins)} month${begins > 1 ? 's' : ''}` : ''}${have < cost ? `. We have ${pounds(have)} of it at present` : ''}${R.more ? `. ${doubt(R)}` : ''}`,
+        why: `${say}. About ${pounds(cost)}, to be paid over ${few(months)} month${months > 1 ? 's' : ''}${begins ? `. ${full ? 'Works has as much in hand as it can look after' : 'The builders are busy'}, and could begin in ${few(begins)} month${begins > 1 ? 's' : ''}` : ''}${have < cost ? `. We have ${pounds(have)} of it at present` : ''}${R.more ? `. ${doubt(R)}` : ''}`,
         ...(R.by ? { reckoned: { by: R.by, more: r2(R.more) } } : {}),
+        ...(most < Infinity ? { office: { has, most } } : {}),
         do() {
           const made = act(),
             s = R.more && w.econ.sites.find(s => s.id === made.site);

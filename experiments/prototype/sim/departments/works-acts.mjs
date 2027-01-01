@@ -12,7 +12,7 @@ import { ours, planned, works } from '../acts.mjs';
 import { OVER } from '../builders.mjs';
 import { costOf, houseCost, site } from '../index.mjs';
 import { clamp, news, pay, r2 } from '../money.mjs';
-import { usually } from '../renewal.mjs';
+import { jobOf, usually } from '../renewal.mjs';
 
 const US = 'administration',
   WORTH = 0.35, // less wear than this, and nobody would lay it again
@@ -164,19 +164,18 @@ function giveUp(w, { site: id } = {}) {
   if (!leave[s.kind]) return no('That has to be finished');
   const { cost, stands, do: go } = leave[s.kind](w, s, done),
     have = w.parties[US].cash,
-    what = s.what || 'the work',
-    place = w.places[s.place].name;
+    what = jobOf(w, s);
   if (have < cost) return no(`It would cost ${pounds(cost)} to leave it safe, and we have ${pounds(have)}`);
   return {
     cost: r2(cost),
     spent: r2(s.paid),
     stands,
-    why: `${Cap(what)} in ${place}, ${PART.find(p => done < p[0])[1]}, to be given up. ${stands}${cost >= 1 ? `. That costs ${pounds(cost)}` : ''}${s.paid >= 1 ? `. ${pounds(s.paid)} has been spent on it` : ''}`,
+    why: `${Cap(what)}, ${PART.find(p => done < p[0])[1]}, to be given up. ${stands}${cost >= 1 ? `. That costs ${pounds(cost)}` : ''}${s.paid >= 1 ? `. ${pounds(s.paid)} has been spent on it` : ''}`,
     do() {
       w.econ.sites = w.econ.sites.filter(o => o !== s);
       go();
       if (done >= 0.02)
-        news(w, `The Administration has given up ${what} in ${place}. ${stands}`, {
+        news(w, `The Administration has given up ${what}. ${stands}`, {
           place: s.place,
           ...(s.road ? { road: s.road } : s.plot ? { plot: s.plot } : {}),
         });

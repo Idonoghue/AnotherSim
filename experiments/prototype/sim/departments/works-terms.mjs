@@ -28,7 +28,9 @@ export function terms(w) {
     id: me.head?.id ?? 'clerk',
     craft: 1 + CRAFT * off,
     out: Math.max(0, -off * OUT),
-    hold: Math.max(2, Math.round(EACH * me.strength * usual(w, 'works'))),
+    // never fewer than a quarter of the usual office would manage. Counting the people takes a while: only if it has to
+    // be
+    hold: Math.max(2, Math.round(EACH * (me.strength > 0.25 ? me.dept.staff : 0.25 * usual(w, 'works')))),
   };
 }
 export const load = job => (job.kind === 'mend' ? 0.25 : 1);

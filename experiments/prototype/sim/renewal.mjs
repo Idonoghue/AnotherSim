@@ -7,7 +7,8 @@
 //   wears(w, l, o)     what a month of weather and carts does to a road
 //   mends(w, l, o)     what the road men put back in a month
 //   foresee(w, l, o)   both of them, month after month from now on: the wear at the end of each
-//   begun(w), delivered(w, s)    under whom a job of ours was done, month by month, and what it is worth when it is
+//   begun(w, craft), delivered(w, s)    under whom a job of ours was done, month by month, and what it is worth when it
+//   is
 //                      finished: road.sound and building.sound, 1 or left out as it always was. An unsound road wears
 //                      sooner, and a house of ours that was badly built has to be mended after some years
 import * as R from '../record.mjs';
@@ -90,13 +91,20 @@ export function foresee(w, l, { months, rate = 1, ...o }) {
   return out;
 }
 
+// A job, as one speaks of it: 'the road from Marrable to Stennet', 'a house in Cray'
+export const jobOf = (w, s) => {
+  const l = s.kind === 'road' && w.roads[s.road];
+  return l
+    ? `the road from ${w.places[l.a].name} to ${w.places[l.b].name}`
+    : `${s.what || 'the work'} in ${w.places[s.place].name}`;
+};
+
 // ---- Under whom it was done
 const sounds = (x, good) => {
   if (Math.abs(good - 1) > 0.005) x.sound = Math.round(good * 1000) / 1000;
   else delete x.sound;
 };
-export function begun(w) {
-  const { craft } = terms(w);
+export function begun(w, craft) {
   if (craft !== 1)
     for (const s of w.econ.sites) if (s.payer === US && s.at > 0) s.faults = (s.faults || 0) + (1 - craft) * s.at;
 }
@@ -114,7 +122,7 @@ export function delivered(w, s) {
   if (s.said && Math.abs(s.paid / s.said - 1) > 0.1)
     news(
       w,
-      `${s.what ? s.what[0].toUpperCase() + s.what.slice(1) : 'The work'} in ${w.places[s.place].name} came to ${pounds(s.paid)}. ${s.by ?? 'The clerk'} had reckoned ${pounds(s.said)}`,
+      `${(t => t[0].toUpperCase() + t.slice(1))(jobOf(w, s))} came to ${pounds(s.paid)}. ${s.by ?? 'The clerk'} had reckoned ${pounds(s.said)}`,
       about,
     );
 }

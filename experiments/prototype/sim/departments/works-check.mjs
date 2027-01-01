@@ -153,7 +153,12 @@ console.log('Clerks');
             .filter(j => j.ours)
             .map(j => j.done),
         );
-      return { n: ours(w).length, late, done };
+      return {
+        n: ours(w).length,
+        late,
+        done,
+        q: quote(w, 'build', { plot: plots(w, 'cottage', 1)[0], kit: 'cottage' }),
+      };
     },
     [none, usual, many] = [0, undefined, 14].map(wait);
   ok('with the usual office nobody waits for a clerk', usual.late === 0 && usual.n === 10);
@@ -161,6 +166,13 @@ console.log('Clerks');
     'with a small one the later jobs wait, and none is refused',
     none.late > 5 && none.n === 10 && none.done > usual.done,
     `${none.late} of ${none.n}, all done in ${none.done} months and not in ${usual.done}`,
+  );
+  ok(
+    'and the quote says so, and how many it can look after',
+    /Works has as much in hand/.test(none.q.why) &&
+      none.q.office.most < usual.q.office.most &&
+      !/Works/.test(usual.q.why),
+    none.q.why,
   );
   ok('a large one is never slower', many.late === 0 && many.done <= usual.done);
 }
@@ -305,6 +317,19 @@ const pinched = able => {
     `${good.did.join(' ')}; ${good.left} left after ten years`,
   );
   ok('a poor one when it has happened', poor.broke > 0, `${poor.broke} months unpaid, ${poor.did.join(' ')}`);
+}
+{
+  const w = fresh({ able: 0.9, sets: { stopWork: 'run' } });
+  for (const plot of plots(w, 'terrace', 5)) act(w, 'build', { plot, kit: 'terrace' });
+  pay(w, US, 'outside', w.parties[US].cash - 2500, 'for a trial');
+  on(w, 10);
+  const soon = works(w).length;
+  on(w, 6);
+  ok(
+    'what the player has ordered is left alone for a year',
+    soon === 0 && works(w).length > 0,
+    `${works(w).length} after it`,
+  );
 }
 {
   const w = rich(fresh({ able: 0.9, sets: { road: 'run' } }));
