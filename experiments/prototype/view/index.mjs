@@ -13,7 +13,7 @@ const FADE = 450; // milliseconds in which one light takes over from another
 // It is a day of the eye, on a clock of its own: the calendar's days fly by far too fast for the sun to follow. It never touches the record. light, dark: seconds of play the sun is up and down, whatever the season. step: how many degrees the sun goes between two shadow maps, each of which fades into the next. lag: the same for a light that isn't on show. every: milliseconds from one picture to the next under a still camera, which glide into each other: see slowly() in stage.mjs.
 const ROUND = true, DAY = { light: 390, dark: 90, step: .6, lag: 4, every: 700 }, apartBy = deg => 1 - Math.cos(deg * D);
 // THE PICTURE IS KEPT WHILE THE CAMERA PANS, and only what comes into view or has changed is drawn. KEEP is the switch: ?keep=0 or ?keep=1 in the page's address goes before it, and open() may be told as well. How it works, and the numbers to tune, in keep.mjs; ?keep=band:9,areas:3 tries others.
-const KEEP = true;
+const KEEP = false; // until zooming and the shadows at the edge of a quick pan hold on the Windows laptop too
 const EASE = true; // the user's choice, by pictures: see adapt()
 const LATEST = 1000; // milliseconds a building may wait for its light. Then it is put in as it is, and the light follows
 export const TILT = [18, 64]; // degrees from straight down, least and most

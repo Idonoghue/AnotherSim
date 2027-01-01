@@ -2,3 +2,5 @@ out/
 saves/
 # Old proof pictures, kept on disk only
 view/spike/*.png
+# Prettier, which only tools/format.mjs needs
+tools/node_modules/

@@ -1,0 +1,8 @@
+# Text has plain line feeds everywhere, on Windows too, so that a file is the same to the last byte on every machine
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.webm binary
+*.gz binary
+*.ttf binary
+*.woff2 binary
