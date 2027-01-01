@@ -56,6 +56,7 @@ import { G as GAME } from '../core/game.mjs';
 import { within } from '../core/door.mjs';
 import { choose } from '../core/time.mjs';
 import { decideAll, opened } from './departments/index.mjs';
+import { manned, payroll } from './departments/staff-clerks.mjs';
 import { exp, log, pow } from '../core/sums.mjs';
 export { pay, flows, account, accounts, allMoney, lend, news, nameOf, owed, free };
 export * from './goods.mjs';
@@ -865,7 +866,9 @@ function turn(w, opts = {}) {
     });
   }
   const share = p => C[p].people / Math.max(1, sum(ids.map(q => C[q].people))),
-    B = E.budget;
+    B = E.budget,
+    clerks = payroll(w);
+  if (clerks != null) B.staff = clerks; // each of them is counted, and those who have gone are not in it
   for (const p of ids) {
     for (const [k, need] of [
       ['staff', B.staff * ((p === E.main ? 0.8 : 0) + 0.2 * share(p))],
@@ -873,7 +876,7 @@ function turn(w, opts = {}) {
       ['schools', B.schools * 0.85 * C[p].people],
       ['roads', B.roads * 0.8 * share(p)],
     ]) {
-      const bill = need * E.crew[k],
+      const bill = need * (k === 'staff' && clerks != null ? 1 : E.crew[k]),
         G = ((X.crew ??= {})[k] ??= [0, 0]);
       G[0] += bill;
       ask(adm, p, bill, E.wage, {
@@ -1111,7 +1114,7 @@ function turn(w, opts = {}) {
           if (o !== f.owner) f.m.upkeep += pay(w, me, o, (ha * landRent(w, f.way)) / 12, 'rent for land');
     }
   }
-  crewed(w, X);
+  crewed(w, X, all);
   const done = (E.done = r2(
     sum(Object.entries(E.crew).map(([k, c]) => c * (k === 'schools' ? B.schools * all : B[k]))) /
       Math.max(1, B.staff + B.water + B.roads + B.schools * all),
@@ -1350,8 +1353,9 @@ function collect(w, l) {
 const paidUp = E => 0.3 + 0.7 * E.crew.staff; // three in ten come to the office and pay without being called on
 // Clerks, water men, teachers and road men. Half of those who aren't paid are gone the next month, and half stay on in
 // hope; what the others did stops. New ones come slowly, slower to somebody known not to pay. E.crew is the part of
-// each at work, E.marks the months somebody went unpaid, us or a lender, and people remember those for five years
-function crewed(w, X) {
+// each at work, E.marks the months somebody went unpaid, us or a lender, and people remember those for five years.
+// Where there are departments the clerks are counted one by one: departments/staff-clerks.mjs
+function crewed(w, X, all) {
   const E = w.econ,
     t = w.t,
     WHAT = {
@@ -1366,7 +1370,8 @@ function crewed(w, X) {
       got = bill > 0.01 ? 1 - unpaid / bill : 1,
       short = got < 0.97;
     if (short) missed = true;
-    E.crew[k] = short ? E.crew[k] * (0.5 + 0.5 * got) : Math.min(1, E.crew[k] + 0.1 / (1 + 0.12 * E.marks.length));
+    if (k === 'staff' && w.departments) E.crew.staff = manned(w, { got, all });
+    else E.crew[k] = short ? E.crew[k] * (0.5 + 0.5 * got) : Math.min(1, E.crew[k] + 0.1 / (1 + 0.12 * E.marks.length));
     const told = (E.crewTold ??= {})[k];
     if (E.crew[k] < 0.4 && !told) {
       E.crewTold[k] = t || 1;
