@@ -35,6 +35,7 @@ export const EXCEPTIONS = [
       'page/cabinet/read.mjs > sim/departments/index.mjs',
       'page/cabinet/read.mjs > sim/departments/judge.mjs',
       'page/cabinet/read.mjs > sim/departments/finance-sight.mjs',
+      'page/cabinet/read.mjs > sim/acts.mjs',
       'page/cabinet/read.mjs > sim/departments/heads.mjs',
       'page/cabinet/read.mjs > sim/departments/staff-clerks.mjs',
       'page/cabinet/read.mjs > sim/departments/traits.mjs',

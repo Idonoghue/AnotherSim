@@ -118,6 +118,7 @@ export const TESTS = [
     ['page/test-build.mjs'],
     [...PAGE, 'page/desk.mjs!', 'page/build/', 'world/extend.mjs!', 'world/divide.mjs!', 'sim/acts.mjs!', 'view/'],
   ],
+  ['ground', 'card', 25, ['page/test-ground.mjs'], [...PAGE, 'page/cabinet/', 'page/camera.mjs!', 'page/desk.mjs!']],
   ['layers', 'card', 40, ['page/test-layers.mjs'], [...PAGE, 'page/layers/', 'page/camera.mjs!', 'page/map.mjs!']],
   ['play', 'card', 25, ['page/test-play.mjs'], [...PAGE, 'page/camera.mjs!', 'view/']],
   ['hard', 'card', 45, ['page/test-hard.mjs'], [...PAGE, 'view/']],

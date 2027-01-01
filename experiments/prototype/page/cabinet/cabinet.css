@@ -155,10 +155,6 @@ body:not(.paper) .choice.on {
 }
 
 /* ---- A minute ---- */
-.cab.proposal {
-  grid-template-columns: 34.5em 17em;
-  gap: 0 6px;
-}
 .paper #side .minute {
   position: relative;
   padding: 22px 34px 24px 56px;
@@ -167,126 +163,12 @@ body:not(.paper) .choice.on {
   --how: print;
   --dye: soot;
 }
-.proposal .from {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 0 26px 5px 0;
-  border-bottom: 2px solid #3a3022;
-  font-size: 1.02em;
-}
-.proposal .from span {
-  margin-left: auto;
-  font-style: italic;
-}
 .paper #side .minute h2 {
   margin: 13px 0 0;
   font: 700 1.72em/1.16 var(--type);
 }
-.cab .minute h2 span {
-  font-weight: 400;
-}
-.paper #side .minute .terms {
-  margin-top: 5px;
-}
-.cab .steps {
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-.cab .steps li {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 2px 0;
-  border-bottom: 1px dotted #8d7d5f;
-  counter-increment: step;
-}
-.cab .steps li small {
-  flex-basis: 100%;
-  font-style: italic;
-  --dye: faint;
-}
-.cab .steps li:has(small) {
-  flex-wrap: wrap;
-}
-.cab .steps li b {
-  margin-left: auto;
-}
-.paper #side .minute .says {
-  margin: 12px 0 0;
-  --pen: #2b3048;
-  --size: calc(19px * var(--k));
-  --how: pen;
-  --dye: blueblack;
-  --manner: clerk;
-  color: #2b3048;
-  line-height: 1.42;
-}
-.paper #side .minute .says.dawning {
-  --size: calc(22px * var(--k));
-  line-height: 1.24;
-}
-.paper #side .minute .says p + p {
-  margin-top: 2px;
-}
-.cab .minute .says i {
-  margin-right: 5px;
-  font: italic 16px/1 var(--type);
-  font-size: calc(16px * var(--k));
-  --how: print;
-  --dye: faint;
-}
-.paper #side .minute .says .sign {
-  margin: 0 12px 0 0;
-  text-align: right;
-  font-size: 1.12em;
-  line-height: 1.2;
-}
-.cab .purse {
-  margin: 9px 0 0;
-}
-.cab .purse p {
-  display: flex;
-  align-items: baseline;
-  gap: 0 18px;
-  font-size: 0.96em;
-}
-.cab .purse p > b {
-  margin-right: auto;
-}
-.cab .purse canvas {
-  display: block;
-  width: 100%;
-  height: 1.25em;
-  margin: 2px 0 0;
-}
-.cab .purse :is(.this, .bad) {
-  --dye: red;
-}
-.paper #side .minute .foot {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: end;
-  gap: 0 34px;
-  margin: 8px 0 0;
-}
-.cab .minute .dos {
-  display: flex;
-  gap: 0 30px;
-  margin-bottom: 19px;
-}
 .paper .minute .dos .do {
   margin-left: 24px;
-}
-.paper .minute .foot .signline {
-  height: 52px;
-}
-.cab .never {
-  margin: 9px 0 0;
-  padding: 7px 0 0;
-  border-top: 1px dotted #8d7d5f;
 }
 .cab .tickline {
   display: flex;
@@ -325,47 +207,10 @@ body:not(.paper) .choice.on {
 .cab :is(#none, .tickbox) svg path {
   stroke-width: 2.4;
 }
-.cab .never .qty {
-  margin-top: 6px;
-}
-.cab .never p {
-  --dye: faint;
-  font-size: 0.97em;
-}
 .cab .beside {
   display: grid;
   align-content: start;
   gap: 20px;
-}
-.paper #side .objection {
-  position: relative;
-  margin: 64px 0 0 -18px;
-  padding: 26px 22px 30px 24px;
-  z-index: 2;
-  --how: print;
-  --dye: soot;
-}
-.cab .objection .from {
-  padding-right: 0;
-  border-bottom-width: 1px;
-}
-.cab .objection .from span {
-  --dye: red;
-  font-weight: 700;
-  font-style: normal;
-}
-.paper #side .objection :is(.says, .sign) {
-  margin-top: 8px;
-  font:
-    1.2em/1.24 'Petit Formal',
-    cursive;
-  font-size: 1.04em;
-  --how: pen;
-  --dye: black;
-  --manner: firm;
-}
-.paper #side .objection .sign {
-  text-align: right;
 }
 .paper #side .tray {
   position: relative;
@@ -373,21 +218,11 @@ body:not(.paper) .choice.on {
   padding: 17px 16px 18px 18px;
   width: 13.4em;
 }
-.proposal:not(.opposed) .tray {
-  margin-top: 64px;
-}
 .cab .tray .do {
   margin-top: 6px !important;
 }
 .cab .imprint {
   z-index: 5;
-}
-
-.cab.proposal.long {
-  grid-template-columns: 40em 17em;
-}
-.paper #side .long .minute h2 {
-  font-size: 1.56em;
 }
 
 /* ---- In the pile at the left, and among the post ---- */
@@ -476,45 +311,9 @@ body:not(.paper) .choice.on {
   rotate: -4deg;
   pointer-events: none;
 }
-.cab .minute .wire {
-  left: 52px;
-  top: -11px;
-}
 .minuted .wire {
   right: 26px;
   top: -12px;
-}
-.cab .matters {
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.cab .matters li {
-  display: grid;
-  grid-template-columns: 27px auto 1fr auto;
-  align-items: baseline;
-  gap: 0 4px;
-  padding: 5px 0 6px;
-  border-bottom: 1px dotted #8d7d5f;
-}
-.cab .matters .link {
-  grid-column: 2;
-  justify-self: start;
-  font-weight: 700;
-  text-align: left;
-}
-.cab .matters .again {
-  grid-column: 3;
-  margin-left: 9px;
-}
-.cab .matters b {
-  grid-column: 4;
-}
-.cab .matters small {
-  grid-column: 2 / 4;
-  font-size: 0.96em;
-  line-height: 1.26;
-  --dye: faint;
 }
 .minuted .again,
 .cab .again,
@@ -526,11 +325,8 @@ body:not(.paper) .choice.on {
 .minuted .again {
   margin-left: 7px;
 }
-.paper #side .tray .before {
-  font-size: 0.94em;
-}
 
-/* ---- Somebody who could have a chair, beside the proposal, and who would like it ---- */
+/* ---- Who would like it that somebody gets a chair, and who wouldn't ---- */
 .paper #side .cab .head h2 {
   font: 700 calc(19px * var(--k))/calc(22px * var(--k)) var(--type);
 }
@@ -538,15 +334,6 @@ body:not(.paper) .choice.on {
   font: calc(15px * var(--k))/calc(19px * var(--k)) var(--type);
   --how: print;
   --dye: soot;
-}
-.cab .beside .head p:not(.facts) {
-  font:
-    calc(17px * var(--k))/calc(19px * var(--k)) 'Aurore 1',
-    'Belle Aurore',
-    cursive;
-  --how: pen;
-  --dye: blueblack;
-  --manner: clerk;
 }
 .cab .minds {
   margin: 0;
@@ -647,10 +434,6 @@ body:not(.paper) .choice.on {
 .cab.caller .rub {
   --how: pencil !important;
   --dye: office !important;
-}
-.purse .perhaps {
-  font-style: italic;
-  --dye: faint;
 }
 #side .ways {
   margin: 2px 0 6px;

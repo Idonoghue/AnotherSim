@@ -5,6 +5,8 @@
 // There is one turn for both, want.turn. Close to, the sheet lies the way the town was seen, and the town is entered
 // the way the sheet lies; as one draws back it is turned square to the desk, north up, because only so does the whole
 // of it fit the window.
+// Papers may lie on part of the window for as long as they are read: cover, [pixels from the left, from the foot]. What
+// fly() is sent to then comes to the middle of what they leave free, and the sheet is held within that.
 import { FURTHEST, NEAREST } from '../view/index.mjs';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)),
   ease = t => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -32,7 +34,8 @@ export class Camera {
       mode: 'map',
       flat: [5600, 4000],
       ppm: 0.1,
-      want: { ppm: 0.1, turn: 0, tilt: 0 },
+      want: { ppm: 0.1, turn: 0, tilt: 0, cover: [0, 0] },
+      cover: [0, 0],
       at: [0, 0],
       push: [0, 0],
       spin: -0.25,
@@ -136,8 +139,7 @@ export class Camera {
     this.glide = null;
     this.hands++;
     this.zoomed = true;
-    const [w, h] = this.size();
-    this.at = [px ?? w / 2, py ?? h / 2];
+    this.at = [px ?? this.free[0], py ?? this.free[1]];
     this.want.ppm = clamp(
       this.want.ppm * k,
       this.mode === 'map' ? this.fit() : LEAVE * 0.9,
@@ -218,6 +220,18 @@ export class Camera {
     );
   }
 
+  // The middle of what no paper lies on, in pixels of the window
+  get free() {
+    const [w, h] = this.size(),
+      [l, foot] = this.cover;
+    return [(w + l) / 2, (h - foot) / 2];
+  }
+  // From the spot in the middle of the window to the one in the middle of what is free, in metres
+  get aside() {
+    const [r, f] = this.axes,
+      [l, foot] = this.cover.map(v => v / 2 / this.ppm);
+    return [r[0] * l + f[0] * foot, r[1] * l + f[1] * foot];
+  }
   slide(dx, dy) {
     if (!dx && !dy) return;
     if (this.mode === 'map') {
@@ -231,24 +245,39 @@ export class Camera {
   }
   hold() {
     const [w, h] = this.size(),
+      [l, foot] = this.cover,
+      [ax, ay] = this.aside,
       b = this.hooks.bounds,
       [r] = this.axes,
       near = this.near(this.ppm),
-      U = w / 2 / this.ppm,
-      V = h / 2 / this.ppm,
+      U = (w - l) / 2 / this.ppm,
+      V = (h - foot) / 2 / this.ppm,
       u = (Math.abs(r[0]) * U + Math.abs(r[1]) * V) * (1 - near),
       v = (Math.abs(r[1]) * U + Math.abs(r[0]) * V) * (1 - near);
     /* close to, any spot of the sheet may lie in the middle, as in 3D */ const left = u - (b[2] - b[0]) / 2,
-      aside = clamp(BESIDE / this.ppm - left, 0, left);
+      aside = clamp((BESIDE - l) / this.ppm - left, 0, left);
     /* where there is room, the whole sheet lies clear of the slips on the left */ this.flat = [
-      u * 2 > b[2] - b[0] ? (b[0] + b[2]) / 2 - aside : clamp(this.flat[0], b[0] + u, b[2] - u),
-      v * 2 > b[3] - b[1] ? (b[1] + b[3]) / 2 : clamp(this.flat[1], b[1] + v, b[3] - v),
+      (u * 2 > b[2] - b[0] ? (b[0] + b[2]) / 2 - aside : clamp(this.flat[0] + ax, b[0] + u, b[2] - u)) - ax,
+      (v * 2 > b[3] - b[1] ? (b[1] + b[3]) / 2 : clamp(this.flat[1] + ay, b[1] + v, b[3] - v)) - ay,
     ];
   }
   spot() {
     if (this.mode === 'map') return { x: this.flat[0], y: this.flat[1], ppm: this.ppm };
     const l = this.view.look();
     return l;
+  }
+  // The spot in the middle of what is free
+  seen() {
+    if (this.mode === 'map') {
+      const [x, y] = this.toFlat(...this.free);
+      return { x, y, ppm: this.ppm };
+    }
+    const [l, foot] = this.cover;
+    if (!l && !foot) return this.view.look();
+    this.view.slide(-l / 2, foot / 2);
+    const s = this.view.look();
+    this.view.slide(l / 2, -foot / 2);
+    return s;
   }
   toFlat(px, py) {
     const [w, h] = this.size(),
@@ -267,7 +296,7 @@ export class Camera {
 
   // From the 3D picture the map begins as large and as turned as that was, with what lay under the hand still there,
   // and draws back from it.
-  toMap(x, y, ppm) {
+  toMap(x, y, ppm, cover = [0, 0]) {
     const c = this.mode === '3d' && this.view?.cam,
       l = c && this.view.look(),
       byHand = c && !this.glide && this.want.ppm < LEAVE && this.view.pick?.(...this.at);
@@ -275,8 +304,10 @@ export class Camera {
     this.push = [0, 0];
     this.glide = null;
     this.dirty = true;
+    this.want.cover = cover;
     ppm = clamp(ppm, this.fit(), CLOSEST);
     if (!c) {
+      this.cover = cover;
       this.flat = [x, y];
       this.ppm = this.want.ppm = ppm;
       this.spin = this.lie(ppm);
@@ -292,7 +323,7 @@ export class Camera {
       this.want.ppm = ppm;
     } else {
       this.hold();
-      this.fly({ x, y, ppm }, 1100);
+      this.fly({ x, y, ppm, cover }, 1100);
     }
   }
   toPlace(view, o = {}) {
@@ -320,9 +351,9 @@ export class Camera {
     this.glide = null;
     this.dirty = true;
   }
-  // Travel to a spot in what is being shown now.
-  fly({ x, y, ppm }, ms = 800) {
-    const a = this.spot(),
+  // Travel to a spot in what is being shown now. cover: what papers will lie on by then, if that changes
+  fly({ x, y, ppm, cover = this.want.cover }, ms = 800) {
+    const a = { ...this.seen(), cover: this.cover },
       far = Math.hypot(x - a.x, y - a.y) * a.ppm;
     ppm = ppm ?? a.ppm;
     if (this.mode === 'map') ppm = clamp(ppm, this.fit(), CLOSEST);
@@ -330,9 +361,10 @@ export class Camera {
     this.push = [0, 0];
     this.zoomed = false;
     this.want.ppm = ppm;
+    this.want.cover = cover;
     this.glide = {
       a,
-      b: { x, y, ppm },
+      b: { x, y, ppm, cover },
       t: 0,
       ms: matchMedia('(prefers-reduced-motion: reduce)').matches
         ? 1
@@ -351,12 +383,18 @@ export class Camera {
         x = g.a.x + (g.b.x - g.a.x) * t,
         y = g.a.y + (g.b.y - g.a.y) * t,
         ppm = Math.exp(Math.log(g.a.ppm) * (1 - t) + Math.log(g.b.ppm) * t - g.dip * Math.sin(Math.PI * t));
+      this.cover = g.a.cover.map((v, i) => v + (g.b.cover[i] - v) * t);
       if (this.mode === 'map') {
         this.ppm = Math.max(this.fit(), ppm);
         this.spin += (this.lie(this.ppm) - this.spin) * Math.min(1, k * 1.6);
-        this.flat = [x, y];
+        const [ax, ay] = this.aside;
+        this.flat = [x - ax, y - ay];
         this.hold();
-      } else this.view?.look({ x, y, ppm });
+      } else if (this.view) {
+        this.view.look({ x, y, ppm });
+        const [l, foot] = this.cover;
+        if (l || foot) this.view.slide(l / 2, -foot / 2);
+      }
       this.dirty = true;
       if (g.t >= 1) this.glide = null;
     }
@@ -386,6 +424,15 @@ export class Camera {
     if (!this.grab && (this.push[0] || this.push[1]))
       this.slide((this.push[0] * dt) / 1000, (this.push[1] * dt) / 1000);
     if (this.glide) return;
+    // A hand has stopped a journey on which papers came or went
+    if (this.cover.some((v, i) => v !== this.want.cover[i])) {
+      this.cover = this.cover.map((v, i) => {
+        const to = this.want.cover[i];
+        return Math.abs(to - v) < 1 ? to : v + (to - v) * k;
+      });
+      if (this.mode === 'map') this.hold();
+      this.dirty = true;
+    }
     if (this.mode === 'map') {
       const d = Math.log(this.want.ppm / this.ppm),
         zooms = Math.abs(d) > 0.0015,
