@@ -631,3 +631,111 @@ export function cut(P, o) {
   out.lots.forEach((l, i) => (l.id = i + 1));
   return out;
 }
+
+// What a lot looks like from its streets. poly: corners counter-clockwise. street[i]: edge i faces one. Returns runs of
+// frontage, each split into legs at real corners.
+export function read(poly, street) {
+  const n = poly.length,
+    /** @type {any[]} */
+    runs = [];
+  if (street.every(Boolean)) {
+    const c = poly.map((p, i) => {
+        const a = unit(sub(p, poly[(i + n - 1) % n])),
+          b = unit(sub(poly[(i + 1) % n], p));
+        return atan2(crs(a, b), dt(a, b));
+      }),
+      k = c.indexOf(Math.max(...c));
+    const pts = Array.from({ length: n + 1 }, (_, i) => poly[(k + i) % n]);
+    runs.push({ pts, all: true });
+  } else
+    for (let i = 0; i < n; i++)
+      if (street[i] && !street[(i + n - 1) % n]) {
+        const pts = [poly[i]];
+        let j = i;
+        while (street[j % n]) pts.push(poly[++j % n]);
+        runs.push({
+          pts,
+          inA: unit(sub(poly[(i + n - 1) % n], poly[i])),
+          inB: unit(sub(poly[(j + 1) % n], poly[j % n])),
+        });
+      }
+  for (const r of runs) {
+    // a corner is a turn of 35 degrees or more within 6 m; gentler bends are a curved street
+    const P0 = r.pts,
+      turn = P0.map((p, i) =>
+        i && i < P0.length - 1
+          ? atan2(crs(sub(p, P0[i - 1]), sub(P0[i + 1], p)), dt(sub(p, P0[i - 1]), sub(P0[i + 1], p)))
+          : 0,
+      );
+    r.legs = [];
+    let cur = [P0[0]],
+      i = 1;
+    while (i < P0.length) {
+      let j = i,
+        sum = turn[i],
+        l = 0;
+      while (j + 1 < P0.length - 1 && l + dist(P0[j], P0[j + 1]) < 6 && Math.abs(turn[j]) > 0.05) {
+        l += dist(P0[j], P0[j + 1]);
+        j++;
+        sum += turn[j];
+      }
+      if (i < P0.length - 1 && sum > 0.6) {
+        // cut or rounded corners are treated as one point where the two streets would meet
+        const A = sub(P0[i], P0[i - 1]),
+          B = sub(P0[Math.min(j + 1, P0.length - 1)], P0[j]),
+          m = j > i ? meet(P0[i], unit(A), P0[j], unit(B)) : null,
+          C = m && m[0] > -0.1 && m[0] < 9 ? m[2] : mixp(P0[i], P0[j], 0.5);
+        cur.push(C);
+        r.legs.push(cur);
+        cur = [C];
+        cur.cut = dist(P0[i], P0[j]);
+        r.legs.at(-1).next = cur.cut;
+        i = j + 1;
+      } else {
+        cur.push(P0[i]);
+        i++;
+      }
+    }
+    r.legs.push(cur);
+    r.long = r.pts.reduce((s, p, i) => (i ? s + dist(p, r.pts[i - 1]) : 0), 0);
+  }
+  return runs.sort((a, b) => b.long - a.long);
+}
+// The direction a plot faces: along its longest stretch of street, or its longest side if no street touches it. Also
+// where every stretch of street begins and ends.
+export function fronts(P, S) {
+  const n = P.length,
+    runs = [],
+    turn = i => {
+      const a = unit(sub(P[i], P[(i + n - 1) % n])),
+        b = unit(sub(P[(i + 1) % n], P[i]));
+      return Math.abs(atan2(crs(a, b), dt(a, b)));
+    },
+    any = S.some(Boolean),
+    from = S.findIndex((s, i) => s && (!S[(i + n - 1) % n] || turn(i) > 0.5));
+  if (any)
+    for (let k = 0, i = Math.max(0, from), run = null; k < n; k++, i = (i + 1) % n) {
+      if (!S[i]) {
+        run = null;
+        continue;
+      }
+      if (!run || turn(i) > 0.5) runs.push((run = [P[i]]));
+      run.push(P[(i + 1) % n]);
+    }
+  return runs
+    .map(pts => ({ pts, L: pts.reduce((s, p, i) => (i ? s + dist(p, pts[i - 1]) : 0), 0) }))
+    .sort((a, b) => b.L - a.L);
+}
+export function facing(P, S) {
+  const f = fronts(P, S)[0];
+  if (f && f.L > 4) {
+    const d = sub(f.pts.at(-1), f.pts[0]);
+    return atan2(d[1], d[0]);
+  }
+  let b = [0, 0];
+  P.forEach((p, i) => {
+    const d = sub(P[(i + 1) % P.length], p);
+    if (hypot(...d) > hypot(...b)) b = d;
+  });
+  return atan2(b[1], b[0]);
+}

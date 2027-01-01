@@ -1,6 +1,7 @@
 // What roads, streets and yards are laid with. The rows are those that the shader's tables are made of today (STREET in
 // buildings/shade.mjs), what each is for is from LAID in kits/land-ground.mjs, and the footways are from WALKS in
 // world/scape.mjs.
+import { pow } from '../../core/sums.mjs';
 import { STREET, RANK } from '../../../buildings/shade.mjs';
 import { LAID } from '../../kits/land-ground.mjs';
 const WALK = {
@@ -15,7 +16,7 @@ const WALK = {
   hex = c =>
     '#' +
     c
-      .map(v => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055))
+      .map(v => (v <= 0.0031308 ? v * 12.92 : 1.055 * pow(v, 1 / 2.4) - 0.055))
       .map(v =>
         Math.round(v * 255)
           .toString(16)

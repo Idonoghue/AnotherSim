@@ -7,7 +7,7 @@
 /** @type {Record<string, Record<string, any>>} */
 export const G = {
   ...{ goods: {}, land: {}, trades: {} },
-  ...{ kits: {}, signs: {}, surfaces: {}, jobs: {}, timelines: { history: {} } },
+  ...{ kits: {}, signs: {}, surfaces: {}, jobs: {}, timelines: {} },
 };
 export const enter = (kind, entries) => {
   if (!G[kind]) throw Error(`there is no registry ${kind}`);

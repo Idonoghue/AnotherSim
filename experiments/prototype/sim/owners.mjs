@@ -9,16 +9,18 @@
 // Money moves through pay(). Building is a site like any other: paid month by month, with real hands and real bricks.
 import * as R from '../record.mjs';
 import { clamp, sum, r2, unit, account, pay, news, nameOf, draw, free, lend, repayLoan } from './money.mjs';
-import { acre, allWorks, isLand, listed, offered, recipe, travels } from './goods.mjs';
+import { acre, allWorks, isLand, kitOf, listed, offered, recipe, travels } from './goods.mjs';
+import { G } from '../core/game.mjs';
+import { choose } from '../core/time.mjs';
+import { row } from '../core/looks.mjs';
 import { farms, farmName, changes, dry, poorest, turn } from './farms.mjs';
 import {
   bare,
-  HOUSE,
-  KIT,
+  costOf,
   houseCost,
   sizeOf,
   homesOn,
-  row,
+  toLet,
   back,
   plotPrice,
   site,
@@ -177,6 +179,7 @@ const usual = (w, g) => {
 }; // what a thing has usually fetched, as anybody could tell you
 
 // Plots anybody may build on: their own, or ours at the price we ask
+const TO_LET = 'to let';
 function plot(x, place, use, kits, n = 1) {
   const { w, id, E } = x,
     out = [];
@@ -193,13 +196,17 @@ function plot(x, place, use, kits, n = 1) {
       E.sites.some(s => s.plot === q.id)
     )
       continue;
-    for (const k of kits) {
-      const homes = HOUSE[k] ? homesOn(w, q, k) : 0;
-      if (homes || (k === 'barn' && homesOn(w, q, 'terrace'))) {
-        out.push({ q, k, homes, price: q.owner === id ? 0 : (q.price ?? plotPrice(w, q)) });
-        break;
-      }
-    }
+    const price = q.owner === id ? 0 : (q.price ?? plotPrice(w, q)),
+      room = k => homesOn(w, q, k) > 0;
+    // To let, what pays best of what is usual by now; else the first of these that fits
+    const k =
+      kits === TO_LET
+        ? choose(G, w, 'home', q.id, {
+            fits: k => toLet().includes(k) && room(k),
+            worth: k => back(w, place, k, homesOn(w, q, k), price),
+          })?.id
+        : kits.find(k => (k === 'barn' ? homesOn(w, q, 'terrace') : costOf(k) && room(k)));
+    if (k) out.push({ q, k, homes: costOf(k) ? homesOn(w, q, k) : 0, price });
   }
   return out;
 }
@@ -222,7 +229,7 @@ function raise(x, P, use, more) {
     use,
     ...row(w, P.q.id, P.k),
     ...sizeOf(P.k, P.homes || undefined),
-    pace: P.k === 'terrace' ? 8 : 6,
+    pace: G.kits[P.k].homes?.each ? 8 : 6,
     ...more,
   });
 }
@@ -536,7 +543,7 @@ function options(x) {
   }
   // In their people
   if (f && r.kind !== 'farm' && f.hands > 8 && tightHomes) {
-    const P = plot(x, x.place, ['home'], ['terrace', 'cottage'])[0];
+    const P = plot(x, x.place, ['home'], TO_LET)[0];
     if (P) {
       const cost = houseCost(w, x.place, P.k, P.homes) + P.price,
         ret = back(w, x.place, P.k, P.homes, P.price);
@@ -607,7 +614,7 @@ function options(x) {
     for (const p of [x.place, ...Object.keys(w.places).filter(q => q !== x.place)]) {
       const q = x.C[p];
       if (1 - q.lived / Math.max(1, q.homes) > 0.025 || E.at[p].work < 0.9) continue;
-      const P = plot(x, p, ['home'], ['terrace', 'cottage'])[0];
+      const P = plot(x, p, ['home'], TO_LET)[0];
       if (!P) continue;
       const cost = houseCost(w, p, P.k, P.homes) + P.price,
         ret = back(w, p, P.k, P.homes, P.price);
@@ -828,7 +835,7 @@ function options(x) {
           .slice(0, n)
           .map(
             b =>
-              houseCost(w, b.place, HOUSE[b.kit] ? b.kit : 'cottage', b.homes || undefined) *
+              houseCost(w, b.place, costOf(b.kit) ? b.kit : 'cottage', b.homes || undefined) *
               (b.state.ruin ? 0.2 : 0.08),
           ),
       );
@@ -840,7 +847,7 @@ function options(x) {
         text: `put ${few(n)} neglected houses right for ${P$(cost)}`,
         do: () => {
           for (const y of b.slice(0, n)) {
-            const h = sizeOf(HOUSE[y.kit] ? y.kit : 'cottage', y.homes || undefined),
+            const h = sizeOf(costOf(y.kit) ? y.kit : 'cottage', y.homes || undefined),
               k = y.state.ruin ? 0.2 : 0.08;
             site(w, {
               kind: 'mend',
@@ -901,7 +908,7 @@ function trade(x) {
   }
   if (!best) return null;
   const { way, p, s, r, size, hands, y } = best,
-    kit = KIT(way, hands),
+    kit = kitOf(way, hands),
     P = plot(x, p, ['works', 'home', 'shop'], [kit])[0];
   if (!P) return null;
   const plant = r.plant * size,
@@ -1237,7 +1244,7 @@ function shutWorks(w, C, D) {
         if (
           way === f.way ||
           been.has(r.out) ||
-          KIT(way) !== b.kit ||
+          kitOf(way) !== b.kit ||
           !offered(w, way, f.id) ||
           Object.keys(r.use).some(g => travels(g) === 'local')
         )

@@ -4,8 +4,8 @@
 // works are read from the record every month and never counted twice.
 // Money moves only through pay() in money.mjs. Nothing here looks at how the player is doing.
 import * as R from '../record.mjs';
-import { chosen, fits, homesIn, remember } from '../raise.mjs';
-import { holds } from './holds.mjs';
+import { fits, holds, homesIn } from '../core/room.mjs';
+import { chosen, remember, row } from '../core/looks.mjs';
 import { tillage, sideline } from './farms.mjs';
 import { fortunes, pinched, finish, yieldOf, startMoney, promised, temper } from './owners.mjs';
 import { settling } from './settling.mjs';
@@ -54,6 +54,7 @@ import { choose } from '../core/time.mjs';
 import { exp, log, pow } from '../core/sums.mjs';
 export { pay, flows, account, accounts, allMoney, lend, news, nameOf, owed, free };
 export * from './goods.mjs';
+export { row };
 
 export const WANT = 0.42; // of all people, how many want paid work
 export const KM = 6; // how far somebody walks to work, there and back every day
@@ -86,35 +87,13 @@ export const SPEND = {
 };
 // works already here in 1904 are older and need more hands a tonne than the census average; the pit's seam is thin
 const OLD = { 'linen mill': 11, foundry: 2.1, brewery: 0.45, coal: 0.14 };
-export const HOUSE = {
-  cottage: { work: 24, brick: 30, other: 25, homes: 1 },
-  villa: { work: 70, brick: 85, other: 110, homes: 1 },
-  terrace: { work: 84, brick: 105, other: 85, homes: 4 },
-  shop: { work: 34, brick: 40, other: 40, homes: 1 },
-  inn: { work: 60, brick: 75, other: 80, homes: 1 },
-  church: { work: 300, brick: 400, other: 300, homes: 0 },
-  school: { work: 220, brick: 280, other: 200, homes: 0 },
-}; // months of work, tonnes of brick, pounds of timber, slate and glass from Outside
-export const KIT = (way, hands = 99) =>
-  hands < 16 && isWorks(way) && !/kiln|cement|brick|bakery|brewery|foundry|furnace/.test(way)
-    ? 'barn'
-    : isLand(way)
-      ? 'farmyard'
-      : {
-          coal: 'pit',
-          brickworks: 'kiln',
-          'lime kiln': 'kiln',
-          'cement works': 'kiln',
-          brewery: 'brewery',
-          creamery: 'brewery',
-          'flour mill': 'brewery',
-          foundry: 'foundry',
-          'machine works': 'foundry',
-          cartwright: 'barn',
-          slaughterhouse: 'barn',
-          bakery: 'shop',
-        }[way] ||
-        (/mill|shed/.test(way) ? 'mill' : ['ore', 'clay', 'stone', 'sand', 'salt'].includes(way) ? 'pit' : 'foundry');
+// What a building costs to put up: { work, brick, other }, if people build it by itself. A works' follows from its
+// trade
+export const costOf = kit => GAME.kits[kit]?.cost;
+export const buildable = () => Object.keys(GAME.kits).filter(costOf);
+// Houses that somebody builds for others to live in. Which of them, the money says: a villa never pays as a cottage
+// does
+export const toLet = () => buildable().filter(k => GAME.kits[k].for === 'home' && GAME.kits[k].homes);
 const MONTHS = [
     'January',
     'February',
@@ -2160,15 +2139,12 @@ function moving(w, C, D) {
 }
 
 // What a building takes. A longer row takes more of everything.
-export const sizeOf = (kit, homes = HOUSE[kit].homes) => {
-  const h = HOUSE[kit],
-    k = h.homes ? homes / h.homes : 1;
-  return { homes, work: h.work * k, brick: h.brick * k, other: h.other * k };
-};
-// A row that joins another is built to match it
-export const row = (w, plot, kit) => {
-  const style = GAME.kits[kit]?.homes?.each && R.neighbour(w, plot, kit);
-  return style ? { style } : {};
+// Left out: what its card reckons with
+export const sizeOf = (kit, homes) => {
+  const h = costOf(kit),
+    usual = h.homes ?? homesIn(kit, GAME.kits[kit].size[0]),
+    k = usual ? (homes ?? usual) / usual : 1;
+  return { homes: homes ?? usual, work: h.work * k, brick: h.brick * k, other: h.other * k };
 };
 export const localPoly = (w, p) => p.poly.map(([x, y]) => [x - w.places[p.place].at[0], y - w.places[p.place].at[1]]);
 // The plots nobody has built on, in the record's order. The log has a line whenever that changes
@@ -2189,7 +2165,7 @@ const readied = new WeakSet();
 export function ready(w) {
   readied.add(w);
   remember(w);
-  for (const p of bare(w)) for (const k of ['terrace', 'cottage', 'villa', 'shop']) homesOn(w, p, k);
+  for (const p of bare(w)) for (const k of [...toLet(), 'shop']) homesOn(w, p, k);
 }
 const measured = new WeakMap(); // only a memory: never saved, and forgetting it changes nothing
 export function homesOn(w, p, kit) {
@@ -2197,12 +2173,9 @@ export function homesOn(w, p, kit) {
   if (!m) measured.set(p, (m = {}));
   if (m[kit] == null) {
     const poly = localPoly(w, p);
-    if (!holds(kit, poly, p.street)) m[kit] = 0;
-    else if (kit !== 'terrace' && HOUSE[kit]?.homes === 1) m[kit] = 1;
-    else {
-      const f = fits(kit, poly, p.street);
-      m[kit] = f ? homesIn(kit, f.W, f.D) || (HOUSE[kit]?.homes ? 1 : 0) : 0;
-    }
+    const each = GAME.kits[kit].homes;
+    if (!each || !holds(kit, poly, p.street)) m[kit] = 0;
+    else m[kit] = typeof each === 'number' ? each : homesIn(kit, fits(kit, poly, p.street).W);
   }
   return m[kit];
 } // how many homes this kit would hold on this plot; 0 if it doesn't fit
@@ -2300,8 +2273,7 @@ function landlords(w, C, D) {
     const going = E.sites.filter(s => s.place === p && s.payer === me).length,
       most = Math.max(1, Math.round(c.homes / 120)),
       over = E.bank + 0.3;
-    if (empty < 0.02 && full > 4.8 && a.work > 0.93)
-      build(p, 'home', ['terrace', 'cottage'], Math.min(most, 3) - going, over);
+    if (empty < 0.02 && full > 4.8 && a.work > 0.93) build(p, 'home', toLet(), Math.min(most, 3) - going, over);
     if (a.shopShort > 9 && going < most) build(p, 'shop', ['shop'], 1, over);
   }
   function build(p, use, kits, n, over) {
@@ -2323,7 +2295,7 @@ function landlords(w, C, D) {
         // what it would bring in the hundred. 0: it doesn't fit, or not even the largest would be worth its cost
         worth = k => {
           if (seen[k] != null) return seen[k];
-          if (back(w, p, k, k === 'terrace' ? 7 : 1, price) <= over) return (seen[k] = 0);
+          if (back(w, p, k, GAME.kits[k].homes.each ? 7 : 1, price) <= over) return (seen[k] = 0);
           const homes = homesOn(w, q, k);
           return (seen[k] = homes ? back(w, p, k, homes, price) : 0);
         },

@@ -3,7 +3,7 @@
 //   landOf(world) -> height(x, y)      whoever draws the country asks this instead of G.height: the baker round a
 //   place, the country's worker, and what stands there
 import * as G from './region.mjs';
-import { fits } from '../raise.mjs';
+import { fits } from '../core/room.mjs';
 import { lookOf } from '../record.mjs';
 import { farmPlan, TRODDEN } from '../kits/farm-plan.mjs';
 import { cos, sin } from '../core/sums.mjs';

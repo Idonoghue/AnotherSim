@@ -32,7 +32,9 @@ const { AGE } = await import('../sim/owners.mjs');
 const { due } = await import('../trade/offers.mjs');
 const { write, CAST } = await import('../trade/letters.mjs');
 const { load: region, OWNERS } = await import('../world/make.mjs');
-const { raise, fits, homesIn, PLAN } = await import('../raise.mjs');
+const { raise } = await import('../raise.mjs');
+const { fits, homesIn } = await import('../core/room.mjs');
+const { KIT } = await import('./packs/as-it-was.mjs');
 const { KITS, ADDED } = await import('../kits/index.mjs');
 const { answer, tally } = await import('../page/layers/index.mjs');
 const layerNow = (await import('../page/layers/homes.mjs')).default;
@@ -181,9 +183,9 @@ head('Goods, land, trades');
     );
   }
   const off = [];
-  for (const [id, t] of Object.entries(GAME.trades))
+  for (const id in GAME.trades)
     for (const hands of [4, 15, 16, 200])
-      if (S.KIT(id, hands) !== (hands < 16 ? (t.small ?? t.kit) : t.kit)) off.push(`${id} with ${hands} hands`);
+      if (S.kitOf(id, hands) !== KIT(id, hands)) off.push(`${id} with ${hands} hands`);
   ok('every trade names the kit that it gets', !off.length, off.join('; '));
   // With cider loaded the rules buy and sell apples, and without it they have never heard of them
   const undo = use(G),
@@ -206,28 +208,18 @@ curves({ head, ok, alike, raw });
 
 head('Kits: the card');
 {
-  const off = [];
-  for (const [id, c] of Object.entries(G.kits).filter(([id]) => ADDED[id])) {
-    const k = ADDED[id];
-    if (c.size[0] !== k.W || c.size[1] !== k.D) off.push(`${id}: size`);
-    if (!same(c.stretch ?? [0.75, 1.25], k.stretch ?? [0.75, 1.25])) off.push(`${id}: stretch`);
-    if (!!c.whole !== !!k.whole) off.push(`${id}: whole`);
-    for (let W = c.size[0] * 0.6; W < c.size[0] * 1.4; W += 0.5) {
-      const homes =
-        c.homes == null ? 0 : typeof c.homes === 'number' ? c.homes : Math.max(2, Math.round(W / c.homes.each));
-      if (homes !== homesIn(id, W, c.size[1])) off.push(`${id}: homes at ${W} m`);
-    }
-    const h = S.HOUSE[id];
-    if (h && !same(S.sizeOf(id), { homes: h.homes, ...c.cost })) off.push(`${id}: cost`);
-  }
+  const mine = Object.fromEntries(Object.entries(G.kits).filter(([id]) => !id.includes(':')));
   ok(
-    `${Object.keys(ADDED).length} kits say on their cards all that the rules ask the drawings today`,
-    !off.length,
-    off.slice(0, 4).join('; '),
+    `${Object.keys(mine).length} cards: the running game has what the pack says`,
+    JSON.stringify(mine) === JSON.stringify(GAME.kits),
   );
-  const plan = Object.keys(PLAN).filter(k => ADDED[k] && !same(PLAN[k], [ADDED[k].W, ADDED[k].D]));
-  if (plan.length)
-    console.log(`        beside it: PLAN in raise.mjs gives other sizes for ${plan.join(', ')}. A card ends that`);
+  // What the card says of homes, its drawing has to keep
+  const off = Object.entries(ADDED).flatMap(([id, k]) =>
+    [0.75, 0.9, 1, 1.2]
+      .filter(q => homesIn(id, k.W * q) !== Math.round(k.homes?.(k.W * q, k.D, {}) ?? 0))
+      .map(() => id),
+  );
+  ok('a card promises as many homes as its drawing has', !off.length, off.join(', '));
 }
 
 head('Kits: the drawing');

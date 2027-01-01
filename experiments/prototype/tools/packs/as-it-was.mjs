@@ -1,7 +1,8 @@
 // How the game chose until the core did it in one way (core/time.mjs): kept word for word, so that in-time.mjs can hold
 // the one against the other. Nothing else may use it.
 import { SIGNS } from '../../kits/signs.mjs';
-import { tradeOf } from '../../kits/homes-shop.mjs';
+import { KINDS } from '../../kits/homes-shop.mjs';
+import { G } from '../../core/game.mjs';
 import { rng } from '../../../buildings/core.mjs';
 export { pickStyle } from '../../../buildings/walkup.mjs'; // the works' way. The old pages still draw by it
 
@@ -24,7 +25,14 @@ export function pick(r, T, st, W) {
   return N.at(-1);
 }
 // The sign on a shop, an inn or a works: its number, or -1
-const kindOf = b => (b.kit === 'shop' ? tradeOf(b.seed) : b.kit);
+const tradeOf = seed => {
+    const r = rng(seed * 101 + 'shop'.length * 7);
+    r();
+    let t = r() * Object.values(KINDS).reduce((a, q) => a + q, 0);
+    for (const k in KINDS) if ((t -= KINDS[k]) <= 0) return k;
+    return 'general';
+  },
+  kindOf = b => (b.kit === 'shop' ? tradeOf(b.seed) : b.kit);
 export function signOf(w, b) {
   if (!SIGNS.some(q => q.kind === b.kit) && b.kit !== 'shop') return -1;
   const works = p => !!w.parties?.[p] && Object.values(w.firms || {}).some(f => f.owner === p && f.open),
@@ -54,3 +62,26 @@ export const SURFACE = {
   path: 'earth',
   'hard road': 'setts',
 };
+// The building of each trade
+const WORKS = way => !!G.trades[way] && !G.trades[way].digs,
+  LAND = way => !!G.land[way];
+export const KIT = (way, hands = 99) =>
+  hands < 16 && WORKS(way) && !/kiln|cement|brick|bakery|brewery|foundry|furnace/.test(way)
+    ? 'barn'
+    : LAND(way)
+      ? 'farmyard'
+      : {
+          coal: 'pit',
+          brickworks: 'kiln',
+          'lime kiln': 'kiln',
+          'cement works': 'kiln',
+          brewery: 'brewery',
+          creamery: 'brewery',
+          'flour mill': 'brewery',
+          foundry: 'foundry',
+          'machine works': 'foundry',
+          cartwright: 'barn',
+          slaughterhouse: 'barn',
+          bakery: 'shop',
+        }[way] ||
+        (/mill|shed/.test(way) ? 'mill' : ['ore', 'clay', 'stone', 'sand', 'salt'].includes(way) ? 'pit' : 'foundry');

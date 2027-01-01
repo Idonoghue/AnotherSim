@@ -285,7 +285,7 @@ export class Desk {
   model() {
     if (!this.way) return this.kit;
     const size = this.q?.args.way && this.q.args.size;
-    return sim.KIT(
+    return sim.kitOf(
       this.way,
       size
         ? size * sim.suited(this.w, this.way, this.w.plots[this.plot].place).work
@@ -423,7 +423,7 @@ export class Desk {
           plot,
           way: this.way,
           size: +(Math.round(usual / step) * step).toFixed(1),
-          seed: seedFor(w, plot, sim.KIT(this.way)),
+          seed: seedFor(w, plot, sim.kitOf(this.way)),
         },
         title: `${Cap(this.way)} in ${at}`,
         go: 'Build',
@@ -501,7 +501,8 @@ export class Desk {
     }
     return (
       o +
-      Object.keys(sim.HOUSE)
+      sim
+        .buildable()
         .map(
           k =>
             `<button class="pick ${this.kit === k ? 'on' : ''}" data-kit="${k}"><span>about ${pounds(sim.houseCost(w, place, k))}</span>${kitName(k)}<small>${WHAT[k] || ''}</small></button>`,

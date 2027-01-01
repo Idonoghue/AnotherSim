@@ -20,9 +20,13 @@ export interface Card extends Entry {
   is?: string[];
   /** Homes in it. Or one for so many metres of front, and no fewer than two. */
   homes?: number | { each: number };
-  /** Months of work, tonnes of brick, pounds of everything else. For a building of `size`; a longer row costs more of
-   *  each. Works leave it out: theirs follows from what the trade needs. */
-  cost?: { work: number; brick: number; other: number };
+  /** Months of work, tonnes of brick, pounds of everything else. For a building of `size`, or for a row of so many
+   *  `homes`; a longer row costs more of each. Works leave it out: theirs follows from what the trade needs. What has a
+   *  cost and homes is what people put up to let, if it is for homes. */
+  cost?: { work: number; brick: number; other: number; homes?: number };
+  /** What may be sold in it, and how often beside each other: a shop is one of these, by its seed. Its sign goes by
+   *  it. */
+  kinds?: { [kind: string]: number };
   /** Styles by name, each with its years. One is chosen when the building goes up and is written down with it; the
    *  drawing is told which. Left out: those of the kit it is `like`, or it always looks the same. If you give any, they
    *  take the place of all of them: name the borrowed ones that you want to keep ("bottle": {}). */

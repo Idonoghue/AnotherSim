@@ -2,7 +2,8 @@
 // one at a time.
 // in: { n, world: the slice raise() needs, id, p, down, floor, ground: { x0, y0, nx, ny, a } heights a metre apart in
 // the place's frame }   out: { n, m, stands, store, ladder }
-import { raise, fits } from '../raise.mjs';
+import { raise } from '../raise.mjs';
+import { fits } from '../core/room.mjs';
 import { half } from './building.mjs';
 import { slim, FAR, BLOCK } from '../view/work.mjs';
 import { marketPlan } from '../kits/market-plan.mjs';

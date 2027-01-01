@@ -20,9 +20,9 @@ import {
   unit,
   left,
   clip,
+  read,
 } from '../../buildings/parcels.mjs';
-import { read } from '../../buildings/lots.mjs';
-import { fits } from '../raise.mjs';
+import { fits } from '../core/room.mjs';
 import * as R from '../record.mjs';
 import * as G from './region.mjs';
 import { atan2, hypot, sin } from '../core/sums.mjs';

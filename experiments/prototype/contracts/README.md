@@ -22,7 +22,7 @@ Types, and nothing that runs. Start with `index.d.ts`; each file says at its hea
 
 ## The 170 exceptions in `tools/parts-exceptions.mjs`
 
-Read one by one, by what each really imports. **88 go with a contract, 82 don't.**
+Read one by one at the end of step 2, by what each really imports. **88 go with a contract, 82 don't.** Since then 147 are left of them: the 12 of the card have gone, the two lists of goods, and what the page asked of both.
 
 | Goes with | How many | Which |
 |---|---|---|

@@ -9,7 +9,7 @@ import * as R from '../record.mjs';
 import * as G from './region.mjs';
 import { rng } from '../../buildings/core.mjs';
 import { simplify, chaikin, resample } from '../../planning/geo.mjs';
-import { homesIn } from '../raise.mjs';
+import { homesIn } from '../core/room.mjs';
 import { overlaps } from './lay.mjs';
 import { farmPlan, sizeOf, sortFor, wallsFor } from '../kits/farm-plan.mjs';
 import {

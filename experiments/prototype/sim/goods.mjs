@@ -8,6 +8,7 @@
 //                        usual: hands, ... }
 //   acre(w, use)         what a hectare gives in a year: { tonnes, work }
 //   known(w, way)        could somebody begin with it today
+//   kitOf(way, hands)    the building it stands in
 //   travels(good)  isWorks(way)  isLand(way)  lies(way)   and lists of them: allGoods() allWorks() basket() ...
 import { G } from '../core/game.mjs';
 import { at, can, needs, stands, throwOf, yearOn } from '../core/time.mjs';
@@ -37,6 +38,7 @@ let kept = { of: [] };
 function registry() {
   const of = [G.goods, G.trades, G.land];
   if (of.every((T, i) => T === kept.of[i])) return kept;
+  if (!allGoods().length) throw Error('There is nothing to play with yet: import packs/base-1904/index.mjs first');
   const sold = allGoods().filter(g => G.goods[g].bought && g !== 'bread'),
     rises = g => curved('goods', G.goods[g]),
     // a trade moves with what it makes as well, for its buildings and machines are reckoned by that
@@ -125,6 +127,12 @@ function reckon(w, way) {
     value: fetches,
   };
 }
+
+// The building it stands in. Few hands do with something smaller
+export const kitOf = (way, hands = 99) => {
+  const { kit, small = kit } = G.trades[way];
+  return hands < 16 ? small : kit;
+};
 
 // ---- Who can begin what. A trade has its years like anything else, and what it needs has to be to hand
 export function known(w, way) {

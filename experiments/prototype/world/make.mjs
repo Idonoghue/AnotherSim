@@ -6,7 +6,8 @@
 // Marrable has three.
 import * as R from '../record.mjs';
 import * as G from './region.mjs';
-import { fits, homesIn, remember } from '../raise.mjs';
+import { fits, homesIn } from '../core/room.mjs';
+import { remember } from '../core/looks.mjs';
 import { FIRMS } from '../fake.mjs';
 import { railY } from '../kits/homes-station.mjs';
 import { rng } from '../../buildings/core.mjs';

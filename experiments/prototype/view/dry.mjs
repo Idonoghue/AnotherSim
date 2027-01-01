@@ -11,6 +11,7 @@
 // nobody waits for a clock. A look at the watch costs `look` ms (0.05 plays a quiet machine, 0.2 one that has a quarter
 // of its strength to spare), or work that is done a slice at a time would never see its
 // slice end; an answer of a worker costs WORK, and what `slow` adds.
+import '../packs/base-1904/index.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Worker as Thread, isMainThread, workerData, parentPort } from 'node:worker_threads';

@@ -3,10 +3,13 @@
 // today.
 import { enter } from '../../core/game.mjs';
 import goods from './goods.mjs';
+import jobs from './jobs.mjs';
+import kits from './kits.mjs';
 import land from './land.mjs';
+import signs from './signs.mjs';
+import surfaces from './surfaces.mjs';
+import timelines from './timelines.mjs';
 import trades from './trades.mjs';
-import '../../kits/cards.mjs';
 
-enter('goods', goods);
-enter('land', land);
-enter('trades', trades);
+for (const [kind, entries] of Object.entries({ goods, land, trades, kits, signs, surfaces, jobs, timelines }))
+  enter(kind, entries);

@@ -8,7 +8,8 @@ import { make, KITS, TABLES } from './kits.mjs';
 import * as P from './parts.mjs';
 import { srgb } from './shade.mjs';
 import { turret } from './walkup.mjs';
-import { sub, add, len, unit, dist, crs, dt, mixp, left, area, inPoly, toSeg, meet, mean } from './parcels.mjs';
+import { sub, add, len, unit, dist, crs, dt, mixp, left, area, inPoly, toSeg, meet, mean, read } from './parcels.mjs';
+export { read };
 import { atan2, cos, sin, tan } from '../prototype/core/sums.mjs';
 const holds = (p, q, tol = 0.2) => inPoly(p, q) || p.some((a, i) => toSeg(q, a, p[(i + 1) % p.length]) < tol),
   seg = (p, a, b, tol) => {
@@ -17,74 +18,6 @@ const holds = (p, q, tol = 0.2) => inPoly(p, q) || p.some((a, i) => toSeg(q, a, 
     return true;
   };
 
-// What a lot looks like from its streets. poly: corners counter-clockwise. street[i]: edge i faces one. Returns runs of
-// frontage, each split into legs at real corners.
-export function read(poly, street) {
-  const n = poly.length,
-    runs = [];
-  if (street.every(Boolean)) {
-    const c = poly.map((p, i) => {
-        const a = unit(sub(p, poly[(i + n - 1) % n])),
-          b = unit(sub(poly[(i + 1) % n], p));
-        return atan2(crs(a, b), dt(a, b));
-      }),
-      k = c.indexOf(Math.max(...c));
-    const pts = Array.from({ length: n + 1 }, (_, i) => poly[(k + i) % n]);
-    runs.push({ pts, all: true });
-  } else
-    for (let i = 0; i < n; i++)
-      if (street[i] && !street[(i + n - 1) % n]) {
-        const pts = [poly[i]];
-        let j = i;
-        while (street[j % n]) pts.push(poly[++j % n]);
-        runs.push({
-          pts,
-          inA: unit(sub(poly[(i + n - 1) % n], poly[i])),
-          inB: unit(sub(poly[(j + 1) % n], poly[j % n])),
-        });
-      }
-  for (const r of runs) {
-    // a corner is a turn of 35 degrees or more within 6 m; gentler bends are a curved street
-    const P0 = r.pts,
-      turn = P0.map((p, i) =>
-        i && i < P0.length - 1
-          ? atan2(crs(sub(p, P0[i - 1]), sub(P0[i + 1], p)), dt(sub(p, P0[i - 1]), sub(P0[i + 1], p)))
-          : 0,
-      );
-    r.legs = [];
-    let cur = [P0[0]],
-      i = 1;
-    while (i < P0.length) {
-      let j = i,
-        sum = turn[i],
-        l = 0;
-      while (j + 1 < P0.length - 1 && l + dist(P0[j], P0[j + 1]) < 6 && Math.abs(turn[j]) > 0.05) {
-        l += dist(P0[j], P0[j + 1]);
-        j++;
-        sum += turn[j];
-      }
-      if (i < P0.length - 1 && sum > 0.6) {
-        // cut or rounded corners are treated as one point where the two streets would meet
-        const A = sub(P0[i], P0[i - 1]),
-          B = sub(P0[Math.min(j + 1, P0.length - 1)], P0[j]),
-          m = j > i ? meet(P0[i], unit(A), P0[j], unit(B)) : null,
-          C = m && m[0] > -0.1 && m[0] < 9 ? m[2] : mixp(P0[i], P0[j], 0.5);
-        cur.push(C);
-        r.legs.push(cur);
-        cur = [C];
-        cur.cut = dist(P0[i], P0[j]);
-        r.legs.at(-1).next = cur.cut;
-        i = j + 1;
-      } else {
-        cur.push(P0[i]);
-        i++;
-      }
-    }
-    r.legs.push(cur);
-    r.long = r.pts.reduce((s, p, i) => (i ? s + dist(p, r.pts[i - 1]) : 0), 0);
-  }
-  return runs.sort((a, b) => b.long - a.long);
-}
 const lenOf = l => l.reduce((s, p, i) => (i ? s + dist(p, l[i - 1]) : 0), 0);
 const trimTo = (l, L) => {
   const o = [l[0]];

@@ -7,7 +7,7 @@
 import { raw } from './economy.mjs';
 import { events, likely } from '../../core/events.mjs';
 import * as T from '../../core/time.mjs';
-import { tradeOf } from '../../kits/homes-shop.mjs';
+import { kindOf } from '../../core/looks.mjs';
 import { door } from './door.mjs';
 
 const copy = x => JSON.parse(JSON.stringify(x));
@@ -81,7 +81,7 @@ export function run(G, { from = 1890, to = 1960, seed = 1, cut, fork } = {}) {
     for (const part in G.jobs)
       if (G.jobs[part].part && part !== 'sign' && Object.keys(filled[part]).length)
         add(`${b.id} ${part}`, part, { look: 'as the kit draws it' });
-    if (b.kit === 'shop') add(`${b.id} sign`, 'sign', { kind: tradeOf(b.seed) });
+    if (b.kit === 'shop') add(`${b.id} sign`, 'sign', { kind: kindOf(b) });
   }
   for (let i = 0; i < 20; i++) add(`lamp ${i}`, 'lamp', { look: 'gas' });
   for (const job of ['letter', 'agreement', 'editor', 'clerk']) add(job, job);

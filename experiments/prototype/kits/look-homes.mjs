@@ -25,7 +25,7 @@ import { srgb } from '../../buildings/shade.mjs';
 import { turn } from '../../buildings/lots.mjs';
 import { ADDED } from './index.mjs';
 import { ADD } from './homes.mjs';
-import { step } from './years.mjs';
+import { step } from '../sim/settling.mjs';
 import { packMesh } from '../../buildings/gpu-worker.mjs';
 // Raising a model proves little: it must also pack for the graphics card, with every number a number.
 const packed = s => {

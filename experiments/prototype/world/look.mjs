@@ -145,7 +145,7 @@ const KIT = {
 if (process.argv[2] === 'place') {
   const [, , , id, out = path.join(OUT, `plan-${id}.png`), ppm = 2, seed = 1] = process.argv,
     { load } = await import('./make.mjs'),
-    { fits } = await import('../raise.mjs'),
+    { fits } = await import('../core/room.mjs'),
     w = await load(+seed),
     P = w.places[id],
     k = +ppm,

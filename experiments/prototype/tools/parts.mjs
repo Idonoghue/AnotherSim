@@ -72,7 +72,10 @@ const PARTS = {
   ui: ['page/', 'trade/panel.mjs', 'trade/offer-panel.mjs', 'trade/web-panel.mjs'],
   pack: [
     'kits/',
-    ...['index', 'goods', 'land', 'trades'].map(f => `packs/base-1904/${f}.mjs`), // what the game plays with already
+    // what the game plays with already
+    ...['index', 'goods', 'land', 'trades', 'kits', 'signs', 'surfaces', 'jobs', 'timelines'].map(
+      f => `packs/base-1904/${f}.mjs`,
+    ),
     'world/region.mjs',
     'world/roads.mjs',
     'world/sites.mjs',
@@ -165,6 +168,26 @@ if (path.resolve(process.argv[1] || '') === import.meta.filename) {
   for (const [a, b] of pairs)
     if (partOf(a) === 'mod' && partOf(b) === 'mod' && folder(a) !== folder(b))
       bad.push(`${a} imports another mod: ${b}`);
+  // Whoever starts the rules or asks for the room of a kit has to have a pack loaded, or there is nothing to play with.
+  // The page's own entrance is page/index.html, and its workers that draw paper ask for nothing
+  {
+    const next = Map.groupBy ? Map.groupBy(pairs, p => p[0]) : new Map(),
+      asked = new Set(pairs.map(p => p[1])),
+      PAPER = ['page/paper/worker.mjs', 'page/paper/survey-work.mjs'];
+    for (const f of files) {
+      if (asked.has(f) || partOf(f) === 'trial' || PAPER.includes(f)) continue;
+      const seen = new Set(),
+        queue = [f];
+      while (queue.length) {
+        const x = queue.pop();
+        if (seen.has(x)) continue;
+        seen.add(x);
+        queue.push(...(next.get(x) ?? []).map(p => p[1]));
+      }
+      if (seen.has('core/game.mjs') && !seen.has('packs/base-1904/index.mjs') && f !== 'page/main.mjs')
+        bad.push(`${f} plays without a pack: it has to import packs/base-1904/index.mjs, or something that does`);
+    }
+  }
   const now = new Set(breaks.map(p => p.join(' > ')));
   for (const p of listed.keys())
     if (!now.has(p)) bad.push(`${p}: this exception isn't needed any more. Take it out of tools/parts-exceptions.mjs`);

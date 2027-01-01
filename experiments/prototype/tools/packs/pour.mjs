@@ -1,5 +1,6 @@
 // For tools/packs-check.mjs: the real economy played with a mod. Goods, trades and uses of land are read from the
-// registries by the rules themselves; kits, voices and what an owner brings are still poured into the lists of today.
+// registries by the rules themselves, and the cards of kits; drawings, voices and what an owner brings are still poured
+// into the lists of today.
 // In step 3 that goes too, and this file with it.
 //   pour(game, [mods]) -> undo()
 //   pour.settle(game, world, owner)     what the core will do for an owner on the first day
@@ -7,12 +8,10 @@
 //   castOf(voice, id)                   a voice as trade/letters.mjs wants it
 import * as R from '../../record.mjs';
 import { use } from '../../core/game.mjs';
-import { HOUSE } from '../../sim/index.mjs';
 import { KITS, ADDED, TABLES } from '../../kits/index.mjs';
-import { LAST } from '../../kits/years.mjs';
 import { CAST } from '../../trade/letters.mjs';
 import { extend } from '../../world/extend.mjs';
-import { fits } from '../../raise.mjs';
+import { fits } from '../../core/room.mjs';
 import { fill, holes } from '../../core/words.mjs';
 import { pick } from '../../core/time.mjs';
 import { acre, recipe } from '../../sim/goods.mjs';
@@ -93,9 +92,8 @@ export function pour(G, mods) {
   for (const [id, c] of ours(G.kits)) {
     const draw = dressed(G, id);
     put(KITS, id, [draw, ...c.size]);
-    put(ADDED, id, { make: draw, W: c.size[0], D: c.size[1], stretch: c.stretch, uses: [c.for ?? 'works'] });
+    put(ADDED, id, { make: draw });
     put(TABLES, id, {});
-    put(LAST, id, c.settles ?? 0);
   }
   for (const [id, v] of ours(G.words.voices)) put(CAST, id, castOf(v, id));
   // And what the mods have changed in the base game's own entries
@@ -105,9 +103,6 @@ export function pour(G, mods) {
   const of = kind => touched.filter(([k]) => k === kind).map(([, id]) => id);
   for (const id of of('kits')) {
     const c = G.kits[id];
-    if (HOUSE[id] && c.cost) put(HOUSE, id, { ...HOUSE[id], ...c.cost });
-    if (ADDED[id])
-      put(ADDED, id, { ...ADDED[id], W: c.size[0], D: c.size[1], stretch: c.stretch ?? ADDED[id].stretch });
     if (KITS[id]) put(KITS, id, [KITS[id][0], ...c.size]);
     if (KITS[id] && Object.values(c.styles).some(q => q.numbers || q.like)) put(KITS, id, [dressed(G, id), ...c.size]);
   }

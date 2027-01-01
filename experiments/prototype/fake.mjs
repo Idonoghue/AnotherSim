@@ -1,6 +1,7 @@
 // A stand-in region on a plain grid, in the right shape, until world/make.mjs is ready. Good for testing sim, trade,
 // page and view without waiting.
 import * as R from './record.mjs';
+import './packs/base-1904/index.mjs'; // whoever makes a region has the goods, trades and kits it is made of
 export const PLACES = [
   ['marrable', 'Marrable', [5220, 4050], 640],
   ['holm', 'Holm Weir', [1520, 6700], 215],

@@ -9,12 +9,12 @@ import { load } from '../world/make.mjs';
 import { start, month, allMoney, accounts, account, census, lit, plotPrice, flows } from './index.mjs';
 import * as A from './acts.mjs';
 import { bare, homesOn, localPoly } from './index.mjs';
-import { holds } from './holds.mjs';
 import { farms } from './farms.mjs';
 import { temper } from './owners.mjs';
 import * as T from '../trade/books.mjs';
 import { flows as web } from '../trade/web.mjs';
-import { fits, raise } from '../raise.mjs';
+import { raise } from '../raise.mjs';
+import { fits, holds } from '../core/room.mjs';
 const args = process.argv.slice(2),
   seed = +(args[0] || 1),
   base = JSON.stringify(args.includes('fake') ? fake(seed) : await load(seed)),
@@ -275,7 +275,7 @@ const run = (w, from, to, act = true, each) => {
   const T = Object.keys(O).map(id => temper(w, id).bent);
   ok('people differ', new Set(T).size > 2, [...new Set(T)].join(', '));
 }
-// 3d. The quick measuring of plots against raise.mjs's own
+// 3d. The quick measuring of plots against the thorough one
 {
   const w = fresh();
   let n = 0,

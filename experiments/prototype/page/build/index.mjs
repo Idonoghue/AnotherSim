@@ -6,7 +6,8 @@
 // It never writes to the record. desk.mjs asks it for terms and prices, and main.mjs calls draw() once a time the lines
 // over the picture are drawn.
 import { askOf, remember } from '../../sim/acts.mjs';
-import { row, KIT } from '../../sim/index.mjs';
+import { G } from '../../core/game.mjs';
+import { row } from '../../core/looks.mjs';
 import { esc, pounds, count, middle, kitName, owner, when, US } from '../words.mjs';
 import { acres } from '../units.mjs';
 import { plotLines, street, pegs, fence, field, taken, here } from './pencil.mjs';
@@ -239,7 +240,9 @@ export class Proposals {
     return {
       kit,
       seed:
-        desk.q?.args.plot === plot ? desk.q.args.seed : seedFor(w, own?.plot || plot, desk.way ? KIT(desk.way) : kit),
+        desk.q?.args.plot === plot
+          ? desk.q.args.seed
+          : seedFor(w, own?.plot || plot, desk.way ? G.trades[desk.way].kit : kit),
       homes: f.homes,
       use: desk.way ? 'works' : { shop: 'shop', inn: 'inn', church: 'civic', school: 'civic' }[kit] || 'home',
       ...row(own ? { ...w, plots: { ...w.plots, [plot]: own.plot } } : w, plot, kit),

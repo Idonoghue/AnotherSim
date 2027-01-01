@@ -55,7 +55,6 @@ export const EXCEPTIONS = [
     why: 'The page does things in the world by calling the rules itself: it runs the month, starts a region, builds, borrows. Goes when it sends commands through core.',
     of: [
       'page/build/index.mjs > sim/acts.mjs',
-      'page/build/index.mjs > sim/index.mjs',
       'page/desk.mjs > sim/index.mjs',
       'page/desk.mjs > trade/goods.mjs',
       'page/main.mjs > sim/index.mjs',
@@ -117,16 +116,8 @@ export const EXCEPTIONS = [
     ],
   },
   {
-    why: 'The rules ask the drawing code how large a house is, whether it fits, and when it is worn out. Goes when each kit has a card.',
-    of: [
-      'sim/acts.mjs > raise.mjs',
-      'sim/holds.mjs > raise.mjs',
-      'sim/holds.mjs > kits/index.mjs',
-      'sim/holds.mjs > ../buildings/lots.mjs',
-      'sim/index.mjs > raise.mjs',
-      'sim/market.mjs > kits/market-plan.mjs',
-      'sim/settling.mjs > kits/years.mjs',
-    ],
+    why: 'The rules let the pitches of a market that its drawing lays out. Goes when a plan that both need is a third part of a kit, between card and drawing.',
+    of: ['sim/market.mjs > kits/market-plan.mjs'],
   },
   {
     why: 'There is one region, and its ground is a file of code which everybody asks. Goes when a region is data in the world.',
@@ -151,17 +142,7 @@ export const EXCEPTIONS = [
       'world/things.mjs > world/region.mjs',
     ],
   },
-  {
-    why: 'Laying out a place needs to know how large the buildings are. Goes when each kit has a card.',
-    of: [
-      'world/extend.mjs > raise.mjs',
-      'world/land.mjs > raise.mjs',
-      'world/lay.mjs > ../buildings/lots.mjs',
-      'world/lay.mjs > raise.mjs',
-      'world/level.mjs > raise.mjs',
-      'world/make.mjs > raise.mjs',
-    ],
-  },
+  { why: 'Laying out a place needs to know how large the buildings are. Goes when each kit has a card.', of: [] },
   {
     why: "Laying out a place knows single kits by name, how a farmyard is set out, where the hall stands, which firms there are. Goes when the kits' cards and the start of a region say so.",
     of: [
@@ -185,7 +166,6 @@ export const EXCEPTIONS = [
     why: "raise() knows every kit, and dresses it with signs, panes, weather and the market's plan. Goes when kits are registered.",
     of: [
       'raise.mjs > kits/index.mjs',
-      'raise.mjs > kits/market-plan.mjs',
       'raise.mjs > kits/weather.mjs',
       'raise.mjs > kits/panes.mjs',
       'raise.mjs > kits/blank.mjs',

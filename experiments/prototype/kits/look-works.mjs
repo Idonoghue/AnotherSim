@@ -12,7 +12,7 @@ import { camera, fit, bounds, render, buildBVH } from '../../buildings/trace.mjs
 import { resolve, LIGHT, png, sheet } from '../../buildings/image.mjs';
 import { KITS, ADDED } from './index.mjs';
 import { weir } from './works-weir.mjs';
-import { step } from './years.mjs';
+import { step } from '../sim/settling.mjs';
 import { packMesh } from '../../buildings/gpu-worker.mjs';
 const [, , what = 'check', which = '', ...rest] = process.argv,
   OUT = path.join(import.meta.dirname, '..', 'out'),

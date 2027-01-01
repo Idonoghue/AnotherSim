@@ -18,6 +18,8 @@ import {
   crs,
   mean,
   area as areaOf,
+  facing,
+  fronts,
 } from '../../buildings/parcels.mjs';
 import { boxOf, grid, fill, far, pieces, thin } from '../world/shape.mjs';
 import { walker, hills, parted, even, nearestOn, corners } from './market-ways.mjs';
@@ -86,43 +88,6 @@ const clash = (A, B, gap) => {
     }
   return true;
 }; // two rectangles, counter-clockwise
-
-// The direction a plot faces: along its longest stretch of street, or its longest side if no street touches it. Also
-// where every stretch of street begins and ends.
-export function fronts(P, S) {
-  const n = P.length,
-    runs = [],
-    turn = i => {
-      const a = unit(sub(P[i], P[(i + n - 1) % n])),
-        b = unit(sub(P[(i + 1) % n], P[i]));
-      return Math.abs(atan2(crs(a, b), dt(a, b)));
-    },
-    any = S.some(Boolean),
-    from = S.findIndex((s, i) => s && (!S[(i + n - 1) % n] || turn(i) > 0.5));
-  if (any)
-    for (let k = 0, i = Math.max(0, from), run = null; k < n; k++, i = (i + 1) % n) {
-      if (!S[i]) {
-        run = null;
-        continue;
-      }
-      if (!run || turn(i) > 0.5) runs.push((run = [P[i]]));
-      run.push(P[(i + 1) % n]);
-    }
-  return runs.map(pts => ({ pts, L: lengthOf(pts) })).sort((a, b) => b.L - a.L);
-}
-export function facing(P, S) {
-  const f = fronts(P, S)[0];
-  if (f && f.L > 4) {
-    const d = sub(f.pts.at(-1), f.pts[0]);
-    return atan2(d[1], d[0]);
-  }
-  let b = [0, 0];
-  P.forEach((p, i) => {
-    const d = sub(P[(i + 1) % P.length], p);
-    if (hypot(...d) > hypot(...b)) b = d;
-  });
-  return atan2(b[1], b[0]);
-}
 
 // The line one side of the ground keeps to, ignoring whatever juts in or falls away: the best of the outline's own
 // edges, then bent a little where the points near it bend. pts: [s, t], a metre apart; edges: [[s, t], [s, t]]. -> f(s)
