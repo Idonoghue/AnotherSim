@@ -335,6 +335,15 @@ export interface Loan {
   since: number;
   late: number;
   court?: boolean;
+  /** Repayments that were missed, and fall due next time. */
+  back?: number;
+  /** A part of an issue of bonds, which several lenders may have taken up together: nothing is paid back (`each` is 0)
+   *  until the month `due`, and then all of it. `whole`: what the issue came to. */
+  bond?: Id;
+  due?: number;
+  whole?: number;
+  /** When its terms were last settled anew. */
+  talked?: number;
 }
 /** Building work under way. They stand in the order in which they were agreed on, and builders take them in turn. */
 export interface Site {
