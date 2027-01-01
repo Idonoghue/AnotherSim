@@ -21,12 +21,14 @@ const US = 'administration';
 export function books(w) {
   const E = w.econ,
     H = E.history.slice(-6),
-    mine = E.loans.filter(l => l.to === US);
+    mine = E.loans.filter(l => l.to === US),
+    interest = sum(mine.map(l => (l.left * l.rate) / 1200));
   return {
     cash: w.parties[US].cash,
     income: E.income,
-    outgo: H.length ? sum(H.map(h => h.gave)) / H.length : 0,
-    service: sum(mine.map(l => l.each + (l.left * l.rate) / 1200)),
+    // What the history calls `gave` has the interest in it, and not what was paid back
+    outgo: H.length ? Math.max(0, sum(H.map(h => h.gave)) / H.length - interest) : 0,
+    service: sum(mine.map(l => l.each)) + interest,
     owed: sum(mine.map(l => l.left)),
     left: sum(
       E.sites
