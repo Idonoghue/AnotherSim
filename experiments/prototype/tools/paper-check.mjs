@@ -136,9 +136,17 @@ const LOOK = {
   },
   'rates-up': (m, w) => m.now !== shillings(w.econ.rates) && `the rate is ${shillings(w.econ.rates)}`,
   'rates-down': (m, w) => m.now !== shillings(w.econ.rates) && `the rate is ${shillings(w.econ.rates)}`,
-  relief: (m, w) =>
-    !w.econ.relief.some(r => w.places[r.place].name === m.place && Math.round(r.hands) === n(m.n)) &&
-    'nobody is paid for that',
+  relief: (m, w) => {
+    const p = at(w, m.place),
+      r = w.econ.relief.find(r => r.place === p && Math.round(r.hands) === n(m.n));
+    return (
+      (!r && 'nobody is paid for that') ||
+      (m.idle &&
+        w.departments.done.some(d => d.act === 'relief' && d.t === w.t && !d.signed && d.args.place === p) &&
+        n(m.idle) > w.econ.at[p].idle - n(m.n) + 3 &&
+        'fewer are without work now')
+    );
+  },
   'full-houses': (m, w) =>
     people(w).some(b => b.place === at(w, m.place) && b.homes && !b.people) && 'a house is empty',
   'empty-houses': (m, w) => {

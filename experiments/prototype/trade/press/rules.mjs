@@ -445,7 +445,8 @@ const RULES = [
         w: Math.min(50, 29 + m[1] / 5),
         n: c.n(+m[1]),
         for: c.relief(e.place),
-        idle: c.idle(e.place),
+        // An office decides when the month is over, and those who were counted as idle in it are at work now
+        idle: c.idle(e.place, e.t === c.t ? +m[1] : 0),
       },
       mood: 0.12,
     }),

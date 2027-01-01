@@ -203,7 +203,8 @@ function known(w, P, L) {
       return n ? { hands: spell(n), one: n === 1, small: n < 8, many: n > 19 } : {};
     },
     only: f => !Object.values(w.firms).some(q => q.open && q.place === f.place && !isLand(q.way)),
-    idle: p => ((n = Math.round(E.at[p]?.idle || 0)) => (n > 14 ? spell(c.fives(n)) : ''))(),
+    // As the month was worked. found: for how many something has been found since
+    idle: (p, found = 0) => ((n = Math.round(E.at[p]?.idle || 0) - found) => (n > 14 ? spell(c.fives(n)) : ''))(),
     shutFor: f => (f.closed != null && w.t - f.closed > 1 ? span(w.t - f.closed) : ''),
     lost(f) {
       const X = L.filter(x => x.firm === f.id)
