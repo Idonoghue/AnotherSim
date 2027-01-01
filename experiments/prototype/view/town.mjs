@@ -2013,7 +2013,7 @@ class Country {
       else if (this.coming) (this.coming.later ||= []).push(d.meshes);
       else this.stand(d.meshes);
     };
-    const { places, fields, streets, roads, buildings, plots, t, log } = this.world,
+    const { places, fields, streets, roads, buildings, plots, t, starts, log } = this.world,
       known = line.knows;
     if (job.ids) line.knows = [w, this.world, t, log.length];
     const same = job.ids && known && known.every((v, i) => v === line.knows[i]);
@@ -2024,7 +2024,7 @@ class Country {
             many: job.many,
             meanwhile: job.meanwhile,
             ids: job.ids.filter(id => buildings[id] && buildings[id].gone == null),
-            world: same ? null : { t, places, plots, buildings },
+            world: same ? null : { t, starts, places, plots, buildings },
           }
         : {
             roadsOnly: job.roadsOnly,

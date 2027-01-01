@@ -100,12 +100,15 @@ export class Proposals {
       w = this.w;
     if (this.known !== at) {
       this.known = at;
-      const { seed, t, next, places, plots, buildings, streets, fields, things, firms, roads, parties } = w;
+      const { seed, t, starts, time, next, places, plots, buildings, streets, fields, things, firms, roads, parties } =
+        w;
       this.staff.postMessage({
         job: 'world',
         world: {
           seed,
           t,
+          starts,
+          time,
           next,
           places,
           plots,
