@@ -46,6 +46,7 @@ export const TESTS = [
   ['older', 'sums', 5, ['sim/older-check.mjs'], ['sim/older.json.br']],
   ['departments', 'sums', 15, ['sim/departments/check.mjs'], []],
   ['finance', 'sums', 15, ['sim/departments/finance-check.mjs'], []],
+  ['staff', 'sums', 60, ['sim/departments/staff-check.mjs'], []],
   ['trade', 'sums', 12, ['trade/check.mjs'], []],
   ['join', 'sums', 5, ['life/check-join.mjs'], []],
   ['flat', 'sums', 12, ['kits/flat-check.mjs'], []],
