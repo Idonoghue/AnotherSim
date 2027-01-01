@@ -32,6 +32,7 @@ export const TESTS = [
   ['alike', 'sums', 1, ['tools/sums.mjs', '--in', '{repo}'], ['*']],
   ['types', 'sums', 4, ['tools/types.mjs', '--in', '{repo}'], ['contracts/', 'packs/', 'mods/', 'core/']],
   ...[1, 2, 3, 4].map(n => [`keep-${n}`, 'sums', 26, ['view/test-keep.mjs', `of=${n}/4`], ['view/keep.mjs']]),
+  ['strips', 'sums', 60, ['view/test-strips.mjs'], ['view/', 'life/', '-rules']],
   ['world', 'sums', 36, ['world/test.mjs', '1'], []],
   ...['1', '2', '3'].map(s => [`sim-${s}`, 'sums', 25, ['sim/check.mjs', s], [], /a month is quick/]),
   ...['1', '2', '3'].map(s => [`builders-${s}`, 'sums', 12, ['sim/builders-check.mjs', s], []]),
