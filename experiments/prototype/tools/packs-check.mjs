@@ -20,7 +20,8 @@ const { load } = await import('../core/packs.mjs');
 const { inYear, at } = await import('../core/time.mjs');
 const { fill, holes } = await import('../core/words.mjs');
 const { events } = await import('../core/events.mjs');
-const { read, unsafe } = await import('./packs/read.mjs');
+const { read } = await import('./packs/read.mjs');
+const { unsafe } = await import('../core/read.mjs');
 const { door, quote, TOOLS, PROMISED } = await import('./packs/door.mjs');
 const { pour, castOf } = await import('./packs/pour.mjs');
 const R = await import('../record.mjs');
@@ -684,15 +685,15 @@ head('Faults and clashes');
     ].size[0] === 90,
   );
   // The guard on sums
-  const file = path.join(PROTO, 'out', 'packs-check-guard.mjs');
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, '// 2 ** 1.5\nexport default x => x ** 1.2 + Math.random() + x ** 2;\n');
-  const found = unsafe(file);
-  fs.rmSync(file);
+  const files = {
+      'events/a.mjs': "import { b } from '../lib/b.mjs';\n// 2 ** 1.5\nexport default x => x ** 1.2 + b + x ** 2;\n",
+      'lib/b.mjs': 'export const b = Math.random();\n',
+    },
+    found = await unsafe('events/a.mjs', f => files[f] ?? null);
   ok(
-    'rules that would differ from machine to machine',
-    found.length === 2,
-    found.map(q => `line ${q.line}: ${q.found}, write ${q.want}`).join(' | '),
+    'rules that would differ from machine to machine, and what they import',
+    found.length === 2 && found[1].path === 'lib/b.mjs',
+    found.map(q => `${q.path}, line ${q.line}: ${q.found}, write ${q.want}`).join(' | '),
   );
   const words = Object.values(G.words.say).flatMap(q => (Array.isArray(q) ? q.map(x => x.say) : q));
   ok(

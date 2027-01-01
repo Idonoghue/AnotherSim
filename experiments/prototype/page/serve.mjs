@@ -14,6 +14,7 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { stamp } from '../world/stamp.mjs';
 import { life, rounds } from './start/stay.mjs';
+import { shelf } from './start/shelf.mjs';
 
 const month = f => {
   const b = Buffer.alloc(240),
@@ -44,7 +45,13 @@ const SEED = +flag('seed', 1),
 // KEPT: which saved games these are, so that a browser never mixes a trial's with the player's
 const KEPT = createHash('sha1').update(SAVES).digest('hex').slice(0, 10),
   own = life({ out: OUT, trial: !!TRIAL, kept: KEPT, file: path.join(HERE, 'serve.mjs') }),
-  self = rounds(SAVES, month);
+  self = rounds(SAVES, month),
+  // --mods <folder>: other mods than those in mods/. For tests, and for whoever keeps them elsewhere
+  MODS = shelf({
+    base: path.join(PROTO, 'packs', 'base-1904'),
+    mods: path.resolve(flag('mods', path.join(PROTO, 'mods'))),
+    saves: SAVES,
+  });
 if (process.argv.includes('--stop')) process.exit(await own.stop(process.argv.includes('--port') ? PORT : 0));
 if (process.argv.includes('--stay')) process.exit(await own.stay(PORT));
 own.begin();
@@ -283,6 +290,16 @@ async function answer(q, r) {
     say(r, 200, '{}', TYPES['.json']);
     own.ended('--stop');
     return setTimeout(() => process.exit(0), 80);
+  }
+  // What can be played with (start/shelf.mjs), and the files of a mod
+  if (p === '/packs') {
+    if (q.method !== 'PUT') return say(r, 200, JSON.stringify(MODS.list()), TYPES['.json']);
+    const { on } = JSON.parse(await body(q));
+    return say(r, 200, JSON.stringify(MODS.choose(on)), TYPES['.json']);
+  }
+  if (p.startsWith('/mods/') && q.method === 'GET') {
+    const f = MODS.file(p.slice(6));
+    return f ? say(r, 200, f.text, f.type) : say(r, 404, 'There is no such file in a mod');
   }
   if (p === '/layers') {
     const d = path.join(HERE, 'layers');

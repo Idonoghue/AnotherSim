@@ -3,7 +3,7 @@
 import { mark } from '../../view/index.mjs';
 import { esc, when, num } from '../words.mjs';
 import { link } from './link.mjs';
-import { begun, keep, opened } from './keep.mjs';
+import { begun, keep, opened, packs } from './keep.mjs';
 import { REGIONS } from './regions.mjs';
 import { facts } from './facts.mjs';
 const nap = ms => new Promise(r => setTimeout(r, ms)),
@@ -49,6 +49,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     .then(r => r.active?.postMessage('take'))
     .catch(e => console.warn('No page for when the server is gone: ' + e.message));
   cover('Opening the books', 0.3);
+  await packs.open();
   let region;
   const newborn = new WeakSet();
   async function survey(r) {

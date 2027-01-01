@@ -96,6 +96,8 @@ const PARTS = {
     'page/start/link.mjs',
     'page/start/keep.mjs',
     'page/start/away.mjs',
+    'page/start/shelf.mjs',
+    'page/start/packs.mjs',
     'world/stamp.mjs',
   ],
   tools: [

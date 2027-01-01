@@ -42,6 +42,13 @@ export const test = {
     await calm();
     await d.shot('start-1-region');
     const say = await words();
+    ok(
+      'the base game comes out of its pack, by the loader that mods come through',
+      await d.run(async () => {
+        const { G } = await import('/experiments/prototype/core/game.mjs');
+        return G.packs.length === 1 && G.from['goods/coal'] === 'base' && G.drawn.terrace === 'terrace';
+      }),
+    );
     ok('the region is shown', /4,299 people/.test(say) && /Holm Weir/.test(say) && /March 1904/.test(say));
     await d.key('3', { code: 'Digit3' });
     ok('time cannot be started from the start page', (await state()).speed === 0);

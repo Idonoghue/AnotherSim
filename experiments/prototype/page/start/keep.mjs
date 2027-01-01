@@ -2,7 +2,6 @@
 // (IndexedDB) as well, so that it is still there when the server is gone.
 // A few saves go round (rounds.mjs): one for each half year of play, the newest always as it was a moment ago.
 import { act, begin } from '../../core/door.mjs';
-import { G } from '../../core/game.mjs';
 import { open, reopen, write } from '../../core/save.mjs';
 import { play } from '../../kits/index.mjs';
 import { ready, start } from '../../sim/index.mjs';
@@ -10,18 +9,19 @@ import '../../sim/clock.mjs'; // what can be done: to time, and when packs come 
 import '../../sim/newcomers.mjs';
 import '../../sim/departments/all.mjs';
 import { link } from './link.mjs';
+import { packs } from './packs.mjs';
+export { packs };
 import { stale, slot } from './rounds.mjs';
 
 // ---- Beginning a game, and opening one
-const mine = { ...G }; // what the player has switched on
-let other = null;
+let leave = null;
 const playing = game => {
-  other?.();
-  other = game ? play(game) : null;
+  leave?.();
+  leave = play(game);
 };
 // The text of a region as it is on its first day -> its world
 export function begun(text) {
-  playing(null);
+  playing(packs.game);
   const w = JSON.parse(text);
   start(w);
   begin(w);
@@ -34,14 +34,14 @@ export function opened(text, first) {
     w = save.world;
   if (Object.entries(first).some(([id, at]) => String(w.plots[id]?.poly[0]) !== at))
     throw Error('it belongs to an older map');
-  const { game, told } = reopen(save, mine);
-  playing(save.packs.length > 1 ? game : null);
+  const { game, told } = reopen(save, packs.game);
+  playing(game);
   ready(w, save.format);
   begin(w, save);
   // Packs that have come or gone since it was last played are part of how it was played
-  const packs = L => L.map(({ id, version }) => ({ id, version })),
-    was = save.commands.findLast(c => c.act === 'packs')?.args.packs ?? packs(save.packs),
-    is = packs(mine.packs);
+  const these = L => L.map(({ id, version }) => ({ id, version })),
+    was = save.commands.findLast(c => c.act === 'packs')?.args.packs ?? these(save.packs),
+    is = these(packs.game.packs);
   if (was.length && JSON.stringify(was) !== JSON.stringify(is))
     act(w, 'packs', { packs: is, new: told.filter(q => q.kind === 'new').map(q => q.pack) });
   return { world: w, told };
