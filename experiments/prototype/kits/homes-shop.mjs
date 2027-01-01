@@ -7,6 +7,7 @@ import * as Y from './homes-yard.mjs';
 import { paved, cope, quoins } from './homes-more.mjs';
 import { note, drop, staged } from './years.mjs';
 import { setPane, knows } from './panes.mjs';
+import { cos, pow, sin } from '../core/sums.mjs';
 const { HEX, flat, ledge, clamp } = P;
 // roof: 'x' ridge along the street, 'para' the same behind a parapet, 'gable' gable to the street, 'step' and 'curve' a
 // raised brick gable, 'false' a square timber front. party: walls on both plot edges.
@@ -258,7 +259,7 @@ const WHEN = {
   butt: [0.3, 3],
 };
 export function shop(s, r, W, D, st) {
-  const name = P.pick(r, SHOPS, st, W),
+  const name = P.pick(r, SHOPS, st),
     S = SHOPS[name];
   P.settle(st, S.tough, S.care);
   const trade = roll(r, TRADES),
@@ -857,13 +858,13 @@ function awning(s, f, m, a, b, top, dr, deep, pair, T) {
     sag = q.range(0.05, 0.13),
     k = q.range(-0.05, 0.05),
     in0 = q.range(0.02, 0.07),
-    bow = u => Math.sin(u * 3.1416);
+    bow = u => sin(u * 3.1416);
   if (q.chance(0.17)) {
     const R = q.range(0.075, 0.1),
       n = 6,
       at = (u, i) => {
         const t = (i / n) * 6.2832;
-        return [a + L * u, top - 0.06 - 0.03 * bow(u) + Math.sin(t) * R, 0.2 + Math.cos(t) * R];
+        return [a + L * u, top - 0.06 - 0.03 * bow(u) + sin(t) * R, 0.2 + cos(t) * R];
       };
     for (const [u, w] of [
       [0, 0.5],
@@ -886,9 +887,9 @@ function awning(s, f, m, a, b, top, dr, deep, pair, T) {
     at = (u, v) => [
       a + in0 * v + (L - 2 * in0 * v) * u,
       top -
-        dr * v ** 1.12 +
+        dr * pow(v, 1.12) +
         k * (u - 0.5) * v -
-        sag * bow(u) * (0.35 + 0.65 * v) * (0.7 + 0.3 * Math.sin(u * 9 + k * 60)) -
+        sag * bow(u) * (0.35 + 0.65 * v) * (0.7 + 0.3 * sin(u * 9 + k * 60)) -
         0.03 * bow(v),
       0.17 + (deep - 0.17) * v,
     ];
@@ -1238,17 +1239,17 @@ export function cart(s, m, x, y, k = 1) {
       const a = (i / n) * 6.2832,
         b = ((i + 1) / n) * 6.2832;
       s.quad(
-        [x + Math.cos(a) * R, y + e * k, R + Math.sin(a) * R],
-        [x + Math.cos(b) * R, y + e * k, R + Math.sin(b) * R],
-        [x + Math.cos(b) * R * 0.8, y + e * k, R + Math.sin(b) * R * 0.8],
-        [x + Math.cos(a) * R * 0.8, y + e * k, R + Math.sin(a) * R * 0.8],
+        [x + cos(a) * R, y + e * k, R + sin(a) * R],
+        [x + cos(b) * R, y + e * k, R + sin(b) * R],
+        [x + cos(b) * R * 0.8, y + e * k, R + sin(b) * R * 0.8],
+        [x + cos(a) * R * 0.8, y + e * k, R + sin(a) * R * 0.8],
         m.iron,
       );
       if (i % 2)
         s.tri(
           [x, y + e * k, R],
-          [x + Math.cos(a) * R, y + e * k, R + Math.sin(a) * R],
-          [x + Math.cos(a + 0.1) * R, y + e * k, R + Math.sin(a + 0.1) * R],
+          [x + cos(a) * R, y + e * k, R + sin(a) * R],
+          [x + cos(a + 0.1) * R, y + e * k, R + sin(a + 0.1) * R],
           c,
         );
     }

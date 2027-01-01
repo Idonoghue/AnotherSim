@@ -9,6 +9,7 @@ import * as P from './parts.mjs';
 import { srgb } from './shade.mjs';
 import { turret } from './walkup.mjs';
 import { sub, add, len, unit, dist, crs, dt, mixp, left, area, inPoly, toSeg, meet, mean } from './parcels.mjs';
+import { atan2, cos, sin, tan } from '../prototype/core/sums.mjs';
 const holds = (p, q, tol = 0.2) => inPoly(p, q) || p.some((a, i) => toSeg(q, a, p[(i + 1) % p.length]) < tol),
   seg = (p, a, b, tol) => {
     const n = Math.ceil(dist(a, b) / 1.2);
@@ -25,7 +26,7 @@ export function read(poly, street) {
     const c = poly.map((p, i) => {
         const a = unit(sub(p, poly[(i + n - 1) % n])),
           b = unit(sub(poly[(i + 1) % n], p));
-        return Math.atan2(crs(a, b), dt(a, b));
+        return atan2(crs(a, b), dt(a, b));
       }),
       k = c.indexOf(Math.max(...c));
     const pts = Array.from({ length: n + 1 }, (_, i) => poly[(k + i) % n]);
@@ -47,7 +48,7 @@ export function read(poly, street) {
     const P0 = r.pts,
       turn = P0.map((p, i) =>
         i && i < P0.length - 1
-          ? Math.atan2(crs(sub(p, P0[i - 1]), sub(P0[i + 1], p)), dt(sub(p, P0[i - 1]), sub(P0[i + 1], p)))
+          ? atan2(crs(sub(p, P0[i - 1]), sub(P0[i + 1], p)), dt(sub(p, P0[i - 1]), sub(P0[i + 1], p)))
           : 0,
       );
     r.legs = [];
@@ -223,7 +224,7 @@ function cornerChart(lot, kit, r) {
   const C = lot.a.at(-1),
     da = unit(sub(C, lot.a[0])),
     db = unit(sub(lot.b.at(-1), C)),
-    inner = Math.PI - Math.atan2(crs(da, db), dt(da, db));
+    inner = Math.PI - atan2(crs(da, db), dt(da, db));
   let k = r() * cuts.reduce((s, q) => s + q[1], 0),
     cut = cuts[0][0];
   for (const [w, o] of cuts)
@@ -233,10 +234,10 @@ function cornerChart(lot, kit, r) {
     }
   if (lot.bite > 1) cut = Math.max(cut, lot.bite + 0.3);
   if (deg > 126) cut = lot.bite > 1 ? lot.bite + 0.3 : 0;
-  const q = cut / (2 * Math.sin(inner / 2)),
+  const q = cut / (2 * sin(inner / 2)),
     roundIt = cut > 2.5 && r.chance(0.35);
   for (let w = deep; w >= 9.5; w -= 0.5) {
-    const t = w / Math.tan(inner / 2);
+    const t = w / tan(inner / 2);
     if (q > t * 0.8 || a.L - t < 2.5 || b.L - t < 2.5) continue;
     const na = left(da),
       nb = left(db),
@@ -334,7 +335,7 @@ export function bend(s, from, massFrom, c) {
     sharp = i => {
       const d = unit(sub(c.F[i], c.F[i - 1])),
         e = unit(sub(c.F[i + 1], c.F[i]));
-      return Math.abs(Math.atan2(crs(d, e), dt(d, e)));
+      return Math.abs(atan2(crs(d, e), dt(d, e)));
     };
   for (let i = 1; i < m; i++) {
     if (sharp(i) < 0.12) continue;
@@ -372,7 +373,7 @@ export function bend(s, from, massFrom, c) {
       b = map(i, u, v + 0.1),
       room = crs(sub(a, p), sub(b, p)) * 100,
       d = unit(sub(a, p));
-    return { u, v, p, d, off: v > 2 && room < 0.25 + 0.7 * (Math.abs(Math.sin(u * 12.9 + v * 78.2) * 43758.5) % 1) };
+    return { u, v, p, d, off: v > 2 && room < 0.25 + 0.7 * (Math.abs(sin(u * 12.9 + v * 78.2) * 43758.5) % 1) };
   });
   const HARD = new Set(['brick', 'stone', 'clap', 'plain', 'conc']),
     tally = {};
@@ -533,7 +534,7 @@ export function square(lot, kit) {
             if (best && score <= best.score) continue;
             const Q = [p, e, add(e, n, D), add(p, n, D)];
             if ([0, 1, 2, 3].every(i => seg(poly, Q[i], Q[(i + 1) % 4], 0.15)))
-              best = { at: p, a: Math.atan2(d[1], d[0]), W, D, Q, area: W * D, score };
+              best = { at: p, a: atan2(d[1], d[0]), W, D, Q, area: W * D, score };
           }
         }
   }
@@ -651,15 +652,7 @@ export function lotFrom(poly, street) {
   }
   const da = unit(sub(a.at(-1), a.at(-2))),
     db = unit(sub(b[1], b[0]));
-  return {
-    kind: 'corner',
-    poly,
-    street,
-    a,
-    b,
-    inner: Math.PI - Math.atan2(crs(da, db), dt(da, db)),
-    bite: a.next || 0,
-  };
+  return { kind: 'corner', poly, street, a, b, inner: Math.PI - atan2(crs(da, db), dt(da, db)), bite: a.next || 0 };
 }
 // The turret older corner buildings put where two streets meet. It hangs from the first floor, over the cut.
 function corner(s, kit, seed, c, st) {
@@ -713,8 +706,8 @@ function corner(s, kit, seed, c, st) {
 }
 // Set a finished model down at any angle.
 export function turn(s, [x, y], a) {
-  const c = Math.cos(a),
-    n = Math.sin(a),
+  const c = cos(a),
+    n = sin(a),
     M = s.masses,
     at = ([u, v]) => [x + c * u - n * v, y + n * u + c * v];
   s.prisms = M.map(q => [

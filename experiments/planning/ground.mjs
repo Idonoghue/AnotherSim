@@ -3,6 +3,7 @@
 import { fbm } from '../buildings/shade.mjs';
 import { rng } from '../buildings/core.mjs';
 import { Raster, smooth, clamp, nearest, resample, chaikin, simplify, relax, dist, lerp } from './geo.mjs';
+import { cos, exp, hypot, sin } from '../prototype/core/sums.mjs';
 const W = 760,
   D = 640,
   curve = (f, a, b, step = 10) => {
@@ -15,13 +16,13 @@ const SITES = {
   // A steep hill with a gully down its east side. The planners' reference drawings use this one.
   north: {
     name: 'North Slope',
-    road: curve(x => [x, 74 + 12 * Math.sin(x / 150)], -320, 1080),
-    brook: curve(y => [506 + 34 * Math.sin(y / 95) + (y - 300) * 0.1, y], -300, 900).reverse(),
+    road: curve(x => [x, 74 + 12 * sin(x / 150)], -320, 1080),
+    brook: curve(y => [506 + 34 * sin(y / 95) + (y - 300) * 0.1, y], -300, 900).reverse(),
     brookDepth: 12,
     h: (x, y) =>
       4 +
       66 * smooth((y - 60) / 640) +
-      9 * Math.cos((x - 210) / 105 + y / 260) * smooth((y - 90) / 260) +
+      9 * cos((x - 210) / 105 + y / 260) * smooth((y - 90) / 260) +
       13 * (fbm(x / 150, y / 150, 3) - 0.5) * smooth((y - 60) / 200) +
       4 * (fbm(x / 48, y / 48, 8) - 0.5) * smooth((y - 60) / 120),
     anchor: 286,
@@ -50,16 +51,16 @@ const SITES = {
   // A knoll beside a road that comes in at an angle, with a brook behind it.
   knoll: {
     name: 'Quarry Knoll',
-    road: curve(x => [x, 150 - x * 0.13 + 16 * Math.sin(x / 120 + 1)], -320, 1080),
+    road: curve(x => [x, 150 - x * 0.13 + 16 * sin(x / 120 + 1)], -320, 1080),
     brook: curve(
-      x => [x, 470 - 60 * smooth((x - 200) / 420) + 22 * Math.sin(x / 70) - 330 * smooth((x - 560) / 190)],
+      x => [x, 470 - 60 * smooth((x - 200) / 420) + 22 * sin(x / 70) - 330 * smooth((x - 560) / 190)],
       -320,
       1080,
     ),
     brookDepth: 6,
     h: (x, y) =>
       5 +
-      37 * Math.exp(-(((x - 300) / 190) ** 2 + ((y - 290) / 120) ** 2)) +
+      37 * exp(-(((x - 300) / 190) ** 2 + ((y - 290) / 120) ** 2)) +
       12 * smooth((y - 440) / 200) +
       9 * (fbm(x / 130, y / 130, 21) - 0.5) +
       3 * (fbm(x / 44, y / 44, 28) - 0.5),
@@ -89,8 +90,8 @@ const SITES = {
   // Nearly flat, so the ground says almost nothing.
   meadow: {
     name: 'Low Meadow',
-    road: curve(x => [x, 66 + 5 * Math.sin(x / 200)], -320, 1080),
-    brook: curve(x => [x, 372 + 46 * Math.sin(x / 96 + 0.6) + 14 * Math.sin(x / 37)], -320, 1080),
+    road: curve(x => [x, 66 + 5 * sin(x / 200)], -320, 1080),
+    brook: curve(x => [x, 372 + 46 * sin(x / 96 + 0.6) + 14 * sin(x / 37)], -320, 1080),
     brookDepth: 2.6,
     h: (x, y) => 4 + 0.009 * y + 2.6 * (fbm(x / 170, y / 170, 41) - 0.5) + 0.8 * (fbm(x / 50, y / 50, 45) - 0.5),
     anchor: 330,
@@ -135,7 +136,7 @@ function wild(n) {
     by = r.range(280, 460),
     wig = r.range(18, 48),
     wl = r.range(60, 110),
-    road = x => base + (x - 380) * tilt + bend * Math.sin(x / 140 + ph),
+    road = x => base + (x - 380) * tilt + bend * sin(x / 140 + ph),
     up = [
       [660, 0],
       [r.range(600, 680), r.range(330, 440)],
@@ -147,13 +148,13 @@ function wild(n) {
     name: 'Ground ' + n,
     road: curve(x => [x, road(x)], -320, 1080),
     brook: down
-      ? curve(y => [bx + wig * Math.sin(y / wl + ph), y], -300, 900)
-      : curve(x => [x, by + wig * Math.sin(x / wl + ph)], -320, 1080),
+      ? curve(y => [bx + wig * sin(y / wl + ph), y], -300, 900)
+      : curve(x => [x, by + wig * sin(x / wl + ph)], -320, 1080),
     brookDepth: r.range(2.5, 11),
     h: (x, y) =>
       4 +
       Math.max(0, y - 60) * tall +
-      hills.reduce((z, [cx, cy, s, a]) => z + a * Math.exp(-(((x - cx) / s) ** 2 + ((y - cy) / s) ** 2)), 0) +
+      hills.reduce((z, [cx, cy, s, a]) => z + a * exp(-(((x - cx) / s) ** 2 + ((y - cy) / s) ** 2)), 0) +
       9 * (fbm(x / 140, y / 140, n * 7) - 0.5) +
       3 * (fbm(x / 46, y / 46, n * 7 + 3) - 0.5),
     anchor: r.range(220, 540),
@@ -175,11 +176,8 @@ export function site(id) {
   g.z = (x, y, d = nearest(g.brook, x, y).d) => {
     const r = nearest(g.road, x, y);
     let z = S.h(x, y);
-    z -=
-      S.brookDepth *
-      Math.exp(-((d / (S.brookDepth * 1.9 + 4)) ** 2)) *
-      smooth((y - 90) / 150 + (id === 'north' ? 0 : 1));
-    z -= 1.3 * Math.exp(-((d / 3.2) ** 2));
+    z -= S.brookDepth * exp(-((d / (S.brookDepth * 1.9 + 4)) ** 2)) * smooth((y - 90) / 150 + (id === 'north' ? 0 : 1));
+    z -= 1.3 * exp(-((d / 3.2) ** 2));
     const zr = S.h(r.x, r.y);
     return lerp(zr, z, smooth((r.d - 5) / 26));
   };
@@ -193,7 +191,7 @@ export function site(id) {
   g.area = [...edge.map(p => [p[0], p[1]]), ...S.top];
   g.woods = (x, y) => {
     let k = 0;
-    for (const [cx, cy, r] of S.wood) k = Math.max(k, 1.25 - Math.hypot(x - cx, y - cy) / r);
+    for (const [cx, cy, r] of S.wood) k = Math.max(k, 1.25 - hypot(x - cx, y - cy) / r);
     return clamp(k + (fbm(x / 60, y / 60, 71) - 0.5) * 1.6);
   };
   const seen = [];
@@ -305,7 +303,7 @@ export function walk(g, from, to, o = {}) {
         x = a * c,
         y = b * c;
       if (o.allow && q !== goal && !o.allow(x, y)) continue;
-      const l = Math.hypot(dx, dy) * c,
+      const l = hypot(dx, dy) * c,
         gr = Math.abs(z[q] - z[k]) / l;
       const over = o.cap ? Math.max(0, gr - o.cap) * 160 : 0;
       const wet = Math.max(0, 1 - g.brookDist.at(x, y) / 9) * (o.wet ?? 5);

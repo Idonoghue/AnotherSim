@@ -6,6 +6,7 @@ import { section } from './sections.mjs';
 import { barriers, flood } from './flood.mjs';
 import { RATES, choose } from './techniques.mjs';
 import { buildWalls, fine, survey as describe } from './earthworks.mjs';
+import { cos, hypot, pow, sin } from '../prototype/core/sums.mjs';
 
 // Where a building will probably stand inside its sizing rectangle.
 // tol: how far the outside ground may fall below the floor, as a share of the
@@ -22,8 +23,8 @@ const plotSize = l => l.area ?? l.W * l.D;
 
 function platform(l, H) {
   const s = STAND[l.kit] || STAND.house,
-    c = Math.cos(l.a),
-    n = Math.sin(l.a),
+    c = cos(l.a),
+    n = sin(l.a),
     side = Math.min(s.side, l.W * 0.1);
   const v0 = s.v,
     v1 = Math.min(l.D - 0.3, s.v + s.depth),
@@ -85,7 +86,7 @@ function entrance(l, P, W, tops) {
       total += L / n;
       if (wall < 0.6) clear += L / n;
       const street = W.form[Math.round(p[1]) * W.nx + Math.round(p[0])],
-        m = [l.x + (Math.cos(l.a) * l.W) / 2, l.y + (Math.sin(l.a) * l.W) / 2];
+        m = [l.x + (cos(l.a) * l.W) / 2, l.y + (sin(l.a) * l.W) / 2];
       const score = wall * 6 + dist(p, m) * 0.1 + (f.access === 'foot' ? 2 : 0);
       if (!best || score < best.score)
         best = { p, wall, by, score, access: f.access, street: f.street, ref: f.ref, level: street };
@@ -116,7 +117,7 @@ function settle(l, H, G, door) {
   const inside = p => inPoly(l.poly, ...p) && !l.holes?.some(h => inPoly(h, ...p)),
     stations = [];
   ring.forEach(([a, b, c, d], side) => {
-    const n = Math.max(2, Math.round(Math.hypot(c - a, d - b) / 2)),
+    const n = Math.max(2, Math.round(hypot(c - a, d - b) / 2)),
       out = F.out[side];
     for (let i = 0; i <= n; i++) {
       const p = F.at(a + ((c - a) * i) / n, b + ((d - b) * i) / n),
@@ -201,7 +202,7 @@ function rows(live, P, H, G) {
           d = dist(A, B);
         if (
           s.door.street !== t.door.street ||
-          Math.cos(s.l.a - t.l.a) < 0.82 ||
+          cos(s.l.a - t.l.a) < 0.82 ||
           d >= near ||
           dist(a, b) > 9 ||
           want[j].sign !== want[k].sign
@@ -282,7 +283,7 @@ function terrace(row, live, G, H) {
       for (let q = 1; q < n; q++) {
         const t = q / n,
           m = [a.n[0] + (b.n[0] - a.n[0]) * t, a.n[1] + (b.n[1] - a.n[1]) * t],
-          r = Math.hypot(...m),
+          r = hypot(...m),
           N = m.map(v => v / r),
           p = [a.p[0] + (b.p[0] - a.p[0]) * t, a.p[1] + (b.p[1] - a.p[1]) * t];
         const st = {
@@ -311,11 +312,11 @@ function terrace(row, live, G, H) {
 const padGap = (F, x, y, l) => {
   const dx = x - l.x,
     dy = y - l.y,
-    c = Math.cos(l.a),
-    n = Math.sin(l.a),
+    c = cos(l.a),
+    n = sin(l.a),
     u = c * dx + n * dy,
     v = c * dy - n * dx;
-  return Math.hypot(Math.max(F.u0 - u, 0, u - F.u1), Math.max(F.v0 - v, 0, v - F.v1));
+  return hypot(Math.max(F.u0 - u, 0, u - F.u1), Math.max(F.v0 - v, 0, v - F.v1));
 };
 const AROUND8 = [
   [3, 0],
@@ -357,7 +358,7 @@ function rears(live, rowSides, P, H) {
       if (k == null) continue;
       const t = live[k];
       // s is the lower plot.
-      if (t.z <= s.z || Math.cos(s.l.a - t.l.a) > -0.7) continue;
+      if (t.z <= s.z || cos(s.l.a - t.l.a) > -0.7) continue;
       const mid = q => q.F.at((q.F.u0 + q.F.u1) / 2, q.F.v1),
         a = mid(s),
         b = mid(t),
@@ -453,7 +454,7 @@ function gardens(q, live, G, natural, form, who, lotAt, own, H) {
       d = Infinity;
     for (const k of list) {
       const e = padGap(live[k].F, x, y, live[k].l),
-        v = 1 / (e + 0.3) ** 3;
+        v = 1 / pow(e + 0.3, 3);
       s += v * live[k].z;
       t += v;
       d = Math.min(d, e);
@@ -466,8 +467,8 @@ function gardens(q, live, G, natural, form, who, lotAt, own, H) {
     const { l, F } = live[k],
       X = l.poly.map(p => p[0]),
       Y = l.poly.map(p => p[1]),
-      c = Math.cos(l.a),
-      n = Math.sin(l.a);
+      c = cos(l.a),
+      n = sin(l.a);
     for (let y = Math.ceil(Math.min(...Y)); y <= Math.max(...Y); y++)
       for (let x = Math.ceil(Math.min(...X)); x <= Math.max(...X); x++) {
         const i = y * nx + x;

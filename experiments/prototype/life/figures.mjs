@@ -3,6 +3,7 @@
 // Slot 1 is the upper half, 2 the lower, 3 whatever else has a colour of its own: a shawl, a waistcoat, an apron, a
 // pinafore. Hair, hats and faces differ by themselves, from one person to the next.
 import { Model, M, T, LEG, SHIN, ARM, SKIRT, TRUNK, WHEEL } from './model.mjs';
+import { cos, pow, sin } from '../core/sums.mjs';
 const SKIN = 0xb98c70,
   BOOT = 0x2c2520,
   HAIR = 0x5a4230,
@@ -368,7 +369,7 @@ export function man(
     hip = 0.87,
     n = light ? 6 : 12,
     stoop = p =>
-      p[2] > 0.8 ? [p[0] + (p[2] - 0.8) ** 1.35 * bent, p[1], p[2] - (p[2] - 0.8) ** 1.6 * bent * 0.32] : p,
+      p[2] > 0.8 ? [p[0] + pow(p[2] - 0.8, 1.35) * bent, p[1], p[2] - pow(p[2] - 0.8, 1.6) * bent * 0.32] : p,
     b = broad;
   legs(m, hip, light, { wide, gait: bent ? 0.75 : 1 });
   m.limb(TRUNK, [0, 0.9]);
@@ -557,7 +558,8 @@ export function woman(
     n = light ? 7 : 14,
     b = broad,
     hip = 0.9,
-    stoop = p => (p[2] > 0.8 ? [p[0] + (p[2] - 0.8) ** 1.35 * bent, p[1], p[2] - (p[2] - 0.8) ** 1.6 * bent * 0.3] : p);
+    stoop = p =>
+      p[2] > 0.8 ? [p[0] + pow(p[2] - 0.8, 1.35) * bent, p[1], p[2] - pow(p[2] - 0.8, 1.6) * bent * 0.3] : p;
   for (const [y, off] of [
     [-0.07, 0],
     [0.07, 0.5],
@@ -774,12 +776,7 @@ export function child(light, { girl = 0, hoop = 0 } = {}) {
       X = 0.78;
     m.limb(WHEEL, [X, R], [0, 0], 0, 1 / R);
     m.bone(
-      Array.from({ length: 15 }, (_, i) => [
-        X + Math.cos((i / 14) * T) * R,
-        -0.2,
-        R + Math.sin((i / 14) * T) * R,
-        0.018,
-      ]),
+      Array.from({ length: 15 }, (_, i) => [X + cos((i / 14) * T) * R, -0.2, R + sin((i / 14) * T) * R, 0.018]),
       3,
       0x6a5840,
       { first: 0, last: 0 },

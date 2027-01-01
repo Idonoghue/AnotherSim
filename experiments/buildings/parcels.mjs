@@ -2,9 +2,10 @@
 // Side fences always stand square to the street. The tip of a sharp corner is left open as a small green, so no lot
 // ever has a sharp corner.
 import { rng } from './core.mjs';
+import { acos, atan2, cos, hypot, sin, tan } from '../prototype/core/sums.mjs';
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1]],
   add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k],
-  len = a => Math.hypot(a[0], a[1]),
+  len = a => hypot(a[0], a[1]),
   unit = a => {
     const l = len(a) || 1;
     return [a[0] / l, a[1] / l];
@@ -29,7 +30,7 @@ export const toSeg = (q, a, b) => {
   const x = b[0] - a[0],
     y = b[1] - a[1],
     t = Math.max(0, Math.min(1, ((q[0] - a[0]) * x + (q[1] - a[1]) * y) / (x * x + y * y || 1)));
-  return Math.hypot(q[0] - (a[0] + x * t), q[1] - (a[1] + y * t));
+  return hypot(q[0] - (a[0] + x * t), q[1] - (a[1] + y * t));
 }; // asked millions of times: no lists on the way
 export const meet = (a, d, b, e) => {
   const k = crs(d, e);
@@ -82,7 +83,7 @@ export function outlines(P) {
           let best = -9;
           C.forEach((c, i) => {
             const e = dir(c),
-              t = Math.atan2(crs(d, e), dt(d, e));
+              t = atan2(crs(d, e), dt(d, e));
             if (-t > best) {
               best = -t;
               k = i;
@@ -101,17 +102,14 @@ export function outlines(P) {
         if (h.arc) {
           const x = sub(a, h.arc),
             y = sub(b, h.arc);
-          w = Math.atan2(crs(x, y), dt(x, y));
+          w = atan2(crs(x, y), dt(x, y));
           n = Math.max(1, Math.ceil(dist(a, b) / 3));
         }
         for (let i = 0; i < n; i++) {
           if (h.arc) {
             const x = sub(a, h.arc),
               t = (w * i) / n;
-            poly.push([
-              h.arc[0] + x[0] * Math.cos(t) - x[1] * Math.sin(t),
-              h.arc[1] + x[0] * Math.sin(t) + x[1] * Math.cos(t),
-            ]);
+            poly.push([h.arc[0] + x[0] * cos(t) - x[1] * sin(t), h.arc[1] + x[0] * sin(t) + x[1] * cos(t)]);
           } else poly.push([a[0], a[1]]);
           st.push(h.street);
         }
@@ -158,7 +156,7 @@ function legsOf({ poly, st }) {
       const p = poly[i],
         a = unit(sub(p, poly[(i + n - 1) % n])),
         b = unit(sub(poly[(i + 1) % n], p));
-      return Math.atan2(crs(a, b), dt(a, b));
+      return atan2(crs(a, b), dt(a, b));
     };
   if (st.every(Boolean)) {
     let k = 0,
@@ -197,7 +195,7 @@ function legsOf({ poly, st }) {
         if (!q) return 0;
         const a = sub(p, q[0]),
           b = sub(q[1], p);
-        return Math.atan2(crs(a, b), dt(a, b));
+        return atan2(crs(a, b), dt(a, b));
       });
     let cur = [P[0]],
       from = legs.length,
@@ -235,7 +233,7 @@ function legsOf({ poly, st }) {
     if (r.all) {
       const A = legs.at(-1),
         B = legs[from],
-        t = Math.atan2(crs(A.dir(A.L), B.dir(0)), dt(A.dir(A.L), B.dir(0)));
+        t = atan2(crs(A.dir(A.L), B.dir(0)), dt(A.dir(A.L), B.dir(0)));
       if (legs.length > from) corners.push({ a: legs.length - 1, b: from, C: P[0], inner: Math.PI - t, bite: 0 });
     }
   }
@@ -371,8 +369,8 @@ export function cutBlock(B, id, o) {
     const D = Math.max(12, Math.min(26, deepOf(A), deepOf(Z)));
     if (c.deg < 64) {
       c.kind = 'tip';
-      c.t = Math.min(7 / Math.sin(c.inner / 2), 0.45 * Math.min(A.L, Z.L));
-      const e = 17 / Math.cos(c.inner / 2);
+      c.t = Math.min(7 / sin(c.inner / 2), 0.45 * Math.min(A.L, Z.L));
+      const e = 17 / cos(c.inner / 2);
       c.ra = c.rb = c.t + e;
     } else {
       c.kind = 'corner';
@@ -386,7 +384,7 @@ export function cutBlock(B, id, o) {
           c.ra = Math.max(c.ra, 20);
           c.rb = Math.max(c.rb, 20);
         }
-      } else c.ra = c.rb = c.deg > 90 ? Math.max(11, D / Math.tan(c.inner / 2)) : 20;
+      } else c.ra = c.rb = c.deg > 90 ? Math.max(11, D / tan(c.inner / 2)) : 20;
     }
   }
   for (const l of legs) {
@@ -469,9 +467,7 @@ export function cutBlock(B, id, o) {
         p = l.at(s),
         fall = Math.abs(H(...l.at(Math.min(end, s + 12))) - H(...p)) / 12,
         bend =
-          Math.abs(
-            Math.atan2(crs(l.dir(s), l.dir(Math.min(end, s + 14))), dt(l.dir(s), l.dir(Math.min(end, s + 14)))),
-          ) / 14;
+          Math.abs(atan2(crs(l.dir(s), l.dir(Math.min(end, s + 14))), dt(l.dir(s), l.dir(Math.min(end, s + 14))))) / 14;
       let most = Math.min(
           U.w[1],
           fall > 0.02 ? Math.max(U.w[0], 1.7 / fall) : 99,
@@ -561,7 +557,7 @@ export function cutBlock(B, id, o) {
             u = unit(sub(a, b)),
             v = unit(sub(c, b));
           if (dist(a, b) < 0.3 || dist(b, c) < 0.3) continue;
-          const t = Math.acos(Math.max(-1, Math.min(1, dt(u, v))));
+          const t = acos(Math.max(-1, Math.min(1, dt(u, v))));
           if (crs(v, u) > 0 && t < worst) {
             worst = t;
             w = { a, b, c, u, v, i };
@@ -571,7 +567,7 @@ export function cutBlock(B, id, o) {
         const f1 = faces(w.a, w.b),
           f2 = faces(w.b, w.c),
           along = f1 && !f2 ? w.u : f2 && !f1 ? w.v : dist(w.a, w.b) > dist(w.b, w.c) ? w.u : w.v,
-          d = 5 / Math.tan(worst),
+          d = 5 / tan(worst),
           at = add(w.b, along, d),
           q = clip(p, at, add(at, left(along)), add(at, along));
         if (q.length < 3 || Math.abs(area(q)) < 55 || Math.abs(area(q)) < Math.abs(area(p)) * 0.5) {

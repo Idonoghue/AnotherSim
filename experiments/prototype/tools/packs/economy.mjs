@@ -50,7 +50,7 @@ const nowhere = (x, at = '', deep = 0) => {
 const popped = (w, seen) => {
   const out = [];
   for (const [kind, now, made] of [
-    ['buildings', b => `${b.kit} ${b.seed} ${b.style ?? ''}`, b => `${b.built} ${b.gone}`],
+    ['buildings', b => `${b.kit} ${b.seed} ${b.made.whole.look}`, b => `${b.made.whole.at} ${b.gone}`],
     ['streets', s => s.surface, s => `${s.t} ${s.gone} ${s.made?.at}`],
   ])
     for (const [id, x] of Object.entries(w[kind])) {

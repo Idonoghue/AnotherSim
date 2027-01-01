@@ -9,6 +9,7 @@
 // A piece: x, y its middle; w along its front, d its depth; a which way the front runs, with the building on the left
 // of it, as a house stands on its street: 0 looks at the lane, PI / 2 looks right, PI away from the lane, -PI / 2 left.
 import { rng } from '../../buildings/core.mjs';
+import { atan2, cos, hypot, sin, tan } from '../core/sums.mjs';
 const PI = Math.PI,
   H = PI / 2;
 // Sorts by what the farm is and how it grew. W, D: sizes in metres from the smallest to the biggest farm of the sort;
@@ -196,7 +197,7 @@ export function farmPlan(sort, seed, W, D) {
       nw = r.range(14, 18),
       x0 = 3 + r() * 2,
       sw = Math.max(0, W - x0 - hw - bw - nw - 9),
-      y = u => b + (u - W / 2) * Math.tan(t);
+      y = u => b + (u - W / 2) * tan(t);
     let u = x0;
     const place = (k, w, d, o) => {
       const p = P(k, u + w / 2, y(u + w / 2) + d / 2, w, d, t, o);
@@ -689,7 +690,7 @@ export function farmPlan(sort, seed, W, D) {
       y = D * 0.64,
       x = W * 0.28;
     P('house', x, y, hw, 6.6, t, { floors: 2, low: 1 });
-    P('barn', x + hw / 2 + nw / 2 - 0.1, y + ((hw + nw) / 2) * Math.tan(t) + 0.3, nw, 7.2, t, { h: 4.6, joined: 1 });
+    P('barn', x + hw / 2 + nw / 2 - 0.1, y + ((hw + nw) / 2) * tan(t) + 0.3, nw, 7.2, t, { h: 4.6, joined: 1 });
     P('shed', W - 7.4, D * 0.72, 11, 4.6, -H + j(0.25), { open: 1, h: 2.4 });
     P('rick', W * 0.56, D * 0.87, 2, 0, j(0.3), { round: true });
     P('hurdles', W * 0.5, D * 0.5, 0, 0, j(0.5));
@@ -699,8 +700,8 @@ export function farmPlan(sort, seed, W, D) {
     const ring = (cx, cy, R, a0, sq = 1) =>
         Array.from({ length: 13 }, (_, i) => {
           const a = a0 + (i / 12) * 2 * PI,
-            q = R * (1 + 0.1 * Math.sin(a * 2 + seed));
-          return [cx + Math.cos(a) * q, cy + Math.sin(a) * q * sq];
+            q = R * (1 + 0.1 * sin(a * 2 + seed));
+          return [cx + cos(a) * q, cy + sin(a) * q * sq];
         }),
       R1 = W * 0.115,
       R2 = W * 0.1,
@@ -876,9 +877,9 @@ export function farmPlan(sort, seed, W, D) {
     ];
   } else {
     // corner: the lane, and a hedge that comes down to it at a slant
-    const A = Math.atan2(D * 0.8, W * 0.72),
-      n = [-Math.sin(A), Math.cos(A)],
-      at = (s, e) => [W * 0.97 - Math.cos(A) * s - Math.sin(A) * e, D * 0.1 + Math.sin(A) * s - Math.cos(A) * e],
+    const A = atan2(D * 0.8, W * 0.72),
+      n = [-sin(A), cos(A)],
+      at = (s, e) => [W * 0.97 - cos(A) * s - sin(A) * e, D * 0.1 + sin(A) * s - cos(A) * e],
       bw = r.range(16, 19),
       b = at(12 + bw / 2, 5.4),
       a = -A;
@@ -976,23 +977,19 @@ export function farmPlan(sort, seed, W, D) {
         const a = L[i - 1],
           b = L[i],
           c = L[i + 1],
-          l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+          l = hypot(b[0] - a[0], b[1] - a[1]) || 1,
           u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l],
           cut = Math.min(7 * k, l * 0.42),
           from = i === 1 ? 2 : Math.min(7 * k, l * 0.42),
           n = Math.max(1, Math.round((l - from - cut) / 6));
         for (let j = i === 1 ? 1 : 0; j <= n; j++) {
           const s = from + ((l - from - cut) * j) / n,
-            e =
-              k *
-              (0.55 * Math.sin((a[0] + a[1] + s) * 0.21 + q0) +
-                0.35 * Math.sin((a[0] - a[1] + s) * 0.53 + q0 * 2) +
-                0.5);
+            e = k * (0.55 * sin((a[0] + a[1] + s) * 0.21 + q0) + 0.35 * sin((a[0] - a[1] + s) * 0.53 + q0 * 2) + 0.5);
           if (i === L.length - 1 && j === n) break;
           o.push([a[0] + u[0] * s - u[1] * e, a[1] + u[1] * s + u[0] * e]);
         }
         if (!c) break;
-        const m = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1,
+        const m = hypot(c[0] - b[0], c[1] - b[1]) || 1,
           v = [(c[0] - b[0]) / m, (c[1] - b[1]) / m],
           d = Math.min(7 * k, m * 0.42);
         for (const t of [0.25, 0.5, 0.75]) {
@@ -1031,24 +1028,24 @@ export function farmPlan(sort, seed, W, D) {
     gone = new Set(),
     room = (p, x, y, R) => {
       for (let i = 0; i < 10; i++)
-        if (!inP(plan.outline, x + Math.cos(i * 0.628) * (R + 0.5), y + Math.sin(i * 0.628) * (R + 0.5))) return false;
+        if (!inP(plan.outline, x + cos(i * 0.628) * (R + 0.5), y + sin(i * 0.628) * (R + 0.5))) return false;
       for (const q of L) {
         if (q === p || gone.has(q)) continue;
         const e = reach(q),
-          c = Math.cos(q.a),
-          n = Math.sin(q.a),
+          c = cos(q.a),
+          n = sin(q.a),
           u = (x - q.x) * c + (y - q.y) * n,
           v = (y - q.y) * c - (x - q.x) * n;
         if (e) {
-          if (L.indexOf(q) < L.indexOf(p) && Math.hypot(x - q.x, y - q.y) < R + e + 0.3) return false;
+          if (L.indexOf(q) < L.indexOf(p) && hypot(x - q.x, y - q.y) < R + e + 0.3) return false;
           continue;
         }
-        if (Math.hypot(Math.max(0, Math.abs(u) - q.w / 2), Math.max(0, Math.abs(v) - q.d / 2)) < R + 0.3) return false;
+        if (hypot(Math.max(0, Math.abs(u) - q.w / 2), Math.max(0, Math.abs(v) - q.d / 2)) < R + 0.3) return false;
       }
       if (
         R < 2 &&
         plan.way.some(
-          (a, i) => i && Math.hypot(x - (a[0] + plan.way[i - 1][0]) / 2, y - (a[1] + plan.way[i - 1][1]) / 2) < 2.2,
+          (a, i) => i && hypot(x - (a[0] + plan.way[i - 1][0]) / 2, y - (a[1] + plan.way[i - 1][1]) / 2) < 2.2,
         )
       )
         return false;
@@ -1061,8 +1058,8 @@ export function farmPlan(sort, seed, W, D) {
     for (let i = 0; i < 60 && !got; i++) {
       const a = i * 2.39996,
         e = 1.05 * Math.sqrt(i),
-        x = p.x + Math.cos(a) * e,
-        y = p.y + Math.sin(a) * e;
+        x = p.x + cos(a) * e,
+        y = p.y + sin(a) * e;
       if (room(p, x, y, R)) got = [x, y];
     }
     if (got) [p.x, p.y] = got;
@@ -1099,8 +1096,8 @@ export const TRODDEN = {
 const reach = p => (p.k === 'rick' ? (p.round ? 2.7 : 4) * (p.w / 2) : p.w ? 0 : 1.5);
 // The four corners of a piece.
 export const cornersOf = p => {
-  const c = Math.cos(p.a),
-    s = Math.sin(p.a);
+  const c = cos(p.a),
+    s = sin(p.a);
   return [
     [-1, -1],
     [1, -1],

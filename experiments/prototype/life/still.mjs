@@ -8,10 +8,11 @@ import { make, COATS, DRESS } from './models.mjs';
 import { M } from './model.mjs';
 import { srgb } from '../../buildings/shade.mjs';
 import { dull } from '../kits/land-lines.mjs';
+import { cos, sin } from '../core/sums.mjs';
 const KIN = { cow: 'cow', sheep: 'sheep', horse: 'horse', shire: 'horse', cob: 'horse', ridden: 'horse' },
   name = Object.fromEntries(Object.entries(M).map(([k, v]) => [v, k])),
   h1 = n => {
-    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    const x = sin(n * 127.1 + 311.7) * 43758.5453;
     return x - Math.floor(x);
   };
 const LOOK = {
@@ -45,8 +46,8 @@ export function still(s, kind, { x = 0, y = 0, z = 0, a = 0, seed = 1, coat, B, 
       C == null ? null : dull(C),
     ],
     mats = new Map(),
-    c = Math.cos(a) * size,
-    n = Math.sin(a) * size,
+    c = cos(a) * size,
+    n = sin(a) * size,
     from = s.n;
   const mat = (of, slot, col, low) => {
       const key = of + '|' + slot + '|' + col + '|' + low;

@@ -9,6 +9,7 @@ import { turn } from '../../buildings/lots.mjs';
 import { dist, mixp, sub, unit, add } from '../../buildings/parcels.mjs';
 import * as L from '../kits/land.mjs';
 import { raiseWeir } from '../kits/works-weir.mjs';
+import { atan2, cos, sin } from '../core/sums.mjs';
 export const HEDGE = 6.4;
 export const fine = (p, step) => {
   const o = [p[0]];
@@ -70,7 +71,7 @@ export function river({ E, loc }) {
   for (const s of P) {
     const [x, y, a] = R.at(s),
       p = loc([x, y]),
-      n = [-Math.sin(a), Math.cos(a)];
+      n = [-sin(a), cos(a)];
     if (p[0] < E[0] - 60 || p[1] < E[1] - 60 || p[0] > E[2] + 60 || p[1] > E[3] + 60) {
       flush();
       continue;
@@ -110,7 +111,7 @@ export function bridge(pts, o, h, water) {
       kind: o.kind ?? 'stone',
       seed: 3,
     });
-  turn(s, m, Math.atan2(u[1], u[0]));
+  turn(s, m, atan2(u[1], u[0]));
   return { s, F: z, kind: 'bridge' };
 }
 export function railway(pts, h, gaps) {

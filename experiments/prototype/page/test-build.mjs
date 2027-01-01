@@ -403,12 +403,17 @@ export const test = {
           n: r.s.n,
           corners: r.Q.map(q => [q[0] + at[0], q[1] + at[1]]),
           height: r.height,
-          b: { kit: b.kit, seed: b.seed, homes: b.homes, use: b.use, ...(b.style ? { style: b.style } : {}) },
+          b: { kit: b.kit, seed: b.seed, homes: b.homes, use: b.use },
+          look: b.made.whole.look,
         };
       }, pick[0]),
       same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-    const { state, ...asShown } = ghost.b;
-    ok('the house that was built is the one that was shown', same(asShown, real.b), JSON.stringify(real.b));
+    const { state, style, ...asShown } = ghost.b;
+    ok(
+      'the house that was built is the one that was shown',
+      same(asShown, real.b) && (style ?? real.look) === real.look,
+      JSON.stringify([real.b, real.look]),
+    );
     ok(
       'on the same ground, at the same height',
       same(ghost.corners, real.corners) && ghost.height === real.height,

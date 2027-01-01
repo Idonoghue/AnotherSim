@@ -57,4 +57,4 @@ export function slice(w, s, b) {
     world: { t: w.t, places: { [s.id]: { at: s.at } }, plots: { [P.id]: { ...P } }, buildings: { [b.id]: { ...b } } },
   };
 }
-export const mark = b => JSON.stringify([b.kit, b.style, b.seed, b.built, b.state]); // as in view/index.mjs
+export { mark } from '../record.mjs';

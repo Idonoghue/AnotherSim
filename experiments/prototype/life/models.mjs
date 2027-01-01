@@ -22,6 +22,7 @@ import {
   brazier,
   builders,
 } from './railway.mjs';
+import { cos, pow, sin } from '../core/sums.mjs';
 const PLANK = 0x5e4c39,
   DARK = 0x26221f,
   BOOT = 0x2c2520;
@@ -65,8 +66,8 @@ function pitwheel(light) {
   m.tint(2);
   for (let i = 0; i < 4; i++) {
     const a = ((i + 0.5) / 4) * Math.PI,
-      c = Math.cos(a) * 0.92,
-      s = Math.sin(a) * 0.92;
+      c = cos(a) * 0.92,
+      s = sin(a) * 0.92;
     m.strut([-c, 0, 1 - s], [c, 0, 1 + s], 0.05, 0.055, 0xf0f0f0);
   }
   m.strut([0, -0.2, 1], [0, 0.2, 1], 0.16, 0.16, 0xe0e0e0);
@@ -77,7 +78,7 @@ function waterwheel() {
     n = 20,
     W = 0.33,
     B = 0x3a332c,
-    P = (a, r, d) => [Math.cos(a) * r, d, 1 + Math.sin(a) * r];
+    P = (a, r, d) => [cos(a) * r, d, 1 + sin(a) * r];
   m.limb(WHEEL, [0, 1], [0, 0], 0, 1);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * T,
@@ -153,7 +154,7 @@ function lantern() {
 function pool() {
   const m = new Model(),
     n = 14,
-    P = (i, r) => [Math.cos((i / n) * T) * r, Math.sin((i / n) * T) * r, 0.03];
+    P = (i, r) => [cos((i / n) * T) * r, sin((i / n) * T) * r, 0.03];
   m.tint(5);
   for (let i = 0; i < n; i++) {
     m.tri([0, 0, 0.03], P(i, 0.45), P(i + 1, 0.45), 0xffffff);
@@ -294,7 +295,7 @@ function stones(light) {
       const t = m.r() * T,
         r = 0.55 + 0.75 * m.r();
       m.ball(
-        [Math.cos(t) * r * 1.15, Math.sin(t) * r, r > 0.95 ? 0.04 : 0.3 * (1.1 - r) + 0.1],
+        [cos(t) * r * 1.15, sin(t) * r, r > 0.95 ? 0.04 : 0.3 * (1.1 - r) + 0.1],
         [0.1, 0.08, 0.07],
         5,
         2,
@@ -351,8 +352,8 @@ function binder(light) {
   m.limb(WHEEL, [0.75, 1.05], [0, 0], 0, 1.3);
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * T,
-      x = 0.75 + Math.cos(a) * 0.72,
-      z = 1.05 + Math.sin(a) * 0.72;
+      x = 0.75 + cos(a) * 0.72,
+      z = 1.05 + sin(a) * 0.72;
     m.box(x - 0.06, -2.15, z - 0.02, x + 0.06, -0.45, z + 0.02, 0xc4b088);
     m.strut([0.75, -0.45, 1.05], [x, -0.45, z], 0.04, 0.04, PLANK);
     m.strut([0.75, -2.1, 1.05], [x, -2.1, z], 0.04, 0.04, PLANK);
@@ -381,12 +382,12 @@ function stook() {
       for (let i = 0; i < 7; i++) {
         const t = m.r() * T;
         m.card(
-          [x + Math.cos(t) * 0.06, e * 0.06 + Math.sin(t) * 0.06, 1.02],
-          [x + Math.cos(t) * 0.1, e * 0.06 + Math.sin(t) * 0.1, 1.02],
-          [x + Math.cos(t) * 0.24, e * 0.06 + Math.sin(t) * 0.24, 1.28 - 0.2 * m.r()],
-          [x + Math.cos(t) * 0.2, e * 0.06 + Math.sin(t) * 0.2, 1.3 - 0.2 * m.r()],
+          [x + cos(t) * 0.06, e * 0.06 + sin(t) * 0.06, 1.02],
+          [x + cos(t) * 0.1, e * 0.06 + sin(t) * 0.1, 1.02],
+          [x + cos(t) * 0.24, e * 0.06 + sin(t) * 0.24, 1.28 - 0.2 * m.r()],
+          [x + cos(t) * 0.2, e * 0.06 + sin(t) * 0.2, 1.3 - 0.2 * m.r()],
           0xf0e8cc,
-          unit([Math.cos(t), Math.sin(t), 1]),
+          unit([cos(t), sin(t), 1]),
         );
       }
     }
@@ -411,9 +412,9 @@ function haycock(light) {
     for (let i = 0; i < 46; i++) {
       const t = m.r() * T,
         z = 1.1 * m.r(),
-        r = 1 - 0.72 * (z / 1.2) ** 1.5,
-        C = Math.cos(t),
-        S = Math.sin(t),
+        r = 1 - 0.72 * pow(z / 1.2, 1.5),
+        C = cos(t),
+        S = sin(t),
         e = 0.06;
       m.card(
         [C * r - S * e, S * r + C * e, z + 0.1],

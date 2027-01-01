@@ -2,6 +2,7 @@
 // trace the pieces as polygons that share their corners.
 // Used by land.mjs, which makes the farms and fields. Pure and browser-safe.
 import * as G from './region.mjs';
+import { atan2, cos, hypot, log, sin } from '../core/sums.mjs';
 export const C = 5,
   NX = Math.round(G.BOUNDS[2] / C),
   NY = Math.round(G.BOUNDS[3] / C),
@@ -16,7 +17,7 @@ export const OPEN = 0,
   MARSH = 6,
   POOR = 7,
   EDGE = 8;
-export const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]),
+export const dist = (a, b) => hypot(a[0] - b[0], a[1] - b[1]),
   clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x),
   lerp = (a, b, t) => a + (b - a) * t,
   S = t => {
@@ -225,7 +226,7 @@ export class Ground {
         dx = bx - ax,
         dy = by - ay,
         l = dx * dx + dy * dy || 1,
-        a = Math.atan2(dy, dx),
+        a = atan2(dy, dx),
         m = R + 10;
       for (
         let y = Math.max(0, Math.floor((Math.min(ay, by) - m) / C));
@@ -240,7 +241,7 @@ export class Ground {
           const X = (x + 0.5) * C,
             Y = (y + 0.5) * C,
             t = clamp(((X - ax) * dx + (Y - ay) * dy) / l),
-            d = Math.hypot(X - ax - dx * t, Y - ay - dy * t),
+            d = hypot(X - ax - dx * t, Y - ay - dy * t),
             q = y * NX + x;
           if (d < R) {
             if (this.kind[q] !== WAY || d - r < this.near[q]) this.own[q] = id;
@@ -262,7 +263,7 @@ export class Ground {
       m = r + 10,
       E = poly.map((a, i) => {
         const b = poly[(i + 1) % poly.length];
-        return [a, b, Math.atan2(b[1] - a[1], b[0] - a[0])];
+        return [a, b, atan2(b[1] - a[1], b[0] - a[0])];
       });
     for (
       let y = Math.max(0, Math.floor((Math.min(...Y) - m) / C));
@@ -304,7 +305,7 @@ export const seg = (p, a, b) => {
   const dx = b[0] - a[0],
     dy = b[1] - a[1],
     t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1));
-  return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t);
+  return hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t);
 };
 
 // ---- Cutting
@@ -325,16 +326,16 @@ const shape = (M, step, plan) => {
     g = Math.sqrt(Math.max(0, h * h - det));
   let long;
   if (plan.along !== undefined) {
-    const p = Math.cos(plan.along),
-      q = Math.sin(plan.along),
+    const p = cos(plan.along),
+      q = sin(plan.along),
       l = a * p * p + 2 * b * p * q + c * q * q,
       w = a * q * q - 2 * b * p * q + c * p * p;
-    long = Math.abs(Math.log(Math.sqrt(l / Math.max(1, w)) / plan.long));
+    long = Math.abs(log(Math.sqrt(l / Math.max(1, w)) / plan.long));
   } else {
-    long = Math.log(Math.sqrt((h + g) / Math.max(1, h - g)) / plan.long);
+    long = log(Math.sqrt((h + g) / Math.max(1, h - g)) / plan.long);
     long = long < 0 ? -0.4 * long : long;
   }
-  return 8 * Math.max(0, 0.94 - fill) + 0.75 * long + 1.3 * Math.max(0, Math.log((0.6 * plan.area) / (area / 1e4)));
+  return 8 * Math.max(0, 0.94 - fill) + 0.75 * long + 1.3 * Math.max(0, log((0.6 * plan.area) / (area / 1e4)));
 };
 // The way the boundaries of a piece run, as one angle in a quarter turn, and how sure that is.
 function grain(cells, dir) {
@@ -344,8 +345,8 @@ function grain(cells, dir) {
   for (const k of cells) {
     const a = dir[k];
     if (a === a) {
-      c += Math.cos(4 * a);
-      s += Math.sin(4 * a);
+      c += cos(4 * a);
+      s += sin(4 * a);
       n++;
     }
   }
@@ -372,19 +373,19 @@ export function cut(cells, plan, dir, land) {
   const e = 30,
     gx = (land.at(cx + e, cy) - land.at(cx - e, cy)) / 60,
     gy = (land.at(cx, cy + e) - land.at(cx, cy - e)) / 60,
-    slope = Math.hypot(gx, gy),
-    up = Math.atan2(gy, gx),
+    slope = hypot(gx, gy),
+    up = atan2(gy, gx),
     z0 = land.at(cx, cy);
   let [c4, s4, w4] = grain(cells, dir);
   if (plan.along !== undefined) {
-    c4 = Math.cos(4 * plan.along);
-    s4 = Math.sin(4 * plan.along);
+    c4 = cos(4 * plan.along);
+    s4 = sin(4 * plan.along);
     w4 = 1;
   } else {
     const k = plan.hill * S((slope - 0.025) / 0.05) * Math.max(20, w4) * 1.1;
-    c4 += k * Math.cos(4 * up);
-    s4 += k * Math.sin(4 * up);
-    if (Math.hypot(c4, s4) < 0.12 * w4 || !w4) {
+    c4 += k * cos(4 * up);
+    s4 += k * sin(4 * up);
+    if (hypot(c4, s4) < 0.12 * w4 || !w4) {
       let a = 0,
         b = 0,
         d = 0;
@@ -393,21 +394,21 @@ export function cut(cells, plan, dir, land) {
         b += (X[i] - cx) * (Y[i] - cy);
         d += (Y[i] - cy) ** 2;
       }
-      const t = 0.5 * Math.atan2(2 * b, a - d);
-      c4 += (w4 * 0.3 + 1) * Math.cos(4 * t);
-      s4 += (w4 * 0.3 + 1) * Math.sin(4 * t);
+      const t = 0.5 * atan2(2 * b, a - d);
+      c4 += (w4 * 0.3 + 1) * cos(4 * t);
+      s4 += (w4 * 0.3 + 1) * sin(4 * t);
     }
   }
-  const base = Math.atan2(s4, c4) / 4,
+  const base = atan2(s4, c4) / 4,
     F = (a, salt) => {
-      const p = Math.cos(a),
-        q = Math.sin(a),
+      const p = cos(a),
+        q = sin(a),
         on =
           slope > 0.03 && plan.hill > 0
             ? plan.hill *
               S((slope - 0.03) / 0.04) *
-              S((Math.abs(Math.cos(a - up)) - 0.8) / 0.15) *
-              Math.sign(Math.cos(a - up)) *
+              S((Math.abs(cos(a - up)) - 0.8) / 0.15) *
+              Math.sign(cos(a - up)) *
               0.75
             : 0,
         lim = 45;
@@ -488,7 +489,7 @@ export function cut(cells, plan, dir, land) {
         s =
           shape(A, step, P) +
           shape(B, step, P) +
-          0.25 * Math.abs(Math.sin(2 * (a - base))) * 2 +
+          0.25 * Math.abs(sin(2 * (a - base))) * 2 +
           0.3 * G.hash(salt, Math.round(t), 5);
       if (!best || s < best.s) best = { s, a, t, f };
     }
@@ -642,7 +643,7 @@ function thin(P, tol, tight) {
       q = P[b],
       dx = q[0] - p[0],
       dy = q[1] - p[1],
-      l = Math.hypot(dx, dy);
+      l = hypot(dx, dy);
     let m = -1,
       d = -1;
     for (let i = a + 1; i < b; i++) {
@@ -841,7 +842,7 @@ export function trace(lab, ground) {
         );
       }),
     settle = (x, y, X, Y) => {
-      const ok = q => Math.hypot(q[0] - X, q[1] - Y) < 13 && !across(X, Y, q[0], q[1]),
+      const ok = q => hypot(q[0] - X, q[1] - Y) < 13 && !across(X, Y, q[0], q[1]),
         s = snap(x, y),
         a = s && clear(s[0], s[1]);
       if (a && ok(a)) return [a[0], a[1], s[2]];
@@ -857,7 +858,7 @@ export function trace(lab, ground) {
     if (L.length === 3) {
       const P = L.map(([, p]) => p[Math.min(p.length - 1, 7)]),
         u = P.map(p => {
-          const l = Math.hypot(p[0] - q.x, p[1] - q.y) || 1;
+          const l = hypot(p[0] - q.x, p[1] - q.y) || 1;
           return [(p[0] - q.x) / l, (p[1] - q.y) / l];
         });
       let b = 0,
@@ -880,7 +881,7 @@ export function trace(lab, ground) {
           t = clamp(((q.x - v[0]) * dx + (q.y - v[1]) * dy) / l);
         const X = v[0] + dx * t,
           Y = v[1] + dy * t;
-        if (Math.hypot(X - q.x, Y - q.y) < 6) {
+        if (hypot(X - q.x, Y - q.y) < 6) {
           q.x = X;
           q.y = Y;
         }
@@ -896,7 +897,7 @@ export function trace(lab, ground) {
     for (const c of chains) {
       const A = nodes.get(c.a),
         B = nodes.get(c.b);
-      if (c.a !== c.b && c.pts.length < 8 && Math.hypot(A.x - B.x, A.y - B.y) < 4.5) {
+      if (c.a !== c.b && c.pts.length < 8 && hypot(A.x - B.x, A.y - B.y) < 4.5) {
         B.x = A.x;
         B.y = A.y;
       }
@@ -1018,7 +1019,7 @@ export function trace(lab, ground) {
               [l.L.L, 0],
             ].map(([s, t]) => {
               const [x, y, a] = l.L.at(s);
-              return { x, y, r: l.r, u: [Math.cos(a + t), Math.sin(a + t)] };
+              return { x, y, r: l.r, u: [cos(a + t), sin(a + t)] };
             }),
       )
       .filter(

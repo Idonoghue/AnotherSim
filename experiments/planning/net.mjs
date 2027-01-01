@@ -1,6 +1,7 @@
 // Street networks: lines that follow a direction field, and the clean-up that turns loose lines into junctions and
 // streets.
 import { dist, lengthOf, resample, nearest, cross, clamp } from './geo.mjs';
+import { cos, hypot, sin } from '../prototype/core/sums.mjs';
 
 class Near {
   constructor(c) {
@@ -23,7 +24,7 @@ class Near {
     for (let a = -1; a <= 1; a++)
       for (let b = -1; b <= 1; b++)
         for (const q of this.m.get((i + a) * 4096 + j + b) || [])
-          if (q[2] !== skip) d = Math.min(d, Math.hypot(q[0] - x, q[1] - y));
+          if (q[2] !== skip) d = Math.min(d, hypot(q[0] - x, q[1] - y));
     return d;
   }
 }
@@ -34,13 +35,13 @@ export function trace(field, seed, ok, max = 900, step = 4) {
     const o = [];
     let [x, y] = seed,
       a = field(x, y);
-    let dx = Math.cos(a) * sign,
-      dy = Math.sin(a) * sign;
+    let dx = cos(a) * sign,
+      dy = sin(a) * sign;
     for (let l = 0; l < max; l += step) {
       const go = (px, py) => {
         const b = field(px, py);
-        let u = Math.cos(b),
-          v = Math.sin(b);
+        let u = cos(b),
+          v = sin(b);
         if (u * dx + v * dy < 0) {
           u = -u;
           v = -v;
@@ -89,7 +90,7 @@ export function family(field, sep, seeds, inside, o = {}) {
           ? 'edge'
           : near.dist(x, y) < sep * test
             ? 'near'
-            : l > 90 && Math.hypot(x - s[0], y - s[1]) < 5
+            : l > 90 && hypot(x - s[0], y - s[1]) < 5
               ? 'loop'
               : null,
       o.max,

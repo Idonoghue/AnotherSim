@@ -1,16 +1,9 @@
 // What roads, streets and yards are laid with. The rows are those that the shader's tables are made of today (STREET in
-// buildings/shade.mjs), what each is for is from usual() in kits/land-ground.mjs and the act `road` in sim/acts.mjs,
-// and
-// the footways are from WALKS in world/scape.mjs.
+// buildings/shade.mjs), what each is for is from LAID in kits/land-ground.mjs, and the footways are from WALKS in
+// world/scape.mjs.
 import { STREET, RANK } from '../../../buildings/shade.mjs';
-const FOR = {
-    gravel: ['road', 'street'],
-    setts: ['hard road', 'main'],
-    dirt: ['lane'],
-    flags: ['steps'],
-    earth: ['path'],
-  },
-  WALK = {
+import { LAID } from '../../kits/land-ground.mjs';
+const WALK = {
     setts: ['flags', 'stone'],
     brick: ['flags', 'stone'],
     cobbles: ['flags', 'stone'],
@@ -35,8 +28,7 @@ export default Object.fromEntries(
   Object.entries(STREET).map(([id, m], i) => [
     id,
     {
-      for: FOR[id] ?? [],
-      ...(id === 'setts' ? { wears: 0.4 } : {}),
+      ...LAID[id],
       ...(WALK[id] ? { footway: WALK[id][0], kerb: /** @type {any} */ (WALK[id][1]) } : {}),
       look: { pattern: m.type, colour: hex(m.c), ...(m.rut ? { ruts: m.rut } : {}), rank: RANK[i] },
     },

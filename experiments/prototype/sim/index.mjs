@@ -4,10 +4,9 @@
 // works are read from the record every month and never counted twice.
 // Money moves only through pay() in money.mjs. Nothing here looks at how the player is doing.
 import * as R from '../record.mjs';
-import { fits, homesIn } from '../raise.mjs';
+import { chosen, fits, homesIn, remember } from '../raise.mjs';
 import { holds } from './holds.mjs';
 import { tillage, sideline } from './farms.mjs';
-import { rowStyle } from '../world/make.mjs';
 import { fortunes, pinched, finish, yieldOf, startMoney, promised, temper } from './owners.mjs';
 import { settling } from './settling.mjs';
 import { OVER, muster, allot, skilled, train } from './builders.mjs';
@@ -42,6 +41,9 @@ import {
   flows,
 } from './money.mjs';
 import { marketDay } from './market.mjs';
+import { G as GAME } from '../core/game.mjs';
+import { choose } from '../core/time.mjs';
+import { exp, log, pow } from '../core/sums.mjs';
 export { pay, flows, account, accounts, allMoney, lend, recipe, news, nameOf, owed, free };
 
 export const WANT = 0.42; // of all people, how many want paid work
@@ -235,8 +237,8 @@ function outside(w) {
   const crop = clamp(1 + 0.13 * bell(w, 'harvest outside', y), 0.7, 1.3);
   for (const g in GOODS) {
     const drift = 1 + (unit(w, g, 'trend') - 0.5) * 0.004,
-      base = GOODS[g][0] * drift ** t * (1 - S.now * (CYCLE[g] ?? 0.5)) * (g === 'grain' ? 1 + (1 - crop) * 0.6 : 1);
-    E.world[g] *= Math.exp(0.02 * bell(w, 'price', g, t) - 0.1 * Math.log(E.world[g] / base));
+      base = GOODS[g][0] * pow(drift, t) * (1 - S.now * (CYCLE[g] ?? 0.5)) * (g === 'grain' ? 1 + (1 - crop) * 0.6 : 1);
+    E.world[g] *= exp(0.02 * bell(w, 'price', g, t) - 0.1 * log(E.world[g] / base));
   }
   const scare = S.left > 0 && S.now < S.deep * 0.8;
   E.ease = (E.ease || 0) * 0.94 + 0.15 * bell(w, 'bank', t);
@@ -456,7 +458,7 @@ function shopping(w, D) {
     for (const k in SPEND) {
       const [share, cut, reach] = SPEND[k],
         pull = ids.map(
-          j => Math.max(E.at[j].shops.takings, 5) ** (reach < 5 ? 1 : 1.2) * Math.exp(-((D[i][j].km / reach) ** 2)),
+          j => pow(Math.max(E.at[j].shops.takings, 5), reach < 5 ? 1 : 1.2) * exp(-((D[i][j].km / reach) ** 2)),
         ) /* nobody walks to the next town for a loaf. For a coat they do, and a bigger town has more to choose from */,
         all = sum(pull);
       ids.forEach((j, n) => {
@@ -662,7 +664,7 @@ export function start(w) {
   }
   E.loans = quiet;
   w.t = 0;
-  for (const g in GOODS) E.world[g] *= Math.exp(0.05 * bell(w, 'start', g));
+  for (const g in GOODS) E.world[g] *= exp(0.05 * bell(w, 'start', g));
   /* those years had ordinary prices. Today's are today's */ w.log.splice(
     0,
     w.log.length,
@@ -1804,11 +1806,12 @@ function sites(w, G) {
           ...(s.firm ? { firm: s.firm } : {}),
           ...(s.name ? { name: s.name } : {}),
           ...(s.own ? { own: true } : {}),
-          ...(s.style ? { style: s.style } : {}),
+          ...(s.made ? { made: s.made } : s.style ? { style: s.style } : {}),
           state: { empty: s.homes ? 0.1 : 0, settled: 0 },
         },
         `${nameOf(w, s.payer)} had it built for ${pounds(s.paid)}`,
       );
+      remember(w, b);
       b.cost = Math.round(s.paid);
       if (s.homes) b.vacated = w.t;
       if (w.plots[s.plot].lease?.to === s.payer) b.owner = s.payer;
@@ -2171,10 +2174,11 @@ export const sizeOf = (kit, homes = HOUSE[kit].homes) => {
     k = h.homes ? homes / h.homes : 1;
   return { homes, work: h.work * k, brick: h.brick * k, other: h.other * k };
 };
+// A row that joins another is built to match it
 export const row = (w, plot, kit) => {
-  const style = kit === 'terrace' && rowStyle(w, plot);
+  const style = GAME.kits[kit]?.homes?.each && R.neighbour(w, plot, kit);
   return style ? { style } : {};
-}; // a row that joins another is built to match it
+};
 export const localPoly = (w, p) => p.poly.map(([x, y]) => [x - w.places[p.place].at[0], y - w.places[p.place].at[1]]);
 // The plots nobody has built on, in the record's order. The log has a line whenever that changes
 const bareOf = new WeakMap();
@@ -2190,8 +2194,10 @@ export function bare(w) {
 // Measures every free plot for every kind of house, which takes a tenth of a second or two. start() does it, and a page
 // that opens a saved game should call it while it is still opening. Otherwise it falls in the first month
 const readied = new WeakSet();
+// A game saved before looks were written down gets them here too
 export function ready(w) {
   readied.add(w);
+  remember(w);
   for (const p of bare(w)) for (const k of ['terrace', 'cottage', 'villa', 'shop']) homesOn(w, p, k);
 }
 const measured = new WeakMap(); // only a memory: never saved, and forgetting it changes nothing
@@ -2241,6 +2247,11 @@ export function site(w, s) {
     pace: 8,
     ...s,
   };
+  // What it will look like is settled when it is begun: it rises as the house that will stand there
+  if (S.kind === 'building') {
+    S.made = { whole: chosen(w, S) };
+    S.style = undefined; // it was only asked for
+  }
   S.workAll = S.work;
   S.otherAll = S.other;
   w.econ.sites.push(S);
@@ -2317,18 +2328,25 @@ function landlords(w, C, D) {
       )
         continue;
       const price = q.owner === me ? 0 : (q.price ?? plotPrice(w, q)),
-        kit = kits
-          .filter(k => back(w, p, k, k === 'terrace' ? 7 : 1, price) > over)
-          .map(k => ({ k, homes: homesOn(w, q, k) }))
-          .filter(x => x.homes)
-          .map(x => ({ ...x, cost: houseCost(w, p, x.k, x.homes), back: back(w, p, x.k, x.homes, price) }))
-          .filter(x => x.back > over)
-          .sort((x, y) => y.back - x.back)[0];
-      if (!kit) continue;
-      const all = kit.cost + price;
+        seen = {},
+        // what it would bring in the hundred. 0: it doesn't fit, or not even the largest would be worth its cost
+        worth = k => {
+          if (seen[k] != null) return seen[k];
+          if (back(w, p, k, k === 'terrace' ? 7 : 1, price) <= over) return (seen[k] = 0);
+          const homes = homesOn(w, q, k);
+          return (seen[k] = homes ? back(w, p, k, homes, price) : 0);
+        },
+        pays = k => kits.includes(k) && worth(k) > over;
+      if (!kits.some(pays)) continue;
+      // They go by the money: of what is usual by now and pays, the best
+      const k = choose(GAME, w, use, q.id, { fits: pays, worth })?.id;
+      if (!k) continue;
+      const homes = homesOn(w, q, k),
+        cost = houseCost(w, p, k, homes),
+        all = cost + price;
       if (L.cash < all * 1.2) draw(w, me, all * 1.2 - L.cash);
-      if (L.cash < all * 1.2 && free(w) > kit.cost * 0.6 && owed(w, me) < 6 * L.inc)
-        lend(w, 'pool', me, kit.cost * 0.6, r2(E.bank + 0.8), 180, 'a loan to build');
+      if (L.cash < all * 1.2 && free(w) > cost * 0.6 && owed(w, me) < 6 * L.inc)
+        lend(w, 'pool', me, cost * 0.6, r2(E.bank + 0.8), 180, 'a loan to build');
       if (L.cash < all) return;
       if (price) {
         pay(w, me, 'administration', price, 'a plot');
@@ -2339,12 +2357,12 @@ function landlords(w, C, D) {
         payer: me,
         place: p,
         plot: q.id,
-        kit: kit.k,
+        kit: k,
         use,
-        ...row(w, q.id, kit.k),
-        ...sizeOf(kit.k, kit.homes),
+        ...row(w, q.id, k),
+        ...sizeOf(k, homes),
         pace: 6,
-        what: use === 'home' ? (kit.homes > 1 ? `a row of ${kit.homes} houses` : 'a house') : 'a shop',
+        what: use === 'home' ? (homes > 1 ? `a row of ${homes} houses` : 'a house') : 'a shop',
       });
       n--;
     }

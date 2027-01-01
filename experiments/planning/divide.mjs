@@ -16,6 +16,7 @@ import {
   trim,
 } from './arcs.mjs';
 import { parameter } from './cubic.mjs';
+import { atan2, cos, hypot, sin } from '../prototype/core/sums.mjs';
 
 const poly = ring => ring.map(h => h.a);
 const segment = (a, b, edge, other) => ({ ...trim(edge, a, b), edge, other });
@@ -313,7 +314,7 @@ function plot(ring, a, b, sizes, minD, maxD) {
       u = gap.x + (gap.w - W) / 2;
     let D = minD;
     while (D < maxD && space(v, D + 1, { x: u, w: W })) D++;
-    return { x: a[0] + u * c - v * s, y: a[1] + u * s + v * c, a: Math.atan2(s, c), W, D };
+    return { x: a[0] + u * c - v * s, y: a[1] + u * s + v * c, a: atan2(s, c), W, D };
   }
 }
 
@@ -367,12 +368,12 @@ function develop(ring, g, H, net, S, shop, at) {
       const rect = plot(ring, a, b, kit.sizes, ...kit.plotD);
       if (!rect) continue;
       const { x, y, W, a: angle } = rect,
-        cs = Math.cos(angle),
-        sn = Math.sin(angle);
+        cs = cos(angle),
+        sn = sin(angle);
       const offset = H.industrial ? rect.D / 2 : 10;
       const X = x + (cs * W) / 2 - sn * offset,
         Y = y + (sn * W) / 2 + cs * offset;
-      if (Math.hypot(...g.broad.grad(X, Y, 12)) > H.steep) continue;
+      if (hypot(...g.broad.grad(X, Y, 12)) > H.steep) continue;
       return {
         ...rect,
         front: [a, b],

@@ -10,6 +10,7 @@ import { fbm, srgb } from '../../buildings/shade.mjs';
 import { shrub } from '../../buildings/parts.mjs';
 import { grown } from '../../buildings/plants.mjs';
 import { bites, depth } from '../../buildings/ruin.mjs';
+import { cos, hypot, pow, sin } from '../core/sums.mjs';
 const NOISE = 0.3,
   out = (b, x, y, z) =>
     Math.sqrt((x - b.x) ** 2 + (y - b.y) ** 2) / b.Rh + (z < b.z ? (b.z - z) / b.Rv : (z - b.z) / b.up);
@@ -50,9 +51,9 @@ export function wreck(s, from, massFrom, ruin, seed) {
           v = (p[1] - m[1]) / (m[4] - m[1]),
           w = Math.min(1, (p[2] - m[5]) / 1.5),
           dip =
-            (0.45 + 0.55 * Math.sin(u * 9.4 + seed) * Math.sin(v * 7 + seed)) *
-            Math.sin(u * Math.PI) ** 0.7 *
-            Math.sin(v * Math.PI) ** 0.7;
+            (0.45 + 0.55 * sin(u * 9.4 + seed) * sin(v * 7 + seed)) *
+            pow(sin(u * Math.PI), 0.7) *
+            pow(sin(v * Math.PI), 0.7);
         p[2] -= ruin * w * dip * Math.min(1.5, 0.09 * Math.max(m[3] - m[0], m[4] - m[1]));
       }
       return p;
@@ -200,8 +201,8 @@ export function wreck(s, from, massFrom, ruin, seed) {
       const a = r() * 6.2832,
         d = Math.sqrt(r()),
         S = b.kind === 'hole' ? b.Rh * 0.7 : fall,
-        x = b.x + Math.cos(a) * d * S + ox * 0.4,
-        y = b.y + Math.sin(a) * d * S + oy * 0.4,
+        x = b.x + cos(a) * d * S + ox * 0.4,
+        y = b.y + sin(a) * d * S + oy * 0.4,
         h = b.kind === 'corner' ? 1.3 * (1 - d) : 0.12,
         z = (b.kind === 'hole' ? Math.max(org[2] + 0.04, m[5] - 3.4) : org[2] + 0.04) + h * r(),
         w = r.range(0.1, 0.34);
@@ -250,7 +251,7 @@ export function crumble(s, from, massFrom, u, seed, W, D) {
     for (const m of all)
       if (x > m[0] - 1 && x < m[3] + 1 && y > m[1] - 1 && y < m[4] + 1 && m[5] - org > h) {
         h = m[5] - org;
-        c = Math.max(0, 1 - Math.hypot(Math.min(x - m[0], m[3] - x), Math.min(y - m[1], m[4] - y)) / 3);
+        c = Math.max(0, 1 - hypot(Math.min(x - m[0], m[3] - x), Math.min(y - m[1], m[4] - y)) / 3);
       }
     return [h, c];
   };

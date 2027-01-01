@@ -3,12 +3,13 @@
 import { dist, inPoly, simplify, cross } from './geo.mjs';
 import { angle, bounds, contains, intersections, point, ringArea, tangent, trim } from './arcs.mjs';
 import { splineRing, parameter, curvature } from './cubic.mjs';
+import { atan2, cos, sin, tan } from '../prototype/core/sums.mjs';
 
 export const mix = (a, b, t) => [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
 const disk = ([x, y], r) =>
   Array.from({ length: Math.max(10, Math.ceil(r * 1.6)) }, (_, i, a) => {
     const t = (2 * Math.PI * i) / Math.max(10, Math.ceil(r * 1.6));
-    return [x + r * Math.cos(t), y + r * Math.sin(t)];
+    return [x + r * cos(t), y + r * sin(t)];
   });
 
 // Mitre gentle bends. At a tight reversal, end the two strips separately.
@@ -252,7 +253,7 @@ function cycles(edges) {
     const [x, y] = tangent(h, a);
     // At a tangency the outgoing rays agree. Just beyond the vertex the
     // arc with greater signed curvature lies further counterclockwise.
-    h.angle = Math.atan2(y, x);
+    h.angle = atan2(y, x);
     if (h.angle < -1e-10) h.angle += 2 * Math.PI;
     h.curvature = h.bezier ? curvature(h) : h.arc ? Math.sign(angle(a, b, h.arc)) / dist(a, h.arc) : 0;
     if (!out.has(a)) out.set(a, []);
@@ -328,13 +329,13 @@ function roundFronts(edges, splines) {
       b = f.a === p ? f.b : f.a;
     const [x, y] = tangent({ a, b: p }, p),
       [u, v] = tangent({ a: p, b }, p);
-    const t = Math.atan2(x * v - y * u, x * u + y * v);
+    const t = atan2(x * v - y * u, x * u + y * v);
     if (Math.abs(t) < 0.012 || Math.abs(t) > 1.25) continue;
-    const trim = Math.min(0.44 * Math.min(dist(a, p), dist(b, p)), 0.38 / Math.tan(Math.abs(t) / 4));
+    const trim = Math.min(0.44 * Math.min(dist(a, p), dist(b, p)), 0.38 / tan(Math.abs(t) / 4));
     if (trim < 0.65) continue;
     const A = [p[0] - x * trim, p[1] - y * trim],
       B = [p[0] + u * trim, p[1] + v * trim];
-    const radius = trim / Math.tan(t / 2),
+    const radius = trim / tan(t / 2),
       arc = [A[0] - y * radius, A[1] + x * radius];
     const triangle = [A, p, B],
       chord = { a: A, b: B };
@@ -399,8 +400,8 @@ export function survey(g, H, net, c, places, school) {
   if (school) {
     const p = school.poly.map(q => q.slice());
     for (const a of p.slice(0, 2)) {
-      a[0] += 3 * Math.sin(school.a);
-      a[1] -= 3 * Math.cos(school.a);
+      a[0] += 3 * sin(school.a);
+      a[1] -= 3 * cos(school.a);
     }
     add('school')(p);
   }

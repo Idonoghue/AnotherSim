@@ -3,6 +3,7 @@ import { srgb } from './shade.mjs';
 import * as P from './parts.mjs';
 import { grown, creeper } from './plants.mjs';
 import { face, mold, pickW, pickStyle, yearsOf, roofLife } from './walkup.mjs';
+import { cos, hypot, pow, sin } from '../prototype/core/sums.mjs';
 
 // A style comes from the odds, or from the building's own date when st.built is set. Outside every range, the nearest
 // style wins.
@@ -52,7 +53,7 @@ export function begin(s, r, W, D, st0, table) {
       h = hist.range(0.75, 1.05);
     return st.old === undefined
       ? P.tree(s, r, x, y, k, st)
-      : grown(s, r, x, y, 2.4 + (max * h - 2.4) * O ** 0.75, kind, { bare: st.bare, lean });
+      : grown(s, r, x, y, 2.4 + (max * h - 2.4) * pow(O, 0.75), kind, { bare: st.bare, lean });
   };
   c.car = (x, y, rot = 0, odds = 0.6) => {
     if (st.roll.chance(st.cars === undefined ? odds : (st.cars * odds) / 0.6) && c.now > 1911)
@@ -77,7 +78,7 @@ export function begin(s, r, W, D, st0, table) {
   c.climb = (f, z1, holes = [], any) => {
     if (!vineOn || (O < 0.15 && !st.ruin) || (!any && f.side !== vineSide) || f.W < 3) return;
     creeper(s, f, vs, Math.min(z1, 15), holes, {
-      grow: Math.min(1, 0.9 * O ** 0.7 + 0.3 * (st.ruin || 0)),
+      grow: Math.min(1, 0.9 * pow(O, 0.7) + 0.3 * (st.ruin || 0)),
       age: st.age,
       bare: st.bare,
     });
@@ -137,7 +138,7 @@ export const round = (x0, y0, x1, y1, R, on = [1, 1, 1, 1], k = 4) => {
     }
     for (let j = 0; j <= k; j++) {
       const t = a + ((j / k) * Math.PI) / 2;
-      o.push([x + Math.cos(t) * R, y + Math.sin(t) * R]);
+      o.push([x + cos(t) * R, y + sin(t) * R]);
     }
   });
   return o;
@@ -145,12 +146,12 @@ export const round = (x0, y0, x1, y1, R, on = [1, 1, 1, 1], k = 4) => {
 export const circle = (x, y, R, n = 20) =>
   Array.from({ length: n }, (_, i) => {
     const t = ((i - 0.5) / n) * 6.2832 - Math.PI / 2;
-    return [x + Math.cos(t) * R, y + Math.sin(t) * R];
+    return [x + cos(t) * R, y + sin(t) * R];
   });
 const dirs = pts =>
   pts.map((p, i) => {
     const q = pts[(i + 1) % pts.length],
-      l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+      l = hypot(q[0] - p[0], q[1] - p[1]) || 1;
     return [(q[0] - p[0]) / l, (q[1] - p[1]) / l];
   });
 export const shrink = (pts, d) => {
@@ -353,7 +354,7 @@ export function skin(f, m, r, st, z0, z1, n, o) {
           c = (a + b) / 2,
           p = (j, q = 0) => {
             const y = (j / 6) * Math.PI;
-            return [c - Math.cos(y) * (R + q), v1 - G + Math.sin(y) * (G + q)];
+            return [c - cos(y) * (R + q), v1 - G + sin(y) * (G + q)];
           };
         for (let j = 0; j < 6; j++) {
           f.tri([j < 3 ? a : b, v1 + 0.01, sp - 0.01], [...p(j), sp - 0.01], [...p(j + 1), sp - 0.01], sm);

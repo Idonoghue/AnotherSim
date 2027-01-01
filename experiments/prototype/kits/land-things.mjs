@@ -7,6 +7,7 @@ import { Scene, rng } from '../../buildings/core.mjs';
 import { srgb } from '../../buildings/shade.mjs';
 import { wheel, strut, heap2, barrel, crates, cart as tumbril, wagon as truck } from './works-parts.mjs';
 import { along, lengthOf, dull } from './land-lines.mjs';
+import { cos, hypot, pow, sin } from '../core/sums.mjs';
 const T = Math.PI * 2;
 // The palette works-parts.mjs expects, without the rest of a works.
 function kit(s, r, o) {
@@ -44,13 +45,13 @@ function tube(s, P, n, mat, x = 0, y = 0) {
   const R = P.map((p, i) => {
     const a = P[Math.max(0, i - 1)],
       b = P[Math.min(P.length - 1, i + 1)],
-      l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+      l = hypot(b[0] - a[0], b[1] - a[1]) || 1,
       u = (b[0] - a[0]) / l,
       v = (b[1] - a[1]) / l;
     return Array.from({ length: n }, (_, k) => {
       const t = ((k + 0.5) / n) * T,
-        w = Math.cos(t) * p[2],
-        h = Math.sin(t) * p[3];
+        w = cos(t) * p[2],
+        h = sin(t) * p[3];
       return [x + p[0] - v * h, y + w, p[1] + u * h];
     });
   });
@@ -328,7 +329,7 @@ function waggon(c, o = {}) {
       W = m.M('plain', o.tilt),
       P = j => {
         const a = (j / n) * Math.PI;
-        return [Math.cos(a) * 1.02, 1.7 + Math.sin(a) ** 0.7 * 1.15];
+        return [cos(a) * 1.02, 1.7 + pow(sin(a), 0.7) * 1.15];
       };
     for (let j = 0; j < n; j++) {
       const [a, b] = [P(j), P(j + 1)];
@@ -435,8 +436,8 @@ function finger(c) {
   s.box(-0.07, -0.07, 0, 0.07, 0.07, 2.7, m.white);
   for (let i = 0, n = r.int(2, 3); i < n; i++) {
     const a = (i / n) * T + r() * 0.5,
-      u = Math.cos(a),
-      v = Math.sin(a),
+      u = cos(a),
+      v = sin(a),
       z = 2.55 - i * 0.26;
     s.quad2([0, 0, z - 0.2], [u * 1.15, v * 1.15, z - 0.2], [u * 1.15, v * 1.15, z], [0, 0, z], m.white);
     s.quad2(
@@ -454,8 +455,8 @@ function gate(c, o = {}) {
     M = c.m.M('wood', c.r.pick([0x8a7e6a, 0xa89c88, 0x766a58])),
     W = 1.6,
     a = o.open ? 1.35 : 0,
-    u = Math.sin(a),
-    v = Math.cos(a),
+    u = sin(a),
+    v = cos(a),
     P = (d, z) => [u * d, -W + 0.1 + v * d, z],
     L = 2 * W - 0.25;
   for (const e of [-W, W]) s.box(-0.1, e - 0.1, -0.3, 0.1, e + 0.1, 1.45, M);
@@ -490,7 +491,7 @@ function signal(c) {
     d = r.chance(0.5) ? 0.5 : 0;
   s.box(-0.11, -0.11, 0, 0.11, 0.11, H, m.white);
   s.box(-0.14, -0.14, 0, 0.14, 0.14, 1.4, m.dark);
-  strut(s, [0, 0.1, H - 0.45], [0, 1.6 * Math.cos(d), H - 0.45 - 1.6 * Math.sin(d)], 0.06, 0.28, R);
+  strut(s, [0, 0.1, H - 0.45], [0, 1.6 * cos(d), H - 0.45 - 1.6 * sin(d)], 0.06, 0.28, R);
   s.cyl(0, 0, H, 0.13, H + 0.4, 0.02, 6, m.tarred);
   if (!c.light) for (const e of [-0.16, 0.16]) strut(s, [-0.3, e, 0], [-0.14, e, H - 0.9], 0.04, 0.04, m.iron);
 }
@@ -598,8 +599,8 @@ export function standing(streets, o = {}) {
       r = rng((o.seed || 1) * 131 + Math.round(e.pts[0][0] * 7 + e.pts[0][1] * 13 + L)),
       put = (name, d, side, back = 0, off = 0) => {
         const [x, y, a] = along(e.pts, d),
-          X = x - Math.sin(a) * side,
-          Y = y + Math.cos(a) * side;
+          X = x - sin(a) * side,
+          Y = y + cos(a) * side;
         if (free(X, Y, 1.2))
           out.push({
             thing: name,
@@ -672,7 +673,7 @@ export function grazing(poly, kind, n, seed = 1) {
         [0, 3],
         [0, -3],
       ].every(([a, b]) => hit(x + a, y + b)) ||
-      out.some(q => Math.hypot(q.x - x, q.y - y) < 2.6)
+      out.some(q => hypot(q.x - x, q.y - y) < 2.6)
     )
       continue;
     at = [x, y];

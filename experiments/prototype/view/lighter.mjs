@@ -7,6 +7,7 @@
 // for the rest; corners of round and soft things that lie closer together than a pixel; and corners that aren't needed,
 // because without them no surface shifts by more than `off`. The line between two materials and every open edge stay
 // where they are, or there would be holes.
+import { hypot, log2 } from '../core/sums.mjs';
 const SOFT = { heap: 2, hide: 0.5, bark: 1, dirt: 2, wicker: 1, pots: 1, cloth: 1, canvas: 1 };
 export function lighter(s, { px = 0.5, off = px * 0.25, leaves = 5 } = {}) {
   const n = s.n,
@@ -17,7 +18,7 @@ export function lighter(s, { px = 0.5, off = px * 0.25, leaves = 5 } = {}) {
       return i;
     };
   // Corners that are one spot, to the centimetre, by a table of whole numbers: strings would take ten times as long.
-  const table = 1 << Math.ceil(Math.log2(n * 6 + 16)),
+  const table = 1 << Math.ceil(log2(n * 6 + 16)),
     head = new Int32Array(table).fill(-1),
     spot = new Int32Array(n * 3),
     K = new Int32Array(n * 9),
@@ -64,7 +65,7 @@ export function lighter(s, { px = 0.5, off = px * 0.25, leaves = 5 } = {}) {
         u = P[j + 6] - P[j],
         v = P[j + 7] - P[j + 1],
         w = P[j + 8] - P[j + 2];
-      b[6] += Math.hypot(e * w - f * v, f * u - a * w, a * v - e * u) / 2;
+      b[6] += hypot(e * w - f * v, f * u - a * w, a * v - e * u) / 2;
       b[7]++;
     }
     for (let q = 0; q < 9; q++) {
@@ -229,7 +230,7 @@ function merge(X, Y, Z, tri, mat, most) {
         x = uy * vz - uz * vy,
         y = uz * vx - ux * vz,
         z = ux * vy - uy * vx;
-      return [x, y, z, Math.hypot(x, y, z)];
+      return [x, y, z, hypot(x, y, z)];
     };
   const plane = (v, a, b, c, d) => {
     const o = v * 10;
@@ -278,7 +279,7 @@ function merge(X, Y, Z, tri, mat, most) {
         x = ey * nz[t] - ez * ny[t],
         y = ez * nx[t] - ex * nz[t],
         z = ex * ny[t] - ey * nx[t],
-        l = Math.hypot(x, y, z) || 1,
+        l = hypot(x, y, z) || 1,
         d = -(x * X[a] + y * Y[a] + z * Z[a]) / l;
       plane(a, x / l, y / l, z / l, d);
       plane(b, x / l, y / l, z / l, d);

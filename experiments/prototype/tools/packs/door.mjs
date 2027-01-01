@@ -1,4 +1,5 @@
 // The public door (contracts/game.d.ts) over the code of today: what a pack is handed.
+import { stood } from '../../kits/years.mjs';
 import * as R from '../../record.mjs';
 import { lit } from '../../sim/index.mjs';
 import { pay, account, free, lend, unit, nameOf } from '../../sim/money.mjs';
@@ -35,7 +36,7 @@ const real = new WeakMap();
 export const looks = (st, numbers) => {
   const more = {
     numbers,
-    years: st.year - st.built,
+    years: stood(st),
     made: st.made ?? { whole: { at: st.built, ...(st.style ? { look: st.style } : {}) } },
   };
   const p = new Proxy(st, {

@@ -15,6 +15,7 @@ import { skyAt, dayLong, NOONISH } from './sky.mjs';
 import { dressOf, weatherOf } from './season.mjs';
 import { Stage } from './stage.mjs';
 import { tuned } from './keep.mjs';
+import { mark } from '../record.mjs';
 import { crew } from './work.mjs';
 import { Cuts } from './cut.mjs';
 import { ZOOM_PX, ZOOM_PITCH, dot } from '../../buildings/camera.mjs';
@@ -74,7 +75,7 @@ export function basis(ppm, turn, tilt = 0) {
     cp = Math.cos(p);
   return { fwd: [-sp * cy, -sp * sy, -cp], right: [-sy, cy, 0], up: [-cp * cy, -cp * sy, sp] };
 }
-export const mark = b => JSON.stringify([b.kit, b.style, b.seed, b.built, b.state]);
+export { mark };
 
 const inAddress = k => new URLSearchParams(globalThis.location?.search || '').get(k),
   asked = () => {

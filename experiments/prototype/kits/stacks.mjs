@@ -6,6 +6,7 @@
 // s: a Scene, or anything with material() and quad2(). r: a random function. Nothing lies lower than 5 cm, or the
 // ground's painter would take it for ground.
 import { srgb } from '../../buildings/shade.mjs';
+import { cos, sin } from '../core/sums.mjs';
 const BRICK = [0xa9552f, 0x964827, 0xb66238, 0x843d26, 0xc07446],
   SLATE = [0x4c505a, 0x40444c, 0x585a62],
   DEAL = [0xb39a6c, 0xa58a5e, 0xc0a87a];
@@ -16,8 +17,8 @@ export function stacks(s, r, { brick = BRICK, slate = SLATE, deal = DEAL } = {})
     any = L => L[Math.floor(r() * L.length)];
   // One block, turned by a about its middle.
   const block = (x, y, z, l, w, h, a, m) => {
-      const C = Math.cos(a),
-        S = Math.sin(a),
+      const C = cos(a),
+        S = sin(a),
         Q = [
           [-l, -w],
           [l, -w],
@@ -40,8 +41,8 @@ export function stacks(s, r, { brick = BRICK, slate = SLATE, deal = DEAL } = {})
     // Headers and stretchers by turns, the top courses begun on, a few that fell off. loose: how many of those.
     bricks(c, l, w, H, a, loose = 7) {
       const n = Math.max(1, Math.round(H / T)),
-        C = Math.cos(a),
-        S = Math.sin(a),
+        C = cos(a),
+        S = sin(a),
         at = (u, v) => [c[0] + C * u - S * v, c[1] + S * u + C * v];
       for (let i = 0; i < n; i++) {
         const z = 0.02 + i * T,
@@ -85,13 +86,13 @@ export function stacks(s, r, { brick = BRICK, slate = SLATE, deal = DEAL } = {})
       for (let i = 0; i < loose; i++) {
         const t = r() * 6.283,
           k = 1.05 + r() * 0.5,
-          [x, y] = at(Math.cos(t) * l * 0.55 * k, Math.sin(t) * w * 0.7 * k);
+          [x, y] = at(cos(t) * l * 0.55 * k, sin(t) * w * 0.7 * k);
         this.brick(x, y, 0.055, r() * 6.283);
       }
     },
     slates(c, n, a) {
-      const C = Math.cos(a),
-        S = Math.sin(a),
+      const C = cos(a),
+        S = sin(a),
         L = M('slate', slate, 0.3);
       for (let i = 0; i < n; i++) {
         const u = (i - n / 2) * 0.034,
@@ -108,8 +109,8 @@ export function stacks(s, r, { brick = BRICK, slate = SLATE, deal = DEAL } = {})
       }
     },
     planks(c, L, nw, nh, a) {
-      const C = Math.cos(a),
-        S = Math.sin(a),
+      const C = cos(a),
+        S = sin(a),
         K = M('deal', deal, 0.25);
       for (const u of [-L * 0.34, L * 0.32]) block(c[0] + C * u, c[1] + S * u, 0, 0.08, nw * 0.2 + 0.1, 0.13, a, K[1]);
       for (let j = 0; j < nh; j++)
@@ -155,8 +156,8 @@ export function stacks(s, r, { brick = BRICK, slate = SLATE, deal = DEAL } = {})
               cut = near < 3 && q > 0 && q < 5 ? 0.82 + 0.06 * near : 1,
               l = R * k * (rim[i] * k + (1 - k)) * cut * (0.95 + 0.1 * r());
             return [
-              c[0] + Math.cos(a) * l + lean[0] * (1 - k),
-              c[1] + Math.sin(a) * l * oval + lean[1] * (1 - k),
+              c[0] + cos(a) * l + lean[0] * (1 - k),
+              c[1] + sin(a) * l * oval + lean[1] * (1 - k),
               Math.max(0.055, H * h * (q > 1 ? 0.9 + 0.2 * r() : 1)),
             ];
           }),
@@ -187,8 +188,8 @@ export function stacks(s, r, { brick = BRICK, slate = SLATE, deal = DEAL } = {})
           ),
           h = k > 1 ? 0.055 : H * (rows[Math.max(0, q)]?.[1] ?? 0) - big * 0.4;
         lump(
-          c[0] + Math.cos(a) * R * k * 0.98 + lean[0] * Math.max(0, 1 - k),
-          c[1] + Math.sin(a) * R * k * oval + lean[1] * Math.max(0, 1 - k),
+          c[0] + cos(a) * R * k * 0.98 + lean[0] * Math.max(0, 1 - k),
+          c[1] + sin(a) * R * k * oval + lean[1] * Math.max(0, 1 - k),
           Math.max(0.055, h),
           big * (0.5 + r()),
         );

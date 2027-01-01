@@ -5,6 +5,7 @@ import { COVER } from './relief.mjs';
 import { TYPES } from './glsl.mjs';
 import { CLIMATES } from './biome.mjs';
 import { srgb, STREET, FIELD, LAID, RANK } from './shade.mjs';
+import { hypot } from '../prototype/core/sums.mjs';
 const T = n => TYPES.indexOf(n),
   v3 = hex =>
     `vec3(${srgb(hex)
@@ -56,7 +57,7 @@ export function packGround(g) {
           dx = brook[q + 2] - ax,
           dy = brook[q + 3] - ay,
           t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
-        if (Math.hypot(x - ax - dx * t, y - ay - dy * t) < 18) {
+        if (hypot(x - ax - dx * t, y - ay - dy * t) < 18) {
           lo = Math.min(lo, q / 2);
           hi = Math.max(hi, q / 2);
         }

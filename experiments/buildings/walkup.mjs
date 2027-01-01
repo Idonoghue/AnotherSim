@@ -6,6 +6,7 @@
 import { srgb } from './shade.mjs';
 import * as P from './parts.mjs';
 import { grown, creeper, hedge } from './plants.mjs';
+import { cos, hypot, pow, sin } from '../prototype/core/sums.mjs';
 const { repeat, ground, gable, hip, chimney, clutter, shopfront, curb } = P;
 // Style for a lot. st.built (year) keeps to styles of that time, or the nearest one; fashions come in and fade out at
 // the ends of their dates.
@@ -34,6 +35,7 @@ export function pickStyle(r, table, st, W = 99, D = 99) {
 }
 // How far through its long life, 0 to 1. Without a construction year, one is drawn from the style's own dates.
 export const yearsOf = (st, range) => {
+  if (st.stands != null) return Math.max(0, Math.min(1, st.stands / 80)); // the game says how long it has stood
   if (!st.year) return st.old;
   const b = st.built ?? st.hist.range(...range);
   return Math.max(0, Math.min(1, (st.year - b) / 80));
@@ -48,7 +50,7 @@ export const pickW = (r, o) => {
 // A wall between any two ground points, so footprints can have angled corners. Same interface as faces(). e0, e1: how
 // far mouldings run past each end.
 export function face(s, p, q, e0 = 1, e1 = 1, side = 0) {
-  const W = Math.hypot(q[0] - p[0], q[1] - p[1]),
+  const W = hypot(q[0] - p[0], q[1] - p[1]),
     ux = (q[0] - p[0]) / W,
     uy = (q[1] - p[1]) / W,
     k = s.flat ? 0.02 : 1,
@@ -194,7 +196,7 @@ function win(f, m, r, st, a, b, v0, v1, y, o, t) {
       c = (a + b) / 2,
       p = (i, k = 0) => {
         const q = (i / 8) * Math.PI;
-        return [c - Math.cos(q) * (R + k), v1 - H + Math.sin(q) * (H + k)];
+        return [c - cos(q) * (R + k), v1 - H + sin(q) * (H + k)];
       };
     for (let i = 0; i < 8; i++) {
       const A = p(i),
@@ -275,7 +277,7 @@ export function bay(s, f, m, r, st, u, w, d, z0, z1, rows, shape, o) {
     shape === 'bow'
       ? Array.from({ length: 6 }, (_, i) => {
           const a = (i / 5) * Math.PI;
-          return [u - (Math.cos(a) * w) / 2, Math.sin(a) ** 0.8 * d];
+          return [u - (cos(a) * w) / 2, pow(sin(a), 0.8) * d];
         })
       : shape === 'cant'
         ? [
@@ -322,7 +324,7 @@ export function turret(...a) {
 }
 function turret_(s, m, r, st, x, y, R, z0, z1, rows, o, kind) {
   const n = 10,
-    p = i => [x + Math.cos(((i + 0.5) / n) * 6.2832) * R, y + Math.sin(((i + 0.5) / n) * 6.2832) * R],
+    p = i => [x + cos(((i + 0.5) / n) * 6.2832) * R, y + sin(((i + 0.5) / n) * 6.2832) * R],
     F = Array.from({ length: n }, (_, i) => face(s, p(i), p(i + 1), 0.33, 0.33));
   s.mass(x - R * 0.8, y - R * 0.8, z0, x + R * 0.8, y + R * 0.8, z1);
   F.forEach((g, i) =>
@@ -483,7 +485,7 @@ export function entrance(s, f, m, r, kind, u, z, mat) {
     const c = z + 1.9,
       R = 1.75;
     for (let i = 0; i < 8; i++) {
-      const p = (a, k) => [u - Math.cos((a / 8) * Math.PI) * k, c + Math.sin((a / 8) * Math.PI) * k, 0.3];
+      const p = (a, k) => [u - cos((a / 8) * Math.PI) * k, c + sin((a / 8) * Math.PI) * k, 0.3];
       f.quad(p(i, 1), p(i + 1, 1), p(i + 1, R), p(i, R), mat);
     }
     for (const e of [-1.38, 1.38]) f.box(u + e - 0.37, 0, u + e + 0.37, c, 0, 0.3, mat);
@@ -924,7 +926,7 @@ function one(s, r, W, D, st, Y, plan, openL, openR) {
       );
       for (const [a, b] of skip) H.push([a, b, 0, 99]);
       creeper(s, f, vineSeed, z1, H, {
-        grow: Math.min(1, O ** 0.7 + 0.3 * (st.ruin || 0)),
+        grow: Math.min(1, pow(O, 0.7) + 0.3 * (st.ruin || 0)),
         age: st.age,
         bare: st.bare,
         bloom: Y.wall === 'plain',
@@ -1160,7 +1162,7 @@ function one(s, r, W, D, st, Y, plan, openL, openR) {
             for (let e = 0; e < 8; e++) {
               const A = (e / 8) * Math.PI,
                 B = ((e + 1) / 8) * Math.PI,
-                pt = t => [(u0 + u1) / 2 - Math.cos(t) * R, g - 0.35 - hh + Math.sin(t) * hh, 0];
+                pt = t => [(u0 + u1) / 2 - cos(t) * R, g - 0.35 - hh + sin(t) * hh, 0];
               f.tri([e < 4 ? u0 : u1, g - 0.34, 0], pt(A), pt(B), m.wall);
             }
           }
@@ -1474,7 +1476,7 @@ function one(s, r, W, D, st, Y, plan, openL, openR) {
   const tree = (x, y, k, max, lean) =>
     st.old === undefined
       ? P.tree(s, r, x, y, k, st)
-      : grown(s, r, x, y, 2.6 + (max * V.range(0.8, 1.05) - 2.6) * O ** 0.8, V.pick(st.plants[1]), {
+      : grown(s, r, x, y, 2.6 + (max * V.range(0.8, 1.05) - 2.6) * pow(O, 0.8), V.pick(st.plants[1]), {
           bare: st.bare,
           lean,
         });

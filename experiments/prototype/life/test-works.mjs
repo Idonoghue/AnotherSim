@@ -118,7 +118,7 @@ export const test = {
       return {
         ...L,
         items: [...L.items],
-        right: i.mark === JSON.stringify([b.kit, b.style, b.seed, b.built, b.state]),
+        right: i.mark === JSON.stringify([b.kit, b.made.whole.look, b.seed, b.built, b.state, b.made.sign?.look]),
       };
     });
     ok('the newest state wins', b.right && b.items.join() === '1');

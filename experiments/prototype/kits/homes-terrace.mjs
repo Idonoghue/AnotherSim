@@ -199,7 +199,7 @@ const WHEN = {
 };
 export const inRow = W => Math.max(2, Math.round(W / 4.9)); // the same count raise.mjs and the record use
 export function terrace(s, r, W, D, st) {
-  const name = P.pick(r, TERRACES, st, W),
+  const name = P.pick(r, TERRACES, st),
     S = TERRACES[name];
   P.settle(st, S.tough, S.care);
   if (s.info) s.info.name = name;

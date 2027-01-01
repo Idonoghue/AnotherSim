@@ -5,6 +5,7 @@ import { rng } from './core.mjs';
 import { fbm, srgb } from './shade.mjs';
 import { shrub } from './parts.mjs';
 import { grown } from './plants.mjs';
+import { cos, exp, hypot, pow, sin } from '../prototype/core/sums.mjs';
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
 
 // Each bite is a ragged cone pointing down into the building from its roofline.
@@ -36,7 +37,7 @@ export function bites(masses, ruin, seed, pitched = new Map()) {
       x,
       y,
       z: m[5],
-      g: k > 0 ? 0.35 + 0.65 * k ** 0.7 : 0,
+      g: k > 0 ? 0.35 + 0.65 * pow(k, 0.7) : 0,
       Rh,
       Rv,
       up: pitched.has(m) ? 12 : 5,
@@ -127,9 +128,9 @@ export function wreck(s, from, massFrom, ruin, seed) {
           v = (p[1] - m[1]) / (m[4] - m[1]),
           w = Math.min(1, (p[2] - m[5]) / 1.5),
           dip =
-            (0.45 + 0.55 * Math.sin(u * 9.4 + seed) * Math.sin(v * 7 + seed)) *
-            Math.sin(u * Math.PI) ** 0.7 *
-            Math.sin(v * Math.PI) ** 0.7;
+            (0.45 + 0.55 * sin(u * 9.4 + seed) * sin(v * 7 + seed)) *
+            pow(sin(u * Math.PI), 0.7) *
+            pow(sin(v * Math.PI), 0.7);
         p[2] -= ruin * w * dip * Math.min(1.5, 0.09 * Math.max(m[3] - m[0], m[4] - m[1]));
       }
       return p;
@@ -268,8 +269,8 @@ export function wreck(s, from, massFrom, ruin, seed) {
       const a = r() * 6.2832,
         d = Math.sqrt(r()),
         S = b.kind === 'hole' ? b.Rh * 0.7 : fall,
-        x = b.x + Math.cos(a) * d * S + ox * 0.4,
-        y = b.y + Math.sin(a) * d * S + oy * 0.4,
+        x = b.x + cos(a) * d * S + ox * 0.4,
+        y = b.y + sin(a) * d * S + oy * 0.4,
         h = b.kind === 'corner' ? 1.3 * (1 - d) : 0.12,
         z = (b.kind === 'hole' ? Math.max(org[2] + 0.04, m[5] - 3.4) : org[2] + 0.04) + h * r(),
         w = r.range(0.1, 0.34);
@@ -321,7 +322,7 @@ export function crumble(s, from, massFrom, u, seed, W, D, fresh = 0) {
     for (const m of all)
       if (x > m[0] - 1 && x < m[3] + 1 && y > m[1] - 1 && y < m[4] + 1 && m[5] - org > h) {
         h = m[5] - org;
-        c = Math.max(0, 1 - Math.hypot(Math.min(x - m[0], m[3] - x), Math.min(y - m[1], m[4] - y)) / 3);
+        c = Math.max(0, 1 - hypot(Math.min(x - m[0], m[3] - x), Math.min(y - m[1], m[4] - y)) / 3);
       }
     return [h, c];
   };
@@ -583,7 +584,7 @@ function debris(s, low, heap, org, M, seed) {
     const N = Math.min(2600, Math.round((m[3] - m[0]) * (m[4] - m[1]) * (1.4 + tall * 0.06)));
     for (let i = 0; i < N; i++) {
       const spill = r() < 0.3,
-        far = spill ? 1 + r() ** 2.2 * Math.min(9, 2 + tall * 0.2) : 0,
+        far = spill ? 1 + pow(r(), 2.2) * Math.min(9, 2 + tall * 0.2) : 0,
         x = r.range(m[0] - far, m[3] + far),
         y = r.range(m[1] - far, m[4] + far),
         z = org + heap(x, y),
@@ -595,10 +596,10 @@ function debris(s, low, heap, org, M, seed) {
         h = beam ? w : big ? r.range(0.1, 0.22) : L * r.range(0.3, 0.8),
         a = r() * 6.283,
         tip = (r() - 0.5) * (spill ? 0.3 : 1.3),
-        c = Math.cos(a),
-        n = Math.sin(a),
-        p = Math.cos(tip),
-        q = Math.sin(tip),
+        c = cos(a),
+        n = sin(a),
+        p = cos(tip),
+        q = sin(tip),
         at = (u, v, e) => {
           const X = u * p - e * q,
             Z = u * q + e * p;
@@ -628,7 +629,7 @@ export function emptied(years, tough = 1) {
   // Brick is a shell after about 30 years and bumps in the grass after about 110.
   const y = years,
     k = years / tough,
-    e = t => 1 - Math.exp(-y / t);
+    e = t => 1 - exp(-y / t);
   return {
     age: 0.35 + 0.65 * e(7),
     boarded: 0.65 * e(4),
@@ -636,6 +637,6 @@ export function emptied(years, tough = 1) {
     vac: y > 1 ? 1 : 0,
     cars: 0,
     occ: 0,
-    ruin: k < 4 ? 0 : k < 28 ? ((k - 4) / 24) ** 0.8 : Math.min(3, 1 + 2 * ((k - 28) / 82) ** 0.75),
+    ruin: k < 4 ? 0 : k < 28 ? pow((k - 4) / 24, 0.8) : Math.min(3, 1 + 2 * pow((k - 28) / 82, 0.75)),
   };
 }

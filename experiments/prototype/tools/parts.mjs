@@ -35,7 +35,14 @@ const MAY = {
 // ---- Which file is where. Paths from experiments/prototype. A folder ends in /. The longest match counts, so a file
 // goes before its folder.
 const PARTS = {
-  shared: ['../planning/geo.mjs', '../buildings/core.mjs', '../buildings/parcels.mjs', 'world/shape.mjs'],
+  // core/sums.mjs: + - * / and the root, and everybody measures with it
+  shared: [
+    'core/sums.mjs',
+    '../planning/geo.mjs',
+    '../buildings/core.mjs',
+    '../buildings/parcels.mjs',
+    'world/shape.mjs',
+  ],
   core: ['record.mjs', 'core/'],
   rules: ['sim/', 'trade/'],
   land: ['world/', '../planning/'],

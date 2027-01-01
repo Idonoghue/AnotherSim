@@ -5,6 +5,7 @@
 // Everything is drawn from the stall's own chance `q`, so a stall never changes with its neighbours.
 import { TYPES } from '../../buildings/glsl.mjs';
 import { srgb } from './works-parts.mjs';
+import { cos, hypot, pow, sin } from '../core/sums.mjs';
 
 const TAU = Math.PI * 2,
   mix = (a, b, t) => a + (b - a) * t,
@@ -171,8 +172,8 @@ export function stuff(c, dir = 0) {
 export const LIFT = 0.1; // things are set this far into the ground when the place is drawn
 export function spot(s, x, y, a, z0 = LIFT, lx = 0, ly = 0, tip = 0) {
   // tip: metres it rises for every metre back, for boards tilted to the lane
-  const C = Math.cos(a),
-    S = Math.sin(a),
+  const C = cos(a),
+    S = sin(a),
     T = s.thin,
     p = (u, v, z) => {
       u += lx * z;
@@ -258,8 +259,8 @@ function mound(t, w, d, z, h, M, q, o = {}) {
     sq = o.square ?? 0.35,
     at = (i, k) => {
       const a = ((i + 0.5) / n) * TAU,
-        c = Math.cos(a),
-        s = Math.sin(a),
+        c = cos(a),
+        s = sin(a),
         r = 1 - sq + sq / Math.max(Math.abs(c), Math.abs(s)),
         f = [1, 0.66][k] * J[i % n];
       return [
@@ -286,7 +287,7 @@ function vessel(t, P, M, o = {}) {
   if (t.T) P = [P[0], P.at(-1)];
   const at = (i, k) => {
     const a = (i / n) * TAU + (o.turn ?? 0);
-    return [Math.cos(a) * P[k][1], Math.sin(a) * P[k][1] * (o.oval ?? 1), P[k][0] <= 0 && !o.up ? FOOT : P[k][0]];
+    return [cos(a) * P[k][1], sin(a) * P[k][1] * (o.oval ?? 1), P[k][0] <= 0 && !o.up ? FOOT : P[k][0]];
   };
   t.round(() => {
     for (let k = 1; k < P.length; k++)
@@ -412,7 +413,7 @@ const PAIRS = [
     ['rust', 'cream'],
   ],
   PLAIN = ['sail', 'cream', 'tan', 'tar', 'grey', 'white', 'sail', 'brown', 'faded', 'rust', 'sail'];
-const bow = x => Math.sin(Math.PI * Math.max(0, Math.min(1, x)));
+const bow = x => sin(Math.PI * Math.max(0, Math.min(1, x)));
 // Each gives back how high its underside is at a depth v, for hanging things from.
 const COVER = {
   ridge(t, K, w, d, M, q) {
@@ -514,9 +515,9 @@ const COVER = {
         const a = ((i / n) * TAU) / 2,
           slack = i % 2;
         return [
-          Math.cos(a) * R * r * (slack ? 0.93 : 1),
-          Math.sin(a) * R * r * (slack ? 0.93 : 1),
-          mix(2.62, h, r ** 1.25) - (slack ? 0.06 * r : 0),
+          cos(a) * R * r * (slack ? 0.93 : 1),
+          sin(a) * R * r * (slack ? 0.93 : 1),
+          mix(2.62, h, pow(r, 1.25)) - (slack ? 0.06 * r : 0),
         ];
       };
     pole(f, [0, 0, FOOT], [0, 0, 2.74], 0.09, K.wood('plank'));
@@ -678,7 +679,7 @@ const barrow = (t, K, w, q, load) => {
 function wheel(t, K, R, across, M = K.wood('plank')) {
   if (t.T > R) return;
   const n = t.T ? 6 : 10,
-    f = (a, r) => (across ? [0, Math.cos(a) * r, R + Math.sin(a) * r] : [Math.cos(a) * r, 0, R + Math.sin(a) * r]);
+    f = (a, r) => (across ? [0, cos(a) * r, R + sin(a) * r] : [cos(a) * r, 0, R + sin(a) * r]);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU,
       b = ((i + 1) / n) * TAU;
@@ -982,13 +983,7 @@ export const SELL = {
           for (let i = 0; i < 6; i++) {
             const a = (i / 6) * TAU,
               b = ((i + 1) / 6) * TAU;
-            t.tri(
-              [u, -0.16, y],
-              [u + Math.cos(a) * R, -0.1, y + Math.sin(a) * R],
-              [u + Math.cos(b) * R, -0.1, y + Math.sin(b) * R],
-              m,
-              u,
-            );
+            t.tri([u, -0.16, y], [u + cos(a) * R, -0.1, y + sin(a) * R], [u + cos(b) * R, -0.1, y + sin(b) * R], m, u);
           }
         });
       });
@@ -1111,11 +1106,11 @@ export const SELL = {
             v = z + h * q.range(0.35, 1),
             e = q.range(0.05, 0.1),
             b = q() * TAU,
-            p = [x + Math.cos(a) * r, y + Math.sin(a) * r, v];
+            p = [x + cos(a) * r, y + sin(a) * r, v];
           t.tri(
-            [p[0] + Math.cos(b) * e, p[1] + Math.sin(b) * e, p[2] - 0.03],
-            [p[0] - Math.cos(b) * e, p[1] - Math.sin(b) * e, p[2]],
-            [p[0] - Math.sin(b) * e, p[1] + Math.cos(b) * e, p[2] + e],
+            [p[0] + cos(b) * e, p[1] + sin(b) * e, p[2] - 0.03],
+            [p[0] - cos(b) * e, p[1] - sin(b) * e, p[2]],
+            [p[0] - sin(b) * e, p[1] + cos(b) * e, p[2] + e],
             i % 3 ? g : f,
             q.range(0.45, 0.95),
           );
@@ -1215,7 +1210,7 @@ export function tail(t, K, w, d, q) {
       (u, v) => {
         const c = Math.PI * u,
           sag = 0.07 * bow((v * 3) % 1);
-        return [Math.cos(c) * -0.78, mix(a + 0.55, b + 0.1, v), 1.35 + Math.sin(c) * (top - sag)];
+        return [cos(c) * -0.78, mix(a + 0.55, b + 0.1, v), 1.35 + sin(c) * (top - sag)];
       },
       t.T ? 3 : 5,
       t.T ? 1 : 3,
@@ -1227,7 +1222,7 @@ export function tail(t, K, w, d, q) {
       (u, v) => [
         mix(-0.95, 0.95, u),
         mix(a + 0.9, b + 0.2, v),
-        h + 0.75 - 0.62 * Math.abs(u * 2 - 1) ** 2.2 - 0.1 * bow((v * 2) % 1) + q.range(-0.02, 0.02),
+        h + 0.75 - 0.62 * pow(Math.abs(u * 2 - 1), 2.2) - 0.1 * bow((v * 2) % 1) + q.range(-0.02, 0.02),
       ],
       t.T ? 2 : 4,
       t.T ? 1 : 3,
@@ -1247,7 +1242,7 @@ const hurdle = (t, K, a, b, q) => {
       w = q.range(0.03, 0.05);
     t.quad(f(0, z - w - e), f(1, z - w + e), f(1, z + w + e), f(0, z + w - e), M, z);
   }
-  const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.3));
+  const n = Math.max(1, Math.round(hypot(b[0] - a[0], b[1] - a[1]) / 1.3));
   for (let i = 0; i <= n; i++) {
     const p = f(i / n, 0);
     pole(
@@ -1440,7 +1435,7 @@ export function tackle(t, K, R, q) {
     for (let i = 0; i < 3 + R; i++) {
       const a = i * 2.1,
         r = i ? 0.56 : 0;
-      barrel(t.sub(Math.cos(a) * r, Math.sin(a) * r), K, 0.28, q.range(0.74, 0.86), q.chance(0.3) ? 'apple' : null, q);
+      barrel(t.sub(cos(a) * r, sin(a) * r), K, 0.28, q.range(0.74, 0.86), q.chance(0.3) ? 'apple' : null, q);
     }
   else if (kind === 'baskets')
     for (let i = 0; i < 4; i++)

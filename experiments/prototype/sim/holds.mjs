@@ -32,10 +32,12 @@ export function holds(kit, poly, street) {
       if (L < KW * least) continue;
       const d = unit(sub(l.at(-1), l[0])),
         n = left(d),
-        bow = Math.max(0, ...l.map(p => (p[0] - l[0][0]) * n[0] + (p[1] - l[0][1]) * n[1])),
+        back = p => (p[0] - l[0][0]) * n[0] + (p[1] - l[0][1]) * n[1],
+        bow = Math.max(0, ...l.map(back)),
+        deep = Math.max(...poly.map(back)) + 0.11 - bow,
         Ds = [],
         Ws = [];
-      for (let D = KD * most; D >= KD * least; D -= 0.5) Ds.push(D);
+      for (let D = KD * most; D >= KD * least; D -= 0.5) if (D <= deep) Ds.push(D);
       for (let W = Math.min(L, KW * most); W >= KW * least; W -= 0.5) Ws.push(W);
       for (const D of Ds.reverse())
         for (let i = Ws.length - 1; i >= 0; i--) {

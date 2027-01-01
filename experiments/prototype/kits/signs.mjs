@@ -1,11 +1,14 @@
 // The painted signs on gables: what they say, which building has which, and the letters they are painted with. The
 // words are Words' (out/signs.md).
-// signOf(world, building) -> a number in SIGNS, or -1. By the shop's trade and the building's seed; never the same
-// twice in a street; an owner's name only while that owner is in the region and has an open works.
+// signFor(world, building) -> the name of one of them, or null. By the shop's trade and the building's seed; never the
+// same twice in a street; an owner's name only if that owner is in the region and has an open works.
 // The shader sets the letters and knows no words: view/town.mjs puts letterRows() into the free end of its place table,
 // texts first and then the letters.
 import { rng } from '../../buildings/core.mjs';
+import { G, enter } from '../core/game.mjs';
+import { pick } from '../core/time.mjs';
 import { tradeOf } from './homes-shop.mjs';
+import { cos, hypot, pow, sin } from '../core/sums.mjs';
 const S = (kind, text, owner) => ({ kind, lines: text.split(' / '), owner });
 export const SIGNS = [
   S('inn', "TOLLEY'S / ALES", 'tolley'),
@@ -54,27 +57,37 @@ export const SIGNS = [
   S('pit', 'BROOME / COLLIERY', 'broome'),
   S('kiln', 'LORRIMER / BRICKMAKER', 'lorrimer'),
 ];
+// The same as entries of the registry, by name: 'inn-good-stabling'. What is painted on a wall is written down by this
+// name (made.sign.look); the shader knows it by its place in the list.
+const nameOf = ({ kind, lines }) =>
+  `${kind}-${lines
+    .join(' ')
+    .toLowerCase()
+    .replace(/[^a-z]+/g, '-')}`;
+export const ENTRIES = Object.fromEntries(
+  SIGNS.map(q => [nameOf(q), { for: [q.kind], lines: q.lines, ...(q.owner ? { owner: q.owner } : {}) }]),
+);
+enter('signs', ENTRIES);
+const NUMBER = new Map(SIGNS.map((q, i) => [nameOf(q), i]));
+// The number of the sign that a building has, or -1
+export const signNo = look => NUMBER.get(look) ?? -1;
 const kindOf = b => (b.kit === 'shop' ? tradeOf(b.seed) : b.kit);
-export function signOf(w, b) {
-  if (!SIGNS.some(q => q.kind === b.kit) && b.kit !== 'shop') return -1;
-  const works = p => !!w.parties?.[p] && Object.values(w.firms || {}).some(f => f.owner === p && f.open),
-    street = w.plots[b.plot]?.on;
-  // The older house had its wall painted first, and those that have gone still count, so a new shop never changes an
-  // old sign.
-  const L = Object.values(w.buildings)
-      .filter(q => q.place === b.place && (q.kit === 'shop' || q.kit === 'inn') && w.plots[q.plot]?.on === street)
-      .sort((p, q) => p.built - q.built || (p.id < q.id ? -1 : 1)),
-    taken = new Set();
-  if (!L.includes(b)) L.push(b);
-  for (const q of L) {
-    const kind = kindOf(q),
-      can = SIGNS.map((_, i) => i).filter(i => SIGNS[i].kind === kind && (!SIGNS[i].owner || works(SIGNS[i].owner))),
-      at = Math.floor(rng(q.seed * 13 + 5)() * can.length),
-      i = can.map((_, k) => can[(at + k) % can.length]).find(k => !taken.has(k)) ?? -1;
-    if (i >= 0) taken.add(i);
-    if (q === b) return i;
-  }
-  return -1;
+// What is painted on the wall of a building that has just gone up, or null. Never what somebody in the street has
+// already, and those that have gone still count; an owner's name only while they are here and have an open works. It is
+// asked once: a sign that has been painted stays
+export function signFor(w, b) {
+  const kind = kindOf(b),
+    works = p => !!w.parties?.[p] && Object.values(w.firms || {}).some(f => f.owner === p && f.open),
+    can = Object.fromEntries(
+      Object.entries(G.signs).filter(([, e]) => e.for.includes(kind) && (!e.owner || works(e.owner))),
+    );
+  if (!Object.keys(can).length) return null;
+  const street = w.plots[b.plot]?.on,
+    not = new Set();
+  for (const q of Object.values(w.buildings))
+    if (q.made?.sign && q !== b && q.place === b.place && (q.kit === 'shop' || q.kit === 'inn'))
+      if (w.plots[q.plot]?.on === street) not.add(q.made.sign.look);
+  return pick(G, w, can, `${kind} ${b.seed}`, { strand: 'building', throw: rng(b.seed * 13 + 5)(), not })?.id ?? null;
 }
 // Which ends of a shop or inn a neighbour stands against, as sides of the kit (1 right, 3 left): nobody can read a sign
 // there. A neighbour who came later doesn't count, so that no sign moves from one wall to another. f: from fits() in
@@ -89,8 +102,8 @@ const inside = (P, x, y) => {
 export function hemmed(w, b, f) {
   if (b.kit !== 'shop' && b.kit !== 'inn') return [];
   const [ox, oy] = w.places[b.place].at,
-    C = Math.cos(f.a),
-    N = Math.sin(f.a),
+    C = cos(f.a),
+    N = sin(f.a),
     at = (u, v) => [f.at[0] + ox + u * C - v * N, f.at[1] + oy + u * N + v * C],
     rows = Object.values(w.buildings).filter(
       q =>
@@ -122,7 +135,7 @@ export const LETTERS = " ABCDEFGHIJKLMNOPRSTUVWY&'QXZ",
 const arc = (x, y, rx, ry, a, b, n = 10) =>
   Array.from({ length: n + 1 }, (_, i) => {
     const t = ((a + ((b - a) * i) / n) * Math.PI) / 180;
-    return [x + Math.cos(t) * rx, y + Math.sin(t) * ry];
+    return [x + cos(t) * rx, y + sin(t) * ry];
   });
 const l = 0.1,
   r = 0.64,
@@ -358,7 +371,7 @@ const off = (x, y, [a, b], [c, d]) => {
   const u = c - a,
     v = d - b,
     t = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1)));
-  return Math.hypot(x - a - u * t, y - b - v * t);
+  return hypot(x - a - u * t, y - b - v * t);
 };
 // Three rows of four numbers for each sign: twelve letters to a line, four in a number, then how many there are; the
 // first line also says how many lines. After TEXTS rows the letters, COLS x ROWS each, four spots in a row.
@@ -373,7 +386,7 @@ export function letterRows() {
       [...t].forEach((c, j) => {
         const n = LETTERS.indexOf(c);
         if (n < 0) throw Error('no letter ' + c);
-        out[o + (j >> 2)] += n * 32 ** (j & 3);
+        out[o + (j >> 2)] += n * pow(32, j & 3);
       });
       out[o + 3] = t.length + (k ? 0 : 32 * q.lines.length);
     }),

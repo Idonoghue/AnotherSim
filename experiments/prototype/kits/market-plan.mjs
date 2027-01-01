@@ -21,6 +21,7 @@ import {
 } from '../../buildings/parcels.mjs';
 import { boxOf, grid, fill, far, pieces, thin } from '../world/shape.mjs';
 import { walker, hills, parted, even, nearestOn, corners } from './market-ways.mjs';
+import { atan2, cos, exp, hypot, sin } from '../core/sums.mjs';
 
 // metres: a lane for people and barrows, the way for carts, a stall's depth, and from one lane to the next with two
 // rows of stalls back to back between
@@ -94,7 +95,7 @@ export function fronts(P, S) {
     turn = i => {
       const a = unit(sub(P[i], P[(i + n - 1) % n])),
         b = unit(sub(P[(i + 1) % n], P[i]));
-      return Math.abs(Math.atan2(crs(a, b), dt(a, b)));
+      return Math.abs(atan2(crs(a, b), dt(a, b)));
     },
     any = S.some(Boolean),
     from = S.findIndex((s, i) => s && (!S[(i + n - 1) % n] || turn(i) > 0.5));
@@ -113,14 +114,14 @@ export function facing(P, S) {
   const f = fronts(P, S)[0];
   if (f && f.L > 4) {
     const d = sub(f.pts.at(-1), f.pts[0]);
-    return Math.atan2(d[1], d[0]);
+    return atan2(d[1], d[0]);
   }
   let b = [0, 0];
   P.forEach((p, i) => {
     const d = sub(P[(i + 1) % P.length], p);
-    if (Math.hypot(...d) > Math.hypot(...b)) b = d;
+    if (hypot(...d) > hypot(...b)) b = d;
   });
-  return Math.atan2(b[1], b[0]);
+  return atan2(b[1], b[0]);
 }
 
 // The line one side of the ground keeps to, ignoring whatever juts in or falls away: the best of the outline's own
@@ -205,8 +206,8 @@ function draw(outline, streets, seed, only) {
   // Everything is worked out in a frame of its own: x along the longest street front, y into the ground.
   const A = facing(outline, streets),
     O = outline[0],
-    ca = Math.cos(A),
-    sa = Math.sin(A),
+    ca = cos(A),
+    sa = sin(A),
     here = ([x, y]) => [(x - O[0]) * ca + (y - O[1]) * sa, (y - O[1]) * ca - (x - O[0]) * sa],
     out = ([x, y]) => [O[0] + x * ca - y * sa, O[1] + x * sa + y * ca].map(v => Math.round(v * 100) / 100),
     P = outline.map(here),
@@ -247,7 +248,7 @@ function draw(outline, streets, seed, only) {
       return {
         x,
         y,
-        a: Math.atan2(Math.sin(Math.atan2(h.u[1], h.u[0]) + A), Math.cos(Math.atan2(h.u[1], h.u[0]) + A)),
+        a: atan2(sin(atan2(h.u[1], h.u[0]) + A), cos(atan2(h.u[1], h.u[0]) + A)),
         w: h.w,
         d: h.d,
         corners: h.Q.map(out),
@@ -777,9 +778,9 @@ function draw(outline, streets, seed, only) {
     l.ws = l.pts.map((p, i) => {
       let w = l.w * (1 + 0.17 * wob(...p));
       let more = 0;
-      for (const j of joints) more = Math.max(more, 1.1 * Math.exp(-((dist(p, j.at) / 2.4) ** 2)));
-      if (l.court) more = Math.max(more, 1.7 * Math.exp(-((i / 2.4) ** 2)));
-      if (cross) more = Math.max(more, 1.2 * Math.exp(-((dist(p, cross) / 3.4) ** 2)));
+      for (const j of joints) more = Math.max(more, 1.1 * exp(-((dist(p, j.at) / 2.4) ** 2)));
+      if (l.court) more = Math.max(more, 1.7 * exp(-((i / 2.4) ** 2)));
+      if (cross) more = Math.max(more, 1.2 * exp(-((dist(p, cross) / 3.4) ** 2)));
       w += Math.min(more, Math.max(0, 5.6 - w));
       return Math.max(1.8, Math.min(w, 2 * clear(p) - 0.2 > 1.8 || i < 3 ? w : 1.8));
     });
@@ -925,7 +926,7 @@ function draw(outline, streets, seed, only) {
           for (let i = 1; i < run.pts.length; i++) {
             const w = sub(run.pts[i], run.pts[i - 1]),
               k = crs(u, w);
-            if (Math.abs(k) < Math.hypot(...w) * 0.55) continue;
+            if (Math.abs(k) < hypot(...w) * 0.55) continue;
             const s = crs(sub(run.pts[i - 1], p), w) / k,
               t = crs(sub(run.pts[i - 1], p), u) / k;
             if (s > -0.3 && s < 9.5 && t >= 0 && t <= 1 && (!b || s < b.s)) b = { s, at: add(p, u, s), run };
@@ -985,7 +986,7 @@ function draw(outline, streets, seed, only) {
               const w = sub(c, a),
                 t = crs(w, v) / k,
                 q = crs(w, u) / k,
-                x = 1.8 / Math.max(1, Math.hypot(...v)),
+                x = 1.8 / Math.max(1, hypot(...v)),
                 y = 1.2 / Math.max(1, len);
               if (t >= (i > 1 ? -0.001 : -y) && t <= (i < l.pts.length - 1 ? 1.001 : 1 + y) && q >= -x && q <= 1 + x)
                 o.push(s + t * len);
@@ -1125,7 +1126,7 @@ function draw(outline, streets, seed, only) {
       const n = left(u),
         Q = [add(p, u, -w / 2), add(p, u, w / 2), add(add(p, u, w / 2), n, d), add(add(p, u, -w / 2), n, d)],
         c = add(p, n, d / 2),
-        R = Math.hypot(w, d) / 2;
+        R = hypot(w, d) / 2;
       if (deep(c) < Math.min(w, d) / 2 - 0.4) return null;
       if (
         (cross && dist(c, cross) < round + d / 2) ||
@@ -1232,7 +1233,7 @@ function draw(outline, streets, seed, only) {
       const T = TRADES[k];
       if (T.d || (k === 'shed' && size < 900)) continue;
       const want = T.share * (pitches.length + 14) - (used[k] || 0),
-        v = Math.max(0.02, want + 0.4) * Math.exp(T.near * near * 1.6) * (0.45 + r());
+        v = Math.max(0.02, want + 0.4) * exp(T.near * near * 1.6) * (0.45 + r());
       if (v > bv) {
         bv = v;
         b = k;
@@ -1304,7 +1305,7 @@ function draw(outline, streets, seed, only) {
       if (r() < 0.25) continue;
       const [c, u] = front(q, s),
         a = r.range(-0.3, 0.3),
-        v = [u[0] * Math.cos(a) - u[1] * Math.sin(a), u[0] * Math.sin(a) + u[1] * Math.cos(a)],
+        v = [u[0] * cos(a) - u[1] * sin(a), u[0] * sin(a) + u[1] * cos(a)],
         o = put(
           add(c, left(u), 0.1 + 0.25 * r()),
           v,
@@ -1379,9 +1380,9 @@ function draw(outline, streets, seed, only) {
     for (let k = 0; k < g.n; k++) if (F[k] > 0) F[k] = Math.min(F[k], Math.max(0, dist(g.at(k), p) - q - 0.3));
   }
 
-  const turned = u => Math.atan2(u[1], u[0]) + A,
+  const turned = u => atan2(u[1], u[0]) + A,
     round2 = v => Math.round(v * 100) / 100,
-    wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+    wrap = a => atan2(sin(a), cos(a));
   return {
     size: Math.round(size),
     a: A,

@@ -9,6 +9,7 @@ import { raiseWeir } from '../../kits/works-weir.mjs';
 import { KINDS, make } from '../../life/models.mjs';
 import { planOf } from '../../kits/market-plan.mjs';
 import * as G from '../../world/region.mjs';
+import { sin } from '../../core/sums.mjs';
 import { copy, hash, say, done } from './common.mjs';
 
 const packed = s => {
@@ -29,7 +30,7 @@ for (const kind of ['hedge', 'stone', 'brick', 'rails', 'pales', 'iron', 'wire',
   for (const lod of [0, 1])
     for (const month of kind === 'hedge' ? [0, 4, 9] : [5]) {
       const r = line(null, kind, way, {
-        h: (x, y) => Math.sin(x / 20) + y / 40,
+        h: (x, y) => sin(x / 20) + y / 40,
         seed: 5,
         lod,
         month,

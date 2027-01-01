@@ -2,7 +2,7 @@
 
 The user's rule, 31 December 2026: **everything in the game changes with time by default**, and nothing pops. Roads, buildings, goods, works, businesses, the paper on the desk and the words on it all move on, each when it is renewed. Mods plug into that. The advance can be frozen at a year. Great catastrophes may slow it, stop it or turn it another way.
 
-**Status:** direction from the user. The form is written down in `contracts/time.d.ts` and tried in `core/time.mjs`, on two small mods, tar roads and a great break. The running game doesn't use it yet. What the trial changed on this page stands [at the end](#what-the-trial-changed). It goes with [33](33-rearchitecture.md) and [34](34-modding.md), and keeps to what [06](06-eras-and-art.md#history-as-a-price) and [10](10-the-long-game.md) say about technology.
+**Status:** direction from the user. The form is written down in `contracts/time.d.ts` and tried in `core/time.mjs`, on two small mods, tar roads and a great break. The running game writes down what a building looks like and chooses by it since step 3 began; freezing, breaks and timelines are still to come. What the trial changed on this page stands [at the end](#what-the-trial-changed). It goes with [33](33-rearchitecture.md) and [34](34-modding.md), and keeps to what [06](06-eras-and-art.md#history-as-a-price) and [10](10-the-long-game.md) say about technology.
 
 ## Four things kept apart
 
@@ -98,7 +98,7 @@ The user's idea, 31 December: a mod or a scenario can define **a timeline of its
 ## Where today's game stands
 
 - Everything is 1904, for good. Goods, prices and hands are one table for one year.
-- `raise()` hands each kit today's year beside the year it was built. Tried on all 17 from 1904 to 1960: none draws by it, only by how long the house has stood. What would pop is the style, which is worked out anew each time a house is drawn.
+- What a building looks like is written down since 31 December (step 3): its style and its sign, each with the day it was made. Until then the style was worked out anew each time a house was drawn. A kit is told when its building was made and how long it has stood, and never today's year.
 - The styles end with 1904. After 1907 every new terrace has bays, and after 1918 every new cottage is of corrugated iron.
 - A road is mended for ever and never laid anew. What the road men put back comes to a whole road in six to nine years, so that is when it changes.
 - `sim/acts.mjs` writes the surface of a new road down as setts or gravel, whatever the year.

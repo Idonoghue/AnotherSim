@@ -6,6 +6,7 @@
 // Each piece has its own year, drawn from the building's seed, what it is and where it stands. Once everything has
 // come, the plot is triangle for triangle what the kit drew before this file existed, plus the few late things marked
 // NEW in the kits.
+import { hypot } from '../core/sums.mjs';
 export const LAST = {
   cottage: 40,
   terrace: 16,
@@ -50,12 +51,15 @@ export function dice(...k) {
   return r;
 }
 
+// How many years a building has stood. raise.mjs says so; a sheet that draws a kit by itself may give two years instead
+export const stood = st =>
+  st.stands ?? (st.built != null && st.year != null ? Math.max(0, st.year - st.built) : undefined);
 // The clock of one plot. y: years settled. soft: the same, but begun again when people came back after it had stood
 // empty for long: beds, washing, a woodpile, whatever goes when nobody is there. keen: how quick these people are about
 // it.
 export class Years {
   constructor(st, key) {
-    this.y = st.settled ?? (st.built != null && st.year != null ? Math.max(0, st.year - st.built) : 99);
+    this.y = st.settled ?? stood(st) ?? 99;
     this.soft = Math.max(0, this.y - (st.again || 0));
     this.key = key;
     this.keen = 0.75 + 0.6 * this.odds('keen');
@@ -232,7 +236,7 @@ function bare(s, n, top) {
         e = p[o + 7] - p[o + 1],
         f = p[o + 8] - p[o + 2],
         up = Math.abs(a * e - b * d),
-        side = Math.hypot(b * f - c * e, c * d - a * f);
+        side = hypot(b * f - c * e, c * d - a * f);
       if (side > up * 9) skin.set(s.mat[i], (skin.get(s.mat[i]) || 0) + side);
     }
   }

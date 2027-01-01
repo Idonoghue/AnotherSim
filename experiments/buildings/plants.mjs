@@ -1,5 +1,6 @@
 // Planting that grows with the years: trees by kind and height, climbing plants, clipped hedges.
 import { srgb, fbm } from './shade.mjs';
+import { cos, pow, sin } from '../prototype/core/sums.mjs';
 const GREEN = {
   round: [0x4e6430, 0x586a34, 0x465c34],
   vase: [0x5c7038, 0x606c38, 0x52683a],
@@ -47,8 +48,8 @@ function grown_(s, r, x, y, h, form = 'round', o = {}) {
         const a = (i / 15) * T + r() * 0.3,
           up = r.range(-0.1, 0.9),
           L = r.range(1.9, 2.6),
-          c = Math.cos(a),
-          n = Math.sin(a),
+          c = cos(a),
+          n = sin(a),
           p = t => [X + c * L * t, Y + n * L * t, h + up * t * 1.6 - 2.1 * t * t];
         for (let k = 0; k < 4; k++) {
           const A = p(k / 4),
@@ -65,17 +66,11 @@ function grown_(s, r, x, y, h, form = 'round', o = {}) {
     const R = h * r.range(0.2, 0.25),
       n = Math.round(110 * h * (h / 9));
     for (let i = 0; i < n; i++) {
-      const t = r() ** 1.35,
+      const t = pow(r(), 1.35),
         tier = ((t * h) / 1.1) % 1,
         a = r() * T,
         q = R * (1 - t) * (1.12 - 0.42 * tier) * r.range(0.8, 1.05) + 0.08;
-      tuft(
-        x + Math.cos(a) * q,
-        y + Math.sin(a) * q,
-        h * (0.1 + 0.9 * t),
-        (0.25 + 0.75 * (1 - tier)) * r.range(0.4, 0.85),
-        0.3,
-      );
+      tuft(x + cos(a) * q, y + sin(a) * q, h * (0.1 + 0.9 * t), (0.25 + 0.75 * (1 - tier)) * r.range(0.4, 0.85), 0.3);
     }
     return;
   }
@@ -94,8 +89,8 @@ function grown_(s, r, x, y, h, form = 'round', o = {}) {
       z = h * (base + 0.1 + (0.78 - base) * t),
       l = (z / h - base) * 0.9;
     return [
-      x + Math.cos(a) * q + lx * l * R,
-      y + Math.sin(a) * q + ly * l * R,
+      x + cos(a) * q + lx * l * R,
+      y + sin(a) * q + ly * l * R,
       z,
       col ? R * (1.05 - 0.55 * Math.abs(t - 0.4)) : R * r.range(0.34, 0.5),
     ];
@@ -105,23 +100,19 @@ function grown_(s, r, x, y, h, form = 'round', o = {}) {
     if (o.bare) {
       for (let i = 0; i < 9; i++) {
         const a = r() * T;
-        limb(
-          [b[0], b[1], b[2]],
-          [b[0] + Math.cos(a) * b[3], b[1] + Math.sin(a) * b[3], b[2] + b[3] * r.range(0.1, 1.1)],
-          0.05,
-        );
+        limb([b[0], b[1], b[2]], [b[0] + cos(a) * b[3], b[1] + sin(a) * b[3], b[2] + b[3] * r.range(0.1, 1.1)], 0.05);
       }
       continue;
     }
-    const n = Math.round(95 * b[3] ** 1.7 + 45);
+    const n = Math.round(95 * pow(b[3], 1.7) + 45);
     for (let i = 0; i < n; i++) {
       const a = r() * T,
         c = r.range(-0.7, 1),
         q = Math.sqrt(1 - c * c),
         l = b[3] * r.range(0.74, 1.06);
       tuft(
-        b[0] + Math.cos(a) * q * l,
-        b[1] + Math.sin(a) * q * l,
+        b[0] + cos(a) * q * l,
+        b[1] + sin(a) * q * l,
         b[2] + c * l * (col ? 1.2 : 0.82),
         r() * (0.35 + (0.65 * (c + 1)) / 2) * (0.75 + 0.25 * (b[2] / h)),
       );
@@ -183,7 +174,7 @@ export function creeper(s, f, r, z1, holes, o) {
           y = v + (i ? d - 0.5 : c - 0.5) * 0.4,
           z = D * (i ? 0.75 : 1),
           t = (i ? b : d) * 6.2832,
-          P = j => [x + Math.cos(t + j * 2.1) * k, y + Math.sin(t + j * 2.1) * k, z + (j - 1) * 0.09];
+          P = j => [x + cos(t + j * 2.1) * k, y + sin(t + j * 2.1) * k, z + (j - 1) * 0.09];
         f.tri(P(0), P(1), P(2), m, L * (i ? 0.55 + 0.45 * a : 0.35 + 0.6 * d));
         n++;
       }

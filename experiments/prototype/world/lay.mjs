@@ -25,6 +25,7 @@ import { read } from '../../buildings/lots.mjs';
 import { fits } from '../raise.mjs';
 import * as R from '../record.mjs';
 import * as G from './region.mjs';
+import { atan2, hypot, sin } from '../core/sums.mjs';
 const r2 = v => Math.round(v * 100) / 100;
 
 // The ground of one window of the region, in the shape the planner expects. main: the street everything hangs off, in
@@ -34,10 +35,10 @@ export function site(id, at, W, D, main, o = {}) {
     loc = p => [p[0] - ox, p[1] - oy],
     g = { id, name: id, at, W, D, brookDepth: 2.2 },
     mid = [ox + W / 2, oy + D / 2],
-    near = G.BROOK.d(...mid) < Math.hypot(W, D) / 2 + 60;
+    near = G.BROOK.d(...mid) < hypot(W, D) / 2 + 60;
   g.near = near;
   g.brook = near
-    ? G.brook.map(loc).filter(p => Math.hypot(p[0] - W / 2, p[1] - D / 2) < 2200)
+    ? G.brook.map(loc).filter(p => hypot(p[0] - W / 2, p[1] - D / 2) < 2200)
     : [
         [-6000, -6000],
         [-6000, -5900],
@@ -140,7 +141,7 @@ export function netOf(w, place) {
 export function banks(g, r0 = 10) {
   const o = [],
     [ox, oy] = g.at,
-    R0 = Math.hypot(g.W, g.D) / 2 + 160,
+    R0 = hypot(g.W, g.D) / 2 + 160,
     c = [ox + g.W / 2, oy + g.D / 2];
   for (const [L, r] of [
     [G.river, G.HALF + r0],
@@ -304,7 +305,7 @@ export function seat(g, B, want, sizes, taken = [], o = {}) {
             let score =
               dist(m, want) +
               k * (o.shrink ?? 14) +
-              (o.turn == null ? 0 : 420 * Math.max(0, Math.abs(Math.sin(Math.atan2(d[1], d[0]) - o.turn)) - 0.12));
+              (o.turn == null ? 0 : 420 * Math.max(0, Math.abs(sin(atan2(d[1], d[0]) - o.turn)) - 0.12));
             /* turn: which way its front should run */ if (best && score >= best.score) continue;
             const z = Q.map(v => g.h.at(...v));
             score += Math.max(0, Math.max(...z) - Math.min(...z) - 1.5) * (o.steep ?? 14);
@@ -522,12 +523,6 @@ export function stopShort(net, polys, deg, loose = e => e.cls !== 'road') {
     }
   }
 }
-// Do two plots stand side by side on one street? street: flags per edge.
-export const beside = (a, b) => {
-  const ends = q => q.poly.flatMap((p, i) => (q.street[i] ? [p, q.poly[(i + 1) % q.poly.length]] : [])),
-    E = ends(b);
-  return a.on === b.on && ends(a).some(p => E.some(q => dist(p, q) < 0.9));
-};
 // The line to the Outside. It runs straight through the station's plot where its kit has the rails, a wagon's length or
 // two beyond on the blind side if there is room, and joins the region's line to the east.
 // Q: the station's rectangle, street side first; inset: how far the running line lies from the back; clear(p): is this

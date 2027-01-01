@@ -38,7 +38,7 @@ async function oldGame(saves) {
 const watch = ([cap, late, seed]) => {
   const v = game.view,
     g = v.gpu,
-    mark = b => JSON.stringify([b.kit, b.style, b.seed, b.built, b.state]);
+    mark = b => JSON.stringify([b.kit, b.made.whole.look, b.seed, b.built, b.state, b.made.sign?.look]);
   if (cap < 1536)
     Object.defineProperty(g, 'available', {
       get() {

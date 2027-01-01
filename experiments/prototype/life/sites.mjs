@@ -95,7 +95,7 @@ export class Sites {
       plot: s.plot,
       place: s.place,
       kit: s.kit,
-      style: s.style,
+      ...(s.made ? { made: s.made } : { style: s.style }),
       use: s.use,
       homes: s.homes || 0,
       people: 0,

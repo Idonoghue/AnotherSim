@@ -5,6 +5,7 @@
 //   normals(pos, faces, angle) -> Float32Array, 9 numbers a face: a normal for every corner, the mean of the faces that
 //   meet there within the angle.   pos: 9 numbers a face. faces: which of them belong to the round thing.
 import { leafSeed, SORTS } from './leaf.mjs';
+import { cos, hypot } from '../prototype/core/sums.mjs';
 // Numbers for corners: those that round to the same centimetre get the same, counted from 0 in the order they come. n:
 // how many corners at most. per: 100 for a centimetre, 500 for two millimetres.
 export const corners = (n, per = 100) => {
@@ -33,7 +34,7 @@ export function normals(pos, faces, angle = 55) {
     N = new Float32Array(n * 3),
     out = new Float32Array(n * 9),
     at = [],
-    most = Math.cos((angle * Math.PI) / 180),
+    most = cos((angle * Math.PI) / 180),
     named = corners(n * 3, 500),
     of = new Int32Array(n * 3),
     long = new Float64Array(n);
@@ -53,7 +54,7 @@ export function normals(pos, faces, angle = 55) {
         q = (of[i * 3 + k] = named(pos[p], pos[p + 1], pos[p + 2]));
       (at[q] ||= []).push(i);
     }
-    long[i] = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1;
+    long[i] = hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1;
   }
   for (let i = 0; i < n; i++) {
     const x = N[i * 3],
@@ -75,7 +76,7 @@ export function normals(pos, faces, angle = 55) {
           Z += w;
         }
       }
-      const m = Math.hypot(X, Y, Z) || 1,
+      const m = hypot(X, Y, Z) || 1,
         p = i * 9 + k * 3;
       out[p] = X / m;
       out[p + 1] = Y / m;

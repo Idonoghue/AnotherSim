@@ -10,6 +10,7 @@ import { card } from '../../buildings/greenery.mjs';
 import { CENTRES, RIVER, BROOK, HALF, marsh, woods } from '../world/region.mjs';
 import { clamp, odds, dice } from './years.mjs';
 import { marks } from './blank.mjs';
+import { cos, exp, hypot, pow, sin } from '../core/sums.mjs';
 const mix = (a, b, t) => a + (b - a) * t;
 // the places that live by a mill, a pit or their size. The others burn wood and a little coal
 const SMOKE = { marrable: 1, holm: 0.9, stennet: 0.85 };
@@ -24,7 +25,7 @@ export function setting(poly, a = 0) {
   let near = 1e9,
     smoke = 0.15;
   for (const k in CENTRES) {
-    const d = Math.hypot(CENTRES[k][0] - x, CENTRES[k][1] - y);
+    const d = hypot(CENTRES[k][0] - x, CENTRES[k][1] - y);
     if (d < near) {
       near = d;
       smoke = SMOKE[k] ?? 0.15;
@@ -43,8 +44,8 @@ export function setting(poly, a = 0) {
       Math.floor(x / 75) * 1009 +
       Math.floor(y / 75) /* houses built near one another in the same ten years share a load of slates: loadOf() */,
     turn: a,
-    damp: Math.round(100 * clamp(0.12 + 0.9 * Math.exp(-far / 110) + 0.7 * marsh(x, y) + 0.5 * wood)) / 100,
-    town: Math.round(100 * smoke * Math.exp(-((near / 260) ** 2))) / 100,
+    damp: Math.round(100 * clamp(0.12 + 0.9 * exp(-far / 110) + 0.7 * marsh(x, y) + 0.5 * wood)) / 100,
+    town: Math.round(100 * smoke * exp(-((near / 260) ** 2))) / 100,
   };
 }
 const settingOf = (st, T) => ({
@@ -60,7 +61,7 @@ const sunOn = (side, turn) => {
     [0, 1],
     [-1, 0],
   ][side];
-  return -(Math.sin(turn) * x + Math.cos(turn) * y);
+  return -(sin(turn) * x + cos(turn) * y);
 };
 
 // ---- The plants
@@ -216,8 +217,8 @@ function openings(s, from, to, side, q) {
 }
 // How far a plant has got. g: 0 to 1. Its outline is a hill with a ragged edge, and only ever moves outward.
 const field = (g, H, S, id, low) => (U, v) => {
-  const h = Math.max(0.35, H * g ** 0.72),
-    w = Math.max(0.25, S * g ** 0.9) * (low ? mix(low, 1, clamp(v / 2.2)) : mix(0.75, 1, clamp(v / 1.5)));
+  const h = Math.max(0.35, H * pow(g, 0.72)),
+    w = Math.max(0.25, S * pow(g, 0.9)) * (low ? mix(low, 1, clamp(v / 2.2)) : mix(0.75, 1, clamp(v / 1.5)));
   return (
     1 -
     0.72 * (v / h) ** 2 -
@@ -609,7 +610,7 @@ function grow(s, st, T, q, plan, from, to, K) {
       const F = S4[j];
       if (F.end) continue;
       const half = (q.axis === 'x' ? q.box[3] - q.box[1] : q.box[2] - q.box[0]) / 2,
-        L = Math.hypot(half, q.rise),
+        L = hypot(half, q.rise),
         reach = L * 0.75 * clamp(wild * g * 1.2),
         shift = j === side ? -u0 : j === (side + 1) % 4 ? home.W - u0 : -u0 - F.W,
         on = (u, v, d) => {
@@ -644,7 +645,7 @@ function grow(s, st, T, q, plan, from, to, K) {
 const smart = (st, T) => !st.empty && !st.vac && T.odds('smart') < 0.36;
 // How far a side turns towards where the player looks from as a rule (view/index.mjs: the camera stands a little east
 // of south). A small push, so that what grows is seen.
-const VIEW = [Math.cos((-67.5 * Math.PI) / 180), Math.sin((-67.5 * Math.PI) / 180)],
+const VIEW = [cos((-67.5 * Math.PI) / 180), sin((-67.5 * Math.PI) / 180)],
   shown = (side, turn) => {
     const [x, y] = [
       [0, -1],
@@ -652,10 +653,7 @@ const VIEW = [Math.cos((-67.5 * Math.PI) / 180), Math.sin((-67.5 * Math.PI) / 18
       [0, 1],
       [-1, 0],
     ][side];
-    return Math.max(
-      0,
-      (Math.cos(turn) * x - Math.sin(turn) * y) * VIEW[0] + (Math.sin(turn) * x + Math.cos(turn) * y) * VIEW[1],
-    );
+    return Math.max(0, (cos(turn) * x - sin(turn) * y) * VIEW[0] + (sin(turn) * x + cos(turn) * y) * VIEW[1]);
   };
 // What grows on this building, if anything: where, what, and since when. The same answer every year.
 export function plans(st, T, q) {
@@ -755,8 +753,8 @@ function weather(s, n0, to, st, T) {
     old = (st.old ?? 0) * (smart(st, T) ? 0.3 : 1),
     clean = smart(st, T);
   if ((st.old ?? 0) < 0.06) return;
-  const c = Math.cos(turn),
-    n = Math.sin(turn),
+  const c = cos(turn),
+    n = sin(turn),
     seen = new Map(),
     as = (i, k, f) => {
       const key = s.mat[i] + k;
@@ -793,7 +791,7 @@ function weather(s, n0, to, st, T) {
       x = ay * bz - az * by,
       y = az * bx - ax * bz,
       z = ax * by - ay * bx,
-      l = Math.hypot(x, y, z) || 1;
+      l = hypot(x, y, z) || 1;
     if (part === 'cope') {
       if (Math.abs(z) > 0.7 * l) as(i, 'c', q => ({ c: blend(q.c, MOSS, clamp(old * (0.3 + 0.5 * damp))) }));
       continue;
@@ -815,7 +813,7 @@ function facesNorth(s, o, st, c, n) {
   for (const q of st.walls) {
     const u = (q.box[0] + q.box[2]) / 2,
       v = (q.box[1] + q.box[3]) / 2,
-      e = Math.hypot(x - u, y - v);
+      e = hypot(x - u, y - v);
     if (e < d) {
       d = e;
       b = [u, v];

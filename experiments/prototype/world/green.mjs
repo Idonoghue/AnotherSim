@@ -10,6 +10,7 @@
 // street or house from the usual side.
 import * as G from './region.mjs';
 import { KINDS, HEDGE } from '../../buildings/greenery.mjs';
+import { atan2, cos, hypot, pow, sin } from '../core/sums.mjs';
 const T = Math.PI * 2,
   h = G.hash,
   cl = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x),
@@ -47,7 +48,7 @@ export const woodsAnd = (x, y) => G.woods(x, y) || -neglect(x, y);
 // Fields know where their gate is (gate: [x, y, angle]); a fold has stone walls, not a hedge.
 export const gateIn = (f, a, b) => {
   const G0 = f.gate,
-    l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    l = hypot(b[0] - a[0], b[1] - a[1]) || 1;
   if (!G0) return [];
   const at = ((G0[0] - a[0]) * (b[0] - a[0]) + (G0[1] - a[1]) * (b[1] - a[1])) / l,
     off = Math.abs((G0[0] - a[0]) * (b[1] - a[1]) - (G0[1] - a[1]) * (b[0] - a[0])) / l;
@@ -65,7 +66,7 @@ export function hedgerows(fields, near, f) {
     for (const u of [-40, 0, 40])
       for (const v of [-40, 0, 40])
         for (const g of bins.get(cell(x + u, y + v)) || [])
-          if (Math.hypot(g[0] - x, g[1] - y) < HEDGE * 0.5 + 1) return true;
+          if (hypot(g[0] - x, g[1] - y) < HEDGE * 0.5 + 1) return true;
     return false;
   };
   const done = new Set();
@@ -82,7 +83,7 @@ export function hedgerows(fields, near, f) {
         if (a[0] > b[0] || (a[0] === b[0] && a[1] > b[1])) [a, b] = [b, a];
         const X = Math.round(m[0]),
           Y = Math.round(m[1]),
-          L = Math.hypot(b[0] - a[0], b[1] - a[1]),
+          L = hypot(b[0] - a[0], b[1] - a[1]),
           k = Math.max(1, Math.round(L / HEDGE)),
           c = (b[0] - a[0]) / L,
           s = (b[1] - a[1]) / L,
@@ -90,10 +91,10 @@ export function hedgerows(fields, near, f) {
         for (let j = 0; j < k; j++) {
           const d = ((j + 0.5) / k) * L,
             w = off(d),
-            t = Math.atan2(off(d + 1) - off(d - 1), 2),
+            t = atan2(off(d + 1) - off(d - 1), 2),
             x = a[0] + c * d - s * w,
             y = a[1] + s * d + c * w;
-          f(x, y, Math.atan2(s, c) + t, open(x, y), h(X * 7 + j, Y, 684));
+          f(x, y, atan2(s, c) + t, open(x, y), h(X * 7 + j, Y, 684));
         }
       });
 }
@@ -136,7 +137,7 @@ export function green(w, box, o = {}) {
     for (let i = 1; i < pts.length; i++) {
       const [a, b] = [pts[i - 1], pts[i]];
       if (!near([a, b], pad + 140)) continue;
-      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+      const l = hypot(b[0] - a[0], b[1] - a[1]) || 1,
         u = ((b[0] - a[0]) / l) * r,
         v = ((b[1] - a[1]) / l) * r;
       mark(
@@ -176,7 +177,7 @@ export function green(w, box, o = {}) {
     },
     clear = (x, y, r, bits) => {
       if (at(x, y) & bits) return false;
-      for (let i = 0; i < 6; i++) if (at(x + Math.cos(i * 1.047) * r, y + Math.sin(i * 1.047) * r) & bits) return false;
+      for (let i = 0; i < 6; i++) if (at(x + cos(i * 1.047) * r, y + sin(i * 1.047) * r) & bits) return false;
       return true;
     };
   // Woods and marsh, read at the same points as the ground reads them.
@@ -197,7 +198,7 @@ export function green(w, box, o = {}) {
     wood = (x, y) => read(G.woods, 0, x, y),
     marsh = (x, y) => read(G.marsh, 1, x, y),
     high = (x, y) => read((a, b) => G.height(cl(a, 0, G.BOUNDS[2]), cl(b, 0, G.BOUNDS[3])), 2, x, y),
-    steep = (x, y) => Math.hypot(high(x + 12, y) - high(x - 12, y), high(x, y + 12) - high(x, y - 12)) / 24;
+    steep = (x, y) => hypot(high(x + 12, y) - high(x - 12, y), high(x, y + 12) - high(x, y - 12)) / 24;
   const inBox = (x, y) => x >= box[0] && y >= box[1] && x < box[2] && y < box[3],
     mist = (x, y, s) => h(Math.round(x * 4), Math.round(y * 4), s);
   // size: 0 smallest to 5 biggest, the middle being about full size
@@ -298,7 +299,7 @@ export function green(w, box, o = {}) {
     for (let i = 1, at = 0; i < p.length; i++) {
       const a = p[i - 1],
         b = p[i],
-        l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        l = hypot(b[0] - a[0], b[1] - a[1]);
       if (!l) continue;
       if (!near([a, b], pad + l)) {
         s += Math.ceil(Math.max(0, at + l - s) / step) * step;
@@ -342,13 +343,13 @@ export function green(w, box, o = {}) {
       k = Math.round(3 + R * R * 0.24 * (0.6 + 0.6 * h(i, j, 446))),
       long = 1 + 0.9 * h(i, j, 447),
       t0 = h(i, j, 448) * T,
-      c = Math.cos(t0),
-      s = Math.sin(t0);
+      c = cos(t0),
+      s = sin(t0);
     for (let q = 0; q < k; q++) {
-      const d = R * ((q + 0.4) / k) ** 0.72,
+      const d = R * pow((q + 0.4) / k, 0.72),
         a = q * 2.39996 + h(i, j, 450 + q),
-        u = Math.cos(a) * d * long,
-        v = (Math.sin(a) * d) / long,
+        u = cos(a) * d * long,
+        v = (sin(a) * d) / long,
         f = d / R,
         kind = h(i, j, 480 + q) < 0.74 ? main : suits(x + 60 * f, y, h(i, j, 510 + q));
       shrub(kind, x + u * c - v * s, y + u * s + v * c, 5 - 4.2 * f);
@@ -364,13 +365,13 @@ export function green(w, box, o = {}) {
     const p = h(i, j, 553);
     if (wood(x, y) > 0.2) return;
     if (p < 0.17) {
-      const k = 3 + Math.floor(h(i, j, 554) ** 1.6 * 9),
+      const k = 3 + Math.floor(pow(h(i, j, 554), 1.6) * 9),
         main = timber(x, y, h(i, j, 555));
       for (let q = 0; q < k; q++) {
         const d = 3.4 * Math.sqrt(q * 1.5),
           a = q * 2.39996 + p * 9,
-          X = x + Math.cos(a) * d * 1.25,
-          Y = y + Math.sin(a) * d;
+          X = x + cos(a) * d * 1.25,
+          Y = y + sin(a) * d;
         if (tree(h(i, j, 560 + q) < 0.8 ? main : timber(x, y, h(i, j, 575 + q)), X, Y, 3.6 - d * 0.16, { bits: ANY }))
           if (h(i, j, 590 + q) < 0.4) shrub('bramble', X + 2.4, Y - 1.5, 1.5);
       }
@@ -384,7 +385,7 @@ export function green(w, box, o = {}) {
       for (let q = 0; q < k; q++) {
         const a = h(Math.round(cx), q, 602) * T,
           d = 15 + 45 * h(Math.round(cy), q, 603);
-        tree(h(Math.round(cx), q, 604) < 0.7 ? 'oak' : 'elm', cx + Math.cos(a) * d, cy + Math.sin(a) * d, 3.8, {
+        tree(h(Math.round(cx), q, 604) < 0.7 ? 'oak' : 'elm', cx + cos(a) * d, cy + sin(a) * d, 3.8, {
           bits: PLOT | WAY | WATER,
         });
       }
@@ -407,7 +408,7 @@ export function green(w, box, o = {}) {
         Y = Math.round(my),
         run = wide(mx, my, 611, 240),
         let_ = cl(neglect(mx, my) * 0.8 + (h(X, Y, 612) - 0.5) * 0.7),
-        L = Math.hypot(b[0] - a[0], b[1] - a[1]),
+        L = hypot(b[0] - a[0], b[1] - a[1]),
         lined = run > 0.57 ? 13 : run > 0.43 ? 34 : 90,
         main = timber(mx, my, h(X, Y, 613));
       line(
@@ -466,7 +467,7 @@ export function green(w, box, o = {}) {
           const a = p[i - 1],
             b = p[i];
           if (!near([a, b], pad + 140)) continue;
-          const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 12) || 1;
+          const n = Math.ceil(hypot(b[0] - a[0], b[1] - a[1]) / 12) || 1;
           for (let k = 0; k <= n; k++) {
             const K = sq(a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n),
               L = roadway.get(K) || roadway.set(K, []).get(K);
@@ -484,14 +485,14 @@ export function green(w, box, o = {}) {
             const dx = b[0] - a[0],
               dy = b[1] - a[1],
               t = cl(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1));
-            if (Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) < r + m) return true;
+            if (hypot(x - a[0] - dx * t, y - a[1] - dy * t) < r + m) return true;
           }
       return false;
     };
     hedgerows(fields, near_, (x, y, a, gate, t) => {
       if (gate || t < 0.035 || at(x, y) & (PLOT | WATER)) return;
-      const c = Math.cos(a) * HEDGE * 0.4,
-        s = Math.sin(a) * HEDGE * 0.4;
+      const c = cos(a) * HEDGE * 0.4,
+        s = sin(a) * HEDGE * 0.4;
       if (onWay(x, y, 1) || onWay(x + c, y + s, 0.5) || onWay(x - c, y - s, 0.5)) return;
       const let_ = cl(neglect(x, y) * 0.75 + (wide(x, y, 685, 140) - 0.5) * 1.3 + (t - 0.5) * 0.5);
       lay(
@@ -703,7 +704,7 @@ export function green(w, box, o = {}) {
     P.forEach((a, i) => {
       if (p.street?.[i]) return;
       const e = P[(i + 1) % P.length],
-        L = Math.hypot(e[0] - a[0], e[1] - a[1]),
+        L = hypot(e[0] - a[0], e[1] - a[1]),
         n = Math.floor(L / rim.every);
       for (let q = 0; q <= n; q++) {
         const t = (q + 0.5) / (n + 1),
@@ -742,8 +743,8 @@ export function green(w, box, o = {}) {
         ((q + Math.floor(h(id, 2, 661) * 4)) * Math.PI) / 2 + h(id, 3, 661) * 0.4,
       ])) {
         const far = 46 + 8 * h(id, 4, 661),
-          ox = cx + Math.cos(dir) * far,
-          oy = cy + Math.sin(dir) * far;
+          ox = cx + cos(dir) * far,
+          oy = cy + sin(dir) * far;
         if (
           ![
             [0, 0],
@@ -754,8 +755,8 @@ export function green(w, box, o = {}) {
           ].every(([a, b]) => clear(ox + a, oy + b, 3, ANY))
         )
           continue;
-        const c = Math.cos(dir + 0.1),
-          s = Math.sin(dir + 0.1);
+        const c = cos(dir + 0.1),
+          s = sin(dir + 0.1);
         for (let a = -3; a <= 3; a++)
           for (let b = -2; b <= 2; b++)
             if (h(id + a, b, 662) < 0.88)
@@ -826,10 +827,10 @@ export function green(w, box, o = {}) {
     for (let k = 0; k < 900 && greens.length < (P.W > 1000 ? 4 : 2); k++) {
       const a = k * 2.39996 + pid,
         d = 4 + 3.9 * Math.sqrt(k),
-        x = cx + Math.cos(a) * d,
-        y = cy + Math.sin(a) * d;
+        x = cx + cos(a) * d,
+        y = cy + sin(a) * d;
       if (
-        greens.some(g => Math.hypot(g[0] - x, g[1] - y) < 52) ||
+        greens.some(g => hypot(g[0] - x, g[1] - y) < 52) ||
         at(x, y) & HIDES ||
         !clear(x, y, 5.2, PLOT | WAY | WATER | FIELD)
       )
@@ -850,8 +851,8 @@ export function green(w, box, o = {}) {
       for (let k = 0; k < 12; k++) {
         const a = h(q, v, 712) * T + k * 2.39996,
           d = 11 + 5 * h(q + k, v, 713),
-          x = p[0] + Math.cos(a) * d,
-          y = p[1] + Math.sin(a) * d;
+          x = p[0] + cos(a) * d,
+          y = p[1] + sin(a) * d;
         if (!(at(x, y) & HIDES) && clear(x, y, 3.2, PLOT | WAY | WATER)) {
           put('elm', x, y, 4);
           break;
@@ -871,8 +872,7 @@ export function green(w, box, o = {}) {
     for (const s of own) {
       if (!(s.w > 4.8) || s.bridge) continue;
       let L = 0;
-      for (let i = 1; i < s.pts.length; i++)
-        L += Math.hypot(s.pts[i][0] - s.pts[i - 1][0], s.pts[i][1] - s.pts[i - 1][1]);
+      for (let i = 1; i < s.pts.length; i++) L += hypot(s.pts[i][0] - s.pts[i - 1][0], s.pts[i][1] - s.pts[i - 1][1]);
       const walk = s.walk || 0,
         id = +String(s.id).slice(1) || 0;
       for (const side of [-1, 1])
@@ -891,11 +891,11 @@ export function green(w, box, o = {}) {
               if (off > 4.5) put('pollard', ...spot(s.w / 2 + 0.55), 2.5);
               return;
             }
-            if (Math.hypot(x - cx, y - cy) > 170 || wide(id * 40 + m, side * 50, 721, 60) < 0.5) return;
+            if (hypot(x - cx, y - cy) > 170 || wide(id * 40 + m, side * 50, 721, 60) < 0.5) return;
             const [X, Y] = spot(s.w / 2 + walk + 1);
             if (!clear(X, Y, 1.4, PLOT | WATER)) return;
             for (const o of own)
-              if (o !== s) for (const p of o.pts) if (Math.hypot(p[0] - X, p[1] - Y) < o.w / 2 + 4) return;
+              if (o !== s) for (const p of o.pts) if (hypot(p[0] - X, p[1] - Y) < o.w / 2 + 4) return;
             put('pollard', X, Y, 2.5);
           },
           4,

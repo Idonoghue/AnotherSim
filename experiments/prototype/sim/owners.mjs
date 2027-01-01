@@ -47,6 +47,7 @@ import {
   letIn,
   ways as roads,
 } from './index.mjs';
+import { log2 } from '../core/sums.mjs';
 
 const US = 'administration',
   cap = s => s[0].toUpperCase() + s.slice(1),
@@ -678,7 +679,7 @@ function options(x) {
             0.6 * T.grasping -
             0.6 * T.careful -
             0.3 * T.generous +
-            0.3 * Math.log2(x.spare / cost),
+            0.3 * log2(x.spare / cost),
           why: 'there was money to do it, and people notice a house',
           text: `built a villa in ${w.places[E.main].name} to live in`,
           about: { place: E.main, plot: P.q.id },
@@ -806,7 +807,7 @@ function options(x) {
           0.7 * T.careful -
           0.4 * T.grasping +
           (T.age > 58 ? 0.15 : 0) +
-          0.2 * Math.log2(Math.max(1, x.spare / 800)),
+          0.2 * log2(Math.max(1, x.spare / 800)),
         why: 'there was money, and nothing at home that needed it',
         text: `spent ${P$(cost)} on a journey`,
         quiet: true,

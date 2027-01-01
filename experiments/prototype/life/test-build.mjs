@@ -124,10 +124,11 @@ export const test = {
             n[0].mark ===
               JSON.stringify([
                 game.world.buildings[b].kit,
-                game.world.buildings[b].style,
+                game.world.buildings[b].made.whole.look,
                 game.world.buildings[b].seed,
                 game.world.buildings[b].built,
                 game.world.buildings[b].state,
+                game.world.buildings[b].made.sign?.look,
               ])
               ? '!'
               : ''),

@@ -1,5 +1,6 @@
 // The state of the art, the timelines, what can be had, and the one way in which anything is chosen. The contract is
-// contracts/time.d.ts, the reasons are in docs/design/35-time.md. A trial for step 3, like the rest of core/.
+// contracts/time.d.ts, the reasons are in docs/design/35-time.md. The running game chooses with pick() and choose();
+// bending, timelines and the rest are still a trial for step 3.
 //   on(w)                                  the timeline the game is on. There is exactly one
 //   art(G, w, strand)                      how far a strand has got, in the years of the timeline it shows
 //   at(curve, year)                        a number that may go with the years
@@ -15,6 +16,9 @@ const HISTORY = 'history';
 export const starts = w => w.starts ?? [1904, 3];
 const months = w => starts(w)[0] * 12 + starts(w)[1] - 1 + w.t; // since the year 0
 export const calendar = w => months(w) / 12;
+
+// A world that is nothing but a date, for what was built before anybody wrote down what had been chosen
+export const dated = year => ({ seed: 0, t: 0, firms: {}, starts: [year, 1] });
 
 // ---- Windows and curves
 export const at = (x, year) => {
@@ -107,7 +111,8 @@ export function stands(G, w, s, e) {
   const y = yearOn(G, w, s, e.timeline);
   if (y === null) return null;
   for (const [t, least] of Object.entries(e.known || {})) if ((yearOn(G, w, s, t) ?? -Infinity) < least) return null;
-  const q = weight(e.years, y);
+  // By the whole year: what there is until 1907 there is until its last day
+  const q = weight(e.years, Math.floor(y + 1e-6));
   if (q.w && w.time?.path.length > 2 && e.timeline !== 'any') {
     const now = shown(G, w, s);
     q.w *= detour(pathOf(w), legOf(G, w, s, e.timeline ?? HISTORY), now, yearAt(w, now, s));
@@ -256,7 +261,8 @@ export function throwOf(seed, ...about) {
 // table: { id: entry }. how:
 //   strand      whose state of the art counts
 //   fits(id)    does it fit the plot, the front, the class of street?
-//   like        what the neighbour has. If it can still be made it is taken, in fashion or not
+//   like        what the neighbour has. If it can still be made it is taken, in fashion or not, and whatever it is
+//               there for otherwise
 //   not         taken already: the next in the list
 //   worth(id)   what it is worth to somebody who goes by the money. What is on offer that day is chosen by lot, new
 //               things seldom, and of that the best is taken
@@ -324,7 +330,10 @@ export const forJob = (G, job) => {
 };
 export function choose(G, w, job, thing, how = {}) {
   if (!G.jobs[job]) throw Error(`there is no job ${job}`);
-  return pick(G, w, forJob(G, job), thing, { strand: G.jobs[job].strand, ...how });
+  const table = forJob(G, job),
+    next = G[G.jobs[job].from][how.like];
+  if (next) table[how.like] = next;
+  return pick(G, w, table, thing, { strand: G.jobs[job].strand, ...how });
 }
 // Which wording somebody uses. m: when they learnt to write (Made). The last in the list whose time had come by then,
 // and while it wasn't usual yet only some of them

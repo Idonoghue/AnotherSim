@@ -13,19 +13,12 @@ export const feed = (w, D = ways(w)) => ({
   fields: w.fields,
   things: w.things,
   plots: all(w.plots, ['id', 'place', 'poly', 'street', 'floor', 'on', 'join', 'gone', 'far']),
-  stands: all(w.buildings, ['id', 'plot', 'place', 'kit', 'seed', 'built', 'style', 'state', 'use', 'gone']),
+  stands: all(w.buildings, ['id', 'plot', 'place', 'kit', 'seed', 'built', 'made', 'state', 'use', 'gone']),
   rising: w.econ.sites.map(s => ({
-    ...pick(s, ['id', 'kind', 'plot', 'kit', 'road', 'seed']),
+    ...pick(s, ['id', 'kind', 'plot', 'kit', 'road', 'seed', 'made']),
     part: 1 - s.work / (s.workAll || 1),
     hands: s.at || 0,
   })),
-  trading: [
-    ...new Set(
-      Object.values(w.firms)
-        .filter(f => f.open)
-        .map(f => f.owner),
-    ),
-  ],
   carts: Object.entries(w.econ.moved).map(([k, tonnes]) => {
     const [from, to, good] = k.split('>');
     const at = p => (p === 'outside' ? w.econ.gate : p);
@@ -39,6 +32,4 @@ export const stub = f => ({
   places: f.places,
   plots: f.plots,
   buildings: f.stands,
-  parties: Object.fromEntries(f.trading.map(id => [id, {}])),
-  firms: Object.fromEntries(f.trading.map(id => [id, { owner: id, open: true }])),
 });

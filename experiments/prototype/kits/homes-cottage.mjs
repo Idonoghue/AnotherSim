@@ -181,7 +181,7 @@ export const COTTAGES = {
   },
 };
 export function cottage(s, r, W, D, st) {
-  const name = P.pick(r, COTTAGES, st, W),
+  const name = P.pick(r, COTTAGES, st),
     S = COTTAGES[name];
   P.settle(st, S.tough, S.care);
   if (s.info) s.info.name = name;

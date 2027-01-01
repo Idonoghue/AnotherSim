@@ -349,6 +349,32 @@ const run = (w, from, to, act = true, each) => {
     `      ${N.length} lines in ten years, ${N.filter(x => !x.firm && !x.place && !x.building && !x.road && !x.who).length} about Outside`,
   );
 }
+// What everything looks like is written down when it is begun, and stands to the day it goes
+{
+  const w = fresh(),
+    was = {},
+    rising = {};
+  let turned = '',
+    other = '';
+  for (let t = 0; t < 60; t++) {
+    run(w, t, t + 1);
+    for (const b of Object.values(w.buildings)) {
+      const now = JSON.stringify(b.made);
+      if (!was[b.id] && rising[b.plot] && rising[b.plot] !== R.lookOf(b)) other ||= b.id;
+      if ((was[b.id] ??= now) !== now) turned ||= `${b.id}: ${was[b.id]}, then ${now}`;
+    }
+    for (const s of w.econ.sites) if (s.kind === 'building') rising[s.plot] = R.lookOf(s);
+  }
+  const L = Object.values(w.buildings),
+    bare = L.filter(b => !b.made?.whole.look || !(b.made.whole.at > 0) || b.style),
+    added = L.filter(b => b.cost).length;
+  ok(
+    `each of ${L.length} buildings says what it looks like, ${added} put up in five years among them`,
+    !bare.length && added > 3,
+    bare.map(b => b.id).join(', '),
+  );
+  ok('no house turns into another, and what rises is what will stand there', !turned && !other, turned || other);
+}
 // 5. The browser
 {
   const seen = new Set(),

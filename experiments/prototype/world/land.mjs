@@ -47,6 +47,7 @@ import {
   areaOf,
   inside,
 } from './raster.mjs';
+import { atan2, cos, exp, hypot, pow, sin } from '../core/sums.mjs';
 const r2 = v => Math.round(v * 100) / 100,
   unit = (a, b) => {
     const l = dist(a, b) || 1;
@@ -79,7 +80,7 @@ export function country(w, o = {}) {
     wet = sheet(G.marsh),
     centres = Object.values(G.CENTRES),
     merit = (x, y) =>
-      worth.at(x, y) + 0.42 * Math.exp(-((Math.min(...centres.map(c => Math.hypot(x - c[0], y - c[1]))) / 850) ** 2));
+      worth.at(x, y) + 0.42 * exp(-((Math.min(...centres.map(c => hypot(x - c[0], y - c[1]))) / 850) ** 2));
   {
     const a = new Uint8Array(N);
     for (let k = 0; k < N; k++) {
@@ -130,7 +131,7 @@ export function country(w, o = {}) {
     wetAway = away(k => g.kind[k] === WATER);
   lap('ground');
   const steep = (x, y, e = 30) =>
-    Math.hypot(land.at(x + e, y) - land.at(x - e, y), land.at(x, y + e) - land.at(x, y - e)) / 2 / e;
+    hypot(land.at(x + e, y) - land.at(x - e, y), land.at(x, y + e) - land.at(x, y - e)) / 2 / e;
   // How early the land was enclosed, 1 long ago: near the villages, on slopes and by the streams.
   const villages = places.map(p => ({
       id: p.id,
@@ -139,7 +140,7 @@ export function country(w, o = {}) {
     })),
     early = (x, y) => {
       let v = 0;
-      for (const q of villages) v = Math.max(v, 1 - S((Math.hypot(x - q.at[0], y - q.at[1]) - 14 * q.r - 150) / 750));
+      for (const q of villages) v = Math.max(v, 1 - S((hypot(x - q.at[0], y - q.at[1]) - 14 * q.r - 150) / 750));
       return clamp(
         0.75 * v +
           0.6 * S((steep(x, y) - 0.035) / 0.05) +
@@ -182,7 +183,7 @@ export function country(w, o = {}) {
   };
   const wantFarm = (x, y) =>
       lerp(RULES.farm[1], RULES.farm[0], early(x, y)) *
-      (0.5 + 1.5 * h(Math.round(x / 37), Math.round(y / 37), 11) ** 1.7),
+      (0.5 + 1.5 * pow(h(Math.round(x / 37), Math.round(y / 37), 11), 1.7)),
     lot = new Int32Array(N),
     lots = [];
   {
@@ -441,7 +442,7 @@ export function country(w, o = {}) {
         j = (k / qx) | 0;
       if (
         k === goal ||
-        (goal < 0 && end[k] >= 0 && !not.has(end[k]) && Math.hypot(i * Q - from[0], j * Q - from[1]) > least)
+        (goal < 0 && end[k] >= 0 && !not.has(end[k]) && hypot(i * Q - from[0], j * Q - from[1]) > least)
       ) {
         const p = [];
         for (let q = k; q !== undefined; q = P.get(q)) p.push([(q % qx) * Q, ((q / qx) | 0) * Q]);
@@ -454,7 +455,7 @@ export function country(w, o = {}) {
           y = j + b;
         if (x < 0 || y < 0 || x >= qx || y >= qy) continue;
         const n = y * qx + x,
-          l = Math.hypot(a, b) * Q,
+          l = hypot(a, b) * Q,
           gr = Math.abs(land.at(x * Q, y * Q) - z) / l,
           c = d + l * price[n] * (1 + 90 * gr * gr + 14 * Math.max(0, gr - 0.08));
         if (price[n] < 1e5 && c < (D.get(n) ?? 1e18)) {
@@ -513,7 +514,7 @@ export function country(w, o = {}) {
           dx = c[0] - a[0],
           dy = c[1] - a[1],
           t = clamp(((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)),
-          d = Math.hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dy * t);
+          d = hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dy * t);
         if (d < bd) {
           bd = d;
           b = i;
@@ -672,7 +673,7 @@ export function country(w, o = {}) {
               dx = b[0] - a[0],
               dy = b[1] - a[1],
               t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy));
-            return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t) < 9;
+            return hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t) < 9;
           })
         )
           price[n] = 1e6;
@@ -750,7 +751,7 @@ export function country(w, o = {}) {
         u0 = unit(near, [x, y]);
       for (const turn of [0, 0.35, -0.35, 0.8, -0.8])
         for (const sd of [1, -1]) {
-          const u = [u0[0] * Math.cos(turn) - u0[1] * Math.sin(turn), u0[0] * Math.sin(turn) + u0[1] * Math.cos(turn)],
+          const u = [u0[0] * cos(turn) - u0[1] * sin(turn), u0[0] * sin(turn) + u0[1] * cos(turn)],
             n = [-u[1] * sd, u[0] * sd],
             F = (a, b) => [x + u[0] * a + n[0] * b, y + u[1] * a + n[1] * b],
             poly = made.outline.map(([p, q]) => F((p - W / 2) * sd, q - D / 2)),
@@ -806,7 +807,7 @@ export function country(w, o = {}) {
       yards.push([x, y]);
       g.fill(f.yard.poly, 2.4, PLOT);
       bar(best.poly);
-      const turn = Math.atan2(best.u[1], best.u[0]);
+      const turn = atan2(best.u[1], best.u[0]);
       force.push(
         { p: [best.lb[0] + best.u[0] * 5, best.lb[1] + best.u[1] * 5], turn },
         {
@@ -882,7 +883,7 @@ export function country(w, o = {}) {
           const a = on.pts.at(-2),
             b = on.pts.at(-1),
             u = unit(a, b);
-          force.push({ p: [b[0] + u[0] * 5, b[1] + u[1] * 5], turn: Math.atan2(u[1], u[0]) });
+          force.push({ p: [b[0] + u[0] * 5, b[1] + u[1] * 5], turn: atan2(u[1], u[0]) });
         }
       }
     }
@@ -1044,7 +1045,7 @@ export function country(w, o = {}) {
       const e = 25,
         a = homeAway[cellAt(x + e, y)] - homeAway[cellAt(x - e, y)],
         b = homeAway[cellAt(x, y + e)] - homeAway[cellAt(x, y - e)];
-      return Math.hypot(a, b) > 14 ? Math.atan2(b, a) : null;
+      return hypot(a, b) > 14 ? atan2(b, a) : null;
     };
   const lab = new Int32Array(N);
   let fields = [];
@@ -1231,7 +1232,7 @@ export function country(w, o = {}) {
         const s = steep(x, y),
           gx = land.at(x + 20, y) - land.at(x - 20, y),
           gy = land.at(x, y + 20) - land.at(x, y - 20),
-          l = Math.hypot(gx, gy) || 1,
+          l = hypot(gx, gy) || 1,
           u = (x * -gy + y * gx) / l,
           v = (x * gx + y * gy) / l,
           k = S((s - 0.02) / 0.04);
@@ -1331,7 +1332,7 @@ function record({ w, g, farms, laid, cottages, barns, lab, trace: T, farmOf, ear
           dx = b[0] - a[0],
           dy = b[1] - a[1],
           u = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)),
-          e = Math.hypot(p[0] - a[0] - dx * u, p[1] - a[1] - dy * u);
+          e = hypot(p[0] - a[0] - dx * u, p[1] - a[1] - dy * u);
         if (e < d) {
           d = e;
           z = lerp(a[2], b[2], u);
@@ -1368,7 +1369,7 @@ function record({ w, g, farms, laid, cottages, barns, lab, trace: T, farmOf, ear
             dx = c[0] - a[0],
             dy = c[1] - a[1],
             u = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)),
-            e = Math.hypot(p[0] - a[0] - dx * u, p[1] - a[1] - dy * u);
+            e = hypot(p[0] - a[0] - dx * u, p[1] - a[1] - dy * u);
           if (e < d) {
             d = e;
             b = s;
@@ -1449,7 +1450,7 @@ function record({ w, g, farms, laid, cottages, barns, lab, trace: T, farmOf, ear
           return [
             r2(lerp(a[0], b[0], s / l)),
             r2(lerp(a[1], b[1], s / l)),
-            Math.round(Math.atan2(b[1] - a[1], b[0] - a[0]) * 1e3) / 1e3,
+            Math.round(atan2(b[1] - a[1], b[0] - a[0]) * 1e3) / 1e3,
             Math.min(s, l - s),
           ];
         s -= l;
@@ -1480,7 +1481,7 @@ function record({ w, g, farms, laid, cottages, barns, lab, trace: T, farmOf, ear
           over: new Map(),
           chains: [],
           slope:
-            Math.hypot(
+            hypot(
               land.at(m[0] + 40, m[1]) - land.at(m[0] - 40, m[1]),
               land.at(m[0], m[1] + 40) - land.at(m[0], m[1] - 40),
             ) / 80,
@@ -1536,13 +1537,13 @@ function record({ w, g, farms, laid, cottages, barns, lab, trace: T, farmOf, ear
     const p = along(c, L * (0.3 + 0.4 * r()));
     if (!p || folds.some(f => dist(f.c, p) < 700)) continue;
     const sd = c.left ? -1 : 1,
-      n = [-Math.sin(p[2]) * sd, Math.cos(p[2]) * sd],
+      n = [-sin(p[2]) * sd, cos(p[2]) * sd],
       R = 9 + 5 * r(),
       m = [p[0] + n[0] * (R + 1.5), p[1] + n[1] * (R + 1.5)],
       ring = Array.from({ length: 12 }, (_, i) => {
         const t = (i / 12) * 2 * Math.PI,
-          q = R * (1 + 0.12 * Math.sin(2 * t + p[2]));
-        return [r2(m[0] + Math.cos(t) * q), r2(m[1] + Math.sin(t) * q)];
+          q = R * (1 + 0.12 * sin(2 * t + p[2]));
+        return [r2(m[0] + cos(t) * q), r2(m[1] + sin(t) * q)];
       });
     if (
       ring.every(q => {
@@ -1578,7 +1579,7 @@ function record({ w, g, farms, laid, cottages, barns, lab, trace: T, farmOf, ear
               t = clamp(((b[0] - v[0]) * dx + (b[1] - v[1]) * dy) / (dx * dx + dy * dy || 1)),
               p = [v[0] + dx * t, v[1] + dy * t],
               d = dist(p, b);
-            if (!on || d < on.d) on = { d, p, a: Math.atan2(dy, dx) };
+            if (!on || d < on.d) on = { d, p, a: atan2(dy, dx) };
           });
           s.pts.splice(n, s.pts.length, [r2(b[0]), r2(b[1]), z]);
           last.gate = [r2(on.p[0]), r2(on.p[1]), Math.round(on.a * 1e3) / 1e3];
@@ -1766,7 +1767,7 @@ function record({ w, g, farms, laid, cottages, barns, lab, trace: T, farmOf, ear
           for (const { a, b: e, half } of cell.get(x + i + ',' + (y + j)) || []) {
             const dx = e[0] - a[0],
               dy = e[1] - a[1],
-              l = Math.hypot(dx, dy) || 1,
+              l = hypot(dx, dy) || 1,
               t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l / l)),
               q = [a[0] + dx * t, a[1] + dy * t],
               d = dist(p, q);
@@ -1845,7 +1846,7 @@ function record({ w, g, farms, laid, cottages, barns, lab, trace: T, farmOf, ear
         if (!bad[i] && !(on0 && built(p))) return p;
         for (let r = 1; r < 13; r += 0.5)
           for (let k = 0; k < 24; k++) {
-            const m = [p[0] + Math.cos((k * Math.PI) / 12) * r, p[1] + Math.sin((k * Math.PI) / 12) * r];
+            const m = [p[0] + cos((k * Math.PI) / 12) * r, p[1] + sin((k * Math.PI) / 12) * r];
             if (inside(f.P, ...m) && !on(m) && !(on0 && built(m))) return m.map(r2);
           }
         return p;
@@ -1913,7 +1914,7 @@ function record({ w, g, farms, laid, cottages, barns, lab, trace: T, farmOf, ear
       surface: 'grass',
       gate: [
         ...mid2(...q.gate).map(r2),
-        Math.round(Math.atan2(q.gate[1][1] - q.gate[0][1], q.gate[1][0] - q.gate[0][0]) * 1e3) / 1e3,
+        Math.round(atan2(q.gate[1][1] - q.gate[0][1], q.gate[1][0] - q.gate[0][0]) * 1e3) / 1e3,
       ],
     });
   return {

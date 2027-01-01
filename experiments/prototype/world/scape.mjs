@@ -20,6 +20,7 @@ import { turn } from '../../buildings/lots.mjs';
 import { plantBook, plantOut, YARD, h2, cl } from '../../buildings/biome.mjs';
 import { TYPES } from '../../buildings/glsl.mjs';
 import { area, inPoly, mean, mixp, dist, sub, add, unit } from '../../buildings/parcels.mjs';
+import { atan2, cos, exp, hypot, sin } from '../core/sums.mjs';
 // What will move by itself, and is Life's to draw (view/life*.mjs). STILL: bake them into the picture, standing, as
 // before Life drew them.
 export const STILL = false,
@@ -192,7 +193,7 @@ export function scape(w, id, { each, say = () => {}, lod, month = MONTH, density
           x++
         ) {
           const t = cl(((x - a[0]) * dx + (y - a[1]) * dy) / L),
-            d = Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) - r,
+            d = hypot(x - a[0] - dx * t, y - a[1] - dy * t) - r,
             k = y * nx + x;
           if (d < rim[k] && d < 1.6) {
             rim[k] = d;
@@ -261,8 +262,8 @@ export function scape(w, id, { each, say = () => {}, lod, month = MONTH, density
     }
     try {
       const { s, at, a } = raise(w, b.id, lod),
-        c = Math.cos(a),
-        n = Math.sin(a),
+        c = cos(a),
+        n = sin(a),
         r2 = v => Math.round(v * 100) / 100;
       q.smoke = (s.info?.smoke || []).map(([x, y, z, k]) => [
         r2(at[0] + c * x - n * y),
@@ -315,7 +316,7 @@ export function scape(w, id, { each, say = () => {}, lod, month = MONTH, density
   }
   for (let k = 0; k < nd.length; k++)
     if (!street[k]) {
-      if (nd[k] < 13 && nd[k] > 0.01) Z.a[k] += (nf[k] - Z.a[k]) * 0.55 * Math.exp(-nd[k] / 5);
+      if (nd[k] < 13 && nd[k] > 0.01) Z.a[k] += (nf[k] - Z.a[k]) * 0.55 * exp(-nd[k] / 5);
       lim(k);
     }
   for (let q = 0; q < 3; q++) {
@@ -394,7 +395,7 @@ export function scape(w, id, { each, say = () => {}, lod, month = MONTH, density
     else {
       let best = 1e9;
       pal.forEach((m, i) => {
-        const e = Math.hypot(...m.c.map((q, k) => q - c[k])) + (m.type === type ? 0 : 0.5);
+        const e = hypot(...m.c.map((q, k) => q - c[k])) + (m.type === type ? 0 : 0.5);
         if (e < best) {
           best = e;
           v = i;
@@ -410,7 +411,7 @@ export function scape(w, id, { each, say = () => {}, lod, month = MONTH, density
       s = p.street.findIndex(Boolean),
       a = poly[Math.max(0, s)],
       b = poly[(Math.max(0, s) + 1) % poly.length];
-    turns.push(Math.atan2(b[1] - a[1], b[0] - a[0]));
+    turns.push(atan2(b[1] - a[1], b[0] - a[0]));
     fill(poly, q => {
       codes[q] = c;
       block[q] = i + 1;
@@ -473,7 +474,7 @@ export function scape(w, id, { each, say = () => {}, lod, month = MONTH, density
         z = h(x, y),
         low = G.RIVER.d(x + ox, y + oy) < 200 ? G.water(x + ox, y + oy) : z;
       return cl(
-        1.05 * Math.exp(-Math.max(0, b) / 34) * Math.exp(-Math.max(0, z - low - 0.8) / 2.4) +
+        1.05 * exp(-Math.max(0, b) / 34) * exp(-Math.max(0, z - low - 0.8) / 2.4) +
           cl((hollow.at(x - E[0], y - E[1]) - z) * 0.3) * 0.7 +
           0.8 * G.marsh(x + ox, y + oy),
       );
@@ -599,7 +600,7 @@ export function scape(w, id, { each, say = () => {}, lod, month = MONTH, density
           d = dist(p[i], q);
         if (d > bd) {
           bd = d;
-          a = Math.atan2(q[1] - p[i][1], q[0] - p[i][0]);
+          a = atan2(q[1] - p[i][1], q[0] - p[i][0]);
         }
       }
       return a;
@@ -660,7 +661,7 @@ export function scape(w, id, { each, say = () => {}, lod, month = MONTH, density
     clear = (x, y, r) => {
       if (what(x, y)) return false;
       for (let i = 0; i < 6; i++) {
-        const v = what(x + Math.cos(i * 1.047) * r, y + Math.sin(i * 1.047) * r);
+        const v = what(x + cos(i * 1.047) * r, y + sin(i * 1.047) * r);
         if (v > 1) return false;
       }
       return true;
@@ -847,7 +848,7 @@ export function scape(w, id, { each, say = () => {}, lod, month = MONTH, density
     }
     loose.push(T.railway(rail, bed, gaps));
     /* the station has rails of its own */ if (inside(...rail[0])) {
-      const u = Math.atan2(rail[1][1] - rail[0][1], rail[1][0] - rail[0][0]);
+      const u = atan2(rail[1][1] - rail[0][1], rail[1][0] - rail[0][0]);
       put(T.thing('buffers', 0), ...rail[0], u, 0.3);
     }
   }

@@ -1,4 +1,5 @@
 import { dist, nearest, resample, inPoly, cross, lengthOf, chaikin } from './geo.mjs';
+import { cos, sin } from '../prototype/core/sums.mjs';
 
 // Move shared junctions together, then try increasingly broad bows on
 // either side of a blocked link. Keep its connections and reject new cuts
@@ -22,7 +23,7 @@ export function detours(net, g, H, space) {
     for (let d = 2; d <= 48 && d < score; d += 2)
       for (let i = 0; i < 48; i++) {
         const a = (i * Math.PI) / 24,
-          q = [p[0] + d * Math.cos(a), p[1] + d * Math.sin(a)];
+          q = [p[0] + d * cos(a), p[1] + d * sin(a)];
         if (!good(q, r + 2)) continue;
         const s = d + 3 * Math.abs(g.h.at(...p) - g.h.at(...q));
         if (s < score) {

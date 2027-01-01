@@ -30,6 +30,7 @@ import { garden } from '../../buildings/greenery.mjs';
 import { inPoly, crs, sub } from '../../buildings/parcels.mjs';
 import { stuff, spot, LIFT, SELL, tail, pens, shed, bare, tackle, litter, hallBench } from './market-stalls.mjs';
 import { marketPlan, takenOf, facing, hallOf } from './market-plan.mjs';
+import { atan2, cos, hypot, sin } from '../core/sums.mjs';
 export { marketPlan, planOf, takenOf, hallOf, TRADES } from './market-plan.mjs';
 
 export const MARKET = {
@@ -68,8 +69,7 @@ function fan(s, P, z, M) {
             i !== a &&
             i !== b &&
             i !== c &&
-            Math.min(Math.hypot(...sub(P[i], P[a])), Math.hypot(...sub(P[i], P[b])), Math.hypot(...sub(P[i], P[c]))) >
-              1e-4 &&
+            Math.min(hypot(...sub(P[i], P[a])), hypot(...sub(P[i], P[b])), hypot(...sub(P[i], P[c]))) > 1e-4 &&
             ok(a, b, i) >= 0 &&
             ok(b, c, i) >= 0 &&
             ok(c, a, i) >= 0,
@@ -89,14 +89,14 @@ const disc = (s, [x, y], R, z, M, n = 12) => {
   for (let i = 0; i < n; i++) {
     const a = (i / n) * 6.28318,
       b = ((i + 1) / n) * 6.28318;
-    s.tri([x, y, z], [x + Math.cos(a) * R, y + Math.sin(a) * R, z], [x + Math.cos(b) * R, y + Math.sin(b) * R, z], M);
+    s.tri([x, y, z], [x + cos(a) * R, y + sin(a) * R, z], [x + cos(b) * R, y + sin(b) * R, z], M);
   }
 };
 function strip(s, pts, w, z, M, inside) {
   const n = pts.length;
   for (let i = 1; i < n; i++) {
     const [a, b] = [pts[i - 1], pts[i]],
-      l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      l = hypot(b[0] - a[0], b[1] - a[1]);
     if (l < 0.05) continue;
     const nx = ((-(b[1] - a[1]) / l) * w) / 2,
       ny = (((b[0] - a[0]) / l) * w) / 2;
@@ -111,7 +111,7 @@ function strip(s, pts, w, z, M, inside) {
   for (const p of pts)
     if (
       [0, 1, 2, 3, 4, 5, 6, 7].every(k =>
-        inside([p[0] + Math.cos(k * 0.7854) * w * 0.46, p[1] + Math.sin(k * 0.7854) * w * 0.46]),
+        inside([p[0] + cos(k * 0.7854) * w * 0.46, p[1] + sin(k * 0.7854) * w * 0.46]),
       )
     )
       disc(s, p, w / 2, z, M, 10);
@@ -169,14 +169,14 @@ function hall(c, H0) {
         for (const e of [0, 1]) {
           /* a cast bracket: a quarter circle with a ring in the corner */ const p = e ? b : a,
             q = e ? a : b,
-            L = Math.hypot(q[0] - p[0], q[1] - p[1]),
+            L = hypot(q[0] - p[0], q[1] - p[1]),
             u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L],
             R = Math.min(1.5, L * 0.36),
             at = (d, z) => [p[0] + u[0] * d, p[1] + u[1] * d, z],
             n = s.thin ? 2 : 4,
             c0 = i => {
               const t = ((i / n) * Math.PI) / 2;
-              return [R - Math.cos(t) * R + 0.08, h - 0.12 - R + Math.sin(t) * R];
+              return [R - cos(t) * R + 0.08, h - 0.12 - R + sin(t) * R];
             };
           for (let i = 0; i < n; i++) {
             const [d0, z0] = c0(i),
@@ -190,7 +190,7 @@ function hall(c, H0) {
           for (let i = 0; i < 6; i++) {
             const t = (i / 6) * 6.28318,
               v = ((i + 1) / 6) * 6.28318,
-              k = (t, r) => at(o[0] + Math.cos(t) * r, o[1] + Math.sin(t) * r);
+              k = (t, r) => at(o[0] + cos(t) * r, o[1] + sin(t) * r);
             s.quad2(k(t, r0), k(t, r1), k(v, r1), k(v, r0), g);
           }
         }
@@ -405,7 +405,7 @@ function hall(c, H0) {
           z = h1 - 0.35 - R;
         f.box(w * i, h1 - 0.36, w * (i + 1), h1, -0.8, 0, m.wall);
         for (let j = 0; j < 8; j++) {
-          const p = t => [u - Math.cos((t / 8) * Math.PI) * R, z + Math.sin((t / 8) * Math.PI) * R],
+          const p = t => [u - cos((t / 8) * Math.PI) * R, z + sin((t / 8) * Math.PI) * R],
             A = p(j),
             C = p(j + 1);
           f.quad([A[0], A[1], 0], [C[0], C[1], 0], [C[0], h1 - 0.3, 0], [A[0], h1 - 0.3, 0], m.wall);
@@ -460,11 +460,11 @@ function hall(c, H0) {
     for (let i = 0; i < 8; i++) {
       const t = ((i + 0.5) / 8) * 6.28318;
       s.box(
-        cx + Math.cos(t) * 1.05 - 0.1,
-        cy + Math.sin(t) * 1.05 - 0.1,
+        cx + cos(t) * 1.05 - 0.1,
+        cy + sin(t) * 1.05 - 0.1,
         z + 3.1,
-        cx + Math.cos(t) * 1.05 + 0.1,
-        cy + Math.sin(t) * 1.05 + 0.1,
+        cx + cos(t) * 1.05 + 0.1,
+        cy + sin(t) * 1.05 + 0.1,
         z + 5,
         m.white,
       );
@@ -512,8 +512,8 @@ export function market(s, r, W, D, st) {
       seed: 1,
     },
     plan = marketPlan(site.poly, site.street, site.seed ?? 1),
-    ca = Math.cos(site.a),
-    sa = Math.sin(site.a),
+    ca = cos(site.a),
+    sa = sin(site.a),
     to = ([x, y]) => [(x - site.at[0]) * ca + (y - site.at[1]) * sa, (y - site.at[1]) * ca - (x - site.at[0]) * sa],
     P = site.poly.map(to),
     inside = p => inPoly(P, p);
@@ -572,8 +572,8 @@ export function market(s, r, W, D, st) {
       return { ...o, x, y, a: o.a - site.a };
     });
   for (const o of pitches) {
-    const C = Math.cos(o.a),
-      S = Math.sin(o.a),
+    const C = cos(o.a),
+      S = sin(o.a),
       q = (i, j) => [
         o.x + C * i * o.w * 0.53 - S * j * o.d * 0.53,
         o.y + S * i * o.w * 0.53 + C * j * o.d * 0.53,
@@ -611,7 +611,7 @@ export function market(s, r, W, D, st) {
         const at = (i, e) => {
           const a = p[Math.max(0, i - 1)],
             b = p[Math.min(p.length - 1, i + 1)],
-            l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+            l = hypot(b[0] - a[0], b[1] - a[1]) || 1,
             n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l];
           let h = half(i, e);
           for (let go = 0; go < 5; go++) {
@@ -639,9 +639,9 @@ export function market(s, r, W, D, st) {
       const q = rng(seed * 41 + p.length);
       for (let i = 1; i < p.length - 1; i++) {
         if (far_(p[i][0] + 40, p[i][1]) < -0.05 || q() < 0.25) continue;
-        const a = Math.atan2(p[i + 1][1] - p[i - 1][1], p[i + 1][0] - p[i - 1][0]) + q.range(-0.12, 0.12),
-          C = Math.cos(a),
-          S = Math.sin(a),
+        const a = atan2(p[i + 1][1] - p[i - 1][1], p[i + 1][0] - p[i - 1][0]) + q.range(-0.12, 0.12),
+          C = cos(a),
+          S = sin(a),
           v = q.range(-0.22, 0.22) * w[i],
           h = q.range(0.34, 0.5),
           k = q.range(0.28, 0.46),
@@ -665,7 +665,7 @@ export function market(s, r, W, D, st) {
     for (let i = 0; i < 14; i++) {
       const f = k => {
         const a = (k / 14) * 6.28318;
-        return [x + Math.cos(a) * R[k % 14], y + Math.sin(a) * R[k % 14], 0.04];
+        return [x + cos(a) * R[k % 14], y + sin(a) * R[k % 14], 0.04];
       };
       s.tri([x, y, 0.04], f(i), f(i + 1), slab);
     }
@@ -674,14 +674,14 @@ export function market(s, r, W, D, st) {
     slops = G('mud', { c: srgb(0x4a443b) }),
     dust = s.material({ type: 'dirt', c: srgb(0x54493c), age: 0.5 }),
     blot = (x, y, a, R, R2, z, M) => {
-      const C = Math.cos(a),
-        S = Math.sin(a),
+      const C = cos(a),
+        S = sin(a),
         n = 9,
         J = Array.from({ length: n }, () => g.range(0.55, 1.15)),
         at = i => {
           const t = (i / n) * 6.28318,
-            u = Math.cos(t) * R * J[i % n],
-            v = Math.sin(t) * R2 * J[i % n];
+            u = cos(t) * R * J[i % n],
+            v = sin(t) * R2 * J[i % n];
           return [x + C * u - S * v, y + S * u + C * v];
         };
       for (let i = 0; i < n; i++) {
@@ -712,8 +712,8 @@ export function market(s, r, W, D, st) {
       const e = o.d / 2 + (M === slops ? 0.1 + k * 0.55 : g.range(-0.3, 0.8)),
         f = g.range(-0.4, 0.4) * o.w;
       blot(
-        o.x + Math.cos(a) * e + Math.cos(o.a) * f,
-        o.y + Math.sin(a) * e + Math.sin(o.a) * f,
+        o.x + cos(a) * e + cos(o.a) * f,
+        o.y + sin(a) * e + sin(o.a) * f,
         g() * 6.28,
         g.range(0.45, 0.95),
         g.range(0.25, 0.6),
@@ -806,16 +806,16 @@ export function market(s, r, W, D, st) {
     free = (x, y, R) =>
       inside([x, y]) &&
       pitches.every(o => {
-        const u = (x - o.x) * Math.cos(o.a) + (y - o.y) * Math.sin(o.a),
-          v = (y - o.y) * Math.cos(o.a) - (x - o.x) * Math.sin(o.a);
+        const u = (x - o.x) * cos(o.a) + (y - o.y) * sin(o.a),
+          v = (y - o.y) * cos(o.a) - (x - o.x) * sin(o.a);
         return Math.abs(u) > o.w / 2 + R || Math.abs(v) > o.d / 2 + R;
       });
   let lit = [];
   for (const e of plan.entrances) {
     const [x, y] = to([e.x, e.y]),
       a = e.a - site.a,
-      n = [-Math.sin(a), Math.cos(a)],
-      f = [Math.cos(a), Math.sin(a)];
+      n = [-sin(a), cos(a)],
+      f = [cos(a), sin(a)];
     for (const j of [-1, 1]) {
       const u = x + n[0] * j * (e.w / 2 + 0.1) + f[0] * 0.7,
         v = y + n[1] * j * (e.w / 2 + 0.1) + f[1] * 0.7;
@@ -825,7 +825,7 @@ export function market(s, r, W, D, st) {
   for (const l of [...lanes].reverse())
     for (let i = 1; i < l.pts.length && lit.length < 9; i++) {
       const [a, b] = [l.pts[i - 1], l.pts[i]],
-        L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        L = hypot(b[0] - a[0], b[1] - a[1]);
       for (let d = 3; d < L; d += 4) {
         const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
         for (const j of [-1, 1]) {
@@ -834,7 +834,7 @@ export function market(s, r, W, D, st) {
           if (
             lit.length < 9 &&
             free(x, y, 0.22) &&
-            lit.every(q => Math.hypot(q[0] - x, q[1] - y) > 15) &&
+            lit.every(q => hypot(q[0] - x, q[1] - y) > 15) &&
             lanes.every(k => k === l || k.pts.every((p, h) => !h || seg(k.pts[h - 1], p, x, y) > k.w / 2 + 0.2))
           ) {
             lit.push([x, y]);
@@ -854,7 +854,7 @@ const seg = (a, b, x, y) => {
   const u = b[0] - a[0],
     v = b[1] - a[1],
     t = Math.max(0, Math.min(1, ((x - a[0]) * u + (y - a[1]) * v) / (u * u + v * v || 1)));
-  return Math.hypot(x - a[0] - u * t, y - a[1] - v * t);
+  return hypot(x - a[0] - u * t, y - a[1] - v * t);
 };
 const lit3 = x => {
   let h = Math.imul(x, 374761393) ^ Math.imul(7, 668265263) ^ Math.imul(3, 2147483647 ^ 0x5bd1e995);
@@ -866,6 +866,6 @@ const lathe0 = (f, u, v, R, M, d) => {
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * 6.28318,
       b = ((i + 1) / 12) * 6.28318;
-    f.tri([u, v, d], [u + Math.cos(a) * R, v + Math.sin(a) * R, d], [u + Math.cos(b) * R, v + Math.sin(b) * R, d], M);
+    f.tri([u, v, d], [u + cos(a) * R, v + sin(a) * R, d], [u + cos(b) * R, v + sin(b) * R, d], M);
   }
 };

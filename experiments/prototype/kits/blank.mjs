@@ -5,6 +5,7 @@
 // should grow on them. It throws dice of its own and touches no roof.
 import { mark } from './panes.mjs';
 import { SIGNS, anySign } from './signs.mjs';
+import { cos, hypot, sin } from '../core/sums.mjs';
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
 const near = (s, i, F) => {
   let d = 0,
@@ -28,8 +29,8 @@ export function worksSign(s, n, turn) {
   const L = SIGNS[n]?.lines;
   if (!L) return false;
   const P = s.pos,
-    C = Math.cos(turn),
-    N = Math.sin(turn),
+    C = cos(turn),
+    N = sin(turn),
     eye = [0.383 * C - 0.924 * N, -0.383 * N - 0.924 * C],
     planes = new Map(),
     wallish = m =>
@@ -42,7 +43,7 @@ export function worksSign(s, n, turn) {
       x = u[1] * v[2] - u[2] * v[1],
       y = u[2] * v[0] - u[0] * v[2],
       z = u[0] * v[1] - u[1] * v[0],
-      l = Math.hypot(x, y, z);
+      l = hypot(x, y, z);
     if (l < 0.4 || Math.abs(z) > 0.02 * l) continue;
     const a = x / l,
       b = y / l,
@@ -237,7 +238,7 @@ export function marks(s, n0, to, st, T, m0, sidesOf, openings, walls, shown) {
         if (!at || at[1] > q.z + (F.end ? 9 : 0.3)) continue;
         const p = s.pos,
           a = i * 9,
-          area = Math.hypot(
+          area = hypot(
             (p[a + 4] - p[a + 1]) * (p[a + 8] - p[a + 2]) - (p[a + 5] - p[a + 2]) * (p[a + 7] - p[a + 1]),
             (p[a + 5] - p[a + 2]) * (p[a + 6] - p[a]) - (p[a + 3] - p[a]) * (p[a + 8] - p[a + 2]),
           );
@@ -304,7 +305,7 @@ export function marks(s, n0, to, st, T, m0, sidesOf, openings, walls, shown) {
             : [F.W - 0.5, 0.12]) {
           const at = F.at(u + 0.19, 0, 0);
           if (
-            piped.some(p => Math.hypot(p[0] - at[0], p[1] - at[1]) < 3) ||
+            piped.some(p => hypot(p[0] - at[0], p[1] - at[1]) < 3) ||
             !free(u, u + 0.38, 0.02, F.top(u + 0.19) - 0.14, 0.02)
           )
             continue;

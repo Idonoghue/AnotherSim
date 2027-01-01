@@ -4,6 +4,7 @@
 // ground can exist only at a wall, and wall heights follow from the result.
 import { cross } from './geo.mjs';
 import { Heap } from './levels.mjs';
+import { hypot } from '../prototype/core/sums.mjs';
 
 export const AROUND = [
   [1, 0],
@@ -15,7 +16,7 @@ export const AROUND = [
   [0, -1],
   [1, -1],
 ];
-const LONG = AROUND.map(([x, y]) => Math.hypot(x, y));
+const LONG = AROUND.map(([x, y]) => hypot(x, y));
 
 // Links between neighbouring 1 m nodes that pass through a wall.
 export function barriers(walls, nx, ny) {

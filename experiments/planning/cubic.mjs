@@ -1,6 +1,7 @@
 // Cubic Bézier geometry. Only the two interior controls are stored on a
 // directed edge. All cuts remain cubics, including after a second split.
 import { dist } from './geo.mjs';
+import { hypot, pow } from '../prototype/core/sums.mjs';
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
 const det = (a, b) => a[0] * b[1] - a[1] * b[0];
@@ -16,7 +17,7 @@ export function velocity({ a, b, bezier: [p, q] }, t) {
 }
 export function curvature(h) {
   const [p, q] = h.bezier;
-  return (2 * det(sub(p, h.a), sub(q, p))) / (3 * dist(p, h.a) ** 3);
+  return (2 * det(sub(p, h.a), sub(q, p))) / (3 * pow(dist(p, h.a), 3));
 }
 function power({ a, b, bezier: [p, q] }, i) {
   const u = p[i] - a[i],
@@ -124,7 +125,7 @@ export function cubicArea(h) {
   return sum / 2;
 }
 export function cubicLength(h) {
-  const speed = t => Math.hypot(...velocity(h, t));
+  const speed = t => hypot(...velocity(h, t));
   function integrate(a, b, x, y, z, e, depth) {
     const mid = (a + b) / 2,
       u = speed((a + mid) / 2),
@@ -182,7 +183,7 @@ export function cubicPair(h, k) {
     f = entry(3, 2);
   const minor = (a, b, c, d) => add(mul(a, d), mul(b, c), -1);
   let eq;
-  if (Math.hypot(x[3], y[3]) < 1e-10) eq = Math.hypot(x[2], y[2]) < 1e-10 ? a : minor(a, b, b, d);
+  if (hypot(x[3], y[3]) < 1e-10) eq = hypot(x[2], y[2]) < 1e-10 ? a : minor(a, b, b, d);
   else {
     const m = add(c, d);
     eq = add(add(mul(a, minor(m, e, e, f)), mul(b, minor(b, e, c, f)), -1), mul(c, minor(b, m, c, e)));

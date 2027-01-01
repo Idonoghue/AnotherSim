@@ -2,6 +2,7 @@
 // Rule: decay rolls use st.roll, never the form's own stream, or a building changes shape as it ages.
 import { faces, split, repeat } from './core.mjs';
 import { srgb } from './shade.mjs';
+import { cos, hypot, sin } from '../prototype/core/sums.mjs';
 
 export const PAL = {
   brick: [0x8c5642, 0x9a6c50, 0x7e4e40, 0xa6886a, 0x724a3c, 0x98785e, 0xac9a84],
@@ -129,9 +130,9 @@ export function parapet(s, x0, y0, x1, y1, z, h, wall, cap, roof) {
 // Square beam between any two points, used to cap the corners of mansard roofs.
 export function beam(s, a, b, w, h, mat) {
   let d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-  const l = Math.hypot(...d);
+  const l = hypot(...d);
   d = d.map(v => v / l);
-  const q = Math.hypot(d[0], d[1]) || 1,
+  const q = hypot(d[0], d[1]) || 1,
     e = [((d[1] / q) * w) / 2, ((-d[0] / q) * w) / 2, 0],
     u = [(((-d[2] * d[0]) / q) * h) / 2, (((-d[2] * d[1]) / q) * h) / 2, (q * h) / 2];
   const P = (p, i, j) => [0, 1, 2].map(k => p[k] + e[k] * i + u[k] * j),
@@ -406,7 +407,7 @@ function tree_(s, r, x, y, k = 1, o = {}) {
         l = R * r.range(0.5, 1),
         w = 0.07;
       const p = [x, y, z],
-        q = [x + Math.cos(a) * l, y + Math.sin(a) * l, z + l * r.range(0.5, 1.1)];
+        q = [x + cos(a) * l, y + sin(a) * l, z + l * r.range(0.5, 1.1)];
       s.tri([p[0] - w, p[1], p[2]], [p[0] + w, p[1], p[2]], q, tr);
       s.tri([p[0], p[1] - w, p[2]], [p[0], p[1] + w, p[2]], q, tr);
     }
@@ -416,7 +417,7 @@ function tree_(s, r, x, y, k = 1, o = {}) {
     blobs = Array.from({ length: 11 }, () => {
       const a = r() * 6.28,
         q = R * r.range(0.1, 0.68);
-      return [x + Math.cos(a) * q, y + Math.sin(a) * q, h * r.range(0.45, 0.86), R * r.range(0.38, 0.62)];
+      return [x + cos(a) * q, y + sin(a) * q, h * r.range(0.45, 0.86), R * r.range(0.38, 0.62)];
     });
   for (const [bx, by, bz, br] of blobs)
     for (let i = 0; i < 230 * k; i++) {
@@ -424,8 +425,8 @@ function tree_(s, r, x, y, k = 1, o = {}) {
         c = r.range(-0.75, 1),
         q = Math.sqrt(1 - c * c),
         l = br * r.range(0.72, 1.05),
-        X = bx + Math.cos(a) * q * l,
-        Y = by + Math.sin(a) * q * l,
+        X = bx + cos(a) * q * l,
+        Y = by + sin(a) * q * l,
         Z = bz + c * l * 0.85,
         e = 0.36;
       s.tri(
@@ -450,8 +451,8 @@ function shrub_(s, r, x, y, k = 1) {
   for (let i = 0; i < 70; i++) {
     const a = r() * 6.28,
       q = 0.7 * k * Math.sqrt(r()),
-      X = x + Math.cos(a) * q,
-      Y = y + Math.sin(a) * q,
+      X = x + cos(a) * q,
+      Y = y + sin(a) * q,
       Z = r.range(0.1, 1) * k,
       e = 0.25;
     s.tri(
@@ -510,7 +511,7 @@ function lampPost_(s, x, y, dx = 0, dy = -1) {
   s.lamp(x + dx * 1.6, y + dy * 1.6, 5.9, 30, [1, 0.6, 0.26], 17);
 }
 export function fence(s, x0, y0, x1, y1, mat, h = 0.95) {
-  const L = Math.hypot(x1 - x0, y1 - y0),
+  const L = hypot(x1 - x0, y1 - y0),
     n = Math.round(L / 0.42),
     ux = (x1 - x0) / L,
     uy = (y1 - y0) / L;

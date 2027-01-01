@@ -13,6 +13,7 @@
 //     piece. p, n: where, in metres, and which way, in the MODEL'S OWN frame, so that nothing swims when it moves. px:
 //     metres to a pixel.
 //   Afterwards stuffBump is what to add to n before lighting it (same frame), and stuffGloss how much it shines, 0..1.
+import { asin, atan2, cos, hypot, sin } from '../prototype/core/sums.mjs';
 export const STUFFS = { canvas: 31, cloth: 32, bark: 33, wicker: 34, hide: 35, heap: 36, rough: 37, pots: 38 };
 // name: [w, d, x] by the names a kit uses, and what they are if left out.
 export const SETTINGS = {
@@ -49,12 +50,12 @@ export function stuffRow(m) {
   const S = SETTINGS[m.type],
     v = i => (S[i] ? +(m[S[i][0]] ?? S[i][1]) : 0),
     A = m.axis,
-    l = A && (Math.hypot(...A) || 1),
-    dir = A ? Math.atan2(A[1], A[0]) : m.dir;
+    l = A && (hypot(...A) || 1),
+    dir = A ? atan2(A[1], A[0]) : m.dir;
   return [
     m.age ?? 0.35,
     v(2),
-    A ? Math.asin(Math.max(-1, Math.min(1, A[2] / l))) : 0,
+    A ? asin(Math.max(-1, Math.min(1, A[2] / l))) : 0,
     m.org[2],
     packed(m.c2),
     v(0),
@@ -188,11 +189,11 @@ export function stuffed(m, px, py, pz, nx, ny, nz, seed, noise, fbm, h3, o) {
   } else if (T === 32) {
     const f = w || 0.12,
       bend = (fbm(qx * 1.6 + z, qy * 0.9, 4) - 0.5) * 5,
-      a = (qx / f) * 3.1416 + bend + qy * 1.3 * Math.sin(z + qx * 2);
+      a = (qx / f) * 3.1416 + bend + qy * 1.3 * sin(z + qx * 2);
     if (dry > 0 && (Math.abs(fr(qx / dry) - 0.5) > 0.36 || Math.abs(fr(qy / dry) - 0.5) > 0.36)) mix(c2, 0.6);
-    k = 0.9 + 0.3 * Math.sin(a) + 0.16 * (fbm(qx * 3, qy * 3, z) - 0.5);
+    k = 0.9 + 0.3 * sin(a) + 0.16 * (fbm(qx * 3, qy * 3, z) - 0.5);
   } else if (T === 33) {
-    const g = Math.atan2(ny, nx) * 2.2,
+    const g = atan2(ny, nx) * 2.2,
       r1 = noise(g * 5.5, pz * (3.4 + (1.25 - 3.4) * w) + z, 5),
       r2 = noise(g * 13 + 7, pz * 3.1 + z, 6),
       crack = cl(1 - Math.abs(r1 * 0.65 + r2 * 0.35 - 0.5) * 5.6) * (0.25 + 0.75 * w),
@@ -204,7 +205,7 @@ export function stuffed(m, px, py, pz, nx, ny, nz, seed, noise, fbm, h3, o) {
       row = Math.floor(qy / H),
       u = fr(qx / (H * 2.1) + 0.5 * (row & 1)) - 0.5,
       v = fr(qy / H) - 0.5;
-    k = (0.62 + 0.5 * Math.cos(u * 6.2832)) * (1 - 1.7 * v * v);
+    k = (0.62 + 0.5 * cos(u * 6.2832)) * (1 - 1.7 * v * v);
   } else if (T === 35) {
     const q = dry > 0.5 ? 13 : 9,
       big = fbm(px * 1.4 + z, py * 1.4 + pz * 1.1, 7);
@@ -228,7 +229,7 @@ export function stuffed(m, px, py, pz, nx, ny, nz, seed, noise, fbm, h3, o) {
       for (let i = -1; i < 2; i++) {
         const a = h3(I + i, J + j, Math.floor(z) + 21),
           b = h3(I + i, J + j, Math.floor(z) + 22),
-          d = Math.hypot(I + i + 0.5 + (a - 0.5) * 0.8 - gx, J + j + 0.5 + (b - 0.5) * 0.8 - gy);
+          d = hypot(I + i + 0.5 + (a - 0.5) * 0.8 - gx, J + j + 0.5 + (b - 0.5) * 0.8 - gy);
         if (d < d1) {
           d2 = d1;
           d1 = d;
@@ -238,7 +239,7 @@ export function stuffed(m, px, py, pz, nx, ny, nz, seed, noise, fbm, h3, o) {
     mix(c2, cl((fr(id * 5.3) - 0.2) / 0.6));
     k = (0.34 + 0.72 * cl((d2 - d1) * 3.2)) * (1.12 - 0.42 * d1);
   } else if (T === 37) {
-    const up = m.axis && Math.abs(m.axis[2]) > 0.7 * Math.hypot(...m.axis),
+    const up = m.axis && Math.abs(m.axis[2]) > 0.7 * hypot(...m.axis),
       [a, b] = up ? [qy, qx] : [qx, qy],
       W = w || 9,
       board = Math.floor(b / W + own),
@@ -250,7 +251,7 @@ export function stuffed(m, px, py, pz, nx, ny, nz, seed, noise, fbm, h3, o) {
     mix([l * 1.05, l, l * 0.93], 0.7 * cl(0.25 + 0.7 * age + 0.5 * (long - 0.5) + 0.2 * nz));
     if (w > 0 && edge < 0.012) k *= 0.45;
   } else if (T === 38) {
-    if (w > 0 && dry - pz < w * (0.6 + 0.8 * noise(Math.atan2(ny, nx) * 3 + z, z, 5))) mix(c2, 1);
+    if (w > 0 && dry - pz < w * (0.6 + 0.8 * noise(atan2(ny, nx) * 3 + z, z, 5))) mix(c2, 1);
     k = 0.86 + 0.22 * fbm(px * 6 + z, pz * 6 + py * 5, 3);
   }
   for (let i = 0; i < 3; i++) o[i] = Math.min(0.95, c[i] * Math.max(0.05, k));

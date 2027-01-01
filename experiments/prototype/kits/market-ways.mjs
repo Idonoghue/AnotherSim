@@ -4,6 +4,7 @@
 // smooth curve. Pure, repeatable, browser-safe.
 import { rng } from '../../buildings/core.mjs';
 import { dist, sub, add, unit, left, mixp, toSeg } from '../../buildings/parcels.mjs';
+import { exp, hypot, pow, sin } from '../core/sums.mjs';
 
 // Slow hills and hollows between -1 and 1, about L metres across.
 export function hills(seed, L) {
@@ -111,7 +112,7 @@ export function walker([x0, y0, x1, y1], clear, seed) {
   for (let k = 0; k < N; k++) {
     const p = at(k),
       c = (room[k] = clear(p));
-    rough[k] = Math.exp(1.25 * hill(...p)) + 5 * Math.exp(-Math.max(0, c - 1.3) / 1.1);
+    rough[k] = exp(1.25 * hill(...p)) + 5 * exp(-Math.max(0, c - 1.3) / 1.1);
   }
   // The easiest walk. to(k, p): is this where it is going? extra(k): more trouble in some spots. It may start or end
   // right at the edge
@@ -169,9 +170,9 @@ export function walker([x0, y0, x1, y1], clear, seed) {
           v = j + b;
         if (u < 0 || v < 0 || u >= nx || v >= ny) continue;
         const q = v * nx + u,
-          near = Math.hypot(u + x0 - from[0], v + y0 - from[1]);
+          near = hypot(u + x0 - from[0], v + y0 - from[1]);
         if (room[q] < Math.min(tight, 0.25 + near * 0.55)) continue;
-        const n = c + Math.hypot(a, b) * (((rough[q] + rough[k]) / 2) * trod[q] + extra(q));
+        const n = c + hypot(a, b) * (((rough[q] + rough[k]) / 2) * trod[q] + extra(q));
         if (n < best[q]) {
           best[q] = n;
           was[q] = k;
@@ -196,7 +197,7 @@ export function walker([x0, y0, x1, y1], clear, seed) {
         const e = 0.7,
           gx = clear([p[i][0] + e, p[i][1]]) - clear([p[i][0] - e, p[i][1]]),
           gy = clear([p[i][0], p[i][1] + e]) - clear([p[i][0], p[i][1] - e]),
-          l = Math.hypot(gx, gy);
+          l = hypot(gx, gy);
         if (l < 1e-3) return;
         p[i] = [p[i][0] + (gx / l) * (want - c) * k, p[i][1] + (gy / l) * (want - c) * k];
       };
@@ -256,7 +257,7 @@ export function parted(line, s, long, wide) {
         a = p[i - 1],
         b = p[i + 1],
         n = left(unit(sub(b, a)));
-      return add(q, n, j * wide * Math.sin(Math.PI * t) ** 1.5);
+      return add(q, n, j * wide * pow(sin(Math.PI * t), 1.5));
     });
   const A = side(1),
     B = side(-1).slice(Math.max(0, i0 - 1), i1 + 2);

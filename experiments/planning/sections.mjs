@@ -3,6 +3,7 @@
 // outward. A cross-section decides what happens to the difference in height.
 import { dist, nearest, clamp } from './geo.mjs';
 import { choose, tallest, thickness, RATES } from './techniques.mjs';
+import { hypot } from '../prototype/core/sums.mjs';
 
 export const LOOK = 16; // metres examined beside a street
 // Distance from any point to the edge of the closest other street.
@@ -23,7 +24,7 @@ export class Streets {
       for (let b = -2; b <= 2; b++)
         for (const q of this.m.get((i + a) * 4096 + j + b) || [])
           if (q[3] !== skip) {
-            const e = Math.hypot(q[0] - x, q[1] - y) - q[2];
+            const e = hypot(q[0] - x, q[1] - y) - q[2];
             if (e < d) d = e;
           }
     return d;

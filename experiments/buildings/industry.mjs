@@ -20,6 +20,7 @@ import {
   top,
   prism,
 } from './blocks.mjs';
+import { cos, hypot, sin } from '../prototype/core/sums.mjs';
 const { gable, hip, curb, tank, beam, ground } = P;
 const RED = [0x8c5040, 0x94604a, 0x7c5044, 0x9c6a4c],
   SHEET = [0x7a8078, 0x5a7060, 0x8c7c68, 0x74685c, 0x9ca4a4, 0x6c7c8c, 0x9c5c44];
@@ -139,7 +140,7 @@ function tools(c) {
   };
   x.belt = (a, b, w = 1.8) => {
     beam(s, a, b, w, 1.9, sheet);
-    const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 7));
+    const n = Math.max(1, Math.round(hypot(b[0] - a[0], b[1] - a[1]) / 7));
     for (let i = 1; i <= n; i++) {
       const t = (i - 0.3) / n,
         X = a[0] + (b[0] - a[0]) * t,
@@ -447,11 +448,11 @@ const KIND = {
       for (let i = 0; i < 6; i++) {
         const q = (i / 6) * 6.28 + 0.3;
         s.box(
-          tx + Math.cos(q) * R - 0.3,
-          y0 + 6 + Math.sin(q) * R - 0.3,
+          tx + cos(q) * R - 0.3,
+          y0 + 6 + sin(q) * R - 0.3,
           z1 + 0.8,
-          tx + Math.cos(q) * R + 0.3,
-          y0 + 6 + Math.sin(q) * R + 0.3,
+          tx + cos(q) * R + 0.3,
+          y0 + 6 + sin(q) * R + 0.3,
           z1 + 2.6,
           m.glass,
           0.3,
@@ -801,11 +802,11 @@ const KIND = {
         const a = q * 0.16 - 2.4,
           z = q * 0.42 + 0.3;
         s.box(
-          X + Math.cos(a) * (R + 0.4) - 0.35,
-          Y + Math.sin(a) * (R + 0.4) - 0.35,
+          X + cos(a) * (R + 0.4) - 0.35,
+          Y + sin(a) * (R + 0.4) - 0.35,
           z,
-          X + Math.cos(a) * (R + 0.4) + 0.35,
-          Y + Math.sin(a) * (R + 0.4) + 0.35,
+          X + cos(a) * (R + 0.4) + 0.35,
+          Y + sin(a) * (R + 0.4) + 0.35,
           z + 0.1,
           m.dkmetal,
         );
@@ -858,10 +859,10 @@ const KIND = {
         s.cyl(
           X,
           Y,
-          z + Math.sin(a0) * 1.6,
-          Math.max(0.2, Math.cos(a0) * 1.6),
-          z + Math.sin(a0 + 0.6) * 1.6,
-          Math.max(0.15, Math.cos(a0 + 0.6) * 1.6),
+          z + sin(a0) * 1.6,
+          Math.max(0.2, cos(a0) * 1.6),
+          z + sin(a0 + 0.6) * 1.6,
+          Math.max(0.15, cos(a0 + 0.6) * 1.6),
           12,
           white,
         );
@@ -1010,7 +1011,7 @@ const KIND = {
       s.cyl(X, Y, H * f, q - 1, H * f + 1.2, 0.4, 28, rust);
       s.mass(X - q * 0.72, Y - q * 0.72, 0, X + q * 0.72, Y + q * 0.72, H * f);
       const k = 12,
-        P0 = j => [X + Math.cos((j / k) * 6.2832) * (q - 0.25), Y + Math.sin((j / k) * 6.2832) * (q - 0.25)];
+        P0 = j => [X + cos((j / k) * 6.2832) * (q - 0.25), Y + sin((j / k) * 6.2832) * (q - 0.25)];
       for (let j = 0; j < k; j++) {
         const a = P0(j),
           b = P0(j + 1);

@@ -7,7 +7,7 @@
 // [zoom] | region (every building of world/make.mjs through raise())
 import path from 'node:path';
 import { Scene, rng } from '../../buildings/core.mjs';
-import { make } from '../../buildings/kits.mjs';
+import { make } from './index.mjs';
 import { camera, fit, bounds, render, buildBVH } from '../../buildings/trace.mjs';
 import { resolve, LIGHT, png, sheet } from '../../buildings/image.mjs';
 import { KITS, ADDED } from './index.mjs';

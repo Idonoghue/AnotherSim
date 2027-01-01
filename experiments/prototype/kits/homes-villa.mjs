@@ -5,6 +5,7 @@ import * as P from './homes-parts.mjs';
 import * as Y from './homes-yard.mjs';
 import { paved, cope, quoins, spire, piers } from './homes-more.mjs';
 import { note, drop } from './years.mjs';
+import { cos, hypot, sin } from '../core/sums.mjs';
 const { HEX, clamp, flat, ledge } = P;
 // plans: 'double' the same both sides of the door, 'cross' one wing brought forward with its own gable, 'tower' the
 // same with a tower in the angle, 'turret' a round corner.
@@ -174,7 +175,7 @@ const WHEN = {
   },
   SPAN = { hedge: 15, bush: 11, tree: 30, conifer: 36 };
 export function villa(s, r, W, D, st) {
-  const name = P.pick(r, VILLAS, st, W),
+  const name = P.pick(r, VILLAS, st),
     S = VILLAS[name];
   P.settle(st, S.tough, S.care);
   if (s.info) s.info.name = name;
@@ -774,9 +775,9 @@ export function round(s, m, r, st, cx, cy, R, g, z1, floors, o = {}) {
   for (let i = 0; i < n; i++) {
     const p = ((i - 0.5) / n) * 6.2832,
       q = ((i + 0.5) / n) * 6.2832,
-      a = [cx + Math.cos(p) * R, cy + Math.sin(p) * R],
-      b = [cx + Math.cos(q) * R, cy + Math.sin(q) * R],
-      L = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      a = [cx + cos(p) * R, cy + sin(p) * R],
+      b = [cx + cos(q) * R, cy + sin(q) * R],
+      L = hypot(b[0] - a[0], b[1] - a[1]),
       ux = (b[0] - a[0]) / L,
       uy = (b[1] - a[1]) / L,
       at = (u, v, e) => [a[0] + ux * u + uy * e, a[1] + uy * u - ux * e, v],
@@ -802,8 +803,8 @@ export function cone(s, cx, cy, z, R, h, m) {
   for (let i = 0; i < n; i++) {
     const p = ((i - 0.5) / n) * 6.2832,
       q = ((i + 0.5) / n) * 6.2832,
-      A = [cx + Math.cos(p) * R, cy + Math.sin(p) * R, z],
-      B = [cx + Math.cos(q) * R, cy + Math.sin(q) * R, z];
+      A = [cx + cos(p) * R, cy + sin(p) * R, z],
+      B = [cx + cos(q) * R, cy + sin(q) * R, z];
     s.tri(A, B, [cx, cy, z + h], m.roof);
     s.quad([A[0], A[1], z - 0.12], [B[0], B[1], z - 0.12], B, A, m.trim);
   }
@@ -920,8 +921,8 @@ function garden(s, m, y, r, st, k) {
         Y.bush(
           s,
           y,
-          X + Math.cos(i * 1.26) * 0.55,
-          2.6 + Math.sin(i * 1.26) * 0.55,
+          X + cos(i * 1.26) * 0.55,
+          2.6 + sin(i * 1.26) * 0.55,
           0.4,
           i % 2
             ? undefined

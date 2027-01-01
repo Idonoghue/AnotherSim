@@ -7,6 +7,7 @@ import * as Y from './homes-yard.mjs';
 import { note, drop } from './years.mjs';
 import { paved, cope, quoins, lancet, clock } from './homes-more.mjs';
 import { cart } from './homes-shop.mjs';
+import { cos, sin } from '../core/sums.mjs';
 const { HEX, clamp, flat, ledge, faces } = P;
 export const STATIONS = {
   brick: {
@@ -57,7 +58,7 @@ export const railY = D => [D - 5.9, D - 2.3]; // middle of the running line, the
 const FL = 0.92,
   GAUGE = 0.72;
 export function station(s, r, W, D, st) {
-  const name = P.pick(r, STATIONS, st, W),
+  const name = P.pick(r, STATIONS, st),
     S = STATIONS[name];
   s.room = { kind: 'works', trade: 4 };
   P.settle(st, S.tough, S.care);
@@ -537,8 +538,8 @@ export function wagon(s, m, y, r, x, v) {
           b = ((i + 1) / n) * 6.2832;
         s.tri(
           [x + e, v + q, 0.75],
-          [x + e + Math.cos(a) * R, v + q, 0.75 + Math.sin(a) * R],
-          [x + e + Math.cos(b) * R, v + q, 0.75 + Math.sin(b) * R],
+          [x + e + cos(a) * R, v + q, 0.75 + sin(a) * R],
+          [x + e + cos(b) * R, v + q, 0.75 + sin(b) * R],
           y.iron,
         );
       }

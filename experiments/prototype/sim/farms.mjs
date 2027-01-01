@@ -11,6 +11,7 @@
 import * as R from '../record.mjs';
 import * as G from '../world/region.mjs';
 import { GOODS, LAND, recipe, clamp, sum, r2, unit, pay } from './money.mjs';
+import { hypot } from '../core/sums.mjs';
 
 // ---- The ground
 // -------------------------------------------------------------------------------------------------------------------
@@ -24,7 +25,7 @@ function ground(x) {
   if (k) return k;
   const [u, v] = x.mid || mid(x.poly) /* mid: of the field as it was before some of it was built on */,
     z = G.height(u, v),
-    s = Math.hypot(G.height(u + 20, v) - G.height(u - 20, v), G.height(u, v + 20) - G.height(u, v - 20)) / 40,
+    s = hypot(G.height(u + 20, v) - G.height(u - 20, v), G.height(u, v + 20) - G.height(u, v - 20)) / 40,
     wet = G.marsh(u, v) > 0.08 || (z - G.water(u) < 5 && G.RIVER.d(u, v) < 1000) || G.BROOK.d(u, v) < 110;
   kinds.set(x, (k = wet ? 'wet' : s > 0.1 || z > 62 ? 'high' : 'fair'));
   return k;
@@ -143,8 +144,7 @@ export function farms(w, place) {
       h =
         (x.farm && F[x.farm]) ||
         (home[x.place] || []).reduce(
-          (b, q) =>
-            !b || Math.hypot(q.at[0] - c[0], q.at[1] - c[1]) < Math.hypot(b.at[0] - c[0], b.at[1] - c[1]) ? q : b,
+          (b, q) => (!b || hypot(q.at[0] - c[0], q.at[1] - c[1]) < hypot(b.at[0] - c[0], b.at[1] - c[1]) ? q : b),
           null,
         );
     if (!h) continue;
@@ -162,7 +162,7 @@ export function farms(w, place) {
     .filter(h => h.ha > 0.5)
     .sort((a, b) => (a.id < b.id ? -1 : 1))) {
     h.field = h.ha / h.n;
-    h.km = Math.hypot(h.at[0] - tc[0], h.at[1] - tc[1]) / 1000;
+    h.km = hypot(h.at[0] - tc[0], h.at[1] - tc[1]) / 1000;
     const L = NAMES[h.wet > 0.3 * h.ha ? 'wet' : h.high > 0.3 * h.ha ? 'high' : 'fair'],
       from = Math.floor(unit(w, 'farm name', h.id) * L.length);
     h.name = h.given || '';

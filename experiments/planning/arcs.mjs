@@ -13,6 +13,7 @@ import {
   portion,
 } from './cubic.mjs';
 import { dist, cross } from './geo.mjs';
+import { atan2, cos, hypot, sin } from '../prototype/core/sums.mjs';
 
 export function trim(h, a, b) {
   if (!h.bezier) return { a, b, arc: h.arc };
@@ -36,7 +37,7 @@ export function angle(a, b, c) {
     y = a[1] - c[1],
     u = b[0] - c[0],
     v = b[1] - c[1];
-  return Math.atan2(x * v - y * u, x * u + y * v);
+  return atan2(x * v - y * u, x * u + y * v);
 }
 export const length = ({ a, b, arc, bezier }) =>
   bezier ? cubicLength({ a, b, bezier }) : arc ? dist(a, arc) * Math.abs(angle(a, b, arc)) : dist(a, b);
@@ -44,7 +45,7 @@ export function segmentArea(a, b, c, bezier) {
   if (bezier) return cubicArea({ a, b, bezier });
   if (!c) return 0;
   const t = angle(a, b, c);
-  return (dist(a, c) ** 2 * (t - Math.sin(t))) / 2;
+  return (dist(a, c) ** 2 * (t - sin(t))) / 2;
 }
 export const ringArea = ring =>
   ring.reduce((s, { a, b, arc, bezier }) => s + (a[0] * b[1] - a[1] * b[0]) / 2 + segmentArea(a, b, arc, bezier), 0);
@@ -54,13 +55,13 @@ export function point({ a, b, arc: c, bezier }, t) {
   const theta = angle(a, b, c) * t,
     x = a[0] - c[0],
     y = a[1] - c[1];
-  return [c[0] + x * Math.cos(theta) - y * Math.sin(theta), c[1] + x * Math.sin(theta) + y * Math.cos(theta)];
+  return [c[0] + x * cos(theta) - y * sin(theta), c[1] + x * sin(theta) + y * cos(theta)];
 }
 export function tangent({ a, b, arc: c, bezier }, p) {
   if (bezier) {
     const h = { a, b, bezier },
       [x, y] = velocity(h, parameter(h, p)),
-      d = Math.hypot(x, y);
+      d = hypot(x, y);
     return [x / d, y / d];
   }
   if (!c) {

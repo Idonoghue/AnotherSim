@@ -6,6 +6,7 @@
 import { Line, mix, hashOf } from './roads.mjs';
 import { lane, stride, gait } from './carts.mjs';
 import { HITCH, COATS, DRESS } from './models.mjs';
+import { lookOf } from '../record.mjs';
 const FAR = 2600,
   mid = P => P.reduce((s, q) => [s[0] + q[0] / P.length, s[1] + q[1] / P.length], [0, 0]),
   dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]),
@@ -80,7 +81,7 @@ export class Farms {
     if (ask.length)
       life.bench
         .ask({
-          farms: ask.map(f => ({ id: f.id, poly: f.p.poly, street: f.p.street, style: f.b.style, seed: f.b.seed })),
+          farms: ask.map(f => ({ id: f.id, poly: f.p.poly, street: f.p.street, style: lookOf(f.b), seed: f.b.seed })),
         })
         .then(
           d => {

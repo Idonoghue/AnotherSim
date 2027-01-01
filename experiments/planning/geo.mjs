@@ -1,11 +1,12 @@
 // Small 2D helpers. Points are [x, y] in metres; +x east, +y north.
+import { hypot } from '../prototype/core/sums.mjs';
 export const lerp = (a, b, t) => a + (b - a) * t,
   clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
 export const smooth = t => {
   t = clamp(t);
   return t * t * (3 - 2 * t);
 };
-export const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+export const dist = (a, b) => hypot(a[0] - b[0], a[1] - b[1]);
 export const lengthOf = p => {
   let l = 0;
   for (let i = 1; i < p.length; i++) l += dist(p[i - 1], p[i]);
@@ -92,7 +93,7 @@ export function nearest(p, x, y) {
       t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / l),
       X = a[0] + dx * t,
       Y = a[1] + dy * t,
-      d = Math.hypot(x - X, y - Y);
+      d = hypot(x - X, y - Y);
     if (d < best.d) {
       const q = Math.sqrt(l);
       best = { d, i: i - 1, t, x: X, y: Y, tx: dx / q, ty: dy / q, side: Math.sign(dx * (y - a[1]) - dy * (x - a[0])) };

@@ -1,17 +1,15 @@
 // The fixed playthrough: is this still the same game, to the last bit?
-//   node tools/golden.mjs record [parts]     write down what the game does now, for this kind of machine
+//   node tools/golden.mjs record [parts]     write down what the game does now
 //   node tools/golden.mjs check [parts]      do it again and compare. Exit 1 if anything differs, with the first lines
 //   that do
 //   node tools/golden.mjs parts              what there is
 // Parts: maths economy player shapes things drawings shaders pictures. Left out: all but the pictures, which take the
 // graphics card and have to be asked for by name.
 //
-// What is written down lies in golden/<system>-<processor>/ as plain lines: a name, then hashes, and beside them enough
-// to find where two runs part.
-// Each kind of machine keeps its own, because powers, logarithms and sines differ between them in the last digit, and
-// after a month so does everything.
-// Where there is nothing for this machine yet, check compares with another's and says so; it then fails only if `maths`
-// agrees and something else does not.
+// What is written down lies in golden/ as plain lines: a name, then hashes, and beside them enough to find where two
+// runs part. It is one record for every machine: whatever decides what the world is does its sums with core/sums.mjs
+// (tools/sums.mjs sees to that). If a machine differs and `maths` does too, that is where to look.
+// Only the pictures are kept for each kind of machine, in golden/<system>-<processor>/, for its card draws them.
 // The words of the first player stand there as text (words.txt), so a changed letter can be read. Those of the others
 // are hashes.
 // The pictures themselves stay on this machine (out/golden/pictures); in the list are their hashes and the average
@@ -45,10 +43,9 @@ if (!['record', 'check'].includes(what) || parts.some(p => !JOBS[p])) {
 
 const MACHINE = `${process.platform}-${process.arch}`;
 const ALL = path.join(PROTO, 'golden');
-const HOME = path.join(ALL, MACHINE);
+const homeOf = name => (name === 'pictures' ? path.join(ALL, MACHINE) : ALL);
 const NOW = path.join(OUT, 'golden', 'now');
 fs.mkdirSync(NOW, { recursive: true });
-const others = fs.existsSync(ALL) ? fs.readdirSync(ALL).filter(d => d !== MACHINE) : [];
 const lines = f =>
   fs
     .readFileSync(f, 'utf8')
@@ -106,7 +103,6 @@ if (parts.includes('pictures'))
 
 // ---- Writing it down, or comparing
 let bad = 0;
-let mathsAgree = true;
 results.sort((a, b) => (b.name === 'maths') - (a.name === 'maths') || a.name.localeCompare(b.name));
 const compare = (old, now) => {
   // the first lines that differ, by name where there is one
@@ -182,19 +178,17 @@ for (const { name, code, err, s } of results) {
       : [[name, now]];
   for (const [n, f] of files) {
     if (what === 'record') {
-      fs.mkdirSync(HOME, { recursive: true });
-      fs.copyFileSync(f, path.join(HOME, n + '.txt'));
+      fs.mkdirSync(homeOf(n), { recursive: true });
+      fs.copyFileSync(f, path.join(homeOf(n), n + '.txt'));
       console.log(`${n}: written down, ${lines(f).length} lines, ${s} s`);
       continue;
     }
-    const own = path.join(HOME, n + '.txt');
-    const other = fs.existsSync(own) ? null : others.find(d => fs.existsSync(path.join(ALL, d, n + '.txt')));
-    if (!fs.existsSync(own) && !other) {
+    const old = path.join(homeOf(n), n + '.txt');
+    if (!fs.existsSync(old)) {
       bad++;
-      console.log(`${n}: nothing was ever written down. Record it first`);
+      console.log(`${n}: nothing was ever written down${n === 'pictures' ? ` on ${MACHINE}` : ''}. Record it first`);
       continue;
     }
-    const old = other ? path.join(ALL, other, n + '.txt') : own;
     const d = (n === 'pictures' ? comparePictures : compare)(lines(old), lines(f));
     const card = [old, f].map(x =>
       fs
@@ -205,18 +199,12 @@ for (const { name, code, err, s } of results) {
     if (card[0] !== card[1]) console.log(`${n}: written down with ${card[0]}, now with ${card[1]}`);
     if (d.said?.length) console.log(d.said.join('\n'));
     if (!d.n) {
-      console.log(`${n}: the same${other ? `, as on ${other}` : ''} (${lines(f).length} lines, ${s} s)`);
+      console.log(`${n}: the same (${lines(f).length} lines, ${s} s)`);
       continue;
     }
-    if (n === 'maths' && other) mathsAgree = false;
-    const excused = other && !mathsAgree;
-    if (!excused) bad++;
-    console.log(
-      `${n}: ${excused ? `not as on ${other}, which does its sums differently` : 'DIFFERENT'}, ${d.n} of ${lines(f).length} lines (${s} s)\n${d.out.join('\n')}`,
-    );
+    bad++;
+    console.log(`${n}: DIFFERENT, ${d.n} of ${lines(f).length} lines (${s} s)\n${d.out.join('\n')}`);
   }
 }
-console.log(
-  bad ? `${bad} of it differs or did not run` : what === 'record' ? `written down for ${MACHINE}` : 'the same game',
-);
+console.log(bad ? `${bad} of it differs or did not run` : what === 'record' ? 'written down' : 'the same game');
 process.exit(bad ? 1 : 0);

@@ -4,6 +4,7 @@
 // is logged, and the picture follows the log.
 // Coordinates: region metres, x east, y NORTH, z up. A place's own frame is the region frame moved by place.at (never
 // turned), so local = region - at.
+import { dist } from '../buildings/parcels.mjs';
 export const USES = ['home', 'shop', 'inn', 'works', 'farm', 'civic', 'open'];
 
 export const empty = seed => ({
@@ -164,9 +165,13 @@ export const sell = (w, id, owner, why) => {
   if (p.building) w.buildings[p.building].owner = owner;
   note(w, 'owner', id, why);
 };
-// building: { kit, style?, seed, built: year, use, homes, firm?, state: { empty: years it has stood empty, 0 if in use,
-// vac: true for a neglected yard, ruin: 0..2, age?: 0..1, worked out from built if left out } }. kit + seed + state +
-// plot is everything the picture needs; raise.mjs turns it into a model.
+// building: { kit, seed, built: year, made, use, homes, firm?, state: { empty: years it has stood empty, 0 if in use,
+// vac: true for a neglected yard, ruin: 0..2, age?: 0..1, worked out from built if left out } }. kit + seed + made +
+// state + plot is everything the picture needs; raise.mjs turns it into a model.
+// made: what it looks like and when that was made, whole and by part: { whole: { at, look }, sign?: { at, look } }
+// (Parts in contracts/time.d.ts). It is chosen once, when the thing is made, and never worked out again. If it were, a
+// year gone by or a new style would change houses that have stood for years. remember() in raise.mjs writes it: for a
+// new building, and for those of an older save, which have none. `style` beside it is only what is asked for.
 export const build = (w, plot, b, why) => {
   const p = need(w.plots, plot, 'plot');
   if (p.gone != null) throw Error(`${plot} has been retired`);
@@ -200,6 +205,27 @@ export const clear = (w, id, why) => {
   b.gone = w.t;
   w.plots[b.plot].building = null;
   note(w, 'cleared', id, why);
+};
+
+// Which style it has
+export const lookOf = b => b.made?.whole.look ?? b.style;
+// All of a building that the picture shows, as one word: another mark, another model
+export const mark = b => JSON.stringify([b.kit, lookOf(b), b.seed, b.built, b.state, b.made?.sign?.look]);
+// Do two plots stand side by side on one street? street: flags per edge.
+export const beside = (a, b) => {
+  const ends = q => q.poly.flatMap((p, i) => (q.street[i] ? [p, q.poly[(i + 1) % q.poly.length]] : [])),
+    E = ends(b);
+  return a.on === b.on && ends(a).some(p => E.some(q => dist(p, q) < 0.9));
+};
+// The look of what stands beside this plot in the same kind of building, for a row that has to match. undefined: there
+// is nothing beside it
+export const neighbour = (w, plot, kit) => {
+  const p = w.plots[plot];
+  for (const q of Object.values(w.plots)) {
+    const b = w.buildings[q.building];
+    if (q.id !== plot && q.gone == null && b?.kit === kit && lookOf(b) && q.on === p.on && beside(p, q))
+      return lookOf(b);
+  }
 };
 
 // Reading. Totals are always counted from the record, never kept beside it.

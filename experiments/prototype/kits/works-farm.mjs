@@ -41,6 +41,7 @@ import { farmPlan, SORTS, SUITS } from './farm-plan.mjs';
 import { note, warp, odds } from './years.mjs';
 import { card, garden } from '../../buildings/greenery.mjs';
 import { leafSeed, KIN } from '../../buildings/leaf.mjs';
+import { asin, atan2, cos, hypot, pow, sin } from '../core/sums.mjs';
 const TILES = [0x7c4a38, 0x84503e, 0x70443a, 0x78523e]; // old plain tiles, gone brown
 const LIME = [0xc8c0ac, 0xbeb49c, 0xccc2a4],
   STRAW = [0x8a7a56, 0x7e7052, 0x94845e],
@@ -193,12 +194,12 @@ function setAt(c, p, fn, { sag = 0, lean = 0 } = {}) {
   if (st.turn != null) st.turn += p.a;
   const v = fn(p.w, p.d);
   [c.W, c.D, st.turn] = was;
-  const C = Math.cos(p.a),
-    S = Math.sin(p.a),
+  const C = cos(p.a),
+    S = sin(p.a),
     at = (x, y) => [p.x + (x - p.w / 2) * C - (y - p.d / 2) * S, p.y + (x - p.w / 2) * S + (y - p.d / 2) * C];
   warp(s, n, (x, y, z) => {
     const k = Math.max(0, Math.min(1, x / (p.w || 1))),
-      q = z > 2 ? Math.sin(k * Math.PI) * sag * Math.min(1, (z - 2) / 4) : 0,
+      q = z > 2 ? sin(k * Math.PI) * sag * Math.min(1, (z - 2) / 4) : 0,
       [X, Y] = at(x + lean * z * 0.4, y + lean * z);
     return [X - x, Y - y, -q];
   });
@@ -215,7 +216,7 @@ function setAt(c, p, fn, { sag = 0, lean = 0 } = {}) {
     }
   }
   // Masses stay square to the kit, so a building at an angle becomes several smaller ones.
-  const turned = Math.abs(Math.sin(2 * p.a)) > 0.12,
+  const turned = Math.abs(sin(2 * p.a)) > 0.12,
     L = s.masses.splice(n[1]);
   for (const [x0, y0, z0, x1, y1, z1] of L) {
     const w = x1 - x0,
@@ -563,7 +564,7 @@ function iron(c, w, d, h, full, hex, worn = 0.5) {
     half = d / 2 + over,
     rise = d * 0.27,
     R = (half * half + rise * rise) / 2 / rise,
-    th = Math.asin(Math.min(1, half / R)),
+    th = asin(Math.min(1, half / R)),
     L = 2 * th * R,
     cz = h + rise - R,
     wood = (a, x = {}) =>
@@ -583,15 +584,15 @@ function iron(c, w, d, h, full, hex, worn = 0.5) {
       f = k - Math.floor(k),
       b = Math.max(0, Math.min(n - 1, Math.floor(k)));
     return (
-      ((0.02 + 0.13 * worn * (0.4 + 0.9 * o(b, 'bay'))) * Math.sin(Math.PI * Math.max(0, Math.min(1, f))) +
-        0.07 * worn * (Math.sin(x * 0.55 + key) * 0.5 + 0.5)) *
-      (0.45 + 0.55 * Math.cos((v - 0.5) * Math.PI))
+      ((0.02 + 0.13 * worn * (0.4 + 0.9 * o(b, 'bay'))) * sin(Math.PI * Math.max(0, Math.min(1, f))) +
+        0.07 * worn * (sin(x * 0.55 + key) * 0.5 + 0.5)) *
+      (0.45 + 0.55 * cos((v - 0.5) * Math.PI))
     );
   };
   // A point of the roof: x along it, v up the curve from the front eave (0) to the back one (1), out above it.
   const at = (x, v, out = 0) => {
     const t = (v - 0.5) * 2 * th;
-    return [x, d / 2 + Math.sin(t) * (R + out), cz + Math.cos(t) * (R + out) - drop(x, v)];
+    return [x, d / 2 + sin(t) * (R + out), cz + cos(t) * (R + out) - drop(x, v)];
   };
   const P1 = wood([0, 0, 1]),
     P2 = wood([1, 0, 0]),
@@ -744,7 +745,7 @@ function iron(c, w, d, h, full, hex, worn = 0.5) {
         if (o(i, x, 'gone') < 0.05 * worn) continue;
         const y0 = (d * i) / N - 0.02,
           y1 = (d * (i + 1)) / N + 0.02,
-          v = y => 0.5 + Math.asin(Math.max(-1, Math.min(1, (y - d / 2) / R))) / th / 2,
+          v = y => 0.5 + asin(Math.max(-1, Math.min(1, (y - d / 2) / R))) / th / 2,
           t0 = at(x, v(y0), -0.04)[2],
           t1 = at(x, v(y1), -0.04)[2],
           z = h - 0.5 - 0.5 * o(i, x, 'hang'),
@@ -786,11 +787,11 @@ function iron(c, w, d, h, full, hex, worn = 0.5) {
           0.34 * (noise1(u * 3.1 + i * 2 + sd * 5, f * 3.3) - 0.5) + 0.3 * (noise1(u * 7 + sd * 9 + i, f * 8) - 0.5),
         top = (u, v) =>
           z +
-          0.55 * Math.sin(v * Math.PI) * (0.6 + 0.5 * noise1(u * 2 + i, v * 2)) +
+          0.55 * sin(v * Math.PI) * (0.6 + 0.5 * noise1(u * 2 + i, v * 2)) +
           0.5 * (noise1(u * 4 + i * 3, v * 4 + key) - 0.5),
         cutIn = k < 1 ? 0.9 * (1 - k) : 0;
       // f: 0 at the ground, 1 at the top. How far the side stands in from the line of the posts.
-      const inset = f => 0.5 - 0.42 * (1 - f) ** 3 - 0.2 * Math.sin(Math.min(1, f * 1.15) * Math.PI),
+      const inset = f => 0.5 - 0.42 * pow(1 - f, 3) - 0.2 * sin(Math.min(1, f * 1.15) * Math.PI),
         side = (u, f, sd) => {
           const y = inset(f) - wob(u, f, sd) * (0.3 + 0.7 * Math.min(1, f * 3)),
             t = top(u, sd ? 1 : 0);
@@ -849,8 +850,8 @@ function iron(c, w, d, h, full, hex, worn = 0.5) {
             m0 = s.n;
           for (let t = 0; t < 6; t++) {
             const g = t => [
-              x + Math.cos((t / 6) * T) * e * 1.5 * (0.7 + 0.6 * o(i, j, t % 6)),
-              y + Math.sin((t / 6) * T) * e,
+              x + cos((t / 6) * T) * e * 1.5 * (0.7 + 0.6 * o(i, j, t % 6)),
+              y + sin((t / 6) * T) * e,
               0.02,
             ];
             s.tri(g(t), g(t + 1), [x, y, e * 0.45], H);
@@ -911,19 +912,19 @@ function rick(c, round, k = 1, cut = 0) {
     light = s.thin,
     n0 = s.n,
     key = (c.ricks = (c.ricks || 0) + 1),
-    wob = (a, z) => 1 + 0.05 * Math.sin(a * 2 + key) + 0.035 * Math.sin(a * 5 + z * 2 + key * 3);
+    wob = (a, z) => 1 + 0.05 * sin(a * 2 + key) + 0.035 * sin(a * 5 + z * 2 + key * 3);
   const n = light ? 8 : round ? 14 : 18,
     R = round ? 2.2 * k : 0,
     A = 3.5 * k,
     B = 2 * k,
     at = (a, q, z) => {
-      const c1 = Math.cos(a),
-        s1 = Math.sin(a),
+      const c1 = cos(a),
+        s1 = sin(a),
         v = q * wob(a, z);
       if (round) return [c1 * R * v, s1 * R * v, z];
       const e = 0.62,
-        X = Math.sign(c1) * Math.abs(c1) ** e,
-        Y = Math.sign(s1) * Math.abs(s1) ** e;
+        X = Math.sign(c1) * pow(Math.abs(c1), e),
+        Y = Math.sign(s1) * pow(Math.abs(s1), e);
       return [X * A * (1 + (v - 1) * 0.6), Y * B * v, z];
     }; // a long rick is a rounded oblong
   const he = (round ? 2.7 : 2.5) * k,
@@ -1002,7 +1003,7 @@ function rick(c, round, k = 1, cut = 0) {
       const a = round ? 0.6 : T * 0.78,
         f = at(a, 1.75, 0),
         g = at(a, 1.02, he + 0.5),
-        t = [-Math.sin(a) * 0.22, Math.cos(a) * 0.22],
+        t = [-sin(a) * 0.22, cos(a) * 0.22],
         L = boards(c, 0x9c8a68, 0, 0);
       for (const e of [-1, 1])
         strut(s, [f[0] + t[0] * e, f[1] + t[1] * e, 0], [g[0] + t[0] * e, g[1] + t[1] * e, g[2]], 0.06, 0.06, L);
@@ -1033,20 +1034,17 @@ function mound(c, x, y, A, B, h, mat) {
     fresh = M(c, 'litter', { type: 'heap', c: srgb(0x7c6a42), c2: srgb(0x4a3a26), size: 0.09, long: 1, age: 0.6 }),
     at = (i, r, z, l) => {
       const a = ((i % n) / n) * T,
-        C = Math.cos(a),
-        N = Math.sin(a),
+        C = cos(a),
+        N = sin(a),
         e =
           r *
-          (1 +
-            0.1 * Math.sin(a * 2 + k) +
-            0.08 * Math.sin(a * 5 + k * 2) +
-            (l ? 0.16 : 0.26) * (odds(i % n, k, l, 'out') - 0.5)),
-        u = Math.sign(C) * Math.abs(C) ** 0.72,
-        v = Math.sign(N) * Math.abs(N) ** 0.72;
+          (1 + 0.1 * sin(a * 2 + k) + 0.08 * sin(a * 5 + k * 2) + (l ? 0.16 : 0.26) * (odds(i % n, k, l, 'out') - 0.5)),
+        u = Math.sign(C) * pow(Math.abs(C), 0.72),
+        v = Math.sign(N) * pow(Math.abs(N), 0.72);
       return [
         cl(x + u * A * e, W),
         cl(y + v * B * e, D),
-        Math.max(0.02, z + (l ? 0.16 * h * (odds(i % n, k, l) - 0.5) : 0) + 0.16 * h * Math.cos(a - k)),
+        Math.max(0.02, z + (l ? 0.16 * h * (odds(i % n, k, l) - 0.5) : 0) + 0.16 * h * cos(a - k)),
       ];
     };
   const L = far
@@ -1064,7 +1062,7 @@ function mound(c, x, y, A, B, h, mat) {
           [0.24, h * 0.98],
         ],
     q = s.n,
-    side = i => Math.cos((i / n) * T - k) > 0.35;
+    side = i => cos((i / n) * T - k) > 0.35;
   for (let l = 0; l < L.length - 1; l++)
     for (let i = 0; i < n; i++)
       s.quad2(
@@ -1083,8 +1081,8 @@ function mound(c, x, y, A, B, h, mat) {
     const a = T * odds(i, k, 'lump'),
       out = i < 14,
       r = out ? 1.12 + 0.5 * odds(k, i) ** 2 : 0.5 + 0.4 * odds(k, i),
-      X = x + Math.cos(a) * A * r,
-      Y = y + Math.sin(a) * B * r,
+      X = x + cos(a) * A * r,
+      Y = y + sin(a) * B * r,
       e = 0.1 + 0.2 * odds(i, 'size', k),
       z0 = out ? 0.02 : h * (r < 0.8 ? 0.95 : 0.7),
       g = s.n;
@@ -1092,7 +1090,7 @@ function mound(c, x, y, A, B, h, mat) {
     const p = (j, f, zz) => {
       const b = (j / 6) * T,
         w = e * f * (0.75 + 0.5 * odds(i, j % 6, k));
-      return [X + Math.cos(b) * w * 1.3, Y + Math.sin(b) * w, z0 + zz];
+      return [X + cos(b) * w * 1.3, Y + sin(b) * w, z0 + zz];
     };
     for (let j = 0; j < 6; j++) {
       s.quad2(p(j, 1.15, 0), p(j + 1, 1.15, 0), p(j + 1, 0.7, e * 0.55), p(j, 0.7, e * 0.55), i % 3 ? mat : fresh);
@@ -1102,7 +1100,7 @@ function mound(c, x, y, A, B, h, mat) {
   }
   {
     const a = k * 1.7,
-      p = [x + Math.cos(a) * A * 0.75, y + Math.sin(a) * B * 0.75],
+      p = [x + cos(a) * A * 0.75, y + sin(a) * B * 0.75],
       w = boards(c, 0x8a7456, 0, 0);
     strut(s, [...p, h * 0.75], [p[0] + 0.35, p[1] + 0.2, h * 0.75 + 1.35], 0.045, 0.045, w);
     for (const e of [-0.09, 0, 0.09])
@@ -1115,9 +1113,9 @@ function mound(c, x, y, A, B, h, mat) {
         c.m.iron,
       );
     const b = a + 2.2,
-      f = [x + Math.cos(b) * A * 1.45, y + Math.sin(b) * B * 1.45];
+      f = [x + cos(b) * A * 1.45, y + sin(b) * B * 1.45];
     if (f[0] > 1 && f[1] > 1 && f[0] < W - 1 && f[1] < D - 1)
-      strut(s, [...f, 0.06], [x + Math.cos(b) * A * 0.72, y + Math.sin(b) * B * 0.72, h * 0.95], 0.26, 0.05, w);
+      strut(s, [...f, 0.06], [x + cos(b) * A * 0.72, y + sin(b) * B * 0.72, h * 0.95], 0.26, 0.05, w);
   } // a fork left standing in it, and the plank for the barrow
 }
 // Beasts are Life's own models standing still, so the yard's cow is the one that walks in the live view. rot: quarter
@@ -1146,8 +1144,8 @@ function pig(c, x, y, a) {
   const { s } = c;
   if (s.thin > 0.3) return;
   const F = M(c, 'pig', { type: 'hide', c: srgb(0xb08a78), c2: srgb(0x4c403a), patches: 0.25, round: 1 }),
-    C = Math.cos(a),
-    S = Math.sin(a),
+    C = cos(a),
+    S = sin(a),
     at = (u, v, z) => [x + u * C - v * S, y + u * S + v * C, z],
     L = [
       [-0.62, 0.08],
@@ -1160,7 +1158,7 @@ function pig(c, x, y, a) {
     q = s.n;
   for (let i = 0; i < 5; i++)
     for (let j = 0; j < 7; j++) {
-      const p = (k, t) => at(L[k][0], Math.cos(t) * L[k][1], 0.42 + Math.sin(t) * L[k][1]),
+      const p = (k, t) => at(L[k][0], cos(t) * L[k][1], 0.42 + sin(t) * L[k][1]),
         t0 = (j / 7) * T,
         t1 = ((j + 1) / 7) * T;
       s.quad2(p(i, t0), p(i + 1, t0), p(i + 1, t1), p(i, t1), F);
@@ -1180,8 +1178,8 @@ function hens(c, x, y, n) {
       k = q.pick(K),
       a = q.range(0, T);
     if (X < 1 || Y < 1 || X > c.W - 1 || Y > c.D - 1) continue;
-    const C = Math.cos(a),
-      S = Math.sin(a),
+    const C = cos(a),
+      S = sin(a),
       at = (u, v, z) => [X + u * C - v * S, Y + u * S + v * C, z],
       L = [
         [-0.22, 0.03, 0.34],
@@ -1193,7 +1191,7 @@ function hens(c, x, y, n) {
       n0 = s.n;
     for (let j = 0; j < 4; j++)
       for (let e = 0; e < 5; e++) {
-        const p = (g, t) => at(L[g][0], Math.cos(t) * L[g][1], L[g][2] + Math.sin(t) * L[g][1]),
+        const p = (g, t) => at(L[g][0], cos(t) * L[g][1], L[g][2] + sin(t) * L[g][1]),
           t0 = (e / 5) * T,
           t1 = ((e + 1) / 5) * T;
         s.quad2(p(j, t0), p(j + 1, t0), p(j + 1, t1), p(j, t1), k);
@@ -1212,7 +1210,7 @@ const THINGS = {
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * T,
         b = ((i + 1) / 12) * T,
-        p = (t, u) => [u, Math.cos(t) * 0.42, 0.42 + Math.sin(t) * 0.42];
+        p = (t, u) => [u, cos(t) * 0.42, 0.42 + sin(t) * 0.42];
       s.quad2(p(a, -0.95), p(a, 0.95), p(b, 0.95), p(b, -0.95), m.stone);
     }
     s.smooth(q);
@@ -1220,8 +1218,8 @@ const THINGS = {
       for (const u of [-0.95, 0.95])
         s.tri(
           [u, 0.42, 0.42],
-          [u, Math.cos((i / 12) * T) * 0.42, 0.42 + Math.sin((i / 12) * T) * 0.42],
-          [u, Math.cos(((i + 1) / 12) * T) * 0.42, 0.42 + Math.sin(((i + 1) / 12) * T) * 0.42],
+          [u, cos((i / 12) * T) * 0.42, 0.42 + sin((i / 12) * T) * 0.42],
+          [u, cos(((i + 1) / 12) * T) * 0.42, 0.42 + sin(((i + 1) / 12) * T) * 0.42],
           m.stone,
         );
     const w = boards(c, 0x6c5c48, 0, 0);
@@ -1269,7 +1267,7 @@ const THINGS = {
         for (let j = 0; j < n; j++) {
           const a = (j / n) * T,
             b = ((j + 1) / n) * T,
-            p = (t, u) => [u, y + Math.cos(t) * R, z + R + Math.sin(t) * R];
+            p = (t, u) => [u, y + cos(t) * R, z + R + sin(t) * R];
           s.quad2(p(a, -l), p(a, l), p(b, l), p(b, -l), B);
           for (const u of [-l, l]) s.tri([u, y, z + R], p(a, u), p(b, u), E);
         }
@@ -1344,8 +1342,8 @@ const THINGS = {
         w = g.range(0.16, 0.36),
         h = g.range(0.16, 0.4),
         a = g.range(0, 3),
-        C = Math.cos(a) * w,
-        S = Math.sin(a) * w,
+        C = cos(a) * w,
+        S = sin(a) * w,
         k = 0.6;
       const lo = [
           [C, S],
@@ -1402,7 +1400,7 @@ function ragged(c, Q, e, k = 0.7, step = 2.4) {
     o = [];
   Q.forEach((a, i) => {
     const b = Q[(i + 1) % Q.length],
-      l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+      l = hypot(b[0] - a[0], b[1] - a[1]) || 1,
       n = Math.max(1, Math.round(l / step)),
       nx = ((b[1] - a[1]) / l) * sg,
       ny = (-(b[0] - a[0]) / l) * sg;
@@ -1435,19 +1433,19 @@ function wheels(c, way, hex, from, free = () => true, loop = true) {
   }
   const runs = [[p, 1]],
     [b, a] = [p.at(-1), p.at(-3) ?? p[0]],
-    g = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    g = atan2(b[1] - a[1], b[0] - a[0]);
   if (loop)
     for (const sd of odds(b[0], 'turn') < 0.5 ? [1, -1] : [-1, 1]) {
       const R = 4.6,
         k0 = Math.max(1, Math.round(p.length * 0.55)),
         e = p[k0],
         f = p[k0 - 1],
-        h = Math.atan2(e[1] - f[1], e[0] - f[0]),
-        O = [e[0] - Math.sin(h) * R * sd, e[1] + Math.cos(h) * R * sd],
+        h = atan2(e[1] - f[1], e[0] - f[0]),
+        O = [e[0] - sin(h) * R * sd, e[1] + cos(h) * R * sd],
         arc = Array.from({ length: 15 }, (_, i) => {
           const t = h - (sd * Math.PI) / 2 + ((sd * i) / 14) * 4.4,
             q = R * (1 + (0.16 * i) / 14);
-          return [O[0] + Math.cos(t) * q, O[1] + Math.sin(t) * q];
+          return [O[0] + cos(t) * q, O[1] + sin(t) * q];
         });
       if (arc.every(([x, y]) => x > 1.5 && y > 3 && x < W - 1.5 && y < D - 1.5 && free(x, y, 1.1))) {
         runs.push([arc, 0.55]);
@@ -1461,23 +1459,19 @@ function wheels(c, way, hex, from, free = () => true, loop = true) {
     const Q = [];
     let L = 0;
     for (let i = 0; i < P.length; i++) {
-      const l = i ? Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) : 0,
+      const l = i ? hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) : 0,
         m = Math.max(1, Math.round(l / 1.1));
       for (let j = i ? 1 : m; j <= m; j++) {
         const t = j / m,
           q = i ? [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t] : P[0];
-        Q.push([
-          q[0] + 0.3 * Math.sin((L + l * t) * 0.55 + n * 2),
-          q[1] + 0.24 * Math.sin((L + l * t) * 0.7 + 1),
-          L + l * t,
-        ]);
+        Q.push([q[0] + 0.3 * sin((L + l * t) * 0.55 + n * 2), q[1] + 0.24 * sin((L + l * t) * 0.7 + 1), L + l * t]);
       }
       L += l;
     }
     const N = Q.map((_, i) => {
         const a = Q[Math.max(0, i - 1)],
           b = Q[Math.min(Q.length - 1, i + 1)],
-          l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+          l = hypot(b[0] - a[0], b[1] - a[1]) || 1;
         return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l];
       }),
       at = (i, d) => [
@@ -1488,7 +1482,8 @@ function wheels(c, way, hex, from, free = () => true, loop = true) {
     for (const e of [-0.72, 0.72])
       for (let i = 1; i < Q.length; i++) {
         const t = Q[i][2] / L,
-          deep = much * (n ? 1 - Math.abs(2 * t - 1) ** 1.5 : 1 - t ** 1.2) * (0.5 + 0.75 * odds(i >> 1, e, n, 'rut'));
+          deep =
+            much * (n ? 1 - pow(Math.abs(2 * t - 1), 1.5) : 1 - pow(t, 1.2)) * (0.5 + 0.75 * odds(i >> 1, e, n, 'rut'));
         if (deep < 0.1) continue;
         const w = 0.08 + 0.1 * deep;
         s.quad2(
@@ -1508,14 +1503,14 @@ function fieldGate(c, x, y, a, open = 0, w = 3) {
     B = boards(c, 0x8a7c66, 0, 0),
     P = c.s.material({ type: 'rough', c: srgb(0x6a5c4a), board: 0, axis: [0, 0, 1], age: 0.8 }),
     g = a + open,
-    C = Math.cos(g),
-    S = Math.sin(g),
+    C = cos(g),
+    S = sin(g),
     at = (u, z) => [x + C * u, y + S * u, z];
   for (const [u, v] of [
     [0, 1.45],
     [w + 0.15, 1.3],
   ]) {
-    const e = [x + Math.cos(a) * u, y + Math.sin(a) * u];
+    const e = [x + cos(a) * u, y + sin(a) * u];
     strut(s, [...e, 0], [e[0] + 0.03, e[1], v], 0.19, 0.19, P);
   }
   for (const [z, t] of [
@@ -1605,11 +1600,11 @@ export function farmyard(s, r, W, D, st) {
     put = (p, name, from, to, eaves, fn, o) => {
       const { v, n } = setAt(c, p, fn, o);
       if (from !== undefined) c.due(name, from, to, n, 0, eaves);
-      const C = Math.cos(p.a),
-        N = Math.sin(p.a),
+      const C = cos(p.a),
+        N = sin(p.a),
         e = Math.abs((p.w / 2) * C) + Math.abs((p.d / 2) * N),
         f = Math.abs((p.w / 2) * N) + Math.abs((p.d / 2) * C);
-      if (Math.abs(Math.sin(2 * p.a)) < 0.5) blocks.push({ x0: p.x - e, y0: p.y - f, x1: p.x + e, y1: p.y + f });
+      if (Math.abs(sin(2 * p.a)) < 0.5) blocks.push({ x0: p.x - e, y0: p.y - f, x1: p.x + e, y1: p.y + f });
       return v;
     },
     sagOf = p =>
@@ -1759,9 +1754,9 @@ export function farmyard(s, r, W, D, st) {
         for (const y of [-0.27, d + 0.27])
           for (let j = 0; j < 8; j++) {
             const f = t => [
-                a + 0.6 + ((b - a - 1.2) * (1 - Math.cos((t * Math.PI) / 8))) / 2,
+                a + 0.6 + ((b - a - 1.2) * (1 - cos((t * Math.PI) / 8))) / 2,
                 y,
-                2.5 + Math.sin((t * Math.PI) / 8) * 1.2,
+                2.5 + sin((t * Math.PI) / 8) * 1.2,
               ],
               u = f(j),
               v = f(j + 1);
@@ -1774,7 +1769,7 @@ export function farmyard(s, r, W, D, st) {
         const n = s.n;
         s.cyl(w / 2, -0.36, 5.05, 0.01, 5.06, 0.01, 3, m.white);
         for (let j = 0; j < 14; j++) {
-          const t = k => [w / 2 + Math.cos((k / 14) * T) * 0.6, -0.3, 5.3 + Math.sin((k / 14) * T) * 0.6];
+          const t = k => [w / 2 + cos((k / 14) * T) * 0.6, -0.3, 5.3 + sin((k / 14) * T) * 0.6];
           s.tri([w / 2, -0.3, 5.3], t(j + 1), t(j), m.white);
         }
         strut(s, [w / 2, -0.33, 5.3], [w / 2 + 0.1, -0.33, 5.75], 0.05, 0.05, m.soot);
@@ -1848,11 +1843,11 @@ export function farmyard(s, r, W, D, st) {
   const Hs = byName('house')[0];
   if (Hs) {
     const g = plan.garden,
-      C = Math.cos(Hs.a),
-      N = Math.sin(Hs.a),
+      C = cos(Hs.a),
+      N = sin(Hs.a),
       dr = [Hs.x + N * (Hs.d / 2 + 1.4), Hs.y - C * (Hs.d / 2 + 1.4)],
       out = Math.abs(C) > 0.5 ? [dr[0], 0.5] : [dr[0] + N * 3, dr[1]],
-      l = Math.hypot(out[0] - dr[0], out[1] - dr[1]);
+      l = hypot(out[0] - dr[0], out[1] - dr[1]);
     if (l > 0.8 && sort !== 'fold') {
       const u = [(out[0] - dr[0]) / l, (out[1] - dr[1]) / l],
         f = (a, b) => [dr[0] + u[0] * a - u[1] * b, dr[1] + u[1] * a + u[0] * b];
@@ -1947,9 +1942,9 @@ export function farmyard(s, r, W, D, st) {
           p =>
             p.w &&
             p.k !== 'pond' &&
-            Math.hypot(
-              Math.max(0, Math.abs((x - p.x) * Math.cos(p.a) + (y - p.y) * Math.sin(p.a)) - p.w / 2),
-              Math.max(0, Math.abs((y - p.y) * Math.cos(p.a) - (x - p.x) * Math.sin(p.a)) - p.d / 2),
+            hypot(
+              Math.max(0, Math.abs((x - p.x) * cos(p.a) + (y - p.y) * sin(p.a)) - p.w / 2),
+              Math.max(0, Math.abs((y - p.y) * cos(p.a) - (x - p.x) * sin(p.a)) - p.d / 2),
             ) <
               e * 0.8,
         )
@@ -1977,10 +1972,10 @@ export function farmyard(s, r, W, D, st) {
           const e = p.d / 2 + 1.8;
           stain(
             c,
-            p.x + Math.sin(p.a) * e,
-            p.y - Math.cos(p.a) * e,
-            2 + p.w * 0.3 * Math.abs(Math.cos(p.a)),
-            2 + p.w * 0.3 * Math.abs(Math.sin(p.a)),
+            p.x + sin(p.a) * e,
+            p.y - cos(p.a) * e,
+            2 + p.w * 0.3 * Math.abs(cos(p.a)),
+            2 + p.w * 0.3 * Math.abs(sin(p.a)),
             0x4a3d2e,
             { k: 0.6 },
           );
@@ -1991,9 +1986,9 @@ export function farmyard(s, r, W, D, st) {
         !L.some(
           p =>
             p.w &&
-            Math.hypot(
-              Math.max(0, Math.abs((x - p.x) * Math.cos(p.a) + (y - p.y) * Math.sin(p.a)) - p.w / 2),
-              Math.max(0, Math.abs((y - p.y) * Math.cos(p.a) - (x - p.x) * Math.sin(p.a)) - p.d / 2),
+            hypot(
+              Math.max(0, Math.abs((x - p.x) * cos(p.a) + (y - p.y) * sin(p.a)) - p.w / 2),
+              Math.max(0, Math.abs((y - p.y) * cos(p.a) - (x - p.x) * sin(p.a)) - p.d / 2),
             ) < R,
         );
     wheels(
@@ -2020,7 +2015,7 @@ export function farmyard(s, r, W, D, st) {
         t = q.range(0.2, 0.75),
         x = cx + (p[0] - cx) * t,
         y = cy + (p[1] - cy) * t;
-      if (!free(x, y, 1.5) || Math.hypot(x - mid[0], y - mid[1]) < 4.5 || y < 4) continue;
+      if (!free(x, y, 1.5) || hypot(x - mid[0], y - mid[1]) < 4.5 || y < 4) continue;
       cow(c, x, y, q.int(0, 3));
       n++;
     }
@@ -2032,7 +2027,7 @@ export function farmyard(s, r, W, D, st) {
       for (let i = 0; i < Math.round(n * c.work); i++) {
         const a = i * 2.4 + x,
           e = R * Math.sqrt((i + 0.3) / n);
-        sheep(c, x + Math.cos(a) * e, y + Math.sin(a) * e * 0.9, a * 1.7);
+        sheep(c, x + cos(a) * e, y + sin(a) * e * 0.9, a * 1.7);
       }
   neglect(c, { blocks });
   return high + 0.6;
@@ -2044,18 +2039,18 @@ function pondAt(c, p) {
   const { s } = c,
     thin = s.thin > 0.1,
     n = thin ? 16 : 44,
-    C = Math.cos(p.a),
-    S = Math.sin(p.a),
+    C = cos(p.a),
+    S = sin(p.a),
     key = p.x * 3 + p.y,
     rag = (i, k) => (noise1(((i % n) / n) * 11 + key, k * 7) - 0.5) * 0.16 + (odds(i % n, k, key) - 0.5) * 0.07,
     at = (i, k, z) => {
       const a = (i / n) * T,
-        q = k * (0.86 + 0.12 * Math.sin(a * 2 + p.x) + 0.06 * Math.sin(a * 5 + p.y)),
-        u = ((Math.cos(a) * p.w) / 2) * q,
-        v = ((Math.sin(a) * p.d) / 2) * q;
+        q = k * (0.86 + 0.12 * sin(a * 2 + p.x) + 0.06 * sin(a * 5 + p.y)),
+        u = ((cos(a) * p.w) / 2) * q,
+        v = ((sin(a) * p.d) / 2) * q;
       return [p.x + u * C - v * S, p.y + u * S + v * C, z];
     },
-    down = i => 0.5 - 0.5 * Math.sin(((i % n) / n) * T),
+    down = i => 0.5 - 0.5 * sin(((i % n) / n) * T),
     mud = [0x3a3024, 0x51452f, 0x665a42].map(h => s.material({ type: 'dirt', c: srgb(h), age: 0.5, plant: 1 }));
   const R = [
       i => 0.84 + rag(i, 1),

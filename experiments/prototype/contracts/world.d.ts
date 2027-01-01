@@ -149,10 +149,12 @@ export interface Building extends MayGo {
   kit: Id;
   /** With the plot, these four say all there is to say about how it looks. */
   seed: number;
+  /** The year of the calendar. It ages by this. */
   built: number;
-  style?: string;
-  /** The day it was made, whole and by part. Left out in older games: all of it in the year `built`. */
-  made?: import('./time').Parts;
+  /** What it was made with and when, whole and by part: made.whole.look is its style. It is chosen once, when it is
+   *  begun, and only what is made anew is written anew. Games from before this get theirs when they are opened, as they
+   *  were drawn until then. */
+  made: import('./time').Parts;
   state: State;
   owner: Id;
   use: Use;

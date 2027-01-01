@@ -5,6 +5,7 @@
 // Nobody but Outside can go below nothing: pay() hands over what there is and returns it, so look at what it returns.
 import './shim.mjs';
 import { GOODS, WAYS, LAND, DIG, CENSUS, GUESS, EATS } from '../../../docs/design/models/goods-1900.mjs';
+import { cos, log } from '../core/sums.mjs';
 export { GOODS, WAYS, LAND, DIG, EATS };
 export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   sum = a => {
@@ -25,10 +26,9 @@ export function unit(w, ...k) {
   h ^= h >>> 13;
   h = Math.imul(h, 3266489909);
   h ^= h >>> 16;
-  return (h >>> 0) / 2 ** 32;
+  return (h >>> 0) / 4294967296;
 }
-export const bell = (w, ...k) =>
-  Math.sqrt(-2 * Math.log(1 - unit(w, ...k, 'a'))) * Math.cos(2 * Math.PI * unit(w, ...k, 'b'));
+export const bell = (w, ...k) => Math.sqrt(-2 * log(1 - unit(w, ...k, 'a'))) * cos(2 * Math.PI * unit(w, ...k, 'b'));
 
 export function account(w, id) {
   const i = id.indexOf(':'),

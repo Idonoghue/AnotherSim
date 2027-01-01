@@ -178,8 +178,6 @@ export const EXCEPTIONS = [
       'world/land.mjs > kits/farm-plan.mjs',
       'world/level.mjs > kits/farm-plan.mjs',
       'world/make.mjs > fake.mjs',
-      'world/make.mjs > kits/homes-terrace.mjs',
-      'world/make.mjs > kits/homes-parts.mjs',
       'world/make.mjs > kits/homes-station.mjs',
       'world/make.mjs > world/sites.mjs',
       'world/make.mjs > kits/market-plan.mjs',
@@ -190,8 +188,8 @@ export const EXCEPTIONS = [
     of: ['../planning/ground.mjs > ../buildings/shade.mjs', 'world/green.mjs > ../buildings/greenery.mjs'],
   },
   {
-    why: "The rules lay streets and choose the look of a row through the land's code. Goes when planning is a command.",
-    of: ['sim/acts.mjs > world/extend.mjs', 'sim/index.mjs > world/make.mjs'],
+    why: "The rules lay streets through the land's code. Goes when planning is a command.",
+    of: ['sim/acts.mjs > world/extend.mjs'],
   },
   {
     why: "raise() knows every kit, and dresses it with signs, panes, weather and the market's plan. Goes when kits are registered.",
@@ -221,7 +219,6 @@ export const EXCEPTIONS = [
       'view/season.mjs > kits/land-ground.mjs',
       'view/town.mjs > kits/signs.mjs',
       'view/town.mjs > kits/land.mjs',
-      'world/bake.mjs > kits/signs.mjs',
       'world/scape.mjs > kits/land.mjs',
       'world/scape.mjs > kits/land-lines.mjs',
       'world/things.mjs > kits/land.mjs',

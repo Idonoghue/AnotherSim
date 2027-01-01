@@ -39,6 +39,9 @@ import {
   trackStrips,
   overlaps,
 } from './lay.mjs';
+import { atan2, cos, hypot, sin } from '../core/sums.mjs';
+import { G as GAME } from '../core/game.mjs';
+import { choose } from '../core/time.mjs';
 const REACH = 210,
   NEAR = 14 /* metres from the spot pointed at to a plot for one building */,
   ROW = { cls: 'street', w: 5.4, walk: 1.2, row: 7.8 },
@@ -80,13 +83,13 @@ function fieldsUnder(w, plots, streets) {
             .map((a, i) => [p.street[i] ? dist(a, p.poly[(i + 1) % q]) : -1, i])
             .sort((a, b) => b[0] - a[0])[0][1],
           u = sub(p.poly[(k + 1) % q], p.poly[k]);
-        return { on: p.on, a: Math.atan2(u[1], u[0]), shape: p.poly };
+        return { on: p.on, a: atan2(u[1], u[0]), shape: p.poly };
       }),
       ...streets.flatMap(id => {
         const s = w.streets[id];
         return s.pts
           .slice(1)
-          .map((b, i) => ({ on: id, a: Math.atan2(b[1] - s.pts[i][1], b[0] - s.pts[i][0]), shape: strip(s, i + 1) }));
+          .map((b, i) => ({ on: id, a: atan2(b[1] - s.pts[i][1], b[0] - s.pts[i][0]), shape: strip(s, i + 1) }));
       }),
     ],
     live = o => Object.values(o || {}).filter(q => q.gone == null);
@@ -423,12 +426,12 @@ export function extend(
             y = 0;
           f.P.forEach((p, i) => {
             const d = sub(f.P[(i + 1) % f.P.length], p),
-              l = Math.hypot(...d) || 1,
-              a = 4 * Math.atan2(d[1], d[0]);
-            x += l * Math.cos(a);
-            y += l * Math.sin(a);
+              l = hypot(...d) || 1,
+              a = 4 * atan2(d[1], d[0]);
+            x += l * cos(a);
+            y += l * sin(a);
           });
-          f.a = Math.atan2(y, x) / 4;
+          f.a = atan2(y, x) / 4;
         }
         lie.set(k, f ? f.a : null);
       }
@@ -436,7 +439,7 @@ export function extend(
     },
     across = (q, u) => {
       const a = lieAt(q);
-      return a == null ? 0 : Math.abs(Math.sin(2 * (Math.atan2(u[1], u[0]) - a)));
+      return a == null ? 0 : Math.abs(sin(2 * (atan2(u[1], u[0]) - a)));
     };
   const best = (need, held = [], not = []) => {
     let top = null;
@@ -454,9 +457,7 @@ export function extend(
           t = unit(sub(T, p));
         for (const v of [
           t,
-          ...(own == null
-            ? []
-            : [0, 1, 2, 3].map(k => [Math.cos(own + (k * Math.PI) / 2), Math.sin(own + (k * Math.PI) / 2)])),
+          ...(own == null ? [] : [0, 1, 2, 3].map(k => [cos(own + (k * Math.PI) / 2), sin(own + (k * Math.PI) / 2)])),
         ])
           if (Math.abs(v[0] * d[0] + v[1] * d[1]) < 0.6) dirs.push(v);
         for (const u of dirs) {
@@ -721,13 +722,18 @@ export function extend(
   const by = new Map();
   if (fresh.length) {
     const kin = Object.values(w.streets).filter(s => s.place === place && s.cls === 'street'),
-      surface = kin.sort((a, b) => dist(loc(a.pts[0]), T) - dist(loc(b.pts[0]), T))[0]?.surface || 'gravel';
+      near = kin.sort((a, b) => dist(loc(a.pts[0]), T) - dist(loc(b.pts[0]), T))[0],
+      // As the nearest street is laid, or with what streets are laid with now. But nobody lays a lane like a main
+      // street
+      laid = like => choose(GAME, w, 'street', `${place} ${T.map(Math.round)}`, { like }).id,
+      street = laid(near?.surface),
+      lane = GAME.surfaces[street].for.includes('main') ? laid() : street;
     for (const [k, L] of Map.groupBy
       ? Map.groupBy(fresh, e => e.id)
       : fresh.reduce((m, e) => m.set(e.id, [...(m.get(e.id) || []), e]), new Map())) {
       for (const e of L) {
         addStreets(w, place, { edges: [e] }, e => ({
-          surface: e.cls === 'lane' && surface === 'setts' ? 'gravel' : surface,
+          surface: e.cls === 'lane' ? lane : street,
           wear: 0.1,
           laid: w.t,
         }));

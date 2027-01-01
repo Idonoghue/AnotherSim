@@ -5,6 +5,7 @@ import * as Y from './homes-yard.mjs';
 import { paved, cope, quoins } from './homes-more.mjs';
 import { cart } from './homes-shop.mjs';
 import { note, drop } from './years.mjs';
+import { cos, sin } from '../core/sums.mjs';
 const { HEX, clamp, flat, ledge } = P;
 export const INNS = {
   coaching: {
@@ -131,7 +132,7 @@ export const INNS = {
 };
 const WHEN = { front: [0.3, 2], side: [0.5, 4], rough: [0.1, 0.6], barrel: [0.05, 1.5], washing: [0.1, 1] };
 export function inn(s, r, W, D, st) {
-  const name = P.pick(r, INNS, st, W),
+  const name = P.pick(r, INNS, st),
     S = INNS[name];
   P.settle(st, S.tough, S.care);
   if (s.info) s.info.name = name;
@@ -519,8 +520,8 @@ export function inn(s, r, W, D, st) {
           b = ((i + 1) / 8) * 6.2832;
         s.tri(
           [X + k * 0.01, 1.55, zb + 0.62],
-          [X + k * 0.01, 1.55 + Math.cos(a) * 0.32, zb + 0.62 + Math.sin(a) * 0.4],
-          [X + k * 0.01, 1.55 + Math.cos(b) * 0.32, zb + 0.62 + Math.sin(b) * 0.4],
+          [X + k * 0.01, 1.55 + cos(a) * 0.32, zb + 0.62 + sin(a) * 0.4],
+          [X + k * 0.01, 1.55 + cos(b) * 0.32, zb + 0.62 + sin(b) * 0.4],
           dv,
         );
       }
@@ -722,7 +723,7 @@ function behind(s, m, y, r, st, k) {
       v = my + r.range(-0.7, 0.8),
       a = r() * 6.28,
       R = r.range(0.3, 0.8),
-      p = t => [X + Math.cos(a + t) * R, v + Math.sin(a + t) * R * 0.6, 0.036 + i * 0.001];
+      p = t => [X + cos(a + t) * R, v + sin(a + t) * R * 0.6, 0.036 + i * 0.001];
     if (T0.soft >= T0.when([0.05, 1.5], 'straw', i)) s.quad(p(0), p(1.3), p(3), p(4.6), straw);
   }
   void px;
