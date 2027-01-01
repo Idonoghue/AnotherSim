@@ -6,7 +6,7 @@
 import path from 'node:path';
 import { load } from '../world/make.mjs';
 import { raise } from '../raise.mjs';
-import { ADD } from './homes.mjs';
+import { homesIn } from '../core/room.mjs';
 import { Scene } from '../../buildings/core.mjs';
 import { camera, fit, render } from '../../buildings/trace.mjs';
 import { resolve, LIGHT, png } from '../../buildings/image.mjs';
@@ -124,7 +124,7 @@ if (what === 'view') {
       const j = w.plots[b.plot].join;
       if (j?.[0] && j?.[1]) k.mid++;
       k.homes += b.homes;
-      k.made += ADD[b.kit]?.homes?.(q.W, q.D, {}) || 0;
+      k.made += homesIn(b.kit, q.W);
     } catch (e) {
       bad++;
       if (bad < 12) console.log('FAILED', id, b.kit, e.message);

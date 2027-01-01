@@ -1,6 +1,6 @@
 // Three pieces of ground. Everything a planner can see is here: height, brook, valley road, old footpaths, woods, a
 // landmark.
-import { fbm } from '../buildings/shade.mjs';
+import { fbm } from '../buildings/noise.mjs';
 import { rng } from '../buildings/core.mjs';
 import { Raster, smooth, clamp, nearest, resample, chaikin, simplify, relax, dist, lerp } from './geo.mjs';
 import { cos, exp, hypot, sin } from '../prototype/core/sums.mjs';

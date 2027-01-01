@@ -126,10 +126,6 @@ export const EXCEPTIONS = [
     ],
   },
   {
-    why: 'The rules let the pitches of a market that its drawing lays out. Goes when a plan that both need is a third part of a kit, between card and drawing.',
-    of: ['sim/market.mjs > kits/market-plan.mjs'],
-  },
-  {
     why: 'There is one region, and its ground is a file of code which everybody asks. Goes when a region is data in the world.',
     of: [
       'life/roads.mjs > world/region.mjs',
@@ -152,21 +148,9 @@ export const EXCEPTIONS = [
       'world/things.mjs > world/region.mjs',
     ],
   },
-  { why: 'Laying out a place needs to know how large the buildings are. Goes when each kit has a card.', of: [] },
   {
-    why: "Laying out a place knows single kits by name, how a farmyard is set out, where the hall stands, which firms there are. Goes when the kits' cards and the start of a region say so.",
-    of: [
-      'world/land.mjs > kits/farm-plan.mjs',
-      'world/level.mjs > kits/farm-plan.mjs',
-      'world/make.mjs > fake.mjs',
-      'world/make.mjs > kits/homes-station.mjs',
-      'world/make.mjs > world/sites.mjs',
-      'world/make.mjs > kits/market-plan.mjs',
-    ],
-  },
-  {
-    why: 'A list and a sum in the wrong file: which plants there are, and one kind of chance. Goes when they move to a file that has nothing to do with drawing.',
-    of: ['../planning/ground.mjs > ../buildings/shade.mjs', 'world/green.mjs > ../buildings/greenery.mjs'],
+    why: 'Laying out a place knows which firms there are and where they stand. Goes when the start of a region says so.',
+    of: ['world/make.mjs > fake.mjs', 'world/make.mjs > world/sites.mjs'],
   },
   {
     why: "The rules lay streets through the land's code. Goes when planning is a command.",
@@ -188,10 +172,7 @@ export const EXCEPTIONS = [
       'life/building.mjs > kits/land-lines.mjs',
       'life/building.mjs > kits/stacks.mjs',
       'life/fields.mjs > kits/land-ground.mjs',
-      'life/market.mjs > kits/market-plan.mjs',
       'life/model.mjs > kits/land-lines.mjs',
-      'life/site-work.mjs > kits/market-plan.mjs',
-      'life/site-work.mjs > kits/farm-plan.mjs',
       'life/still.mjs > kits/land-lines.mjs',
       'view/fields.mjs > kits/land-ground.mjs',
       'view/index.mjs > kits/land.mjs',

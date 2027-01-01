@@ -24,9 +24,12 @@ import { resolve, LIGHT, png, sheet } from '../../buildings/image.mjs';
 import { srgb } from '../../buildings/shade.mjs';
 import { turn } from '../../buildings/lots.mjs';
 import { ADDED } from './index.mjs';
-import { ADD } from './homes.mjs';
+import { G } from '../core/game.mjs';
+import { ADD as HOMES } from './homes.mjs';
 import { step } from '../sim/settling.mjs';
 import { packMesh } from '../../buildings/gpu-worker.mjs';
+// Each with the size from its card
+const ADD = Object.fromEntries(Object.keys(HOMES).map(k => [k, ADDED[k]]));
 // Raising a model proves little: it must also pack for the graphics card, with every number a number.
 const packed = s => {
   const m = packMesh(s),
@@ -40,8 +43,8 @@ const [what = 'check', kit = 'cottage', ...rest] = process.argv.slice(2),
   cam = (rot = 0, ppm = 7) => ({ ...camera(rot, 5), ppm }),
   STATE = { year: 1904 },
   builtFor = (k, name, q) => {
-    const [a, b] = ADD[k].styles[name].built;
-    return Math.round(rng(q * 31 + 7).range(Math.max(1830, a), Math.min(1903, b)));
+    const { from, until } = G.kits[k].styles[name].years;
+    return Math.round(rng(q * 31 + 7).range(Math.max(1830, from + 3), Math.min(1903, until - 3)));
   };
 const sceneOf = (k, seed, st = {}, W = ADD[k].W, D = ADD[k].D, lod) => {
   const s = Object.assign(new Scene(), lod);

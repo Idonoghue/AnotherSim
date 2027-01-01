@@ -3,7 +3,6 @@
 // heads are lost at once, nobody signs anything, or there is no money for a year.
 import '../../fake.mjs';
 import { act, begin, list, quote } from '../../core/door.mjs';
-import '../../kits/index.mjs';
 import { load } from '../../world/make.mjs';
 import { month, start } from '../index.mjs';
 import { pay, sum } from '../money.mjs';

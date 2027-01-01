@@ -62,7 +62,7 @@ export async function check(dirs, { base, quick, folder, from, years = 10 }) {
   const own = P.find(at); // the first that brings a beginning of its own
   const scenario = own && `${own.manifest.id}:${at(own)}`;
   const G = load([base, ...P], { scenario: scenario ?? '1904' });
-  for (const q of G.told) (q.kind === 'note' || q.kind === 'clash' ? see : no)(q.text);
+  for (const q of G.told) (['note', 'clash', 'plain'].includes(q.kind) ? see : no)(q.text);
   for (const p of P) for (const q of p.notes) see(q);
   if (wrong) {
     plain('The rest is looked at when this is right.');
@@ -150,7 +150,8 @@ export async function check(dirs, { base, quick, folder, from, years = 10 }) {
   if (mine.kits.length) {
     head('Kits');
     const { tryKit } = await import('./kits.mjs');
-    const undo = pour(G, ids);
+    const { dress } = await import('./dress.mjs');
+    const undo = dress(G);
     for (const k of mine.kits) {
       const q = tryKit(G, k);
       const borrowed = G.drawn[k] !== k;

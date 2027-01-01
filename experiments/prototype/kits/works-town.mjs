@@ -108,9 +108,9 @@ const bricks = (c, x0, y0, x1, y1, share = 0.9) => {
 
 const clamp01 = x => (x < 0 ? 0 : x > 1 ? 1 : x);
 export const KILN = {
-  bottle: { w: 1, built: [1826, 1886], wall: 'brick', hex: BRICK, slate: TILE, trim: TRIM },
-  hoffmann: { w: 1, built: [1866, 1914], wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
-  downdraught: { w: 1, built: [1872, 1914], wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
+  bottle: { wall: 'brick', hex: BRICK, slate: TILE, trim: TRIM },
+  hoffmann: { wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
+  downdraught: { wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
 };
 export function kiln(s, r, W, D, st) {
   const c = start(s, r, W, D, st, KILN, 1.2),
@@ -459,9 +459,9 @@ export function kiln(s, r, W, D, st) {
 }
 
 export const FOUNDRY = {
-  stone: { w: 1, built: [1826, 1876], wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM },
-  brick: { w: 1.3, built: [1858, 1910], wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
-  iron: { w: 0.8, built: [1884, 1914], wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
+  stone: { wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM },
+  brick: { wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
+  iron: { wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
 };
 export function foundry(s, r, W, D, st) {
   const c = start(s, r, W, D, st, FOUNDRY, 1.2),
@@ -795,9 +795,9 @@ export function foundry(s, r, W, D, st) {
 }
 
 export const BREWERY = {
-  tower: { w: 1.2, built: [1866, 1914], wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
-  malt: { w: 1, built: [1830, 1884], wall: 'stone', hex: STONE, slate: TILE, trim: TRIM },
-  country: { w: 0.8, built: [1810, 1872], wall: 'brick', hex: [0x9c5e44, 0xa86c50, 0x8c5440], slate: TILE, trim: TRIM },
+  tower: { wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
+  malt: { wall: 'stone', hex: STONE, slate: TILE, trim: TRIM },
+  country: { wall: 'brick', hex: [0x9c5e44, 0xa86c50, 0x8c5440], slate: TILE, trim: TRIM },
 };
 export function brewery(s, r, W, D, st) {
   const c = start(s, r, W, D, st, BREWERY, 1.2),

@@ -9,24 +9,9 @@
 import { clamp, odds } from '../../buildings/core.mjs';
 import { hypot } from '../core/sums.mjs';
 export { clamp, odds };
-export const LAST = {
-  cottage: 40,
-  terrace: 16,
-  shop: 13,
-  villa: 44,
-  inn: 18,
-  church: 46,
-  school: 26,
-  station: 20,
-  mill: 30,
-  pit: 80,
-  kiln: 30,
-  foundry: 24,
-  brewery: 24,
-  farmyard: 30,
-  barn: 12,
-  market: 0,
-}; // after so many years nothing more changes
+// After how many years nothing more comes stands on each kit's card (settles): for ordinary people, and the slowest
+// take
+// a third longer (keen, below).
 export function dice(...k) {
   let n = 0;
   const key = odds(...k),

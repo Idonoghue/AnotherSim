@@ -1,13 +1,15 @@
 // Reads a pack from its folder (contracts/pack.d.ts says how one is laid out), for whoever can get at the files:
 // the page by way of its server, the tools from the disk. Both read by this, so what is wrong with a pack is wrong in
 // both.
-//   read(folder, { trusted }) -> what load() in core/packs.mjs takes. What can't be read is in `faults`, and doesn't
+//   read(folder, { trusted, bare }) -> what load() in core/packs.mjs takes. What can't be read is in `faults`, and
+//   doesn't
 //                                stop the rest
 //   folder: { name, dir, url?, files: ['pack.json', 'drawings/press.mjs', ...], text(file), module(file) }
 //           name: what the folder is called. dir: how it is spoken of in a fault. url: where workers find it. text and
 //           module may take their time
 //   unsafe(file, text)        what in a file of rules, and in what it imports, would come out otherwise elsewhere
 // trusted: the base game itself, which imports the code of the game and is looked over by tools/sums.mjs.
+// bare: for a game without a picture. No drawing is loaded, and load() is told only that they are there.
 import { KINDS, DATA, meant } from './shapes.mjs';
 
 // Whatever gives another result from one machine to the next, or from one day to the next, and can't be put right by
@@ -52,7 +54,10 @@ export async function unsafe(file, text, seen = new Set()) {
   return bad;
 }
 
-export async function read(folder, { trusted = false } = {}) {
+const UNDRAWN = () => {
+  throw Error('this pack was read without its drawings');
+};
+export async function read(folder, { trusted = false, bare = false } = {}) {
   const { name, files } = folder,
     scripts = {},
     words = {},
@@ -144,9 +149,11 @@ export async function read(folder, { trusted = false } = {}) {
         }
         if (RULES.includes(kind) && !trusted)
           for (const q of await unsafe(file, text)) wrong(q.path, `${q.found} in line ${q.line}`, q.want);
-        const got = await load(file);
+        const got = bare && kind === 'drawings' ? UNDRAWN : await load(file);
         if (got !== undefined) scripts[file.slice(0, -4)] = got;
       }
+    // Of the base game's one file it is known that it has one for every kit (tools/cards-check.mjs)
+    else if (bare && trusted && entry === 'drawings.mjs') scripts.drawings = null;
     else if (KINDS.includes(kind) && end === 'mjs') scripts[kind] = (await load(entry)) ?? {};
     else if (inside || end === 'json') {
       const near = entry !== 'pack.json' && meant(kind, [...KINDS, 'words']);
@@ -160,6 +167,8 @@ export async function read(folder, { trusted = false } = {}) {
       else if (entry !== 'pack.json') notes.push(`${entry} is not read by the game, only by your own files`);
     }
   }
+  if (scripts.drawings === null)
+    scripts.drawings = Object.fromEntries(Object.keys(scripts.kits ?? {}).map(k => [k, UNDRAWN]));
   return {
     manifest,
     scripts,

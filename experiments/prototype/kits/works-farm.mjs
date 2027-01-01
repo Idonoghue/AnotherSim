@@ -48,58 +48,21 @@ const LIME = [0xc8c0ac, 0xbeb49c, 0xccc2a4],
   T = Math.PI * 2;
 // What the house and the old barns are walled with. thatch: chance of straw on roofs that were never changed.
 const WALLS = {
-  stone: { built: [1700, 1880], wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM, barn: 'wall', thatch: 0, w: 1 },
-  brick: {
-    built: [1740, 1896],
-    wall: 'brick',
-    hex: BRICK,
-    slate: [...TILES, ...SLATE],
-    trim: TRIM,
-    barn: 'wall',
-    thatch: 0.1,
-    w: 1,
-  },
-  timber: {
-    built: [1680, 1868],
-    wall: 'brick',
-    hex: BRICK,
-    slate: TILES,
-    trim: TRIM,
-    barn: 'tarred',
-    thatch: 0.45,
-    w: 0.8,
-  },
-  cob: { built: [1680, 1850], wall: 'plain', hex: LIME, slate: SLATE, trim: LIME, barn: 'wall', thatch: 0.85, w: 0.6 },
+  stone: { wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM, barn: 'wall', thatch: 0 },
+  brick: { wall: 'brick', hex: BRICK, slate: [...TILES, ...SLATE], trim: TRIM, barn: 'wall', thatch: 0.1 },
+  timber: { wall: 'brick', hex: BRICK, slate: TILES, trim: TRIM, barn: 'tarred', thatch: 0.45 },
+  cob: { wall: 'plain', hex: LIME, slate: SLATE, trim: LIME, barn: 'wall', thatch: 0.85 },
 };
 export const FARMYARD = Object.fromEntries(
   Object.entries(SUITS).flatMap(([k, L]) =>
-    L.map(m => [
-      `${k}-${m}`,
-      { ...WALLS[m], sort: k, of: m, ...(k === 'model' ? { built: [1852, 1890], thatch: 0, slate: SLATE } : {}) },
-    ]),
+    L.map(m => [`${k}-${m}`, { ...WALLS[m], sort: k, of: m, ...(k === 'model' ? { thatch: 0, slate: SLATE } : {}) }]),
   ),
 );
 export const BARN = {
-  timber: {
-    w: 1.2,
-    built: [1700, 1880],
-    wall: 'wood',
-    hex: [0x3a332c, 0x4a3f34, 0x5c5042],
-    slate: TILES,
-    trim: TRIM,
-    thatch: 0.3,
-  },
-  stone: { w: 1, built: [1740, 1880], wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM, thatch: 0 },
-  brick: { w: 1, built: [1790, 1900], wall: 'brick', hex: BRICK, slate: [...TILES, ...SLATE], trim: TRIM, thatch: 0 },
-  dutch: {
-    w: 0.8,
-    built: [1882, 1914],
-    wall: 'corr',
-    hex: [0x5c6058, 0x6a3c32, 0x707268],
-    slate: SLATE,
-    trim: TRIM,
-    thatch: 0,
-  },
+  timber: { wall: 'wood', hex: [0x3a332c, 0x4a3f34, 0x5c5042], slate: TILES, trim: TRIM, thatch: 0.3 },
+  stone: { wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM, thatch: 0 },
+  brick: { wall: 'brick', hex: BRICK, slate: [...TILES, ...SLATE], trim: TRIM, thatch: 0 },
+  dutch: { wall: 'corr', hex: [0x5c6058, 0x6a3c32, 0x707268], slate: SLATE, trim: TRIM, thatch: 0 },
 };
 
 // ---- Materials: straw, muck, old boards, iron, in Look's kinds.
@@ -2247,8 +2210,8 @@ export function barn(s, r, W, D, st) {
 // Between labourers' cottages: a pump with its trough, a pair of sties, a woodpile and a bit of trodden ground that is
 // everybody's.
 export const COMMON = {
-  stone: { built: [1830, 1900], wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM, w: 1 },
-  brick: { built: [1840, 1905], wall: 'brick', hex: BRICK, slate: [...TILES, ...SLATE], trim: TRIM, w: 1 },
+  stone: { wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM },
+  brick: { wall: 'brick', hex: BRICK, slate: [...TILES, ...SLATE], trim: TRIM },
 };
 export function common(s, r, W, D, st) {
   const c = made(start(s, r, W, D, st, COMMON, 0.9));

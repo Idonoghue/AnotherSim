@@ -14,7 +14,6 @@ import { farms } from './farms.mjs';
 import { temper } from './owners.mjs';
 import * as T from '../trade/books.mjs';
 import { flows as web } from '../trade/web.mjs';
-import { raise } from '../raise.mjs';
 import { fits, holds } from '../core/room.mjs';
 import { G } from '../core/game.mjs';
 const args = process.argv.slice(2),

@@ -16,6 +16,7 @@
 // of its size.
 import { list } from './door.mjs';
 import { G } from './game.mjs';
+import { plainest } from './packs.mjs';
 import { DATA } from './shapes.mjs';
 import { check } from '../record.mjs';
 
@@ -129,15 +130,6 @@ export function reopen(save, game, off = []) {
     );
   }
   return { game: { ...out, changed, plain }, told };
-}
-// For the kit of a mod that isn't here: the kit of our own for the same use that comes nearest in size
-function plainest(game, card) {
-  const area = e => e.size[0] * e.size[1],
-    use = e => e.for ?? 'works',
-    off = k => Math.abs(area(game.kits[k]) - area(card)),
-    ours = Object.keys(game.kits).filter(k => !k.includes(':') && !game.kits[k].whole),
-    same = ours.filter(k => String(use(game.kits[k])) === String(use(card)));
-  return (same.length ? same : ours).sort((a, b) => off(a) - off(b))[0];
 }
 // Entries that go by another name now: { 'cider:press': 'cider:cider mill' }
 function rename(save, now) {

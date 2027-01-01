@@ -3,7 +3,6 @@
 // again. What each department decides is checked beside it.
 import '../../fake.mjs';
 import { act, acts, begin, list, quote } from '../../core/door.mjs';
-import '../../kits/index.mjs';
 import { load } from '../../world/make.mjs';
 import { month, start } from '../index.mjs';
 import '../acts.mjs';

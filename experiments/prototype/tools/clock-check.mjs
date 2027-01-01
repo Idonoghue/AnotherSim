@@ -8,7 +8,6 @@ import { act, begin, list, quote } from '../core/door.mjs';
 import { load } from '../core/packs.mjs';
 import { open, reopen, write } from '../core/save.mjs';
 import * as T from '../core/time.mjs';
-import { play as dress } from '../kits/index.mjs';
 import { month, ready, start } from '../sim/index.mjs';
 import { isOurs } from '../sim/renewal.mjs';
 import '../sim/clock.mjs';
@@ -18,7 +17,7 @@ import { deeds } from './golden/deeds.mjs';
 import { parted, replay } from './replay.mjs';
 import { play as trial, raw } from './packs/economy.mjs';
 import { pour } from './packs/pour.mjs';
-import { tools } from './packs/check-with.mjs';
+import { bare } from './packs/check-with.mjs';
 
 const copy = x => JSON.parse(JSON.stringify(x));
 const on = (w, n, each) => {
@@ -36,7 +35,7 @@ const faults = w => [
 const people = w => Math.round(Object.keys(w.places).reduce((s, p) => s + R.totals(w, p).people, 0));
 const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
 
-const { base, MODS, head, ok, end } = await tools('great-break', 'concrete', 'tar-roads');
+const { base, MODS, head, ok, end } = await bare('great-break', 'concrete', 'tar-roads');
 const ours = { ...OURS };
 const begun = (seed = 1) => {
   const w = copy(raw);
@@ -164,7 +163,7 @@ head('Time in the running game');
   // In the middle of it, and without the mod
   const save = open(text),
     { game, told } = reopen(save, ours),
-    back = dress(game);
+    back = pour(game);
   try {
     ready(save.world, save.format);
     on(save.world, 72);

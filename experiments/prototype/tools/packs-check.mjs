@@ -25,7 +25,7 @@ const { unsafe } = await import('../core/read.mjs');
 const { door, quote } = await import('../sim/handed.mjs');
 const { TOOLS, PROMISED } = await import('../kits/tools.mjs');
 const { castOf } = await import('../trade/voices.mjs');
-const { pour } = await import('./packs/pour.mjs');
+const { dress } = await import('./packs/dress.mjs');
 const { crops, trouble } = await import('../sim/mods.mjs');
 const { STEPS, inOrder } = await import('../sim/month.mjs');
 const { tables } = await import('./packs/economy.mjs');
@@ -229,13 +229,6 @@ head('Kits: the card');
     `${Object.keys(mine).length} cards: the running game has what the pack says`,
     JSON.stringify(mine) === JSON.stringify(GAME.kits),
   );
-  // What the card says of homes, its drawing has to keep
-  const off = Object.entries(ADDED).flatMap(([id, k]) =>
-    [0.75, 0.9, 1, 1.2]
-      .filter(q => homesIn(id, k.W * q) !== Math.round(k.homes?.(k.W * q, k.D, {}) ?? 0))
-      .map(() => id),
-  );
-  ok('a card promises as many homes as its drawing has', !off.length, off.join(', '));
 }
 
 head('Kits: the drawing');
@@ -575,7 +568,7 @@ head('The region and how it begins');
 head('Cider');
 {
   // Its entries poured into the lists of today, for this test alone, and then ten years of the real game
-  const undo = pour(G, ['cider']);
+  const undo = dress(G);
   const w = copy(raw);
   const { firm: f, why } = settle(w, 'cider:hollis');
   ok(
@@ -738,11 +731,6 @@ head('Faults and clashes');
     'a table that is nowhere',
     [pack('a', { good: { tar: {} } })],
     [/found a field "good", .*Did you mean "goods"\?/],
-  );
-  says(
-    'a kit without a drawing',
-    [pack('a', { kits: { shed: { size: [9, 9] } } })],
-    [/found a card without a drawing, expected drawings\/shed\.mjs/],
   );
   const voice = { en: { voices: { x: { by: 'X', open: '', close: '', road: ['I want {old} {amont}.'] } } } };
   says(

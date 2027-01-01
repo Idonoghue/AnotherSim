@@ -5,38 +5,43 @@ import { KITS, TABLES, make as draw } from '../../buildings/kits.mjs';
 import { G, use } from '../core/game.mjs';
 import { dated } from '../core/time.mjs';
 import { styleFor } from '../core/looks.mjs';
+import { homesIn } from '../core/room.mjs';
 import { ADD as homes } from './homes.mjs';
 import { ADD as works } from './works.mjs';
-import { ADD as land } from './land.mjs';
 import { paveWith } from './land-ground.mjs';
 import { hang } from './signs.mjs';
 import { TOOLS, looks } from './tools.mjs';
 import '../packs/base-1904/index.mjs';
+// Each drawing with its size and stretch from its card
 export const ADDED = {};
-for (const [from, set] of Object.entries({ homes, works, land }))
+for (const [from, set] of Object.entries({ homes, works }))
   for (const [k, v] of Object.entries(set)) {
     if (KITS[k]) throw Error(`two kits are called ${k} (one from ${from})`);
-    ADDED[k] = v;
-    KITS[k] = [v.make, v.W, v.D];
+    if (!G.kits[k]) throw Error(`${k} is drawn and has no card in packs/base-1904/kits.mjs`);
+    const { size, stretch } = G.kits[k],
+      [W, D] = size;
+    ADDED[k] = { ...v, W, D, stretch };
+    KITS[k] = [v.make, W, D];
     TABLES[k] = v.styles;
   }
 export { KITS, TABLES };
 
-// Draws a kit. Whoever has no building behind it, a sheet to look at, needn't say in which style
+// Draws a kit. Whoever has no building behind it, a sheet to look at, needn't say in which style. How many homes a row
+// of that length has, and where the rails lie, says its card
 export const make = (s, kit, seed, state = {}, W, D) =>
   draw(
     s,
     kit,
     seed,
-    state.style || !ADDED[kit]
+    !ADDED[kit]
       ? state
       : {
+          homes: homesIn(kit, W ?? KITS[kit][1]),
+          ...(G.kits[kit]?.rails ? { rails: G.kits[kit].rails } : {}),
           ...state,
-          style: styleFor(dated(state.built ?? 1904), {
-            kit,
-            seed,
-            room: () => [W ?? KITS[kit][1], D ?? KITS[kit][2]],
-          }),
+          style:
+            state.style ||
+            styleFor(dated(state.built ?? 1904), { kit, seed, room: () => [W ?? KITS[kit][1], D ?? KITS[kit][2]] }),
         },
     W,
     D,

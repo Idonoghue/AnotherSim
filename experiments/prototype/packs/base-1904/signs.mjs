@@ -1,5 +1,70 @@
-// The painted signs on gables, from kits/signs.mjs. An owner's only while they have an open works.
-import { ENTRIES } from '../../kits/signs.mjs';
+// The painted signs on gables: what they say. Which building has which is chosen in core/looks.mjs, and the letters
+// they
+// are painted with are in kits/signs.mjs. What is painted on a wall is written down by the name that stands here
+// (made.sign.look); the shader knows a sign by its place in this list, so a new one goes at the end.
+// The words are Words' (out/signs.md). ADMINISTRATION is two letters too long for a line, and painters took them out of
+// the middle of a long word.
 
 /** @type {import('../../contracts').Table<import('../../contracts').Sign>} */
-export default ENTRIES;
+export default {
+  'inn-tolley-s-ales': { for: ['inn'], lines: ["TOLLEY'S", 'ALES'], owner: 'tolley' },
+  'inn-tolley-s-fine-ales-stout': { for: ['inn'], lines: ["TOLLEY'S", 'FINE ALES', '& STOUT'], owner: 'tolley' },
+  'inn-good-stabling': { for: ['inn'], lines: ['GOOD', 'STABLING'] },
+  'inn-wines-spirits': { for: ['inn'], lines: ['WINES', '& SPIRITS'] },
+  'inn-livery-and-bait-stables': { for: ['inn'], lines: ['LIVERY', 'AND BAIT', 'STABLES'] },
+  'inn-dinners-teas': { for: ['inn'], lines: ['DINNERS', '& TEAS'] },
+  'inn-well-aired-beds': { for: ['inn'], lines: ['WELL AIRED', 'BEDS'] },
+  'inn-commercial-hotel': { for: ['inn'], lines: ['COMMERCIAL', 'HOTEL'] },
+  'grocer-teas-provisions': { for: ['grocer'], lines: ['TEAS &', 'PROVISIONS'] },
+  'grocer-family-grocer': { for: ['grocer'], lines: ['FAMILY', 'GROCER'] },
+  'grocer-tea-dealer-grocer': { for: ['grocer'], lines: ['TEA DEALER', '& GROCER'] },
+  'grocer-hams-bacon': { for: ['grocer'], lines: ['HAMS', '& BACON'] },
+  'grocer-coffee-roasted-daily': { for: ['grocer'], lines: ['COFFEE', 'ROASTED', 'DAILY'] },
+  'butcher-family-butcher': { for: ['butcher'], lines: ['FAMILY', 'BUTCHER'] },
+  'butcher-pork-butcher': { for: ['butcher'], lines: ['PORK', 'BUTCHER'] },
+  'baker-bread-flour': { for: ['baker'], lines: ['BREAD', '& FLOUR'] },
+  'baker-baker-corn-dealer': { for: ['baker'], lines: ['BAKER &', 'CORN DEALER'] },
+  'draper-draper-hosier': { for: ['draper'], lines: ['DRAPER', '& HOSIER'] },
+  'draper-millinery-mantles': { for: ['draper'], lines: ['MILLINERY', '& MANTLES'] },
+  'draper-family-mourning': { for: ['draper'], lines: ['FAMILY', 'MOURNING'] },
+  'draper-pallister-linens-holm-weir': {
+    for: ['draper'],
+    lines: ['PALLISTER', 'LINENS', 'HOLM WEIR'],
+    owner: 'pallister',
+  },
+  'ironmonger-furnishing-ironmonger': { for: ['ironmonger'], lines: ['FURNISHING', 'IRONMONGER'] },
+  'ironmonger-lamps-oil-paint': { for: ['ironmonger'], lines: ['LAMPS', 'OIL & PAINT'] },
+  'ironmonger-tools-cutlery': { for: ['ironmonger'], lines: ['TOOLS', '& CUTLERY'] },
+  'ironmonger-cycles-repaired': { for: ['ironmonger'], lines: ['CYCLES', 'REPAIRED'] },
+  'ironmonger-ockenden-stoves-grates': {
+    for: ['ironmonger'],
+    lines: ['OCKENDEN', 'STOVES', '& GRATES'],
+    owner: 'ockenden',
+  },
+  'chemist-chemist-druggist': { for: ['chemist'], lines: ['CHEMIST', '& DRUGGIST'] },
+  'chemist-dispensing-chemist': { for: ['chemist'], lines: ['DISPENSING', 'CHEMIST'] },
+  'chemist-horse-cattle-medicines': { for: ['chemist'], lines: ['HORSE', '& CATTLE', 'MEDICINES'] },
+  'boots-boot-shoe-maker': { for: ['boots'], lines: ['BOOT & SHOE', 'MAKER'] },
+  'boots-boots-repaired': { for: ['boots'], lines: ['BOOTS', 'REPAIRED'] },
+  'boots-leather-grindery': { for: ['boots'], lines: ['LEATHER', '& GRINDERY'] },
+  'general-general-stores': { for: ['general'], lines: ['GENERAL', 'STORES'] },
+  'general-coal-coke': { for: ['general'], lines: ['COAL & COKE'] },
+  'general-tobacco-snuff': { for: ['general'], lines: ['TOBACCO', '& SNUFF'] },
+  'general-crockery-glass': { for: ['general'], lines: ['CROCKERY', '& GLASS'] },
+  'general-corn-seeds': { for: ['general'], lines: ['CORN', '& SEEDS'] },
+  'general-broome-colliery-house-coal': {
+    for: ['general'],
+    lines: ['BROOME', 'COLLIERY', 'HOUSE COAL'],
+    owner: 'broome',
+  },
+  'brewery-tolley-brewer': { for: ['brewery'], lines: ['TOLLEY', 'BREWER'], owner: 'tolley' },
+  'foundry-ockenden-ironfounder': { for: ['foundry'], lines: ['OCKENDEN', 'IRONFOUNDER'], owner: 'ockenden' },
+  'mill-pallister-linen-mill': { for: ['mill'], lines: ['PALLISTER', 'LINEN MILL'], owner: 'pallister' },
+  'pit-broome-colliery': { for: ['pit'], lines: ['BROOME', 'COLLIERY'], owner: 'broome' },
+  'kiln-lorrimer-brickmaker': { for: ['kiln'], lines: ['LORRIMER', 'BRICKMAKER'], owner: 'lorrimer' },
+  'brewery-administr-n-works': { for: ['brewery'], lines: ["ADMINISTR'N", 'WORKS'], owner: 'administration' },
+  'foundry-administr-n-works': { for: ['foundry'], lines: ["ADMINISTR'N", 'WORKS'], owner: 'administration' },
+  'mill-administr-n-mills': { for: ['mill'], lines: ["ADMINISTR'N", 'MILLS'], owner: 'administration' },
+  'pit-administr-n-pit': { for: ['pit'], lines: ["ADMINISTR'N", 'PIT'], owner: 'administration' },
+  'kiln-administr-n-kilns': { for: ['kiln'], lines: ["ADMINISTR'N", 'KILNS'], owner: 'administration' },
+};

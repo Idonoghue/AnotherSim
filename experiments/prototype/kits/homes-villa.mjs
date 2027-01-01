@@ -11,8 +11,6 @@ const { HEX, clamp, flat, ledge } = P;
 // same with a tower in the angle, 'turret' a round corner.
 export const VILLAS = {
   square: {
-    odds: 2.4,
-    built: [1842, 1900],
     wall: 'brick',
     hex: [...HEX.brick, ...HEX.buff],
     roof: HEX.slate,
@@ -30,8 +28,6 @@ export const VILLAS = {
     care: 0.85,
   },
   italian: {
-    odds: 1.5,
-    built: [1845, 1884],
     wall: 'plain',
     hex: [...HEX.render, 0xc8b48c],
     roof: HEX.slate,
@@ -50,8 +46,6 @@ export const VILLAS = {
     care: 0.85,
   },
   gothic: {
-    odds: 1.4,
-    built: [1846, 1886],
     wall: 'brick',
     hex: [...HEX.brick, ...HEX.buff],
     roof: [...HEX.slate, ...HEX.tile],
@@ -70,8 +64,6 @@ export const VILLAS = {
     care: 0.8,
   },
   stone: {
-    odds: 1.3,
-    built: [1820, 1896],
     wall: 'stone',
     hex: HEX.stone,
     roof: [...HEX.slate, ...HEX.flag],
@@ -91,8 +83,6 @@ export const VILLAS = {
     care: 0.8,
   },
   timber: {
-    odds: 1.6,
-    built: [1848, 1904],
     wall: 'clap',
     hex: [...HEX.paint, 0xe2ddd0, 0x8c5a48],
     roof: [...HEX.slate, ...HEX.shingle],
@@ -112,9 +102,6 @@ export const VILLAS = {
     care: 0.75,
   },
   queen: {
-    odds: 1.5,
-    min: 14.5,
-    built: [1876, 1904],
     wall: 'brick',
     hex: [0x9a5040, 0x8e5240, 0xa05a44],
     roof: HEX.tile,
@@ -135,8 +122,6 @@ export const VILLAS = {
     care: 0.9,
   },
   halftimber: {
-    odds: 0.9,
-    built: [1884, 1904],
     wall: 'brick',
     hex: HEX.brick,
     roof: [...HEX.tile, HEX.shingle[1]],

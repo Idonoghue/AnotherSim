@@ -16,20 +16,23 @@ import { EXCEPTIONS } from './parts-exceptions.mjs';
 const MAY = {
   shared: [],
   core: ['shared'],
-  rules: ['core', 'shared'],
-  land: ['core', 'shared'],
+  // The third part of a kit, between card and drawing: how the ground is divided that both need. It draws nothing
+  plans: ['core', 'shared'],
+  rules: ['plans', 'core', 'shared'],
+  land: ['plans', 'core', 'shared'],
   models: ['core', 'shared'],
-  picture: ['models', 'land', 'core', 'shared'],
+  picture: ['models', 'land', 'plans', 'core', 'shared'],
   ui: ['picture', 'core', 'shared'],
   // the public door, as far as there is one: what a kit is built with, and the record
-  pack: ['models', 'core', 'shared'],
+  pack: ['models', 'plans', 'core', 'shared'],
   // A mod imports its own files and nothing else: what it needs of the game is handed to it (contracts/game.d.ts)
   mod: [],
   // packs/base-1904, while it is a trial wrapped round the code of today. Nobody but the tools may import it, so the
   // game doesn't use it yet. In step 5 the contents move in, and it becomes a mod like any other
-  trial: ['ui', 'picture', 'land', 'models', 'rules', 'pack', 'core', 'shared'],
-  hosts: ['ui', 'picture', 'land', 'models', 'rules', 'pack', 'core', 'shared'], // here the game is put together
-  tools: ['hosts', 'ui', 'picture', 'land', 'models', 'rules', 'pack', 'mod', 'trial', 'core', 'shared'],
+  trial: ['ui', 'picture', 'land', 'models', 'plans', 'rules', 'pack', 'core', 'shared'],
+  // here the game is put together
+  hosts: ['ui', 'picture', 'land', 'models', 'plans', 'rules', 'pack', 'core', 'shared'],
+  tools: ['hosts', 'ui', 'picture', 'land', 'models', 'plans', 'rules', 'pack', 'mod', 'trial', 'core', 'shared'],
 };
 
 // ---- Which file is where. Paths from experiments/prototype. A folder ends in /. The longest match counts, so a file
@@ -41,9 +44,12 @@ const PARTS = {
     '../planning/geo.mjs',
     '../buildings/core.mjs',
     '../buildings/parcels.mjs',
+    '../buildings/noise.mjs',
+    '../buildings/sizes.mjs', // how large the plants are
     'world/shape.mjs',
   ],
   core: ['record.mjs', 'core/'],
+  plans: ['kits/farm-plan.mjs', 'kits/market-plan.mjs', 'kits/market-ways.mjs'],
   rules: ['sim/', 'trade/'],
   land: ['world/', '../planning/'],
   models: ['raise.mjs', '../buildings/'],

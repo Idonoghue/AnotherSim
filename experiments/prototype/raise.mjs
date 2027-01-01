@@ -26,10 +26,10 @@ export function raise(w, id, lod) {
   const p = w.plots[b.plot],
     [ox, oy] = w.places[b.place].at,
     kit = b.kit,
-    turned = ADDED[kit]?.whole;
+    turned = ADDED[kit]?.turn;
   if (!KITS[kit]) throw Error(`no kit called ${kit}`);
   const poly = p.poly.map(([x, y]) => [x - ox, y - oy]),
-    f = fits(kit, poly, p.street, typeof turned === 'function' ? turned(poly, p.street) : undefined);
+    f = fits(kit, poly, p.street, turned?.(poly, p.street));
   if (!f) throw Error(`${b.kit} does not fit ${b.plot}`);
   const own = ADDED[kit]?.poly && {
       site: { poly, street: p.street, at: f.at, a: f.a, seed: b.seed },

@@ -6,6 +6,7 @@
 // told: what the player should know: { kind, pack, text }, and of a fault also { file, line, at, found, want, help }
 //   fault    the pack is left out      missing  left out because another isn't there
 //   clash    two mods want different things      lost   a change to something that isn't there      note
+//   plain    a kit that has a card and no drawing. Rules go by the card, and the picture shows one of ours
 import { can } from './door.mjs';
 import { SHAPES, KINDS, DATA, MANIFEST, faults, meant, nearest } from './shapes.mjs';
 import { holes } from './words.mjs';
@@ -33,6 +34,18 @@ export function load(packs, { scenario } = {}) {
       told,
     );
   }
+}
+
+// What stands in the picture for a kit that has no drawing, or whose mod isn't here: the kit of our own for the same
+// use
+// that comes nearest in size
+export function plainest(game, card) {
+  const area = e => (e.size?.[0] ?? 0) * (e.size?.[1] ?? 0),
+    use = e => e.for ?? 'works',
+    off = k => Math.abs(area(game.kits[k]) - area(card)),
+    ours = Object.keys(game.kits).filter(k => !k.includes(':') && !game.kits[k].whole),
+    same = ours.filter(k => String(use(game.kits[k])) === String(use(card)));
+  return (same.length ? same : ours).sort((a, b) => off(a) - off(b))[0];
 }
 
 // Each after those it needs, and otherwise as they came
@@ -259,7 +272,8 @@ function join(L, scenario) {
       });
 
   // 4. 'As in that one', and a kit's drawing along with it
-  const drawn = {};
+  const drawn = {},
+    shown = {}; // those that have no drawing, and what stands for them
   const like = (kind, id, way = []) => {
     const e = G[kind][id];
     if (!e?.like || way.includes(id) || !has(kind, e.like)) return e;
@@ -270,19 +284,32 @@ function join(L, scenario) {
   for (const kind of ['goods', 'land', 'trades', 'kits', 'surfaces', 'materials'])
     for (const id in G[kind]) like(kind, id);
   for (const id in G.kits) {
-    let k = id;
-    while (!G.drawings[k] && drawn[k]) k = drawn[k];
+    let k = id,
+      bare = false; // it is like one that has no drawing
+    while (!G.drawings[k] && drawn[k]) {
+      bare ||= !!shown[k];
+      k = drawn[k];
+    }
+    if (bare) shown[id] = k;
     const p = packs[from[`kits/${id}`]],
       name = id.split(':').at(-1);
-    if (!G.drawings[k])
-      fault(p, ...where[`kits/${id}`], {
-        found: 'a card without a drawing',
-        want: `drawings/${name}.mjs, or "like" with a kit that has one`,
-        help: meant(name, Object.keys(G.drawings)),
-      });
+    if (!G.drawings[k] && p.manifest.id === 'base')
+      fault(p, ...where[`kits/${id}`], { found: 'a card without a drawing', want: `one in drawings.mjs for ${name}` });
+    // A card is all that the rules need. In the picture it gets one of ours meanwhile
+    else if (!G.drawings[k]) k = shown[id] = plainest(G, G.kits[id]);
     drawn[id] = k;
-    if (k !== id)
+    if (k !== id && !shown[id])
       told.push({ kind: 'note', pack: p.manifest.id, text: `${id} has no drawing of its own and looks like ${k}` });
+  }
+  for (const p of L) {
+    const mine = Object.keys(shown).filter(id => from[`kits/${id}`] === p.manifest.id),
+      list = L => L.join(', ').replace(/, ([^,]*)$/, ' and $1');
+    if (mine.length)
+      told.push({
+        kind: 'plain',
+        pack: p.manifest.id,
+        text: `${p.manifest.name} has no drawing for ${list(mine.map(id => id.split(':').at(-1)))}. ${mine.length > 1 ? 'They stand' : 'It stands'} in the picture as ${list([...new Set(mine.map(id => shown[id]))].map(k => `a plain ${k}`))}`,
+      });
   }
   // A style is like another of the same drawing, or of the card's own
   for (const id in G.kits)
@@ -478,6 +505,7 @@ function join(L, scenario) {
     ...G,
     from,
     drawn,
+    plain: shown,
     files,
     words,
     name,

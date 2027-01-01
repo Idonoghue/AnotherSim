@@ -4,7 +4,7 @@ import { load } from '../world/make.mjs';
 import { start, month } from './index.mjs';
 import * as A from './acts.mjs';
 import * as R from '../record.mjs';
-import { LAST } from '../kits/years.mjs';
+import { G } from '../core/game.mjs';
 const [seed = 1, years = 10] = process.argv.slice(2).map(Number),
   w = start(await load(seed));
 console.log(
@@ -12,7 +12,8 @@ console.log(
   Object.values(w.buildings).filter(b => b.state.settled != null).length,
 );
 const young = {};
-for (const b of R.buildingsIn(w)) if (1904 - b.built < (LAST[b.kit] || 0)) young[b.kit] = (young[b.kit] || 0) + 1;
+for (const b of R.buildingsIn(w))
+  if (1904 - b.built < (G.kits[b.kit].settles || 0)) young[b.kit] = (young[b.kit] || 0) + 1;
 console.log('still growing on the first day:', JSON.stringify(young), 'of', R.buildingsIn(w).length);
 const N = {},
   all = {};

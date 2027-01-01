@@ -122,7 +122,7 @@ async function draw(dir, what, file) {
     return console.log(`There is no kit, surface or sentence "${what}". ${meant(what ?? '', all)}`);
   }
   const id = kit ?? surface;
-  const { pour } = await import('./packs/pour.mjs');
+  const { dress } = await import('./packs/dress.mjs');
   const { picture, street } = await import('./packs/kits.mjs');
   const to = path.resolve(file ?? path.join(PROTO, 'out', `${id.replace(':', '-')}.png`));
   fs.mkdirSync(path.dirname(to), { recursive: true });
@@ -132,7 +132,7 @@ async function draw(dir, what, file) {
       `${to}\nFrom left to right: ${row.join(', ')}. Each with its footways and kerbs, and new: ruts, puddles and grass are added in the game.`,
     );
   }
-  const undo = pour(G, [p.manifest.id]);
+  const undo = dress(G);
   const { measure, styles } = await picture(G, id, to);
   undo();
   console.log(

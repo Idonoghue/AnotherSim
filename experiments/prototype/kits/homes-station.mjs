@@ -11,8 +11,6 @@ import { cos, sin } from '../core/sums.mjs';
 const { HEX, clamp, flat, ledge, faces } = P;
 export const STATIONS = {
   brick: {
-    odds: 2.4,
-    built: [1850, 1904],
     wall: 'brick',
     hex: [...HEX.brick, ...HEX.buff],
     roof: HEX.slate,
@@ -25,8 +23,6 @@ export const STATIONS = {
     care: 0.8,
   },
   stone: {
-    odds: 1.4,
-    built: [1846, 1890],
     wall: 'stone',
     hex: HEX.stone,
     roof: HEX.slate,
@@ -40,8 +36,6 @@ export const STATIONS = {
     care: 0.8,
   },
   timber: {
-    odds: 1.8,
-    built: [1852, 1904],
     wall: 'clap',
     hex: [0xd8cca8, 0xbd9f6a, 0xa3ad94, 0x8c5a48],
     roof: [...HEX.slate, ...HEX.shingle],
@@ -49,12 +43,10 @@ export const STATIONS = {
     glaze: ['two', 'six'],
     frame: 1,
     corner: 1,
-    deep: 1,
     tough: 0.75,
     care: 0.75,
   },
 };
-export const railY = D => [D - 5.9, D - 2.3]; // middle of the running line, then of the siding
 const FL = 0.92,
   GAUGE = 0.72;
 export function station(s, r, W, D, st) {
@@ -75,7 +67,7 @@ export function station(s, r, W, D, st) {
     flip = r.chance(0.5),
     mx = x => (flip ? W - x : x),
     house = m.M('plain', r.pick([0x4c5c48, 0x6c3c30, 0x3c4a5c, 0x7c6a44]));
-  const [ry, sy] = railY(D),
+  const [ry, sy] = st.rails.map(q => D - q), // middle of the running line, then of the siding: by its card
     pe = ry - 1.62,
     b1 = pe - r.range(2.7, 3.1),
     d = clamp(b1 - 3.4, 4.6, 5.8),

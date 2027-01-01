@@ -3,7 +3,6 @@
 // and go; by hand nothing is done, on asking it is asked; and heads who differ leave regions that differ.
 import '../../fake.mjs';
 import { act, begin, list, quote } from '../../core/door.mjs';
-import '../../kits/index.mjs';
 import { load } from '../../world/make.mjs';
 import { post } from '../../trade/offers.mjs';
 import { allMoney, bare, month, start } from '../index.mjs';

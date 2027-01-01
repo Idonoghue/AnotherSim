@@ -13,8 +13,6 @@ const { HEX, flat, ledge, clamp } = P;
 // raised brick gable, 'false' a square timber front. party: walls on both plot edges.
 export const SHOPS = {
   parade: {
-    odds: 3,
-    built: [1855, 1904],
     wall: 'brick',
     hex: [...HEX.brick, ...HEX.buff],
     roof: HEX.slate,
@@ -29,8 +27,6 @@ export const SHOPS = {
     care: 0.65,
   },
   stucco: {
-    odds: 1.8,
-    built: [1800, 1868],
     wall: 'plain',
     hex: HEX.render,
     roof: [...HEX.slate, HEX.tile[0]],
@@ -47,8 +43,6 @@ export const SHOPS = {
     care: 0.65,
   },
   stone: {
-    odds: 1.2,
-    built: [1790, 1890],
     wall: 'stone',
     hex: HEX.stone,
     roof: [...HEX.slate, ...HEX.flag],
@@ -65,8 +59,6 @@ export const SHOPS = {
     care: 0.55,
   },
   gable: {
-    odds: 1.4,
-    built: [1866, 1904],
     wall: 'brick',
     hex: [...HEX.brick, 0xa05a44],
     roof: [...HEX.tile, ...HEX.slate],
@@ -81,8 +73,6 @@ export const SHOPS = {
     care: 0.7,
   },
   timber: {
-    odds: 2,
-    built: [1838, 1902],
     wall: 'clap',
     hex: HEX.paint,
     roof: [...HEX.slate, ...HEX.shingle],
@@ -97,8 +87,6 @@ export const SHOPS = {
     care: 0.5,
   },
   square: {
-    odds: 1.1,
-    built: [1862, 1904],
     wall: 'clap',
     hex: [...HEX.paint, 0x8c5a48, 0x6e7a5c],
     roof: [0x6a6e6c, 0x7a5244, ...HEX.shingle],
@@ -113,8 +101,6 @@ export const SHOPS = {
     care: 0.45,
   },
   house: {
-    odds: 1.4,
-    built: [1790, 1885],
     wall: 'brick',
     hex: HEX.brick,
     roof: [...HEX.tile, ...HEX.slate, HEX.shingle[1]],
@@ -130,9 +116,6 @@ export const SHOPS = {
     care: 0.5,
   },
   emporium: {
-    odds: 0.6,
-    min: 9,
-    built: [1884, 1904],
     wall: 'brick',
     hex: [...HEX.brick, ...HEX.buff],
     roof: HEX.slate,
@@ -154,7 +137,6 @@ const PAINT = [0x2c4434, 0x5c2420, 0x28344c, 0x4a3424, 0x24282a, 0x6c5a38, 0x465
 // stands outside.
 const TRADES = {
   grocer: {
-    odds: 2.4,
     paint: [0x2c4434, 0x4a3424, 0x28344c],
     blind: [
       [0x4c6a50, WHITE],
@@ -165,7 +147,6 @@ const TRADES = {
     bay: 0.1,
   },
   butcher: {
-    odds: 1.4,
     paint: [0x7a2c26, 0x5c2420, 0x28344c],
     blind: [[0x9c3a30, WHITE]],
     stock: [0xa8584c, 0xc08070, 0xe0d4c4],
@@ -173,7 +154,6 @@ const TRADES = {
     tile: 0x9cb0b4,
   },
   baker: {
-    odds: 1.2,
     paint: [0x6c5a38, 0xbcae8c, 0x46545c],
     blind: [
       [0xb08c54, WHITE],
@@ -183,7 +163,6 @@ const TRADES = {
     out: ['sacks', 'barrow'],
   },
   draper: {
-    odds: 1.3,
     paint: [0x24282a, 0x28344c, 0x46303c],
     blind: [
       [0x34405c, 0x34405c],
@@ -194,7 +173,6 @@ const TRADES = {
     out: ['rolls'],
   },
   ironmonger: {
-    odds: 1.2,
     paint: [0x4a3424, 0x2c4434, 0x24282a],
     blind: [[0x8c7c60, 0x8c7c60]],
     stock: [0x8c8e8c, 0x54504c, 0xa87c48],
@@ -202,29 +180,15 @@ const TRADES = {
     dev: 0xb8a060,
   },
   chemist: {
-    odds: 0.8,
     paint: [0x24282a, 0x2c4434],
     stock: [0xb83c34, 0x3c8460, 0x3c5c94, 0xc89c3c],
     out: [],
     tall: 1,
     dev: 0xc8a048,
   },
-  boots: {
-    odds: 0.9,
-    paint: [0x5c3a28, 0x5c2420],
-    stock: [0x3c2c24, 0x6c4830, 0x8c6440],
-    out: ['rolls'],
-    dev: 0x6c4830,
-  },
-  saddler: {
-    odds: 0.7,
-    paint: [0x4a3424, 0x6c5a38],
-    stock: [0x6c4028, 0x8c5c38, 0x3c2c24],
-    out: ['barrels'],
-    dev: 0x8c5c38,
-  },
+  boots: { paint: [0x5c3a28, 0x5c2420], stock: [0x3c2c24, 0x6c4830, 0x8c6440], out: ['rolls'], dev: 0x6c4830 },
+  saddler: { paint: [0x4a3424, 0x6c5a38], stock: [0x6c4028, 0x8c5c38, 0x3c2c24], out: ['barrels'], dev: 0x8c5c38 },
   general: {
-    odds: 2,
     paint: PAINT,
     blind: [
       [0x8c4c3c, WHITE],
@@ -235,15 +199,8 @@ const TRADES = {
     out: ['crates', 'tins', 'barrels', 'sacks'],
   },
 };
-const roll = (r, T) => {
-  let t = r() * Object.values(T).reduce((a, q) => a + q.odds, 0);
-  for (const k in T) if ((t -= T[k].odds) <= 0) return k;
-  return 'general';
-};
-// How often a shop is one of these: for its card. Which one this is, kindOf() in core/looks.mjs says by the trade of
-// whoever works in it, or by the second throw of the building's dice, after the style, and shop() below throws the
-// same.
-export const KINDS = Object.fromEntries(Object.entries(TRADES).map(([k, q]) => [k, q.odds]));
+// Which trade it is stands in its look: kindOf() in core/looks.mjs says it by the trade of whoever works in it, or by
+// its card and the building's dice. A sheet to look at may leave it out
 // The shop opens with a counter and a painted board. Blinds, hanging signs, a wall round the yard, a store and the
 // clutter come as trade allows.
 const WHEN = {
@@ -260,7 +217,8 @@ export function shop(s, r, W, D, st) {
   const name = P.pick(r, SHOPS, st),
     S = SHOPS[name];
   P.settle(st, S.tough, S.care);
-  const rolled = roll(r, TRADES), // thrown in any case, so that all that comes after falls as it always has
+  const rolled = Object.keys(TRADES)[Math.floor(r() * Object.keys(TRADES).length)], // thrown in any case, so that all
+    // that comes after falls as it always has
     follows = st.made?.front?.look,
     trade = TRADES[follows] ? follows : rolled,
     T = TRADES[trade],

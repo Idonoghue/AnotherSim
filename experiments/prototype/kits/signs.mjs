@@ -1,5 +1,5 @@
-// The painted signs on gables: what they say, and the letters they are painted with. The words are Words'
-// (out/signs.md).
+// The painted signs on gables: the letters they are painted with, and which wall can be read. What they say is in
+// packs/base-1904/signs.mjs.
 // Which building has which is chosen in core/looks.mjs.
 // The shader sets the letters and knows no words: view/town.mjs puts letterRows() into the free end of its place table,
 // texts first and then the letters.
@@ -7,81 +7,22 @@ import { rng } from '../../buildings/core.mjs';
 import { BOARD } from '../../buildings/facing.mjs';
 import { cos, hypot, pow, sin } from '../core/sums.mjs';
 import { starts } from '../core/time.mjs';
-const S = (kind, text, owner) => ({ kind, lines: text.split(' / '), owner });
+import OURS from '../packs/base-1904/signs.mjs';
 const WORKS = ['brewery', 'foundry', 'mill', 'pit', 'kiln'];
-export const SIGNS = [
-  S('inn', "TOLLEY'S / ALES", 'tolley'),
-  S('inn', "TOLLEY'S / FINE ALES / & STOUT", 'tolley'),
-  S('inn', 'GOOD / STABLING'),
-  S('inn', 'WINES / & SPIRITS'),
-  S('inn', 'LIVERY / AND BAIT / STABLES'),
-  S('inn', 'DINNERS / & TEAS'),
-  S('inn', 'WELL AIRED / BEDS'),
-  S('inn', 'COMMERCIAL / HOTEL'),
-  S('grocer', 'TEAS & / PROVISIONS'),
-  S('grocer', 'FAMILY / GROCER'),
-  S('grocer', 'TEA DEALER / & GROCER'),
-  S('grocer', 'HAMS / & BACON'),
-  S('grocer', 'COFFEE / ROASTED / DAILY'),
-  S('butcher', 'FAMILY / BUTCHER'),
-  S('butcher', 'PORK / BUTCHER'),
-  S('baker', 'BREAD / & FLOUR'),
-  S('baker', 'BAKER & / CORN DEALER'),
-  S('draper', 'DRAPER / & HOSIER'),
-  S('draper', 'MILLINERY / & MANTLES'),
-  S('draper', 'FAMILY / MOURNING'),
-  S('draper', 'PALLISTER / LINENS / HOLM WEIR', 'pallister'),
-  S('ironmonger', 'FURNISHING / IRONMONGER'),
-  S('ironmonger', 'LAMPS / OIL & PAINT'),
-  S('ironmonger', 'TOOLS / & CUTLERY'),
-  S('ironmonger', 'CYCLES / REPAIRED'),
-  S('ironmonger', 'OCKENDEN / STOVES / & GRATES', 'ockenden'),
-  S('chemist', 'CHEMIST / & DRUGGIST'),
-  S('chemist', 'DISPENSING / CHEMIST'),
-  S('chemist', 'HORSE / & CATTLE / MEDICINES'),
-  S('boots', 'BOOT & SHOE / MAKER'),
-  S('boots', 'BOOTS / REPAIRED'),
-  S('boots', 'LEATHER / & GRINDERY'),
-  S('general', 'GENERAL / STORES'),
-  S('general', 'COAL & COKE'),
-  S('general', 'TOBACCO / & SNUFF'),
-  S('general', 'CROCKERY / & GLASS'),
-  S('general', 'CORN / & SEEDS'),
-  S('general', 'BROOME / COLLIERY / HOUSE COAL', 'broome'),
-  // The works' own, which the shader keeps fresher
-  S('brewery', 'TOLLEY / BREWER', 'tolley'),
-  S('foundry', 'OCKENDEN / IRONFOUNDER', 'ockenden'),
-  S('mill', 'PALLISTER / LINEN MILL', 'pallister'),
-  S('pit', 'BROOME / COLLIERY', 'broome'),
-  S('kiln', 'LORRIMER / BRICKMAKER', 'lorrimer'),
-  // Ours. ADMINISTRATION is two letters too long for a line, and painters took them out of the middle of a long word
-  S('brewery', "ADMINISTR'N / WORKS", 'administration'),
-  S('foundry', "ADMINISTR'N / WORKS", 'administration'),
-  S('mill', "ADMINISTR'N / MILLS", 'administration'),
-  S('pit', "ADMINISTR'N / PIT", 'administration'),
-  S('kiln', "ADMINISTR'N / KILNS", 'administration'),
-];
-// The same as entries of the registry, by name: 'inn-good-stabling'. What is painted on a wall is written down by this
-// name (made.sign.look); the shader knows it by its place in the list.
-const nameOf = ({ kind, lines }) =>
-  `${kind}-${lines
-    .join(' ')
-    .toLowerCase()
-    .replace(/[^a-z]+/g, '-')}`;
-export const ENTRIES = Object.fromEntries(
-  SIGNS.map(q => [nameOf(q), { for: [q.kind], lines: q.lines, ...(q.owner ? { owner: q.owner } : {}) }]),
-);
+// The base game's, in the order of its table: what is painted on a wall is written down by its name there
+// (made.sign.look), and the shader knows it by its place
+export const SIGNS = Object.entries(OURS).map(([id, e]) => ({ id, kind: e.for[0], lines: e.lines, owner: e.owner }));
 // The signs that are played with, the base game's first: a sign's number is its place here. hang(signs) is told by
 // kits/index.mjs what the registry has; what there is no room for stays a bare wall
 let HUNG = SIGNS,
-  NUMBER = new Map(SIGNS.map((q, i) => [nameOf(q), i]));
+  NUMBER = new Map(SIGNS.map((q, i) => [q.id, i]));
 export function hang(signs) {
   const more = Object.entries(signs).filter(([id]) => id.includes(':'));
   HUNG = [
-    ...SIGNS.map(q => ({ ...q, ...(signs[nameOf(q)] ? { lines: signs[nameOf(q)].lines } : {}) })),
+    ...SIGNS.map(q => ({ ...q, ...(signs[q.id] ? { lines: signs[q.id].lines } : {}) })),
     ...more.map(([, e]) => ({ kind: e.for.find(k => WORKS.includes(k)) ?? e.for[0], lines: e.lines })),
   ].slice(0, BOARD.most);
-  NUMBER = new Map([...SIGNS.map(nameOf), ...more.map(q => q[0])].slice(0, BOARD.most).map((id, i) => [id, i]));
+  NUMBER = new Map([...SIGNS.map(q => q.id), ...more.map(q => q[0])].slice(0, BOARD.most).map((id, i) => [id, i]));
 }
 // The number of the sign that a building has, or -1
 export const signNo = look => NUMBER.get(look) ?? -1;

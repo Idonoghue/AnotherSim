@@ -8,8 +8,6 @@ const { HEX, row, clamp } = P;
 // fence: front, sides.
 export const COTTAGES = {
   weatherboard: {
-    odds: 3,
-    built: [1840, 1915],
     wall: 'clap',
     hex: HEX.paint,
     roof: [...HEX.slate, ...HEX.shingle, HEX.tile[0]],
@@ -26,8 +24,6 @@ export const COTTAGES = {
     care: 0.6,
   },
   tarred: {
-    odds: 1.5,
-    built: [1820, 1905],
     wall: 'clap',
     hex: HEX.tar,
     trim: [0xe0dac8, 0xd6ceb8],
@@ -45,8 +41,6 @@ export const COTTAGES = {
     sag: 0.5,
   },
   shingle: {
-    odds: 1,
-    built: [1815, 1880],
     wall: 'wood',
     hex: HEX.bare,
     roof: HEX.shingle,
@@ -65,8 +59,6 @@ export const COTTAGES = {
     sag: 0.8,
   },
   brick: {
-    odds: 3,
-    built: [1835, 1912],
     wall: 'brick',
     hex: HEX.brick,
     roof: [...HEX.slate, ...HEX.slate, ...HEX.tile],
@@ -82,8 +74,6 @@ export const COTTAGES = {
     care: 0.55,
   },
   stone: {
-    odds: 1.6,
-    built: [1780, 1890],
     wall: 'stone',
     hex: HEX.stone,
     roof: [...HEX.slate, ...HEX.flag, ...HEX.flag],
@@ -102,8 +92,6 @@ export const COTTAGES = {
     sag: 0.25,
   },
   limewash: {
-    odds: 2,
-    built: [1780, 1895],
     wall: 'plain',
     hex: HEX.render,
     roof: [...HEX.tile, ...HEX.slate, HEX.shingle[1]],
@@ -121,9 +109,6 @@ export const COTTAGES = {
     clip: 0.4,
   },
   estate: {
-    odds: 1,
-    min: 9.5,
-    built: [1852, 1908],
     wall: 'brick',
     hex: [...HEX.brick, ...HEX.buff],
     roof: [...HEX.tile, ...HEX.slate],
@@ -142,8 +127,6 @@ export const COTTAGES = {
     care: 0.85,
   },
   colliery: {
-    odds: 1,
-    built: [1862, 1915],
     wall: 'brick',
     hex: [0x7d4a3c, 0x86503f, 0x744438],
     roof: HEX.slate,
@@ -159,8 +142,6 @@ export const COTTAGES = {
     care: 0.3,
   },
   iron: {
-    odds: 0.4,
-    built: [1878, 1916],
     wall: 'corr',
     hex: [0x8a8f86, 0x6e7c68, 0x9a5a48, 0xb0a98c],
     roof: [0x6a6e6c, 0x7a5244],

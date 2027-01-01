@@ -9,8 +9,6 @@ import { cos, sin } from '../core/sums.mjs';
 const { HEX, clamp, flat, ledge } = P;
 export const INNS = {
   coaching: {
-    odds: 2,
-    built: [1740, 1862],
     wall: 'plain',
     hex: HEX.render,
     roof: [...HEX.tile, ...HEX.slate],
@@ -29,8 +27,6 @@ export const INNS = {
     care: 0.6,
   },
   brick: {
-    odds: 2,
-    built: [1770, 1890],
     wall: 'brick',
     hex: HEX.brick,
     roof: [...HEX.slate, ...HEX.tile],
@@ -48,8 +44,6 @@ export const INNS = {
     care: 0.6,
   },
   alehouse: {
-    odds: 1.8,
-    built: [1700, 1870],
     wall: 'plain',
     hex: HEX.render,
     alt: [
@@ -72,8 +66,6 @@ export const INNS = {
     care: 0.5,
   },
   hotel: {
-    odds: 1.3,
-    built: [1858, 1904],
     wall: 'brick',
     hex: [...HEX.brick, ...HEX.buff],
     roof: HEX.slate,
@@ -93,8 +85,6 @@ export const INNS = {
     care: 0.75,
   },
   timber: {
-    odds: 1.6,
-    built: [1838, 1902],
     wall: 'clap',
     hex: HEX.paint,
     roof: [...HEX.shingle, ...HEX.slate, 0x6a6e6c],
@@ -111,8 +101,6 @@ export const INNS = {
     care: 0.55,
   },
   gabled: {
-    odds: 1.2,
-    built: [1880, 1904],
     wall: 'brick',
     hex: HEX.brick,
     roof: HEX.tile,

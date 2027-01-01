@@ -3,7 +3,6 @@
 // costs, who can be had, how many clerks a Chief of Staff wants, when a loan is opposed. And nothing is changed by it.
 import '../../fake.mjs';
 import { act, begin, quote } from '../../core/door.mjs';
-import '../../kits/index.mjs';
 import { load } from '../../world/make.mjs';
 import { start } from '../index.mjs';
 import { exp } from '../../core/sums.mjs';

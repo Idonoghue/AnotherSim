@@ -17,11 +17,11 @@ import { post } from '../trade/offers.mjs';
 import { parted } from './replay.mjs';
 import { raw } from './packs/economy.mjs';
 import { pour } from './packs/pour.mjs';
-import { tools } from './packs/check-with.mjs';
+import { bare } from './packs/check-with.mjs';
 
 const copy = x => JSON.parse(JSON.stringify(x)),
   same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const { base, MODS, head, ok, end } = await tools('relief-office', 'dear-money');
+const { base, MODS, head, ok, end } = await bare('relief-office', 'dear-money');
 const OFFICE = 'relief-office:office',
   OURS = ['staff', 'finance', 'works', 'planning'];
 // A mod that is only these departments

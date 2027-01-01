@@ -27,6 +27,9 @@ export interface Card extends Entry {
   /** What may be sold in it, and how often beside each other: a shop is one of these, by its seed. Its sign goes by
    *  it. */
   kinds?: { [kind: string]: number };
+  /** A station: metres from the back of its plot to the middle of the running line, and of the siding. The land lays
+   *  the railway by it. */
+  rails?: [line: number, siding: number];
   /** Styles by name, each with its years. One is chosen when the building goes up and is written down with it; the
    *  drawing is told which. Left out: those of the kit it is `like`, or it always looks the same. If you give any, they
    *  take the place of all of them: name the borrowed ones that you want to keep ("bottle": {}). */
