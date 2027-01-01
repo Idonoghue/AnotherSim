@@ -58,7 +58,7 @@ const ROUND = true,
 // THE PICTURE IS KEPT WHILE THE CAMERA PANS, and only what comes into view or has changed is drawn. KEEP is the switch:
 // ?keep=0 or ?keep=1 in the page's address goes before it, and open() may be told as well. How it works, and the
 // numbers to tune, in keep.mjs; ?keep=band:9,areas:3 tries others.
-const KEEP = true;
+const KEEP = false; // until the Windows laptop has had its last look at it: ?keep=1
 const EASE = true; // the user's choice, by pictures: see adapt()
 // milliseconds a building may wait for its light. Then it is put in as it is, and the light follows
 const LATEST = 1000;
