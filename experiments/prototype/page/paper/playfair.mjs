@@ -796,7 +796,8 @@ export function bar(c, w, h, part, dpr, seed) {
 // ---- What is in hand, and how it is foreseen: the line of the years so far, and from today a range that opens as it
 // goes, with the likeliest line dotted in it. Where an earlier forecast can be held against what came, its range stands
 // as a bracket across the line. Flags along the foot: what falls due.
-//   outlook({ w, h, past: [{ t, v }], ahead: [{ t, lo, mid, hi }], said: [{ t, lo, mid, hi, v }], dates: [{ t, what,
+//   outlook({ w, h, past: [{ t, v }], ahead: [{ t, lo, mid, hi }], said: [{ t, lo, mid, hi, v, since }], dates: [{ t,
+//   what,
 //   amount }], at(t) -> { year, month }, money, title, paper }, dpr) -> { canvas, ink, svg, box }
 // t is a month of the calendar; box.n months lie in it, beginning with box.t0
 export function outlook(o, dpr = 1) {
@@ -921,7 +922,9 @@ export function outlook(o, dpr = 1) {
       cut(x, [u - k, Y(v)], [u + k, Y(v)], r, 1.1);
     x.beginPath();
     x.arc(u, Y(q.v), 3.4, 0, 7);
-    x.fillStyle = q.v < q.lo || q.v > q.hi ? RED : '#f6eed9';
+    // Red if Finance was wrong, and not for what we have done since
+    const due = q.v - (q.since ?? 0);
+    x.fillStyle = due < q.lo || due > q.hi ? RED : '#f6eed9';
     x.fill();
     x.lineWidth = 1.3;
     x.stroke();

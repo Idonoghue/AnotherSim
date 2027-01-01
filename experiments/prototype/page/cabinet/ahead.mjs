@@ -2,7 +2,8 @@
 // page/paper/ledger.mjs reads it out. The forecast is the one the head of Finance keeps (Forecast, at the head of
 // sim/departments/finance-sight.mjs), with their own mistakes in it, and what they said a year before beside what came.
 //   sees(w)       is there a forecast at all? Not without a Finance department
-//   outlook(w)    { past: [{ t, v }], ahead: [{ t, lo, mid, hi }], said: [{ t, lo, mid, hi, v }], dates, when }
+//   outlook(w)    { past: [{ t, v }], ahead: [{ t, lo, mid, hi }], said: [{ t, lo, mid, hi, v, since }], dates, when }
+//                 since: how much of what came is owing to what was decided afterwards, which nobody could foresee
 import { dateAt } from '../words.mjs';
 import { foreseen } from './read.mjs';
 
@@ -30,7 +31,7 @@ export function outlook(w) {
     // Of two and three years before there is too much between that nobody could foresee
     said: foreseen(w)
       .filter(q => q.t - q.of === 12 && q.t - 1 >= t0)
-      .map(q => ({ ...range(q.t, q.said), v: q.came })),
+      .map(q => ({ ...range(q.t, q.said), v: q.came, since: q.since ?? 0 })),
     when: Object.fromEntries(Array.from({ length: end - t0 + 1 }, (_, i) => [t0 + i, dateAt(t0 + i)])),
   };
 }

@@ -345,7 +345,9 @@ function ink(el, early) {
   const { runs, key: k } = gather(el),
     key = `ink|${name}|${w}|${h}|${d}|${k}`;
   if (el.dataset.written === key) return;
-  if (!runs.length) return;
+  // Nothing on it yet: it is written on once there is
+  if (!runs.length) return void (el.dataset.blank = '');
+  delete el.dataset.blank;
   const s = kept.get(key);
   if (s) {
     kept.delete(key);
@@ -472,7 +474,7 @@ const words = new MutationObserver(L => {
   for (const m of L) {
     const e = m.target.nodeType === 3 ? m.target.parentElement : m.target,
       el = e?.closest('[data-paper]');
-    if (!el || (!el.dataset.written && !el.dataset.wantInk)) continue;
+    if (!el || (!el.dataset.written && !el.dataset.wantInk && el.dataset.blank == null)) continue;
     if (m.type === 'attributes' && e === el) continue;
     if (
       m.type === 'childList' &&

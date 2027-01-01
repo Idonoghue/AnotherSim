@@ -489,9 +489,10 @@ export class Proposals {
   }
 }
 // Whoever reckoned it isn't sure: what it may come to, and whose word that is
+const SURE = 0.05; // out by less than that isn't worth a word
 const perhaps = t => {
   const { more = 0, by } = t.reckoned ?? {};
-  return more < 0.02
+  return more < SURE
     ? ''
     : ` <i class="perhaps">Perhaps ${pounds(tidy(t.cost * (1 + more)))}${by ? `, says ${esc(initialled(by))}` : ''}.</i>`;
 };

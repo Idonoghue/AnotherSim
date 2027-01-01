@@ -33,7 +33,7 @@ export const purse = (w, { cost = 0, month = 0, lent = 0, more = 0 }) => {
       whole: B.cash + lent,
       parts: [
         { name: 'This', v: cost, tone: 'this' },
-        { name: 'Perhaps', v: cost * more, tone: 'perhaps' },
+        { name: 'Perhaps', v: more < 0.05 ? 0 : cost * more, tone: 'perhaps' },
         { name: 'Promised', v: B.left, tone: 'promised' },
       ],
     });

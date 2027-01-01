@@ -4567,8 +4567,14 @@ body.paper {
 .paper :is(#side, .ahead) .book .loans td:last-child {
   white-space: nowrap;
 }
+.paper .book .loans .do {
+  margin-left: 22px;
+}
 .paper .book .loans .do + .do {
-  margin-left: 32px;
+  margin-left: 30px;
+}
+.paper .book .loans :is(th, td) {
+  white-space: nowrap;
 }
 .paper :is(#side, .ahead) .book .read {
   min-height: 24px;

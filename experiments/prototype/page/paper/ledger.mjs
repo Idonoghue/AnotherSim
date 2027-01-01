@@ -519,7 +519,7 @@ function showHand(out, g, P, rows, i, lit) {
   }
   out.innerHTML = `<time>${when(q.t)}</time>${
     q.v != null
-      ? `<span><i style="background:${BLUE}"></i>In hand <b>${pounds(q.v)}</b></span>${q.said ? `<span>Foreseen <b>${near(q.said.mid)}</b></span>` : ''}`
+      ? `<span><i style="background:${BLUE}"></i>In hand <b>${pounds(q.v)}</b></span>${q.said ? `<span>Foreseen <b>${near(q.said.mid)}</b></span>${Math.abs(q.said.since) > 50 ? `<span>Our doing since <b>${q.said.since < 0 ? '−' : '+'}${near(Math.abs(q.said.since))}</b></span>` : ''}` : ''}`
       : q.mid != null
         ? `<span class="${q.lo < 0 ? 'bad' : ''}">${near(q.lo)} to ${near(q.hi)}</span><span>Likeliest <b>${near(q.mid)}</b></span>`
         : ''
