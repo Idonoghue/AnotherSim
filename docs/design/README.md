@@ -55,6 +55,7 @@ You are the Administration of a region: four desks in a rented house, to begin w
 | [33 Rearchitecture](33-rearchitecture.md) | **Proposed.** Parts, contracts, modding, a web demo and a desktop version from one code base, and the order to get there |
 | [34 Modding](34-modding.md) | What a mod can be, shown on three that exist, and eight decisions to look at |
 | [35 Time](35-time.md) | **Direction from the user, form proposed.** Everything changes with the years, when it is renewed. Freezing the advance, and what a catastrophe does to it |
+| [36 Departments](36-departments.md) | **Direction from the user, details proposed.** Four departments that can do everything the player can, by hand, on asking or by themselves |
 | Stories | [2 Noted](stories/2-noted.md), [3 The receiver](stories/3-the-receiver.md), [4 Day nine](stories/4-day-nine.md), [5 One street's file](stories/5-one-streets-file.md) |
 
 Thirteen small scripts test the main arguments: [shops-1900.mjs](models/shops-1900.mjs) for shops and savings, [offers-1904.mjs](models/offers-1904.mjs) for the offers, [goods-1900.mjs](models/goods-1900.mjs) for what can be made, [squeeze-toy.mjs](models/squeeze-toy.mjs) for budgets, [ramp-toy.mjs](models/ramp-toy.mjs) for complexity, [cycles-toy.mjs](models/cycles-toy.mjs) for the long cycle, [whipcount-toy.mjs](models/whipcount-toy.mjs) for council forecasts, [town-toy.mjs](models/town-toy.mjs) for elections and council make-up, [credit-toy.mjs](models/credit-toy.mjs) for sharing power, [money-toy.mjs](models/money-toy.mjs) for booms, [goods-toy.mjs](models/goods-toy.mjs) for why businesses succeed, [people-toy.mjs](models/people-toy.mjs) for how directors change, and [calendar-toy.mjs](models/calendar-toy.mjs) for whether memory beats attention. Run any of them with `node`.
@@ -89,6 +90,7 @@ Thirteen small scripts test the main arguments: [shops-1900.mjs](models/shops-19
 | 24 | What does the player do with the economy? | **Settled:** tie it tightly to governing, and count goods in tonnes on each road and railway, with no single shipment tracked. **Proposed:** the rest of [23](23-money-and-land.md) |
 | 25 | How many social scores? | **Your direction:** far fewer. **Proposed:** two; see [24](24-trust-and-anger.md) |
 | 26 | How open can the game be without a person running it? | **Settled:** no language model, no designed opening, and [nothing evens things out](02-structure-and-pacing.md#the-game-never-evens-things-out). **Proposed:** [offers you compose](25-ten-years-by-hand.md#can-a-real-game-be-this-open), and a [goods list](31-goods-1900.md) you can work things out from |
+| 27 | Who acts, the player or a department? | **Your direction:** either, for every action, up to a region that runs itself, with the Chief of Staff deciding sizes and the heads choosing a new one. The head sets how well, staff how much or how fast. **Proposed:** the rest of [36](36-departments.md) |
 
 ## Terms
 

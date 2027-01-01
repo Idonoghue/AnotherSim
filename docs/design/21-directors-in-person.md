@@ -75,7 +75,7 @@ Tarn Adams describes the player of Dwarf Fortress as "the official will of the f
 
 ### Fair rules for money and pipes
 
-- **Nobody can bind you for more than a year.** Loans, new charges and sales come to your desk. When Orr's loan falls due, your signature is on it.
+- **Nobody can bind you for more than a year**, unless you have set that action to *run it* ([36](36-departments.md#the-three-settings)). Otherwise loans, new charges and sales come to your desk. When Orr's loan falls due, your signature is on it.
 - **The total is always true. Labels and forecasts have an author.**
 - **Every shortcut leaves one odd line on a slip**: "Joints by the brook made good after dark."
 - **One burst becomes a map.** Its file names who laid it and when, so Works can mark everything laid the same way.
