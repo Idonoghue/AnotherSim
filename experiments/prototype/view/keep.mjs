@@ -29,7 +29,7 @@
 // TO BE TUNED ON EACH CARD, all of it here. page/measure.mjs pan compares other numbers with --ways
 // whole,kept,band=9/areas=3, and the page takes them with ?keep=band:9,areas:3
 export const KEPT = {
-  margin: 80, // pixels the targets are larger than the window, on every side. Every 16 cost 11 MB at 1080p
+  margin: 32, // pixels the targets are larger than the window, on every side. Every 16 cost 11 MB at 1080p
   band: 11, // the band is one part in so many of the window's height
   hurried: 5, // the same while the light changes, or after something changed everywhere
   every: 1, // a band in one of so many frames, and as many times higher

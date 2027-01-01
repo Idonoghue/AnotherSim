@@ -124,13 +124,13 @@ const lighting = f => {
   f = swap(
     f,
     'uniform sampler2DShadow sunT, sunT1, liveT;',
-    'uniform sampler2DShadow sunT, sunT2;\nuniform sampler3D sk2, ok2;',
+    'uniform sampler2DShadow sunT, sunT2;\n#if ONLY != 4\nuniform sampler2DShadow sunT3;\nuniform mat4 sunM3;\nuniform float sunBias3, back; // back: is there a third, coarse and wide, for what lies beyond both others? Not for water, which reads sixteen pictures already\n#endif\nuniform sampler3D sk2, ok2;',
   );
   f = swap(f, 'uniform mat4 sunM, sunM1, liveM;', 'uniform mat4 sunM, sunM2;');
   f = swap(
     f,
     'uniform float sunBias, liveBias, blend, cell, floorZ;',
-    'uniform float sunBias, sunBias2, cell, cell2, floorZ, close, twin; // close: how much of the first light, 0 to 1. twin: both have the same light of the sky\nuniform vec2 lift, rims; // for each light: how far off the wall its shadows are looked up, and does it end within reach of the camera?',
+    'uniform float sunBias, sunBias2, cell, cell2, floorZ, close, twin; // close: how much of the first light, 0 to 1. twin: both have the same light of the sky, and the second pair of pictures holds that of the whole place, for what lies beyond\nuniform vec2 lift, rims; // for each light: how far off the wall its shadows are looked up, and does it end within reach of the camera?',
   );
   f = swap(
     f,
@@ -146,19 +146,28 @@ float bright(float nl) { return nl <= 0. ? 0. : pow(nl, mix(1., .46, smoothstep(
 // How much of the first light where the first reaches a and the second b, each 0 to 1. While one takes over, what only one of them reaches is lit by that one.
 float share(float a, float b) { return close >= 1. ? a : a * close / max(a * close + b * (1. - close), 1e-4); }
 float within(vec2 e, float from, float to) { return 1. - smoothstep(from, to, max(e.x, e.y)); }
+// How far a shadow map reaches here. It ends in depth as well as sideways: under a low sun the land runs out of it along the light.
+float inMap(mat4 m, vec3 p) { vec3 e = abs((m * vec4(p, 1.)).xyz); return 1. - smoothstep(.9, .97, max(max(e.x, e.y), e.z)); }
 float sunlight(vec3 p, vec3 n, int type) { // D
   float nl = bright(sunN(type, dot(n, sun))), k = 0.;
   if (nl <= 0.) return 0.;
-  if (close > 0.) k = share(rims.x > 0. ? within(abs((sunM * vec4(p, 1.)).xy), .9, .97) : 1., rims.y > 0. && close < 1. ? within(abs((sunM2 * vec4(p, 1.)).xy), .9, .97) : 1.);
+  float A = rims.x > 0. ? inMap(sunM, p) : 1., B = rims.y > 0. && close < 1. ? inMap(sunM2, p) : 1.;
+  if (close > 0.) k = share(A, B);
   float a = k > 0. ? compareDepth(sunT, sunM, p + n * lift.x, sunBias) : 0.;
   float b = k < 1. ? compareDepth(sunT2, sunM2, p + n * lift.y, sunBias2) : 0.;
-  return nl * mix(b, a, k);
+  a = mix(b, a, k);
+#if ONLY != 4
+  // Two lights round the camera, one going over into the other, and neither reaches here.
+  k = max(A, B);
+  if (back > 0. && k < 1.) a = mix(compareDepth(sunT3, sunM3, p + n * .3, sunBias3), a, k);
+#endif
+  return nl * a;
 }
 float beyond = 0.;
 float skyAt(vec3 p, vec3 n) { // E
   float k = 0.;
   vec2 e = abs((p.xy - lo.xy) / sz.xy - .5), f = abs((p.xy - lo2.xy) / sz2.xy - .5);
-  if (close > 0.) k = twin > 0. ? 1. : share(rims.x > 0. ? within(e, .43, .48) : 1., rims.y > 0. && close < 1. ? within(f, .43, .48) : 1.);
+  if (close > 0.) k = twin > 0. ? (rims.x > 0. ? within(e, .43, .48) : 1.) : share(rims.x > 0. ? within(e, .43, .48) : 1., rims.y > 0. && close < 1. ? within(f, .43, .48) : 1.);
   float o1 = rims.x > 0. ? 0. : 1. - within(e, .47, .5), o2 = 1. - within(f, .47, .5);
   float a = k > 0. ? mix(volSky(sk, ok, lo, sz, p + n * cell * .6, n), 1., o1) : 0.;
   float b = k < 1. ? mix(volSky(sk2, ok2, lo2, sz2, p + n * cell2 * .6, n), 1., o2) : 0.;

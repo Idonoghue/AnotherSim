@@ -151,11 +151,10 @@ export class Quick {
   }
   // The same in strips, for a map that is meant to stay: shadows for the widest views, which run far past any place's
   // own light.
-  *build(town, sun, at, R) {
+  *build(town, sun, at, R, rows = 8, name = 'broad') {
     const gl = this.g.gl,
       S = this.size,
-      Z = R * 1.25 + 200,
-      rows = 24;
+      Z = R * 1.25 + 200;
     Object.assign(this, {
       at: [...at],
       R,
@@ -165,7 +164,7 @@ export class Quick {
       sunBias: (1.5 * R) / S / Z,
     });
     for (let q = 0; q < rows; q++) {
-      yield 'wide';
+      yield name;
       const y0 = Math.floor((S * q) / rows),
         y1 = Math.floor((S * (q + 1)) / rows);
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.sunF);

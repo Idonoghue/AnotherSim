@@ -5,6 +5,11 @@
 // Wrong: a pixel of the window that was never drawn, holds another spot, or wasn't drawn again after something changed
 // there; an area outside the targets; more areas in a frame than are allowed without need; a spot older than 40 frames,
 // or 90 where band and strips take turns (this camera turns round once a second).
+// And do shadows reach across the window while the camera pans? The real view/ without a graphics card (dry.mjs), at 5
+// px a metre in a window of 1280 x 631, day running: 5 s each at 560 and 900 pixels a second, sideways, up and askew.
+//   node view/test-keep.mjs only=light [keep=1] [places=stennet,holm] [speeds=280,560,900] [loud]
+// Wrong: a frame in which any of the window lies beyond every shadow map. `coarse` only says how much is lit by the
+// coarser map behind the light round the camera.
 import { Keep, KEPT, tuned } from './keep.mjs';
 const RUNS = +(process.argv.find(a => a.startsWith('runs='))?.slice(5) || 60),
   VW = 480,
@@ -161,4 +166,98 @@ for (let run = NTH; run <= RUNS; run += OF) {
     );
 }
 console.log(bad ? `${bad} of ${RUNS} wrong` : 'all good');
+
+const arg = (k, or) => process.argv.find(a => a.startsWith(k + '='))?.slice(k.length + 1) ?? or;
+if (arg('only', 'light') === 'light') {
+  const { dry } = await import('./dry.mjs'),
+    { shadowReach } = await import('./reach.mjs'),
+    D = await dry({
+      w: 1280,
+      h: 631,
+      beat: 16,
+      month: 3,
+      open: { round: true, kept: arg('keep', '1') === '0' ? null : tuned(arg('tune', '')) },
+    }),
+    { view } = D,
+    W = 1280,
+    H = 631,
+    nap = n =>
+      (async () => {
+        for (let i = 0; i < n; i++) view.frame(await D.tick());
+      })();
+  let L = null;
+  const draw = view.stage.draw;
+  view.stage.draw = function (...a) {
+    L = a;
+    return draw.apply(this, a);
+  };
+  let worse = 0;
+  for (const place of arg('places', 'stennet,holm').split(',')) {
+    await view.show(place);
+    const c = D.world.places[place].centre;
+    for (const [when, hour] of [
+      ['noon', 12],
+      ['sunset', 19.3],
+    ])
+      for (const speed of arg('speeds', '560,900').split(',').map(Number))
+        for (const [way, dir] of [
+          ['sideways', [1, 0]],
+          ['up', [0, 1]],
+          ['askew', [0.8, -0.6]],
+        ]) {
+          view.run(0);
+          view.sky({ hour, season: 5.5 });
+          const p = D.world.places[place],
+            half = Math.min(p.W, p.D) / 2;
+          view.look({ x: c[0], y: c[1], ppm: 5 });
+          view.slide(dir[0] * (half * 5 - speed * 2.5), dir[1] * (half * 5 - speed * 2.5));
+          /* the edge of the place lies in the middle of the way */ await nap(160);
+          view.run(1);
+          await nap(20);
+          let frames = 0,
+            bare = 0,
+            worst = 0,
+            coarse = 0,
+            work = 0,
+            making = 0,
+            last = performance.now();
+          const swaps = view.stats.swaps,
+            t0 = last;
+          while (last - t0 < 5000) {
+            const t = await D.tick(),
+              dt = Math.min(50, t - last);
+            last = t;
+            view.slide((dir[0] * speed * dt) / 1000, (dir[1] * speed * dt) / 1000);
+            view.frame(t);
+            const [T, cam, lights] = L,
+              b = cam,
+              lean = [0, 1, 2].map(k => b.up[k] - (b.fwd[k] * b.up[2]) / b.fwd[2]);
+            const at = (u, v) => {
+                const x = (u * W) / 2 / 5,
+                  y = (v * H) / 2 / 5,
+                  X = b.mid[0] + b.right[0] * x + lean[0] * y,
+                  Y = b.mid[1] + b.right[1] * x + lean[1] * y;
+                return [X, Y, T.height(X, Y)];
+              },
+              r = shadowReach(lights, at, T.countryBox || T.outer, view.sites.get(view.here)?.whole?.sunT);
+            frames++;
+            if (r.bare) bare++;
+            worst = Math.max(worst, r.bare);
+            coarse += r.coarse;
+            if (view.stats.slices) making++;
+          }
+          if (bare) worse++;
+          console.log(
+            `${bare ? 'WRONG' : 'ok   '} ${place}, ${when}, ${speed} px a second ${way}: shadows end inside the window in ${Math.round((bare / frames) * 100)}% of ${frames} frames, at worst over ${Math.round(worst * 100)}% of it; ${Math.round((coarse / frames) * 100)}% coarse, ${view.stats.swaps - swaps} new lights, light made in ${Math.round((making / frames) * 100)}% of frames`,
+          );
+        }
+  }
+  if (D.faults.length) {
+    worse++;
+    console.log('faults', D.faults.slice(0, 4));
+  }
+  console.log(worse ? `${worse} pans wrong` : 'all good');
+  bad += worse;
+  D.close();
+}
 process.exit(bad ? 1 : 0);
