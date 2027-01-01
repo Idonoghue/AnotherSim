@@ -210,7 +210,7 @@ export interface Sign extends Chosen {
   /** Jobs: the kinds of shop, inn, and the kits of works. */
   for: string[];
   lines: string[];
-  /** Only while this owner has an open works. */
+  /** Only while this owner has an open works. 'administration': on a works of ours. */
   owner?: Id;
 }
 /** What lights a street. Today's picture has one kind at a time for the whole region. */
