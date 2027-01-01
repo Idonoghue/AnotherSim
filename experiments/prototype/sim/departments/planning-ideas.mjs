@@ -38,11 +38,16 @@ const ROWS = 6, // of houses in one project, beside a works
   PERSON = 0.11; // pounds a month that one more person here brings into our purse, in rates and dues
 
 // ---- What there might be
+// What somebody makes here already, or is being asked to come and make
+const taken = w =>
+  new Set(
+    [...Object.values(w.firms), ...(w.econ.asked ?? []), ...(w.econ.callers ?? [])].map(f => recipe(w, f.way).out),
+  );
 // A trade nobody follows here, as this head sees it: what it clears in a year for a pound put into it, and how they
 // like it. The same view of a trade wherever it would stand
 function trades(x) {
   const { w, me, E } = x,
-    been = new Set(Object.values(w.firms).map(f => recipe(w, f.way).out));
+    been = taken(w);
   return allWorks()
     .filter(way => {
       const r = recipe(w, way);
@@ -128,7 +133,8 @@ function sizes(x, usual) {
     first = clamp(usual * (d < 0.2 && patient(x) ? 0.9 : 0.75 + 0.6 * d), 5, 170);
   return [1, 0.72, 0.5, 0.34, 0.22].map(k => Math.round(first * k)).filter((n, i, L) => n >= 5 && L.indexOf(n) === i);
 }
-const patient = x => liking(x, 'patience') > 0.5;
+const room = (x, p) => x.at[p].empty + x.at[p].idle,
+  patient = x => liking(x, 'patience') > 0.5;
 
 // A quarter of houses, where a place has long been short of them
 function homesIdea(x) {
@@ -226,15 +232,17 @@ function look(x) {
         if (!places.length && hands >= 16 && me.setting('layOut') !== 'hand') {
           const p = Object.keys(x.at)
             .filter(p => !locked(x, 'noWorks', p))
-            .sort((a, b) => x.at[b].empty + x.at[b].idle - x.at[a].empty - x.at[a].idle || (a < b ? -1 : 1))[0];
+            .sort((a, b) => x.at[b].heed - x.at[a].heed || room(x, b) - room(x, a) || (a < b ? -1 : 1))[0];
           if (p) places.push(p);
         }
         const L = places
           .map(p => worksIdea(x, way, p, at[p] ?? null, hands))
           .filter(o => o.after < (patient(x) ? 60 : 44) + 14 * me.leans.daring)
-          .sort(
-            (a, b) => b.brings * (168 - b.after) + b.worth - b.cost - (a.brings * (168 - a.after) + a.worth - a.cost),
-          );
+          .map(o => ({ o, gain: o.brings * (168 - o.after) + o.worth - o.cost }))
+          // The place we are to keep alive, if it is anything like as good
+          .map(q => ({ ...q, gain: q.gain + (x.at[q.o.place].heed > 1 ? 0.7 * Math.abs(q.gain) + 500 : 0) }))
+          .sort((a, b) => b.gain - a.gain)
+          .map(q => q.o);
         if (!L.length) continue;
         const j = judge(x, L[0]);
         if (j.v.ok) {
@@ -287,7 +295,7 @@ const hopes = (x, o, v) =>
     ? `Rents and rates of about ${roughly(v.brings * 12)} a year, and room for people who would come.`
     : o.what === 'buy'
       ? `About ${roughly(v.brings * 12)} a year to us.`
-      : `Work for about ${about(o.hands)} in ${years(o.after)}, and about ${roughly(v.brings * 12)} a year to us after that.`;
+      : `Work for about ${about(o.hands)} in ${o.after < 18 ? 'about a year' : years(o.after)}, and about ${roughly(v.brings * 12)} a year to us after that.`;
 
 // ---- From an idea to the thing itself
 // The steps as they would be taken today, or null if the ground is gone. marks: for the map
@@ -379,6 +387,7 @@ const OBJECTS = {
 };
 // The same idea with the figures of today
 function again(x, p) {
+  if (p.what === 'works' && taken(x.w).has(p.good)) return null; // somebody was quicker
   if (p.what === 'works') return worksIdea(x, p.way, p.place, p.lay ? null : p.plot, p.hands);
   if (p.what === 'buy') {
     const f = x.w.firms[p.firm];
@@ -504,12 +513,11 @@ export function think(x) {
   // There may be as many plans as they like. But money that is put by for one isn't spent on another
   if (N.plans.some(p => p.state === 'saving')) return;
   const { sound, nearly } = look(x);
-  if (sound) {
-    if (invite(x, sound)) return;
-    return void intend(x, sound, 'drawing');
-  }
-  // Not yet. Somebody patient puts the money by for it, if there is any to put by
-  if (!nearly || me.leans.daring > 0.45) return;
+  if (sound && !invite(x, sound)) intend(x, sound, 'drawing');
+  if (!nearly || nearly.o.key === sound?.o.key) return;
+  // What is beyond our own purse may not be beyond somebody else's
+  if (invite(x, nearly, true) || sound || me.leans.daring > 0.45) return;
+  // Or else somebody patient puts the money by for it, if there is any to put by
   const H = w.econ.history,
     a = (x.B.cash - (H.at(-13)?.cash ?? x.B.cash)) / 12,
     lacks = nearly.j.v.cost + x.want * x.month + x.B.left - x.B.cash,

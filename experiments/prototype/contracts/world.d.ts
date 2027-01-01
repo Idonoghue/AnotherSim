@@ -247,6 +247,8 @@ export interface Firm {
   /** A row a month, the last eleven years. price, goods and wages for each tonne; keep and profit for the month. */
   books: Book[];
   closed?: number;
+  /** Months after it opened in which it pays no rates: promised to whoever was asked to come. */
+  free?: number;
   [more: string]: any;
 }
 export interface Book {
@@ -359,6 +361,8 @@ export interface Site {
   other: number;
   paid: number;
   held?: boolean;
+  /** Nobody comes before this month: the office isn't ready with the papers. */
+  ready?: number;
   [more: string]: any;
 }
 /** One line of news. Today `text` is the finished sentence. From step 4 on it is the key and the facts: words.d.ts. */

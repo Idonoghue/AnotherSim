@@ -28,9 +28,9 @@ import { A, Cap, US, about, brought, feel, few, freeGround, jobs, liking } from 
 import { pounds, roughly, worldLater } from './planning-look.mjs';
 
 const NAMES = [
-    ...['Hallam and Sons', 'Birtwell Brothers', 'Cheyney and Co.', 'Prentis and Sons', 'Orme Brothers'],
-    ...['Stott and Hale', 'Wragg and Co.', 'Dunnett and Sons', 'Ferrand Brothers', 'Kitching and Co.'],
-    ...['Loxley and Pike', 'Garrod and Sons', 'Thurlow and Co.', 'Ashdown Brothers', 'Maddern and Sons'],
+    ...['Hallam and Sons', 'Birtwell Brothers', 'Cheyney and Sons', 'Prentis and Sons', 'Orme Brothers'],
+    ...['Stott Brothers', 'Wragg and Sons', 'Dunnett and Sons', 'Ferrand Brothers', 'Kitching Brothers'],
+    ...['Loxley and Sons', 'Garrod and Sons', 'Thurlow Brothers', 'Ashdown Brothers', 'Maddern and Sons'],
   ],
   TRIES = 3,
   PRINTING = 30, // pounds
@@ -238,7 +238,7 @@ function answered(w, q) {
     { plant } = setUp(w, way, place, size),
     // They know their trade. What they would have to clear to come is less for some than for others
     y = promise(worldLater(w), ways(w), way, place, undefined, size),
-    least = (0.07 + 0.08 * u('wants') - y) * plant * 2.5;
+    least = (0.12 + 0.14 * u('wants') - y) * plant * 2.5;
   if (least > 0.2 * plant) return null;
   const c = {
       ...{ id, t: w.t, until: w.t + LASTS, way, place, plot, hands: n, size, plant: Math.round(plant), tries: 0 },
@@ -300,12 +300,13 @@ export function come(w) {
 }
 
 // ---- What the head makes of it
-export function invite(x, { o, j }) {
+export function invite(x, { o, j }, beyond = false) {
   const { me, w, N } = x,
     p = me.leans.public;
   if (o.what !== 'works' || me.setting('invite') === 'hand' || w.econ.asked || w.econ.callers) return false;
-  // Who believes in owners, and who would otherwise have to borrow for it and doesn't like to
-  if (!(p < -0.25 || (p < 0.2 && j.loan && me.leans.daring < 0.3))) return false;
+  // beyond: we can't pay for it ourselves. Else only who believes in owners, and who would otherwise have to borrow for
+  // it and doesn't like to
+  if (!(p < -0.25 || (p < 0.3 && beyond) || (p < 0.2 && j.loan && me.leans.daring < 0.3))) return false;
   const ref = o.lay
       ? {
           steps: [
@@ -336,7 +337,7 @@ export function invite(x, { o, j }) {
         ? x.put('invite', { way: o.way, place: o.place, plot: plot.id }, about_)
         : { ok: false };
   if (!r.ok) return false;
-  N.rest = w.t + 5;
+  N.rest = Math.max(N.rest ?? 0, w.t + 5);
   return true;
 }
 

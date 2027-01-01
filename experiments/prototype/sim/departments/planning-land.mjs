@@ -97,7 +97,7 @@ export function streets(x) {
   if (!a || w.econ.sites.some(s => s.kind === 'streets' && s.place === a.id)) return;
   const no = (N.noGround ??= {})[a.id];
   if ((no && w.t - no.t < 12 * no.n) || w.t - (N.surveyed ?? -9) < 4) return;
-  const homes = Math.round(clamp(a.short * 1.6, 8, 32) * (me.leans.daring > 0.4 ? 1.4 : 1)),
+  const homes = Math.round(clamp(a.short * 1.8, 14, 36) * (me.leans.daring > 0.4 ? 1.4 : 1)),
     key = 'streets:' + a.id;
   // From memory, what it comes to, before the surveyor is sent for
   if (me.ours(key) || !me.sound({ key, cost: 22 * homes, after: 8, worth: homes * HOME }).ok) return;
