@@ -1,9 +1,11 @@
 // Is a building of the record ever out of the picture? The journey on which they once vanished, with the real view/
 // code but no browser and no graphics card (dry.mjs), so it needn't wait for one. Life is on, and somebody builds, buys
 // and pulls down every month, for that is what fills the queue:
-//   node view/test-absent.mjs [runs=10] [seed=1] [fail=0] [cap=1536] [at=3] [say]
+//   node view/test-absent.mjs [runs=10] [seed=1] [fail=0] [cap=1536] [look=0.05] [at=3] [say]
+// By a clock of its own (dry.mjs), not the machine's: a busy one plays the same journey, only later.
 // Each seed has its own luck: how slow the workers and the card are, how long between frames, when months fly and when
 // they stop. fail: how many of a hundred models the workers fail to make. at: how many journeys at a time.
+// look: how strong a machine is played; 0.2 is a quarter of the usual one (dry.mjs).
 // Counted while the camera rests: a building that ought to be in the picture may be out of it for two seconds and no
 // longer. test-standing.mjs plays the same in Chrome.
 import { spawn } from 'node:child_process';
@@ -16,6 +18,7 @@ const arg = (k, or) => {
   FIRST = arg('seed', 1),
   FAIL = arg('fail', 0),
   CAP = arg('cap', 1536),
+  LOOK = arg('look', 0.05),
   SAY = process.argv.includes('say'),
   MOST = 2000;
 
@@ -23,19 +26,32 @@ if (!process.argv.includes('one')) {
   // a process for each, or they'd share one thread's time
   let bad = 0,
     next = FIRST;
+  const out = new Set(); // stopped together with whoever stops this one
+  process.on('exit', () => out.forEach(p => p.kill()));
+  for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => process.exit(1));
   const run = () =>
     new Promise(yes => {
       const seed = next++,
         p = spawn(
           process.execPath,
-          [import.meta.filename, 'one', `seed=${seed}`, `fail=${FAIL}`, `cap=${CAP}`, ...(SAY ? ['say'] : [])],
+          [
+            import.meta.filename,
+            'one',
+            `seed=${seed}`,
+            `fail=${FAIL}`,
+            `cap=${CAP}`,
+            `look=${LOOK}`,
+            ...(SAY ? ['say'] : []),
+          ],
           { stdio: ['ignore', 'pipe', 'inherit'] },
         );
       let t = '';
+      out.add(p);
       p.stdout.on('data', d => {
         t += d;
       });
       p.on('exit', code => {
+        out.delete(p);
         if (code) bad++;
         process.stdout.write(t);
         yes();
@@ -59,7 +75,7 @@ const rnd = (a = 0, b = 1) => {
   slow = Math.round(rnd(0, 400)),
   late = rnd(0, 0.8),
   monthMs = 1300;
-const D = await dry({ beat, slow, late, cap: CAP, rnd, fail: FAIL / 100 }),
+const D = await dry({ beat, slow, late, cap: CAP, look: LOOK, rnd, fail: FAIL / 100 }),
   { view, world, sim, faults, mark } = D,
   t0 = performance.now(),
   nap = ms => new Promise(yes => setTimeout(yes, ms)),
