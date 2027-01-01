@@ -27,10 +27,11 @@ for (const [name, version] of Object.entries(WANT)) {
     }
   };
   if (have() === version) continue;
-  console.log(`Fetching ${name} ${version} into tools/node_modules`);
+  // Whoever reads what comes of it wants nothing of npm's among it
+  console.error(`Fetching ${name} ${version} into tools/node_modules. Once, and it takes a minute`);
   spawnSync('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund', '--fetch-retries', '8'], {
     cwd: HERE,
-    stdio: 'inherit',
+    stdio: ['ignore', 2, 2],
     shell: process.platform === 'win32',
   });
   if (have() !== version) throw Error(`${name} ${version} is not there. In ${HERE}: npm ci`);

@@ -25,7 +25,9 @@ export function events(w, game, G, some = false) {
     out = [],
     wrote = new Set();
   for (const [id, e] of Object.entries(G.events)) {
-    const once = `${id}|once`;
+    const once = `${id}|once`,
+      last = `${id}|told`; // the month, for game.told()
+    if (was[last]) now[last] = was[last];
     if (was[once]) {
       now[once] = was[once];
       continue;
@@ -42,6 +44,7 @@ export function events(w, game, G, some = false) {
       if (p < 1 && throwOf(w.seed, 'event', key, w.t) >= p) continue;
       if (e.when) now[key][1] = 1;
       if (e.once) now[once] = [w.t, 1];
+      now[last] = [w.t, 1];
       for (const deed of e.does || []) bend(G, w, id, deed, e.parents);
       // Nobody writes twice in a month. What falls due with it is told by the one letter
       if (e.from && wrote.has(e.from)) continue;

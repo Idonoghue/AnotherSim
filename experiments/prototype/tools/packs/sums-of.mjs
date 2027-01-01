@@ -1,5 +1,7 @@
 import { at, corners } from '../../core/time.mjs';
 // What the numbers of a mod's goods, trades and uses of land come to, for tools/mod.mjs: [[tag, text], ...]
+export const tonnes = x =>
+  x >= 10 ? `${Math.round(x)} tonnes` : x >= 1 ? `${+x.toPrecision(2)} tonnes` : `${Math.round(x * 1000)} kilos`;
 const p = x => `£${x.toFixed(2)}`;
 const pc = x => `${Math.round(x * 100)}%`;
 // year: of the prices, unless an entry comes later. Then the year in which it is usual counts
@@ -36,10 +38,7 @@ export function sums(G, mine, { year = 1904, wage: WAGE = 5.4, people: PEOPLE = 
     const [hands, work] = [at(t.hands, when(t)), at(t.work, when(t))];
     const text = `${short(id)}${when(t) === year ? '' : `, in the year ${when(t)}`}: a tonne of ${short(t.makes)} fetches ${p(q.value)} and takes ${p(q.goods)} of goods and ${p(q.pay)} of wages. ${pc(q.share)} is left for coal bills, repairs, rates and the owner; trades of today are left with ${pc(low)} to ${pc(high)}`;
     out.push([q.share <= 0 ? 'no' : q.share < low || q.share > high ? 'see' : 'ok', text]);
-    out.push([
-      'plain',
-      `a works of the usual size, ${hands.toFixed(0)} hands, makes ${(hands / work).toFixed(0)} tonnes a month`,
-    ]);
+    out.push(['plain', `a works of the usual size, ${hands.toFixed(0)} hands, makes ${tonnes(hands / work)} a month`]);
   }
   for (const id of mine.goods) {
     const e = G.goods[id];
@@ -61,7 +60,20 @@ export function sums(G, mine, { year = 1904, wage: WAGE = 5.4, people: PEOPLE = 
       ),
     );
     const month = (at(e.bought ?? 0, when(e)) * PEOPLE) / 12 + roads;
-    const text = `${short(id)}: ${by.length ? `made by ${by.slice(0, 4).join(', ')}` : 'only from Outside'}; ${[into.length && `used by ${into.slice(0, 4).join(', ')}`, (e.bought || roads) && `about ${month < 10 ? month.toFixed(1) : month.toFixed(0)} tonnes a month are wanted here`].filter(Boolean).join(', and ') || 'nobody wants it'}`;
+    const text = `${short(id)}: ${by.length ? `made by ${by.slice(0, 4).join(', ')}` : 'only from Outside'}; ${
+      [
+        into.length && `used by ${into.slice(0, 4).join(', ')}`,
+        (e.bought || roads) &&
+          `about ${tonnes(month)} a month are wanted here${
+            // A curve: the last year it names as well
+            typeof e.bought === 'object'
+              ? ` in ${when(e)}, and ${tonnes((Object.values(e.bought).at(-1) * PEOPLE) / 12)} by ${Object.keys(e.bought).at(-1)}`
+              : ''
+          }`,
+      ]
+        .filter(Boolean)
+        .join(', and ') || 'nobody wants it'
+    }`;
     out.push([
       into.length || e.bought ? 'ok' : 'no',
       into.length || e.bought ? text : `${text}. Give it "bought", tonnes a head a year, or a trade that uses it`,
@@ -69,7 +81,7 @@ export function sums(G, mine, { year = 1904, wage: WAGE = 5.4, people: PEOPLE = 
     if (e.travels !== 'light' && by.length && !into.some(k => !k.startsWith('roads')) && month < 1)
       out.push([
         'see',
-        `${short(id)} is too heavy or perishable to send far, and people here want only ${month.toFixed(1)} tonnes a month`,
+        `${short(id)} is too heavy or perishable to send far, and people here want only ${tonnes(month)} a month. Right for somebody small, if "size" is as small`,
       ]);
   }
   // A surface: what a kilometre takes, beside the hard road of today (sim/acts.mjs), whose stone costs £170

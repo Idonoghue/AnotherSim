@@ -231,6 +231,23 @@ A works gets the kit of its trade, and only its style is chosen.`,
       );
     },
   ],
+  scenarios: [
+    'the beginnings there are: where, in which year, with what money. Mods bring more',
+    G =>
+      table(
+        Object.entries(G.scenarios).map(([id, s]) => [
+          id,
+          s.name,
+          s.region,
+          s.starts.join(', '),
+          `£${s.wage} a month`,
+          `${s.bank} per cent`,
+          `£${s.us.cash} and £${s.us.debt} of debt`,
+          Object.keys(s.owners || {}).length,
+        ]),
+        ['scenario', 'name', 'region', 'year, month', 'wage', 'interest', 'we begin with', 'owners'],
+      ),
+  ],
   places: [
     'the towns of 1904 and the roads between them',
     G => {

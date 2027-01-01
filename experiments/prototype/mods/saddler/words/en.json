@@ -1,0 +1,25 @@
+{
+  "say": {
+    "first-motors": "A motor has been bought in {place:name}, the first in the district",
+    "harness-at-a-loss": "There are {motors:few} motors at {place:name} now, and I have to sell harness for less than it costs me.",
+    "shop-shut-motors": "I have shut the saddlery. There is not the work for a saddler now that people buy motors.",
+    "shop-shut": "I have shut the saddlery."
+  },
+  "names": { "trades/saddlery": "Saddlery", "kits/saddlery": "Saddler's shop" },
+  "voices": {
+    "birkett": {
+      "by": "Jos. Birkett, Saddler",
+      "open": "Gentlemen,",
+      "close": "Yours respectfully,",
+      "first": {
+        "road": "Is anything to be done to {old} this year? Farmers bring their collars in to me by it.",
+        "short": "I want to borrow {amount} to buy leather with. The terms are on the other sheet.",
+        "fall": "I enclose terms for keeping my men on at the saddlery."
+      },
+      "road": ["I can give {amount} to {old} {ends} if it is made up."],
+      "short": ["I have {cash} left and the tanner wants paying. I should be glad of {amount}."],
+      "fall": ["Harness is down to {price} a ton and I am losing by it. I do not want to turn anybody off."],
+      "end": ["Please let me know by {reply}."]
+    }
+  }
+}

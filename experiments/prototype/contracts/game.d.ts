@@ -17,7 +17,7 @@
 import type { Good, LandUse, Owner, Trade } from './goods';
 import type { Card } from './kit';
 import type { Building, Id, Loan, Plot } from './world';
-import type { Deed, Strand } from './time';
+import type { Deed, Strand, Surface } from './time';
 import type { Facts, Format } from './words';
 
 /** What everybody may ask. It is about the world as it is now, and nothing in it changes anything. */
@@ -43,12 +43,16 @@ export interface Ask {
   get(kind: 'trades', id: Id): Trade;
   get(kind: 'kits', id: Id): Card;
   get(kind: 'owners', id: Id): Owner;
+  get(kind: 'surfaces', id: Id): Surface;
   /** The state of the art, as a year: art('streets') may be 1912.4 in 1930, or 5 on the timeline salvage. */
   art(strand: Strand): number;
   /** The timeline the game is on: 'history', if nothing has turned it. */
   readonly timeline: Id;
   /** All strands there are. */
   readonly strands: Strand[];
+  /** The month (world.t) in which an event was last told, or null if it never was. By its full name, in your own mod
+   *  too: told('no-railway:closed'). */
+  told(event: Id): number | null;
   /** Can this good be had today, from Outside or from somebody here? */
   has(good: Id): boolean;
   /** What a job is done with today: choose('road', road.id). By the years, the line and what can be had, and by the
@@ -66,7 +70,9 @@ export interface Game extends Ask {
   /** Accounts: a party's id, 'firm:<id>', 'home:<place>', 'shops:<place>', 'carters:<place>', 'pool' (the savings
    *  bank), 'outside'. */
   cash(account: Id): number;
-  /** Moves money and says how much. Nobody but Outside can pay more than they have, so look at what comes back. */
+  /** Moves money and says how much. Nobody but Outside can pay more than they have, so look at what comes back.
+   *  A step that pays writes to 'parties', 'firms', 'econ.at', 'econ.pool' and 'econ.flows', by whose money it is. Name
+   *  them all in `writes`. */
   pay(from: Id, to: Id, amount: number, what: string): number;
   /** What the savings bank could lend today. */
   readonly savings: number;
