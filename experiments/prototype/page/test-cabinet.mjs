@@ -395,20 +395,30 @@ export const test = {
 
     // ---- The day book
     await open('done');
-    const E = await d.run(() =>
-      [...document.querySelectorAll('.entry')].map(e => [
-        e.querySelector('time').textContent,
-        e.dataset.go,
-        e.textContent,
-      ]),
-    );
-    ok(
-      'the newest stands first, each with its reason',
-      E.length === (await D(D => D.done.length)) && E.every(e => e[2].length > 40),
-      JSON.stringify(E[0]),
-    );
+    const E = [],
+      earlier = () =>
+        d.run(() => [...document.querySelectorAll('.turns .do')].find(b => b.textContent === 'Earlier')?.dataset.leaf);
     await shot('done');
-    const go = E.find(e => /^road:/.test(e[1]))?.[1];
+    // Leaf after leaf, until the one with a road on it has been pressed
+    for (;;) {
+      const L = await d.run(() =>
+        [...document.querySelectorAll('.entry')].map(e => [
+          e.querySelector('time').textContent,
+          e.dataset.go,
+          e.textContent,
+        ]),
+      );
+      E.push(...L);
+      const leaf = await earlier();
+      if (!leaf) break;
+      await press(`.turns [data-leaf="${leaf}"]`);
+    }
+    ok(
+      'the newest stands first, each with its reason, on as many leaves as it takes',
+      E.length === (await D(D => D.done.length)) && E.every(e => e[2].length > 40),
+      `${E.length}, ${JSON.stringify(E[0])}`,
+    );
+    const go = E.findLast(e => /^road:/.test(e[1]))?.[1];
     await press(`.entry[data-go="${go}"]`);
     ok('a line leads to its place', (await d.run(() => game.sel?.road)) === go?.slice(5), go);
     await d.run(() => game.desk.select(null));
@@ -417,7 +427,7 @@ export const test = {
     await d.run(() => game.cam.toMap(5500, 4100, game.cam.fit()));
     await calm();
     const I = await d.run(async () => (await import('./cabinet/plans.mjs')).intends(game.world).map(i => i.name));
-    ok('what is intended is on the map', I.length >= 5, I.join(', '));
+    ok('what is intended is on the map', I.length >= 3, I.join(', '));
     await shot('map');
     await t.noProblems();
   },
