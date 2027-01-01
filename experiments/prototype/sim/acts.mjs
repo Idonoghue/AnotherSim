@@ -20,7 +20,7 @@ import {
   free,
   copyDebts,
 } from './money.mjs';
-import { acre, isLand, isWorks, lies, recipe, travels } from './goods.mjs';
+import { acre, isLand, isWorks, known, lies, recipe, travels } from './goods.mjs';
 import {
   HOUSE,
   KIT,
@@ -191,7 +191,7 @@ const plans = {
       );
     }
     if (isLand(way)) return no('Farming needs fields, not a building plot');
-    if (!isWorks(way) && !lies(way)) return no(`Nobody here knows how to run ${A(way)}`);
+    if (!(isWorks(way) || lies(way)) || !known(w, way)) return no(`Nobody here knows how to run ${A(way)}`);
     if (lies(way) && !E.under[p.place]?.includes(way)) return no(`Nobody has found ${lies(way)} under ${at(w, p)}`);
     const r = recipe(w, way),
       s = suited(w, way, p.place),

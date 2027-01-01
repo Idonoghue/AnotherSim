@@ -210,33 +210,21 @@ const took = (performance.now() - t0) / 1000;
 
 const { read } = await import('./read.mjs');
 const { load } = await import('../../core/packs.mjs');
-const { inYear, at: on } = await import('../../core/time.mjs');
-const { start, month: next, OLD } = await import('../../sim/index.mjs');
+const { start, month: next, recipe, OLD } = await import('../../sim/index.mjs');
 const { use } = await import('../../core/game.mjs');
 const { allMoney } = await import('../../sim/money.mjs');
 const base = await read(path.join(PROTO, 'packs', 'base-1904'), { trusted: true });
 base.scripts['regions/marrable'].roads = []; // in this process there is no Marrable for them to lead to
 const G = load([base, await read(dir)], { scenario: `${pack.id}:${name}` });
 if (!G.packs.some(p => p.id === pack.id)) throw Error(G.told.map(q => q.text).join('\n'));
-// The registries as this scenario has them: what there is in its year, and the numbers of that year
-const day = (T, fields) =>
-  Object.fromEntries(
-    Object.entries(inYear(T, year)).map(([id, e]) => [
-      id,
-      { ...e, ...Object.fromEntries(fields.filter(k => e[k] != null).map(k => [k, on(e[k], year)])) },
-    ]),
-  );
-use({
-  ...G,
-  goods: day(G.goods, ['price', 'bought']),
-  trades: day(G.trades, ['work', 'hands', 'plant']),
-  land: day(G.land, ['tonnes', 'work']),
-});
+// The rules play with these packs, and with the numbers of the years that this game runs through
+use(G);
+raw.starts = [year, month];
 for (const k in OLD) delete OLD[k];
 for (const f of Object.values(raw.firms)) {
   const { trade, size } = G.scenarios[`${pack.id}:${name}`].owners[f.id].works;
-  const t = G.trades[trade]; // it goes on, even if nobody would begin one now
-  Object.assign(f, { way: trade, size: size ?? on(t.hands, year) / on(t.work, year) });
+  const { usual, work } = recipe(raw, trade); // it goes on, even if nobody would begin one now
+  Object.assign(f, { way: trade, size: size ?? usual / work });
 }
 const w = start(JSON.parse(J(raw)));
 const first = Rec.totals(w).people;

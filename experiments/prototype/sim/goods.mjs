@@ -7,8 +7,10 @@
 //                        work: months of work a tonne, plant: pounds of buildings and machines for each tonne a month,
 //                        usual: hands, ... }
 //   acre(w, use)         what a hectare gives in a year: { tonnes, work }
+//   known(w, way)        could somebody begin with it today
 //   travels(good)  isWorks(way)  isLand(way)  lies(way)   and lists of them: allGoods() allWorks() basket() ...
 import { G } from '../core/game.mjs';
+import { at, can, needs, stands, throwOf, yearOn } from '../core/time.mjs';
 
 export const PAY = 5.4; // a month's pay in 1904, in which the works Outside reckon
 const sum = L => L.reduce((a, b) => a + b, 0);
@@ -22,60 +24,122 @@ export const allGoods = () => Object.keys(G.goods);
 export const allWorks = () => Object.keys(G.trades).filter(isWorks);
 export const allDiggings = () => Object.keys(G.trades).filter(lies);
 
-// ---- The numbers. Worked out once, and again only when other packs are loaded
+// ---- The numbers of today. Any of them may be a curve that goes with the years (Curve in contracts/time.d.ts): goods
+// by
+// the state of the art of `goods`, trades by that of `works`. Where nothing moves they are worked out once for all
+// worlds
+// and months, which is the case in the base game; else once a month for what moves, and only when somebody asks
+const FIELDS = { goods: ['price', 'bought'], trades: ['work', 'hands', 'plant'], land: ['tonnes', 'work'] },
+  STRAND = { goods: 'goods', trades: 'works', land: 'goods' };
+const curved = (kind, e) => FIELDS[kind].some(k => typeof e[k] === 'object');
+const blank = () => ({ goods: {}, trades: {}, land: {}, ways: {}, sold: {} });
 let kept = { of: [] };
-function numbers() {
+function registry() {
   const of = [G.goods, G.trades, G.land];
-  if (of.some((T, i) => T !== kept.of[i])) {
-    const sold = allGoods().filter(g => G.goods[g].bought && g !== 'bread');
-    kept = {
-      of,
-      ways: {},
-      basket: sold.filter(g => travels(g) !== 'local'),
-      nearby: sold.filter(g => travels(g) === 'local'),
-    };
-  }
-  return kept;
+  if (of.every((T, i) => T === kept.of[i])) return kept;
+  const sold = allGoods().filter(g => G.goods[g].bought && g !== 'bread'),
+    rises = g => curved('goods', G.goods[g]),
+    // a trade moves with what it makes as well, for its buildings and machines are reckoned by that
+    moves = Object.keys({ ...G.trades, ...G.land }).filter(way => {
+      const t = G.trades[way];
+      return t
+        ? curved('trades', t) || [t.makes, ...Object.keys(t.also ?? {})].some(rises)
+        : curved('land', G.land[way]);
+    });
+  return (kept = {
+    of,
+    moves: new Set(moves),
+    basket: sold.filter(g => travels(g) !== 'local'),
+    nearby: sold.filter(g => travels(g) === 'local'),
+    still: blank(),
+  });
 }
-export const listed = (w, good) => G.goods[good].price;
-export const bought = (w, good) => G.goods[good].bought ?? 0;
+const months = new WeakMap(); // only a memory: what has been asked of a world this month
+function today(w) {
+  const K = registry();
+  let m = months.get(w);
+  if (m?.K !== K || m.t !== w.t || m.path !== w.time?.path.length)
+    months.set(w, (m = { K, t: w.t, path: w.time?.path.length, years: {}, ...blank() }));
+  return m;
+}
+function value(w, kind, id, field) {
+  const e = G[kind][id],
+    x = e[field];
+  if (typeof x !== 'object') return x;
+  const m = today(w),
+    line = e.timeline ?? '',
+    key = `${id}|${field}`;
+  return (m[kind][key] ??= at(x, (m.years[kind + line] ??= yearOn(G, w, STRAND[kind], e.timeline) ?? -Infinity)));
+}
+export const listed = (w, good) => value(w, 'goods', good, 'price');
+// People take to a thing slowly and leave it slowly: as much of it as its window says by now
+export function bought(w, good) {
+  const e = G.goods[good],
+    q = value(w, 'goods', good, 'bought') ?? 0;
+  if (!q || (!e.years && !e.timeline)) return q;
+  const m = today(w);
+  return q * (m.sold[good] ??= stands(G, w, 'goods', e)?.w ?? 0);
+}
 // How far its price follows the times Outside
 export const swings = good => G.goods[good].swings ?? 0.5;
-export const acre = (w, use) => G.land[use];
+export const acre = (w, use) =>
+  registry().moves.has(use)
+    ? { tonnes: value(w, 'land', use, 'tonnes'), work: value(w, 'land', use, 'work') }
+    : G.land[use];
 export function recipe(w, way) {
-  const N = numbers();
-  return (N.ways[way] ??= reckon(w, way));
+  const K = registry(),
+    { ways } = K.moves.has(way) ? today(w) : K.still;
+  return (ways[way] ??= reckon(w, way));
 }
 function reckon(w, way) {
   const t = G.trades[way],
     l = G.land[way];
-  if (l)
+  if (l) {
+    const { tonnes, work } = acre(w, way);
     return {
       kind: 'farm',
       out: l.gives,
       use: {},
-      also: {},
-      work: l.work / l.tonnes,
-      plant: (12 / l.tonnes) * 6, // stock and tackle only, 6 a hectare
-      hectares: 12 / l.tonnes,
+      // What grows on fields of its own, an orchard's fruit, is sold by the same farms
+      also: Object.fromEntries(
+        Object.values(G.land)
+          .filter(x => x.field && x.gives !== l.gives)
+          .map(x => [x.gives, 0]),
+      ),
+      work: work / tonnes,
+      plant: (12 / tonnes) * 6, // stock and tackle only, 6 a hectare
+      hectares: 12 / tonnes,
     };
+  }
   if (!t) throw Error(`nobody knows how to run a ${way}`);
   const also = t.also ?? {},
-    value = listed(w, t.makes) + sum(Object.entries(also).map(([g, q]) => q * listed(w, g)));
+    fetches = listed(w, t.makes) + sum(Object.entries(also).map(([g, q]) => q * listed(w, g)));
   return {
     kind: t.digs ? 'dig' : 'works',
     out: t.makes,
     use: t.uses ?? {},
     also,
-    work: t.work,
-    plant: t.plant ?? 12 * 0.8 * value, // about ten months' sales, from memory of the 1900 census
-    usual: t.hands,
-    value,
-    ...(t.digs ? { needs: t.digs } : {}),
+    work: value(w, 'trades', way, 'work'),
+    plant: value(w, 'trades', way, 'plant') ?? 12 * 0.8 * fetches, // about ten months' sales, from memory of the census
+    usual: value(w, 'trades', way, 'hands'),
+    value: fetches,
   };
+}
+
+// ---- Who can begin what. A trade has its years like anything else, and what it needs has to be to hand
+export function known(w, way) {
+  const t = G.trades[way];
+  if (!t.years && !t.timeline && !t.needs) return true;
+  return stands(G, w, 'works', t)?.w > 0 && needs(t).every(g => can(G, w, g));
+}
+// Is it on offer to somebody who looks for what pays? What is new or going out only now and then
+export function offered(w, way, who) {
+  const t = G.trades[way];
+  if (!t.years && !t.timeline && !t.needs) return true;
+  return known(w, way) && throwOf(w.seed, 'which', way, who, Math.floor(w.t / 12)) < stands(G, w, 'works', t).w;
 }
 
 // ---- What people buy in shops. Bread is for itself: a shop bakes what nobody else does
 // Anywhere, and what can't be sent only where somebody makes it
-export const basket = () => numbers().basket;
-export const nearby = () => numbers().nearby;
+export const basket = () => registry().basket;
+export const nearby = () => registry().nearby;

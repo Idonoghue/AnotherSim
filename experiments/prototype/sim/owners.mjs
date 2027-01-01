@@ -9,7 +9,7 @@
 // Money moves through pay(). Building is a site like any other: paid month by month, with real hands and real bricks.
 import * as R from '../record.mjs';
 import { clamp, sum, r2, unit, account, pay, news, nameOf, draw, free, lend, repayLoan } from './money.mjs';
-import { acre, allWorks, isLand, listed, recipe, travels } from './goods.mjs';
+import { acre, allWorks, isLand, listed, offered, recipe, travels } from './goods.mjs';
 import { farms, farmName, changes, dry, poorest, turn } from './farms.mjs';
 import {
   bare,
@@ -878,7 +878,7 @@ function trade(x) {
   let best = null;
   for (const way of allWorks()) {
     const r = recipe(w, way);
-    if (been.has(r.out) || (r.usual || 99) > 60) continue;
+    if (been.has(r.out) || (r.usual || 99) > 60 || !offered(w, way, id)) continue;
     for (const p of new Set([x.place, E.main])) {
       if (Object.keys(r.use).some(g => travels(g) === 'local')) continue;
       const y = promise(w, x.D, way, p);
@@ -1238,6 +1238,7 @@ function shutWorks(w, C, D) {
           way === f.way ||
           been.has(r.out) ||
           KIT(way) !== b.kit ||
+          !offered(w, way, f.id) ||
           Object.keys(r.use).some(g => travels(g) === 'local')
         )
           continue;

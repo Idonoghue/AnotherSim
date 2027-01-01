@@ -94,7 +94,7 @@ export function play(
   const w = copy(raw);
   w.seed = dice; // the region stays, only chance is another
   if (year !== 1904) w.starts = [year, 3];
-  const undo = mods.length ? pour(G, mods, { year }) : () => {};
+  const undo = mods.length ? pour(G, mods) : () => {};
   const mine = id => mods.includes(id.split(':')[0]) && id.includes(':');
   const settled = {};
   const told = [];

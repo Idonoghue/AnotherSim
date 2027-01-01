@@ -491,7 +491,7 @@ export class Desk {
       const under = w.econ.under?.[here] || [];
       return (
         o +
-        [...sim.allDiggings().filter(k => under.includes(k)), ...sim.allWorks()]
+        [...sim.allDiggings().filter(k => under.includes(k)), ...sim.allWorks().filter(k => sim.known(w, k))]
           .map(k => {
             const r = sim.recipe(this.w, k);
             return `<button class="pick ${this.way === k ? 'on' : ''}" data-way="${esc(k)}"><span>${count(r.usual, 'hand')}</span>${esc(sim.lies(k) ? goodName(k) + ' pit' : Cap(k))}<small>${esc(goodName(r.out))}${Object.keys(r.use).length ? ' from ' + esc(Object.keys(r.use).map(low).join(', ')) : ''}</small></button>`;

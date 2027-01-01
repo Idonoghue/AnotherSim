@@ -492,7 +492,7 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
     const kit = pack({ kits: { shed: { size: [12, 12] } } });
     kit.scripts['drawings/shed'] = (s, r, W, D, st) => (st.year > 1920 ? 5 : 4);
     const K = load([base, kit]),
-      undo = pour(K, ['bad'], { all: true }),
+      undo = pour(K, ['bad']),
       t = tryKit(K, 'bad:shed');
     undo();
     ok(

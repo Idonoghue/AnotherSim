@@ -1,7 +1,7 @@
 // The goods web, worked out from the region as it stands. flows(world, where?) reads world.econ, world.firms and the
 // goods list, and keeps nothing.
 import { G } from '../core/game.mjs';
-import { acre, allGoods, allWorks, isLand, lies, travels } from '../sim/goods.mjs';
+import { acre, allGoods, allWorks, isLand, known, lies, travels } from '../sim/goods.mjs';
 import { buyer, wayOf, worthAt, name, low, cap, many, hands, unit, units } from './goods.mjs';
 import { amount, perAcre, quantity } from '../page/units.mjs';
 import { sterling } from '../page/words.mjs';
@@ -27,9 +27,9 @@ import {
 
 // Who makes what, and out of what: { of: { good: [{ way, use, by }] }, edges: [[what goes in, what it becomes]] }. Once
 // for all, until other trades are loaded
-let known = {};
+let charted = {};
 function chart() {
-  if (known.from === G.trades) return known;
+  if (charted.from === G.trades) return charted;
   const of = {},
     edges = [];
   for (const way of allWorks()) {
@@ -42,7 +42,7 @@ function chart() {
       if (m.by && of[g].some(x => !x.by)) continue;
       for (const u of Object.keys(m.use)) if (!edges.some(e => e[0] === u && e[1] === g)) edges.push([u, g]);
     }
-  return (known = { from: G.trades, of, edges });
+  return (charted = { from: G.trades, of, edges });
 }
 export const makersOf = g => chart().of[g] ?? [];
 export const edges = () => chart().edges;
@@ -95,7 +95,8 @@ function idea(w, g, where, d, haul) {
   // the best way and place to make g, and in plain words why or why not
   const places = where ? [where] : Object.keys(w.places),
     plain = (why, o) => ({ tag: '', good: g, why, ...o });
-  if (foreign(g))
+  const own = makersOf(g).filter(m => !m.by && known(w, m.way));
+  if (foreign(g) || (!own.length && makersOf(g).some(m => !m.by)))
     return plain(
       `${name(g)} never ${many(g) ? 'come' : 'comes'} from here. ${many(g) ? 'They all come' : 'It all comes'} from Outside.`,
     );
@@ -120,7 +121,6 @@ function idea(w, g, where, d, haul) {
     );
   }
   if (lies(g)) return plain(`It is dug, and only where there is ${lies(g)}.`);
-  const own = makersOf(g).filter(m => !m.by);
   if (!own.length)
     return plain(`It is left over from making ${low(makersOf(g)[0].by)}, so it is only worth making if that is.`);
   const all = own.flatMap(m => places.map(p => edge(w, m.way, p, where, haul))),

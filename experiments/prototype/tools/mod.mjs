@@ -132,7 +132,7 @@ async function draw(dir, what, file) {
       `${to}\nFrom left to right: ${row.join(', ')}. Each with its footways and kerbs, and new: ruts, puddles and grass are added in the game.`,
     );
   }
-  const undo = pour(G, [p.manifest.id], { all: true });
+  const undo = pour(G, [p.manifest.id]);
   const { measure, styles } = await picture(G, id, to);
   undo();
   console.log(

@@ -41,7 +41,7 @@ export function forAgents({ head, ok, base, MODS, w }) {
     );
     const G = load([base, pack({ kits })]),
       off = G.told.filter(q => q.kind !== 'note').map(q => q.text),
-      undo = pour(G, ['new'], { all: true });
+      undo = pour(G, ['new']);
     for (const k of Object.keys(kits))
       for (const s of ['a name', 'another'])
         try {
@@ -78,7 +78,7 @@ export function forAgents({ head, ok, base, MODS, w }) {
           },
         }),
       ]),
-      back = pour(C, ['cider', 'new'], { all: true }),
+      back = pour(C, ['cider', 'new']),
       q = tryKit(C, 'new:barrels');
     back();
     ok("another mod's drawing with other numbers", !q.wrong.length && /dark/.test(q.says), q.wrong[0] ?? q.says);

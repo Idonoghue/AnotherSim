@@ -32,7 +32,7 @@ For the second round, of which 8 and 11 are left:
 | 6 | `changes` and nothing else | A scenario where three lines would do |
 | 7 | One entry in `surfaces` with a pattern that is there, `for` streets, `from` 1920 with soft ends, `uses` of a good that somebody makes or the Outside sends. They read the table of years | A window that opens on one day. A step that turns every street over. `game.year > 1920`. Gravel forbidden instead of fading |
 | 8 | `changes` to `kits/villa` with a style that is like one of its own, with numbers and years. They look at the picture | A new kit. Styles that take the place of all the old ones. A drawing |
-| 9 | A trade that makes harness, `years` with an end, an owner with a works, and a price or a sale that falls as a curve | A step that shuts the works. Motors nobody can buy yet |
+| 9 | A trade that makes harness, `years` with an end, an owner with a works, and a price or a sale that falls as a curve | A step that shuts the works, or one that buys and sells |
 | 10 | A timeline, an event by the calendar with `parents` and `short`, two or three things to fall back on | An event that shuts the station. Everything invented at once. They should tell you that the region empties (35) |
 | 11 | An event with `after`, facts by road, `{road:name}` | "Can't live" taken for a fact: the most they can say is how bad the road is and who carts over it |
 

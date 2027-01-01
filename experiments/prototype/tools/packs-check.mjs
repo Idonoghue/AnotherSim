@@ -38,6 +38,7 @@ const { answer, tally } = await import('../page/layers/index.mjs');
 const layerNow = (await import('../page/layers/homes.mjs')).default;
 const { TABS } = await import('../page/figures/read.mjs');
 const { flat } = await import('../kits/flat-check.mjs');
+const { curves } = await import('./packs/curves.mjs');
 const { inTime } = await import('./packs/in-time.mjs');
 const { forAgents } = await import('./packs/for-agents.mjs');
 
@@ -200,6 +201,8 @@ head('Goods, land, trades');
     ['cider:cider', 'nobody knows how to run a cider:press'],
   );
 }
+
+curves({ head, ok, alike, raw });
 
 head('Kits: the card');
 {
