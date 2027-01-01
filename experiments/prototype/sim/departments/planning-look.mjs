@@ -11,7 +11,7 @@
 // is what it earns today. An able head knows the trades and looks past a good year, a poor one takes it for the rule:
 // that is how somebody comes to build a boot works when boots have just been dear.
 import { G, called } from '../../core/game.mjs';
-import { allGoods, bare, costOf, homesOn, houseCost, promise, toLet, trend, ways } from '../index.mjs';
+import { allGoods, bare, costOf, deals, homesOn, houseCost, promise, toLet, trend, ways } from '../index.mjs';
 import { bell, clamp, unit } from '../money.mjs';
 import { low, many } from '../../trade/goods.mjs';
 import { keyOf } from './index.mjs';
@@ -126,7 +126,7 @@ function put(x, act, args, about) {
 // The same region with the prices that will be usual in four years. Only for asking what a works would earn in it
 export function worldLater(w) {
   const E = w.econ,
-    world = Object.fromEntries(allGoods().map(g => [g, trend(w, g, w.t + AHEAD)])),
+    world = Object.fromEntries(allGoods().map(g => [g, trend(w, g, w.t + AHEAD) * deals(w, g)])),
     prices = {};
   for (const p in E.prices) {
     prices[p] = {};
@@ -134,10 +134,11 @@ export function worldLater(w) {
   }
   return { ...w, econ: { ...E, world, prices } };
 }
-export function pays(x, way, place, size = 0, work = undefined) {
+// more: as in promise(). That so much of a thing will bring its price down is what an able head thinks of besides
+export function pays(x, way, place, size = 0, work = undefined, more = size) {
   const a = clamp(x.me.able * 1.1),
-    now = promise(x.w, x.D, way, place, work, size);
-  return a * promise(x.later, x.D, way, place, work, size) + (1 - a) * now;
+    now = promise(x.w, x.D, way, place, work, size, 0);
+  return a * promise(x.later, x.D, way, place, work, size, more) + (1 - a) * now;
 }
 const who = x => x.me.head?.id ?? 'clerk';
 export const feel = (x, what, truth, much) =>

@@ -7,13 +7,14 @@
 // bold begins with the largest and borrows for it, somebody careful with what can be paid twice over, and somebody
 // patient waits for years until there is enough for the one thing they want. Whether the trade is the right one is a
 // question of ability.
-import { G } from '../../core/game.mjs';
+import { G, called } from '../../core/game.mjs';
 import { holds } from '../../core/room.mjs';
 import { drawnAs, priceOf, setUp } from '../acts.mjs';
 import { heads } from '../builders.mjs';
 import { allWorks, houseCost, isLand, known, localPoly, recipe, RV, sizeOf, suited, travels } from '../index.mjs';
 import { clamp, news, sum } from '../money.mjs';
 import { log } from '../../core/sums.mjs';
+import { many } from '../../trade/goods.mjs';
 import { wouldRaise } from './finance.mjs';
 import { invite } from './planning-firms.mjs';
 import { crowded, elsewhere, worthOfHomes } from './planning-land.mjs';
@@ -24,11 +25,19 @@ const ROWS = 6, // of houses in one project, beside a works
   PERSON = 0.11; // pounds a month that one more person here brings into our purse, in rates and dues
 
 // ---- What there might be
-// What somebody makes here already, or is being asked to come and make
+// What is being built here already, or somebody is being asked to come and make. What is made here today is no reason
+// against more of it: the hands know it. That so much of it is sent out already is in the price
 const taken = w =>
   new Set(
-    [...Object.values(w.firms), ...(w.econ.asked ?? []), ...(w.econ.callers ?? [])].map(f => recipe(w, f.way).out),
+    [
+      ...Object.values(w.firms).filter(f => !f.open),
+      ...(w.econ.asked ?? []),
+      ...(w.econ.callers ?? []),
+      // A works that has only just opened has shown nothing yet
+      ...Object.values(w.firms).filter(f => f.open && f.books.length < 30 && w.t > 30),
+    ].map(f => recipe(w, f.way).out),
   );
+const here = (w, way) => Object.values(w.firms).filter(f => f.open && f.way === way);
 // A trade nobody follows here, as this head sees it: what it clears in a year for a pound put into it, and how they
 // like it. The same view of a trade wherever it would stand
 function trades(x) {
@@ -45,7 +54,10 @@ function trades(x) {
         !Object.keys(r.use).some(g => travels(g) === 'local')
       );
     })
-    .map(way => ({ way, y: trust(x, way, E.main) * me.guess(`works:${way}:brings`, 1, { rosy: 1 }) }))
+    .map(way => {
+      const size = recipe(w, way).usual / recipe(w, way).work;
+      return { way, y: trust(x, way, E.main, size) * me.guess(`works:${way}:brings`, 1, { rosy: 1 }) };
+    })
     .filter(q => q.y > 0.03)
     .map(q => ({ ...q, v: q.y + 0.05 * (liking(x, q.way) - 0.5) }))
     .sort((a, b) => b.v - a.v || (a.way < b.way ? -1 : 1))
@@ -77,7 +89,8 @@ function homesFor(x, place, hands) {
       Math.round(0.7 * sum(near.map(a => Math.max(0, a.empty - 0.02 * a.homes)))),
   );
 }
-// Months until it is done, from the builders who could be there. The quote says it better, and takes longer over it
+// Months until it is done, from the builders who could be there. The quote says it better, and takes longer over it.
+// work: theirs alone. At a works half of it is done by others (builders.mjs)
 function building(x, place, work) {
   const H = heads(x.w),
     men = sum(Object.keys(H).map(p => (p === place ? H[p] : x.D[place][p].km <= WALK ? 0.5 * H[p] : 0)));
@@ -108,17 +121,30 @@ function worksIdea(x, way, place, plot, hands) {
     cost: S.cost + hc + (plot ? 0 : 320),
     brings:
       ((0.8 * Math.max(0, y) * filled + RV * E.rates) * S.plant) / 12 + homes * homeBrings(x, place) + people * PERSON,
-    after: building(x, place, S.work + sum(rows.map(r => sizeOf(r.kit, r.homes).work))) + (plot ? 0 : 9),
+    after: building(x, place, S.work / 2 + sum(rows.map(r => sizeOf(r.kit, r.homes).work))) + (plot ? 0 : 9),
     worth: jobs(x, place, hands * filled) + 0.2 * S.plant + (homes ? worthOfHomes(x, place, homes, hc) : 0),
     good: recipe(w, way).out,
   };
 }
-// The sizes somebody would try, the one they would like best first
-function sizes(x, usual) {
-  const d = x.me.leans.daring,
-    first = clamp(usual * (d < 0.2 && patient(x) ? 0.9 : 0.75 + 0.6 * d), 5, 170);
-  return [1, 0.72, 0.5, 0.34, 0.22].map(k => Math.round(first * k)).filter((n, i, L) => n >= 5 && L.indexOf(n) === i);
+// The sizes somebody would try, in hands, the one they would like best first. Somebody bold asks what could be had for
+// all that we have and can borrow, whatever is usual in the trade, and has no patience with a shed for ten hands
+const BOLD = 0.35;
+function sizes(x, way) {
+  const { w, me } = x,
+    d = me.leans.daring,
+    { usual } = recipe(w, way);
+  if (d <= BOLD) {
+    const first = clamp(usual * (d < 0.2 && patient(x) ? 0.9 : 0.75 + 0.6 * d), 5, 170);
+    return some(first, [1, 0.72, 0.5, 0.34, 0.22]);
+  }
+  const one = setUp(w, way, x.E.main, 1),
+    most = (x.means * (0.8 + 0.3 * d)) / (one.cost / one.s.work);
+  return some(clamp(Math.max(most, 0.4 * usual), 5, 400), [1, 0.8, 0.64, 0.5, 0.38]);
 }
+const some = (first, L) =>
+  L.map(k => Math.round(first * k)).filter((n, i, L) => n >= 5 && L.indexOf(n) === i);
+// What lenders would still give, as they say it when they are asked for a large sum
+const lent = x => (borrows(x) ? (x.me.quote('bond', { amount: 12000, months: 180 }).limits?.room ?? 0) : 0);
 const room = (x, p) => x.at[p].empty + x.at[p].idle,
   patient = x => liking(x, 'patience') > 0.5;
 
@@ -194,27 +220,31 @@ function score(x, o, { v }) {
     lean = o.what === 'homes' ? 0.7 * me.leans.care - 0.1 : o.what === 'buy' ? 0.9 * me.leans.public - 0.2 : 0;
   return (
     log((v.brings * Math.max(24, span - o.after) + o.worth * (1 + 0.6 * me.leans.care)) / Math.max(1, v.cost)) +
-    0.3 * d * log(Math.max(1, v.cost) / 4000) +
+    (d > BOLD ? 0.7 : 0.3) * d * log(Math.max(1, v.cost) / 4000) +
     (x.at[o.place].heed > 1 ? 0.6 : 0) +
     lean
   );
 }
 
 function look(x) {
+  // All that could be laid out today, if everything were staked on one thing
+  x.means = Math.max(3000, x.B.cash - x.B.left - x.least + lent(x));
   const { w, me, N } = x,
     sound = [],
     nearly = [],
     hold = (o, j) => (j.v.ok ? sound : nearly).push({ o, j, s: score(x, o, j) });
-  const builds = me.setting('build') !== 'hand';
+  const builds = me.setting('build') !== 'hand',
+    // What a bold one doesn't get up for: less than we take in ten months
+    trifle = me.leans.daring > BOLD ? 10 * x.B.income : 0;
   if (builds && !x.steady)
     for (const { way } of trades(x)) {
       const r = recipe(w, way);
       let first = null;
-      for (const hands of sizes(x, r.usual)) {
+      for (const hands of sizes(x, way)) {
         const at = grounds(x, G.trades[way][hands < 16 && G.trades[way].small ? 'small' : 'kit']),
           places = Object.keys(at);
         // No ground anywhere: the surveyor might find some, in one place
-        if (!places.length && hands >= 16 && me.setting('layOut') !== 'hand') {
+        if (!places.length && (hands >= 16 || !G.trades[way].small) && me.setting('layOut') !== 'hand') {
           const p = Object.keys(x.at)
             .filter(p => !locked(x, 'noWorks', p))
             .sort((a, b) => x.at[b].heed - x.at[a].heed || room(x, b) - room(x, a) || (a < b ? -1 : 1))[0];
@@ -222,7 +252,7 @@ function look(x) {
         }
         const L = places
           .map(p => worksIdea(x, way, p, at[p] ?? null, hands))
-          .filter(o => o.after < (patient(x) ? 60 : 44) + 14 * me.leans.daring)
+          .filter(o => o.after < (patient(x) ? 60 : 44) + 14 * me.leans.daring && o.cost > trifle)
           .map(o => ({ o, gain: o.brings * (168 - o.after) + o.worth - o.cost }))
           // The place we are to keep alive, if it is anything like as good
           .map(q => ({ ...q, gain: q.gain + (x.at[q.o.place].heed > 1 ? 0.7 * Math.abs(q.gain) + 500 : 0) }))
@@ -274,7 +304,15 @@ function whyOf(x, o, loan) {
             ` There is little to do in ${a.name} for anybody who is not wanted on the land.`,
             ' The young people go elsewhere for work of that kind.',
           ][Math.floor(3 * liking(x, 'folk' + o.key))];
-  return brought(x, o.good) + folk + lent;
+  const F = here(x.w, o.way).filter(f => f.books.length > 11),
+    does = F.length && sum(F.map(f => sum(f.books.slice(-12).map(b => b.profit)))) > 0.08 * sum(F.map(f => f.plant));
+  return (
+    (does
+      ? `${Cap(called(o.good))} ${many(o.good) ? 'are' : 'is'} made here already, and made to advantage. The hands know the trade.`
+      : brought(x, o.good)) +
+    folk +
+    lent
+  );
 }
 const hopes = (x, o, v) =>
   o.what === 'homes'
@@ -345,7 +383,8 @@ function intend(x, { o, j }, state) {
       ...(o.plot ? { plot: o.plot } : {}),
       ...(o.firm ? { firm: o.firm } : {}),
       ...(j.loan ? { loan: j.loan } : {}),
-      ready: w.t + Math.max(1, Math.round(2 / Math.max(1, me.strength))),
+      // A bold head has it on the table the next month
+      ready: w.t + (me.leans.daring > BOLD ? 1 : Math.max(1, Math.round(2 / Math.max(1, me.strength)))),
     };
   if (o.lay) {
     // The surveyor goes out once, now that they have made up their mind
@@ -389,7 +428,7 @@ function again(x, p) {
   };
 }
 const buyOf = (x, f) => {
-  const y = (pays(x, f.way, f.place, f.size, f.work) * f.plant + sum(f.books.slice(-12).map(b => b.profit))) / 2;
+  const y = (pays(x, f.way, f.place, f.size, f.work, 0) * f.plant + sum(f.books.slice(-12).map(b => b.profit))) / 2;
   return {
     ...{ what: 'buy', key: `buy:${f.id}`, place: f.place, firm: f.id, rows: [], homes: 0, hands: f.hands, after: 3 },
     ...{ cost: priceOf(x.w, f), brings: (0.8 * y) / 12, good: recipe(x.w, f.way).out },
@@ -459,8 +498,10 @@ function begin(x, p) {
 }
 // Too much for us as it was thought out. The same thing on a smaller scale, if that is still worth having
 function smaller(x, p, { v }) {
-  if (p.what !== 'works' || p.state === 'saving' || v.why === 'poor' || p.hands < 12) return false;
-  const k = 0.72;
+  const k = 0.72,
+    // A bold head would sooner wait for the next good year than do it by halves
+    least = x.me.leans.daring > BOLD ? 0.45 * (p.first ??= p.hands) : 12;
+  if (p.what !== 'works' || p.state === 'saving' || v.why === 'poor' || p.hands < least) return false;
   Object.assign(p, { hands: Math.round(p.hands * k), size: p.size * k, ready: x.w.t + 1 });
   const o = again(x, p);
   Object.assign(p, { rows: o.rows, homes: o.homes, cost: Math.round(o.cost), say: sayOf(x, o) });
@@ -509,7 +550,9 @@ export function think(x) {
   for (const p of [...N.plans]) goOn(x, p);
   for (const k in N.gone ?? {}) if (N.gone[k] <= w.t) delete N.gone[k];
   if (me.setting('project') === 'ask' || me.setting('build') === 'ask') quarter(x);
-  if (me.setting('project') === 'hand' || w.t < (N.rest ?? 3) || w.t % 3 !== 1) return;
+  // A bold one has it in their head on the first day, while the money is there
+  const first = me.leans.daring > BOLD ? 1 : 3;
+  if (me.setting('project') === 'hand' || w.t < (N.rest ?? first) || w.t % 3 !== 1) return;
   // There may be as many plans as they like. But money that is put by for one isn't spent on another
   if (N.plans.some(p => p.state === 'saving')) return;
   const { sound, nearly } = look(x);

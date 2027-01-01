@@ -326,7 +326,8 @@ const plans = {
     const h = { work, brick: (plant * 0.15) / E.prices[p.place].brick, other: plant * 0.5 },
       pace = Math.max(8, h.work / 14),
       ready = readyBy(w, 3),
-      title = name || `${at(w, p)} ${called(way)}`;
+      titled = [`${at(w, p)} ${called(way)}`, `${at(w, p)} New ${called(way)}`, `${at(w, p)} Third ${called(way)}`],
+      title = name || (titled.find(t => !Object.values(w.firms).some(f => f.name === t)) ?? titled[0]);
     if (none.length) {
       const g = none[0],
         left = g => acre(w, g).tonnes * E.world[g] - acre(w, g).work * E.wage,

@@ -317,12 +317,14 @@ function forUse(w, me, S) {
   const U = uses(w),
     spare = S.B.cash - S.B.left - S.keep,
     amount = down(Math.min(U.amount, S.laid * (18 + 18 * bold)) - Math.max(0, spare), 250);
-  // Not while what is in hand lasts for a year of building yet
-  if (amount < 1000 || spare > S.laid * 12) return false;
+  // Not while what is in hand lasts for a year of building yet, and not in driblets: each of them takes a little of what
+  // lenders will still give us, until there is nothing left for anything large
+  if (amount < 2000 || spare > S.laid * 12 || w.t - (me.notes.used ?? -99) < 18) return false;
   const R = raise(w, me, { amount, months: 12 * Math.round(25 + 5 * bold), part: true });
   if (R.no) return false;
-  const much = R.args.amount,
-    v = me.sound({
+  const much = R.args.amount;
+  if (much < 2000) return false;
+  const v = me.sound({
       key: 'use:' + U.place,
       cost: much,
       brings: (much * U.pays) / 1200,
@@ -330,12 +332,14 @@ function forUse(w, me, S) {
       loan: { amount: much, months: R.q.months, rate: R.q.rate },
     });
   if (!v.ok) return false;
-  return me.put(R.act, R.args, {
+  const r = me.put(R.act, R.args, {
     why: `Houses are full in ${w.places[U.place].name}, and what we build there pays better than ${percent(+R.q.rate.toFixed(1))}. What is in hand will not go far`,
     expects: `About ${pounds(v.brings)} a month in rents and rates, once it is built`,
     cost: much,
     key: 'borrow',
-  }).ok;
+  });
+  if (r.ok) me.notes.used = w.t;
+  return r.ok;
 }
 
 // ---- Money that lies there, while we pay interest

@@ -21,7 +21,8 @@ const state = f => {
   return { loses, always: L.length > 2 && L.every(b => b.profit < 0), cost: f.books.at(-1)?.cost ?? 1 };
 };
 // What it would clear in a good ordinary year for each pound in it, as this head sees it
-const outlook = (x, f) => feel(x, 'firm:' + f.id, pays(x, f.way, f.place, f.size, f.work), 0.13);
+const outlook = (x, f) => 
+  feel(x, 'firm:' + f.id, pays(x, f.way, f.place, f.size, f.work, f.open ? 0 : f.size), 0.13);
 const makes = (x, f) => low(recipe(x.w, f.way).out);
 
 export function aid(x) {

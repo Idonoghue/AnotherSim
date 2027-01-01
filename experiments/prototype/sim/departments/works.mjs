@@ -371,6 +371,9 @@ function better(w, me, V) {
     return;
   }
   const bold = me.leans.daring > 0.4;
+  // Economic Planning has a works on its drawing board. Somebody able hears of that, and waits to see what it leaves
+  if (me.able >= 0.4 && w.departments.of.planning?.notes.plans?.some(p => p.state === 'drawing' && p.what === 'works'))
+    return;
   if (V.short || digging(V) >= (bold ? 2 : 1) || waits(w, me, 'road')) return;
   // They look about them first, and then there is some time between one road and the next
   if (w.t < 4 || w.t - (me.notes.made ?? -99) < 9 || me.brief?.aim === 'debt') return;

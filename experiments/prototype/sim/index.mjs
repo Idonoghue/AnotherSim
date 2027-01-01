@@ -52,7 +52,7 @@ import {
   travels,
 } from './goods.mjs';
 import { marketDay } from './market.mjs';
-import { G as GAME } from '../core/game.mjs';
+import { G as GAME, called } from '../core/game.mjs';
 import { within } from '../core/door.mjs';
 import { choose, short, tick } from '../core/time.mjs';
 import { decideAll, opened } from './departments/index.mjs';
@@ -204,8 +204,70 @@ const harvests = w => {
   };
   return of(w.t) - of(0);
 };
-// What a thing would fetch in month t if times were neither good nor bad: prices wander about this
-export const trend = (w, g, t = w.t) => listed(w, g) * pow(1 + (unit(w, g, 'trend') - 0.5) * 0.004, t);
+// What a thing would fetch in month t if times were neither good nor bad, and if nobody here bought or sold it: prices
+// wander about this. For seven years at a time a thing gets a little dearer or cheaper, as machines and fashions have
+// it. Then others Outside take to making it, or leave off, and half of it is undone in seven years more. What its makers
+// have to buy in comes into it as well, but so much later: they live with dear leather for some years before boots are
+// dear too. So a trade may pay very well or very badly for a time, and none of them does for good
+const YEARS = 84, // months from one turn to the next
+  BACK = 0.5;
+const turnsOf = new WeakMap(); // only a memory, for a month
+export function trend(w, g, t = w.t) {
+  const k = Math.floor(t / YEARS),
+    a = turn_(w, g, k),
+    b = turn_(w, g, k + 1);
+  return listed(w, g) * exp(a + ((b - a) * (t - k * YEARS)) / YEARS);
+}
+// How far it is from the list by the kth turn, as a logarithm
+function turn_(w, g, k) {
+  if (k <= 0) return 0;
+  let m = turnsOf.get(w);
+  if (m?.t !== w.t || m.seed !== w.seed) turnsOf.set(w, (m = { t: w.t, seed: w.seed, of: {} }));
+  const id = g + k;
+  if (m.of[id] != null) return m.of[id];
+  const u = unit(w, g, 'trend', ...(k > 1 ? [k] : [])) - 0.5,
+    made = makersOf(g);
+  // What a maker spends on each thing that goes into it, as a part of what it fetches: the mean of the trades it is
+  // made by
+  let stuff = 0;
+  for (const way of made) {
+    const r = recipe(w, way);
+    for (const [i, q] of Object.entries(r.use))
+      stuff += (((q * listed(w, i)) / (r.value ?? listed(w, g))) * turn_(w, i, k - 1)) / made.length;
+  }
+  return (m.of[id] = BACK * turn_(w, g, k - 1) + YEARS * log(1 + u * 0.004) + BACK * stuff);
+}
+let makers;
+function makersOf(g) {
+  if (makers?.of !== GAME.trades) {
+    makers = { of: GAME.trades, by: {} };
+    for (const way of Object.keys(GAME.trades)) (makers.by[GAME.trades[way].makes] ??= []).push(way);
+  }
+  return makers.by[g] ?? [];
+}
+// Outside is large, but those of it who deal with us are not: merchants along the railway who take so much of a thing.
+// What we have always sent them and fetched from them is in the list already. Who sends more has to find people who
+// want it less, or live further off, and who fetches more is asked more. It goes by what came and went in about a year,
+// so nobody feels it at once.
+//   deals(w, g, more)   by how much that moves the price of it: 1 if all is as it was. more: tonnes a month that
+//                       somebody thinks of sending besides, or of fetching if it is less than nothing
+const DEPTH = { light: 70000, heavy: 35000 }; // pounds a month. A tenth of this more, and a tenth is off the price
+export const deals = (w, g, more = 0) => {
+  const { deal, custom } = w.econ;
+  return exp((-((deal?.[g] ?? 0) - (custom?.[g] ?? 0) + more) * listed(w, g)) / (DEPTH[travels(g)] ?? Infinity));
+};
+function dealt(w) {
+  const E = w.econ,
+    D = (E.deal ??= {});
+  for (const g of allGoods()) {
+    const n = (E.sent[g] || 0) - (E.brought[g] || 0);
+    D[g] = (D[g] ?? n) + 0.08 * (n - (D[g] ?? n));
+  }
+  // An older game, and the first day: this is what they are used to. They get used to more, but it takes them as long as
+  // it takes a merchant to grow old
+  const C = (E.custom ??= { ...D });
+  for (const g in D) C[g] = (C[g] ?? 0) + 0.004 * (D[g] - (C[g] ?? 0));
+}
 function outside(w) {
   const E = w.econ,
     t = w.t,
@@ -221,7 +283,8 @@ function outside(w) {
   S.now += ((S.left > 0 ? S.deep : 0) - S.now) * 0.15;
   const crop = clamp(1 + 0.13 * bell(w, 'harvest outside', y), 0.7, 1.3);
   for (const g of allGoods()) {
-    const base = trend(w, g, t) * (1 - S.now * swings(g)) * (g === 'grain' ? 1 + (1 - crop) * 0.6 : 1);
+    const base =
+      trend(w, g, t) * deals(w, g) * (1 - S.now * swings(g)) * (g === 'grain' ? 1 + (1 - crop) * 0.6 : 1);
     E.world[g] *= exp(0.02 * bell(w, 'price', g, t) - 0.1 * log(E.world[g] / base));
   }
   const scare = S.left > 0 && S.now < S.deep * 0.8;
@@ -441,6 +504,7 @@ function shopping(w, D) {
   // where a pound spent in each place ends up, by kind of shop
   const E = w.econ,
     ids = Object.keys(w.places),
+    good = Object.fromEntries(ids.map(p => [p, reached(w, p)])),
     go = {};
   for (const i of ids) {
     go[i] = {};
@@ -448,7 +512,10 @@ function shopping(w, D) {
     for (const k in SPEND) {
       const [share, cut, reach] = SPEND[k],
         pull = ids.map(
-          j => pow(Math.max(E.at[j].shops.takings, 5), reach < 5 ? 1 : 1.2) * exp(-((D[i][j].km / reach) ** 2)),
+          j =>
+            pow(Math.max(E.at[j].shops.takings, 5), reach < 5 ? 1 : 1.2) *
+            exp(-((D[i][j].km / reach) ** 2)) *
+            (i === j ? 1 : 1 + 0.5 * good[j]),
         ) /* nobody walks to the next town for a loaf. For a coat they do, and a bigger town has more to choose from */,
         all = sum(pull);
       ids.forEach((j, n) => {
@@ -482,6 +549,7 @@ export function start(w) {
     wage: 5,
     bank: 4,
     rates: 0.42,
+    ratesThere: 0.42,
     harvest: 1,
     gate: w.econ?.gate || station?.place || (w.places.gant ? 'gant' : ids[0]),
     world: {},
@@ -653,6 +721,7 @@ export function start(w) {
     month(w, { still: true, keep, move: i > 8 && i < YEARS - 6 });
   }
   E.loans = quiet;
+  E.custom = { ...E.deal };
   w.t = 0;
   for (const g of allGoods()) E.world[g] *= exp(0.05 * bell(w, 'start', g));
   /* those years had ordinary prices. Today's are today's */ w.log.splice(
@@ -678,6 +747,7 @@ export function start(w) {
     E.income = got(k => !/plot|loan/.test(k));
     E.rates = Math.max(0.05, Math.round((100 * (out - got(k => k !== 'rates'))) / base) / 100);
   } // the rate somebody set last year to cover last year's bills. From here on it is yours
+  E.ratesThere = E.rates;
   if (debt)
     E.loans.push({
       id: 'l' + E.nextLoan++,
@@ -846,8 +916,8 @@ function turn(w, opts = {}) {
     }
     f.goods1 = f.other + sum(Object.entries(f.use).map(([g, q]) => q * P[g]));
     f.wage1 = f.work * E.wage * f.pay;
-    f.yields = r.kind === 'farm' ? E.harvest * yieldOf(w, f) : 1;
-    f.cost = f.goods1 + f.wage1 / f.yields;
+    f.yields = r.kind === 'farm' ? E.harvest * yieldOf(w, f) : r.kind === 'works' ? knack(w, f.way) : 1;
+    f.cost = r.kind === 'farm' ? f.goods1 + f.wage1 / f.yields : (f.goods1 + f.wage1) / f.yields;
     if (!f.got) f.got = P[r.out];
     f.away =
       travels(r.out) === 'local'
@@ -1083,6 +1153,8 @@ function turn(w, opts = {}) {
     pay(w, 'carters:' + p, 'outside', K.hands * E.wage * K.horses, 'horses, carts and feed');
   }
   sendOut(w, D);
+  dealt(w);
+  if (!still) learn(w);
   for (const f of firms)
     if (f.open) {
       const r = recipe(w, f.way),
@@ -1470,7 +1542,7 @@ function leases(w) {
 
 // ---- What a works does about its books. Read top to bottom: this is the order an owner tries things in
 // ----------------------
-const edgeOf = f => f.got * f.yields - f.goods1 * f.yields - f.wage1;
+const edgeOf = f => f.got * f.yields - f.goods1 * (isLand(f.way) ? f.yields : 1) - f.wage1;
 // How much to make: more while each tonne pays and the yard isn't full, less when it can't be sold or doesn't pay. A
 // family holds on longer than a company Outside
 // How busy a works looks: building.state.work, in quarters, 0 when it is open and nobody is there. It holds until the
@@ -1634,6 +1706,7 @@ function decide(w, f, X) {
           : `It had lost money for ${f.lean} months`,
     );
   if (season(w) === 2 && t > 2) {
+    dearer(w, f);
     const keep = costs * 5 + promised(w, me);
     let spare = f.cash - keep;
     for (const [who, part] of Object.entries(f.partners || {}))
@@ -1885,6 +1958,42 @@ function sites(w, G, craft) {
   }
 }
 
+// How far the rates here are above those of the towns by the railway, which are what they were here in 1904: 0, or .1 for
+// two shillings in the pound more. Everybody who could live or work somewhere else looks at that, and looks at it harder
+// than at a shilling on the rent, because it is in the paper every March.
+//   people       fewer come, and some go who have work (moving)
+//   companies    their machines can stand anywhere. A part of them goes each year (dearer), and who is asked to come
+//                wants so much more for it (departments/planning-firms.mjs)
+//   owners here  put less into what they have (owners.mjs)
+export const above = w => w.econ.rates - w.econ.ratesThere;
+const dearer = (w, f) => {
+  const x = above(w) - 0.04; // a few pence are grumbled at and paid
+  if (x <= 0 || f.owner === 'administration' || isLand(f.way) || recipe(w, f.way).kind === 'dig' || f.keep) return;
+  const part = Math.min(0.15, (localOwner(f) ? 0.14 : 0.3) * x),
+    gone = f.plant * part;
+  f.size = r2(f.size * (1 - part));
+  f.plant -= gone;
+  pay(w, 'outside', localOwner(f) ? f.owner : 'firm:' + f.id, gone * 0.4, 'machines sold');
+  if (w.t - (f.toldRates ?? -99) > 30) {
+    f.toldRates = w.t;
+    news(
+      w,
+      `${f.name} is moving some of its machines to where the rates are lower. They are ${Math.round(w.econ.rates * 100)}p in the pound here, and about ${Math.round(w.econ.ratesThere * 100)}p in other towns`,
+      { firm: f.id, place: f.place },
+    );
+  }
+};
+// How well a place can be got at, against the day when the game began: 0 as it was then, 1 when all its roads have been
+// laid with hard stone that were gravel, and less than nothing when they have gone to mud. Carters have it in their
+// bills (ways). Besides, people like to live where they can get to and from (moving), the country comes to shop where the
+// road is good (shopping), and whoever looks for a place for a works asks for the road first
+const ROAD = { metalled: 1, road: 0, track: -0.5, marsh: -0.9 };
+const stands = (w, p) => {
+  const L = Object.values(w.roads).filter(l => l.mode !== 'rail' && (l.a === p || l.b === p));
+  return L.length ? sum(L.map(l => (l.shut ? -1.5 : (ROAD[l.mode] ?? 0) - 1.4 * Math.max(0, (l.wear || 0) - 0.4)))) / L.length : 0;
+};
+export const reached = (w, p) => clamp(stands(w, p) - (w.econ.at[p].ways0 ??= stands(w, p)), -1, 1.5);
+
 // What a month's pay is worth after a worker's share of the rent and rates: two in a home have work, more or less. Six
 // tenths of the rest goes on goods, so dear goods make it worth less. E.elsewhere is the same sum in the towns by the
 // railway that people could go to, and it falls a little when trade does
@@ -2017,10 +2126,17 @@ function moving(w, C, D) {
     const here = livingAt(w, p),
       gap = E.elsewhere / here - 1,
       noSchool = 1 - E.crew.schools,
+      steep = clamp(above(w) / 0.25, -0.6, 2),
+      road = reached(w, p),
       off =
         c.people *
-        (0.004 * clamp((gap - 0.02) / 0.1, 0, 2.5) + 0.003 * noSchool + 0.002 * (1 - E.crew.water)) *
-        (a.room ? 0.85 : 1);
+        (0.004 * clamp((gap - 0.02) / 0.1, 0, 2.5) +
+          0.0025 * Math.max(0, steep) +
+          0.003 * noSchool +
+          0.002 * (1 - E.crew.water) +
+          0.0012 * Math.max(0, -road)) *
+        (a.room ? 0.85 : 1) *
+        (1 - 0.3 * Math.max(0, road));
     /* somebody is always on the edge of going. Families with children go where there is a school, and anybody goes
      * where there is water */
     let n = (idle / WANT) * 0.055 * poor + off;
@@ -2069,8 +2185,10 @@ function moving(w, C, D) {
       near = a.open;
     for (const q in w.places) if (q !== p && D[p][q].km <= KM) near += E.at[q].open * 0.25;
     near = Math.max(0, near - Math.max(0, a.idle));
-    let come = Math.min(room, (near / WANT) * 0.3);
-    a.turned = Math.max(0, Math.round((near / WANT) * 0.3 - room));
+    // Who looks for work asks what the rates are, and how one gets there
+    const look = (near / WANT) * 0.3 * clamp(1 - 0.5 * steep + 0.35 * road, 0.2, 1.8);
+    let come = Math.min(room, look);
+    a.turned = Math.max(0, Math.round(look - room));
     if (come > 0) a.drift += come;
     guard = 0;
     while (a.drift >= 4 && guard++ < 400) {
@@ -2225,6 +2343,7 @@ export function ready(w, format) {
   upTo(w, format);
   // Goods of a mod that is new to this game
   for (const g of allGoods()) w.econ.world[g] ??= listed(w, g);
+  w.econ.ratesThere ??= w.econ.history[0]?.rates ?? w.econ.rates;
   for (const p of bare(w)) for (const k of [...toLet(), 'shop']) homesOn(w, p, k);
   opened(w);
 }
@@ -2393,14 +2512,51 @@ function landlords(w, C, D) {
   }
 }
 
-// What a works of this kind would clear in a year at today's prices here, for each pound put into it
-export function promise(w, D, way, place, work = suited(w, way, place).work, size = 0) {
+// How well a trade is understood here. Hands who have never made a boot spoil leather and take their time over it. After
+// some years they know their trade, their children grow up in it, and buyers Outside know the name of the place. It
+// belongs to the region and not to a works: whoever sets up beside the first one finds the hands there. The more people
+// live by it, against what one works of that kind usually employs, the further it goes, and when the last of them has
+// shut it is lost again as slowly.
+//   econ.known[way]   0 to 1. .5 is what it was for the trades that were here in 1904, and what the prices reckon with
+//   knack(w, way)     what comes out for each pound that goes in
+const TAKES = 110; // months until two thirds of the way is gone
+export const knack = (w, way, least = 0) =>
+  0.94 + 0.12 * (w.econ.known ? Math.max(least, w.econ.known[way] ?? 0) : 0.5);
+function learn(w) {
+  const E = w.econ,
+    K = (E.known ??= Object.fromEntries(Object.values(w.firms).map(f => [f.way, 0.5]))),
+    at = {};
+  for (const f of Object.values(w.firms))
+    if (f.open && recipe(w, f.way).kind === 'works') at[f.way] = (at[f.way] || 0) + f.hands;
+  for (const way of new Set([...Object.keys(K), ...Object.keys(at)])) {
+    const n = at[way] || 0,
+      was = K[way] ?? 0;
+    K[way] = was + (n / (n + 0.7 * (recipe(w, way).usual || 20)) - was) / TAKES;
+    if (was < 0.66 && K[way] >= 0.66) {
+      const f = Object.values(w.firms)
+        .filter(f => f.open && f.way === way)
+        .sort((a, b) => b.hands - a.hands)[0];
+      news(w, `${w.places[f.place].name} is getting a name Outside for its ${called(recipe(w, way).out)}`, {
+        firm: f.id,
+        place: f.place,
+      });
+    }
+  }
+}
+// What a works of this kind would clear in a year at today's prices here, for each pound put into it. size: tonnes a
+// month. more: how many of them are new to the market, which is what moves the price of what it makes and of what it
+// takes. All, unless it is at work already; whoever doesn't think of that says 0
+export function promise(w, D, way, place, work = suited(w, way, place).work, size = 0, more = size) {
   const E = w.econ,
     r = recipe(w, way),
     { use, other } = suited(w, way, place, work),
     P = E.prices[place],
     kind = travels(r.out),
-    out = kind === 'local' ? 0 : E.world[r.out] - HAND[kind] - D[place][E.gate].c,
+    moves = (g, n) => (more ? deals(w, g, n * more) / deals(w, g) : 1),
+    off = moves(r.out, 1),
+    // In a few years they will have learnt some of it
+    good = r.kind === 'works' ? knack(w, way, 0.3) : 1,
+    out = kind === 'local' ? 0 : E.world[r.out] * off - HAND[kind] - D[place][E.gate].c,
     others = sum(
       Object.values(w.firms)
         .filter(f => f.open && recipe(w, f.way).out === r.out)
@@ -2409,13 +2565,11 @@ export function promise(w, D, way, place, work = suited(w, way, place).work, siz
     room = Math.max(0, (E.need[r.out] || 0) * 0.9 - others),
     here = size ? clamp(room / size) : room > 5 ? 0.5 : 0;
   const cost =
-      other +
-      sum(Object.entries(use).map(([g, q]) => q * P[g])) +
-      work * E.wage -
-      sum(Object.entries(r.also).map(([g, q]) => q * E.world[g] * 0.9)),
-    near = Math.max(out, out + 0.5 * (P[r.out] - out));
-  // what is bought here fetches more, and the rest has to go Outside
-  return (12 * (here * (near - cost) + (1 - here) * Math.max(0, out - cost))) / r.plant - 0.08;
+      (other + sum(Object.entries(use).map(([g, q]) => q * P[g] * moves(g, -q))) + work * E.wage) / good -
+      sum(Object.entries(r.also).map(([g, q]) => q * E.world[g] * moves(g, q) * 0.9)),
+    near = Math.max(out, out + 0.5 * (P[r.out] * off - out));
+  // what is bought here fetches more, and the rest has to go Outside. Then its upkeep, and the rates on it
+  return (12 * good * (here * (near - cost) + (1 - here) * Math.max(0, out - cost))) / r.plant - 0.071 - RV * E.rates;
 }
 function reopen(w, D) {
   // a shut works, or a plot laid out for one, is looked at by people with money
