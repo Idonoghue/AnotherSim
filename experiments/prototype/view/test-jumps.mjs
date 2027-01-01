@@ -416,7 +416,7 @@ export const test = {
         'quick zoom, 5 to .9 and back x 5: no tree is drawn twice for more than a tenth of a second',
         r.worst <= 100,
         `${r.worst} ms at most, ${r.most} models at once; ${r.over50} gaps over 50 ms, drawn at ${r.scale}`,
-        busy(),
+        r.over50 ? busy() : 0, // the frames came as they should: then it can be judged on any machine
       );
       busy = t.others();
     }
