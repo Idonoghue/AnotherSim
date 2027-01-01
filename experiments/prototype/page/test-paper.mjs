@@ -80,19 +80,7 @@ async function play(t, only, at, busy) {
               if (p) A.build(w, { plot: p.id, kit: 'cottage' });
             }
           }
-          sim.month(w, {
-            due: w => {
-              const L = g.due?.(w) || [];
-              for (const e of L)
-                w.econ.news.push({
-                  t: e.t,
-                  text: e.text,
-                  ...(e.letter ? { letter: e.letter } : {}),
-                  ...(e.bargain ? { bargain: e.bargain } : {}),
-                });
-              return L;
-            },
-          });
+          sim.month(w, { due: g.due });
         }
         g.part = 0.4;
         g.desk.changed(true);

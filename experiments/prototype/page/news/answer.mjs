@@ -59,7 +59,7 @@ export function asked(w, t) {
   }
   for (const l of w.trade?.letters ?? [])
     if (l.state === 'open' && now(l)) {
-      const sum = l.docket?.match(/£[\d,]+(?: a (?:month|year))?/)?.[0] ?? '',
+      const sum = l.docket?.match(/£[\d,]+(?: \d+s)?(?: a (?:month|year|ton))?/)?.[0] ?? '',
         reply = l.desk?.reply?.terms;
       L.push({
         ...{ kind: 'letter', go: `letter:${l.id}`, until: l.until, sum, cost: 0, fresh: l.read == null && !l.desk },
