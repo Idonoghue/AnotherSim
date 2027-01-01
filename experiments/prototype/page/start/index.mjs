@@ -3,7 +3,7 @@
 import { mark } from '../../view/index.mjs';
 import { esc, when, num } from '../words.mjs';
 import { link } from './link.mjs';
-import { begun, keep, opened, packs } from './keep.mjs';
+import { begun, keep, opened, packs, shown, trouble, turn } from './keep.mjs';
 import { REGIONS } from './regions.mjs';
 import { facts } from './facts.mjs';
 const nap = ms => new Promise(r => setTimeout(r, ms)),
@@ -50,8 +50,17 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     .catch(e => console.warn('No page for when the server is gone: ' + e.message));
   cover('Opening the books', 0.3);
   await packs.open();
+  game.due = turn;
+  trouble((id, e) => {
+    console.error(e);
+    desk.notice(`${packs.nameOf(id)} has stopped: ${e.message}`, 12000);
+  });
   let region;
   const newborn = new WeakSet();
+  const modded = () => {
+    game.mods = shown();
+    game.layers.add(game.mods.layers);
+  };
   async function survey(r) {
     // a region as it is on its first day, and the page made ready for it
     const a = await fetch(r.from);
@@ -63,6 +72,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     game.baked = new Map(Object.values(w.buildings).map(b => [b.id, mark(b)]));
     game.fresh = () => {
       const w = begun(text);
+      modded();
       newborn.add(w);
       return w;
     };
@@ -72,6 +82,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
   // told: what the game says once it is open
   game.open = text => {
     const { world, told } = opened(text, game.first);
+    modded();
     if (told.length) setTimeout(() => desk.notice(told.map(q => `${q.text}.`).join(' '), 12000), 700);
     return world;
   };
@@ -132,6 +143,22 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     page = L.length ? 'games' : 'region',
     note = '',
     busy = false;
+  // The mods there are. Nobody who has none hears of them. Each says what it brings, and of one with code that it can
+  // do whatever the game can; what is wrong with one stands under it, and the game goes without
+  const switched = () => {
+      const on = packs.all.filter(q => q.on && !q.wrong.length);
+      return packs.all.length
+        ? `<p class="links"><button type="button" class="do" data-mods="">Mods</button> ${esc(on.map(q => q.name).join(', '))}</p>`
+        : '';
+    },
+    mod = (q, i) =>
+      `<li class="${q.on ? 'on' : ''}"><b>${q.on ? `${i + 1}. ` : ''}${esc(q.name)}</b><span class="does">${q.on && i ? `<button type="button" class="do" data-up="${esc(q.folder)}" aria-label="Move ${esc(q.name)} up">Up</button>` : ''}<button type="button" class="do" data-mod="${esc(q.folder)}" aria-pressed="${q.on}">${q.on ? 'Switch off' : sure === q.folder ? 'Switch on all the same' : 'Switch on'}</button></span><p>${esc(q.brings).replace(/(\d) /g, '$1\u00a0')}</p>${q.code ? `<p class="code${sure === q.folder ? ' sure' : ''}">Has code, which can do whatever the game can do.</p>` : ''}${q.wrong
+        .slice(0, 3)
+        .map(t => `<p class="wrong" role="alert">${esc(t)}.</p>`)
+        .join('')}${q.wrong.length > 3 ? `<p class="wrong">And ${q.wrong.length - 3} more.</p>` : ''}</li>`;
+  let sure = null, // the one with code that is to be switched on, and has been asked about once
+    from = page, // where the list of mods was opened
+    turned = false;
   const saved = (s, i) =>
     `<button type="button" class="bundle" data-open="${i}" data-paper="bundle:${i}.start"><b>${i ? esc(s.name.replace(/^Autosave, .*/, 'Autosave')) : 'Go on'}</b><span>${[!i && !s.self ? esc(s.name) : '', s.t != null ? when(s.t) : ''].filter(Boolean).join(', ')}</span><small>${laid(s.at)}</small></button>`;
   const row = (a, b) => `<dt>${esc(a)}</dt><dd>${b}</dd>`,
@@ -143,10 +170,12 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
                 .map((s, i) => saved(s, i + 1))
                 .join('')}</div>`
             : ''
-        }`,
+        }${packs.all.length ? `<section class="new few" data-paper="index:mods">${switched()}</section>` : ''}`,
+      mods: () =>
+        `<section class="office" data-paper="office:mods.start"><h2>Mods</h2><ol class="mods">${packs.all.map(mod).join('')}</ol><div class="end"><button type="button" class="do" data-close="">Back</button></div></section>`,
       region() {
         const f = facts(w);
-        return `<section class="office" data-paper="office:region.start"><h2>${esc(region.name)}</h2><p class="sub">${f.date}. ${num(f.people)} people</p>${REGIONS.length > 1 ? `<p class="regions">${REGIONS.map((r, i) => `<button type="button" class="link" data-region="${i}" ${r === region ? 'aria-current="true"' : ''}>${esc(r.name)}</button>`).join(' ')}</p>` : ''}<h3>Places</h3><dl>${f.places.map(p => row(p.name, num(p.people))).join('')}</dl><h3>Work</h3><dl>${f.lives.map(x => row(x.name + (x.place ? ', ' + x.place : ''), `${num(x.hands)} hands`)).join('')}</dl>${f.sends.length ? `<h3>Sent out in a month</h3><dl>${f.sends.map(s => row(s.good, s.much)).join('')}</dl>` : ''}<div class="end">${L.length ? '<button type="button" class="do" data-back="">Back</button>' : '<span></span>'}${signed('<button class="go first" type="button" data-begin="">Begin</button>')}</div></section>`;
+        return `<section class="office" data-paper="office:region.start"><h2>${esc(region.name)}</h2><p class="sub">${f.date}. ${num(f.people)} people</p>${REGIONS.length > 1 ? `<p class="regions">${REGIONS.map((r, i) => `<button type="button" class="link" data-region="${i}" ${r === region ? 'aria-current="true"' : ''}>${esc(r.name)}</button>`).join(' ')}</p>` : ''}<h3>Places</h3><dl>${f.places.map(p => row(p.name, num(p.people))).join('')}</dl><h3>Work</h3><dl>${f.lives.map(x => row(x.name + (x.place ? ', ' + x.place : ''), `${num(x.hands)} hands`)).join('')}</dl>${f.sends.length ? `<h3>Sent out in a month</h3><dl>${f.sends.map(s => row(s.good, s.much)).join('')}</dl>` : ''}${switched()}<div class="end">${L.length ? '<button type="button" class="do" data-back="">Back</button>' : '<span></span>'}${signed('<button class="go first" type="button" data-begin="">Begin</button>')}</div></section>`;
       },
     };
   const lay = () => {
@@ -155,7 +184,8 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     box.querySelector('[data-open], [data-begin]')?.focus({ preventScroll: true });
   };
   const keys = e => {
-    if (e.key === 'Escape' && page === 'region' && L.length) {
+    if (e.key === 'Escape' && page === 'mods') box.querySelector('[data-close]').click();
+    else if (e.key === 'Escape' && page === 'region' && L.length) {
       page = 'games';
       lay();
     }
@@ -189,6 +219,35 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
         } else if (d.back !== undefined) {
           page = 'games';
           lay();
+        } else if (d.mods !== undefined) {
+          from = page;
+          page = 'mods';
+          lay();
+        } else if (d.close !== undefined) {
+          // The region as it is with them
+          if (turned) {
+            w = game.fresh();
+            adopt(w);
+          }
+          turned = false;
+          sure = null;
+          page = from;
+          lay();
+        } else if (d.mod || d.up) {
+          const on = packs.all.filter(q => q.on).map(q => q.folder),
+            q = packs.all.find(q => q.folder === (d.mod || d.up)),
+            i = on.indexOf(q.folder);
+          if (d.mod && !q.on && q.code && sure !== q.folder) sure = q.folder;
+          else {
+            if (d.up) on.splice(i - 1, 2, on[i], on[i - 1]);
+            else if (q.on) on.splice(i, 1);
+            else on.push(q.folder);
+            sure = null;
+            await packs.choose(on);
+            turned = true;
+          }
+          lay();
+          box.querySelector(`[data-mod="${q.folder}"]`)?.focus({ preventScroll: true });
         } else if (d.region) {
           w = await survey(REGIONS[d.region]);
           adopt(w);
@@ -202,7 +261,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
           leave(v, { going: s.self && !L.some(o => o.run === s.run && o.at > s.at) ? s.run : null });
         }
       } catch (e) {
-        note = `It can’t be opened: ${e.message}`;
+        note = `${d.open ? 'It can’t be opened: ' : ''}${e.message}`;
         lay();
       } finally {
         busy = false;

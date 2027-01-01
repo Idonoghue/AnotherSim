@@ -278,7 +278,10 @@ if (typeof WorkerGlobalScope !== 'undefined')
     }
     if (q.more) {
       // Other packs than the base game: whatever is raised after this has them
-      kit = tools().then(t => (t[0].join(q.more), t));
+      kit = tools().then(async t => {
+        await t[0].join(q.more);
+        return t;
+      });
       return;
     }
     if (q.k === 'tools') {

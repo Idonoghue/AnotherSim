@@ -5,7 +5,7 @@ import { recipe } from '../../sim/goods.mjs';
 import { ADDED } from '../../kits/index.mjs';
 import { load } from '../../core/packs.mjs';
 import * as T from '../../core/time.mjs';
-import { door } from './door.mjs';
+import { door } from '../../sim/handed.mjs';
 import { pour } from './pour.mjs';
 import { model, tryKit } from './kits.mjs';
 import { letters, asMod } from './letters.mjs';

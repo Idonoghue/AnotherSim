@@ -14,6 +14,12 @@ export const G = {
   // Which packs these are and how the game began; whose entry each is; what one pack has changed about another's; whose
   // drawing a kit has, and which of them have it only because their own isn't here; and entries that had another name
   ...{ packs: [], scenario: '1904', from: {}, changed: {}, drawn: {}, plain: {}, renamed: {} },
+  // What is code, and what is said. Of the base game the page has these here as well, and plays with its own
+  ...{ drawings: {}, layers: {}, sheets: {}, acts: {}, steps: {}, events: {}, words: {} },
+  // Where a worker finds a mod's drawings: { 'cider:press': [url, which of several in that file] }
+  files: {},
+  /** @type {(kind: string, id: string) => string} */
+  name: (kind, id) => G.words.names?.[`${kind}/${id}`] ?? called(id).replace(/^./, c => c.toUpperCase()),
 };
 export const enter = (kind, entries) => {
   if (!G[kind]) throw Error(`there is no registry ${kind}`);
@@ -24,7 +30,7 @@ export const enter = (kind, entries) => {
 };
 export const use = game => {
   const was = { ...G };
-  for (const kind in G) G[kind] = game[kind] ?? {};
+  for (const kind in G) if (kind !== 'name') G[kind] = game[kind] ?? {};
   tell();
   return () => {
     Object.assign(G, was);
@@ -39,18 +45,17 @@ const staff = new Set();
 const tell = () => {
   for (const w of staff) w.postMessage({ more: more() });
 };
-// What the base game doesn't bring, or not like this. Only data: what draws a mod's own kit stays where it is
+// What the base game doesn't bring, or not like this. Data only: a worker fetches the code it needs (files)
+const DATA = ['goods', 'land', 'trades', 'kits', 'signs', 'surfaces', 'jobs', 'timelines', 'owners'];
 const more = () => {
-  const own = id => !id.includes(':') && !touched.has(id),
-    touched = new Set(Object.keys(G.changed).map(k => k.split('/')[1].split('.')[0]));
-  return Object.fromEntries(
-    Object.entries(G).map(([kind, T]) => [
-      kind,
-      Array.isArray(T) || ['from', 'drawn', 'changed'].includes(kind)
-        ? T
-        : Object.fromEntries(Object.entries(T).filter(([id]) => !own(id))),
-    ]),
-  );
+  const changed = Object.fromEntries(Object.entries(G.changed).filter(([k]) => DATA.includes(k.split('/')[0]))),
+    touched = new Set(Object.keys(changed).map(k => k.split('/')[1].split('.')[0])),
+    other = T => Object.fromEntries(Object.entries(T).filter(([id]) => id.includes(':') || touched.has(id))),
+    { packs, scenario, from, drawn, plain, renamed, files } = G;
+  return {
+    ...Object.fromEntries(DATA.map(k => [k, other(G[k])])),
+    ...{ packs, scenario, from, changed, drawn, plain, renamed, files },
+  };
 };
 export const hire = url => {
   const w = new Worker(url, { type: 'module' }),

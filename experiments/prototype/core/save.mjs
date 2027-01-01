@@ -10,10 +10,10 @@
 //
 // What a save lends. Every entry of a mod that the world names anywhere, and what those name in turn: a trade its goods
 // and its kit. Nobody keeps a list of the places where a world names things: the name of a mod's entry has a colon
-// (cider:press), and whatever looks like one and is one is taken along. Only data. What the mod did with code is
-// missing
-// until it is back. A kit that has one of our drawings keeps it (lent.drawings); another looks like the plainest of its
-// size.
+// (cider:press), and whatever looks like one and is one is taken along. Only data: what the mod did with code is
+// missing until it is back. A kit that has one of our drawings keeps it (lent.drawings); another looks like the
+// plainest
+// of its size.
 import { list } from './door.mjs';
 import { G } from './game.mjs';
 import { DATA } from './shapes.mjs';
@@ -79,7 +79,9 @@ export function lend(w, game = G) {
   return lent;
 }
 
-export function reopen(save, game) {
+// off: mods that are here but not switched on, by their ids
+/** @param {any} save @param {any} game @param {string[]} [off] */
+export function reopen(save, game, off = []) {
   const told = [],
     here = new Map(game.packs.map(p => [p.id, p])),
     tell = (kind, pack, text) => told.push({ kind, pack, text }),
@@ -121,7 +123,7 @@ export function reopen(save, game) {
     tell(
       'missing',
       p.id,
-      `The mod ${p.name} isn't here. What it has brought stays and goes on${bare ? ', but its buildings look plain' : ''}`,
+      `The mod ${p.name} ${off.includes(p.id) ? 'is switched off' : "isn't here"}. What it has brought stays and goes on${bare ? ', but its buildings look plain' : ''}`,
     );
   }
   return { game: { ...out, changed, plain }, told };

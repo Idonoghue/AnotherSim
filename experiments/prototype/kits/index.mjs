@@ -1,6 +1,6 @@
 // Puts the period kits beside the old ones, without editing the old files. Import this before building anything.
-//   play(game, own) -> undo()    plays with other packs: their entries, and a drawing for each of their kits and styles
-//   join(more)                   the same for a worker, which has only the base game (hire() in core/game.mjs)
+//   play(game) -> undo()    plays with other packs: their entries, and a drawing for each of their kits and styles
+//   await join(more)        the same for a worker, which has only the base game (hire() in core/game.mjs)
 import { KITS, TABLES, make as draw } from '../../buildings/kits.mjs';
 import { G, use } from '../core/game.mjs';
 import { dated } from '../core/time.mjs';
@@ -10,6 +10,7 @@ import { ADD as works } from './works.mjs';
 import { ADD as land } from './land.mjs';
 import { paveWith } from './land-ground.mjs';
 import { hang } from './signs.mjs';
+import { TOOLS, looks } from './tools.mjs';
 import '../packs/base-1904/index.mjs';
 export const ADDED = {};
 for (const [from, set] of Object.entries({ homes, works, land }))
@@ -43,9 +44,8 @@ export const make = (s, kit, seed, state = {}, W, D) =>
 
 // ---- Other packs
 // A kit of a mod may have another's drawing, by its card (`like`) or because its own isn't here. And a drawing knows
-// its
-// styles by name: only a 'bottle' kiln has bottles. So a style of another name, or with other numbers, is drawn as the
-// one it is like, with its numbers put in the place of that one's for as long as it takes.
+// its styles by name: only a 'bottle' kiln has bottles. So a style of another name, or with other numbers, is drawn as
+// the one it is like, with its numbers put in the place of that one's for as long as it takes.
 const BORN = Object.fromEntries(Object.entries(ADDED).map(([k, x]) => [k, new Set(Object.keys(x.styles))])),
   HOME = { ...G };
 // "#9c5a44" as the drawings want it
@@ -97,8 +97,11 @@ function dressed(game, id, own) {
     }
   };
 }
-/** @param {any} game @param {(from: string, numbers?: any) => any} [own] */
-export function play(game, own) {
+// A mod's own drawing is told what the contract says and handed its tools (tools.mjs)
+const byMod = game => (from, numbers) => (s, r, W, D, st) => game.drawings[from](s, r, W, D, looks(st, numbers), TOOLS);
+/** @param {any} game */
+export function play(game) {
+  const own = byMod(game);
   // Undone from the last to the first: when the registries are as they were, what is made of them is made again
   const back = [
     () => {
@@ -134,11 +137,19 @@ export function play(game, own) {
   }
   return () => back.reverse().forEach(f => f());
 }
-let leave = null;
-export function join(more) {
+let leave = null,
+  joined = Promise.resolve();
+async function joinNow(more) {
+  const drawings = {};
+  for (const [id, [url, one]] of Object.entries(more.files ?? {})) {
+    const { default: d } = await import(url);
+    drawings[id] = one ? d[one] : d;
+  }
   leave?.();
-  const game = { ...more };
-  for (const k in HOME)
-    if (!Array.isArray(HOME[k]) && typeof HOME[k] === 'object') game[k] = { ...HOME[k], ...more[k] };
+  const game = { ...more, drawings };
+  for (const k of ['goods', 'land', 'trades', 'kits', 'signs', 'surfaces', 'jobs', 'timelines', 'owners'])
+    game[k] = { ...HOME[k], ...more[k] };
   leave = play(game);
 }
+// One after the other, as they were sent
+export const join = more => (joined = joined.then(() => joinNow(more)));

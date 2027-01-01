@@ -475,6 +475,15 @@ export function pave(rows) {
   }
   fill();
 }
+// What a piece of street is, in one number: its surface, its wear, its footway and its kerb
+export function code({ surface = 'dirt', wear = 0.3, pave, kerb = 'none' }) {
+  const s = STREETS.indexOf(surface),
+    p = pave ? STREETS.indexOf(pave) + 1 : 0,
+    k = KERBS.indexOf(kerb);
+  if (s < 0 || (pave && !p) || k < 0 || !(wear >= 0 && wear <= 1))
+    throw Error(`no such street: ${JSON.stringify({ surface, wear, pave, kerb })}`);
+  return 16 + s + 16 * p + 256 * k + 1024 * Math.round(wear * 31);
+}
 // kind(type): the number that a material has in the shader of the ground (ground-gl.mjs)
 export function numbering(kind) {
   numbered = kind;

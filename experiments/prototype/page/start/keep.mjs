@@ -2,30 +2,31 @@
 // (IndexedDB) as well, so that it is still there when the server is gone.
 // A few saves go round (rounds.mjs): one for each half year of play, the newest always as it was a moment ago.
 import { act, begin } from '../../core/door.mjs';
+import { G } from '../../core/game.mjs';
 import { open, reopen, write } from '../../core/save.mjs';
 import { play } from '../../kits/index.mjs';
-import { ready, start } from '../../sim/index.mjs';
+import { ready } from '../../sim/index.mjs';
+import { doorOf, first as firstDay, trouble, turn } from '../../sim/mods.mjs';
 import '../../sim/clock.mjs'; // what can be done: to time, and when packs come and go
 import '../../sim/newcomers.mjs';
 import '../../sim/departments/all.mjs';
+import { voices } from '../../trade/voices.mjs';
 import { link } from './link.mjs';
 import { packs } from './packs.mjs';
-export { packs };
+export { packs, trouble, turn };
 import { stale, slot } from './rounds.mjs';
 
 // ---- Beginning a game, and opening one
-let leave = null;
+let leave = [];
 const playing = game => {
-  leave?.();
-  leave = play(game);
+  for (const f of leave.reverse()) f();
+  leave = [play(game), voices(game)];
 };
 // The text of a region as it is on its first day -> its world
 export function begun(text) {
   playing(packs.game);
   const w = JSON.parse(text);
-  start(w);
-  begin(w);
-  return w;
+  return firstDay(w);
 }
 // The text of a saved game -> { world, told }, ready to go on. told: what the player should know of its mods.
 // first: where each plot of this region begins. An Error says why it can't be opened
@@ -34,7 +35,8 @@ export function opened(text, first) {
     w = save.world;
   if (Object.entries(first).some(([id, at]) => String(w.plots[id]?.poly[0]) !== at))
     throw Error('it belongs to an older map');
-  const { game, told } = reopen(save, packs.game);
+  const off = packs.all.filter(q => !q.on).map(q => q.id),
+    { game, told } = reopen(save, packs.game, off);
   playing(game);
   ready(w, save.format);
   begin(w, save);
@@ -45,6 +47,21 @@ export function opened(text, first) {
   if (was.length && JSON.stringify(was) !== JSON.stringify(is))
     act(w, 'packs', { packs: is, new: told.filter(q => q.kind === 'new').map(q => q.pack) });
   return { world: w, told };
+}
+
+// What the page shows of the mods it is played with, as it has its own: layers, and tabs of a town's sheet
+export function shown() {
+  const mine = Object.entries(G.layers).filter(([id]) => id.includes(':'));
+  return {
+    layers: mine.map(([id, L]) => ({ ...L, id, paint: w => L.paint(w, doorOf(w)) })),
+    tabs: Object.entries(G.sheets)
+      .filter(([id, S]) => id.includes(':') && S.of === 'place')
+      .map(([id, S]) => ({
+        ...{ id, name: S.name, layer: S.layer },
+        layerOf: name => mine.find(q => q[0] === `${id.split(':')[0]}:${name}`)?.[0] ?? name.replace(/^base:/, ''),
+        read: (w, place) => S.read(w, place, doorOf(w)),
+      })),
+  };
 }
 
 // ---- Saving it

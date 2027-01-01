@@ -5,10 +5,10 @@ import * as S from '../../sim/index.mjs';
 import { allMoney, pay } from '../../sim/money.mjs';
 import { due } from '../../trade/offers.mjs';
 import { load as region } from '../../world/make.mjs';
-import { events } from '../../core/events.mjs';
 import * as T from '../../core/time.mjs';
 import { begin, list } from '../../core/door.mjs';
-import { door, handed } from './door.mjs';
+import { crops, doorOf, mods as modsTurn, trouble } from '../../sim/mods.mjs';
+import { settle } from '../../sim/newcomers.mjs';
 import { pour } from './pour.mjs';
 import { tonnes } from './sums-of.mjs';
 import { beat, fair, median } from './pace.mjs';
@@ -108,27 +108,22 @@ export function play(
   const stood = {};
   const beyond = {};
   try {
-    for (const id in G.owners) if (mine(id)) settled[id] = pour.settle(G, w, id);
+    for (const id in G.owners) if (mine(id)) settled[id] = settle(w, id);
     S.start(w);
     begin(w);
-    const g = door(w, G);
+    crops(w);
+    const g = doorOf(w);
     const seen = {};
     popped(w, seen);
-    const steps = Object.entries(G.steps).filter(([id, s]) => mine(id) && s.instead !== 'hire');
-    const hire = Object.entries(G.steps).find(([id, s]) => mine(id) && s.instead === 'hire')?.[1];
-    if (hire)
-      globalThis.HIRE = (w, ways, C, offers) => {
-        hire.run(w, { places: C, ways, offers }, g);
-        for (const o of offers) o.done?.(o.got, o.dry);
-      };
-    const heard = Object.fromEntries(Object.entries(G.events).filter(([id]) => mine(id)));
+    trouble((id, x) => {
+      throw x;
+    });
     // Whose turn it is, for the sums of what each takes
-    const turn = (id, f) => {
-      const mine = G.steps[id] ? handed(w, g, id.split(':')[0]) : g;
-      if (!calls) return f(mine);
+    const timed = (id, g, f) => {
+      if (!calls) return f(g);
       const c = (calls[id] ??= { ms: 0, of: {} }),
         t = performance.now(),
-        out = f(counted(mine, c.of));
+        out = f(counted(g, c.of));
       c.ms += performance.now() - t;
       return out;
     };
@@ -146,32 +141,33 @@ export function play(
         told.push({ event: by, from: E.from, tells, facts, t: w.t, text: g.say({ say: tells, ...facts }), fate });
       }
       const a = performance.now();
-      if (mods.length) pour.crops(G, w, mods);
       S.month(w, {
         due: w => {
           due(w);
-          for (const [id, s] of steps) {
-            const was = i % 6 === 1 && tables(w),
-              given = list(w).commands.length,
-              month = { places: S.census(w), ways: S.ways(w), offers: [] };
-            const b = performance.now();
-            turn(id, g => s.run(w, month, g));
-            mineOnly += performance.now() - b;
-            // What an act writes to is the act's affair
-            const is = was && list(w).commands.length === given && tables(w);
-            for (const k in is)
-              if (was[k] !== is[k] && !s.writes.includes(k) && !(k.startsWith('mods.') && s.writes.includes('mods')))
-                (beyond[id] ??= new Set()).add(k);
-          }
-          const b = performance.now();
-          const happened = calls
-            ? Object.keys(heard).flatMap(id => turn(id, g => events(w, g, { ...G, events: { [id]: heard[id] } }, true)))
-            : events(w, g, { ...G, events: heard });
-          mineOnly += performance.now() - b;
-          for (const e of happened) {
-            const text = g.say({ say: e.tells, ...e.facts });
-            told.push({ ...e, t: w.t, text, fate });
-          }
+          modsTurn(w, {
+            step(id, run, g) {
+              const s = G.steps[id],
+                was = i % 6 === 1 && tables(w),
+                given = list(w).commands.length,
+                b = performance.now();
+              timed(id, g, run);
+              mineOnly += performance.now() - b;
+              // What an act writes to is the act's affair
+              const is = was && list(w).commands.length === given && tables(w);
+              for (const k in is)
+                if (was[k] !== is[k] && !s.writes.includes(k) && !(k.startsWith('mods.') && s.writes.includes('mods')))
+                  (beyond[id] ??= new Set()).add(k);
+            },
+            happened(heard, ask, g) {
+              const b = performance.now(),
+                L = calls
+                  ? Object.keys(heard).flatMap(id => timed(id, g, g => ask({ [id]: heard[id] }, g)))
+                  : ask(heard);
+              mineOnly += performance.now() - b;
+              return L;
+            },
+            event: (e, g) => void told.push({ ...e, t: w.t, text: g.say({ say: e.tells, ...e.facts }), fate }),
+          });
         },
       });
       took.push(performance.now() - a);
@@ -215,7 +211,6 @@ export function play(
       spent: fair(median(spent), beats),
     };
   } finally {
-    globalThis.HIRE = undefined;
     undo();
   }
 }

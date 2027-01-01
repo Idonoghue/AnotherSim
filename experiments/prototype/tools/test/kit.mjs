@@ -41,10 +41,11 @@ class Server {
     this.saves = path.join(OUT, 'saves-trial-' + shelf);
     this.port = 2200 + Math.floor(Math.random() * 6000);
   }
-  async start() {
+  // more: what else to tell it, as ['--mods', folder]
+  async start(more = []) {
     const p = (this.p = spawn(
       process.execPath,
-      [path.join(PROTO, 'page', 'serve.mjs'), '--trial=' + this.shelf, '--keep', '--port', String(this.port)],
+      [path.join(PROTO, 'page', 'serve.mjs'), '--trial=' + this.shelf, '--keep', '--port', String(this.port), ...more],
       { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true },
     ));
     this.port = await new Promise((yes, no) => {

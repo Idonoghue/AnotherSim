@@ -2,7 +2,7 @@
 
 What a mod can be, and what you may want otherwise. Step 2 of the [rearchitecture](33-rearchitecture.md), 31 December 2026.
 
-**In short:** a mod is a folder. You tell an agent what you want, it writes the folder, and one command tells it whether it's right. The running game reads its own goods, trades and buildings as a mod would bring them since step 3; switching mods on comes at the end of it. Eleven small mods exist, and those that make or sell something have been tried in the real economy. Six were written by agents that had never seen the game and had only the guide.
+**In short:** a mod is a folder. You tell an agent what you want, it writes the folder, and one command tells it whether it's right. The running game reads its own goods, trades and buildings as a mod would bring them. Since step 4 mods are switched on in a list on the start page, which nobody sees who has none, and one with code says first that it can do whatever the game can. All of them have been played in the game, but for the other region. Eleven small mods exist, and those that make or sell something have been tried in the real economy. Six were written by agents that had never seen the game and had only the guide.
 
 | Mod | What it does | What happened |
 |---|---|---|

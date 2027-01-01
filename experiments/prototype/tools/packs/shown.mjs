@@ -2,15 +2,12 @@
 import { answer, tally } from '../../page/layers/index.mjs';
 import { WASH, HATCH } from '../../page/layers/draw/washes.mjs';
 import { meant } from '../../core/shapes.mjs';
-import { quote } from './door.mjs';
+import { quote } from '../../sim/handed.mjs';
 import { label } from './words.mjs';
 import { least } from './pace.mjs';
 const short = id => id.split(':').at(-1);
 const WASHES = [...Object.keys(WASH), ...Object.keys(HATCH)];
-// Today's page knows a street under `road`, where a road's name or a street's may stand
-const OTHERS = ['building', 'plot', 'field', 'road'];
-const asToday = a => (a.street != null && !OTHERS.some(k => a[k] != null) ? { ...a, road: a.street } : a);
-const answered = (L, w, g) => answer({ ...L, paint: w => L.paint(w, g).map(asToday) }, w);
+const answered = (L, w, g) => answer({ ...L, paint: w => L.paint(w, g) }, w);
 const throws = e =>
   `it throws: ${e.message}${String(e.stack).match(/(layers|sheets|acts)\/[^:]+:(\d+)/)?.[0] ? ` (${String(e.stack).match(/(layers|sheets|acts)\/[^:]+:(\d+)/)[0]})` : ''}`;
 

@@ -62,6 +62,15 @@ export class Layers {
         return L;
       });
   }
+  // Those of mods, behind the page's own. With other mods there are others
+  add(more) {
+    return this.ready.then(L => {
+      this.all = [...L, ...more];
+      if (this.on && !this.get(this.on)) this.set(null);
+      this.panel();
+      return this.all;
+    });
+  }
   fault(m) {
     if (!this.told.has(m)) {
       this.told.add(m);

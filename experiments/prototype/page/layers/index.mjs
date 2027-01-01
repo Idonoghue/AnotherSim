@@ -71,13 +71,16 @@ const faults = q =>
           ? 'its legend needs tone, name and wash in every line'
           : '';
 
+// A street is painted as a road is. Beside another thing it only says where that stands
+const asRoad = a =>
+  a.street != null && !['building', 'plot', 'field', 'road'].some(k => a[k] != null) ? { ...a, road: a.street } : a;
 // What a layer answers for this world, checked, each with its place. bad: what was left out, in words
 export function answer(q, w) {
   const tones = new Set(q.legend.map(t => t.tone)),
     items = [],
     bad = [],
     at = { plot: w.plots, building: w.buildings, field: w.fields, place: w.places };
-  for (const a of q.paint(w)) {
+  for (const a of q.paint(w).map(asRoad)) {
     const kind = KINDS.find(k => a[k] != null && (k !== 'place' || !KINDS.slice(0, 4).some(o => a[o] != null))),
       it = kind === 'road' ? w.roads[a.road] || w.streets?.[a.road] : at[kind]?.[a[kind]];
     if (!it) {

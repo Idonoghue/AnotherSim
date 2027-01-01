@@ -22,8 +22,12 @@ const { fill, holes } = await import('../core/words.mjs');
 const { events } = await import('../core/events.mjs');
 const { read } = await import('./packs/read.mjs');
 const { unsafe } = await import('../core/read.mjs');
-const { door, quote, TOOLS, PROMISED } = await import('./packs/door.mjs');
-const { pour, castOf } = await import('./packs/pour.mjs');
+const { door, quote } = await import('../sim/handed.mjs');
+const { TOOLS, PROMISED } = await import('../kits/tools.mjs');
+const { castOf } = await import('../trade/voices.mjs');
+const { pour } = await import('./packs/pour.mjs');
+const { crops } = await import('../sim/mods.mjs');
+const { settle } = await import('../sim/newcomers.mjs');
 const R = await import('../record.mjs');
 const S = await import('../sim/index.mjs');
 const M = await import('../sim/money.mjs');
@@ -477,7 +481,7 @@ head('Cider');
   // Its entries poured into the lists of today, for this test alone, and then ten years of the real game
   const undo = pour(G, ['cider']);
   const w = copy(raw);
-  const { firm: f, why } = pour.settle(G, w, 'cider:hollis');
+  const { firm: f, why } = settle(w, 'cider:hollis');
   ok(
     'Hollis finds the place with the most orchards',
     !!f,
@@ -485,7 +489,7 @@ head('Cider');
   );
   S.start(w);
   for (let i = 0; i < (quick ? 36 : 120); i++) {
-    pour.crops(G, w, ['cider']);
+    crops(w);
     S.month(w, { due });
   }
   const year = f.books.slice(-12);

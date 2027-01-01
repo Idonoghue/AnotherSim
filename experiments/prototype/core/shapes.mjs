@@ -248,13 +248,16 @@ export function meant(word, among, what = 'There are') {
     : '';
 }
 
+/** Only what comes near, for where all there are has been said already. */
+export const nearest = (word, among) => meant(word, among).match(/^Did .*/)?.[0] ?? '';
+
 // What is wrong with an entry: [{ at: 'uses.aples', found, want, help }]. names(kind): all entries of a kind
 export function faults(kind, e, names) {
   const bad = [];
   const see = (x, s, at) => {
     const say = (found, want, help = '') => bad.push({ at, found, want, help });
     if (Array.isArray(s)) {
-      if (!s.includes(x)) say(show(x), `one of ${s.join(', ')}`, typeof x === 'string' ? meant(x, s) : '');
+      if (!s.includes(x)) say(show(x), `one of ${s.join(', ')}`, typeof x === 'string' ? nearest(x, s) : '');
     } else if (typeof s === 'string' && IS[s]) {
       const quoted = ['number', 'positive', 'year'].includes(s) && typeof x === 'string' && num(+x);
       if (!IS[s][0](x)) say(show(x), IS[s][1], quoted ? 'Write it without the quotes' : '');
@@ -304,7 +307,7 @@ export function faults(kind, e, names) {
             help:
               /^(from|until)$/.test(k) && known.includes('years')
                 ? `Write it as "years": { "${k}": 1908 }`
-                : meant(k, known),
+                : nearest(k, known),
           });
       for (const f of fields) {
         const k = f.replace('?', '');

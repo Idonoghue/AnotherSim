@@ -7,6 +7,7 @@ import { begun, remember } from '../../core/looks.mjs';
 import * as R from '../../record.mjs';
 import { sketch } from './sketch.mjs';
 let world = null,
+  packs = null, // other packs than the base game, as soon as they are here
   models = new Map();
 const local = (w, p) => p.poly.map(([x, y]) => [x - w.places[p.place].at[0], y - w.places[p.place].at[1]]),
   region = (w, p, Q) => Q.map(([x, y]) => [x + w.places[p.place].at[0], y + w.places[p.place].at[1]]);
@@ -68,7 +69,11 @@ const jobs = {
 };
 if (typeof WorkerGlobalScope !== 'undefined')
   onmessage = async ({ data: q }) => {
-    if (q.more) return join(q.more);
+    if (q.more) {
+      packs = join(q.more);
+      return;
+    }
+    await packs;
     if (q.job === 'world') {
       world = q.world;
       models.clear();

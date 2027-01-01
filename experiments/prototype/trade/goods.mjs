@@ -1,6 +1,6 @@
 // What people call the goods, and what a way of working takes, as the sheets want it. The list itself is asked of the
 // registries: sim/goods.mjs.
-import { G, called } from '../core/game.mjs';
+import { G } from '../core/game.mjs';
 import { acre, lies, recipe } from '../sim/goods.mjs';
 const NAME = {
   grain: 'Corn',
@@ -14,7 +14,7 @@ const NAME = {
   beet: 'Sugar beet',
 };
 export const cap = s => s[0].toUpperCase() + s.slice(1),
-  name = g => NAME[g] || cap(called(g)),
+  name = g => NAME[g] || G.name('goods', g),
   low = g => name(g).toLowerCase().replace(', ', ' and '),
   hands = n => (n <= 1 ? 'one pair of hands' : `${Math.round(n)} hands`);
 export const many = g =>

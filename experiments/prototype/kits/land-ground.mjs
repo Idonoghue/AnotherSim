@@ -2,7 +2,7 @@
 // (slow tracer) and glsl.mjs + ground-gl.mjs (live). Here: names, seasons, and dress(), which writes them into a
 // place's ground.
 // Browser-safe. dress(ground, { street, month, fields }) changes ground in place; README.md says how the bake uses it.
-import { STREET, STREETS, RANK, KERBS, FIELD, pave as lay, srgb } from '../../buildings/shade.mjs';
+import { STREET, STREETS, RANK, FIELD, code, pave as lay, srgb } from '../../buildings/shade.mjs';
 import { CLIMATES } from '../../buildings/biome.mjs';
 import { cos, hypot, sin } from '../core/sums.mjs';
 const Y = (type, hex, what, x) => ({ type, c: srgb(hex), age: 0.35, yard: true, what, ...x }),
@@ -81,14 +81,7 @@ export const LAID = Object.fromEntries(
 );
 // Where nobody says what a street is laid with: a sheet to look at. In the record every street and road says it
 export const usual = e => WAYS[e.cls] && { surface: STREETS.find(k => LAID[k].for.includes(e.cls)), ...WAYS[e.cls] };
-export function code({ surface = 'dirt', wear = 0.3, pave, kerb = 'none' }) {
-  const s = STREETS.indexOf(surface),
-    p = pave ? STREETS.indexOf(pave) + 1 : 0,
-    k = KERBS.indexOf(kerb);
-  if (s < 0 || (pave && !p) || k < 0 || !(wear >= 0 && wear <= 1))
-    throw Error(`no such street: ${JSON.stringify({ surface, wear, pave, kerb })}`);
-  return 16 + s + 16 * p + 256 * k + 1024 * Math.round(wear * 31);
-}
+export { code };
 
 // ---- Fields. rows: spacing in metres and share covered by the crop; ridge: how strongly rows show in bare soil; tall:
 // metres; thin: bald patches; land: width of one ploughed strip; edge: unsown margin; head: width ploughed along the

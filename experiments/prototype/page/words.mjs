@@ -75,7 +75,6 @@ export const told = s =>
       sterling(+n.replace(/,/g, '')),
     );
 export const count = (n, one, many = one + 's') => `${num(n)} ${Math.round(n) === 1 ? one : many}`;
-const cap = s => s[0].toUpperCase() + s.slice(1);
 
 const KIT = {
   cottage: 'Cottage',
@@ -96,7 +95,7 @@ const KIT = {
   brewery: 'Brewery',
 };
 export const kitName = (kit, homes) =>
-  kit === 'terrace' ? (homes > 1 ? `Row of ${num(homes)} houses` : 'Terrace') : KIT[kit] || cap(called(kit));
+  kit === 'terrace' ? (homes > 1 ? `Row of ${num(homes)} houses` : 'Terrace') : KIT[kit] || G.name('kits', kit);
 const WAY = {
   coal: 'colliery',
   ore: 'ore pit',

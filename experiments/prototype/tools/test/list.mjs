@@ -86,6 +86,7 @@ export const TESTS = [
 
   ['back', 'card', 8, ['page/test-back.mjs'], PAGE],
   ['days', 'card', 15, ['page/test-days.mjs'], [...PAGE, 'page/words.mjs', 'view/']],
+  ['mods', 'card', 40, ['page/test-mods.mjs'], [...PAGE, 'core/', 'kits/index.mjs!', 'sim/mods.mjs!', 'mods/cider/']],
   ['lent', 'card', 20, ['page/test-lent.mjs'], [...PAGE, 'core/', 'kits/index.mjs!', 'raise.mjs!', 'view/work.mjs!']],
   [
     'act',

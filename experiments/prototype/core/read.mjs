@@ -1,10 +1,11 @@
-// Reads a pack from its folder (contracts/pack.d.ts says how one is laid out), for whoever can get at the files: the
-// page
-// by way of its server, the tools from the disk. Both read by this, so what is wrong with a pack is wrong in both.
+// Reads a pack from its folder (contracts/pack.d.ts says how one is laid out), for whoever can get at the files:
+// the page by way of its server, the tools from the disk. Both read by this, so what is wrong with a pack is wrong in
+// both.
 //   read(folder, { trusted }) -> what load() in core/packs.mjs takes. What can't be read is in `faults`, and doesn't
 //                                stop the rest
-//   folder: { name, dir, files: ['pack.json', 'drawings/press.mjs', ...], text(file), module(file) }
-//           name: what the folder is called. dir: how it is spoken of in a fault. text and module may take their time
+//   folder: { name, dir, url?, files: ['pack.json', 'drawings/press.mjs', ...], text(file), module(file) }
+//           name: what the folder is called. dir: how it is spoken of in a fault. url: where workers find it. text and
+//           module may take their time
 //   unsafe(file, text)        what in a file of rules, and in what it imports, would come out otherwise elsewhere
 // trusted: the base game itself, which imports the code of the game and is looked over by tools/sums.mjs.
 import { KINDS, DATA, meant } from './shapes.mjs';
@@ -166,6 +167,7 @@ export async function read(folder, { trusted = false } = {}) {
     notes,
     text: whole,
     dir: folder.dir,
+    ...(folder.url ? { url: folder.url } : {}),
     code: Object.keys(scripts).length > 0,
   };
 }

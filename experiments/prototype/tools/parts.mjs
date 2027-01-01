@@ -51,6 +51,7 @@ const PARTS = {
     'view/',
     'life/',
     'world/scape.mjs',
+    'world/paving.mjs',
     'world/things.mjs',
     'world/bake.mjs',
     'world/far.mjs', // the drawings of the places
@@ -84,7 +85,8 @@ const PARTS = {
     'trade/replies.mjs',
     'trade/clauses.mjs',
     'trade/garside.mjs',
-    'trade/gazette.mjs', // what people write
+    'trade/gazette.mjs',
+    'trade/voices.mjs', // what people write
   ],
   mod: ['mods/'],
   trial: ['packs/'],
