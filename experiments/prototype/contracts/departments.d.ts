@@ -221,6 +221,10 @@ export interface Verdict {
 // ONLY NUMBERS. What ability and clerks are worth are numbers of the entry (`terms`), so a mod without code can change
 // them: "changes": { "departments/finance": { "clerks": 3, "terms": { "interest": 1 } } }.
 //
+// THE PLAYER'S SETTINGS hold for a mod's department as for ours, for each act. `set` and `sets` of an entry are only
+// what a game begins with, and a mod's may not begin on 'run': it is for the player to leave something to a department.
+// So an entry with 'run' in it is a fault, but in the base game, whose few are the user's own choice.
+//
 // WITHOUT ITS MOD a department is an empty room: its head and clerks stay in the world and are paid, its papers lapse,
 // its acts can't be had, and the page says whose mod is missing. Code isn't lent (save.d.ts).
 import type { Ask, Game } from './game';
@@ -234,6 +238,7 @@ export interface Entry extends Pick<Chosen, 'years' | 'timeline' | 'known'> {
   /** New. Which of the four its heads and clerks are like: what trades they come from, and how their lives are told.
    *  Left out: 'staff'. */
   people?: Id;
+  /** 'hand' or 'ask'. Never 'run' in a mod: see THE PLAYER'S SETTINGS. */
   set?: Setting;
   sets?: { [act: Id]: ActSetting };
   /** New. Acts that are its own, whoever had them. Those that name it in their `dept` needn't stand here. */

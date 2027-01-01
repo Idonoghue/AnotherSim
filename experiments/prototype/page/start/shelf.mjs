@@ -1,7 +1,8 @@
 // The mods there are, for the server, in Node only. A mod is a folder in mods/ (--mods <folder> for another), and the
 // page reads it (packs.mjs). What lies there is only listed here, and no line of it is run.
 //   list() -> { base, mods, on }     base and each of the mods: { name, dir, files }, and of a mod the text of its
-//                                    pack.json. dir: where the page gets its files
+//                                    pack.json, and whether it is one of ours to look at (example: mods/examples.json
+//                                    names them). dir: where the page gets its files
 //   choose([name, ...])              which are switched on, in their order. Kept beside the saved games
 //   file('cider/pack.json') -> { text, type } or null
 import fs from 'node:fs';
@@ -33,17 +34,19 @@ export function shelf({ base, mods, saves }) {
         return [];
       }
     },
-    chosen = () => {
+    names = f => {
       try {
-        const L = JSON.parse(fs.readFileSync(NOTE, 'utf8'));
+        const L = JSON.parse(fs.readFileSync(f, 'utf8'));
         return Array.isArray(L) ? L.filter(n => typeof n === 'string') : [];
       } catch {
         return [];
       }
-    };
+    },
+    chosen = () => names(NOTE);
   return {
     list() {
-      const there = folders();
+      const there = folders(),
+        ours = names(path.join(mods, 'examples.json'));
       return {
         base: { name: path.basename(base), dir: '/experiments/prototype/packs/base-1904/', files: filesIn(base) },
         mods: there.map(name => ({
@@ -51,6 +54,7 @@ export function shelf({ base, mods, saves }) {
           dir: `/mods/${name}/`,
           files: filesIn(path.join(mods, name)),
           text: fs.readFileSync(path.join(mods, name, 'pack.json'), 'utf8'),
+          example: ours.includes(name),
         })),
         on: chosen().filter(n => there.includes(n)),
       };

@@ -143,12 +143,13 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     page = L.length ? 'games' : 'region',
     note = '',
     busy = false;
-  // The mods there are. Nobody who has none hears of them. Each says what it brings, and of one with code that it can
-  // do whatever the game can; what is wrong with one stands under it, and the game goes without
+  // The mods there are. Nobody who has none hears of them, and the others have one short line until they ask. Each says
+  // what it brings, and of one with code that it can do whatever the game can; what is wrong with one stands under it,
+  // and the game goes without
   const switched = () => {
-      const on = packs.all.filter(q => q.on && !q.wrong.length);
+      const on = packs.all.filter(q => q.on && !q.wrong.length).length;
       return packs.all.length
-        ? `<p class="links"><button type="button" class="do" data-mods="">Mods</button> ${esc(on.map(q => q.name).join(', '))}</p>`
+        ? `<p class="links"><button type="button" class="do" data-mods="">Mods</button>${on ? ` ${on} on` : ''}</p>`
         : '';
     },
     mod = (q, i) =>
@@ -156,6 +157,13 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
         .slice(0, 3)
         .map(t => `<p class="wrong" role="alert">${esc(t)}.</p>`)
         .join('')}${q.wrong.length > 3 ? `<p class="wrong">And ${q.wrong.length - 3} more.</p>` : ''}</li>`;
+  // Those that are on first, and ours that only show what can be done last
+  const listed = (f, head) => {
+    const L = packs.all.filter(f);
+    return L.length
+      ? `${head ? `<h3>${head}</h3>` : ''}<ol class="mods">${L.map(q => mod(q, packs.all.indexOf(q))).join('')}</ol>`
+      : '';
+  };
   let sure = null, // the one with code that is to be switched on, and has been asked about once
     from = page, // where the list of mods was opened
     turned = false;
@@ -172,7 +180,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
             : ''
         }${packs.all.length ? `<section class="new few" data-paper="index:mods">${switched()}</section>` : ''}`,
       mods: () =>
-        `<section class="office" data-paper="office:mods.start"><h2>Mods</h2><ol class="mods">${packs.all.map(mod).join('')}</ol><div class="end"><button type="button" class="do" data-close="">Back</button></div></section>`,
+        `<section class="office" data-paper="office:mods.start"><h2>Mods</h2>${listed(q => q.on || !q.example)}${listed(q => !q.on && q.example, 'Examples')}<div class="end"><button type="button" class="do" data-close="">Back</button></div></section>`,
       region() {
         const f = facts(w);
         return `<section class="office" data-paper="office:region.start"><h2>${esc(region.name)}</h2><p class="sub">${f.date}. ${num(f.people)} people</p>${REGIONS.length > 1 ? `<p class="regions">${REGIONS.map((r, i) => `<button type="button" class="link" data-region="${i}" ${r === region ? 'aria-current="true"' : ''}>${esc(r.name)}</button>`).join(' ')}</p>` : ''}<h3>Places</h3><dl>${f.places.map(p => row(p.name, num(p.people))).join('')}</dl><h3>Work</h3><dl>${f.lives.map(x => row(x.name + (x.place ? ', ' + x.place : ''), `${num(x.hands)} hands`)).join('')}</dl>${f.sends.length ? `<h3>Sent out in a month</h3><dl>${f.sends.map(s => row(s.good, s.much)).join('')}</dl>` : ''}${switched()}<div class="end">${L.length ? '<button type="button" class="do" data-back="">Back</button>' : '<span></span>'}${signed('<button class="go first" type="button" data-begin="">Begin</button>')}</div></section>`;

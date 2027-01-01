@@ -5,8 +5,8 @@
 //   await packs.choose(L)     switches on these mods, by their folders and in this order, and loads again
 //   packs.game                what is switched on, loaded: for core/save.mjs and kits/index.mjs
 //   packs.all                 every mod there is, those that are on first and in their order:
-//                             { folder, id, name, brings, code, on, wrong }. code: it has files that are run. wrong:
-//                             what is the matter with it
+//                             { folder, id, name, brings, code, example, on, wrong }. code: it has files that are run.
+//                             example: one of ours, to look at. wrong: what is the matter with it
 //   packs.nameOf('cider:press')      whose that is, by name
 // A mod that is off is not run, and nothing of it is read but pack.json and the names of its files.
 import { load } from '../../core/packs.mjs';
@@ -44,7 +44,7 @@ const WORDS = [
   ['sheets', 'sheet', 'sheets'],
   ['changes', 'change', 'changes'],
 ];
-function glance({ name, files, text }) {
+function glance({ name, files, text, example }) {
   let m = {};
   try {
     m = JSON.parse(text);
@@ -62,6 +62,7 @@ function glance({ name, files, text }) {
       .map(([k, one, many]) => `${k} ${k > 1 ? many : one}`)
       .join(', '),
     code: files.some(f => f.endsWith('.mjs')),
+    example: !!example,
   };
 }
 
