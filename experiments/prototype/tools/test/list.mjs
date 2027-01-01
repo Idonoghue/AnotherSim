@@ -67,6 +67,7 @@ export const TESTS = [
   ['ways', 'flat', 12, ['page/test-ways.mjs'], [...PAGE, ...DESK, ...MAP, '-rules']],
   ['paper-letters', 'flat', 12, ['page/test-paper.mjs'], [...PAGE, ...POST]],
   ['paper-terms', 'flat', 16, ['page/test-paper.mjs'], [...PAGE, ...POST]],
+  ['paper-contract', 'flat', 10, ['page/test-paper.mjs'], [...PAGE, ...POST]],
   ['paper-sweep', 'flat', 18, ['page/test-paper.mjs'], [...PAGE, ...POST]],
   ['paper-goods', 'flat', 25, ['page/test-paper.mjs'], [...PAGE, ...DESK, ...GOODS, ...MAP, 'trade/web-panel.mjs']],
   ['paper-cards', 'flat', 12, ['page/test-paper.mjs'], [...PAGE, ...DESK, ...LEDGER, 'page/inspect.mjs']],

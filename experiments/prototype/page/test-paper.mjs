@@ -24,7 +24,8 @@ const part = (only, { at = 6, busy = false, ...rest } = {}) => ({
 });
 export const tests = {
   'paper-letters': part('letter,farm,check,all,cup,rates,long'),
-  'paper-terms': part('others,earlier,contract', { at: 34 }),
+  'paper-terms': part('others,earlier', { at: 34 }),
+  'paper-contract': part('contract', { at: 60 }), // a month in which Pallister can be agreed with
   'paper-sweep': part('sweep'),
   'paper-goods': part('goods,map,games,news', { at: 60 }),
   'paper-cards': part('desk,cards,look,money,book', { at: 24 }),
@@ -1781,10 +1782,13 @@ async function play(t, only, at, busy) {
     await d.run(async () => (await import('./paper/index.mjs')).stats.scout),
     'ms',
   );
-  console.log('problems', JSON.stringify(await d.run(() => game.problems)).slice(0, 1500));
+  await t.noProblems();
 }
 await alone(
   import.meta,
   tests[mine[0]] ||
-    part(mine.find(a => a.startsWith('only='))?.slice(5) || 'letter,farm,check', { flat: !mine.includes('town') }),
+    part(mine.find(a => a.startsWith('only='))?.slice(5) || 'letter,farm,check', {
+      flat: !mine.includes('town'),
+      at: +(mine.find(a => a.startsWith('at='))?.slice(3) || 6),
+    }),
 );
