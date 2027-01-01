@@ -1,11 +1,15 @@
 // Shared paper and controls. Each panel owns one scrolling surface.
 import { when } from './terms.mjs';
-export const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-export const num = n => n && Math.abs(n) < .01 ? '<0.01' : Number(n.toFixed(Math.abs(n) < 10 ? 2 : 1)).toLocaleString('en-GB');
+export const esc = s =>
+  String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+export const num = n =>
+  n && Math.abs(n) < 0.01 ? '<0.01' : Number(n.toFixed(Math.abs(n) < 10 ? 2 : 1)).toLocaleString('en-GB');
 export const pounds = n => '£' + Math.round(Math.abs(n)).toLocaleString('en-GB');
 export const signed = n => (Math.round(n) > 0 ? '+' : Math.round(n) < 0 ? '−' : '') + pounds(n);
-export const option = (id, label, value) => `<option value="${esc(id)}" ${id === value ? 'selected' : ''}>${esc(label)}</option>`;
-export const button = (act, id, label, cls = 'link') => `<button type="button" data-${act}="${esc(id)}" class="${cls}">${esc(label)}</button>`;
+export const option = (id, label, value) =>
+  `<option value="${esc(id)}" ${id === value ? 'selected' : ''}>${esc(label)}</option>`;
+export const button = (act, id, label, cls = 'link') =>
+  `<button type="button" data-${act}="${esc(id)}" class="${cls}">${esc(label)}</button>`;
 export function panel(el, opts, title, css) {
   el.hidden = true;
   el.innerHTML = `<section class="tr" aria-label="${title}">
@@ -46,23 +50,37 @@ export function panel(el, opts, title, css) {
   </style>
   <div class="head row"><h2>${title}</h2><time></time><button type="button" aria-label="Close ${title}">×</button></div>
   <div class="body"><div class="inner"></div></div></section>`;
-  const root = el.querySelector('.tr'), box = root.querySelector('.inner'), scroll = box.parentElement;
-  const close = () => { if (!el.hidden) { el.hidden = true; opts.onClose?.(); } };
+  const root = el.querySelector('.tr'),
+    box = root.querySelector('.inner'),
+    scroll = box.parentElement;
+  const close = () => {
+    if (!el.hidden) {
+      el.hidden = true;
+      opts.onClose?.();
+    }
+  };
   root.querySelector('.head button').onclick = close;
-  const date = w => { root.querySelector('time').textContent = when(w); };
+  const date = w => {
+    root.querySelector('time').textContent = when(w);
+  };
   return { root, box, scroll, close, date };
 }
 // Replace a changing passage without closing disclosure rows or losing the
 // reader's position. The surrounding controls stay mounted.
 export function passage(box, html) {
-  const scroll = box.closest('.body'), y = scroll.scrollTop;
+  const scroll = box.closest('.body'),
+    y = scroll.scrollTop;
   const active = box.contains(document.activeElement) ? document.activeElement : null;
   const open = [...box.querySelectorAll('details[open]')].map(d => d.dataset.key);
-  const matching = active && [...box.querySelectorAll(active.tagName)].filter(e => JSON.stringify(e.dataset) === JSON.stringify(active.dataset));
+  const matching =
+    active &&
+    [...box.querySelectorAll(active.tagName)].filter(e => JSON.stringify(e.dataset) === JSON.stringify(active.dataset));
   box.innerHTML = html;
   for (const d of box.querySelectorAll('details')) if (open.includes(d.dataset.key)) d.open = true;
   if (active) {
-    const candidates = [...box.querySelectorAll(active.tagName)].filter(e => JSON.stringify(e.dataset) === JSON.stringify(active.dataset));
+    const candidates = [...box.querySelectorAll(active.tagName)].filter(
+      e => JSON.stringify(e.dataset) === JSON.stringify(active.dataset),
+    );
     (candidates[matching.indexOf(active)] ?? candidates[0])?.focus({ preventScroll: true });
   }
   scroll.scrollTop = y;

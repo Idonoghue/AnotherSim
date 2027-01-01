@@ -1,13 +1,27 @@
-// Draws many small moving models over the finished picture. It knows nothing of who they are: life/ says that, every frame.
-//   const m = new Movers(g, fill);  stage.movers = m;   fill({ stage, town, curr, cam, sun }, m) calls m.add(kind, ...) for everybody in view.
-// How: everything goes into a small picture of its own, 2 samples a pixel, which is then laid over F.rgb. Nothing here is averaged over frames, so without the samples small figures would crawl and flicker.
-// One draw for each kind, twice: first the model pressed flat on the ground along the sun, which is its shadow, then the model. The shadows are written, not blended, so two that cross are no darker than one.
-// Light is the picture's own: the same sun map, sky volume and colours as LIGHTING in buildings/orbit-shaders.mjs. A mover is hidden where depthT says that something stands nearer.
-import { LIGHT } from '../../buildings/light.mjs'; import { dull } from '../kits/land-lines.mjs'; import { make, KINDS, BYTES, LIMBS } from '../life/models.mjs';
-const V = '#version 300 es\nprecision highp float; precision highp int;\n', F = V + 'precision highp sampler2D; precision highp sampler2DShadow; precision highp sampler3D;\n', STEP = 12; // STEP: numbers in an instance
-const NEAR = 10.5, MIDDLE = 6; // pixels a metre from which the full models are drawn, and the light ones. Further off than that, and for shadows, the coarse ones do
+// Draws many small moving models over the finished picture. It knows nothing of who they are: life/ says that, every
+// frame.
+//   const m = new Movers(g, fill);  stage.movers = m;   fill({ stage, town, curr, cam, sun }, m) calls m.add(kind, ...)
+//   for everybody in view.
+// How: everything goes into a small picture of its own, 2 samples a pixel, which is then laid over F.rgb. Nothing here
+// is averaged over frames, so without the samples small figures would crawl and flicker.
+// One draw for each kind, twice: first the model pressed flat on the ground along the sun, which is its shadow, then
+// the model. The shadows are written, not blended, so two that cross are no darker than one.
+// Light is the picture's own: the same sun map, sky volume and colours as LIGHTING in buildings/orbit-shaders.mjs. A
+// mover is hidden where depthT says that something stands nearer.
+import { LIGHT } from '../../buildings/light.mjs';
+import { dull } from '../kits/land-lines.mjs';
+import { make, KINDS, BYTES, LIMBS } from '../life/models.mjs';
+const V = '#version 300 es\nprecision highp float; precision highp int;\n',
+  F = V + 'precision highp sampler2D; precision highp sampler2DShadow; precision highp sampler3D;\n',
+  STEP = 12; // STEP: numbers in an instance
+// pixels a metre from which the full models are drawn, and the light ones. Further off than that, and for shadows, the
+// coarse ones do
+const NEAR = 10.5,
+  MIDDLE = 6;
 
-const VERTEX = V + `
+const VERTEX =
+  V +
+  `
 layout(location=0) in vec3 pos; layout(location=1) in vec3 nor; layout(location=2) in vec4 col; layout(location=3) in uvec4 what; // its limb, what it is made of, how much shade it lies in
 layout(location=4) in vec4 at;    // x, y, z, which way
 layout(location=5) in vec4 move;  // metres walked, how much of a walk 0..1 (for a horse, 1 to 2 is a trot, longer and longer), slope, pose
@@ -86,7 +100,10 @@ vec3 stuff(int T, vec3 c, vec3 p, inout vec3 n, float own, float px) {
   n = normalize(n); return c * k;
 }
 `;
-const FRAGMENT = F + STUFF + `
+const FRAGMENT =
+  F +
+  STUFF +
+  `
 in vec3 P, N, C, L; in float dep, foot, glow, shade; in vec4 turn; flat in int of; flat in float own_; out vec4 o;
 uniform float px; uniform vec3 fwd, sun, Lsun, Lsky, BLK, GND, lo, sz, lo2, sz2; uniform float cell, cell2, sunBias, sunBias2, close, slack; uniform mat4 sunM, sunM2; uniform sampler2DShadow sunT, sunT2; uniform sampler3D sk, ok, sk2, ok2; uniform sampler2D depthT, lampT; uniform vec4 lampAt, Lx; uniform int flat_;
 // As lamplight() in buildings/orbit-shaders.mjs: the street lamps round about, in one picture seen from above.
@@ -109,61 +126,341 @@ void main() {
   // Soft shade takes the sky's light whole and the sun's by half; an edge against the sky catches a little more of it.
   S = S * shade + rim * .3 * s * shade * vec3(.62, .72, 1.) * Lsky; o = vec4(sqrt(min(vec3(1.), c * (D * (.45 + .55 * shade) + S + lamps(P, n) * shade) * .5)), 1.);
 }`;
-const OVER = [V + 'void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }', F + 'uniform sampler2D t; out vec4 o; void main() { vec4 c = texelFetch(t, ivec2(gl_FragCoord.xy), 0); if (c.a <= 0.) discard; vec3 k = c.rgb / c.a; o = vec4(k * k * 2. * c.a, c.a); }'];
+const OVER = [
+  V + 'void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }',
+  F +
+    'uniform sampler2D t; out vec4 o; void main() { vec4 c = texelFetch(t, ivec2(gl_FragCoord.xy), 0); if (c.a <= 0.) discard; vec3 k = c.rgb / c.a; o = vec4(k * k * 2. * c.a, c.a); }',
+];
 
 const packed = new Map(); // a colour as four bytes, stored as its square root like the models' own
-export const tint = (hex, a = 1) => { const k = hex * 2 + a; let v = packed.get(k); if (v === undefined) { const b = dull(hex).map(x => Math.round(Math.sqrt(Math.min(1, x)) * 255)); packed.set(k, v = (b[0] | b[1] << 8 | b[2] << 16 | (a ? 255 : 0) << 24) >>> 0); } return v; };
-export const tone = c => { const b = c.map(x => Math.round(Math.sqrt(Math.min(1, x)) * 255)); return (b[0] | b[1] << 8 | b[2] << 16 | 255 << 24) >>> 0; }; // the same from a material's own colour
-const NONE = tint(0xffffff, 0), CLEAR = new Float32Array(4), FAR = new Float32Array([1]);
+export const tint = (hex, a = 1) => {
+  const k = hex * 2 + a;
+  let v = packed.get(k);
+  if (v === undefined) {
+    const b = dull(hex).map(x => Math.round(Math.sqrt(Math.min(1, x)) * 255));
+    packed.set(k, (v = (b[0] | (b[1] << 8) | (b[2] << 16) | ((a ? 255 : 0) << 24)) >>> 0));
+  }
+  return v;
+};
+export const tone = c => {
+  const b = c.map(x => Math.round(Math.sqrt(Math.min(1, x)) * 255));
+  return (b[0] | (b[1] << 8) | (b[2] << 16) | (255 << 24)) >>> 0;
+}; // the same from a material's own colour
+const NONE = tint(0xffffff, 0),
+  CLEAR = new Float32Array(4),
+  FAR = new Float32Array([1]);
 
 export class Movers {
-  // fill(seen, movers): called every drawn frame. samples: 2 looks the same as 4 at every zoom; 0 for a card that can't afford them.
+  // fill(seen, movers): called every drawn frame. samples: 2 looks the same as 4 at every zoom; 0 for a card that can't
+  // afford them.
   constructor(g, fill, { samples = 2 } = {}) {
-    this.g = g; this.fill = fill; this.samples = samples; this.passes = [1, 0]; this.active = true; this.lists = new Map(); this.meshes = new Map(); this.stats = { drawn: 0, tris: 0, draws: 0, script: 0 }; this.at = g.gl.createBuffer(); this.room = 0; this.all = new Float32Array(0);
-    this.p = g.prog(VERTEX, FRAGMENT); this.overP = g.prog(...OVER);
+    this.g = g;
+    this.fill = fill;
+    this.samples = samples;
+    this.passes = [1, 0];
+    this.active = true;
+    this.lists = new Map();
+    this.meshes = new Map();
+    this.stats = { drawn: 0, tris: 0, draws: 0, script: 0 };
+    this.at = g.gl.createBuffer();
+    this.room = 0;
+    this.all = new Float32Array(0);
+    this.p = g.prog(VERTEX, FRAGMENT);
+    this.overP = g.prog(...OVER);
   }
   // Has the browser finished with the shaders? Asking them anything before that would hold up the page.
-  ready() { if (this.warm) return true; const { g } = this, ext = g.side ??= g.gl.getExtension('KHR_parallel_shader_compile') || false; if (ext) for (const p of [this.p, this.overP]) if (!g.gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) return false; return this.warm = true; }
+  ready() {
+    if (this.warm) return true;
+    const { g } = this,
+      ext = (g.side ??= g.gl.getExtension('KHR_parallel_shader_compile') || false);
+    if (ext)
+      for (const p of [this.p, this.overP]) if (!g.gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) return false;
+    return (this.warm = true);
+  }
   add(kind, x, y, z, a, dist = 0, walk = 0, slope = 0, pose = 0, A = 0xffffffff, B = 0xffffffff, C = NONE, size = 1) {
-    const M = this.M, u = M[0] * x + M[4] * y + M[8] * z + M[12], v = M[1] * x + M[5] * y + M[9] * z + M[13], b = this.box; if (u < b[0]) b[0] = u; if (u > b[2]) b[2] = u; if (v < b[1]) b[1] = v; if (v > b[3]) b[3] = v;
-    let l = this.lists.get(kind); if (!l) this.lists.set(kind, l = { n: 0, f: new Float32Array(16 * STEP), u: null }); if (!l.u) l.u = new Uint32Array(l.f.buffer); let o = l.n * STEP; if (o + STEP > l.f.length) { const f = new Float32Array(l.f.length * 2); f.set(l.f); l.f = f; l.u = new Uint32Array(f.buffer); }
-    const f = l.f; f[o] = x; f[o + 1] = y; f[o + 2] = z; f[o + 3] = a; f[o + 4] = dist; f[o + 5] = walk; f[o + 6] = slope; f[o + 7] = pose; l.u[o + 8] = A; l.u[o + 9] = B; l.u[o + 10] = C; f[o + 11] = size; l.n++;
+    const M = this.M,
+      u = M[0] * x + M[4] * y + M[8] * z + M[12],
+      v = M[1] * x + M[5] * y + M[9] * z + M[13],
+      b = this.box;
+    if (u < b[0]) b[0] = u;
+    if (u > b[2]) b[2] = u;
+    if (v < b[1]) b[1] = v;
+    if (v > b[3]) b[3] = v;
+    let l = this.lists.get(kind);
+    if (!l) this.lists.set(kind, (l = { n: 0, f: new Float32Array(16 * STEP), u: null }));
+    if (!l.u) l.u = new Uint32Array(l.f.buffer);
+    let o = l.n * STEP;
+    if (o + STEP > l.f.length) {
+      const f = new Float32Array(l.f.length * 2);
+      f.set(l.f);
+      l.f = f;
+      l.u = new Uint32Array(f.buffer);
+    }
+    const f = l.f;
+    f[o] = x;
+    f[o + 1] = y;
+    f[o + 2] = z;
+    f[o + 3] = a;
+    f[o + 4] = dist;
+    f[o + 5] = walk;
+    f[o + 6] = slope;
+    f[o + 7] = pose;
+    l.u[o + 8] = A;
+    l.u[o + 9] = B;
+    l.u[o + 10] = C;
+    f[o + 11] = size;
+    l.n++;
   }
   mesh(kind, level) {
-    const key = kind + '-' + level, was = this.meshes.get(key); if (was) return was; const { gl } = this.g, m = make(kind, level), vbo = gl.createBuffer(), vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, m.buf, gl.STATIC_DRAW);
-    for (const [i, n, t, norm, off] of [[0, 3, gl.FLOAT, false, 0], [1, 3, gl.BYTE, true, 12], [2, 4, gl.UNSIGNED_BYTE, true, 16]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, norm, BYTES, off); } gl.enableVertexAttribArray(3); gl.vertexAttribIPointer(3, 4, gl.UNSIGNED_BYTE, BYTES, 20); const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.index, gl.STATIC_DRAW); for (let i = 4; i < 10; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); }
-    const bytes = m.buf.byteLength + m.index.byteLength; this.g.geometry(bytes); const o = { ...m, buf: null, index: null, bytes, vbo, ibo, vao }; this.meshes.set(key, o); return o;
+    const key = kind + '-' + level,
+      was = this.meshes.get(key);
+    if (was) return was;
+    const { gl } = this.g,
+      m = make(kind, level),
+      vbo = gl.createBuffer(),
+      vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, m.buf, gl.STATIC_DRAW);
+    for (const [i, n, t, norm, off] of [
+      [0, 3, gl.FLOAT, false, 0],
+      [1, 3, gl.BYTE, true, 12],
+      [2, 4, gl.UNSIGNED_BYTE, true, 16],
+    ]) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, n, t, norm, BYTES, off);
+    }
+    gl.enableVertexAttribArray(3);
+    gl.vertexAttribIPointer(3, 4, gl.UNSIGNED_BYTE, BYTES, 20);
+    const ibo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.index, gl.STATIC_DRAW);
+    for (let i = 4; i < 10; i++) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribDivisor(i, 1);
+    }
+    const bytes = m.buf.byteLength + m.index.byteLength;
+    this.g.geometry(bytes);
+    const o = { ...m, buf: null, index: null, bytes, vbo, ibo, vao };
+    this.meshes.set(key, o);
+    return o;
   }
   target(w, h) {
-    if (this.w === w && this.h === h) return this.T; this.let(); const { g } = this, gl = g.gl, t = g.tex(w, h, gl.RGBA8), into = g.fbo([t]), n = Math.min(this.samples, gl.getParameter(gl.MAX_SAMPLES)), T = { t, into, n }; this.w = w; this.h = h;
+    if (this.w === w && this.h === h) return this.T;
+    this.let();
+    const { g } = this,
+      gl = g.gl,
+      t = g.tex(w, h, gl.RGBA8),
+      into = g.fbo([t]),
+      n = Math.min(this.samples, gl.getParameter(gl.MAX_SAMPLES)),
+      T = { t, into, n };
+    this.w = w;
+    this.h = h;
     // The samples live in renderbuffers. Counted by hand, so the budget knows of them.
-    const buf = (fmt, at) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); n ? gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, fmt, w, h) : gl.renderbufferStorage(gl.RENDERBUFFER, fmt, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r); return r; }; T.bytes = w * h * 8 * Math.max(1, n); g.geometry(T.bytes);
-    T.f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, T.f); T.r = [buf(gl.RGBA8, gl.COLOR_ATTACHMENT0), buf(gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT)]; return this.T = T;
+    const buf = (fmt, at) => {
+      const r = gl.createRenderbuffer();
+      gl.bindRenderbuffer(gl.RENDERBUFFER, r);
+      n
+        ? gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, fmt, w, h)
+        : gl.renderbufferStorage(gl.RENDERBUFFER, fmt, w, h);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r);
+      return r;
+    };
+    T.bytes = w * h * 8 * Math.max(1, n);
+    g.geometry(T.bytes);
+    T.f = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, T.f);
+    T.r = [buf(gl.RGBA8, gl.COLOR_ATTACHMENT0), buf(gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT)];
+    return (this.T = T);
   }
-  let() { const { T, g } = this; if (!T) return; g.free(T.t, T.into, T.f); for (const r of T.r) g.gl.deleteRenderbuffer(r); g.geometry(-T.bytes); this.T = null; this.w = 0; }
-  dispose() { this.let(); const { gl } = this.g; for (const m of this.meshes.values()) { gl.deleteBuffer(m.vbo); gl.deleteBuffer(m.ibo); gl.deleteVertexArray(m.vao); this.g.geometry(-m.bytes); } this.meshes.clear(); gl.deleteBuffer(this.at); gl.deleteProgram(this.p); gl.deleteProgram(this.overP); this.active = false; }
+  let() {
+    const { T, g } = this;
+    if (!T) return;
+    g.free(T.t, T.into, T.f);
+    for (const r of T.r) g.gl.deleteRenderbuffer(r);
+    g.geometry(-T.bytes);
+    this.T = null;
+    this.w = 0;
+  }
+  dispose() {
+    this.let();
+    const { gl } = this.g;
+    for (const m of this.meshes.values()) {
+      gl.deleteBuffer(m.vbo);
+      gl.deleteBuffer(m.ibo);
+      gl.deleteVertexArray(m.vao);
+      this.g.geometry(-m.bytes);
+    }
+    this.meshes.clear();
+    gl.deleteBuffer(this.at);
+    gl.deleteProgram(this.p);
+    gl.deleteProgram(this.overP);
+    this.active = false;
+  }
 
   // What the picture was lit with: from the stage if it says, or from the two light sets.
-  maps(seen) { if (seen.maps) return seen.maps; const L = this.lights?.() || {}, near = seen.cam.ppm >= 1.7 && L.near, whole = L.whole; return whole && { ...(near || whole).uniforms(), ...whole.uniforms('2'), close: near ? 1 : 0 }; }
-  // A fault here must not take the picture with it: it is told once, and the movers stay away from then on.
-  // Everything goes into a layer of its own, and that over the picture. If the stage calls prepare() before it begins the picture, the card need not put the half-finished picture away for the layer's sake; if it doesn't, draw() does both.
-  prepare(seen) { this.safe(() => { this.laid = this.paint(seen); this.early = true; }); }
-  draw(seen) { this.safe(() => { const box = this.early ? this.laid : this.paint(seen); this.early = false; if (box) this.lay(seen.stage, box); }); }
-  safe(f) { if (this.active) try { f(); } catch (e) { this.active = false; this.fault = e; this.onfault?.(); console.warn('Life has stopped: ' + (e.stack || e)); const gl = this.g.gl; gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.SCISSOR_TEST); } }
-  paint(seen) {
-    if (!this.ready()) return; const { g } = this, gl = g.gl, { stage, curr, cam, sun } = seen, t0 = performance.now(), { w, h } = stage; for (const l of this.lists.values()) l.n = 0; this.M = curr; this.box = [1, 1, -1, -1]; this.fill(seen, this); let n = 0; for (const l of this.lists.values()) n += l.n; const S = this.stats; S.script = performance.now() - t0; S.drawn = n; S.tris = S.draws = 0; const maps = n && this.maps(seen); if (!maps) return;
-    if (this.all.length < n * STEP) this.all = new Float32Array(Math.ceil(n * 1.5) * STEP); const kinds = []; let o = 0; for (const [k, l] of this.lists) if (l.n) { this.all.set(l.f.subarray(0, l.n * STEP), o * STEP); kinds.push([k, o, l.n]); o += l.n; }
-    // Only the part of the picture where anything moves is cleared, copied and laid over: 9 m round everybody, for shadows and long carts.
-    const pad = 9 * cam.ppm, B = this.box, x0 = Math.max(0, Math.floor((B[0] * .5 + .5) * w - pad)), y0 = Math.max(0, Math.floor((B[1] * .5 + .5) * h - pad)), x1 = Math.min(w, Math.ceil((B[2] * .5 + .5) * w + pad)), y1 = Math.min(h, Math.ceil((B[3] * .5 + .5) * h + pad)); if (x1 <= x0 || y1 <= y0) return;
-    const T = this.target(w, h), level = cam.ppm < MIDDLE ? 2 : cam.ppm < NEAR ? 1 : 0; gl.bindBuffer(gl.ARRAY_BUFFER, this.at); gl.bufferData(gl.ARRAY_BUFFER, this.all.subarray(0, n * STEP), gl.STREAM_DRAW);
-    for (const [k, from] of kinds) for (const m of level === 2 ? [this.mesh(k, 2)] : [this.mesh(k, level), this.mesh(k, 2)]) { gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.at); const b = from * STEP * 4, s = STEP * 4; gl.vertexAttribPointer(4, 4, gl.FLOAT, false, s, b); gl.vertexAttribPointer(5, 4, gl.FLOAT, false, s, b + 16); for (let i = 0; i < 3; i++) gl.vertexAttribPointer(6 + i, 4, gl.UNSIGNED_BYTE, true, s, b + 32 + i * 4); gl.vertexAttribPointer(9, 1, gl.FLOAT, false, s, b + 44); }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, T.f); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST); gl.depthMask(true); /* the whole layer: clearing or resolving a part of it makes the card fetch and keep all the rest */ gl.clearBufferfv(gl.COLOR, 0, CLEAR); gl.clearBufferfv(gl.DEPTH, 0, FAR); gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, y0, x1 - x0, y1 - y0);
-    const u = this.p.u; g.use(this.p, { M: curr, limbs: ZERO, step_: [1, .6, 0], sun, fwd: cam.fwd, eye: cam.mid, time: stage.now % 4096, flat_: 1, px: 1 / cam.ppm, slack: .1 + .6 / cam.ppm, depthT: stage.depthT, lampT: this.dark ??= g.tex(1, 1, gl.RGBA8), lampAt: NOLAMP, ...g.light(LIGHT.day), ...seen.light, ...maps });
-    for (const flat of this.passes) { gl.uniform1i(u.flat_.l, flat); if (flat) gl.disable(gl.DEPTH_TEST); else { gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); } for (const [k, , many] of kinds) { const m = this.mesh(k, flat ? 2 : level); gl.uniform4fv(u.limbs.l, m.limbs); gl.uniform3f(u.step_.l, m.stride, m.duty, m.belly); gl.bindVertexArray(m.vao); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0, many); S.tris += m.tris * many; S.draws++; } }
-    gl.disable(gl.DEPTH_TEST); gl.disable(gl.SCISSOR_TEST); gl.bindVertexArray(null); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH_ATTACHMENT]); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.into); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); S.all = performance.now() - t0; return this.skip === 'over' ? null : [x0, y0, x1, y1];
+  maps(seen) {
+    if (seen.maps) return seen.maps;
+    const L = this.lights?.() || {},
+      near = seen.cam.ppm >= 1.7 && L.near,
+      whole = L.whole;
+    return whole && { ...(near || whole).uniforms(), ...whole.uniforms('2'), close: near ? 1 : 0 };
   }
-  lay(stage, [x0, y0, x1, y1]) { const { g, T } = this, gl = g.gl; gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, y0, x1 - x0, y1 - y0);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, stage.F.rgb); gl.viewport(0, 0, stage.w, stage.h); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); g.quad(this.overP, { t: T.t }); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST);
+  // A fault here must not take the picture with it: it is told once, and the movers stay away from then on.
+  // Everything goes into a layer of its own, and that over the picture. If the stage calls prepare() before it begins
+  // the picture, the card need not put the half-finished picture away for the layer's sake; if it doesn't, draw() does
+  // both.
+  prepare(seen) {
+    this.safe(() => {
+      this.laid = this.paint(seen);
+      this.early = true;
+    });
+  }
+  draw(seen) {
+    this.safe(() => {
+      const box = this.early ? this.laid : this.paint(seen);
+      this.early = false;
+      if (box) this.lay(seen.stage, box);
+    });
+  }
+  safe(f) {
+    if (this.active)
+      try {
+        f();
+      } catch (e) {
+        this.active = false;
+        this.fault = e;
+        this.onfault?.();
+        console.warn('Life has stopped: ' + (e.stack || e));
+        const gl = this.g.gl;
+        gl.disable(gl.BLEND);
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.SCISSOR_TEST);
+      }
+  }
+  paint(seen) {
+    if (!this.ready()) return;
+    const { g } = this,
+      gl = g.gl,
+      { stage, curr, cam, sun } = seen,
+      t0 = performance.now(),
+      { w, h } = stage;
+    for (const l of this.lists.values()) l.n = 0;
+    this.M = curr;
+    this.box = [1, 1, -1, -1];
+    this.fill(seen, this);
+    let n = 0;
+    for (const l of this.lists.values()) n += l.n;
+    const S = this.stats;
+    S.script = performance.now() - t0;
+    S.drawn = n;
+    S.tris = S.draws = 0;
+    const maps = n && this.maps(seen);
+    if (!maps) return;
+    if (this.all.length < n * STEP) this.all = new Float32Array(Math.ceil(n * 1.5) * STEP);
+    const kinds = [];
+    let o = 0;
+    for (const [k, l] of this.lists)
+      if (l.n) {
+        this.all.set(l.f.subarray(0, l.n * STEP), o * STEP);
+        kinds.push([k, o, l.n]);
+        o += l.n;
+      }
+    // Only the part of the picture where anything moves is cleared, copied and laid over: 9 m round everybody, for
+    // shadows and long carts.
+    const pad = 9 * cam.ppm,
+      B = this.box,
+      x0 = Math.max(0, Math.floor((B[0] * 0.5 + 0.5) * w - pad)),
+      y0 = Math.max(0, Math.floor((B[1] * 0.5 + 0.5) * h - pad)),
+      x1 = Math.min(w, Math.ceil((B[2] * 0.5 + 0.5) * w + pad)),
+      y1 = Math.min(h, Math.ceil((B[3] * 0.5 + 0.5) * h + pad));
+    if (x1 <= x0 || y1 <= y0) return;
+    const T = this.target(w, h),
+      level = cam.ppm < MIDDLE ? 2 : cam.ppm < NEAR ? 1 : 0;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.at);
+    gl.bufferData(gl.ARRAY_BUFFER, this.all.subarray(0, n * STEP), gl.STREAM_DRAW);
+    for (const [k, from] of kinds)
+      for (const m of level === 2 ? [this.mesh(k, 2)] : [this.mesh(k, level), this.mesh(k, 2)]) {
+        gl.bindVertexArray(m.vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.at);
+        const b = from * STEP * 4,
+          s = STEP * 4;
+        gl.vertexAttribPointer(4, 4, gl.FLOAT, false, s, b);
+        gl.vertexAttribPointer(5, 4, gl.FLOAT, false, s, b + 16);
+        for (let i = 0; i < 3; i++) gl.vertexAttribPointer(6 + i, 4, gl.UNSIGNED_BYTE, true, s, b + 32 + i * 4);
+        gl.vertexAttribPointer(9, 1, gl.FLOAT, false, s, b + 44);
+      }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, T.f);
+    gl.viewport(0, 0, w, h);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.SCISSOR_TEST);
+    gl.depthMask(true);
+    /* the whole layer: clearing or resolving a part of it makes the card fetch and keep all the rest */
+    gl.clearBufferfv(gl.COLOR, 0, CLEAR);
+    gl.clearBufferfv(gl.DEPTH, 0, FAR);
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(x0, y0, x1 - x0, y1 - y0);
+    const u = this.p.u;
+    g.use(this.p, {
+      M: curr,
+      limbs: ZERO,
+      step_: [1, 0.6, 0],
+      sun,
+      fwd: cam.fwd,
+      eye: cam.mid,
+      time: stage.now % 4096,
+      flat_: 1,
+      px: 1 / cam.ppm,
+      slack: 0.1 + 0.6 / cam.ppm,
+      depthT: stage.depthT,
+      lampT: (this.dark ??= g.tex(1, 1, gl.RGBA8)),
+      lampAt: NOLAMP,
+      ...g.light(LIGHT.day),
+      ...seen.light,
+      ...maps,
+    });
+    for (const flat of this.passes) {
+      gl.uniform1i(u.flat_.l, flat);
+      if (flat) gl.disable(gl.DEPTH_TEST);
+      else {
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthFunc(gl.LESS);
+      }
+      for (const [k, , many] of kinds) {
+        const m = this.mesh(k, flat ? 2 : level);
+        gl.uniform4fv(u.limbs.l, m.limbs);
+        gl.uniform3f(u.step_.l, m.stride, m.duty, m.belly);
+        gl.bindVertexArray(m.vao);
+        gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0, many);
+        S.tris += m.tris * many;
+        S.draws++;
+      }
+    }
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.SCISSOR_TEST);
+    gl.bindVertexArray(null);
+    gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH_ATTACHMENT]);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.f);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.into);
+    gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]);
+    S.all = performance.now() - t0;
+    return this.skip === 'over' ? null : [x0, y0, x1, y1];
+  }
+  lay(stage, [x0, y0, x1, y1]) {
+    const { g, T } = this,
+      gl = g.gl;
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(x0, y0, x1 - x0, y1 - y0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, stage.F.rgb);
+    gl.viewport(0, 0, stage.w, stage.h);
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+    g.quad(this.overP, { t: T.t });
+    gl.disable(gl.BLEND);
+    gl.disable(gl.SCISSOR_TEST);
   }
 }
-const ZERO = new Float32Array(LIMBS * 8), NOLAMP = [0, 0, 0, 0]; export { KINDS };
+const ZERO = new Float32Array(LIMBS * 8),
+  NOLAMP = [0, 0, 0, 0];
+export { KINDS };

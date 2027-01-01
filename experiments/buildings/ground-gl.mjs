@@ -1,15 +1,121 @@
-// The ground painter for the graphics card: out/cover-copy.mjs and biome.mjs ported line for line. node gpu-run.mjs land compares the two point by point.
+// The ground painter for the graphics card: out/cover-copy.mjs and biome.mjs ported line for line. node gpu-run.mjs
+// land compares the two point by point.
 // All maps travel in three textures: numbers (GF), whole numbers (GU) and the 25 cm map of ground uses (GM).
-import { COVER } from './relief.mjs'; import { TYPES } from './glsl.mjs'; import { CLIMATES } from './biome.mjs'; import { srgb, STREET, FIELD, LAID, RANK } from './shade.mjs';
-const T = n => TYPES.indexOf(n), v3 = hex => `vec3(${srgb(hex).map(v => v.toFixed(6)).join(', ')})`, KIND = { lane: 0, park: 1, trees: 2, green: 3 }, SOIL = ['lush', 'meadow', 'dry', 'scrub', 'floor', 'moss', 'mud', 'rock', 'earth'];
+import { COVER } from './relief.mjs';
+import { TYPES } from './glsl.mjs';
+import { CLIMATES } from './biome.mjs';
+import { srgb, STREET, FIELD, LAID, RANK } from './shade.mjs';
+const T = n => TYPES.indexOf(n),
+  v3 = hex =>
+    `vec3(${srgb(hex)
+      .map(v => v.toFixed(6))
+      .join(', ')})`,
+  KIND = { lane: 0, park: 1, trees: 2, green: 3 },
+  SOIL = ['lush', 'meadow', 'dry', 'scrub', 'floor', 'moss', 'mud', 'rock', 'earth'];
 export const GW = 2048;
-export function packGround(g) { // the tracer's ground record -> flat arrays, safe to send anywhere
-  const B = g.bio, K = CLIMATES[B.climate], f = [], u = []; let nf = 0, nu = 0; const F = a => { const o = nf; f.push(a); nf += a.length; return o; }, U = a => { const o = nu; u.push(a); nu += a.length; return o; }, R = [g.z, g.zo, B.wet, B.wood, B.town, B.foot], I = []; for (const r of R) I.push(r.nx, r.ny, F(r.a)); // 0..17
-  const secs = [], strips = []; for (const s of g.secs) { secs.push(strips.length / 3, s ? s.length : 0); for (const [k, a, b] of s || []) strips.push(KIND[k] ?? 9, a, b); } const { grid, brook } = g, range = new Uint32Array(grid.nx * grid.ny * 2); for (let j = 0; j < grid.ny; j++) for (let i = 0; i < grid.nx; i++) { const x = grid.x0 + (i + .5) * grid.c, y = grid.y0 + (j + .5) * grid.c; let lo = 1e9, hi = -1; for (let q = 0; q + 3 < brook.length; q += 2) { const ax = brook[q], ay = brook[q + 1], dx = brook[q + 2] - ax, dy = brook[q + 3] - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); if (Math.hypot(x - ax - dx * t, y - ay - dy * t) < 18) { lo = Math.min(lo, q / 2); hi = Math.max(hi, q / 2); } } if (hi >= 0) { range[(j * grid.nx + i) * 2] = lo; range[(j * grid.nx + i) * 2 + 1] = hi + 1; } }
-  I.push(F(g.seg), F(secs), F(strips), F(brook), F(g.squares.flatMap(q => [q[0], q[1], q[2], q[3], q[4] === 'place' ? 1 : 0])), F(B.turn), F(B.pal.flatMap(m => [...m.c, T(m.type)])), g.squares.length, g.culvert ? 1 : 0, U(g.start), U(g.items), U(g.zone.a), U(B.block), U(range), grid.nx, grid.ny, g.zone.nx, g.zone.ny, B.nx, B.ny, B.uses.nx, B.uses.ny); // 18..39
-  if (g.farm) I.push(g.farm.n, F(g.farm.data), U(g.farm.start), U(g.farm.items)); // 40..43, only when dress() has put fields there
-  const join = (L, n, C) => { const H = Math.ceil(n / GW), o = new C(GW * H); let at = 0; for (const a of L) { o.set(a, at); at += a.length; } return o; };
-  return { F: join(f, nf, Float32Array), U: join(u, nu, Uint32Array), M: new Uint8Array(B.uses.a), mw: B.uses.nx, mh: B.uses.ny, GI: I, GR: R.flatMap(r => [r.x0, r.y0, r.c, 0]), GX: [grid.x0, grid.y0, grid.c, B.uses.q], GS: [...SOIL.map(k => (g.soil || K.soil)[k]), ...(g.soil || K.soil).flower].flat(), dry: K.dry, woodK: K.wood, ...(g.farm?.list ? { fields: g.farm.list } : {}) };
+export function packGround(g) {
+  // the tracer's ground record -> flat arrays, safe to send anywhere
+  const B = g.bio,
+    K = CLIMATES[B.climate],
+    f = [],
+    u = [];
+  let nf = 0,
+    nu = 0;
+  const F = a => {
+      const o = nf;
+      f.push(a);
+      nf += a.length;
+      return o;
+    },
+    U = a => {
+      const o = nu;
+      u.push(a);
+      nu += a.length;
+      return o;
+    },
+    R = [g.z, g.zo, B.wet, B.wood, B.town, B.foot],
+    I = [];
+  for (const r of R) I.push(r.nx, r.ny, F(r.a)); // 0..17
+  const secs = [],
+    strips = [];
+  for (const s of g.secs) {
+    secs.push(strips.length / 3, s ? s.length : 0);
+    for (const [k, a, b] of s || []) strips.push(KIND[k] ?? 9, a, b);
+  }
+  const { grid, brook } = g,
+    range = new Uint32Array(grid.nx * grid.ny * 2);
+  for (let j = 0; j < grid.ny; j++)
+    for (let i = 0; i < grid.nx; i++) {
+      const x = grid.x0 + (i + 0.5) * grid.c,
+        y = grid.y0 + (j + 0.5) * grid.c;
+      let lo = 1e9,
+        hi = -1;
+      for (let q = 0; q + 3 < brook.length; q += 2) {
+        const ax = brook[q],
+          ay = brook[q + 1],
+          dx = brook[q + 2] - ax,
+          dy = brook[q + 3] - ay,
+          t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+        if (Math.hypot(x - ax - dx * t, y - ay - dy * t) < 18) {
+          lo = Math.min(lo, q / 2);
+          hi = Math.max(hi, q / 2);
+        }
+      }
+      if (hi >= 0) {
+        range[(j * grid.nx + i) * 2] = lo;
+        range[(j * grid.nx + i) * 2 + 1] = hi + 1;
+      }
+    }
+  I.push(
+    F(g.seg),
+    F(secs),
+    F(strips),
+    F(brook),
+    F(g.squares.flatMap(q => [q[0], q[1], q[2], q[3], q[4] === 'place' ? 1 : 0])),
+    F(B.turn),
+    F(B.pal.flatMap(m => [...m.c, T(m.type)])),
+    g.squares.length,
+    g.culvert ? 1 : 0,
+    U(g.start),
+    U(g.items),
+    U(g.zone.a),
+    U(B.block),
+    U(range),
+    grid.nx,
+    grid.ny,
+    g.zone.nx,
+    g.zone.ny,
+    B.nx,
+    B.ny,
+    B.uses.nx,
+    B.uses.ny,
+  ); // 18..39
+  // 40..43, only when dress() has put fields there
+  if (g.farm) I.push(g.farm.n, F(g.farm.data), U(g.farm.start), U(g.farm.items));
+  const join = (L, n, C) => {
+    const H = Math.ceil(n / GW),
+      o = new C(GW * H);
+    let at = 0;
+    for (const a of L) {
+      o.set(a, at);
+      at += a.length;
+    }
+    return o;
+  };
+  return {
+    F: join(f, nf, Float32Array),
+    U: join(u, nu, Uint32Array),
+    M: new Uint8Array(B.uses.a),
+    mw: B.uses.nx,
+    mh: B.uses.ny,
+    GI: I,
+    GR: R.flatMap(r => [r.x0, r.y0, r.c, 0]),
+    GX: [grid.x0, grid.y0, grid.c, B.uses.q],
+    GS: [...SOIL.map(k => (g.soil || K.soil)[k]), ...(g.soil || K.soil).flower].flat(),
+    dry: K.dry,
+    woodK: K.wood,
+    ...(g.farm?.list ? { fields: g.farm.list } : {}),
+  };
 }
 export const GROUND = `
 precision highp usampler2D; uniform sampler2D GF; uniform usampler2D GU, GM; uniform int GI[44]; uniform vec4 GR[6], GX; uniform vec3 GS[13]; uniform vec2 GK;
@@ -43,7 +149,13 @@ vec3 groundMat(int T, vec3 c, float age, vec3 p, vec3 n) {
   return min(c * k, .95);
 }
 // Streets, yards and fields of about 1900: period(), trodden() (here hooves()), fieldAt() (here farm()) and crop() in shade.mjs, line for line. ST: colour and material of each street surface; SR: how deep it ruts.
-const vec4 ST[11] = vec4[11](${Object.values(STREET).map(m => `vec4(${m.c.map(x => x.toFixed(6)).join(', ')}, ${LAID[m.type] ?? T(m.type)}.)`).join(', ')}); const float RK[11] = float[11](${RANK.map(r => r + '.').join(', ')}), SR[11] = float[11](${Object.values(STREET).map(m => (m.rut || 0).toFixed(2)).join(', ')});
+const vec4 ST[11] = vec4[11](${Object.values(STREET)
+  .map(m => `vec4(${m.c.map(x => x.toFixed(6)).join(', ')}, ${LAID[m.type] ?? T(m.type)}.)`)
+  .join(
+    ', ',
+  )}); const float RK[11] = float[11](${RANK.map(r => r + '.').join(', ')}), SR[11] = float[11](${Object.values(STREET)
+  .map(m => (m.rut || 0).toFixed(2))
+  .join(', ')});
 void hooves(inout vec3 A, inout float refl, int i, float u, float v, float hw, float wear, float to, vec2 p, float rag, int kerb, float end) {
   float R = SR[i], away = sat(to / 5.); bool narrow = hw < 1.3; vec4 N; for (int q = 0; q < 3; q++) { vec3 z = q == 0 ? vec3(v * .09, hw, 76.) : q == 1 ? vec3(u * .8, v * .3, 78.) : vec3(p * 1.6, 79.); N[q] = noise(z.x, z.y, z.z); }
   float n1 = N[1], n2 = N[2], sway = (N[0] - .5) * (narrow ? .25 : 1.1) * sat(end / 12.), d = abs(hw > 2.6 ? abs(u + sway) - hw * .42 : u + sway), edge = hw - abs(u), mk = i == 9 ? 1. : narrow ? 0. : away, rut = sat(1.25 - abs(d - (narrow ? .55 : .74)) / (R > 0. ? .24 : .4)) * mk * (.45 + .8 * n1), hoof = sat(1.3 - d / .5) * mk, k = 1., pool = 0.; vec3 turf = MEADOW * (.6 + .7 * n2);

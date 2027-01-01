@@ -1,34 +1,70 @@
-// Materials that aren't walls: canvas, cloth, bark, wicker, hide, heap, rough, pots. Texture is worked out where the thing is, never stored.
+// Materials that aren't walls: canvas, cloth, bark, wicker, hide, heap, rough, pots. Texture is worked out where the
+// thing is, never stored.
 //   s.material({ type: 'canvas', c: srgb(0xd8ccb0), c2: srgb(0x8a3a30), stripe: .3, dir: 0, age: .4 })
 // c and c2 are linear colours, age 0..1 as for walls. Everything else has a sensible value if left out.
-//   dir    an angle in the frame the kit draws in, along the front of the thing; it turns with the kit. For goods standing at any angle give axis: [x, y, z] instead: the way the grain, trunk or pole runs.
+//   dir    an angle in the frame the kit draws in, along the front of the thing; it turns with the kit. For goods
+//   standing at any angle give axis: [x, y, z] instead: the way the grain, trunk or pole runs.
 //   round  see round.mjs; or call s.smooth(from) after drawing.
 // Costs: a material is a row of 48 bytes, as before, and a mesh stays at 20 bytes a corner, round or not.
-// STUFF is for any fragment shader, view/life-gl.mjs too. It needs h3(), noise() and fbm() with their noise picture: put NOISE before it and pass noiseTex (stage.p.noiseTex).
+// STUFF is for any fragment shader, view/life-gl.mjs too. It needs h3(), noise() and fbm() with their noise picture:
+// put NOISE before it and pass noiseTex (stage.p.noiseTex).
 //   vec3 colour = stuff(type, c, c2, w, d, x, axis, own, age, p, n, px);
-//     w, d, x: the settings in the order they stand below. axis: vec3(0) for none. own: 0..1, different for every piece. p, n: where, in metres, and which way, in the MODEL'S OWN frame, so that nothing swims when it moves. px: metres to a pixel.
+//     w, d, x: the settings in the order they stand below. axis: vec3(0) for none. own: 0..1, different for every
+//     piece. p, n: where, in metres, and which way, in the MODEL'S OWN frame, so that nothing swims when it moves. px:
+//     metres to a pixel.
 //   Afterwards stuffBump is what to add to n before lighting it (same frame), and stuffGloss how much it shines, 0..1.
 export const STUFFS = { canvas: 31, cloth: 32, bark: 33, wicker: 34, hide: 35, heap: 36, rough: 37, pots: 38 };
 // name: [w, d, x] by the names a kit uses, and what they are if left out.
 export const SETTINGS = {
-  canvas: [['stripe', 0]],                              // metres a stripe, 0 for plain, c2 the other colour; stripes and seams run across dir
-  cloth: [['fold', .12], ['check', 0]],                 // metres from fold to fold; metres of a woven check in c2, 0 for none
-  bark: [['ridge', .8], ['moss', .35]],                 // 0 smooth (beech) to 1 deep (oak); how much moss in c2, on the north side and low down. axis: the limb
-  wicker: [['row', .035]],                              // metres of one row
-  hide: [['patches', 0], ['wool', 0]],                  // share in c2; 1 for a sheep
-  heap: [['size', .09], ['long', 0], ['leafy', 0]],     // metres of one thing; 0 round to 1 like a carrot or a fish; share that is leaves. Colours lie between c and c2
-  rough: [['board', .18]],                              // metres of a board, 0 for one piece. dir or axis: the grain
-  pots: [['drip', .05], ['rim', 0]],                    // metres that the glaze c2 has run down from the rim; how high the rim is in the frame the kit draws in, when the material is made
+  canvas: [['stripe', 0]], // metres a stripe, 0 for plain, c2 the other colour; stripes and seams run across dir
+  cloth: [
+    ['fold', 0.12],
+    ['check', 0],
+  ], // metres from fold to fold; metres of a woven check in c2, 0 for none
+  bark: [
+    ['ridge', 0.8],
+    ['moss', 0.35],
+  ], // 0 smooth (beech) to 1 deep (oak); how much moss in c2, on the north side and low down. axis: the limb
+  wicker: [['row', 0.035]], // metres of one row
+  hide: [
+    ['patches', 0],
+    ['wool', 0],
+  ], // share in c2; 1 for a sheep
+  heap: [
+    ['size', 0.09],
+    ['long', 0],
+    ['leafy', 0],
+  ], // metres of one thing; 0 round to 1 like a carrot or a fish; share that is leaves. Colours lie between c and c2
+  rough: [['board', 0.18]], // metres of a board, 0 for one piece. dir or axis: the grain
+  // metres that the glaze c2 has run down from the rim; how high the rim is in the frame the kit draws in, when the
+  // material is made
+  pots: [
+    ['drip', 0.05],
+    ['rim', 0],
+  ],
 };
-const turned = d => 1 + (d % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+const turned = d => 1 + (((d % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI));
 // The last eight numbers of a row of the material table.
 export function stuffRow(m) {
-  const S = SETTINGS[m.type], v = i => S[i] ? +(m[S[i][0]] ?? S[i][1]) : 0, A = m.axis, l = A && (Math.hypot(...A) || 1), dir = A ? Math.atan2(A[1], A[0]) : m.dir;
-  return [m.age ?? .35, v(2), A ? Math.asin(Math.max(-1, Math.min(1, A[2] / l))) : 0, m.org[2], packed(m.c2), v(0), v(1), dir == null ? 0 : turned(dir)];
+  const S = SETTINGS[m.type],
+    v = i => (S[i] ? +(m[S[i][0]] ?? S[i][1]) : 0),
+    A = m.axis,
+    l = A && (Math.hypot(...A) || 1),
+    dir = A ? Math.atan2(A[1], A[0]) : m.dir;
+  return [
+    m.age ?? 0.35,
+    v(2),
+    A ? Math.asin(Math.max(-1, Math.min(1, A[2] / l))) : 0,
+    m.org[2],
+    packed(m.c2),
+    v(0),
+    v(1),
+    dir == null ? 0 : turned(dir),
+  ];
 }
 export const NOISE = `
 uniform sampler2D noiseTex;
-float h3(float x, float y, float z) { uint h = uint(int(x)) * 374761393u ^ uint(int(y)) * 668265263u ^ uint(int(z)) * ${((2147483647 ^ 0x5bd1e995) >>> 0)}u; h = (h ^ (h >> 13)) * 1274126177u; h = (h ^ (h >> 15)) * 0x85ebca6bu; return float(h ^ (h >> 16)) / 4294967296.0; }
+float h3(float x, float y, float z) { uint h = uint(int(x)) * 374761393u ^ uint(int(y)) * 668265263u ^ uint(int(z)) * ${(2147483647 ^ 0x5bd1e995) >>> 0}u; h = (h ^ (h >> 13)) * 1274126177u; h = (h ^ (h >> 15)) * 0x85ebca6bu; return float(h ^ (h >> 16)) / 4294967296.0; }
 float fbm(float x, float y, float z) { return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).r; }
 float noise(float x, float y, float z) { return texture(noiseTex, (vec2(x, y) + vec2(17., 39.) * z) / 128.).g; }
 #define sat(x) clamp(x, 0., 1.)
@@ -120,17 +156,113 @@ vec3 stuff(int T, vec3 c, vec3 c2, float w, float dry, float extra, vec3 axis, f
 }`;
 // The same colours for the slow tracer, without the bumps.
 export function stuffed(m, px, py, pz, nx, ny, nz, seed, noise, fbm, h3, o) {
-  const T = STUFFS[m.type], cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, c = [...m.c], c2 = m.c2 || m.c, R = stuffRow({ org: [0, 0, 0], ...m }), w = R[5], dry = R[6], extra = R[1], age = m.age ?? .35, own = seed < 0 ? -seed % 1 : cl(seed), z = own * 37, top = Math.abs(nz) > .72, qx = top ? px : Math.abs(nx) > Math.abs(ny) ? py : px, qy = top ? py : pz, mix = (d, t) => { for (let i = 0; i < 3; i++) c[i] += (d[i] - c[i]) * t; }, fr = x => x - Math.floor(x); let k = 1;
-  if (T === 31) { const wide = fbm(qx * .9 + z, qy * .9, 3), run = noise(qx * 5 + z, qy * .7, 9), a = Math.abs(nx) > Math.abs(ny) ? py : px; if (w > 0) { const s = (a + (fbm(px * 1.7, py * 1.7 + pz, z) - .5) * w * .45) / w; if (Math.abs(fr(s * .5) - .5) * 2 > .5) mix(c2, 1 - .28 * wide * (.4 + age)); } k = .86 + .3 * wide; mix([.13, .105, .07], cl((wide * .55 + run * .5 - .62 + .22 * age) * 2.6) * .55); }
-  else if (T === 32) { const f = w || .12, bend = (fbm(qx * 1.6 + z, qy * .9, 4) - .5) * 5, a = qx / f * 3.1416 + bend + qy * 1.3 * Math.sin(z + qx * 2); if (dry > 0 && (Math.abs(fr(qx / dry) - .5) > .36 || Math.abs(fr(qy / dry) - .5) > .36)) mix(c2, .6); k = .9 + .3 * Math.sin(a) + .16 * (fbm(qx * 3, qy * 3, z) - .5); }
-  else if (T === 33) { const g = Math.atan2(ny, nx) * 2.2, r1 = noise(g * 5.5, pz * (3.4 + (1.25 - 3.4) * w) + z, 5), r2 = noise(g * 13 + 7, pz * 3.1 + z, 6), crack = cl(1 - Math.abs(r1 * .65 + r2 * .35 - .5) * 5.6) * (.25 + .75 * w), patchy = fbm(g * 1.3 + z, pz * .9, 11); k = (1.08 - .62 * crack + .24 * (r2 - .5)) * (.82 + .36 * patchy); if (dry > 0) mix(c2, .85 * cl(((.55 + .6 * ny) * .7 + .5 * patchy - 1.12 + .75 * dry) * 3.5)); }
-  else if (T === 34) { const H = w || .035, row = Math.floor(qy / H), u = fr(qx / (H * 2.1) + .5 * (row & 1)) - .5, v = fr(qy / H) - .5; k = (.62 + .5 * Math.cos(u * 6.2832)) * (1 - 1.7 * v * v); }
-  else if (T === 35) { const q = dry > .5 ? 13 : 9, big = fbm(px * 1.4 + z, py * 1.4 + pz * 1.1, 7); if (w > 0 && fbm(px * .9 + z * 1.7, pz * 1.1 + py * .6 + z, 9) < w * 1.1 - .05) mix(c2, 1); k = dry > .5 ? .74 + .5 * noise(px * q + z, (py + pz) * q, 5) + .14 * big : .84 + .2 * noise(px * q * .6 + z, py * q * 3, 3) + .24 * big; }
-  else if (T === 36) { if (extra > 0 && h3(Math.floor(qx / (w || .09)), Math.floor(qy / (w || .09)), 77) < extra) mix([.075, .13, .03], .9); const S = w || .09, gx = qx / S / (1 + 2 * dry), gy = qy / S, I = Math.floor(gx), J = Math.floor(gy); let d1 = 9, d2 = 9, id = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const a = h3(I + i, J + j, Math.floor(z) + 21), b = h3(I + i, J + j, Math.floor(z) + 22), d = Math.hypot(I + i + .5 + (a - .5) * .8 - gx, J + j + .5 + (b - .5) * .8 - gy); if (d < d1) { d2 = d1; d1 = d; id = fr(a * 7.7 + b * 3.1); } else d2 = Math.min(d2, d); } mix(c2, cl((fr(id * 5.3) - .2) / .6)); k = (.34 + .72 * cl((d2 - d1) * 3.2)) * (1.12 - .42 * d1); }
-  else if (T === 37) { const up = m.axis && Math.abs(m.axis[2]) > .7 * Math.hypot(...m.axis), [a, b] = up ? [qy, qx] : [qx, qy], W = w || 9, board = Math.floor(b / W + own), one = h3(board, Math.floor(z), 31), edge = W * .5 - Math.abs(fr(b / W + own) - .5) * W, long = fbm(a * .7 + one * 17, b * 9, z + 2), l = .3 * c[0] + .59 * c[1] + .11 * c[2]; k = (.78 + .34 * one) * (.8 + .26 * noise(a * 1.3 + one * 30, b * 42, z) + .28 * long); mix([l * 1.05, l, l * .93], .7 * cl(.25 + .7 * age + .5 * (long - .5) + .2 * nz)); if (w > 0 && edge < .012) k *= .45; }
-  else if (T === 38) { if (w > 0 && dry - pz < w * (.6 + .8 * noise(Math.atan2(ny, nx) * 3 + z, z, 5))) mix(c2, 1); k = .86 + .22 * fbm(px * 6 + z, pz * 6 + py * 5, 3); }
-  for (let i = 0; i < 3; i++) o[i] = Math.min(.95, c[i] * Math.max(.05, k));
+  const T = STUFFS[m.type],
+    cl = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x),
+    c = [...m.c],
+    c2 = m.c2 || m.c,
+    R = stuffRow({ org: [0, 0, 0], ...m }),
+    w = R[5],
+    dry = R[6],
+    extra = R[1],
+    age = m.age ?? 0.35,
+    own = seed < 0 ? -seed % 1 : cl(seed),
+    z = own * 37,
+    top = Math.abs(nz) > 0.72,
+    qx = top ? px : Math.abs(nx) > Math.abs(ny) ? py : px,
+    qy = top ? py : pz,
+    mix = (d, t) => {
+      for (let i = 0; i < 3; i++) c[i] += (d[i] - c[i]) * t;
+    },
+    fr = x => x - Math.floor(x);
+  let k = 1;
+  if (T === 31) {
+    const wide = fbm(qx * 0.9 + z, qy * 0.9, 3),
+      run = noise(qx * 5 + z, qy * 0.7, 9),
+      a = Math.abs(nx) > Math.abs(ny) ? py : px;
+    if (w > 0) {
+      const s = (a + (fbm(px * 1.7, py * 1.7 + pz, z) - 0.5) * w * 0.45) / w;
+      if (Math.abs(fr(s * 0.5) - 0.5) * 2 > 0.5) mix(c2, 1 - 0.28 * wide * (0.4 + age));
+    }
+    k = 0.86 + 0.3 * wide;
+    mix([0.13, 0.105, 0.07], cl((wide * 0.55 + run * 0.5 - 0.62 + 0.22 * age) * 2.6) * 0.55);
+  } else if (T === 32) {
+    const f = w || 0.12,
+      bend = (fbm(qx * 1.6 + z, qy * 0.9, 4) - 0.5) * 5,
+      a = (qx / f) * 3.1416 + bend + qy * 1.3 * Math.sin(z + qx * 2);
+    if (dry > 0 && (Math.abs(fr(qx / dry) - 0.5) > 0.36 || Math.abs(fr(qy / dry) - 0.5) > 0.36)) mix(c2, 0.6);
+    k = 0.9 + 0.3 * Math.sin(a) + 0.16 * (fbm(qx * 3, qy * 3, z) - 0.5);
+  } else if (T === 33) {
+    const g = Math.atan2(ny, nx) * 2.2,
+      r1 = noise(g * 5.5, pz * (3.4 + (1.25 - 3.4) * w) + z, 5),
+      r2 = noise(g * 13 + 7, pz * 3.1 + z, 6),
+      crack = cl(1 - Math.abs(r1 * 0.65 + r2 * 0.35 - 0.5) * 5.6) * (0.25 + 0.75 * w),
+      patchy = fbm(g * 1.3 + z, pz * 0.9, 11);
+    k = (1.08 - 0.62 * crack + 0.24 * (r2 - 0.5)) * (0.82 + 0.36 * patchy);
+    if (dry > 0) mix(c2, 0.85 * cl(((0.55 + 0.6 * ny) * 0.7 + 0.5 * patchy - 1.12 + 0.75 * dry) * 3.5));
+  } else if (T === 34) {
+    const H = w || 0.035,
+      row = Math.floor(qy / H),
+      u = fr(qx / (H * 2.1) + 0.5 * (row & 1)) - 0.5,
+      v = fr(qy / H) - 0.5;
+    k = (0.62 + 0.5 * Math.cos(u * 6.2832)) * (1 - 1.7 * v * v);
+  } else if (T === 35) {
+    const q = dry > 0.5 ? 13 : 9,
+      big = fbm(px * 1.4 + z, py * 1.4 + pz * 1.1, 7);
+    if (w > 0 && fbm(px * 0.9 + z * 1.7, pz * 1.1 + py * 0.6 + z, 9) < w * 1.1 - 0.05) mix(c2, 1);
+    k =
+      dry > 0.5
+        ? 0.74 + 0.5 * noise(px * q + z, (py + pz) * q, 5) + 0.14 * big
+        : 0.84 + 0.2 * noise(px * q * 0.6 + z, py * q * 3, 3) + 0.24 * big;
+  } else if (T === 36) {
+    if (extra > 0 && h3(Math.floor(qx / (w || 0.09)), Math.floor(qy / (w || 0.09)), 77) < extra)
+      mix([0.075, 0.13, 0.03], 0.9);
+    const S = w || 0.09,
+      gx = qx / S / (1 + 2 * dry),
+      gy = qy / S,
+      I = Math.floor(gx),
+      J = Math.floor(gy);
+    let d1 = 9,
+      d2 = 9,
+      id = 0;
+    for (let j = -1; j < 2; j++)
+      for (let i = -1; i < 2; i++) {
+        const a = h3(I + i, J + j, Math.floor(z) + 21),
+          b = h3(I + i, J + j, Math.floor(z) + 22),
+          d = Math.hypot(I + i + 0.5 + (a - 0.5) * 0.8 - gx, J + j + 0.5 + (b - 0.5) * 0.8 - gy);
+        if (d < d1) {
+          d2 = d1;
+          d1 = d;
+          id = fr(a * 7.7 + b * 3.1);
+        } else d2 = Math.min(d2, d);
+      }
+    mix(c2, cl((fr(id * 5.3) - 0.2) / 0.6));
+    k = (0.34 + 0.72 * cl((d2 - d1) * 3.2)) * (1.12 - 0.42 * d1);
+  } else if (T === 37) {
+    const up = m.axis && Math.abs(m.axis[2]) > 0.7 * Math.hypot(...m.axis),
+      [a, b] = up ? [qy, qx] : [qx, qy],
+      W = w || 9,
+      board = Math.floor(b / W + own),
+      one = h3(board, Math.floor(z), 31),
+      edge = W * 0.5 - Math.abs(fr(b / W + own) - 0.5) * W,
+      long = fbm(a * 0.7 + one * 17, b * 9, z + 2),
+      l = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+    k = (0.78 + 0.34 * one) * (0.8 + 0.26 * noise(a * 1.3 + one * 30, b * 42, z) + 0.28 * long);
+    mix([l * 1.05, l, l * 0.93], 0.7 * cl(0.25 + 0.7 * age + 0.5 * (long - 0.5) + 0.2 * nz));
+    if (w > 0 && edge < 0.012) k *= 0.45;
+  } else if (T === 38) {
+    if (w > 0 && dry - pz < w * (0.6 + 0.8 * noise(Math.atan2(ny, nx) * 3 + z, z, 5))) mix(c2, 1);
+    k = 0.86 + 0.22 * fbm(px * 6 + z, pz * 6 + py * 5, 3);
+  }
+  for (let i = 0; i < 3; i++) o[i] = Math.min(0.95, c[i] * Math.max(0.05, k));
 }
 // A second colour as one number, for the material table.
-export const packed = c => c ? 1 + (Math.round(Math.min(1, Math.sqrt(c[0])) * 255) * 65536 + Math.round(Math.min(1, Math.sqrt(c[1])) * 255) * 256 + Math.round(Math.min(1, Math.sqrt(c[2])) * 255)) / 2 : 0;
-export const UNPACK = 'vec3 unpacked(float v) { float k = (v - 1.) * 2.; vec3 q = vec3(floor(k / 65536.), floor(mod(k, 65536.) / 256.), mod(k, 256.)) / 255.; return q * q; }\n';
+export const packed = c =>
+  c
+    ? 1 +
+      (Math.round(Math.min(1, Math.sqrt(c[0])) * 255) * 65536 +
+        Math.round(Math.min(1, Math.sqrt(c[1])) * 255) * 256 +
+        Math.round(Math.min(1, Math.sqrt(c[2])) * 255)) /
+        2
+    : 0;
+export const UNPACK =
+  'vec3 unpacked(float v) { float k = (v - 1.) * 2.; vec3 q = vec3(floor(k / 65536.), floor(mod(k, 65536.) / 256.), mod(k, 256.)) / 255.; return q * q; }\n';

@@ -1,7 +1,10 @@
-// Rivers, ponds and white water. A mesh of type 'water' carries in its seed which way it runs, 0 for a pond, and in its colour how much of it is foam.
-// The averaged picture holds what stands still: dark water over its bed, the bank's trees and houses upside down in it, the sky, the shade. waves() in
+// Rivers, ponds and white water. A mesh of type 'water' carries in its seed which way it runs, 0 for a pond, and in its
+// colour how much of it is foam.
+// The averaged picture holds what stands still: dark water over its bed, the bank's trees and houses upside down in it,
+// the sky, the shade. waves() in
 // view/stage.mjs then draws the movement over that picture, from the game's clock.
-export const runs = a => .02 + .96 * (((a / (2 * Math.PI)) % 1 + 1) % 1); // the seed for water running in direction a
+// the seed for water running in direction a
+export const runs = a => 0.02 + 0.96 * ((((a / (2 * Math.PI)) % 1) + 1) % 1);
 const LIE = `
 // Across the water as it runs: x along the stream, y across. A pond has no direction.
 vec2 stream(vec2 p, float seed, out bool still) { still = seed < .01; float a = 6.2831853 * (seed - .02) / .96; vec2 d = vec2(cos(a), sin(a)); return still ? p : vec2(dot(p, d), d.x * p.y - d.y * p.x); }
@@ -9,7 +12,9 @@ float froth(vec3 c) { return clamp((dot(c, vec3(.3333)) - .085) * 2.7, 0., 1.); 
 // Foam is drawn out along the stream and full of holes. much: how much of it there is.
 float lace(vec2 l, float much, float t) { float n = .55 * fbm((l.x - t) * .55, l.y * 1.9, 21.) + .45 * fbm((l.x - t * 1.35) * 1.7 + 5., l.y * 4.6, 23.); return smoothstep(-.16, .16, n - (.86 - .72 * much)); }
 `;
-export const WATER = LIE + `
+export const WATER =
+  LIE +
+  `
 uniform sampler2D past;    // the last finished picture, to find reflections in
 uniform mat4 lastM;
 uniform float hasPast;
@@ -54,8 +59,11 @@ vec3 water(vec3 p, uvec4 id) {
   if (Lx.y > 0.) c += vec3(.12) * lamplight(p, up);
   return c;
 }`;
-// Drawn over the finished picture, for pixels of water alone: the reflections waver, light and dark drift down the stream, foam runs.
-export const WAVES = LIE + `
+// Drawn over the finished picture, for pixels of water alone: the reflections waver, light and dark drift down the
+// stream, foam runs.
+export const WAVES =
+  LIE +
+  `
 uniform usampler2D ident;
 uniform sampler2D t, mats;
 uniform vec3 eye, right, vup, fwd, org;

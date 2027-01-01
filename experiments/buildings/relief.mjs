@@ -3,8 +3,8 @@
 // A map says how much of each there is and how high, from the same habitat
 // rules that colour the ground. For each pixel the view ray is then followed
 // down through that layer, and a second, shorter one towards the sun.
-export const MAP = .25;  // metres in one step of the map
-const TILE = 16;         // metres before the small shapes repeat
+export const MAP = 0.25; // metres in one step of the map
+const TILE = 16; // metres before the small shapes repeat
 
 // Small shapes, repeating. Red: tussocks. Green: domes of brush. Blue: broken
 // rock, flat blocks with cracks between. Alpha: how one clump differs from the next.
@@ -148,7 +148,9 @@ vec3 point(uint z) {
 // First pass: where each view ray meets the layer, how the surface tilts there
 // and what light reaches it. The colour comes in a pass of its own, because this
 // graphics chip slows down far more from one big shader than from two.
-export const TRACE = POINT + `
+export const TRACE =
+  POINT +
+  `
 uniform vec3 sunward;
 uniform float still;
 out vec4 o; // tilt, distance back along the ray, open sky and sun in one number
@@ -206,7 +208,9 @@ void main() {
 // Second pass: the grass itself, stroke by stroke. A stroke has a root, a length
 // and a lean, and is drawn if the pixel falls on it. Too few pixels to a metre to
 // let them come out of the height layer: packed stems hide all but their tips.
-export const STROKES = POINT + `
+export const STROKES =
+  POINT +
+  `
 uniform sampler2D traced;
 uniform float spacing; // metres between roots
 out vec4 o; // how far up the stroke, its own shade, 1 where there is one, brush or grass
@@ -276,7 +280,9 @@ void main() {
   sorted = float(w.w >> 8) / 255.;
 }`;
 
-export const PAINT = POINT + `
+export const PAINT =
+  POINT +
+  `
 uniform sampler2D traced, strokes;
 // For a region the stored ground comes from three programs with one output each: WHOLE has everything but the height, packed, and SPLIT takes it apart again;
 // HEIGHT and COLOUR have the one thing. Direct3D prepares a program for its first output only. With more it compiles the whole of it again at its first drawing,

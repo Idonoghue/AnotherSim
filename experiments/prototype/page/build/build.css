@@ -1,7 +1,76 @@
 /* A proposal on the sheet: one sentence, one line of money, and the sum again on the button that pays */
-#planned { position: fixed; z-index: 3; pointer-events: none; padding: 3px 9px 2px; background: var(--ink); color: var(--paper); border-radius: 2px; font-size: 14.5px; max-width: 300px; transform: translate(14px, 16px); }
-#side .proposal { margin: 10px 0 14px; transition: opacity .12s; } #side .proposal.pending { opacity: .45; }
-#side .proposal p { margin: 0 0 5px; } #side .proposal .bill { margin-top: 9px; } #side .proposal .bill b { font-size: 1.25em; }
-/* Work in hand: a job is one entry, with a ruled bar for how far it has got, and what we may do about it at its right */
-#side .job { position: relative; } #side .job .pick small:first-of-type { padding-right: 96px; } #side .job .pick .done { display: block; height: 5px; margin: 4px 0 3px; border: 1px solid currentColor; opacity: .8; background: linear-gradient(#4a3c2a, #4a3c2a) no-repeat 0 0 / var(--part) 100% !important; }
-#side .job .turn { position: absolute; right: 0; top: 26px; display: flex; gap: 12px; } #side .inhand { position: relative; } #side .inhand button { position: absolute; right: 0; bottom: 5px; } #side .inhand button, #side .job .turn button { padding: 1px 0; border: 0; background: none; color: inherit; font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; cursor: pointer; } #side .inhand button:hover, #side .job .turn button:hover { color: var(--red); }
+#planned {
+  position: fixed;
+  z-index: 3;
+  pointer-events: none;
+  padding: 3px 9px 2px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 2px;
+  font-size: 14.5px;
+  max-width: 300px;
+  transform: translate(14px, 16px);
+}
+#side .proposal {
+  margin: 10px 0 14px;
+  transition: opacity 0.12s;
+}
+#side .proposal.pending {
+  opacity: 0.45;
+}
+#side .proposal p {
+  margin: 0 0 5px;
+}
+#side .proposal .bill {
+  margin-top: 9px;
+}
+#side .proposal .bill b {
+  font-size: 1.25em;
+}
+/* Work in hand: a job is one entry, with a ruled bar for how far it has got, and what we may do about it at its
+ * right */
+#side .job {
+  position: relative;
+}
+#side .job .pick small:first-of-type {
+  padding-right: 96px;
+}
+#side .job .pick .done {
+  display: block;
+  height: 5px;
+  margin: 4px 0 3px;
+  border: 1px solid currentColor;
+  opacity: 0.8;
+  background: linear-gradient(#4a3c2a, #4a3c2a) no-repeat 0 0 / var(--part) 100% !important;
+}
+#side .job .turn {
+  position: absolute;
+  right: 0;
+  top: 26px;
+  display: flex;
+  gap: 12px;
+}
+#side .inhand {
+  position: relative;
+}
+#side .inhand button {
+  position: absolute;
+  right: 0;
+  bottom: 5px;
+}
+#side .inhand button,
+#side .job .turn button {
+  padding: 1px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 14.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+#side .inhand button:hover,
+#side .job .turn button:hover {
+  color: var(--red);
+}

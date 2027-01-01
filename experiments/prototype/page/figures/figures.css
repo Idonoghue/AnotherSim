@@ -1,12 +1,152 @@
-/* A town's sheet. It lies on the card of page/paper/ and is written with the same ink; on the plain page it is a sheet like the others */
-.figures .tabs { display: flex; } .figures .tabs button { flex: 1; font-weight: 700; } #side:not(.cards) .figures .tabs .on { box-shadow: inset 0 -2px 0 currentColor; }
-.figures .fg { display: flex; align-items: baseline; width: 100%; padding: 2px 3px; text-align: left; color: inherit; font-size: 15px; line-height: 1.3; } .figures .fg span { flex: 1; min-width: 0; } .figures .fg b { font-weight: 700; text-align: right; } .figures .fg small { margin-left: 5px; font-size: 14px; --dye: faint; }
-/* Over the paper, which is a picture laid in the card, and under the ink */ .figures .fg, .figures .hands canvas { position: relative; }
-.figures button.fg { cursor: pointer; } .figures button.fg span { text-decoration: none; } .figures button.fg:hover, .figures button.fg[aria-pressed=true] { background: rgba(150, 110, 50, .17); } .figures button.fg[aria-pressed=true] { box-shadow: inset 3px 0 0 #28498a; }
-.figures .fg.lead { padding: 0 3px; font-size: 19px; line-height: 1.2; } .figures .fg.lead b { font-size: 29px; line-height: 1; } .figures .fg.lead small { font-size: 15px; }
-.figures .few { display: grid; grid-template-columns: auto auto; gap: 0 22px; margin: 4px 0 0; } .figures .few .wide { grid-column: 1 / -1; }
-.figures .years { position: relative; height: 130px; margin: 4px -6px 0 -4px; cursor: crosshair; } .figures .years canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; } .figures .none { font-style: italic; }
-.figures .years .chart { position: absolute; inset: 0; pointer-events: none; } .figures .years .chart i { position: absolute; width: 1px; background: #2d2419; } .figures .years .chart b { position: absolute; margin-left: 5px; padding: 0 4px; background: #f6eed9; font: 400 14px/1.3 "Old Standard", Georgia, serif; white-space: nowrap; } .figures .years .chart b.l { transform: translateX(calc(-100% - 10px)); }
-.figures .hands { display: grid; grid-template-columns: 128px 1fr minmax(38px, auto); gap: 0 8px; align-items: center; padding: 1px 3px; } .figures .hands canvas { width: 100%; height: 13px; display: block; }
-.paper #side .card .figures h3, #side .figures h3 { margin: 7px 0 2px; } .paper #side .card .figures .go { margin-top: 8px; } .paper #side .card .figures .what { margin: 1px 0 0 26px; font-size: 14.5px; line-height: 1.25; } #side:not(.cards) .figures .what { margin: 2px 0 8px; }
-@media (max-height: 680px) { .figures .years { height: 108px; } .figures .hands { line-height: 1.16; } .figures .tabs { margin: 3px 0 4px !important; } } /* a low window: what can be done should show without scrolling */
+/* A town's sheet. It lies on the card of page/paper/ and is written with the same ink; on the plain page it is a
+ * sheet like the others */
+.figures .tabs {
+  display: flex;
+}
+.figures .tabs button {
+  flex: 1;
+  font-weight: 700;
+}
+#side:not(.cards) .figures .tabs .on {
+  box-shadow: inset 0 -2px 0 currentColor;
+}
+.figures .fg {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  padding: 2px 3px;
+  text-align: left;
+  color: inherit;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.figures .fg span {
+  flex: 1;
+  min-width: 0;
+}
+.figures .fg b {
+  font-weight: 700;
+  text-align: right;
+}
+.figures .fg small {
+  margin-left: 5px;
+  font-size: 14px;
+  --dye: faint;
+}
+/* Over the paper, which is a picture laid in the card, and under the ink */
+.figures .fg,
+.figures .hands canvas {
+  position: relative;
+}
+.figures button.fg {
+  cursor: pointer;
+}
+.figures button.fg span {
+  text-decoration: none;
+}
+.figures button.fg:hover,
+.figures button.fg[aria-pressed='true'] {
+  background: rgba(150, 110, 50, 0.17);
+}
+.figures button.fg[aria-pressed='true'] {
+  box-shadow: inset 3px 0 0 #28498a;
+}
+.figures .fg.lead {
+  padding: 0 3px;
+  font-size: 19px;
+  line-height: 1.2;
+}
+.figures .fg.lead b {
+  font-size: 29px;
+  line-height: 1;
+}
+.figures .fg.lead small {
+  font-size: 15px;
+}
+.figures .few {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 22px;
+  margin: 4px 0 0;
+}
+.figures .few .wide {
+  grid-column: 1 / -1;
+}
+.figures .years {
+  position: relative;
+  height: 130px;
+  margin: 4px -6px 0 -4px;
+  cursor: crosshair;
+}
+.figures .years canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.figures .none {
+  font-style: italic;
+}
+.figures .years .chart {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.figures .years .chart i {
+  position: absolute;
+  width: 1px;
+  background: #2d2419;
+}
+.figures .years .chart b {
+  position: absolute;
+  margin-left: 5px;
+  padding: 0 4px;
+  background: #f6eed9;
+  font:
+    400 14px/1.3 'Old Standard',
+    Georgia,
+    serif;
+  white-space: nowrap;
+}
+.figures .years .chart b.l {
+  transform: translateX(calc(-100% - 10px));
+}
+.figures .hands {
+  display: grid;
+  grid-template-columns: 128px 1fr minmax(38px, auto);
+  gap: 0 8px;
+  align-items: center;
+  padding: 1px 3px;
+}
+.figures .hands canvas {
+  width: 100%;
+  height: 13px;
+  display: block;
+}
+.paper #side .card .figures h3,
+#side .figures h3 {
+  margin: 7px 0 2px;
+}
+.paper #side .card .figures .go {
+  margin-top: 8px;
+}
+.paper #side .card .figures .what {
+  margin: 1px 0 0 26px;
+  font-size: 14.5px;
+  line-height: 1.25;
+}
+#side:not(.cards) .figures .what {
+  margin: 2px 0 8px;
+}
+@media (max-height: 680px) {
+  .figures .years {
+    height: 108px;
+  }
+  .figures .hands {
+    line-height: 1.16;
+  }
+  .figures .tabs {
+    margin: 3px 0 4px !important;
+  }
+} /* a low window: what can be done should show without scrolling */

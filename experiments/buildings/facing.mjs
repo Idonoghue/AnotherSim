@@ -1,5 +1,7 @@
-// How roofs, walls and windows look close to. Only in the game's own pass for solid things (FACING): the old pages, the ground and the leaves don't have it.
-// Patterns are worked out in metres along the surface, in the building's own frame, in true sizes, and each part of a pattern fades into its average as it gets finer than a pixel: see span() and seam().
+// How roofs, walls and windows look close to. Only in the game's own pass for solid things (FACING): the old pages, the
+// ground and the leaves don't have it.
+// Patterns are worked out in metres along the surface, in the building's own frame, in true sizes, and each part of a
+// pattern fades into its average as it gets finer than a pixel: see span() and seam().
 // Relief is a bent normal in stuffBump, as for the materials in stuff.mjs; the lighting pass adds it.
 export const FACING = `
 #ifdef FACING
@@ -274,42 +276,397 @@ void window(inout vec3 c, vec4 m1, vec4 m2, vec3 p, vec3 n, float seed) {
 }
 #endif
 `;
-// The same colours for the slow tracer, without the bumps. It draws them only for scenes with materials marked `real`, which the kits of 1904 give theirs: the old pages stay as they were.
+// The same colours for the slow tracer, without the bumps. It draws them only for scenes with materials marked `real`,
+// which the kits of 1904 give theirs: the old pages stay as they were.
 export function faced(m, px, py, pz, nx, ny, nz, noise, fbm, h3, o) {
-  const fl = Math.floor, fr = x => x - fl(x), cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, c = [...m.c], mix = (d, t) => { for (let i = 0; i < 3; i++) c[i] += (d[i] - c[i]) * t; }, tint = (a, b, t) => { for (let i = 0; i < 3; i++) c[i] *= a[i] + (b[i] - a[i]) * t; };
-  const L = Math.hypot(nx, ny) || 1, tx = L > .01 ? -ny / L : 1, ty = L > .01 ? nx / L : 0, A = m.type === 'corr' && m.bend && m.axis, u = A ? (px * A[0] + py * A[1]) / Math.hypot(A[0], A[1]) : px * tx + py * ty, v = A ? 1 - m.bend * Math.atan2(L, Math.max(.01, nz)) : px * -nz * ty + py * nz * tx + pz * (nx * ty - ny * tx), who = fl(m.org[0] * 3 + m.org[1] * 7), age = m.age ?? .35, years = m.old || 0, y = .3 * c[0] + .59 * c[1] + .11 * c[2], ratio = c[0] / Math.max(c[2], .001); let k = 1;
+  const fl = Math.floor,
+    fr = x => x - fl(x),
+    cl = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x),
+    ss = (a, b, x) => {
+      x = cl((x - a) / (b - a));
+      return x * x * (3 - 2 * x);
+    },
+    c = [...m.c],
+    mix = (d, t) => {
+      for (let i = 0; i < 3; i++) c[i] += (d[i] - c[i]) * t;
+    },
+    tint = (a, b, t) => {
+      for (let i = 0; i < 3; i++) c[i] *= a[i] + (b[i] - a[i]) * t;
+    };
+  const L = Math.hypot(nx, ny) || 1,
+    tx = L > 0.01 ? -ny / L : 1,
+    ty = L > 0.01 ? nx / L : 0,
+    A = m.type === 'corr' && m.bend && m.axis,
+    u = A ? (px * A[0] + py * A[1]) / Math.hypot(A[0], A[1]) : px * tx + py * ty,
+    v = A ? 1 - m.bend * Math.atan2(L, Math.max(0.01, nz)) : px * -nz * ty + py * nz * tx + pz * (nx * ty - ny * tx),
+    who = fl(m.org[0] * 3 + m.org[1] * 7),
+    age = m.age ?? 0.35,
+    years = m.old || 0,
+    y = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2],
+    ratio = c[0] / Math.max(c[2], 0.001);
+  let k = 1;
   if (m.type === 'corr') {
-    const own = h3(who, fl(c[0] * 4001), 71), col = fl(u / .66), lift = (h3(col, fl(own * 97), 72) - .5) * .16, q = (v + lift) / 2.1 + own, row = fl(q), h = h3(col, row, 73 + fl(own * 50)), h2 = fr(h * 57.31), h3_ = fr(h * 173.7), up = (q - row) * 2.1, x = fr(u / .66) * .66, wide = fbm(u * .8 + own * 9, v * .5, 74), run = noise(u * 6.5, v * .42 + h * 7, 75), spot = fbm(u * 3.2, v * 2.4 + own * 11, 76);
-    let bad = cl(.1 + age * .75 + years * .35 + (h2 - .5) * .55); if (h3_ > .9) bad = Math.max(bad, .92); else if (h3_ < .1) bad *= .2; const paint = .35 + .65 * cl((ratio - 1.35) * 3), z = h3_ < .1 ? 1.25 : 1.05, t = .93 + .24 * (h - .5) + .22 * (wide - .5) + .16 * (run - .5); for (let i = 0; i < 3; i++) c[i] = (y * [1.02, 1, .95][i] * z * (1 - paint) + c[i] * paint) * t;
-    const laps = Math.exp(-up / .16) + .7 * Math.exp(-(2.1 - up) / .07) + .3 * Math.exp(-Math.min(x, .66 - x) / .03), s = cl(spot * 1.3 - .2), b = .75 + .6 * run; mix([(.19 - .085 * s) * b, (.082 - .032 * s) * b, (.036 - .006 * s) * b], .92 * cl((.42 * wide + .3 * run + .22 * spot + .2 * laps - (1.02 - .72 * bad)) * 4.2)); k = (1 + .2 * Math.sin(u / .13 * 6.2832)) * (2.1 - up < .024 ? .5 : 1) * (Math.min(x, .66 - x) < .007 ? .7 : 1);
+    const own = h3(who, fl(c[0] * 4001), 71),
+      col = fl(u / 0.66),
+      lift = (h3(col, fl(own * 97), 72) - 0.5) * 0.16,
+      q = (v + lift) / 2.1 + own,
+      row = fl(q),
+      h = h3(col, row, 73 + fl(own * 50)),
+      h2 = fr(h * 57.31),
+      h3_ = fr(h * 173.7),
+      up = (q - row) * 2.1,
+      x = fr(u / 0.66) * 0.66,
+      wide = fbm(u * 0.8 + own * 9, v * 0.5, 74),
+      run = noise(u * 6.5, v * 0.42 + h * 7, 75),
+      spot = fbm(u * 3.2, v * 2.4 + own * 11, 76);
+    let bad = cl(0.1 + age * 0.75 + years * 0.35 + (h2 - 0.5) * 0.55);
+    if (h3_ > 0.9) bad = Math.max(bad, 0.92);
+    else if (h3_ < 0.1) bad *= 0.2;
+    const paint = 0.35 + 0.65 * cl((ratio - 1.35) * 3),
+      z = h3_ < 0.1 ? 1.25 : 1.05,
+      t = 0.93 + 0.24 * (h - 0.5) + 0.22 * (wide - 0.5) + 0.16 * (run - 0.5);
+    for (let i = 0; i < 3; i++) c[i] = (y * [1.02, 1, 0.95][i] * z * (1 - paint) + c[i] * paint) * t;
+    const laps =
+        Math.exp(-up / 0.16) + 0.7 * Math.exp(-(2.1 - up) / 0.07) + 0.3 * Math.exp(-Math.min(x, 0.66 - x) / 0.03),
+      s = cl(spot * 1.3 - 0.2),
+      b = 0.75 + 0.6 * run;
+    mix(
+      [(0.19 - 0.085 * s) * b, (0.082 - 0.032 * s) * b, (0.036 - 0.006 * s) * b],
+      0.92 * cl((0.42 * wide + 0.3 * run + 0.22 * spot + 0.2 * laps - (1.02 - 0.72 * bad)) * 4.2),
+    );
+    k =
+      (1 + 0.2 * Math.sin((u / 0.13) * 6.2832)) *
+      (2.1 - up < 0.024 ? 0.5 : 1) *
+      (Math.min(x, 0.66 - x) < 0.007 ? 0.7 : 1);
   } else {
-    const own = h3(who, fl(c[0] * 4001), 81), K = ratio < 1.2 ? 0 : ratio > 2.6 ? 1 : c[1] > c[0] * .87 ? 2 : 3, X = [.25 + .05 * own, .18, .46, .17][K], Y = [.2, .125, .27, .15][K], cut = [.05, .06, .4, .4][K], differ = [.25, .28, .34, .34][K], vv = v + (noise(u * .45 + own * 9, v * .3, 82) - .5) * .07 + (noise(u * 2.7, v * .9 + own * 7, 83) - .5) * .022, row = fl(vv / Y), up = fr(vv / Y) * Y, uu = u / X + (row & 1) * .5 + (h3(row, 1, 84) - .5) * .2;
-    let col = fl(uu), x = uu - col, l = (h3(col, row, 85) - .5) * cut, r = 1 + (h3(col + 1, row, 85) - .5) * cut; if (x < l) { col--; x++; r = l + 1; l = (h3(col, row, 85) - .5) * cut; } else if (x > r) { col++; x--; l = r - 1; r = 1 + (h3(col + 1, row, 85) - .5) * cut; }
-    const h = h3(col, row, 86 + fl(own * 40)), h2 = fr(h * 57.31), h3_ = fr(h * 173.7), side = Math.min(x - l, r - x) * X, big = fbm(u * .3 + own * 31, v * .36, 87), mid = fbm(u * 1.1, v * 1.25 + own * 17, 88), run = noise(u * 2.6, v * .28 + own * 5, 89), batch = ss(.44, .54, fbm(u * .21 + 7, row * Y * .5 + own * 23, 90)), to = (a, t) => mix(a.map(q => q * y), t);
-    if (K === 0) { const w = .84 + .34 * fr(own * 7.3), s = m.tint, q = own * 3; to((!s ? q < 1 ? [1.1, 1.01, .86] : q < 2 ? [1.02, 1.03, .91] : [.97, 1, 1.05] : s < .27 ? [.93, 1, 1.12] : s < .48 ? [.96, 1.05, .94] : s < .66 ? [1.068, .992, .968] : [1.035, 1.01, .955]).map(q => q * w), .8); tint([.97, 1, 1.03], [1.05, 1, .93], batch); } else if (K === 1) { const s = m.tint; s ? to([1.68 + .12 * s, .84 - .13 * s, .43 + .13 * s], .6) : to([1.62, .82, .53], .58); tint([.84, .88, .98], [1.1, 1.03, .9], h2); tint([.93, .96, 1], [1.05, 1.01, .95], batch); } else if (K === 2) { to([1.12, 1.02, .8], .5); tint([.95, .98, 1], [1.05, 1.01, .92], batch); } else { to([1.06, 1, .9], .45); tint([.94, .97, 1], [1.07, 1, .9], h2); }
-    k = .93 + (h - .5) * differ + (batch - .5) * .13 + (big - .5) * (.5 + .5 * years) + (mid - .5) * .55 + (run - .5) * .34; if (h3_ < .035 * (.3 + years)) k *= h2 < .6 ? 1.2 : .74; k *= 1 - .5 * age * cl((big - .42) * 4); mix([.085, .09, .055], cl((mid * .6 + run * .4 - .5) * 4) * .3 * years);
-    const gone = cl((age - .4) / .6) * .5 + (m.dry || 0) * .5, q = gone > 0 ? .8 * fbm(col * X * .29 + (nx > .1 ? 50 : 0), row * Y * .31 + (ny > .1 ? 50 : 0), 61) + .2 * h : 9, lim = .2 + .48 * gone;
-    if (q < lim) { const bare = cl((lim - q - .035) * 40), b = (.6 + .6 * h3(fl(v / .15), fl(u / 2.4), 63)) * (Math.abs(fr(v / .15) - .5) < .07 ? .4 : 1); c[0] = .03; c[1] = .027; c[2] = .025; mix([.3 * b, .235 * b, .165 * b], bare); k = 1; } else { if (Y - up < [.024, .024, .034, .022][K]) k *= .45; else if (side < .006) k *= .62; k *= 1 + (fbm(u * 8, v * 5.5 + h * 9, 78) - .5) * (K === 3 ? .5 : .26); }
+    const own = h3(who, fl(c[0] * 4001), 81),
+      K = ratio < 1.2 ? 0 : ratio > 2.6 ? 1 : c[1] > c[0] * 0.87 ? 2 : 3,
+      X = [0.25 + 0.05 * own, 0.18, 0.46, 0.17][K],
+      Y = [0.2, 0.125, 0.27, 0.15][K],
+      cut = [0.05, 0.06, 0.4, 0.4][K],
+      differ = [0.25, 0.28, 0.34, 0.34][K],
+      vv =
+        v +
+        (noise(u * 0.45 + own * 9, v * 0.3, 82) - 0.5) * 0.07 +
+        (noise(u * 2.7, v * 0.9 + own * 7, 83) - 0.5) * 0.022,
+      row = fl(vv / Y),
+      up = fr(vv / Y) * Y,
+      uu = u / X + (row & 1) * 0.5 + (h3(row, 1, 84) - 0.5) * 0.2;
+    let col = fl(uu),
+      x = uu - col,
+      l = (h3(col, row, 85) - 0.5) * cut,
+      r = 1 + (h3(col + 1, row, 85) - 0.5) * cut;
+    if (x < l) {
+      col--;
+      x++;
+      r = l + 1;
+      l = (h3(col, row, 85) - 0.5) * cut;
+    } else if (x > r) {
+      col++;
+      x--;
+      l = r - 1;
+      r = 1 + (h3(col + 1, row, 85) - 0.5) * cut;
+    }
+    const h = h3(col, row, 86 + fl(own * 40)),
+      h2 = fr(h * 57.31),
+      h3_ = fr(h * 173.7),
+      side = Math.min(x - l, r - x) * X,
+      big = fbm(u * 0.3 + own * 31, v * 0.36, 87),
+      mid = fbm(u * 1.1, v * 1.25 + own * 17, 88),
+      run = noise(u * 2.6, v * 0.28 + own * 5, 89),
+      batch = ss(0.44, 0.54, fbm(u * 0.21 + 7, row * Y * 0.5 + own * 23, 90)),
+      to = (a, t) =>
+        mix(
+          a.map(q => q * y),
+          t,
+        );
+    if (K === 0) {
+      const w = 0.84 + 0.34 * fr(own * 7.3),
+        s = m.tint,
+        q = own * 3;
+      to(
+        (!s
+          ? q < 1
+            ? [1.1, 1.01, 0.86]
+            : q < 2
+              ? [1.02, 1.03, 0.91]
+              : [0.97, 1, 1.05]
+          : s < 0.27
+            ? [0.93, 1, 1.12]
+            : s < 0.48
+              ? [0.96, 1.05, 0.94]
+              : s < 0.66
+                ? [1.068, 0.992, 0.968]
+                : [1.035, 1.01, 0.955]
+        ).map(q => q * w),
+        0.8,
+      );
+      tint([0.97, 1, 1.03], [1.05, 1, 0.93], batch);
+    } else if (K === 1) {
+      const s = m.tint;
+      s ? to([1.68 + 0.12 * s, 0.84 - 0.13 * s, 0.43 + 0.13 * s], 0.6) : to([1.62, 0.82, 0.53], 0.58);
+      tint([0.84, 0.88, 0.98], [1.1, 1.03, 0.9], h2);
+      tint([0.93, 0.96, 1], [1.05, 1.01, 0.95], batch);
+    } else if (K === 2) {
+      to([1.12, 1.02, 0.8], 0.5);
+      tint([0.95, 0.98, 1], [1.05, 1.01, 0.92], batch);
+    } else {
+      to([1.06, 1, 0.9], 0.45);
+      tint([0.94, 0.97, 1], [1.07, 1, 0.9], h2);
+    }
+    k =
+      0.93 +
+      (h - 0.5) * differ +
+      (batch - 0.5) * 0.13 +
+      (big - 0.5) * (0.5 + 0.5 * years) +
+      (mid - 0.5) * 0.55 +
+      (run - 0.5) * 0.34;
+    if (h3_ < 0.035 * (0.3 + years)) k *= h2 < 0.6 ? 1.2 : 0.74;
+    k *= 1 - 0.5 * age * cl((big - 0.42) * 4);
+    mix([0.085, 0.09, 0.055], cl((mid * 0.6 + run * 0.4 - 0.5) * 4) * 0.3 * years);
+    const gone = cl((age - 0.4) / 0.6) * 0.5 + (m.dry || 0) * 0.5,
+      q =
+        gone > 0
+          ? 0.8 * fbm(col * X * 0.29 + (nx > 0.1 ? 50 : 0), row * Y * 0.31 + (ny > 0.1 ? 50 : 0), 61) + 0.2 * h
+          : 9,
+      lim = 0.2 + 0.48 * gone;
+    if (q < lim) {
+      const bare = cl((lim - q - 0.035) * 40),
+        b = (0.6 + 0.6 * h3(fl(v / 0.15), fl(u / 2.4), 63)) * (Math.abs(fr(v / 0.15) - 0.5) < 0.07 ? 0.4 : 1);
+      c[0] = 0.03;
+      c[1] = 0.027;
+      c[2] = 0.025;
+      mix([0.3 * b, 0.235 * b, 0.165 * b], bare);
+      k = 1;
+    } else {
+      if (Y - up < [0.024, 0.024, 0.034, 0.022][K]) k *= 0.45;
+      else if (side < 0.006) k *= 0.62;
+      k *= 1 + (fbm(u * 8, v * 5.5 + h * 9, 78) - 0.5) * (K === 3 ? 0.5 : 0.26);
+    }
   }
-  for (let i = 0; i < 3; i++) o[i] = Math.min(.95, c[i] * Math.max(k, .1));
+  for (let i = 0; i < 3; i++) o[i] = Math.min(0.95, c[i] * Math.max(k, 0.1));
 }
-// Walls, trim, windows and doors for the slow tracer: the same sizes and colours as above, without relief, and of the marks on walls only the plainest. Says whether it drew anything.
-const BARS = [[1, 1], [2, 3], [1, 2], [0, 1], [3, 5], [2, 0], [4, 6], [0, 0]];
+// Walls, trim, windows and doors for the slow tracer: the same sizes and colours as above, without relief, and of the
+// marks on walls only the plainest. Says whether it drew anything.
+const BARS = [
+  [1, 1],
+  [2, 3],
+  [1, 2],
+  [0, 1],
+  [3, 5],
+  [2, 0],
+  [4, 6],
+  [0, 0],
+];
 export function fronted(m, px, py, pz, nx, ny, nz, seed, noise, fbm, h3, o) {
-  const T = m.type, skin = m.skin || 0, wall = Math.abs(nz) < .5; if (!(T === 'glass' && m.spot || T === 'clap' || T === 'stone' && wall || T === 'wood' && wall || T === 'plain' && skin)) return false;
-  const fl = Math.floor, fr = x => x - fl(x), cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, c = [...m.c], mix = (d, t) => { for (let i = 0; i < 3; i++) c[i] += (d[i] - c[i]) * t; }, tint = (r, g, b) => { c[0] *= r; c[1] *= g; c[2] *= b; }, L = Math.hypot(nx, ny) || 1, flat = Math.hypot(nx, ny) < .01, tx = flat ? 1 : -ny / L, ty = flat ? 0 : nx / L, u = px * tx + py * ty, who = fl(m.org[0] * 3 + m.org[1] * 7), own = h3(who, 7, 109), age = m.age ?? .35, years = m.old || 0; let z = skin > 7 ? pz : pz - m.org[2], k = 1, a = 0, b = 0;
-  if (m.spot) { a = (px - m.spot[0]) * tx + (py - m.spot[1]) * ty; b = pz - m.spot[2]; } o[3] = 0; o[4] = 0; const end = () => { for (let i = 0; i < 3; i++) o[i] = Math.min(.95, Math.max(0, c[i] * k)); return true; };
-  if (T === 'glass') { if (nz > .1) b /= Math.sqrt(Math.max(.05, 1 - nz * nz)); const code = fl(m.glaze), kind = code >> 3 & 3, [X, Y] = BARS[code & 7], S = m.wide, H = m.high, shop = kind === 1, id = h3(fl(seed * 9973) + 1, fl(m.spot[2] * 3), 7), h2 = fr(id * 173.7), h4 = fr(id * 731.9), fw = shop ? .07 : Math.min(.085, S * .1), bw = shop ? .025 : .02, cx = S / (X + 1), cy = H / (Y + 1), near = (v, q) => (.5 - Math.abs(fr(v / q) - .5)) * q;
-    const wood = Math.min(a, S - a) < fw || Math.min(b, H - b) < fw || X && a > cx / 2 && a < S - cx / 2 && near(a, cx) < bw || Y && b > cy / 2 && b < H - cy / 2 && near(b, cy) < bw || !shop && kind !== 2 && Math.abs(b - H / 2) < .032; k = .75 + .25 * cl((H - b) / .25); if (wood) { k *= .85; return end(); }
-    o[3] = 1; o[4] = .06; c[0] = .03; c[1] = .025; c[2] = .02; const fold = noise(a * 19 + id * 50, b * .7, 225), cloth = h2 < .3 ? [.34, .3, .22] : h2 < .5 ? [.2, .055, .04] : h2 < .66 ? [.075, .12, .07] : h2 < .8 ? [.09, .1, .16] : [.4, .36, .28];
-    if (shop) { const row = fl(b / .5), w = .16, i = fl(a / w), h = h3(i, row, 212 + fl(id * 60)), f = fr(b / .5); if (f < .3 + .5 * fr(h * 57.3) && fr(a / w) > .12 && h > .1) { c[0] = .45 * (.3 + fr(h * 31)); c[1] = .28 * (.3 + fr(h * 17)); c[2] = .16 * (.3 + fr(h * 91)); } } else if (kind === 0) { if (id < .34) { if (Math.min(a, S - a) < S * .23) mix(cloth, .9 * (.35 + .65 * fold)); } else if (id < .6) { if (b < H * (h4 < .3 ? 1 : .6)) mix([.42, .4, .34], .3 + .4 * fold); } else if (id < .84 && b > H * (.55 + .3 * h4)) mix([.44, .38, .26], .9); }
-    return end(); }
-  if (skin === 5) { const id = h3(fl(m.spot[0] * 9), fl(m.spot[1] * 9), 200), x = a / m.wide, y = b / m.high; k = .92 + (fbm(a * 2, b * 1.1, 201) - .5) * .4; if (id < .28) k *= (.88 + .24 * h3(fl(x * 5), 1, 202)) * (Math.abs(fr(x * 5) - .5) > .45 ? .55 : 1); else { const y0 = y < .46 ? .1 : .52, y1 = y < .46 ? .42 : .92, d = Math.min((.155 - Math.abs(x - (x < .5 ? .28 : .72))) * m.wide, Math.min(y - y0, y1 - y) * m.high); if (d > 0) k *= .9; if (Math.abs(d) < .02) k *= .72; } k *= 1 - .3 * Math.exp(-b / .16); return end(); }
-  if (T === 'plain' && (skin === 3 || skin === 4 || skin === 6)) { const v = wall ? pz : px * -ty + py * tx, f = fbm(u * .8 + own * 9, v * .9, 241); k = 1 + (f - .5) * .44 + (noise(u * 5.2, v * .5, 243) - .5) * .2; const w = 1 - (1 - years) ** 5; k *= 1 - .34 * w; tint(1, 1 - .03 * years, 1 - .14 * years); if (skin === 4) { const row = fl(v / .34), s = u / .82 + h3(row, fl(own * 90), 245); k *= .87 + .26 * h3(fl(s), row, 246); if (fr(s) < .02 || fr(v / .34) < .05) k *= .66; } else if (skin === 6) mix([.15, .065, .032], .7 * cl((f - .56 + .3 * age) * 3)); return end(); }
-  if (T === 'plain') { const f = fbm(u * .5 + own * 20, z * .55, 111), g = fbm(u * 1.9, z * 2.2 + own * 9, 112), w = 1 - (1 - years) ** 5; k = (.99 - .27 * w) * (1 + (f - .5) * .6 + (g - .5) * .38 + (noise(u * 3.1 + own * 7, z * .24, 114) - .5) * .35); tint(1, 1 - .03 * years, 1 - .14 * years); if (skin === 12 && Math.abs(a - m.wide / 2) < .055) { c[0] = .05; c[1] = .052; c[2] = .048; } }
-  else if (T === 'clap') { const E = .19, row = fl(z / E), q = u / (2.6 + 1.4 * h3(row, 3, 132)) + h3(row, fl(own * 90), 133), h = h3(fl(q), row, 134), up = fr(z / E) * E; k = 1 + (h - .5) * .24 + (fbm(u * .5 + own * 11, z * .6, 135) - .5) * .34 + (up / E - .5) * .14; if (E - up < .032) k *= .5; if (cl((.55 * fbm(u * 1.7, z * 3.1, 136) + .2 * fr(h * 57.3) + .3 * noise(u * 3.2, z * 5, 138) - (1.02 - .42 * cl(age * 1.3 + years * .35))) * 5)) mix([.17, .14, .11], .45); }
-  else if (T === 'stone') { const P = .58, zz = z + (noise(u * .7 + own * 5, z * .5, 141) - .5) * .06, pair = fl(zz / P), s = .36 + .28 * h3(pair, fl(own * 60), 143), g = zz / P - pair, hi = g > s, H = (hi ? 1 - s : s) * P, up = (hi ? g - s : g) * P, row = pair * 2 + (hi ? 1 : 0), W = .34 + .3 * h3(row, 7, 144), q = u / W + h3(row, fl(own * 50), 145), h = h3(fl(q), row, 147), t = fr(h * 57.31); k = 1.04 + (h - .5) * .56 + (fbm(u * .45, z * .5, 148) - .5) * .34 + (fbm(u * 2.4, z * 2.6, 149) - .5) * .3; tint(.93 + .16 * t, .98 + .02 * t, 1.05 - .19 * t); if (Math.min(up, H - up) < .02 || Math.min(fr(q), 1 - fr(q)) * W < .024) k *= .6; }
-  else { const q = u / .17, h = h3(fl(q), fl(seed * 99), 161), y = .3 * c[0] + .59 * c[1] + .11 * c[2], t = fr(h * 57.31); mix([y * (1.06 + .14 * t), y * (1 - .04 * t), y * (.92 - .2 * t)], .45); k = .97 + (h - .5) * .36 + (fbm(u * .6, z * .8, 162) - .5) * .34 + (noise(u * 34, z * 1.7 + h * 30, 163) - .5) * .3; if (Math.min(fr(q), 1 - fr(q)) < .05) k *= .4; }
-  if (wall && skin !== 5) { const w = .45 + .55 * cl(age * 1.5 + .3 * years), e = fbm(u * .7 + own * 17, 3, 171), foot = cl((.42 + 1.7 * e * e * (.5 + .7 * years) - z) / .3 + .5); k *= 1 - w * (.27 * foot + .34 * Math.exp(-Math.max(z - .3, 0) / .22)); if (m.eaves && seed > 1) k *= 1 - .3 * Math.exp(-Math.max(0, seed - pz) / .16); if (m.ivy) mix([.04, .09, .02], cl((fbm(u * .7, pz * .5, 31) + m.ivy * .75 - z * .055 - .62) * 7)); }
+  const T = m.type,
+    skin = m.skin || 0,
+    wall = Math.abs(nz) < 0.5;
+  if (!(
+    (T === 'glass' && m.spot) ||
+    T === 'clap' ||
+    (T === 'stone' && wall) ||
+    (T === 'wood' && wall) ||
+    (T === 'plain' && skin)
+  ))
+    return false;
+  const fl = Math.floor,
+    fr = x => x - fl(x),
+    cl = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x),
+    c = [...m.c],
+    mix = (d, t) => {
+      for (let i = 0; i < 3; i++) c[i] += (d[i] - c[i]) * t;
+    },
+    tint = (r, g, b) => {
+      c[0] *= r;
+      c[1] *= g;
+      c[2] *= b;
+    },
+    L = Math.hypot(nx, ny) || 1,
+    flat = Math.hypot(nx, ny) < 0.01,
+    tx = flat ? 1 : -ny / L,
+    ty = flat ? 0 : nx / L,
+    u = px * tx + py * ty,
+    who = fl(m.org[0] * 3 + m.org[1] * 7),
+    own = h3(who, 7, 109),
+    age = m.age ?? 0.35,
+    years = m.old || 0;
+  let z = skin > 7 ? pz : pz - m.org[2],
+    k = 1,
+    a = 0,
+    b = 0;
+  if (m.spot) {
+    a = (px - m.spot[0]) * tx + (py - m.spot[1]) * ty;
+    b = pz - m.spot[2];
+  }
+  o[3] = 0;
+  o[4] = 0;
+  const end = () => {
+    for (let i = 0; i < 3; i++) o[i] = Math.min(0.95, Math.max(0, c[i] * k));
+    return true;
+  };
+  if (T === 'glass') {
+    if (nz > 0.1) b /= Math.sqrt(Math.max(0.05, 1 - nz * nz));
+    const code = fl(m.glaze),
+      kind = (code >> 3) & 3,
+      [X, Y] = BARS[code & 7],
+      S = m.wide,
+      H = m.high,
+      shop = kind === 1,
+      id = h3(fl(seed * 9973) + 1, fl(m.spot[2] * 3), 7),
+      h2 = fr(id * 173.7),
+      h4 = fr(id * 731.9),
+      fw = shop ? 0.07 : Math.min(0.085, S * 0.1),
+      bw = shop ? 0.025 : 0.02,
+      cx = S / (X + 1),
+      cy = H / (Y + 1),
+      near = (v, q) => (0.5 - Math.abs(fr(v / q) - 0.5)) * q;
+    const wood =
+      Math.min(a, S - a) < fw ||
+      Math.min(b, H - b) < fw ||
+      (X && a > cx / 2 && a < S - cx / 2 && near(a, cx) < bw) ||
+      (Y && b > cy / 2 && b < H - cy / 2 && near(b, cy) < bw) ||
+      (!shop && kind !== 2 && Math.abs(b - H / 2) < 0.032);
+    k = 0.75 + 0.25 * cl((H - b) / 0.25);
+    if (wood) {
+      k *= 0.85;
+      return end();
+    }
+    o[3] = 1;
+    o[4] = 0.06;
+    c[0] = 0.03;
+    c[1] = 0.025;
+    c[2] = 0.02;
+    const fold = noise(a * 19 + id * 50, b * 0.7, 225),
+      cloth =
+        h2 < 0.3
+          ? [0.34, 0.3, 0.22]
+          : h2 < 0.5
+            ? [0.2, 0.055, 0.04]
+            : h2 < 0.66
+              ? [0.075, 0.12, 0.07]
+              : h2 < 0.8
+                ? [0.09, 0.1, 0.16]
+                : [0.4, 0.36, 0.28];
+    if (shop) {
+      const row = fl(b / 0.5),
+        w = 0.16,
+        i = fl(a / w),
+        h = h3(i, row, 212 + fl(id * 60)),
+        f = fr(b / 0.5);
+      if (f < 0.3 + 0.5 * fr(h * 57.3) && fr(a / w) > 0.12 && h > 0.1) {
+        c[0] = 0.45 * (0.3 + fr(h * 31));
+        c[1] = 0.28 * (0.3 + fr(h * 17));
+        c[2] = 0.16 * (0.3 + fr(h * 91));
+      }
+    } else if (kind === 0) {
+      if (id < 0.34) {
+        if (Math.min(a, S - a) < S * 0.23) mix(cloth, 0.9 * (0.35 + 0.65 * fold));
+      } else if (id < 0.6) {
+        if (b < H * (h4 < 0.3 ? 1 : 0.6)) mix([0.42, 0.4, 0.34], 0.3 + 0.4 * fold);
+      } else if (id < 0.84 && b > H * (0.55 + 0.3 * h4)) mix([0.44, 0.38, 0.26], 0.9);
+    }
+    return end();
+  }
+  if (skin === 5) {
+    const id = h3(fl(m.spot[0] * 9), fl(m.spot[1] * 9), 200),
+      x = a / m.wide,
+      y = b / m.high;
+    k = 0.92 + (fbm(a * 2, b * 1.1, 201) - 0.5) * 0.4;
+    if (id < 0.28) k *= (0.88 + 0.24 * h3(fl(x * 5), 1, 202)) * (Math.abs(fr(x * 5) - 0.5) > 0.45 ? 0.55 : 1);
+    else {
+      const y0 = y < 0.46 ? 0.1 : 0.52,
+        y1 = y < 0.46 ? 0.42 : 0.92,
+        d = Math.min((0.155 - Math.abs(x - (x < 0.5 ? 0.28 : 0.72))) * m.wide, Math.min(y - y0, y1 - y) * m.high);
+      if (d > 0) k *= 0.9;
+      if (Math.abs(d) < 0.02) k *= 0.72;
+    }
+    k *= 1 - 0.3 * Math.exp(-b / 0.16);
+    return end();
+  }
+  if (T === 'plain' && (skin === 3 || skin === 4 || skin === 6)) {
+    const v = wall ? pz : px * -ty + py * tx,
+      f = fbm(u * 0.8 + own * 9, v * 0.9, 241);
+    k = 1 + (f - 0.5) * 0.44 + (noise(u * 5.2, v * 0.5, 243) - 0.5) * 0.2;
+    const w = 1 - (1 - years) ** 5;
+    k *= 1 - 0.34 * w;
+    tint(1, 1 - 0.03 * years, 1 - 0.14 * years);
+    if (skin === 4) {
+      const row = fl(v / 0.34),
+        s = u / 0.82 + h3(row, fl(own * 90), 245);
+      k *= 0.87 + 0.26 * h3(fl(s), row, 246);
+      if (fr(s) < 0.02 || fr(v / 0.34) < 0.05) k *= 0.66;
+    } else if (skin === 6) mix([0.15, 0.065, 0.032], 0.7 * cl((f - 0.56 + 0.3 * age) * 3));
+    return end();
+  }
+  if (T === 'plain') {
+    const f = fbm(u * 0.5 + own * 20, z * 0.55, 111),
+      g = fbm(u * 1.9, z * 2.2 + own * 9, 112),
+      w = 1 - (1 - years) ** 5;
+    k =
+      (0.99 - 0.27 * w) *
+      (1 + (f - 0.5) * 0.6 + (g - 0.5) * 0.38 + (noise(u * 3.1 + own * 7, z * 0.24, 114) - 0.5) * 0.35);
+    tint(1, 1 - 0.03 * years, 1 - 0.14 * years);
+    if (skin === 12 && Math.abs(a - m.wide / 2) < 0.055) {
+      c[0] = 0.05;
+      c[1] = 0.052;
+      c[2] = 0.048;
+    }
+  } else if (T === 'clap') {
+    const E = 0.19,
+      row = fl(z / E),
+      q = u / (2.6 + 1.4 * h3(row, 3, 132)) + h3(row, fl(own * 90), 133),
+      h = h3(fl(q), row, 134),
+      up = fr(z / E) * E;
+    k = 1 + (h - 0.5) * 0.24 + (fbm(u * 0.5 + own * 11, z * 0.6, 135) - 0.5) * 0.34 + (up / E - 0.5) * 0.14;
+    if (E - up < 0.032) k *= 0.5;
+    if (
+      cl(
+        (0.55 * fbm(u * 1.7, z * 3.1, 136) +
+          0.2 * fr(h * 57.3) +
+          0.3 * noise(u * 3.2, z * 5, 138) -
+          (1.02 - 0.42 * cl(age * 1.3 + years * 0.35))) *
+          5,
+      )
+    )
+      mix([0.17, 0.14, 0.11], 0.45);
+  } else if (T === 'stone') {
+    const P = 0.58,
+      zz = z + (noise(u * 0.7 + own * 5, z * 0.5, 141) - 0.5) * 0.06,
+      pair = fl(zz / P),
+      s = 0.36 + 0.28 * h3(pair, fl(own * 60), 143),
+      g = zz / P - pair,
+      hi = g > s,
+      H = (hi ? 1 - s : s) * P,
+      up = (hi ? g - s : g) * P,
+      row = pair * 2 + (hi ? 1 : 0),
+      W = 0.34 + 0.3 * h3(row, 7, 144),
+      q = u / W + h3(row, fl(own * 50), 145),
+      h = h3(fl(q), row, 147),
+      t = fr(h * 57.31);
+    k = 1.04 + (h - 0.5) * 0.56 + (fbm(u * 0.45, z * 0.5, 148) - 0.5) * 0.34 + (fbm(u * 2.4, z * 2.6, 149) - 0.5) * 0.3;
+    tint(0.93 + 0.16 * t, 0.98 + 0.02 * t, 1.05 - 0.19 * t);
+    if (Math.min(up, H - up) < 0.02 || Math.min(fr(q), 1 - fr(q)) * W < 0.024) k *= 0.6;
+  } else {
+    const q = u / 0.17,
+      h = h3(fl(q), fl(seed * 99), 161),
+      y = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2],
+      t = fr(h * 57.31);
+    mix([y * (1.06 + 0.14 * t), y * (1 - 0.04 * t), y * (0.92 - 0.2 * t)], 0.45);
+    k =
+      0.97 +
+      (h - 0.5) * 0.36 +
+      (fbm(u * 0.6, z * 0.8, 162) - 0.5) * 0.34 +
+      (noise(u * 34, z * 1.7 + h * 30, 163) - 0.5) * 0.3;
+    if (Math.min(fr(q), 1 - fr(q)) < 0.05) k *= 0.4;
+  }
+  if (wall && skin !== 5) {
+    const w = 0.45 + 0.55 * cl(age * 1.5 + 0.3 * years),
+      e = fbm(u * 0.7 + own * 17, 3, 171),
+      foot = cl((0.42 + 1.7 * e * e * (0.5 + 0.7 * years) - z) / 0.3 + 0.5);
+    k *= 1 - w * (0.27 * foot + 0.34 * Math.exp(-Math.max(z - 0.3, 0) / 0.22));
+    if (m.eaves && seed > 1) k *= 1 - 0.3 * Math.exp(-Math.max(0, seed - pz) / 0.16);
+    if (m.ivy) mix([0.04, 0.09, 0.02], cl((fbm(u * 0.7, pz * 0.5, 31) + m.ivy * 0.75 - z * 0.055 - 0.62) * 7));
+  }
   return end();
 }
