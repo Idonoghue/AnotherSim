@@ -45,6 +45,7 @@ export const TESTS = [
   ['again', 'sums', 20, ['tools/replay-check.mjs'], []],
   ['older', 'sums', 5, ['sim/older-check.mjs'], ['sim/older.json.br']],
   ['departments', 'sums', 15, ['sim/departments/check.mjs'], []],
+  ['works-office', 'sums', 60, ['sim/departments/works-check.mjs'], []],
   ['trade', 'sums', 12, ['trade/check.mjs'], []],
   ['join', 'sums', 5, ['life/check-join.mjs'], []],
   ['flat', 'sums', 12, ['kits/flat-check.mjs'], []],
