@@ -1,14 +1,13 @@
 // Two ways with money that came with the Finance department. Like the others in sim/acts.mjs each is written once, as a
 // plan: a refusal, or what it costs and do(). Through the door:
 //   bond { amount, months }          a large sum at once, from savers here and Outside, at a fixed rate. Only the
-//                                    interest is paid until the month it falls due, and then all of it. So much more
-//                                    can
-//                                    be had than on a loan, and somebody has to have the money ready on the day
+//                                    interest is paid until the month it falls due, and then all of it. So more can be
+//                                    had than on a loan, and somebody has to have the money ready on the day
 //   renegotiate { loan, months? }    a loan settled anew: less interest where money has got cheaper or we are better
 //                                    thought of, or more time, which costs interest. How far lenders come to meet us is
 //                                    for the head of Finance, and they remember payments that were missed
 // For Finance itself, to look without asking for a quote:
-//   meet(w, loan, months)            what they would agree to: { rate, each, longest, fee, gain } or { why }
+//   meet(w, loan, months)            what they would agree to: { rate, each, longest, fee, gain, ... }
 import { acts } from '../../core/door.mjs';
 import { clamp, free, lend, news, pay, r2, sum } from '../money.mjs';
 import { say } from '../acts.mjs';
@@ -47,7 +46,6 @@ function bond(w, { amount, months = 180 } = {}) {
     cost: 0,
     rate,
     months,
-    due,
     'interest a month': r2(monthly(rate)),
     'printing and brokers': fee,
     'taken up here': local,

@@ -14,9 +14,8 @@
 //   low     { t, cash }: where the likely line is lowest
 // It knows of what is agreed and of nothing else: nobody here can say what Works will want next spring.
 //
-// ABILITY: how far they look (12 to 36 months), how near the line is to the truth, how wide they have to make the
-// range,
-// and whether they remember that bonds fall due and what is still to be paid on a building. Today's figures are always
+// ABILITY: how far they look (12 to 36 months), how near the line is to the truth, how wide the range has to be, and
+// whether they remember that bonds fall due and what is still to be paid on a building. Today's figures are always
 // true, and so is what stands in an agreement of a loan.
 import { pow } from '../../core/sums.mjs';
 import { clamp, sum } from '../money.mjs';
@@ -31,9 +30,8 @@ const mean = L => (L.length ? sum(L) / L.length : 0),
   whole = Math.round;
 
 // got and gave in an ordinary way, without loans and building. laid: what was laid out beyond that, on building, land
-// and
-// aid, with the plots that were sold taken off it: what is left over when all else has been counted. lent: what was
-// borrowed, less what was paid back before its time
+// and aid, with the plots that were sold taken off it: what is left over when all else has been counted. lent: what
+// was borrowed, less what was paid back before its time
 export function keepBooks(w, { notes }, B = books(w)) {
   const E = w.econ,
     P = (notes.past ??= []),
