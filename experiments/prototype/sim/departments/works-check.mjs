@@ -1,15 +1,16 @@
 // Does Works keep to its rules?   node sim/departments/works-check.mjs
-// Its terms (at .5 those from before, whoever gives the order), what bad work comes to, what too few clerks come to,
-// the
-// two acts of its own, and what heads of different kinds do with the same roads and the same purse.
+// Its terms (at .5 those from before, whoever gives the order), what bad work comes to, what its gangs do and what few
+// of
+// them come to, the acts of its own, and what heads of different kinds do with the same roads and the same purse.
 import '../../fake.mjs';
 import * as R from '../../record.mjs';
 import { act, acts, begin, can, carry, list, quote } from '../../core/door.mjs';
 import '../../kits/index.mjs';
 import { load } from '../../world/make.mjs';
-import { allMoney, month, start } from '../index.mjs';
+import { allMoney, month, start, ways } from '../index.mjs';
 import { making } from '../acts.mjs';
-import { allot, inHand, OVER } from '../builders.mjs';
+import { inHand, OVER } from '../builders.mjs';
+import { MEN, each, muster, toPay } from '../gangs.mjs';
 import { owed, pay, sum } from '../money.mjs';
 import { handed, office } from './index.mjs';
 import './all.mjs';
@@ -32,16 +33,16 @@ if (!can().some(a => a.name === 'project'))
   });
 const first = JSON.stringify(start(await load(1))),
   // how: 'hand' for everything but what stands in sets, head: { able, daring, care, public }
-  fresh = ({ able = 0.5, staff, set = 'hand', sets = {}, cash, ...leans } = {}) => {
+  fresh = ({ able = 0.5, gangs, set = 'hand', sets = {}, cash, ...leans } = {}) => {
     const w = JSON.parse(first),
       D = office(w);
     begin(w);
     for (const d of Object.values(D.of)) Object.assign(d, { set: 'hand', sets: {} });
-    Object.assign(D.of.works, {
-      set,
-      sets: { ...sets },
-      ...(staff != null ? { staff, want: staff, fixed: true } : {}),
-    });
+    Object.assign(D.of.works, { set, sets: { ...sets } });
+    if (gangs != null) {
+      muster(w, gangs);
+      D.of.works.fixed = true;
+    }
     D.of.works.head.able.works = able;
     D.of.works.head.stays = true;
     D.of.works.head.leans = { daring: 0, public: 0, care: 0, ...leans };
@@ -70,7 +71,7 @@ console.log('Terms');
 {
   const truth = w => {
       const h = making(w.roads[ROAD.road], ROAD.mode);
-      return h.work * w.econ.wage * OVER + h.other;
+      return toPay(h.work, Math.max(12, h.work / 14)) * w.econ.wage * OVER + h.other;
     },
     bill = able => {
       const w = rich(fresh({ able })),
@@ -143,39 +144,167 @@ console.log('Terms');
   );
 }
 
-console.log('Clerks');
+console.log('Gangs');
+const all = w => w.econ.gangs,
+  size = w => [w.departments.of.works.want, w.econ.budget.gangs, Math.round(w.econ.budget.roads / each(w))].join(),
+  mean = w => sum(roads(w).map(l => l.wear)) / roads(w).length,
+  where = w => all(w).map(g => JSON.stringify(g.at));
 {
-  const wait = staff => {
-      const w = rich(fresh({ staff }));
-      for (const plot of plots(w, 'cottage', 10)) act(w, 'build', { plot, kit: 'cottage' });
-      const late = [...allot(w)].filter(([s, g]) => g.why === 'clerks').length,
-        done = Math.max(
-          ...inHand(w)
-            .filter(j => j.ours)
-            .map(j => j.done),
-        );
-      return {
-        n: ours(w).length,
-        late,
-        done,
-        q: quote(w, 'build', { plot: plots(w, 'cottage', 1)[0], kit: 'cottage' }),
-      };
+  const w = rich(fresh()),
+    d = w.departments.of.works;
+  ok(
+    'on the first day there are as many as the roads have paid for all along',
+    all(w).length === 3 && d.staff === 3 && Math.abs(w.econ.budget.roads - w.econ.roadsNeed) < 0.01,
+    `${all(w).length} of ${MEN} men, £${w.econ.budget.roads} a month`,
+  );
+  const says = [];
+  act(w, 'spend', { roads: 160 });
+  says.push(size(w));
+  act(w, 'size', { dept: 'works', want: 2 });
+  says.push(size(w));
+  act(w, 'size', { dept: 'works', want: null });
+  act(w, 'posts', { want: { works: 4 } });
+  says.push(size(w));
+  ok('the pounds, the size and the gangs are one thing', says.join(' ') === '5,5,5 2,2,2 4,4,4', says.join(' '));
+  on(w, 3);
+  ok('they are taken on one after another', all(w).length === 4 && d.staff === 4);
+  act(w, 'spend', { roads: 0 });
+  on(w, 5);
+  ok('and without money there are none', !all(w).length && w.econ.budget.roads === 0);
+}
+{
+  const years = gangs => on(rich(fresh({ gangs })), 60),
+    [one, three, six] = [1, 3, 6].map(years),
+    hard = Math.max(...Object.values(one.econ.at).map(a => a.ruts));
+  ok(
+    'few of them, and roads wear; more, and they are better',
+    mean(one) > mean(three) + 0.15 && mean(six) < mean(three) - 0.05 && mean(three) > 0.2 && mean(three) < 0.4,
+    [one, three, six].map(w => mean(w).toFixed(2)).join(', '),
+  );
+  const cost = w => sum(Object.values(ways(w)).flatMap(o => Object.values(o).map(q => q.c))),
+    was = cost(one);
+  for (const a of Object.values(one.econ.at)) a.ruts = 0;
+  ok(
+    'worn streets make carting dearer, and not much',
+    hard > 0.02 &&
+      was > cost(one) * 1.002 &&
+      was < cost(one) * 1.25 &&
+      Object.values(three.econ.at).every(a => a.ruts < 0.06),
+    `${(100 * (was / cost(one) - 1)).toFixed(1)} in the hundred with one gang`,
+  );
+}
+{
+  let twice = 0,
+    odd = 0;
+  const w = rich(fresh({ set: 'run', able: 0.8 }));
+  on(w, 60, w => {
+    for (const g of all(w)) {
+      const a = g.at;
+      if (!a) continue;
+      if (a.kind === 'road' ? !w.roads[a.road] : a.kind === 'job' ? !a.site : !w.places[a.place]) odd++;
+      if (!g.doing || !g.foreman || g.since > w.t) odd++;
+    }
+    if (w.departments.of.works.staff !== all(w).length) twice++;
+  });
+  ok(
+    'each is somewhere, with a word for it',
+    !odd && !twice && new Set(all(w).map(g => g.id)).size === all(w).length,
+    all(w)
+      .map(g => `${g.foreman}: ${g.doing}`)
+      .join('; '),
+  );
+}
+{
+  // Three roads ordered at once: with three gangs two are begun, and the third waits
+  const order = gangs => {
+      const w = rich(fresh({ gangs }));
+      for (const road of ['marrable-stennet', 'marrable-cray', 'marrable-lowmere'])
+        act(w, 'road', { road, mode: 'metalled' });
+      on(w, 2);
+      const J = inHand(w).filter(j => j.ours);
+      return { w, J, led: J.filter(j => j.gangs).length, done: Math.max(...J.map(j => j.done)) };
     },
-    [none, usual, many] = [0, undefined, 14].map(wait);
-  ok('with the usual office nobody waits for a clerk', usual.late === 0 && usual.n === 10);
+    [two, three, six] = [2, 3, 6].map(order);
   ok(
-    'with a small one the later jobs wait, and none is refused',
-    none.late > 5 && none.n === 10 && none.done > usual.done,
-    `${none.late} of ${none.n}, all done in ${none.done} months and not in ${usual.done}`,
+    'a job waits until a gang is free, and there is always one for the roads',
+    two.led === 1 && three.led === 2 && six.led === 3 && three.J.find(j => !j.gangs).why === 'gang',
+    `${two.led}, ${three.led} and ${six.led} of three begun, all done in ${[two, three, six].map(o => o.done).join(', ')} months`,
   );
+  ok('so more gangs are done sooner', six.done < three.done && three.done < two.done);
+  const q = quote(three.w, 'relay', { road: 'marrable-holm' });
+  three.w.roads['marrable-holm'].wear = 0.7;
+  const later = quote(three.w, 'relay', { road: 'marrable-holm' });
+  ok('and the quote says so', /No gang is free yet/.test(later.why) && later.begins > 3, later.why || q.why);
+  // One of them is sent to help
+  const s = two.J.find(j => j.gangs).site,
+    idle = all(two.w).find(g => g.at.site !== s.id),
+    help = quote(two.w, 'station', { gang: idle.id, site: s.id }),
+    before = s.work;
+  on(two.w);
+  const alone = before - s.work;
+  act(two.w, 'station', { gang: idle.id, site: s.id });
+  on(two.w);
   ok(
-    'and the quote says so, and how many it can look after',
-    /Works has as much in hand/.test(none.q.why) &&
-      none.q.office.most < usual.q.office.most &&
-      !/Works/.test(usual.q.why),
-    none.q.why,
+    'two gangs at a job do twice as much',
+    before - alone - s.work > 1.8 * alone,
+    `${help.why}. ${alone.toFixed(1)} months of work, then ${(before - alone - s.work).toFixed(1)}`,
   );
-  ok('a large one is never slower', many.late === 0 && many.done <= usual.done);
+}
+{
+  const w = rich(fresh({ set: 'run' })),
+    g = all(w)[0],
+    q = quote(w, 'station', { gang: g.id, place: 'cray' });
+  act(w, 'station', { gang: g.id, place: 'cray' });
+  let away = 0;
+  on(w, 11, () => (away += g.at.kind !== 'streets' || g.at.place !== 'cray' ? 1 : 0));
+  ok('a gang that we send somewhere stays there for a year', q.ok && !away, q.why);
+  on(w, 2);
+  ok('and then goes by the head of Works again', g.sent === undefined);
+  act(w, 'station', { gang: g.id, road: 'lowmere-gant' });
+  act(w, 'handBack', { key: 'gang:' + g.id });
+  ok('or as soon as it is handed back', g.sent === undefined);
+  ok(
+    'nobody is sent where there is nothing',
+    [{ road: 'x' }, { place: 'x' }, { site: 'x' }].every(a => !quote(w, 'station', { gang: g.id, ...a }).ok) &&
+      !quote(w, 'station', { gang: 'x', place: 'cray' }).ok,
+  );
+}
+{
+  const w = rich(fresh()),
+    [plot] = plots(w, 'cottage', 1);
+  act(w, 'build', { plot, kit: 'cottage' });
+  on(w, 12);
+  const b = w.buildings[w.plots[plot].building];
+  b.people = 0;
+  const q = quote(w, 'demolish', { building: b.id });
+  act(w, 'demolish', { building: b.id });
+  const stood = b.gone == null;
+  b.people = 0;
+  on(w, 1, () => (b.people = b.gone == null ? 0 : b.people));
+  on(w, 2);
+  ok(
+    'a gang pulls a house down, and until then it stands',
+    q.ok && stood && b.gone != null && !w.plots[plot].building,
+    q.why,
+  );
+}
+{
+  const relief = gangs => {
+      const w = rich(fresh({ gangs }));
+      for (const l of roads(w)) l.wear = 0.6;
+      act(w, 'relief', { place: 'gant', hands: 60, months: 6 });
+      const was = w.roads['marrable-gant'].wear;
+      on(w, 1);
+      return { w, less: was - w.roads['marrable-gant'].wear };
+    },
+    [none, some] = [relief(0), relief(3)];
+  ok(
+    'relief work gets on better with a gang to lead it',
+    some.less > 1.3 * none.less,
+    `${none.less.toFixed(3)} and ${some.less.toFixed(3)}; ${all(some.w)
+      .map(g => g.doing)
+      .join(', ')}`,
+  );
 }
 
 console.log('A road laid afresh, and a job given up');
@@ -253,11 +382,11 @@ console.log('A road laid afresh, and a job given up');
 }
 
 console.log('What it decides');
-// Every road is going, the men are paid a third of what it takes, and only laying afresh is left to Works
-const tired = able => {
+// Every road is going, there is a gang less than it takes, and only laying afresh is left to Works
+const tired = (able, gangs = 2) => {
   const w = rich(fresh({ able, sets: { relay: 'run' } }), 20000);
   for (const l of roads(w)) l.wear = 0.42;
-  w.econ.budget.roads = 30;
+  muster(w, gangs);
   let most = 0,
     worn = 0;
   on(w, 72, w => {
@@ -268,17 +397,14 @@ const tired = able => {
 };
 {
   const good = tired(0.9),
-    poor = tired(0.1);
+    poor = tired(0.1),
+    alone = tired(0.9, 1).laid;
   ok(
     'an able head spreads the work, a poor one is surprised',
-    good.most === 1 && poor.most > 1 && good.worn < poor.worn / 2,
+    good.most <= 1 && poor.most > 1 && good.worn < poor.worn / 2,
     `${good.laid.length} laid, ${good.most} at once, ${good.worn} months of worn roads; ${poor.laid.length}, ${poor.most}, ${poor.worn}`,
   );
-  ok(
-    'and says why',
-    good.laid.every(d => d.why),
-    good.laid.map(d => d.why)[0],
-  );
+  ok('and says why', alone.length > 0 && alone.every(d => d.why), alone[0]?.why);
 }
 {
   const own = (able, more) => {
@@ -393,11 +519,7 @@ const pinched = able => {
   // Counted, and not timed
   const w = fresh({ set: 'run' }),
     me = handed(w, 'works');
-  ok(
-    'the terms are read from the department',
-    terms(w).craft === 1 && terms(w).by === me.head.name && terms(w).hold >= 10,
-    `${terms(w).hold} jobs at once`,
-  );
+  ok('the terms are read from the department', terms(w).craft === 1 && terms(w).by === me.head.name);
   const again = () => {
     const g = fresh({ set: 'run', able: 0.2 });
     on(g, 40);

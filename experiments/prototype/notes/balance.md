@@ -50,6 +50,26 @@ Eight seeds, everything left to the heads. People, from the least to the most; w
 
 ## What a street costs
 
-Nothing that wasn't paid before. The road men see to the streets of the towns out of `budget.roads`, as they always have, and since 1 January the streets wear and are laid anew for it (`streets()` in `sim/renewal.mjs`). With and without it four seeds over thirty years give the same table, and four games over twenty years the same world to the last bit but for the streets themselves. Worn streets hinder nobody yet: carting, rents and custom ask for the roads between towns alone.
+Nothing beside the gangs. The streets of the towns wear and are laid anew (`streets()` in `sim/renewal.mjs`), and the gangs see to them as they do to the roads. A newer surface that a mod brings is paid for besides, at the price of the place: about £1,100 in 25 years for tar and concrete together.
 
-A newer surface that a mod brings is paid for besides, at the price of the place: about £1,100 in 25 years for tar and concrete together.
+Worn streets make carting in and out of that town dearer, once they are worse than on the first day: about 3% on all carting after five years with one gang for the whole region, and a third on a town whose streets are mud.
+
+## What the gangs changed
+
+Works has gangs in place of clerks (`sim/gangs.mjs`), since 1 January. £94 a month for the roads was fifteen men, and is three gangs of five. Before and after, four seeds, in the mean:
+
+| | Before | After |
+|---|---|---|
+| Nobody decides: people after 3, 10, 20 years | 4,386, 4,107, 3,732 | 4,385, 4,063, 3,723 |
+| The heads of the first day: after 10, 20 years | 4,520, 4,537 | 4,407, 4,533 |
+| Able: after 10, 20 years | 5,084, 5,354 | 4,970, 5,664 |
+| Able and bold: after 10, 20 years | 5,246, 6,237 | 5,000, 6,266 |
+| Poor and bold: after 10, 20 years | 4,482, 3,608 | 4,338, 3,272 |
+| Wear of the roads over 15 years, nobody and heads of the first day | 0.27, 0.22 | 0.28, 0.27 |
+| Hard roads after 15 years, heads of the first day | 3.3 | 4.5 |
+
+- **With nobody at it nothing has moved**: three gangs hold roads and streets where the money held them.
+- **With heads the roads are a little worse**, because a gang that lays a road mends none meanwhile. Carting costs 3% more.
+- **Roads are made more often.** What the gang does itself is paid by the roads, so a hard road costs about a sixth less to order. What it really costs is the gang.
+- **A poor head is worse off than before**: their gangs are where they aren't needed, and they give them notice when money is short.
+- After 30 years the kinds lie further apart than before, and four seeds don't tell that from luck.

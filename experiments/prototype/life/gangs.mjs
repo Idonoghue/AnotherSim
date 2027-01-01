@@ -1,5 +1,6 @@
-// Men at work in the open: road menders above all, whom the player pays every month. How many there are is what the
-// books say: the roads' budget, relief work, a road being made up, new streets, houses mended, works built on to.
+// Men at work in the open: the gangs of Works above all, whom the player pays every month, each where it is. How many
+// there are is what the books say: gangs, relief work, a road being made up, new streets, houses mended, works built on
+// to.
 // A gang has a stretch of road by the verge, with stone tipped beside it, and carts go round them. It moves on when the
 // month does, if nobody is looking.
 import { mix, hashOf } from './roads.mjs';
@@ -23,27 +24,25 @@ export class Gangs {
       home = w.places[here],
       roads = Object.values(w.roads).filter(r => r.mode !== 'rail' && r.gone == null);
     if (!home) return;
-    // The road men on the books: so many pounds a month at the going wage, on the worst roads first, and most where
-    // people can see them.
-    const men = Math.round(((E.budget?.roads || 0) * (E.crew?.roads ?? 1)) / Math.max(1, E.wage)),
-      n = Math.min(6, Math.ceil(men / 4)),
-      by = roads
-        .slice()
-        .sort(
-          (a, b) =>
-            (b.wear || 0) +
-            (b.a === here || b.b === here ? 0.25 : 0) -
-            ((a.wear || 0) + (a.a === here || a.b === here ? 0.25 : 0)),
-        );
-    for (let i = 0; i < n; i++) {
-      const r = by[i % by.length];
-      want.push({
-        key: 'road' + i,
-        road: r,
-        near: r.a === here || r.b === here ? here : null,
-        reach: [260, 1100],
-        men: Math.min(4, men - i * 4),
-      });
+    // The gangs of Works, each where it is this month (sim/gangs.mjs). Those at a job are drawn with the job, and one
+    // that
+    // leads relief work with that
+    for (const g of E.gangs || []) {
+      const r = g.at?.kind === 'road' && w.roads[g.at.road];
+      if (r && r.gone == null)
+        want.push({
+          ...{ key: g.id, road: r, near: r.a === here || r.b === here ? here : null },
+          ...{ reach: [260, 1100], men: g.men },
+        });
+      if (g.at?.kind === 'streets') {
+        // In one street this month and in another the next, those first that want it most
+        const L = Object.values(w.streets)
+            .filter(s => s.place === g.at.place && s.gone == null && !s.far && s.pts.length > 1)
+            .sort((a, b) => (b.wear || 0) - (a.wear || 0) || (a.id < b.id ? -1 : 1))
+            .slice(0, 6),
+          s = L[(w.t + hashOf(g.id)) % Math.max(1, L.length)];
+        if (s) want.push({ key: g.id, street: s.id, part: 0.2 + 0.6 * mix(hashOf(g.id), w.t), men: g.men });
+      }
     }
     // Relief: people without other work, mending the roads round their own place.
     for (const q of E.relief || [])

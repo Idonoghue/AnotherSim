@@ -78,6 +78,9 @@ const CHAIR = {
           ? good(`Roads made now wear ${percent(slower)} slower.`)
           : bad(`Roads made now wear ${percent(slower)} faster.`),
       ...(out > 0.03 ? [bad(`Work may cost ${percent(1 / (1 - out) - 1)} more than they say.`)] : []),
+      // tasks() in sim/gangs.mjs: how near they come to what each road wants
+      ...(x >= 0.7 ? [good('Sends gangs where they are needed most.')] : []),
+      ...(x < 0.35 ? [bad('Sends gangs wrongly.')] : []),
     ];
   },
   // haggled() in sim/acts.mjs
@@ -213,9 +216,9 @@ const LEANS = {
           ],
     works: c =>
       c > 0
-        ? [good('Renews worn roads sooner.'), bad('Spends more on upkeep.')] // LIMIT, spending
+        ? [good('Renews worn roads sooner.'), bad('Asks for more gangs.')] // LIMIT, asks
         : [
-            good('Spends less on upkeep.'),
+            good('Asks for fewer gangs.'),
             bad('Lets roads wear longer.'),
             ...(c < -0.4 ? [bad('Leaves ruins standing.')] : []), // mending
           ],

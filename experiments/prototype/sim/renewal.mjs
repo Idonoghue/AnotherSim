@@ -18,7 +18,7 @@ import { calendar, choose, date, life, made } from '../core/time.mjs';
 import { repaint } from '../core/looks.mjs';
 import { hypot } from '../core/sums.mjs';
 import { clamp, count, news, tell, unit } from './money.mjs';
-import { attends, terms } from './departments/works-terms.mjs';
+import { terms } from './departments/works-terms.mjs';
 
 const US = 'administration',
   WET = [10, 11, 0, 1, 2],
@@ -91,24 +91,28 @@ function bought(w, surface, place, km, wide = 7) {
 }
 
 // ---- The streets of a town
-// They wear with the years and with what is carted there, and the road men see to them as they do to the roads, out of
-// what Works spends on both (econ.budget.roads). They always have, so nothing is charged for it that wasn't before. How
-// well they look after each goes by the head of Works: an able one knows which street needs it, and a poor one's men
-// are at work in one while another goes to pieces.
+// They wear with the years and with what is carted there, and the gangs see to them as they do to the roads
+// (gangs.mjs):
+// a gang that is in a town for a month puts right so much of what is wrong with its streets, and in the other months
+// nobody does. Nothing is charged for it beside the gangs.
 // Out in the fields a lane belongs to its farm, and a yard to whoever has the plot. A stretch of a road between towns
 // goes with that road as long as it is laid with the same.
-const PART = { road: 0.5, street: 0.15, lane: 0.04 }, // of what is carted in and out of a place, so much goes by it
+// of what is carted in and out of a place, so much goes by it
+export const PART = { road: 0.5, street: 0.15, lane: 0.04 },
   ROAD = 7.5; // years that a road lasts: jobs.mjs has the others'
-const long = s => s.pts.slice(1).reduce((a, p, i) => a + hypot(p[0] - s.pts[i][0], p[1] - s.pts[i][1]), 0) / 1000;
+export const long = s =>
+  s.pts.slice(1).reduce((a, p, i) => a + hypot(p[0] - s.pts[i][0], p[1] - s.pts[i][1]), 0) / 1000;
 export const isOurs = (w, s) =>
   s.gone == null && !s.far && !s.bridge && !(s.road && w.roads[s.road]?.surface === s.surface);
 // What it is laid for. Whoever has setts doesn't get gravel again
 const taskOf = s =>
   G.surfaces[s.surface]?.for.includes('main') ? 'main' : s.cls === 'road' || s.cls === 'lane' ? s.cls : 'street';
-export function streets(w, craft) {
+// A street lasts longer than a road in the open, each its own time: it goes by the same law, and slower
+export const slowly = (w, s) => ROAD / life(G, w, taskOf(s), s.id, s.made?.at ?? 0);
+// care(place): what part of what is wrong with its streets the gangs put right this month
+export function streets(w, care) {
   const E = w.econ,
     { month } = date(w),
-    eye = attends(w),
     carted = {},
     r4 = x => Math.round(x * 1e4) / 1e4;
   for (const id in w.streets) {
@@ -117,9 +121,8 @@ export function streets(w, craft) {
     carted[s.place] ??= [E.used, E.made].reduce((a, T) => a + Object.values(T[s.place]).reduce((x, q) => x + q, 0), 0);
     const tonnes = s.road ? E.links[s.road].tonnes : carted[s.place] * (PART[s.cls] ?? PART.lane),
       task = taskOf(s),
-      // A street lasts longer than a road in the open, each its own time: it goes by the same law, and slower
-      slow = ROAD / life(G, w, task, id, s.made?.at ?? 0),
-      back = slow * mends(w, s, { craft }) * eye(`street:${id}`);
+      slow = slowly(w, s),
+      back = slow * care(s.place) * (s.wear ?? 0.3);
     // How much of its life was behind it on the first day. What was wrong with it then beyond the usual counts for
     // nothing, or a street would be due for having been neglected
     if (s.mended == null) {
@@ -142,11 +145,12 @@ export function streets(w, craft) {
 }
 
 // ---- How a road wears
-// With the weather and with what goes over it, and the road men put back a part of what is wrong each month. At the
-// usual spending it settles at fair; with nobody mending it is mud in about five years
+// With the weather and with what goes over it, and the gangs put back a part of what is wrong. With as many as it needs
+// it settles at fair; with nobody mending it is mud in about five years
 export const wears = (w, l, { tonnes = w.econ.links[l.id].tonnes, month = date(w).month, sound = l.sound ?? 1 } = {}) =>
   ((WET.includes(month) ? 1.6 : 0.6) * (0.009 + tonnes * 1e-5) * (G.surfaces[l.surface]?.wears ?? 1)) / sound;
-// roads: pounds a month, and crew: the part of the men who have been paid
+// What they put back in an ordinary month, as if each road had its share of them all the time: for the years before the
+// first day, and for whoever looks ahead. roads: pounds a month, and crew: the part of the men who have been paid
 export const mends = (w, l, { roads = w.econ.budget.roads, crew = w.econ.crew.roads, craft = terms(w).craft } = {}) =>
   0.04 * (clamp(roads / w.econ.roadsNeed, 0, 3) * crew * craft) * (l.wear || 0);
 export function foresee(w, l, { months, rate = 1, ...o }) {

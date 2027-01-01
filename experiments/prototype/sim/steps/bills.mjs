@@ -3,6 +3,7 @@ import * as R from '../../record.mjs';
 import { manned } from '../departments/staff-clerks.mjs';
 import { isLand } from '../goods.mjs';
 import { RV, landRent, pounds, rough } from '../index.mjs';
+import { come, rut, upkeep } from '../gangs.mjs';
 import { marketDay } from '../market.mjs';
 import { clamp, nameOf, news, pay, r2, sum, tell } from '../money.mjs';
 import { mended, mends, streets, wears } from '../renewal.mjs';
@@ -134,16 +135,20 @@ export default {
     'departments',
     'econ.at',
     'econ.broke',
+    'econ.budget',
     'econ.crew',
     'econ.crewTold',
     'econ.done',
     'econ.flows',
+    'econ.gangs',
     'econ.loans',
     'econ.market',
     'econ.marks',
     'econ.news',
+    'econ.nextGang',
     'econ.pool',
     'econ.relief',
+    'econ.roadsNeed',
     'econ.surfacing',
     'econ.toldBroke',
     'firms',
@@ -170,6 +175,7 @@ export default {
       }
     }
     crewed(w, M, all);
+    if (!still) come(w);
     E.done = r2(
       sum(Object.entries(E.crew).map(([k, c]) => c * (k === 'schools' ? B.schools * all : B[k]))) /
         Math.max(1, B.staff + B.water + B.roads + B.schools * all),
@@ -179,7 +185,7 @@ export default {
       w,
       adm,
       'outside',
-      B.roads * 0.2 * E.crew.roads + B.schools * 0.15 * all * E.crew.schools,
+      (M.stone ?? B.roads * 0.2 * E.crew.roads) + B.schools * 0.15 * all * E.crew.schools,
       'stone and books',
     );
     marketDay(w, { D, land, C, paid: paidUp(E, calls) });
@@ -201,18 +207,24 @@ export default {
         }
       }
     } else E.broke = 0;
+    const care = still ? null : upkeep(w, craft);
     for (const l of Object.values(w.roads))
       if (l.mode !== 'rail') {
-        const back = mends(w, l, { craft });
+        const back = care ? (l.wear || 0) * care.road(l.id) : mends(w, l, { craft });
         l.wear = clamp((l.wear || 0) + wears(w, l) - back);
         mended(w, l, back, still);
         if (!still) rutted(w, l, D);
       }
-    if (!still) streets(w, craft);
+    if (care) {
+      streets(w, care.streets);
+      rut(w);
+    }
     for (const r of E.relief)
       if (r.at > 0) {
         const near = Object.values(w.roads).filter(l => l.mode !== 'rail' && (l.a === r.place || l.b === r.place));
-        for (const l of near) l.wear = clamp(l.wear - (0.012 * r.at) / near.length / l.km);
+        // Without a gang to lead them they get half as much done
+        const led = !care || care.relief(r.place) ? 1 : 0.5;
+        for (const l of near) l.wear = clamp(l.wear - (0.012 * r.at * led) / near.length / l.km);
       }
     E.relief = E.relief.filter(r => r.until > t + 1);
   },

@@ -18,6 +18,7 @@ const KINDS = [
   [5, '343af07'],
   [6, 'e86b2db'],
   [7, '53aee0b'],
+  [7, '80066d7'], // with the departments, when Works had clerks
   [1, '690c945', 'e86b2db'], // it has some of both, and every step has to look at it
 ];
 const PROTO = path.join(import.meta.dirname, '..'),
@@ -34,7 +35,13 @@ if (process.argv[2] === 'play') {
     sim = await at('sim/index.mjs'),
     acts = await at('sim/acts.mjs'),
     O = await at('trade/offers.mjs'),
-    P = await at('trade/gazette.mjs');
+    P = await at('trade/gazette.mjs'),
+    // From when there are departments: everybody is at work in them
+    D = fs.existsSync(path.join(code, 'experiments', 'prototype', 'sim', 'departments')) && {
+      ...(await at('sim/departments/index.mjs')),
+      ...((await at('sim/departments/all.mjs')) && {}),
+      ...(await at('core/door.mjs')),
+    };
   const w = JSON.parse(from === '-' ? JSON.stringify(await load(1)) : fs.readFileSync(from, 'utf8'));
   if (from === '-') sim.start(w);
   else sim.ready(w);
@@ -59,6 +66,12 @@ if (process.argv[2] === 'play') {
     if (t === 1) acts.rates(w, { rate: 0.12 });
     if (t === 2) acts.borrow(w, { amount: 3000, months: 120 });
     if (t === 3) acts.relief(w, { place: 'marrable', hands: 10, months: 6 });
+    if (D && t === 4) {
+      for (const d of Object.values(D.office(w).of)) d.set = 'run';
+      D.act(w, 'size', { dept: 'works', want: 9 });
+      D.act(w, 'spend', { roads: 130 });
+    }
+    if (D && t === 20) D.act(w, 'road', { road: 'marrable-cray', mode: 'metalled' });
     if (t === 6) {
       gift(4000);
       acts.layOut(w, { place: 'marrable', homes: 8 });

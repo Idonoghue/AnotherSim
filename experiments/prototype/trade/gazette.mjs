@@ -268,7 +268,7 @@ function known(w, P, L) {
         money: 'money',
         bricks: 'bricks',
         builders: 'builders',
-        clerks: 'a clerk to see to it',
+        gang: 'a gang to do it',
         papers: 'its papers',
       })[j.why],
     // What we printed of when it would be done, and how that has come out. By the line that says it is finished
@@ -508,7 +508,7 @@ function publicWorks(w, c, P, got) {
       builders: 'no builders',
       held: 'stopped',
       papers: 'papers not ready',
-      clerks: 'no clerk for it',
+      gang: 'no gang free',
     },
     label = s =>
       s.kind === 'road'

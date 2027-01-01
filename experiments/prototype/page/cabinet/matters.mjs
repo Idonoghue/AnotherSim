@@ -126,12 +126,14 @@ function works(desk) {
   const w = desk.w,
     { gangs } = crew(w, 'works'),
     J = jobs(w).filter(j => j.ours),
+    others = J.filter(j => !j.gangs), // what builders do, and what waits for a gang
+    most = 6,
     roads = Object.values(w.roads)
       .filter(r => r.mode !== 'rail' && !r.shut && r.gone == null)
       .map(r => ({ go: `road:${r.id}`, name: `${w.places[r.a].name} to ${w.places[r.b].name}`, wear: r.wear || 0 })),
     by = {};
   for (const s of Object.values(w.streets ?? {})) {
-    if (s.gone != null || s.road) continue;
+    if (s.gone != null || s.road || s.far) continue;
     let long = 0;
     for (let i = 1; i < s.pts.length; i++)
       long += Math.hypot(s.pts[i][0] - s.pts[i - 1][0], s.pts[i][1] - s.pts[i - 1][1]);
@@ -158,20 +160,25 @@ function works(desk) {
       return `<tr><th scope="row">${lead(`site:${s.id}`, esc(title(s)))}</th><td>${esc(where(w, s))}</td><td>${bar(j.part, 'work')}</td><td class="${why ? 'wait' : 'even'}">${esc(why || (j.done ? `Done in ${doneIn(w, j)}` : 'Under way'))}</td></tr>`;
     };
   return {
-    top: gangs
-      ? `${head('Gangs')}${
-          gangs.length
-            ? `<table class="jobs5">${gangs.map(gang).join('')}</table>`
-            : none('None. Nothing is built or mended by our own men.')
-        }`
-      : `${head('Work in hand')}${J.length ? `<table class="jobs5">${J.slice(0, 4).map(job).join('')}</table>${J.length > 4 ? none(`${J.length - 4} more.`) : ''}` : none('None at present.')}`,
+    top: `${head('Gangs')}${
+      gangs.length
+        ? `<table class="jobs5 gangs5">${gangs.slice(0, most).map(gang).join('')}</table>${gangs.length > most ? none(`${count(gangs.length - most, 'more gang')}.`) : ''}`
+        : none('None. Nobody mends the roads, and nothing can be laid.')
+    }${others.length ? `${head('Other work in hand')}<table class="jobs5">${others.slice(0, 3).map(job).join('')}</table>${others.length > 3 ? none(`${others.length - 3} more.`) : ''}` : ''}`,
     side: `${head('Roads')}${list(roads, 6)}${head('Streets')}${list(streets, 4)}`,
   };
-  // A gang as sim/departments has it: name, men, what it is at, and until when
+  // A gang as it stands in world.econ.gangs (contracts/departments.d.ts): who leads it, where it is and since when.
+  // At a job it is until the job is done, and where somebody sent it for a year
   function gang(g) {
-    const at = g.says ?? g.at ?? '',
-      until = typeof g.until === 'number' ? `Done in ${when(g.until)}` : (g.next ?? '');
-    return `<tr><td class="men"><canvas data-men="${g.men ?? 8}" aria-hidden="true"></canvas></td><th scope="row">${lead(g.go, esc(g.name ?? 'Gang'))}</th><td>${esc(at)}</td><td class="even">${esc(until)}</td></tr>`;
+    const a = g.at,
+      go = !a ? '' : a.kind === 'job' ? `site:${a.site}` : a.kind === 'road' ? `road:${a.road}` : `place:${a.place}`,
+      j = a?.kind === 'job' && J.find(j => j.site.id === a.site),
+      until = j?.done
+        ? `Done in ${doneIn(w, j)}`
+        : g.sent != null
+          ? `Until ${when(g.sent + 12)}`
+          : `Since ${when(g.since)}`;
+    return `<tr><td class="men"><canvas data-men="${g.men}" role="img" aria-label="${count(g.men, 'man', 'men')}"></canvas></td><th scope="row">${esc(g.foreman)}</th><td>${lead(go, esc(g.doing))}</td><td class="even">${esc(until)}</td></tr>`;
   }
 }
 
@@ -186,7 +193,7 @@ function staff(desk) {
         const c = crew(w, id);
         return `<tr><th scope="row"><button type="button" class="lead" data-cab="dept" data-dept="${esc(id)}">${mark(id)}${esc(e.name)}</button></th><td class="men"><canvas data-clerks="${esc(id)}" aria-hidden="true"></canvas></td><td>${esc(c.heard)}</td><td class="${c.fixed ? 'sign' : 'even'}">${c.fixed ? 'You' : esc(departments().staff.name)}</td></tr>`;
       },
-    ).join('')}</table><p class="rest">All offices cost ${pounds(costs(w))} a month.</p>`,
+    ).join('')}</table><p class="rest">The offices and the gangs cost ${pounds(costs(w))} a month.</p>`,
     side: `${head('Heads')}<table class="heads5">${L.map(([id, e]) => {
       const h = D.of[id].head,
         a = h && abilitiesOf(w, h).find(q => q.dept === id);

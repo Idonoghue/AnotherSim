@@ -274,6 +274,8 @@ export interface Book {
 }
 
 export interface Econ {
+  /** The gangs of Works, and how many there are to be (budget.gangs, and in pounds budget.roads). */
+  gangs: import('./departments').Gang[];
   /** Pounds a month for an ordinary hand. */
   wage: number;
   /** What money costs Outside, per cent a year. */

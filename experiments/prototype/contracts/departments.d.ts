@@ -54,9 +54,13 @@ export type Brief = { aim: 'grow' | 'steady' | 'debt' } | { aim: 'keep'; place: 
 export interface Dept {
   /** Nobody: then the longest-serving clerk acts, who is not much good at it. */
   head: Head | null;
-  /** Clerks at work, and how many it is to have. */
+  /** Clerks at work, and how many it is to have. Of a department that is made of gangs (Works): its gangs. Then
+   *  `want` and the money for the roads are the same thing, and nobody sets one without the other (sim/gangs.mjs,
+   *  setGangs). */
   staff: number;
   want: number;
+  /** The clerks of a department that is made of gangs. Overhead: in the bill, and shown nowhere. */
+  office?: number;
   /** The player has said how many. */
   fixed?: boolean;
   set: Setting;
@@ -68,6 +72,35 @@ export interface Dept {
   doing?: string;
   /** Its own memory between months. Plain data, and nobody else writes here. */
   notes: { [more: string]: any };
+}
+
+/** A gang of Works: world.econ.gangs, in the order in which they were taken on. They are all the men who are paid
+ *  out of what is spent on the roads (econ.budget.roads), so many gangs are so many pounds a month:
+ *  econ.budget.gangs is how many there are to be. The act `station { gang, road | place | site }` sends one
+ *  somewhere.
+ *
+ *  The page can show one as it stands here: `${foreman}, ${men} men. ${doing} since ${when(since)}` */
+export interface Gang {
+  /** 'g1'. Never used again for another. */
+  id: Id;
+  /** Who leads it, by name. */
+  foreman: string;
+  /** With the foreman. Fewer than usual when they weren't paid. */
+  men: number;
+  /** The one thing it is at this month. null: taken on this month, or there is nothing to do. */
+  at:
+    | { kind: 'road'; road: Id } // upkeep
+    | { kind: 'streets'; place: Id } // those of a town
+    | { kind: 'job'; site: Id; road?: Id; place?: Id } // a road or streets being laid, a house pulled down: econ.sites
+    | { kind: 'relief'; place: Id } // it leads the relief work there
+    | null;
+  /** The same in a few words: 'Mending the road from Marrable to Cray'. */
+  doing: string;
+  /** The month in which it began there. */
+  since: number;
+  /** The month in which somebody sent it there. For a year it is left alone, or until the job is done. Left out: it
+   *  goes where the head of Works wants it. */
+  sent?: number;
 }
 
 export interface Head {
@@ -124,6 +157,8 @@ export interface Department {
   name: string;
   /** Clerks for each thousand people in the region, as a rule. */
   clerks: number;
+  /** It is made of gangs, and its clerks are overhead. */
+  gangs?: true;
   /** Settings when a game begins. */
   set: Setting;
   sets?: { [act: Id]: ActSetting };
@@ -140,7 +175,8 @@ export interface Me {
   head: Head | null;
   /** 0 to 1. Of the head, or of the clerk who acts. */
   able: number;
-  /** Clerks against what is usual for a region of this size: 1 as usual. Never below .25. */
+  /** Clerks against what is usual for a region of this size, or gangs against those that hold its roads: 1 as usual.
+   *  Never below .25. */
   strength: number;
   /** -1 to 1, with the brief taken into account. */
   leans: Head['leans'];
@@ -252,7 +288,7 @@ export interface Entry extends Pick<Chosen, 'years' | 'timeline' | 'known'> {
   /** New. It stands for one that is there. */
   instead?: Id;
   /** New. What ability and clerks do, by names that the acts and rules ask for. Of the four, today constants in
-   *  finance-terms.mjs and works-terms.mjs: interest 2, share .4; craft .8, out 1, jobs 2. */
+   *  finance-terms.mjs and works-terms.mjs: interest 2, share .4; craft .8, out 1. */
   terms?: { [name: string]: number };
   /** Who heads it on the first day. Left out: somebody middling from the office, as with the four. */
   first?(world: World, game: Ask): Head;

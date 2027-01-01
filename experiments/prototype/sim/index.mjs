@@ -8,6 +8,7 @@ import * as R from '../record.mjs';
 import { fits, holds, homesIn } from '../core/room.mjs';
 import { begun as looksWhenBegun, remember, row } from '../core/looks.mjs';
 import { muster } from './builders.mjs';
+import { muster as gangsOf } from './gangs.mjs';
 import { FORMAT } from '../core/save.mjs';
 import { month } from './month.mjs';
 import { upTo } from './older.mjs';
@@ -50,6 +51,10 @@ export const FREIGHT = {
   metalled: [0.04, 0.036],
   rail: [0.12, 0.006],
 }; // pounds a tonne to load, and for each km
+// what the streets of a town add to a tonne that is carted in, out or through it, when they are in a worse state than
+// on
+// the first day: so many pounds for each time a load is heavier to pull than it was then (gangs.mjs, rut)
+export const STREET = 0.06;
 // what the railway asks a tonne, and the part of it that pays the people who load and unload at the station here
 export const HAND = { heavy: 0.35, light: 0.35, local: 0 },
   LOAD = 0.15;
@@ -139,10 +144,13 @@ export function ways(w) {
     D[a] = {};
     for (const b of ids) D[a][b] = { c: a === b ? 0 : 1e9, km: a === b ? 0 : 1e9, via: [] };
   }
+  const ruts = p => w.econ?.at?.[p]?.ruts ?? 0;
   for (const l of Object.values(w.roads)) {
     if (l.shut || !D[l.a] || !D[l.b]) continue;
     const [f, k] = FREIGHT[l.mode] || FREIGHT.road,
-      c = (f + k * l.km) * rough(l) * (wet && (l.mode === 'marsh' || l.mode === 'track') ? 1.45 : 1);
+      c =
+        (f + k * l.km) * rough(l) * (wet && (l.mode === 'marsh' || l.mode === 'track') ? 1.45 : 1) +
+        STREET * (ruts(l.a) + ruts(l.b));
     if (c < D[l.a][l.b].c) {
       D[l.a][l.b] = { c, km: l.km, via: [l.id] };
       D[l.b][l.a] = { c, km: l.km, via: [l.id] };
@@ -484,6 +492,7 @@ export function start(w) {
   copyDebts(w);
   busy(w);
   E.builders = muster(w);
+  gangsOf(w);
   remember(w); // whoever was put there before the first day
   ready(w, FORMAT);
   return w;

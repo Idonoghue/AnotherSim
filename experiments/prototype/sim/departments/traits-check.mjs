@@ -156,7 +156,7 @@ for (const x of [0.1, 0.5, 0.95]) {
     w.parties.administration.cash = 1e6;
     departments().staff.decide(w, handed(w, 'staff'));
     w.parties.administration.cash = cash;
-    return [D.of.works.want, text(traits(w, h, 'staff')[0]?.does ?? [])];
+    return [D.of.finance.want, text(traits(w, h, 'staff')[0]?.does ?? [])];
   };
   const [usual] = want(0),
     [many, says] = want(0.5),
