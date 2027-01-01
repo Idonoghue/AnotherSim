@@ -54,7 +54,7 @@ import {
 import { marketDay } from './market.mjs';
 import { G as GAME } from '../core/game.mjs';
 import { within } from '../core/door.mjs';
-import { choose } from '../core/time.mjs';
+import { choose, short, tick } from '../core/time.mjs';
 import { exp, log, pow } from '../core/sums.mjs';
 export { pay, flows, account, accounts, allMoney, lend, news, nameOf, owed, free };
 export * from './goods.mjs';
@@ -312,7 +312,7 @@ function market(w, D, orders, X) {
         o.got += n;
         if (q < 1e-6) break;
       }
-      if (q > 1e-6 && kind !== 'local') {
+      if (q > 1e-6 && kind !== 'local' && !short(w, g)) {
         const way = D[E.gate][o.place],
           price = E.world[g] + HAND[kind],
           n = Math.min(q, purseOf(w, o.who) / (price + way.c));
@@ -370,7 +370,13 @@ function sendOut(w, D) {
         n = f.stock[g] - keep,
         way = D[f.place][E.gate],
         net = E.world[g] - HAND[kind] - way.c;
-      if (n < 1e-6 || net <= 0 || (f.open && !f.dump && g === recipe(w, f.way).out && net < 0.5 * f.cost)) continue;
+      if (
+        short(w, g) ||
+        n < 1e-6 ||
+        net <= 0 ||
+        (f.open && !f.dump && g === recipe(w, f.way).out && net < 0.5 * f.cost)
+      )
+        continue;
       const x = pay(w, 'outside', 'firm:' + f.id, n * (E.world[g] - HAND[kind] + LOAD), g);
       pay(w, 'firm:' + f.id, 'carters:' + E.gate, n * LOAD, 'loading at the station');
       const c = cartage(w, 'firm:' + f.id, f.place, n * way.c);
@@ -1260,6 +1266,8 @@ function turn(w, opts = {}) {
   });
   if (!still) forSheet(w); // read by page/figures/ alone
   w.t++;
+  // Only a world that is held back, cut off or on another course has a clock of its own
+  if (w.time && !still) tick(GAME, w);
   return w;
 }
 

@@ -18,7 +18,7 @@
 // world. The door writes down which is which (`inside`); nobody else has to say so.
 //
 // What the list holds beside the acts: letters sent, declined and bargains broken off (send, decline, leave); how the
-// papers lie on the desk, which no rule asks for (read, desk, draft); and packs
+// papers lie on the desk, which no rule asks for (read, desk, draft); holding the years back (freeze, letGo); and packs
 // that have come or gone (packs). Those of the post are PROVISIONAL, like everything in play.d.ts: the door doesn't
 // know what is in them, and a list with other ones in it is still a list.
 import type { Game } from './game';

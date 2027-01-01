@@ -16,6 +16,7 @@ import { FORMAT, open, reopen } from '../core/save.mjs';
 import { date } from '../core/time.mjs';
 import { play } from '../kits/index.mjs';
 import { month, ready, start } from '../sim/index.mjs';
+import '../sim/clock.mjs';
 import '../sim/newcomers.mjs'; // and with it sim/acts.mjs
 import { post } from '../trade/offers.mjs';
 import { load } from '../world/make.mjs';
