@@ -23,10 +23,10 @@ export const US = 'administration',
 const JOB = 45, // pounds
   LAPSED = 12; // months
 
-// On asking, somebody has to read it all. Papers of each kind are laid before them only while there have been fewer
-// than
-// so many in a year, of whatever kind, and none the month before. None at all of what they can see lying there as it
-// is, or what comes as one paper for a whole place (the homes, planning-ideas.mjs). urgent: whatever there has been
+// On asking, somebody has to read it all. Papers of each kind are laid before them only while there have been
+// fewer than so many in a year, of whatever kind, and none the month before. None at all of what they can see
+// lying there as it is, or what comes as one paper for a whole place (the homes, planning-ideas.mjs). urgent:
+// whatever there has been
 const PAPERS = {
   ...{ project: 7, invite: 6, buyWorks: 6, lend: 6, give: 6, send: 6, reopen: 6, relief: 4, buyLand: 2, offerLand: 2 },
   ...{ build: 0, layOut: 0, decline: 0, turnAway: 0 },

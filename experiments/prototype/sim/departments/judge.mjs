@@ -20,10 +20,9 @@ const US = 'administration',
 // Pounds a month for income, outgo (everybody and everything we pay month by month, without loans and building) and
 // service (loans, with their interest, and what has to be put by for bonds). left: what the work that is under way for
 // us will still cost, what has been signed for and can't be begun yet (w.departments.promised), and what should have
-// been
-// put by for bonds until now. Once we have works of our own, income is the average of a year: they pay out in March
-// what
-// they have cleared in twelve months, and E.income takes that for a good April
+// been put by for bonds until now. Once we have works of our own, income is the average of a year: they pay out in
+// March
+// what they have cleared in twelve months, and E.income takes that for a good April
 const ONCE = /loan|interest|plot|building|works|farmland|gift|bargain|ground|pulling down|timber, slate|brick|to start/;
 export function books(w) {
   const E = w.econ,

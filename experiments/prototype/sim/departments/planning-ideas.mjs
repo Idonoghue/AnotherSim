@@ -1,8 +1,7 @@
 // How the head of Economic Planning thinks: in whole projects. A works that the region lacks, with its ground, the
-// homes
-// for its hands and the loan for it; a quarter of houses; a works of somebody else's, bought. Every few months they
-// look at a handful, take the one that they think most of, and intend it (notes.plans, described in planning.mjs). It
-// is drawn up for a month or two, pencilled on the map, and then begun, or laid before the player.
+// homes for its hands and the loan for it; a quarter of houses; a works of somebody else's, bought. Every few months
+// they look at a handful, take the one that they think most of, and intend it (notes.plans, described in
+// planning.mjs). It is drawn up for a month or two, pencilled on the map, and then begun, or laid before the player.
 //   think(x)     goes on with what is intended, and looks for something new
 // Nothing is made middling here on purpose. How large it is, is a question of daring and not of an allowance: somebody
 // bold begins with the largest and borrows for it, somebody careful with what can be paid twice over, and somebody
@@ -18,21 +17,8 @@ import { log } from '../../core/sums.mjs';
 import { wouldRaise } from './finance.mjs';
 import { invite } from './planning-firms.mjs';
 import { crowded, elsewhere, worthOfHomes } from './planning-land.mjs';
-import {
-  A,
-  Cap,
-  WALK,
-  about,
-  feel,
-  few,
-  freeGround,
-  homeBrings,
-  jobs,
-  liking,
-  pays,
-  pounds,
-} from './planning-look.mjs';
-import { ENOUGH, brought, roughly, rowsOf, years } from './planning-look.mjs';
+import { A, Cap, ENOUGH, WALK, about, brought, feel, few, freeGround, homeBrings } from './planning-look.mjs';
+import { jobs, liking, pays, pounds, roughly, rowsOf, years } from './planning-look.mjs';
 
 const ROWS = 6, // of houses in one project, beside a works
   PERSON = 0.11; // pounds a month that one more person here brings into our purse, in rates and dues
@@ -136,8 +122,8 @@ function sizes(x, usual) {
 const room = (x, p) => x.at[p].empty + x.at[p].idle,
   patient = x => liking(x, 'patience') > 0.5;
 
-// A quarter of houses, where a place has long been short of them
-// on asking: what would otherwise be a cottage now and a cottage then is one paper for the whole place
+// A quarter of houses, where a place has long been short of them. asking: what would otherwise be a cottage now and a
+// cottage then is one paper for the whole place
 function homesIdea(x, asking = false) {
   const care = x.me.leans.care,
     a = Object.values(x.at)
@@ -490,7 +476,6 @@ function begun(x, p) {
 function goOn(x, p) {
   const { w, me, N } = x,
     D = w.departments;
-  if (p.what === 'firm') return; // planning-firms.mjs
   if (p.state === 'waiting') {
     if (!D.promised?.some(q => q.say === p.say)) drop(x, p);
   } else if (p.state === 'asked') {
@@ -508,8 +493,7 @@ function goOn(x, p) {
   } else if (w.t >= p.ready) begin(x, p);
 }
 
-// Homes for a place, laid before the player in one. What lapsed comes again within the year only if it has got much
-// worse
+// Homes for a place, laid before the player in one. What lapsed comes again within the year only if it got much worse
 function quarter(x) {
   const { w, N } = x;
   if (w.t % 3 !== 2 || x.me.setting('build') === 'hand' || N.plans.some(p => p.what === 'homes')) return;
