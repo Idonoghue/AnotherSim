@@ -104,7 +104,7 @@ On *ask me* the same people are proposed to you. At random means out of the game
 6. **A limit says so where it is met**, and what would move it: *Two more clerks could look after £2,000 more.*
 7. **What Economic Planning intends is pencilled on the map** before anything is paid for.
 
-At most one proposal at a time asks for attention. The others wait in the pile.
+Proposals wait for the newspaper, which comes once a month, and lie beside it, the soonest to lapse first (`notes/news.md` in the prototype).
 
 ## How it is made
 

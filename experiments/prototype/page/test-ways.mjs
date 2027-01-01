@@ -71,7 +71,7 @@ export const test = {
       await d.ask('Page.removeScriptToEvaluateOnNewDocument', { identifier });
     }
     for (const [what, block] of [
-      ['its code', ['*paper/index.mjs*']],
+      ['its code', ['*page/paper/index.mjs*']],
       ['a piece of it', ['*paper/furniture.mjs*']],
       ['its style sheet', ['*paper/paper.css*']],
     ]) {

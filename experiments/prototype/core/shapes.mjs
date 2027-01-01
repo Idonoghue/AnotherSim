@@ -156,6 +156,7 @@ export const SHAPES = {
     'after?': 'number',
     'when?': 'code',
     tells: 'any',
+    'urgent?': 'flag',
     'from?': 'text',
     'does?': each(DEED),
     'parents?': each('timelines'),

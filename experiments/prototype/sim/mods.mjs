@@ -40,20 +40,18 @@ export function doorOf(w) {
   return q.g;
 }
 
-// Something has happened: a slip on the desk, for the paper knows nothing of it. An owner writes it in their own words
+// Something has happened. The newspaper prints it as it is told; what an owner writes of it comes to us as a note
 const ABOUT = ['building', 'firm', 'plot', 'field', 'road', 'place'];
 function tell(w, { event, from, tells, facts }, g) {
   const text = g.say({ say: tells, ...facts }),
-    E = w.econ,
-    printed = E.printed === E.news.length;
+    E = w.econ;
   E.news.push({
     t: w.t,
     text: from ? `${nameOf(w, from)} writes: ${text}` : text.replace(/\.$/, ''),
-    slip: true,
+    ...(from ? { slip: true } : {}),
     event,
     ...Object.fromEntries(ABOUT.filter(k => facts?.[k] != null).map(k => [k, facts[k]])),
   });
-  if (printed) E.printed = E.news.length;
 }
 
 let told = new Set(),

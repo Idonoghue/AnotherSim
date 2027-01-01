@@ -41,6 +41,9 @@ export interface Wording {
   years?: import('./time').Years;
   timeline?: Id;
   known?: { [timeline: Id]: number };
+  /** In the newspaper: only when these facts are there, or aren't: 'many !ours'. What there is to go by stands at the
+   *  head of packs/base-1904/paper/index.mjs. */
+  if?: string;
 }
 
 export interface Words {
