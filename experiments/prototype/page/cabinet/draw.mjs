@@ -42,7 +42,7 @@ export function clerks(c, at, want, dpr) {
     k = Math.min(h / 19, 1.5),
     gap = 5 * k,
     fives = Math.floor((n - 1) / 5),
-    step = Math.min(13.4 * k, (w - 13 * k - fives * gap) / Math.max(1, n - 1));
+    step = Math.min(13.4 * k, (w - (five ? 62 : 0) - 13 * k - fives * gap) / Math.max(1, n - 1));
   for (let i = n - 1; i >= 0; i--) {
     x.save();
     x.translate(i * step + Math.floor(i / 5) * gap + 0.5, h - 18.4 * k);
@@ -65,7 +65,7 @@ export function clerks(c, at, want, dpr) {
   if (!five) return;
   x.fillStyle = INK;
   x.font = 'italic 13px "Old Standard"';
-  x.fillText('five each', Math.min(w - 50, (n - 1) * step + Math.floor((n - 1) / 5) * gap + 17 * k), h - 3);
+  x.fillText('five each', (n - 1) * step + Math.floor((n - 1) / 5) * gap + 16 * k, h - 3);
 }
 
 // What is in hand, as long as the sheet is wide; out of its right end comes what this would take, then what is promised
