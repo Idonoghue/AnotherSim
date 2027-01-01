@@ -15,7 +15,7 @@ export const G = {
   // drawing a kit has, and which of them have it only because their own isn't here; and entries that had another name
   ...{ packs: [], scenario: '1904', from: {}, changed: {}, drawn: {}, plain: {}, renamed: {} },
   // What is code, and what is said. Of the base game the page has these here as well, and plays with its own
-  ...{ drawings: {}, layers: {}, sheets: {}, acts: {}, steps: {}, events: {}, words: {} },
+  ...{ drawings: {}, layers: {}, sheets: {}, acts: {}, steps: {}, events: {}, departments: {}, words: {} },
   // Where a worker finds a mod's drawings: { 'cider:press': [url, which of several in that file] }
   files: {},
   /** @type {(kind: string, id: string) => string} */

@@ -1,0 +1,13 @@
+{
+  "say": {
+    "coals.plan": "Coal for a month to {homes:few} homes at {place:name}. {cost:pounds}",
+    "coals.nowhere": "There is no such place",
+    "coals.nobody": "Nobody at {place:name} is without work",
+    "coals.short": "It would cost {cost:pounds}, and we have not so much",
+    "coals.news": "Coal has been given to {homes:few} homes at {place:name}"
+  },
+  "names": {
+    "acts/coals": "Coal for the poor",
+    "departments/office": "Relief Office"
+  }
+}

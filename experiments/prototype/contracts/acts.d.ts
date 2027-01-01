@@ -40,7 +40,8 @@ export interface Command {
 }
 
 export interface Act<Args = any> {
-  /** Whose matter it is: 'finance', 'planning' or 'works'. Nothing reads it yet. */
+  /** Whose matter it is: 'finance', 'works', or a department of your own. It is left to them or not by the player's
+   *  setting. A department may also claim acts that were another's: `acts` in departments.d.ts. */
   dept?: Id;
   plan(world: World, args: Args, game: Game): Plan | Refusal;
 }

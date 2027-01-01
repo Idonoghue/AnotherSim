@@ -17,7 +17,7 @@
 //   seat(w, dept, person, text)   puts them in the chair.   gone(w, dept, how)   empties it: how(head) is what the news
 //                         says. Whoever invents a catastrophe calls this for each head it takes
 //   live(w)               a month goes by for all of them: they learn, grow old, fall ill, leave
-//   age(w, head)          in years.   title(id)   'head of Works'
+//   age(w, head)          in years.   title(w, id)   'head of Works'
 // A life comes first and ability after it: so many years in such a trade, by somebody of such gifts. The player reads
 // the life (staff-lives.mjs has the words), and what it comes to in five steps (traits.mjs).
 // A head has besides what is in contracts/departments.d.ts:
@@ -36,7 +36,11 @@ const FOUR = ['staff', 'finance', 'works', 'planning'],
   ROUND = 6, // months for which the same people can be had
   HEAD = 1.6, // what a head gets, in wages of an ordinary hand, where some 4,300 people live. 96 pounds a year
   SMALL = 4300;
-export const title = id => (id === 'staff' ? 'Chief of Staff' : `head of ${departments()[id]?.name ?? id}`);
+export const title = (w, id) => (id === 'staff' ? 'Chief of Staff' : `head of ${departments(w)[id]?.name ?? id}`);
+// Which of the four the people of a department are like: what trades they come from, and what they have learnt there. A
+// mod's says so (people), and may name another mod's that says it in its turn
+const kind = (id, n = 0) =>
+  FOUR.includes(id) ? id : n < 9 && departments()[id]?.people ? kind(departments()[id].people, n + 1) : 'staff';
 export const age = (w, h) => Math.floor((w.t - h.born) / 12);
 const people = w => w.econ.history.at(-1)?.people ?? SMALL,
   // What only the Chief of Staff's office keeps (staff.mjs). Made by whoever needs it first
@@ -69,8 +73,11 @@ function person(w, id, { field, n, t, from = 26, to = 62, here = false, middling
     room = {};
   for (const k of new Set([...FOUR, ...Object.keys(departments())])) {
     const g = middling ? 0.5 : clamp(gift + 0.15 * b('gift', k), 0.08, 0.97),
-      y = k === field ? long : k === other ? before : 0;
-    able[k] = middling ? 0.5 + (k === field ? FIRST : 0.11) * b('able', k) - (k === field ? 0 : 0.06) : g * grown(y);
+      trade = kind(k),
+      y = trade === field ? long : trade === other ? before : 0;
+    able[k] = middling
+      ? 0.5 + (trade === field ? FIRST : 0.11) * b('able', k) - (trade === field ? 0 : 0.06)
+      : g * grown(y);
     room[k] = middling ? 0.02 + 0.1 * u('room', k) : Math.max(0, g - able[k]) * clamp((68 - old) / 35, 0.1, 1);
   }
   // Those of the first day have sat together for years, and think alike in most things: one Administration is careful
@@ -110,10 +117,11 @@ const home = (pick, u) => {
     : `Married, with ${n ? (n === 1 ? 'one child' : `${few(n)} children`) : 'no children'}.`;
 };
 
-const at = id => Math.max(0, Object.keys(departments()).indexOf(id));
+// Which names they get: each department its own, and no other ones because there is one department more
+const at = (w, id) => (FOUR.includes(id) ? FOUR.indexOf(id) : 100 + Math.floor(900 * unit(w, 'chair', id)));
 export function plain(w, id) {
-  const field = FOUR.includes(id) ? id : 'staff',
-    h = person(w, 'h:' + id, { field, n: at(id), t: w.t, from: 40, to: 55, here: true, middling: true }),
+  const field = kind(id),
+    h = person(w, 'h:' + id, { field, n: at(w, id), t: w.t, from: 40, to: 55, here: true, middling: true }),
     sat = 2 + Math.floor(6 * unit(w, 'sat', id));
   h.since = w.t - 12 * sat - Math.floor(12 * unit(w, 'sat', id, 'month'));
   h.life[0] = cap(`${years(age(w, h) - 17)} in this office, the last ${few(sat)} at the head of it.`);
@@ -126,15 +134,15 @@ const round = w => Math.floor(w.t / ROUND),
 function clerk(w, dept) {
   const { k = 0, t = 0 } = book(w).clerks?.[dept] ?? {};
   return person(w, `in:${dept}:${k}`, {
-    ...{ field: FOUR.includes(dept) ? dept : 'staff', n: 50 + 4 * k + at(dept), t, from: 34, to: 56, here: true },
+    ...{ field: kind(dept), n: 50 + 4 * k + at(w, dept), t, from: 34, to: 56, here: true },
   });
 }
 function outsider(w, dept, r, i) {
-  const own = FOUR.includes(dept) ? dept : 'staff',
+  const own = kind(dept),
     id = `c:${dept}:${r}:${i}`,
     // The third comes from some other trade, and may be the best of them or quite wrong for it
     field = i !== 2 ? own : FOUR[Math.floor(4 * unit(w, 'field', id))];
-  return person(w, id, { field, n: 4 + (r * 4 + at(dept)) * MOST + i, t: r * ROUND });
+  return person(w, id, { field, n: 4 + (r * 4 + at(w, dept)) * MOST + i, t: r * ROUND });
 }
 const sitting = w => Object.values(office(w).of).flatMap(d => (d.head ? [d.head] : []));
 const has = (w, id) => sitting(w).some(h => h.id === id);
@@ -167,7 +175,7 @@ export function drawn(w, dept) {
   let x = u('who') * sum(homes.map(b => b.people));
   const b = homes.find(b => (x -= b.people) < 0) ?? homes.at(-1);
   if (!b) return null;
-  const p = person(w, id, { field: 'staff', n: 300 + w.t * 4 + at(dept), t: w.t, from: 20, to: 66 }),
+  const p = person(w, id, { field: 'staff', n: 300 + w.t * 4 + at(w, dept), t: w.t, from: 20, to: 66 }),
     place = w.places[b.place].name,
     old = age(w, p);
   for (const k in p.able) {
@@ -223,7 +231,7 @@ export function gone(w, dept, how) {
   if (how) say(w, dept, how(h));
   return h;
 }
-export function seat(w, dept, p, text = `${p.name} is now ${title(dept)}`) {
+export function seat(w, dept, p, text = `${p.name} is now ${title(w, dept)}`) {
   const D = office(w),
     N = book(w),
     was = Object.keys(D.of).find(id => D.of[id].head?.id === p.id),
@@ -231,7 +239,7 @@ export function seat(w, dept, p, text = `${p.name} is now ${title(dept)}`) {
   if (was) {
     gone(w, was);
     // What they did here stands in their life from now on, in place of what came before
-    p.life = [cap(`${sat ? years(sat) : 'some months'} here as ${title(was)}.`), ...(p.life ?? []).slice(0, 3)];
+    p.life = [cap(`${sat ? years(sat) : 'some months'} here as ${title(w, was)}.`), ...(p.life ?? []).slice(0, 3)];
   }
   if (p.id.startsWith('in:')) (N.clerks ??= {})[dept] = { k: +p.id.split(':')[2] + 1, t: w.t };
   const { unpaid, ...q } = p;
@@ -244,7 +252,7 @@ export function seat(w, dept, p, text = `${p.name} is now ${title(dept)}`) {
 }
 // Put out of the chair by us. Those who thought well of them will remember it
 export function dismissed(w, dept) {
-  const h = gone(w, dept, h => `${h.name}, who was ${title(dept)}, has been dismissed`);
+  const h = gone(w, dept, h => `${h.name}, who was ${title(w, dept)}, has been dismissed`);
   think(w, dept, h, -0.45);
   return h;
 }
@@ -276,8 +284,8 @@ export function live(w) {
     if (old > 64) for (const k in h.able) h.able[k] *= 0.9985;
     h.mood = (h.mood || 0) * 0.97 - (h.unpaid ? 0.06 : 0);
     if (Math.abs(h.mood) < 0.01) h.mood = 0;
-    const was = `${h.name}, who was ${title(id)},`;
-    if (u('dies') < dies(old)) gone(w, id, () => `${h.name}, ${title(id)}, has died at the age of ${old}`);
+    const was = `${h.name}, who was ${title(w, id)},`;
+    if (u('dies') < dies(old)) gone(w, id, () => `${h.name}, ${title(w, id)}, has died at the age of ${old}`);
     else if (u('retires') < retires(old)) gone(w, id, () => `${was} has retired at the age of ${old}`);
     else if (h.unpaid > 2 && u('unpaid') < 0.05) gone(w, id, () => `${was} has gone, not having been paid`);
     else if (sat > 11 && u('leaves') < 0.0012 + Math.max(0, -h.mood - 0.2) * 0.03)

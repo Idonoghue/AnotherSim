@@ -1,0 +1,6 @@
+{
+  "id": "dear-money",
+  "name": "No loans while money is dear",
+  "version": "1.0.0",
+  "needs": { "base": "1" }
+}

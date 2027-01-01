@@ -150,7 +150,23 @@ export const SHAPES = {
     paint: 'code',
   },
   sheets: { of: ['place'], name: 'text', 'layer?': 'layers', read: 'code' },
-  acts: { 'dept?': 'text', plan: 'code' },
+  acts: { 'dept?': 'departments', plan: 'code' },
+  departments: {
+    'name?': 'called',
+    'clerks?': 'curve',
+    'gangs?': 'flag',
+    'people?': 'same',
+    'set?': 'setting',
+    'sets?': { '*': 'setting' },
+    'acts?': each('acts'),
+    'after?': 'same',
+    'instead?': 'same',
+    'terms?': { '*': 'number' },
+    'first?': 'code',
+    'decide?': 'code',
+    'years?': YEARS,
+    ...TIMELINE,
+  },
   steps: { 'after?': 'same', 'before?': 'same', 'instead?': 'same', writes: each('text'), run: 'code' },
   events: {
     'years?': YEARS,
@@ -219,6 +235,16 @@ const IS = {
   flag: [x => typeof x === 'boolean', 'true or false'],
   pair: [x => Array.isArray(x) && x.length === 2 && x.every(num), 'two numbers, such as [30, 26]'],
   numbers: [x => Array.isArray(x) && x.every(num), 'a list of numbers'],
+  called: [
+    x =>
+      (typeof x === 'string' && x !== '') ||
+      (!!x &&
+        typeof x === 'object' &&
+        Object.keys(x).length > 0 &&
+        Object.entries(x).every(([y, v]) => num(+y) && typeof v === 'string')),
+    'text, or what it is called from which year on: { "1904": "Relief Office", "1930": "Public Assistance" }',
+  ],
+  setting: [x => ['hand', 'ask', 'run'].includes(x) || (x?.set === 'run' && num(x.upTo)), '"hand" or "ask"'],
   code: [x => typeof x === 'function', 'a function'],
   id: [x => /^[a-z][a-z0-9-]*$/.test(x), 'small letters, digits and dashes, such as "cider"'],
   version: [x => /^\d+\.\d+\.\d+$/.test(x), 'three numbers, such as "1.0.0"'],

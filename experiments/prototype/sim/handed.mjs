@@ -7,6 +7,7 @@ import * as Door from '../core/door.mjs';
 import { meant } from '../core/shapes.mjs';
 import * as T from '../core/time.mjs';
 import { speaker } from '../core/words.mjs';
+import { departments, forPlayer, handed as seated } from './departments/index.mjs';
 import { lit } from './index.mjs';
 import { pay, account, free, lend, unit, nameOf } from './money.mjs';
 
@@ -84,6 +85,11 @@ export function door(w, game) {
     },
     name,
     get: (kind, id) => game[kind][id],
+    office(dept) {
+      if (!w.departments?.of[dept] || !departments(w)[dept]) return null;
+      const { able, strength, head, terms } = seated(w, dept);
+      return { able, strength, head: head?.name ?? null, terms };
+    },
     chance: (...about) => unit(w, w.t, ...about),
     write: (as, x) => game.words.formats[as](x, name),
     cash: id => account(w, id).cash,
@@ -102,7 +108,13 @@ export function door(w, game) {
 }
 // The same, in the hands of one mod: what it does stands under its name
 export const handed = (w, g, mod) =>
-  Object.create(g, { act: { value: (name, args) => Door.act(w, name, args, mod), enumerable: true } });
+  Object.create(g, {
+    act: {
+      value: (name, args) =>
+        forPlayer(name, args) ? { ok: false, why: 'only the player may do that' } : Door.act(w, name, args, mod),
+      enumerable: true,
+    },
+  });
 // A plan as the page shows it
 export const quote = (game, act, w, args, g) => {
   const { no, say, do: go, figures, ...q } = game.acts[act].plan(w, args, g);

@@ -5,7 +5,8 @@
 //             still, move       for start() in index.mjs: the years before the first day, in which nobody builds,
 //                               borrows or writes. move: people may come and go
 //             watch             for tools that look on: step(id, run, g) runs a mod's step, run(g), and theirs(f) the
-//                               one it stands for, f(); happened and event are those of happened() in mods.mjs
+//                               one it stands for, f(); happened and event are those of happened() in mods.mjs;
+//                               department(id, f) lets one decide, f()
 //   STEPS                       ours, in their order: { id: step }
 //   inOrder(steps)              the same with those of mods in their places: [{ id, by }]. by: the steps of mods that
 //                               stand for it, the one that is asked first at the end

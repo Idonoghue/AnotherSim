@@ -31,14 +31,13 @@ import {
   friendly,
   live,
   opinion,
-  plain,
   regard,
   seat,
   sour,
   title,
 } from './heads.mjs';
 import { needed, setGangs } from '../gangs.mjs';
-import { department, departments, office, unit as unitOf, usual } from './index.mjs';
+import { departments, office, unit as unitOf, usual } from './index.mjs';
 import { books, guess } from './judge.mjs';
 import { costs, payroll } from './staff-clerks.mjs';
 import { few } from './staff-lives.mjs';
@@ -49,8 +48,8 @@ const US = 'administration',
 const pounds = x => '£' + Math.round(x).toLocaleString('en-GB'),
   names = L => (L.length < 2 ? (L[0] ?? '') : `${L.slice(0, -1).join(', ')} and ${L.at(-1)}`),
   cap = s => s[0].toUpperCase() + s.slice(1),
-  nameOf = id => departments()[id]?.name ?? id,
-  theirs = id => (id === 'staff' ? 'This office' : nameOf(id)),
+  nameOf = (w, id) => departments(w)[id]?.name ?? id,
+  theirs = (w, id) => (id === 'staff' ? 'This office' : nameOf(w, id)),
   clerks = (id, n) => `${few(n)} ${unitOf(id, n)}`,
   yearly = (w, p) => p.pay * w.econ.wage * 12;
 
@@ -82,7 +81,7 @@ acts({
     for (const [id, n] of L) {
       if (!D.of[id]) return no('There is no such department');
       if (!(n >= 1 && n <= 500)) return no('Say how many');
-      if (D.of[id].fixed) return no(`It has been settled how many ${unitOf(id)} ${nameOf(id)} is to have`);
+      if (D.of[id].fixed) return no(`It has been settled how many ${unitOf(id)} ${nameOf(w, id)} is to have`);
     }
     const now = Object.fromEntries(Object.entries(D.of).map(([id, d]) => [id, d.want])),
       pays = costs(w, { ...now, ...want }),
@@ -94,7 +93,7 @@ acts({
       ...(more > 1 && over > 0
         ? { against: { dept: 'finance', why: `We should pay out ${pounds(over)} a month more than comes in` } }
         : {}),
-      why: `${L.map(([id, n]) => `${nameOf(id)} ${n}${departments()[id]?.gangs ? ` ${unitOf(id, n)}` : ''} in place of ${D.of[id].want}`).join(', ')}. ${
+      why: `${L.map(([id, n]) => `${nameOf(w, id)} ${n}${departments()[id]?.gangs ? ` ${unitOf(id, n)}` : ''} in place of ${D.of[id].want}`).join(', ')}. ${
         Math.abs(more) < 1
           ? 'The pay comes to the same'
           : `${pounds(Math.abs(more))} a month ${more > 0 ? 'more' : 'less'} in pay`
@@ -120,8 +119,8 @@ acts({
     return {
       ...{ ok: true, cost: 0, 'a month': Math.round(p.pay * w.econ.wage), ...c, ...o },
       why: [
-        `${p.name}, aged ${c.age}, as ${title(dept)}, at ${pounds(c['a year'])} a year`,
-        ...(was ? [`${nameOf(was)} would then be without a head`] : []),
+        `${p.name}, aged ${c.age}, as ${title(w, dept)}, at ${pounds(c['a year'])} a year`,
+        ...(was ? [`${nameOf(w, was)} would then be without a head`] : []),
         ...mind(o),
       ].join('. '),
       do() {
@@ -244,7 +243,12 @@ function fill(w, me) {
       const clerk = candidates(w, id).find(p => p.id.startsWith('in:')),
         p = clerk || drawn(w, id);
       if (p)
-        seat(w, id, p, clerk && `${p.name} has done the work of ${title(id)} for a year, and is now appointed to it`);
+        seat(
+          w,
+          id,
+          p,
+          clerk && `${p.name} has done the work of ${title(w, id)} for a year, and is now appointed to it`,
+        );
     }
 }
 // A Chief who can judge people sees after a few years who isn't up to the work. A bad one doesn't, and either of them
@@ -269,7 +273,7 @@ function turnOut(w, me) {
       { dept: id },
       {
         why: better
-          ? `The work of ${nameOf(id)} has been badly done for some years, and there are better people to be had.`
+          ? `The work of ${nameOf(w, id)} has been badly done for some years, and there are better people to be had.`
           : `${h.name} and this office cannot work together, and one of us has to go.`,
         expects: 'Somebody else within a few months.',
       },
@@ -399,8 +403,8 @@ function sizes(w, me) {
             : up
               ? top === 'works' && D.of.works.notes.asks?.why
                 ? D.of.works.notes.asks.why
-                : `${theirs(top)} has more in hand than ${clerks(top, now[top])} can see to.`
-              : `${theirs(top)} has not work enough for ${clerks(top, now[top])}.`,
+                : `${theirs(w, top)} has more in hand than ${clerks(top, now[top])} can see to.`
+              : `${theirs(w, top)} has not work enough for ${clerks(top, now[top])}.`,
     r = me.put(
       'posts',
       { want: Object.fromEntries(changed.map(id => [id, want[id]])) },
@@ -435,18 +439,18 @@ function busyWith(w) {
     empty = Object.keys(D.of).filter(id => !D.of[id].head),
     posts = sum(Object.values(D.of).map(d => Math.max(0, d.want - d.staff)));
   return empty.length
-    ? `Looking for a ${names(empty.map(title))}`
+    ? `Looking for a ${names(empty.map(id => title(w, id)))}`
     : posts
       ? `${cap(few(posts))} post${posts > 1 ? 's' : ''} to fill`
       : null;
 }
 
-department('staff', {
+/** @type {import('../../contracts').Departments.Entry} */
+export default {
   name: 'Chief of Staff',
   clerks: 0.9,
   set: 'ask',
   sets: {},
-  first: w => plain(w, 'staff'),
   decide(w, me) {
     fill(w, me);
     sizes(w, me);
@@ -457,4 +461,4 @@ department('staff', {
     if (doing) me.dept.doing = doing;
     else delete me.dept.doing;
   },
-});
+};

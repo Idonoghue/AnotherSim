@@ -2,9 +2,12 @@
 // what
 // they have done. What one of them thinks is in its own file beside this one (finance, planning, works, staff). The
 // shapes are in contracts/departments.d.ts, the reasons in docs/design/36-departments.md.
-//   department(id, entry)       enters one. sim/departments/all.mjs loads them
-//   departments()               all there are: { id: entry }, in the order in which they decide
-//   decideAll(w)                at the end of a month, each of them once. Called by month() in sim/index.mjs
+//   department(id, entry)       enters one of ours. sim/departments/all.mjs does
+//   departments(w)              all there are in this world: { id: entry }, in the order in which they decide, those of
+//                               mods among them. Without w: all that the packs know of, by their first names
+//   deptOf(w, act)              whose matter an act is.   deeds(w)   all acts: [{ name, dept? }]
+//   decideAll(w, look)          at the end of a month, each of them once (sim/steps/departments.mjs). look(id, decide):
+//                               for tools that look on
 //   opened(w)                   a game is begun or opened: ready() in sim/index.mjs
 //   office(w)                   w.departments, made if it isn't there: the first day, and older games
 //   handed(w, id)               what a department is handed (Me). For rules and the page too: me.able and me.strength
@@ -20,10 +23,16 @@
 //                                                    decides again
 //   handBack { key }                                 what we had decided ourselves is theirs again
 // What the player decides, a department leaves alone for a year (OURS), and what they refuse as well.
-import { act, acts, after, can, carry, quote } from '../../core/door.mjs';
+// Mods bring departments as entries of a pack (Entry in the contract): new ones, and others that stand for one that is
+// there. all() puts them together, and everybody else asks departments() and never the registry.
+import { act, acts, after, can, carry, knows, quote } from '../../core/door.mjs';
+import { G } from '../../core/game.mjs';
+import { art, at, stands } from '../../core/time.mjs';
 import { needed, setGangs } from '../gangs.mjs';
-import { clamp, sum } from '../money.mjs';
-import { guess, sound } from './judge.mjs';
+import { mine, sorry } from '../mods.mjs';
+import { clamp, news, sum } from '../money.mjs';
+import { plain } from './heads.mjs';
+import { books, guess, sound } from './judge.mjs';
 
 const ALL = {},
   ORDER = ['staff', 'finance', 'works', 'planning'],
@@ -32,44 +41,213 @@ const ALL = {},
   LAPSE = 3,
   LATELY = 24; // months for which it is known that a thing was laid before us and lapsed
 export const AIMS = ['grow', 'steady', 'debt', 'keep'];
+let entered = 0;
 export function department(id, entry) {
   if (ALL[id] && ALL[id] !== entry) throw Error(`there are two departments called ${id}`);
   ALL[id] = entry;
+  entered++;
 }
-export const departments = () => {
-  const at = id => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
-  return Object.fromEntries(Object.entries(ALL).sort(([a], [b]) => at(a) - at(b) || (a < b ? -1 : 1)));
+
+// ---- Which there are
+const ofMod = id => id.includes(':'),
+  // What it is called from which year on
+  names = (e, id) =>
+    typeof e.name === 'string'
+      ? [[-Infinity, e.name]]
+      : e.name
+        ? Object.entries(e.name)
+            .map(([y, s]) => [+y, s])
+            .sort((a, b) => a[0] - b[0])
+        : [[-Infinity, G.name('departments', id)]];
+// What is left to whom is for the player alone: whatever a mod's code has made of it is put back, and told of once
+const SETS = ['set', 'sets', 'brief'];
+const untouched = (w, id, f) => {
+  const { of } = w.departments,
+    was = Object.keys(of).map(k => [k, ...SETS.map(s => JSON.stringify(of[k][s]))]),
+    brief = w.departments.brief;
+  try {
+    f();
+  } finally {
+    let off = w.departments.brief !== brief;
+    for (const [k, ...L] of was)
+      for (const [i, s] of SETS.entries())
+        if (JSON.stringify(of[k][s]) !== L[i]) {
+          off = true;
+          if (L[i] === undefined) delete of[k][s];
+          else of[k][s] = JSON.parse(L[i]);
+        }
+    if (brief) w.departments.brief = brief;
+    else delete w.departments.brief;
+    if (off) sorry(id, Error('only the player may say what is left to a department, and what it should aim at'));
+  }
 };
+// The mind of a mod's department. theirs: the one it stands for. One that fails is left out for that month and told of
+// once, and whoever it stands for decides in its place, as with the steps of a month (sim/month.mjs)
+const minded = (id, e, theirs) => (w, me) => {
+  let asked = !theirs,
+    broke;
+  const ask = () => {
+    if (asked) return;
+    asked = true;
+    try {
+      theirs(w, me);
+    } catch (x) {
+      broke = x;
+      throw x;
+    }
+  };
+  // One that stands for ours does so in its years, and in all others ours decides
+  if (!e.decide || (theirs && !inTime(w, e))) return ask();
+  try {
+    untouched(w, id, () => e.decide(w, me, mine(w, id), ask));
+  } catch (x) {
+    if (x === broke) throw x; // not the mod's fault
+    sorry(id, x);
+    ask();
+  }
+};
+// With everything that the packs say of them. Made once for each set of packs
+const made = new WeakMap();
+function all() {
+  const T = G.departments;
+  let q = made.get(T);
+  if (q?.entered === entered) return q;
+  /** @type {Record<string, any>} */
+  const of = {},
+    claims = [], // [act, department], the later pack last
+    whole = (id, e) => ({ sets: {}, set: 'ask', clerks: 1, terms: {}, ...e, names: names(e, id) }),
+    claim = (id, e) => claims.push(...(e.acts ?? []).map(a => [a, id]));
+  for (const id in ALL) of[id] = whole(id, T[id] ?? ALL[id]);
+  if (entered)
+    for (const id in T)
+      if (ofMod(id) && !T[id].instead) {
+        of[id] = { ...whole(id, T[id]), decide: minded(id, T[id]) };
+        claim(id, T[id]);
+      }
+  // Same chair, same people, same papers, and another way of thinking
+  for (const id in T) {
+    const { instead, name, years, timeline, known, ...e } = T[id],
+      was = ofMod(id) && of[instead];
+    if (!was) continue;
+    of[instead] = {
+      ...{ ...was, ...e, sets: { ...was.sets, ...e.sets }, terms: { ...was.terms, ...e.terms } },
+      ...{ names: name ? names(T[id], id) : was.names, decide: minded(id, T[id], was.decide) },
+    };
+    claim(instead, e);
+  }
+  // Ours first, and the others as their packs come, each behind the one it names
+  const place = id => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length),
+    L = Object.keys(of).sort((a, b) => place(a) - place(b));
+  for (const id of Object.keys(of).filter(id => of[id].after in of && of[id].after !== id)) {
+    L.splice(L.indexOf(id), 1);
+    let i = L.indexOf(of[id].after) + 1;
+    while (i < L.length && of[L[i]].after === of[id].after) i++;
+    L.splice(i, 0, id);
+  }
+  q = { entered, claims, of: Object.fromEntries(L.map(id => [id, { ...of[id], name: of[id].names[0][1] }])) };
+  made.set(T, q);
+  return q;
+}
+// Offices go with what happens in the world, as it is told: where the years stand still no new one is thought of
+const year = w => Math.floor(art(G, w, 'events') + 1e-6),
+  inTime = (w, e) => (!e.years && !e.timeline && !e.known) || !!stands(G, w, 'events', e)?.w,
+  here = new WeakMap(); // for each world, once a month
+export function departments(w) {
+  const q = all();
+  if (!w) return q.of;
+  const h = here.get(w);
+  if (h?.q === q && h.t === w.t && h.among === w.departments) return h.of;
+  const now = year(w),
+    of = {};
+  for (const [id, e] of Object.entries(q.of)) {
+    // One that has been set up stays, whatever its years say
+    if (!w.departments?.of[id] && !w.departments?.away?.[id] && !inTime(w, e)) continue;
+    of[id] = e.names.length > 1 ? { ...e, name: (e.names.findLast(([y]) => y <= now) ?? e.names[0])[1] } : e;
+  }
+  here.set(w, { q, t: w.t, among: w.departments, of });
+  return of;
+}
+// Whose matter an act is: whoever has claimed it last, or else as the act says
+const claimed = (w, name) => {
+  const of = departments(w);
+  return all().claims.findLast(([act, id]) => act === name && of[id])?.[1];
+};
+let said = { n: -1, acts: null, of: new Map() };
+const says = name => {
+  const L = can();
+  if (said.n !== L.length || said.acts !== G.acts)
+    said = { n: L.length, acts: G.acts, of: new Map(L.map(a => [a.name, a.dept])) };
+  return said.of.get(name);
+};
+export const deptOf = (w, name) => claimed(w, name) ?? says(name);
+export const deeds = w =>
+  can().map(({ name }) => {
+    const dept = deptOf(w, name);
+    return { name, ...(dept ? { dept } : {}) };
+  });
 
 // As many as there were last month. It is asked dozens of times a month, and there are a thousand houses
 const people = w =>
   w.econ?.history?.at(-1)?.people ?? sum(Object.values(w.buildings).map(b => (b.gone == null ? b.people : 0)));
 // Clerks, or gangs where a department is made of them (`gangs` in its entry). Its clerks are overhead then: as many as
 // usual, paid with the others, and nobody counts them (staff-clerks.mjs)
-export const clerksFor = (w, id, all = people(w)) => Math.max(1, Math.round((ALL[id].clerks * all) / 1000));
-export const usual = (w, id, all) => (ALL[id].gangs ? needed(w) : clerksFor(w, id, all));
+// Of a department that isn't here any more nobody knows
+export const perThousand = (w, id) => {
+  const c = all().of[id]?.clerks ?? 1;
+  return typeof c === 'number' ? c : at(c, year(w));
+};
+export const clerksFor = (w, id, folk = people(w)) => Math.max(1, Math.round((perThousand(w, id) * folk) / 1000));
+export const usual = (w, id, folk) => (all().of[id].gangs ? needed(w) : clerksFor(w, id, folk));
 // What its people are called: 'a clerk', 'three gangs'
-export const unit = (id, n) => (ALL[id]?.gangs ? (n === 1 ? 'gang' : 'gangs') : n === 1 ? 'clerk' : 'clerks');
+export const unit = (id, n) => (all().of[id]?.gangs ? (n === 1 ? 'gang' : 'gangs') : n === 1 ? 'clerk' : 'clerks');
 
+const own = (w, id, e) => {
+  try {
+    return e.first(w, mine(w, id));
+  } catch (x) {
+    sorry(id, x);
+  }
+};
 export function office(w) {
   const D = (w.departments ??= { of: {}, proposals: [], done: [], ours: {}, next: 1 });
-  let all;
-  for (const [id, e] of Object.entries(departments()))
+  let folk;
+  for (const [id, e] of Object.entries(departments(w)))
     if (!D.of[id]) {
-      const n = usual(w, id, (all ??= people(w)));
+      if (D.away?.[id]) {
+        // Its mod is back, and they have kept everything as it was
+        D.of[id] = D.away[id];
+        delete D.away[id];
+        if (!Object.keys(D.away).length) delete D.away;
+        continue;
+      }
+      const n = usual(w, id, (folk ??= people(w)));
       D.of[id] = { head: null, staff: n, want: n, set: e.set, sets: { ...e.sets }, notes: {} };
       if (e.gangs) {
-        D.of[id].office = clerksFor(w, id, all);
+        D.of[id].office = clerksFor(w, id, folk);
         if (w.econ?.gangs) setGangs(w, w.econ.budget.gangs);
       }
-      // Whoever sits there on the first day does things as they have always been done here: .5, and no leanings
-      D.of[id].head = e.first?.(w) ?? null;
+      // Whoever sits there on the first day does things as they have always been done here: about .5, and like the
+      // others there
+      D.of[id].head = { ...plain(w, id), ...(e.first && own(w, id, e)) };
+      if (ofMod(id) && w.t && w.econ?.news)
+        news(w, `The Administration has set up a new department: ${e.name}`, { who: 'administration', dept: id });
     }
   return D;
 }
 
-// A game is begun or opened: everybody is in their place before anybody looks. Without departments nothing is written
-export const opened = w => void (Object.keys(ALL).length && office(w));
+// A game is begun or opened: everybody is in their place before anybody looks. Without departments nothing is written.
+// A department whose mod isn't here is an empty room: its people stay and are paid, and it waits in `away`
+export function opened(w) {
+  if (!entered) return;
+  const D = office(w),
+    known = all().of;
+  for (const id of Object.keys(D.of))
+    if (ofMod(id) && !known[id]) {
+      (D.away ??= {})[id] = D.of[id];
+      delete D.of[id];
+    }
+  D.proposals = D.proposals.filter(p => D.of[p.dept] && knows(p.act));
+}
 
 // ---- Whose matter it is, and how it is left to them
 const keys = [
@@ -93,19 +271,21 @@ export const keyOf = (name, args = {}) => {
   const k = keys.find(k => typeof args[k] === 'string');
   return k ? `${k}:${args[k]}` : name;
 };
-const deptOf = name => can().find(a => a.name === name)?.dept;
 export function settingOf(w, name, cost = 0) {
-  const dept = deptOf(name) ?? 'staff', // what nobody has claimed, from a mod for instance
+  const dept = deptOf(w, name) ?? 'staff', // what nobody has claimed, from a mod for instance
     d = office(w).of[dept],
     own = d?.sets[name],
     s = own ?? d?.set ?? 'hand';
   return { dept, own: own != null, set: typeof s === 'string' ? s : cost > s.upTo ? 'ask' : s.set };
 }
+// What another department has taken over nobody else does any more
+const settingIn = (w, id, name, cost) =>
+  (claimed(w, name) ?? id) === id ? settingOf(w, name, cost).set : /** @type {const} */ ('hand');
 // Several acts at one signature (project): it is left to a department only as far as each of its steps is
 const FREE = ['hand', 'ask', 'run'];
-const settingFor = (w, name, args, much) =>
+const settingFor = (w, id, name, args, much) =>
   [[name, much], ...(args.steps ?? []).map(s => [s.act, s.args?.amount ?? much])]
-    .map(([name, much]) => settingOf(w, name, much).set)
+    .map(([name, much]) => settingIn(w, id, name, much))
     .sort((a, b) => FREE.indexOf(a) - FREE.indexOf(b))[0];
 const ours = (w, key) => w.t - (w.departments.ours[key] ?? -99) < OURS;
 
@@ -118,16 +298,20 @@ export function handed(w, id) {
     L = { ...NOBODY, ...d.head?.leans },
     push = { grow: 0.5, debt: -0.5 }[brief?.aim] ?? 0,
     me = {
-      ...{ id, dept: d, head: d.head, notes: d.notes, brief },
+      ...{ id, dept: d, head: d.head, notes: d.notes, brief, terms: all().of[id].terms },
       able: d.head ? (d.head.able[id] ?? 0.3) : 0.25,
       strength: Math.max(0.25, d.staff / usual(w, id)),
       leans: { ...L, daring: clamp(L.daring + push, -1, 1) },
       quote: (name, args) => quote(w, name, args),
-      setting: (name, cost) => settingOf(w, name, cost).set,
+      setting: (name, cost) => settingIn(w, id, name, cost),
       ours: key => ours(w, key),
       guess: (what, truth, o) => guess(w, me, what, truth, o),
       sound: project => sound(w, me, project),
       put: (name, args, about) => put(w, id, name, args, about),
+      // Reckoned when somebody asks, for most only want to know who sits there
+      get books() {
+        return books(w);
+      },
     };
   return me;
 }
@@ -138,11 +322,12 @@ const keyed = p => `${p.act} ${p.key}`;
 function put(w, id, name, args, { why, expects, cost, key = keyOf(name, args), months = LAPSE }) {
   const D = w.departments;
   if (!why) throw Error(`${id} gives no reason for ${name}`);
+  if (forPlayer(name, args)) return { ok: false, why: 'only the player may do that' };
   if (ours(w, key)) return { ok: false, why: 'the player has decided this' };
   const q = quote(w, name, args);
   if (!q.ok) return { ok: false, why: q.why };
   const much = q.cost || args.amount || 0, // a loan costs nothing today, and it is a large matter all the same
-    set = settingFor(w, name, args, much);
+    set = settingFor(w, id, name, args, much);
   if (set === 'hand') return { ok: false, why: 'it is not left to us' };
   const about = { dept: id, act: name, args, why, key, cost: cost ?? much, ...(expects ? { expects } : {}) };
   if (set === 'ask') {
@@ -173,8 +358,8 @@ function note(w, about, r, signed) {
   while (D.done[0].t < w.t - KEEP) D.done.shift();
 }
 
-export function decideAll(w) {
-  if (!Object.keys(ALL).length) return;
+export function decideAll(w, look = (id, f) => f()) {
+  if (!entered) return;
   const D = office(w);
   for (const p of D.proposals) if (p.until <= w.t) (D.lapsed ??= {})[keyed(p)] = w.t;
   for (const k in D.lapsed) if (w.t - D.lapsed[k] >= LATELY) delete D.lapsed[k];
@@ -182,7 +367,14 @@ export function decideAll(w) {
   // What nobody signed lapses, and what can no longer be done goes. Neither is a refusal
   D.proposals = D.proposals.filter(p => p.until > w.t && quote(w, p.act, p.args, true).ok);
   for (const k in D.ours) if (w.t - D.ours[k] >= OURS) delete D.ours[k];
-  for (const [id, e] of Object.entries(departments())) e.decide(w, handed(w, id));
+  for (const [id, { name, names }] of Object.entries(departments(w)))
+    if (ofMod(id) || names.length > 1) {
+      // Kept beside it, for a game that is opened without its mod, and because names change
+      const d = D.of[id];
+      if (d.name && d.name !== name) news(w, `${d.name} is now called ${name}`, { who: 'administration', dept: id });
+      d.name = name;
+    }
+  for (const [id, e] of Object.entries(departments(w))) look(id, () => e.decide(w, handed(w, id)));
 }
 
 // ---- The player's side
@@ -262,7 +454,11 @@ acts({
     };
   }),
   size: act2((w, { dept, want }) => {
-    const d = office(w).of[dept];
+    const D = office(w),
+      d = D.of[dept];
+    // One whose mod isn't here can only be given up
+    if (D.away?.[dept] && want === 0)
+      return { ok: true, why: 'Its people are given notice', do: () => void delete D.away[dept] };
     if (!d) return no('There is no such department');
     if (want != null && !(want >= 0 && want <= 500)) return no('Say how many');
     return {
@@ -270,7 +466,7 @@ acts({
       why: want == null ? 'The Chief of Staff will see to it' : 'It stays at that until you say otherwise',
       do() {
         if (want == null) return void delete d.fixed;
-        if (departments()[dept]?.gangs) setGangs(w, want);
+        if (departments(w)[dept]?.gangs) setGangs(w, want);
         else d.want = Math.round(want);
         d.fixed = true;
       },
@@ -287,9 +483,11 @@ acts({
   })),
 });
 const DESK = ['sign', 'refuse', 'leaveTo', 'brief', 'size', 'handBack'];
+// Nobody signs for the player, or leaves anything to anybody in their place, as a step of a project neither
+export const forPlayer = (name, args) => DESK.includes(name) || !!args?.steps?.some?.(s => DESK.includes(s?.act));
 // What the player has decided by themselves. A proposal that says the same is answered by it
 after((w, c, r) => {
-  if (c.by || c.inside || r?.ok === false || DESK.includes(c.act) || !deptOf(c.act)) return;
+  if (c.by || c.inside || r?.ok === false || DESK.includes(c.act) || !deptOf(w, c.act)) return;
   const key = keyOf(c.act, c.args),
     D = office(w);
   D.ours[key] = w.t;

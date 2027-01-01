@@ -22,11 +22,9 @@ import { costOf } from '../index.mjs';
 import { clamp, sum } from '../money.mjs';
 import { foresee, jobOf, usually, wears } from '../renewal.mjs';
 import { wouldRaise } from './finance.mjs';
-import { plain } from './heads.mjs';
-import { department } from './index.mjs';
 import { books } from './judge.mjs';
 import { laying } from './works-acts.mjs';
-import { harm, terms, townHarm } from './works-terms.mjs';
+import { harm, TERMS, terms, townHarm } from './works-terms.mjs';
 
 const US = 'administration',
   MONTHS = [
@@ -581,13 +579,14 @@ const busyWith = (w, V) => {
   return `${s.kind === 'mend' ? 'Mending' : Cap(jobOf(w, s))}${n > 0 ? `, and ${few(n)} more` : ''}`;
 };
 
-department('works', {
+/** @type {import('../../contracts').Departments.Entry} */
+export default {
   name: 'Works',
   gangs: true,
   clerks: 1.6, // overhead: see staff-clerks.mjs
+  terms: TERMS,
   set: 'ask',
   sets: { station: 'run', mend: 'run' },
-  first: w => plain(w, 'works'),
   decide(w, me) {
     const V = look(w, me);
     purse(w, me, V);
@@ -599,4 +598,4 @@ department('works', {
     turns(w, me, V);
     me.dept.doing = busyWith(w, V);
   },
-});
+};

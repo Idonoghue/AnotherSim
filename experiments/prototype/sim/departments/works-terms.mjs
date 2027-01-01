@@ -15,23 +15,27 @@ import { bell, clamp } from '../money.mjs';
 import { FREIGHT, ROAD, STREET, rough } from '../index.mjs';
 import { departments, handed } from './index.mjs';
 
-const CRAFT = 0.8, // what the whole way from .5 to 1 is worth is half of this
-  OUT = 1, // the part left out of a reckoning, for each part that the head is short of .5
-  // what a bad road costs besides the carting that is paid for: horses, carts, and everybody else who uses it
-  HARM = 1.5,
+// `terms` of the department, which a mod may have otherwise
+export const TERMS = {
+  craft: 0.8, // what the whole way from .5 to 1 is worth is half of this
+  out: 1, // the part left out of a reckoning, for each part that the head is short of .5
+};
+// What a bad road costs besides the carting that is paid for: horses, carts, and everybody else who uses it
+const HARM = 1.5,
   WALK = 0.012, // pounds a month to each who lives at the smaller end, between mud and a sound road
   TOWN = 0.018; // and what a hard road is worth to each of them against gravel: custom, neighbours, and works that come
 const NOBODY = { able: 0.5, by: null, id: null, craft: 1, out: 0 };
 export function terms(w) {
   if (!w.departments?.of.works || !departments().works) return NOBODY;
   const me = handed(w, 'works'),
+    { craft, out } = me.terms,
     off = me.able - 0.5;
   return {
     able: me.able,
     by: me.head?.name ?? null,
     id: me.head?.id ?? 'clerk',
-    craft: 1 + CRAFT * off,
-    out: Math.max(0, -off * OUT),
+    craft: 1 + craft * off,
+    out: clamp(-off * out, 0, 0.9),
   };
 }
 export const harm = (r, mode, wear) => {

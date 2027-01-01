@@ -191,7 +191,7 @@ export async function check(dirs, { base, quick, folder, from, years = 10 }) {
   const { play, figures, broken, reckoned, FATES } = await import('./economy.mjs');
   const counts = ECONOMY.flatMap(k => mine[k].map(e => [k, e]));
   const touches = Object.keys(G.changed).some(k => /^(goods|trades|land)\/|^kits\/.*\.(size|cost|homes)/.test(k));
-  const rules = mine.events.length + mine.steps.length + mine.owners.length;
+  const rules = mine.events.length + mine.steps.length + mine.owners.length + mine.departments.length;
   const economic = counts.length + rules > 0 || touches;
   // The year in which most of it is there, unless it has a beginning of its own, which is played further down
   const there = y => counts.reduce((s, [k, e]) => s + (inHistory(G[k][e]) ? weight(G[k][e].years, y).w : 0), 0);
@@ -215,7 +215,12 @@ export async function check(dirs, { base, quick, folder, from, years = 10 }) {
     counts.some(([k, e]) => !absent(G[k][e])) ||
     touches ||
     mine.steps.length > 0 ||
+    mine.departments.length > 0 ||
     mine.owners.some(o => G.owners[o].works);
+  // Departments are played only with a mod that brings one or stands for one, and then everything is left to it. In the
+  // games beside them the same is left to ours
+  const left = [...new Set(mine.departments.map(k => G.departments[k].instead ?? k))];
+  if (left.length) await import('../../sim/departments/all.mjs');
   const with_ = [];
   const without = [];
   if (!economic) {
@@ -237,8 +242,8 @@ export async function check(dirs, { base, quick, folder, from, years = 10 }) {
         `Begun in March ${year}${from ? '' : ', when most of it is there'}. Its own prices are those of that year. All others, the wages and the people are still those of 1904`,
       );
     for (const dice of [1, 2, 3]) {
-      if (compared) without.push(play(plainG, [], { dice, months }));
-      with_.push(play(mod, ids, { dice, year, months }));
+      if (compared) without.push(play(plainG, [], { dice, months, left }));
+      with_.push(play(mod, ids, { dice, year, months, left }));
     }
   }
   for (const q of new Set(with_.flatMap(q => q.wrong))) no(q);
@@ -370,14 +375,43 @@ export async function check(dirs, { base, quick, folder, from, years = 10 }) {
   for (const u of mine.land)
     if (!G.land[u].field) see(`${u} names no field, so nothing grew. Farmers choose among uses of land from step 4 on`);
 
+  // ---- What its departments did when everything was left to them
+  if (left.length) {
+    head('Departments');
+    plain('Everything is left to them here. In a real game they begin by asking, or as their entry says.');
+    for (const id of left) {
+      const D = with_.map(q => (q.w.departments?.done ?? []).filter(d => d.dept === id)),
+        all = D.flat(),
+        acts = [...new Set(all.map(d => d.act))];
+      if (!all.length) {
+        see(
+          `${id} has done nothing in three games. Is there ever a reason, and is the act it puts one that can be done?`,
+        );
+        continue;
+      }
+      ok(
+        `${id} did this in three games: ${acts.map(a => `${a} ${D.map(L => L.filter(d => d.act === a).length).join(', ')}`).join('; ')} times`,
+      );
+      // The last five years are kept (KEEP in sim/departments/index.mjs)
+      for (const a of acts) {
+        const d = all.find(d => d.act === a);
+        plain(`${a} ${JSON.stringify(d.args)}, ${d.cost ? `£${Math.round(d.cost)}` : 'for nothing'}: ${d.why}`);
+      }
+      const doing = with_.map(q => q.w.departments.of[id]?.doing).find(Boolean);
+      if (doing) plain(`What its sheet says it is at: ${doing}`);
+    }
+  }
+
   // ---- How long it takes. Times are those of a quick machine with nothing else to do: pace.mjs
-  if (mine.steps.length + mine.events.length) {
+  if (mine.steps.length + mine.events.length + mine.departments.length) {
     const spent = mean(with_.map(q => q.spent));
     if (spent <= MOST)
-      ok(`its own steps and events take ${spent.toFixed(2)} ms a month together. ${MOST} each is the most`);
+      ok(
+        `its own steps, events and departments take ${spent.toFixed(2)} ms a month together. ${MOST} each is the most`,
+      );
     else {
       const calls = {};
-      play(mod, ids, { months: 24, year, calls });
+      play(mod, ids, { months: 24, year, calls, left });
       const all = Object.values(calls).reduce((s, c) => s + c.ms, 0);
       for (const [id, c] of Object.entries(calls)) {
         const ms = (spent * c.ms) / all;

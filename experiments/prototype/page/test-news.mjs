@@ -76,9 +76,15 @@ export const test = {
 
     // ---- At Fast it only lands
     await pace(3);
-    await turn();
-    await turn();
-    await calm();
+    for (let i = 0; i < 2; i++) {
+      await turn();
+      await calm();
+      // A telegram may come in any month, and does stop the clock. It isn't what is asked here
+      for (let n = 0; n < 9 && (await state()) === 'wire'; n++) {
+        await N(() => document.querySelector('#telegram [data-news=heard]').click());
+        await calm();
+      }
+    }
     ok('at Fast nothing opens and nothing stops', (await speed()) === 3 && !(await state()));
     await pace(0);
     ok('the newest lies on top, and is new', /New/.test(await text('#news')), await text('#news'));

@@ -49,13 +49,13 @@ export function judged(w, who) {
   const me = handed(w, 'staff');
   return { by: me.head?.name ?? null, ...grade(me.able) };
 }
-export const abilities = (w, who) => Object.keys(departments()).map(dept => ({ dept, ...grade(seen(w, who, dept)) }));
+export const abilities = (w, who) => Object.keys(departments(w)).map(dept => ({ dept, ...grade(seen(w, who, dept)) }));
 
 // What the able and the poor have in each chair. Of somebody who is only judged it is what the Chief expects
 const CHAIR = {
-  // finance-terms.mjs, HEAD: 2 per cent from the worst to the best. finance-sight.mjs, foresee
-  finance(x) {
-    const more = 2 * (0.5 - x),
+  // finance-terms.mjs, interest: 2 per cent from the worst to the best. finance-sight.mjs, foresee
+  finance(x, { interest }) {
+    const more = interest * (0.5 - x),
       q = quarters(Math.abs(more));
     return [
       !q
@@ -66,11 +66,11 @@ const CHAIR = {
       { good: null, text: `Foresees ${3 * Math.round(clamp(8 + 32 * x, 12, 36) / 3)} months.` },
     ];
   },
-  // works-terms.mjs, CRAFT and OUT. How a road wears by it: wears() in renewal.mjs
-  works(x) {
-    const craft = 1 + 0.8 * (x - 0.5),
+  // works-terms.mjs, craft and out. How a road wears by it: wears() in renewal.mjs
+  works(x, terms) {
+    const craft = 1 + terms.craft * (x - 0.5),
       slower = 1 - 1 / craft,
-      out = Math.max(0, 0.5 - x);
+      out = clamp(terms.out * (0.5 - x), 0, 0.9);
     return [
       Math.abs(slower) < 0.03
         ? { good: null, text: 'Work lasts as long as usual.' }
@@ -104,7 +104,7 @@ const CHAIR = {
     ];
   },
 };
-export const does = (w, who, dept) => CHAIR[dept]?.(seen(w, who, dept)) ?? [];
+export const does = (w, who, dept) => CHAIR[dept]?.(seen(w, who, dept), departments(w)[dept]?.terms) ?? [];
 
 // ---- Traits
 // Months of all we pay that they want left in hand: judge.mjs (sound), and in each department the same
@@ -241,7 +241,7 @@ const LEANS = {
 export function traits(w, who, dept) {
   const out = [],
     old = who.born == null ? 0 : age(w, who),
-    name = departments()[dept]?.name ?? dept,
+    name = departments(w)[dept]?.name ?? dept,
     L = Object.entries({ ...who.leans, kin: who.kin ?? 0 })
       .filter(([k, x]) => LEANS[k] && Math.abs(x) >= FROM)
       .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
@@ -252,7 +252,15 @@ export function traits(w, who, dept) {
       id,
       name: Math.abs(x) >= VERY && ['daring', 'care'].includes(id) ? `Very ${word.toLowerCase()}` : word,
       does: q[dept]?.(x, who.leans) ?? [
-        { good: null, text: id === 'kin' ? 'Only matters as Chief of Staff.' : `No effect in ${name}.` },
+        {
+          good: null,
+          text:
+            id === 'kin'
+              ? 'Only matters as Chief of Staff.'
+              : dept.includes(':') // its mod is told of it, and may go by it or not
+                ? `What that does in ${name} is for its mod to say.`
+                : `No effect in ${name}.`,
+        },
       ],
     });
   }

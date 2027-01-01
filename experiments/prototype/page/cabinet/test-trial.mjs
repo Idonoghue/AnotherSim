@@ -59,7 +59,7 @@ const MONTHS = {
     11: () => ['repay', { amount: 600 }, 'There is more in hand than we have a use for before the spring.', 'repay:11'],
     16: () => ['dues', { due: 0.55 }, 'The market is full every week, and nobody has gone away for want of a pitch.'],
   },
-  staff: { 7: () => ['size', { dept: 'works', want: 4 }, 'Two jobs wait for a gang, and the roads cannot spare one.'] },
+  staff: { 7: () => ['posts', { want: { works: 4 } }, 'Two jobs wait for a gang, and the roads cannot spare one.'] },
 };
 const DOING = {
   staff: 'Looking for a gang for Works',
@@ -199,11 +199,9 @@ export const intend = w =>
 
 const MORE = ['Harbour Board', 'Schools', 'Health', 'Forests', 'Railways', 'Police'];
 export function others(w, n) {
-  const first = departments().works.first;
   for (const name of MORE.slice(0, n)) {
     const id = name.toLowerCase().replace(/ .*/, '');
-    department(id, { name, clerks: 0.6, set: 'ask', sets: {}, first, decide: () => {} });
-    Object.assign((office(w).of[id].head ??= first(w)), { id: 'h:' + id });
+    department(id, { name, clerks: 0.6, set: 'ask', sets: {}, decide: () => {} });
     office(w).of[id].doing = 'The quay at Holm Weir, half built';
   }
 }

@@ -28,8 +28,6 @@
 // The department's other files: planning-look (how the head sees things), -ideas (projects), -project (the act),
 // -firms (from Outside), -land (homes, streets, fields), -aid (works, relief), -post (letters). planning-check tries
 // them.
-import { plain } from './heads.mjs';
-import { department } from './index.mjs';
 import { aid, ours, relief, shut } from './planning-aid.mjs';
 import { fields, homes, streets } from './planning-land.mjs';
 import { callers, come } from './planning-firms.mjs';
@@ -58,12 +56,12 @@ function doing(w, { plans = [] }) {
       : undefined;
 }
 
-department('planning', {
+/** @type {import('../../contracts').Departments.Entry} */
+export default {
   name: 'Economic Planning',
   clerks: 1.5,
   set: 'ask',
   sets: {},
-  first: w => plain(w, 'planning'),
   decide(w, me) {
     if (!w.econ.history.length) return;
     // Signed for, or begun by whoever was here before: it goes on, whoever looks after it now
@@ -86,4 +84,4 @@ department('planning', {
     fields(x);
     me.dept.doing = doing(w, me.notes);
   },
-});
+};

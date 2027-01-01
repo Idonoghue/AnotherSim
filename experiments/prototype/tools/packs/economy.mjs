@@ -6,7 +6,8 @@ import { allMoney, pay } from '../../sim/money.mjs';
 import { post } from '../../trade/offers.mjs';
 import { load as region } from '../../world/make.mjs';
 import * as T from '../../core/time.mjs';
-import { begin, list } from '../../core/door.mjs';
+import { act, begin, list } from '../../core/door.mjs';
+import { departments, office } from '../../sim/departments/index.mjs';
 import { crops, doorOf, trouble } from '../../sim/mods.mjs';
 import { settle } from '../../sim/newcomers.mjs';
 import { pour } from './pour.mjs';
@@ -87,11 +88,13 @@ const counted = (g, calls) =>
 // year: when the game begins, for the mod's own prices and its door. Whatever else there is stays as it was in 1904
 // deeds: { month: [who, deeds, parents] } is done to time as an event would do it. How far the years have got is told
 // by core/time.mjs; what can't be had from Outside is cut off in the real market
+// left: departments to which everything is left, so that they do something in these games. Whoever wants departments in
+// them loads sim/departments/all.mjs first
 // calls: { } to be filled with what each step and event asks of the game, and how long it takes: { id: { ms, of } }
 export function play(
   G,
   mods,
-  { dice = 1, months = 120, year = 1904, fate = 'ordinary', watch, deeds = {}, calls } = {},
+  { dice = 1, months = 120, year = 1904, fate = 'ordinary', watch, deeds = {}, calls, left = [] } = {},
 ) {
   const w = copy(raw);
   w.seed = dice; // the region stays, only chance is another
@@ -111,6 +114,7 @@ export function play(
     for (const id in G.owners) if (mine(id)) settled[id] = settle(w, id);
     S.start(w);
     begin(w);
+    for (const dept of left) if (office(w).of[dept]) act(w, 'leaveTo', { dept, set: 'run' });
     crops(w);
     const g = doorOf(w);
     const seen = {};
@@ -177,6 +181,22 @@ export function play(
             return L;
           },
           event: (e, g) => void told.push({ ...e, t: w.t, text: g.say({ say: e.tells, ...e.facts }), fate }),
+          department(id, decide) {
+            if (!mine(id)) return decide(); // one that stands for ours takes the time of ours as well
+            const was = i % 6 === 1 && tables(w),
+              given = list(w).commands.length,
+              b = performance.now();
+            decide();
+            const ms = performance.now() - b;
+            mineOnly += ms;
+            if (calls) (calls[id] ??= { ms: 0, of: {} }).ms += ms;
+            const is = was && list(w).commands.length === given && tables(w);
+            for (const k in is)
+              if (was[k] !== is[k] && k !== 'departments')
+                wrong.add(
+                  `the department ${id} writes to ${k}. It changes the world by me.put() alone, and keeps in me.notes what it has to remember`,
+                );
+          },
         },
       });
       took.push(performance.now() - a);
