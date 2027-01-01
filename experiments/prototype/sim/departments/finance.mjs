@@ -218,6 +218,8 @@ function rates(w, me, S, urgent) {
     step = clamp(want / got, -0.15, urgent ? 0.3 : 0.11),
     to = Math.round(120 * clamp(now * (1 + step), Math.min(now, first * 0.6), Math.max(now, most))) / 120;
   if (Math.abs(to - now) < 0.014 || (urgent && to < now)) return false;
+  // What is in hand would do for three years as well. Thrift doesn't reckon like that, nor does anybody who has plans
+  if (to > now && !urgent && bold > -0.5 && pub < 0.3 && S.free > 36 * got * (to / now - 1)) return false;
   // Up one year and down the next: for that there has to be a reason
   if (
     !urgent &&
@@ -260,7 +262,7 @@ function dues(w, me, S) {
     at = M && Object.values(M.at)[0];
   if (!at?.pitches || w.t - (me.notes.dues ?? -99) < 24) return false;
   const { daring: bold, care } = me.leans,
-    needy = S.over < -10,
+    needy = S.over < -10 && S.free < 2000,
     cap = 0.75 + Math.max(0, -care) + 0.4 * Math.max(0, -bold) + (needy ? 0.25 : 0),
     way = care > 0.3 && !needy ? -1 : needy || care < -0.2 || bold < -0.5 ? 1 : 0,
     to = Math.max(0.25, Math.round((M.due + 0.1 * way) * 20) / 20); // two shillings at a time
@@ -371,10 +373,8 @@ function early(w, me, S) {
             : `${pounds(less)} a month less in interest`,
       },
     );
-  if (r.ok) {
-    N.early = w.t;
-    N.idle = patience - 12;
-  }
+  if (r.done) N.early = w.t;
+  if (r.ok) N.idle = patience - 12;
   return r.ok;
 }
 
@@ -382,7 +382,7 @@ const doing = (w, me, S) => {
   const b = S.F.dates.find(d => d.what === 'bonds');
   return b
     ? `Putting by for the bonds due in ${say.when(w, b.t)}`
-    : S.over < -5
+    : S.over < -5 && S.free < 500
       ? 'Looking for a way to make both ends meet'
       : w.econ.loans.some(l => l.to === US)
         ? 'Paying off what we owe'
