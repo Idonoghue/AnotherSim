@@ -1,0 +1,18 @@
+{
+  "voices": {
+    "mawson": {
+      "by": "T. Mawson",
+      "open": "Gentlemen,",
+      "close": "Yours truly,",
+      "first": {
+        "road": "Is {old} {ends} to be made up this year?",
+        "short": "I want to borrow {amount} for the pottery. The terms are on the other sheet.",
+        "fall": "I enclose terms for keeping my people on at the pottery."
+      },
+      "road": ["I will put {amount} to {old} {ends} if it is made up."],
+      "short": ["I have {cash} left and should be glad of {amount} to buy coal and clay with."],
+      "fall": ["Earthenware is down to {price} a ton. I have {hands} hands at the pottery and want to keep them."],
+      "end": ["Please let me know by {reply}."]
+    }
+  }
+}

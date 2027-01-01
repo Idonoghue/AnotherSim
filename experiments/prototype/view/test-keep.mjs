@@ -1,6 +1,7 @@
 // Is what view/keep.mjs keeps always a picture of the right spot? Plays it in Node, without a graphics card, on a small
 // picture of its own: every pixel holds the spot of land it was drawn for and when.
-//   node view/test-keep.mjs [runs=60] [tune=areas:1,band:9]
+//   node view/test-keep.mjs [runs=60] [of=1/4] [tune=areas:1,band:9]     of: every
+// fourth run, from the first on, for four side by side
 // Wrong: a pixel of the window that was never drawn, holds another spot, or wasn't drawn again after something changed
 // there; an area outside the targets; more areas in a frame than are allowed without need; a spot older than 40 frames,
 // or 90 where band and strips take turns (this camera turns round once a second).
@@ -16,6 +17,7 @@ const RUNS = +(process.argv.find(a => a.startsWith('runs='))?.slice(5) || 60),
   T = { margin: 48, least: 12, ...tuned(process.argv.find(a => a.startsWith('tune='))?.slice(5)) },
   W = VW + 96,
   H = VH + 96;
+const [NTH, OF] = (process.argv.find(a => a.startsWith('of='))?.slice(3) || '1/1').split('/').map(Number);
 let bad = 0;
 const pitch = 0.8,
   cam0 = {
@@ -24,7 +26,7 @@ const pitch = 0.8,
     fwd: [0, Math.sin(pitch), -Math.cos(pitch)],
     ppm: 4,
   };
-for (let run = 1; run <= RUNS; run++) {
+for (let run = NTH; run <= RUNS; run += OF) {
   let r = (run * 7919) % 2147483647;
   const rnd = (a = 0, b = 1) => {
       r = (r * 48271) % 2147483647;
@@ -158,7 +160,7 @@ for (let run = 1; run <= RUNS; run++) {
   if (faults.length) {
     bad++;
     console.log(`WRONG run ${run}: ${faults.join('; ')}`);
-  } else if (run <= 3)
+  } else if (run <= 4)
     console.log(
       `ok    run ${run}: ${partial} frames in part, ${((shares / partial) * 100).toFixed(0)}% of the window each, ${(sum / partial).toFixed(2)} areas, at most ${most}, nothing older than ${oldest} frames`,
     );

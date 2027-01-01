@@ -1,0 +1,6 @@
+{
+  "id": "carts",
+  "name": "Streets for carts",
+  "version": "1.0.0",
+  "needs": { "base": "1" }
+}

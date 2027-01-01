@@ -1,0 +1,102 @@
+cottage b82 new 2825 triangles 8524b03ac4b3 3010e9602176 
+cottage b82 going up 0.02 e8123681dbf1
+cottage b82 coming down 0.02 3535156e8397
+cottage b82 going up 0.15 40483c64a4fa
+cottage b82 coming down 0.15 971465d70d8a
+cottage b82 going up 0.4 1d1991b33855
+cottage b82 coming down 0.4 2b7d756dfc83
+cottage b82 going up 0.7 94a11cec6b91
+cottage b82 coming down 0.7 3ba8182f50bc
+cottage b82 going up 0.95 a4cc22e3837b
+cottage b82 coming down 0.95 bbd55cc1a511
+cottage b82 five years on 2021 triangles afff13130b63 3010e9602176 
+cottage b82 old 3372 triangles c1381bf1fe6b 3010e9602176 
+cottage b82 as it is 3372 triangles 5f644aca1319 3010e9602176 
+cottage b82 empty 3337 triangles a0460c8615e5 3010e9602176 
+cottage b82 neglected 5808 triangles ab11f8498c35 3010e9602176 
+cottage b82 in bad repair 8040 triangles a063304bbb77 3010e9602176 
+cottage b82 falling down 11168 triangles 5874d587fa78 3010e9602176 
+cottage b82 light 2944 triangles 2bbbc65526f0 3010e9602176 
+cottage b852 new 3043 triangles 81a51f2e628c dd4dffe4aa3f 
+cottage b852 old 2224 triangles 74ecc21cb06a dd4dffe4aa3f 
+cottage b852 as it is 2224 triangles 92e083839b13 dd4dffe4aa3f 
+cottage b852 in bad repair 9761 triangles 682cee694695 dd4dffe4aa3f 
+cottage b852 falling down 13003 triangles dca3e88f57d5 dd4dffe4aa3f 
+cottage b852 light 1278 triangles 473145c0b12d dd4dffe4aa3f 
+cottage b1653 new 2965 triangles 7e26584492f7 aed72093eb1b 
+cottage b1653 old 2251 triangles bc964b16cb58 aed72093eb1b 
+cottage b1653 as it is 2251 triangles 12135ad58026 aed72093eb1b 
+cottage b1653 in bad repair 9245 triangles 8d23483a035f aed72093eb1b 
+cottage b1653 falling down 12571 triangles d53045897c29 aed72093eb1b 
+cottage b1653 light 1479 triangles a7d6df757147 aed72093eb1b 
+cottage another new 2797 triangles 37807fdd3450 a78148c8e360 
+cottage another old 1080 triangles 16afd04d9993 a6dbc6431214 
+cottage another as it is 1080 triangles dd8f5c82158a a6dbc6431214 
+cottage another in bad repair 6685 triangles 85dffe7e5c11 a6dbc6431214 
+cottage another falling down 10446 triangles 5ab19e9eb9c1 a6dbc6431214 
+cottage another light 490 triangles 2f4b73f19404 a6dbc6431214 
+mill b599 new 15389 triangles 310f40e8bbcf 93a9dcac361f 
+mill b599 going up 0.02 0f81db3615a0
+mill b599 coming down 0.02 272dbe4805fe
+mill b599 going up 0.15 b5c9a89e836e
+mill b599 coming down 0.15 a20576e29f00
+mill b599 going up 0.4 c4ab8bfc95be
+mill b599 coming down 0.4 9075fc88c5fd
+mill b599 going up 0.7 971faa3c166f
+mill b599 coming down 0.7 40339f05f71e
+mill b599 going up 0.95 008736859b83
+mill b599 coming down 0.95 b7effff884d7
+mill b599 five years on 16241 triangles 72a066ade474 93a9dcac361f 
+mill b599 old 13689 triangles d263ac684b49 34827f63b3fc 
+mill b599 as it is 14922 triangles 4a02f14d3258 5e2e09894546 
+mill b599 empty 13902 triangles ee7e26f94759 5e2e09894546 
+mill b599 neglected 15513 triangles d902971dfee6 5e2e09894546 
+mill b599 in bad repair 61754 triangles 5deb0ae275df 5e2e09894546 
+mill b599 falling down 68338 triangles ee6ea23545ab 5e2e09894546 
+mill b599 light 9965 triangles 1993d7210325 5e2e09894546 
+mill b599 idle 13741 triangles 55a2298c8d9b 5e2e09894546 
+mill b599 half at work 14864 triangles f657a4e66d91 5e2e09894546 
+mill another new 11281 triangles 02aaa806022a 0f844bcdce57 
+mill another old 14156 triangles 182310f7cbff a85f9310d604 
+mill another as it is 15981 triangles 2266fb94eb87 95758958edaf 
+mill another in bad repair 63237 triangles a33aa6816c6e 95758958edaf 
+mill another falling down 68648 triangles 5e8850ec8a3a 95758958edaf 
+mill another light 11217 triangles 9e6fd061e871 95758958edaf 
+mill another idle 14670 triangles b4b637c2eb76 95758958edaf 
+villa b72 new 4244 triangles a09a2e9c0492 ebef0483cffd 
+villa b72 going up 0.02 92374f601a02
+villa b72 coming down 0.02 2bc728fdb698
+villa b72 going up 0.15 41c4e77d00ee
+villa b72 coming down 0.15 c45f4a572b0f
+villa b72 going up 0.4 6c85d2c409b3
+villa b72 coming down 0.4 0ebd053e44b7
+villa b72 going up 0.7 243f8e653ef0
+villa b72 coming down 0.7 29c4db4a30f3
+villa b72 going up 0.95 7741acd77338
+villa b72 coming down 0.95 2909adaa3d26
+villa b72 five years on 3093 triangles 714a0a2ff12e ebef0483cffd 
+villa b72 old 3519 triangles d7ded9e63f46 689584d54f19 
+villa b72 as it is 3136 triangles 202d84f13272 689584d54f19 
+villa b72 empty 3140 triangles aa0b3a0303df 689584d54f19 
+villa b72 neglected 6652 triangles 16750b65c801 689584d54f19 
+villa b72 in bad repair 13138 triangles 98794e467f67 689584d54f19 
+villa b72 falling down 17783 triangles df48a5d5cb76 689584d54f19 
+villa b72 light 2188 triangles edad0f66d42e 689584d54f19 
+villa b528 new 4215 triangles 4cc523260941 0ec2b5bbf496 
+villa b528 old 4746 triangles 91173bd7b852 75feac618a8d 
+villa b528 as it is 4496 triangles 87e25f75995b 75feac618a8d 
+villa b528 in bad repair 17963 triangles ace12fae4dc4 75feac618a8d 
+villa b528 falling down 20809 triangles 16dcff3d1f08 75feac618a8d 
+villa b528 light 3444 triangles 18f459b9429e 75feac618a8d 
+villa b711 new 4351 triangles d48bd118cf11 6a5b8f70cdb4 
+villa b711 old 7255 triangles b233cff89b9d dc23506a418b 
+villa b711 as it is 7009 triangles 75a05ac24949 dc23506a418b 
+villa b711 in bad repair 20793 triangles 8649c7aff8ea dc23506a418b 
+villa b711 falling down 22737 triangles 810a9e00bde9 dc23506a418b 
+villa b711 light 6075 triangles c48836df1654 dc23506a418b 
+villa another new 4602 triangles af209d15f5f2 c81f9445c46e 
+villa another old 6781 triangles 3f71a339caa7 55676cb371f5 
+villa another as it is 6602 triangles a2e1614cf456 b5ff49842d1f 
+villa another in bad repair 20898 triangles ac9c5f840eee b5ff49842d1f 
+villa another falling down 26477 triangles 2fc983cfe2f9 b5ff49842d1f 
+villa another light 5254 triangles 35666e5839c2 b5ff49842d1f 

@@ -15,7 +15,14 @@ const CHROME = () => {
   if (!f) throw Error('Set CHROME to your browser');
   return f;
 };
-export const nap = ms => new Promise(r => setTimeout(r, ms));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// A fixed wait. spent.nap adds them up, for the table of tools/test.mjs: better to wait for a thing (until, T.calm)
+export const spent = { nap: 0 };
+export const nap = async ms => {
+  const t = Date.now();
+  await sleep(ms);
+  spent.nap += Date.now() - t;
+};
 
 export async function drive(
   url,
@@ -61,6 +68,8 @@ export async function drive(
       } catch {}
     process.exit(1);
   }, 40000);
+  // Whoever starts it and falls over must not leave it behind
+  process.on('exit', () => p.kill('SIGKILL'));
   const ws = await new Promise((yes, no) => {
       let t = '';
       p.stderr.on('data', d => {
@@ -122,11 +131,11 @@ export async function drive(
     over = true;
     clearTimeout(kill);
     try {
-      await Promise.race([ask('Browser.close', {}, null), nap(1500)]);
+      await Promise.race([ask('Browser.close', {}, null), sleep(1500)]);
     } catch {}
     p.kill();
     S.close();
-    await nap(300);
+    await sleep(300);
     if (!profile)
       try {
         fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
@@ -143,8 +152,30 @@ export async function drive(
     return r.result.value;
   };
   const mouse = (type, x, y, o = {}) => ask('Input.dispatchMouseEvent', { type, x, y, button: 'none', ...o });
-  await ask('Page.navigate', { url });
+  if (url !== 'about:blank') await ask('Page.navigate', { url });
+  let context = null;
+  // A page as in a browser nobody has used yet: no games kept, no sheets drawn. The one before is thrown away with
+  // all it stored. first: what runs in it before anything else does
+  const fresh = async ({ w, h, dpr = 1, first } = {}) => {
+    const old = context;
+    context = (await ask('Target.createBrowserContext', {}, null)).browserContextId;
+    const { targetId } = await ask(
+        'Target.createTarget',
+        { url: 'about:blank', browserContextId: context, width: w, height: h },
+        null,
+      ),
+      a = await ask('Target.attachToTarget', { targetId, flatten: true }, null);
+    session = a.sessionId;
+    log.length = 0;
+    heard.clear();
+    for (const k of ['Runtime', 'Log', 'Page']) await ask(k + '.enable');
+    await ask('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: dpr, mobile: false });
+    await ask('Emulation.setFocusEmulationEnabled', { enabled: true });
+    if (first) await ask('Page.addScriptToEvaluateOnNewDocument', { source: first });
+    if (old) await ask('Target.disposeBrowserContext', { browserContextId: old }, null);
+  };
   return {
+    fresh,
     ask,
     run,
     log,
@@ -154,11 +185,13 @@ export async function drive(
     on: (method, f) => heard.set(method, f), // on: be told of something Chrome says, such as a frame of a film
     until: async (f, ms = 60000, ...args) => {
       const t = Date.now();
+      let first = true; // looks often at the beginning: most things come at once
       for (;;) {
         const v = await run(f, ...args);
         if (v) return v;
         if (Date.now() - t > ms) throw Error('waited too long for ' + String(f).slice(0, 100));
-        await nap(150);
+        await sleep(first ? 30 : 150);
+        first = Date.now() - t < 1500;
       }
     },
     shot: async name => {

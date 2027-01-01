@@ -1,0 +1,31 @@
+{
+  "id": "saddler",
+  "name": "The saddler and the motors",
+  "version": "1.0.0",
+  "needs": { "base": "1" },
+  "goods": {
+    "harness": { "price": 270, "travels": "local", "bought": 0.0014 },
+    "motors": {
+      "price": { "1904": 450, "1914": 330, "1930": 190 },
+      "travels": "light",
+      "bought": { "1904": 0, "1905": 0.00005, "1914": 0.0008, "1930": 0.003 }
+    }
+  },
+  "trades": {
+    "saddlery": {
+      "years": { "fading": 1905, "until": 1925 },
+      "makes": "harness",
+      "uses": { "leather": 0.9 },
+      "work": 22,
+      "hands": 5,
+      "kit": "saddlery"
+    }
+  },
+  "kits": { "saddlery": { "like": "shop", "for": "works" } },
+  "signs": {
+    "saddler": { "for": ["saddlery"], "lines": ["BIRKETT", "SADDLER"], "owner": "birkett" }
+  },
+  "owners": {
+    "birkett": { "name": "Birkett", "age": 55, "works": { "trade": "saddlery", "size": 0.25 } }
+  }
+}

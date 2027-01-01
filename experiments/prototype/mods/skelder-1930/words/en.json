@@ -1,0 +1,6 @@
+{
+  "say": {
+    "harvest.poor": [{ "say": "Poor harvest: {harvest:hundred} of normal", "years": { "from": 1920, "usual": 1940 } }],
+    "harvest.good": [{ "say": "Good harvest: {harvest:hundred} of normal", "years": { "from": 1920, "usual": 1940 } }]
+  }
+}

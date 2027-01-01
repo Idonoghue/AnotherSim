@@ -2,7 +2,7 @@
 
 **Where things stand and what is still wrong: `HANDOVER.md`.** One question: **is the everyday economy fun when nobody is there making things up?** 1904, one market town, five smaller places, a mill, a pit, farms. It runs live, you can look at it, and you can act on it. No language model in the game, no designed opening, and it must never seem to balance itself.
 
-**To play it:** `node experiments/prototype/page/serve.mjs`, then open the address it prints. Nothing to install. With `--stay` the server outlives the terminal or the agent that started it, on Windows and Mac; `--stop` ends it. The first run makes the region and draws up each place, about a minute and a half in all; Marrable comes first and can be played while the rest are made. `--keep` uses the drawings there are even if the code has changed since, which is what you want while kits are being edited. Tests that drive it in Chrome: `node experiments/prototype/gpu.mjs node experiments/prototype/page/test-play.mjs` (also `test-act`, `test-panels`, `test-letters`, `test-build`, `test-start`, `test-layers`, `test-figures`, `test-hard`, `test-slow`); they leave pictures in `out/`. The screens are things on a desk (`page/paper/`). `?go=marrable` after the address leaves out the start page and begins in that place, for tests (`?at=` does the same). `?paper=0` gives the old plain page, for tests; it also comes by itself, and says so, if a browser can't lay the desk out.
+**To play it:** `node experiments/prototype/page/serve.mjs`, then open the address it prints. Nothing to install. With `--stay` the server outlives the terminal or the agent that started it, on Windows and Mac; `--stop` ends it. The first run makes the region and draws up each place, about a minute and a half in all; Marrable comes first and can be played while the rest are made. `--keep` uses the drawings there are even if the code has changed since, which is what you want while kits are being edited. Tests: `node experiments/prototype/tools/test.mjs changed`, see "For agents" below; with `PICTURES=1` they leave pictures in `out/`. The screens are things on a desk (`page/paper/`). `?go=marrable` after the address leaves out the start page and begins in that place, for tests (`?at=` does the same). `?paper=0` gives the old plain page, for tests; it also comes by itself, and says so, if a browser can't lay the desk out.
 
 ## Who holds the truth
 
@@ -101,7 +101,7 @@ const offers = mountOffers(el2, { world, onJump, onChange, onGood: good => web.o
   - The page brings the names of the files, from `/layers`: a sorted JSON list of what lies in the folder, without `index.mjs`. Anything but a 200 with a list means the four built in.
   - Asked of `view/`: `stage.after = ({ stage, W, H }) => {}`, called when the picture is on the canvas. Until then `draw/on-land.mjs` wraps `stage.present()`.
   - `cam.spin`: the sheet lies as the town was last seen when near, and north up when far (`lie()` in `page/camera.mjs`). Use `cam.toScreen`, `toFlat`, `sheet(d)` and `sight()`, never `cam.flat` alone.
-  - `node gpu.mjs node page/test-layers.mjs [quick]`.
+  - `node tools/test.mjs layers`, and what one costs: `layers-cost`.
 - **A town's sheet** (`page/figures/`): `read.mjs` works out what each tab says from the record (figures, chart, bars, what can be done) and runs in Node; `index.mjs` writes it for `inspect.mjs` and lights a figure on the ground through `game.layers`; the small chart is `lines()` in `page/paper/playfair.mjs`. A figure with `show: [layer, filter]` must say as many as that lights: `page/test-figures.mjs` checks it. What `econ.history[].places[id]` holds for it alone, written by `forSheet()` in `sim/index.mjs`: `want`, `bare` (homes with nobody in them), `full` (homes with more than six people each), `worn`, `wear` (roads out of the place). Older games have these from the next month on.
 - `page/serve.mjs`: `/state`, `/world`, `/bake/<place>`, `/far` (the light models of `world/far.mjs`), `/want/<place>` (draw this one next), `/saves` and `/saves/<name>` (GET, PUT, DELETE). Anything but GET needs the header `x-anothersim: 1`.
   - Also `/self/<game>-<half year>` (GET, PUT), the games the page saves by itself; `/saves` lists them too, with `self`. `/layers`: the names of the files in `page/layers/`. `/away` and `/away.js`: the page a browser shows when the server is gone. `/stop` (POST). `/state` also gives `pid`, `kept` (which folder of saved games) and `command`, what starts this server again.
@@ -109,7 +109,7 @@ const offers = mountOffers(el2, { world, onJump, onChange, onGood: good => web.o
 - `page/start/`: getting into a game and staying in it. `index.mjs` begins the game, with the start page or without; `regions.mjs` is the list of regions, `facts.mjs` reads what one is like from its world. `link.mjs` looks after the server and says when it is gone: ask it with `link.state(wanted, name)`, which waits until the server is back. It gives the page's `fetch` a plain word for a server that doesn't answer. `keep.mjs` saves the game by itself, to `saves/self/` and to IndexedDB: every three months of play, at least once a minute if something changed, when the page is hidden, and when the server goes or comes back. `rounds.mjs`: the game being played keeps three saves, a half year apart, and the five before it keep their last. `stay.mjs` is the server's log, `--stay` and `--stop`. Test: `test-start`.
   - **One continuous region.** One place is drawn from its bake. All round it the country is drawn from the record: ground, roads, hedges, woods, and light versions of the buildings of the other places. `Country` in `view/town.mjs` makes that in a worker, once, and joins it to the place a second or two after the place shows. Within 800 m of the next place its bake is loaded in slices, takes over, and the old one is dropped.
   - **The country follows the record.** A building raised, changed or cleared in any other place is redrawn from the log. Fields or roads that change are drawn again in the background after 2.5 quiet seconds. Road wear isn't logged, so it is looked at when the month turns and drawn in quarter steps.
-  - **Nothing of the record may be missing from the picture.** A place takes over only when all that was built while it was being fetched is in. After that each building has one job in `site.queue`, and newer news doesn't replace it: the view looks again when it is in. A change waits a second at the most for its light (`LATEST` in `view/index.mjs`); then it is put in with the sun right, and the sky light owed to all such changes is worked out together (`site.unlit`). What is missing altogether goes before what has only changed, with the workers and with the far models too. `guard()` compares record and picture twice a second, puts right what it finds and says so in `stats.problems`; in good order it finds nothing. Tests: `node view/test-absent.mjs` (no browser, no graphics card, ten journeys in five or six minutes) and `node gpu.mjs node view/test-standing.mjs` (the same in Chrome). `view/dry.mjs` runs the real view in Node over a WebGL that does nothing.
+  - **Nothing of the record may be missing from the picture.** A place takes over only when all that was built while it was being fetched is in. After that each building has one job in `site.queue`, and newer news doesn't replace it: the view looks again when it is in. A change waits a second at the most for its light (`LATEST` in `view/index.mjs`); then it is put in with the sun right, and the sky light owed to all such changes is worked out together (`site.unlit`). What is missing altogether goes before what has only changed, with the workers and with the far models too. `guard()` compares record and picture twice a second, puts right what it finds and says so in `stats.problems`; in good order it finds nothing. Tests: `node view/test-absent.mjs` (no browser, no graphics card, and by a clock of its own: a seed gives the same journey on a quiet and on a busy machine) and `standing` (the same in Chrome). `view/dry.mjs` runs the real view in Node over a WebGL that does nothing.
   - **Ground** (`Land` in `view/light.mjs`): one ring of tiles follows the camera, in region metres, shared by all places. `Light` holds sun and sky only. After `town.plough()` call `whole.reground(box)`; the tiles are painted again within a few frames.
   - **Smoke** (`Stage.smoke`): from `item.smoke`, over the finished picture. A fifth value `1` in an entry means steam (white, short). Without it, the lesser outlets of a works that has a stack are drawn as steam. When nothing else moves, only the smoke is drawn again, about 30 times a second. `view.stage.pots` is how many chimneys show.
   - **The picture is kept while the camera pans** (`view/keep.mjs`; switch `KEEP` in `view/index.mjs`, `?keep=0` and `?keep=1` go before it). The camera has no perspective, so a pan only slides the picture. New strips are drawn, a band that walks over the picture, and patches where something changed. After a zoom, a turn, another size or another place, and as soon as the camera rests, whole pictures are drawn as ever.
@@ -340,3 +340,62 @@ The first round is committed on the branch `first-playable`. Five jobs follow. T
 ## Old files somebody may edit
 
 Additions only; what the old pages draw must not change by default. `buildings/land.mjs`, `parcels.mjs`: `world/`'s owner. `buildings/glsl.mjs`, `ground-gl.mjs`, `shade.mjs`: `kits/land.mjs`'s owner. Every other old file: nobody.
+
+## For agents
+
+Everything here is run from the top folder of the repository. Playing needs nothing but Node; only the formatter and the types check fetch something (Prettier and TypeScript, pinned, into `tools/node_modules`).
+
+| Command | What it does | Graphics card |
+|---|---|---|
+| `node experiments/prototype/tools/test.mjs changed` | **Before every commit.** Works out from the imports which tests your changes since `rearch` can touch and runs those: first what needs no card, quickest first, then the rest. `--no-card` leaves the rest out and says so, `--stop` ends at the first fault | only at the end |
+| `node experiments/prototype/tools/test.mjs all` | **Before a branch is handed over**, and nowhere else: everything there is | yes, one test at a time |
+| `node experiments/prototype/tools/test.mjs letters paper` | These, while you work on them. `list` says what there is and what each is about | by the test |
+| `node experiments/prototype/tools/format.mjs` | Puts all code into the common layout. `--check` only says what isn't | no |
+| `node experiments/prototype/tools/parts.mjs` | Refuses imports across the parts that aren't allowed. Under a second. `knots` lists what still is | no |
+| `node experiments/prototype/tools/types.mjs` | Holds the packs and mods against the contracts. Half a second; the first run fetches TypeScript | no |
+| `node experiments/prototype/tools/packs-check.mjs` | Pieces of today's game out of the trial pack: the same numbers, triangles and words? Half a minute | no |
+| `node experiments/prototype/tools/golden.mjs check` | Is it the same game to the last bit? Sums, economy, a player who uses every act, all words, shapes, drawings, shaders. Two to four minutes; `check economy player` does only those | no |
+| `node experiments/prototype/tools/golden.mjs check pictures` | 23 fixed views, four sheets of paper and every style rule, compared with the pictures kept on this machine | yes |
+| `node experiments/prototype/tools/cold-test.mjs <unpacked copy>/experiments/prototype <log folder>` | The full run on a clean copy, with a table of what each test spent on what. `quick` or `browser` after it does half | yes |
+
+**How to wait for the tests.** `test.mjs` runs to its end by itself, prints a line for each test and the reason under each fault, and says with its exit code whether there was one (0 none, 1 a fault, 2 not understood). So start it once, in the background if it is a long one, and go on with something else until you are told it has ended. No loop, no `sleep`, no looking every few minutes, and no second one beside it. It takes the lock of the graphics card itself, only while a test needs it, and shares it with all other checkouts: don't put `gpu.mjs` in front of it. The logs lie in `out/tests/`, and a check that took more than a second says how long.
+
+**"not judged, load 87 %"** is neither passed nor failed. Some checks are about time: whether a plan follows the slider, what a layer costs, whether the picture jumps. They look at what other programs take of the processors meanwhile, and say so when that is too much to tell a slow game from a busy machine. All other checks wait for the thing itself and don't mind a busy machine. If it was your change that could make something slow, run that one again when it is quiet.
+
+**Writing a test.** `tools/test/kit.mjs` says how, and `page/test-panels.mjs` is a short one to copy. Each test begins in a page and a storage of its own and with an empty shelf of saved games, though they share a browser and a server. Never wait for a time: `calm()` waits until the sheets lie and nothing glides, `still()` until the picture shows what the record says, `rest()` until nothing at all is to come, `d.until()` for anything else, `months(3)` turns the page's own clock. What needs no 3D picture says `flat: true`, and then needs no card. What judges a time does it through `t.judge()`. Then give it a line in `tools/test/list.mjs`. `PICTURES=1` makes the pictures nobody compares.
+
+If the game is meant to change, say so in the commit and write the new state down with `golden.mjs record`, only the parts that changed. The records lie in `golden/`, one set for each kind of machine, because the last digit of a power or a logarithm isn't the same everywhere. Mac and Windows open the same world and part after two to four years, first in the prices outside.
+
+**The parts**, told apart by `tools/parts.mjs` while the files still lie where they did:
+
+| Part | Today | May import, besides itself |
+|---|---|---|
+| `shared` | Geometry, chance: `planning/geo`, `buildings/core`, `buildings/parcels`, `world/shape` | nothing |
+| `contracts` | `contracts/`: types and nothing that runs. Its `README.md` says what each is for | nothing |
+| `core` | `record.mjs`; `core/`, a trial that the game doesn't use yet: the loader of packs, words, saves, events, time (what is made anew in which year), and sums that are the same on every machine | shared |
+| `rules` | `sim/`, most of `trade/` | core, shared |
+| `land` | Most of `world/`, `planning/` | core, shared |
+| `models` | `raise.mjs`, most of `buildings/` | core, shared |
+| `picture` | `view/`, `life/`, the drawings (`world/bake`, `scape`, `things`, `far`), shaders in `buildings/` | models, land, core, shared |
+| `ui` | `page/`, the panels in `trade/` | picture, core, shared |
+| `pack` | `kits/`, the goods list, the region, everything people write | models, core, shared |
+| `mod` | `mods/`: eleven mods. How to write one: `mods/AGENTS.md` | its own files, and no other mod's |
+| `trial` | `packs/base-1904/`: pieces of the game in the contracts' form, wrapped round the code of today. Nobody imports it but the tools | everything but hosts and tools |
+| `hosts` | `page/serve`, `page/prepare`, the saves and the server's life in `page/start/` | everything but tools |
+| `tools` | `tools/`, tests, checks, sheets to look at | everything, and nobody imports them |
+
+Imports that break this today stand in `tools/parts-exceptions.mjs`, each with its reason. The list only gets shorter: a new one fails, and so does one that isn't needed any more. A new file gets its part from its folder, or a line in `parts.mjs`.
+
+**Code that reads code.** `page/serve.mjs` cuts `import … from 'node:…'` out of what it sends to the browser. `world/bake.mjs` and `world/stamp.mjs` make their marks from the text of the source, so after a change of layout all drawings are made anew, and the shipped region needs `node world/make.mjs 1 ready`. `view/gl.mjs` changes lines inside the shaders of `buildings/`. `buildings/land.mjs` patches three files of the old planner by their exact text: `planning/world.mjs`, `cover.mjs` and `cast.mjs`. So those three keep their old layout, as do all old experiments the game doesn't import.
+
+**Bringing a branch over from before the formatting.** Don't merge straight across it. PLAIN is the last commit in the old layout (`7aeef95`), FORMATTED the one that only changed the layout (`091986c`):
+
+```
+git merge 7aeef95                                 # conflicts as ever, in the old layout
+node experiments/prototype/tools/format.mjs
+git commit -am "Into the common layout"
+git merge -s ours 091986c                         # the same change on the other side: nothing in it is new
+git merge origin/rearch                           # what has happened since
+```
+
+`git config blame.ignoreRevsFile .git-blame-ignore-revs` keeps the formatting out of `git blame`.

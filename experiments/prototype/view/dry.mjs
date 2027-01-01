@@ -6,6 +6,11 @@
 // beat: milliseconds between frames. slow: up to so many ms more for every answer of a worker. fail: how often, 0 to 1,
 // a worker fails to make a model. cap: megabytes the card may hold. rnd: a number from 0 to 1, so that a seed gives the
 // same luck again.
+// The time in here is not the machine's. It stands still while anybody works, the workers too, and goes on to whatever
+// is due next once all is done: so a busy machine changes nothing, a seed gives the same journey every time, and
+// nobody waits for a clock. A look at the watch costs `look` ms (0.05 plays a quiet machine, 0.2 one that has a quarter
+// of its strength to spare), or work that is done a slice at a time would never see its
+// slice end; an answer of a worker costs WORK, and what `slow` adds.
 import fs from 'node:fs';
 import path from 'node:path';
 import { Worker as Thread, isMainThread, workerData, parentPort } from 'node:worker_threads';
@@ -49,6 +54,54 @@ if (!isMainThread && workerData?.dry) {
   early.splice(0).forEach(tell);
 }
 
+const WORK = 12;
+function clock(LOOK) {
+  const soon = setImmediate,
+    later = setTimeout,
+    due = [];
+  let now = 1000,
+    next = 0,
+    on = true;
+  const C = { waiting: 0, arrived: [], answered: () => {} };
+  globalThis.performance.now = () => (now += LOOK);
+  globalThis.setTimeout = (f, ms = 0, ...a) => {
+    const t = { at: now + Math.max(0, +ms || 0), n: next++, f, a, unref() {} };
+    due.push(t);
+    return t;
+  };
+  globalThis.clearTimeout = t => {
+    const i = due.indexOf(t);
+    if (i >= 0) due.splice(i, 1);
+  };
+  (async () => {
+    while (on) {
+      // whatever is ready by itself, and whoever is at work, first
+      for (;;) {
+        for (let i = 0; i < 4; i++) await new Promise(yes => soon(yes));
+        if (!on || C.waiting < 1) break;
+        await new Promise(yes => (C.wake = yes));
+      }
+      // in an order of their own, whichever thread was quicker today
+      for (const q of C.arrived.splice(0).sort((a, b) => a.who - b.who || a.n - b.n)) C.answered(q);
+      if (!due.length) {
+        await new Promise(yes => later(yes, 1));
+        continue;
+      }
+      let k = 0;
+      for (let i = 1; i < due.length; i++)
+        if (due[i].at < due[k].at || (due[i].at === due[k].at && due[i].n < due[k].n)) k = i;
+      const [t] = due.splice(k, 1);
+      now = Math.max(now, t.at);
+      t.f(...t.a);
+    }
+  })();
+  C.stop = () => {
+    on = false;
+    C.wake?.();
+  };
+  return C;
+}
+
 export async function dry({
   w = 1920,
   h = 1200,
@@ -61,30 +114,56 @@ export async function dry({
   month = 10,
   baked,
   open: more = {},
+  look = 0.05,
 } = {}) {
-  const live = new Set();
+  const live = new Set(),
+    C = clock(look);
+  let hired = 0,
+    heard = 0;
   globalThis.Worker = class {
     // each answer comes in its turn, some of them late
     constructor(url) {
       this.t = new Thread(new URL(import.meta.url), { workerData: { dry: String(url) } });
       this.due = 0;
+      this.asked = new Set();
+      const who = hired++;
       live.add(this.t);
       this.t.on('message', data => {
-        if (fail && data.r?.full === undefined && data.r?.block && rnd() < fail)
-          data = { n: data.n, error: 'failed on purpose' };
-        const n = performance.now();
-        this.due = Math.max(this.due, n) + (slow ? rnd() * slow : 0);
-        setTimeout(() => this.onmessage?.({ data }), this.due - n);
+        C.arrived.push({ who, n: heard++, to: this, data });
+        // The last word on a question: parts of an answer may come before it
+        const q = data.n ?? 'the country';
+        if (data.n === undefined ? data.done || data.error : data.part === undefined) this.done(q);
       });
-      this.t.on('error', e => this.onerror?.(e));
+      this.t.on('error', e => {
+        for (const q of [...this.asked]) this.done(q);
+        this.onerror?.(e);
+      });
+    }
+    done(q) {
+      if (!this.asked.delete(q)) return;
+      C.waiting--;
+      C.wake?.();
     }
     postMessage(m, move) {
+      const q = m.n ?? (m.k ? null : 'the country'); // tools and ground are given, not asked
+      if (q !== null && !this.asked.has(q)) {
+        this.asked.add(q);
+        C.waiting++;
+      }
       this.t.postMessage(m, move);
     }
     terminate() {
+      for (const q of [...this.asked]) this.done(q);
       live.delete(this.t);
       this.t.terminate();
     }
+  };
+  C.answered = ({ to, data }) => {
+    if (fail && data.r?.full === undefined && data.r?.block && rnd() < fail)
+      data = { n: data.n, error: 'failed on purpose' };
+    const n = performance.now();
+    to.due = Math.max(to.due, n) + WORK + (slow ? rnd() * slow : 0);
+    setTimeout(() => to.onmessage?.({ data }), to.due - n);
   };
   globalThis.requestAnimationFrame = f => setTimeout(() => f(performance.now()), beat);
   globalThis.devicePixelRatio = 1;
@@ -163,6 +242,7 @@ export async function dry({
     make,
     close: () => {
       view.close();
+      C.stop();
       for (const t of live) t.terminate();
     },
     tick: () => new Promise(requestAnimationFrame),

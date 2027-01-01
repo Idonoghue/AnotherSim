@@ -26,23 +26,32 @@ const heads = async () => {
     return [];
   }
 };
-// Everything in one go: the page may be closing, and what has been asked of the store by then is still done
+// The page may be closing, and then nothing it still wants to do with an answer is done: so the game itself goes in and
+// is committed at once, and the old ones are cleared out after that
 function store(head, text) {
   if (!db) return;
-  try {
-    const x = db.transaction(['heads', 'texts'], 'readwrite'),
-      H = x.objectStore('heads'),
-      T = x.objectStore('texts');
-    H.put(head);
-    T.put(text, head.key);
-    H.getAll().onsuccess = e => {
-      for (const s of stale(e.target.result, head.run)) {
-        H.delete(s.key);
-        T.delete(s.key);
-      }
-      x.commit?.();
-    };
+  const open = () => {
+    const x = db.transaction(['heads', 'texts'], 'readwrite');
     x.onabort = () => console.warn('Not kept in this browser: ' + x.error?.message);
+    return [x, x.objectStore('heads'), x.objectStore('texts')];
+  };
+  try {
+    {
+      const [x, H, T] = open();
+      H.put(head);
+      T.put(text, head.key);
+      x.commit?.();
+    }
+    {
+      const [x, H, T] = open();
+      H.getAll().onsuccess = e => {
+        for (const s of stale(e.target.result, head.run)) {
+          H.delete(s.key);
+          T.delete(s.key);
+        }
+        x.commit?.();
+      };
+    }
   } catch (e) {
     console.warn('Not kept in this browser: ' + e.message);
   }

@@ -27,12 +27,13 @@ const month = f => {
   return m ? +m[1] : null;
 }; // which month a saved game is at: it stands at the head of the file
 // real games stay out of out/, which is scratch. Tests start the server with --trial, so they can't touch anybody's
-// games
+// games; --trial=<name> is a shelf of its own, for tests side by side
 const HERE = import.meta.dirname,
   PROTO = path.join(HERE, '..'),
   ROOT = path.join(PROTO, '..', '..'),
   OUT = path.join(PROTO, 'out'),
-  SAVES = process.argv.includes('--trial') ? path.join(OUT, 'saves-trial') : path.join(PROTO, 'saves');
+  TRIAL = process.argv.find(a => a.startsWith('--trial')),
+  SAVES = TRIAL ? path.join(OUT, 'saves-trial' + TRIAL.slice(7).replace(/[^\w]+/g, '-')) : path.join(PROTO, 'saves');
 const flag = (name, or) => {
   const i = process.argv.indexOf('--' + name);
   return i > 0 ? process.argv[i + 1] : or;
@@ -42,7 +43,7 @@ const SEED = +flag('seed', 1),
   KEEP = process.argv.includes('--keep');
 // KEPT: which saved games these are, so that a browser never mixes a trial's with the player's
 const KEPT = createHash('sha1').update(SAVES).digest('hex').slice(0, 10),
-  own = life({ out: OUT, trial: process.argv.includes('--trial'), kept: KEPT, file: path.join(HERE, 'serve.mjs') }),
+  own = life({ out: OUT, trial: !!TRIAL, kept: KEPT, file: path.join(HERE, 'serve.mjs') }),
   self = rounds(SAVES, month);
 if (process.argv.includes('--stop')) process.exit(await own.stop(process.argv.includes('--port') ? PORT : 0));
 if (process.argv.includes('--stay')) process.exit(await own.stay(PORT));

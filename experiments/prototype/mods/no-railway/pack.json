@@ -1,0 +1,6 @@
+{
+  "id": "no-railway",
+  "name": "No railway",
+  "version": "1.0.0",
+  "needs": { "base": "1" }
+}

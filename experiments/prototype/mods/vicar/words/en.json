@@ -1,0 +1,13 @@
+{
+  "say": {
+    "school-shut": "I am requested by the vestry to ask whether the school at {place:name} is to be opened again. It has now been shut for a year.",
+    "one-school-shut": "I am requested by the vestry to ask about one of the schools at {place:name}, which has now been shut for a year. We should be glad to know whether it is to be opened again."
+  },
+  "voices": {
+    "vicar": {
+      "by": "R. Thwaite, Vicar",
+      "open": "Gentlemen,",
+      "close": "I am, Gentlemen, your obedient servant,"
+    }
+  }
+}
