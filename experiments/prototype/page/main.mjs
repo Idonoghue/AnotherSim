@@ -120,9 +120,13 @@ const map = (game.map = new (paper ? paper.survey(RegionMap) : RegionMap)($('#ma
   mapDirty = true;
 }));
 
-function showMap(x, y, ppm) {
+// cover: what papers lie on meanwhile (camera.mjs)
+function showMap(x, y, ppm, cover) {
+  // From a visit to a place that is proposed, one comes back to the paper
+  const { beside } = desk.cabinet;
+  if (cam.mode === '3d' && beside.surfaced()) return;
   const l = cam.spot();
-  cam.toMap(x ?? l.x, y ?? l.y, ppm ?? cam.fit());
+  cam.toMap(x ?? l.x, y ?? l.y, ppm ?? cam.fit(), cover ?? beside.cover ?? undefined);
   document.body.classList.remove('three');
   mapDirty = overDirty = true;
   setHover(null);
@@ -320,6 +324,8 @@ const polyOf = sel => {
   return p || null;
 };
 function under(px, py) {
+  const plan = desk.cabinet.beside.over(px, py);
+  if (plan) return plan;
   if (cam.mode === '3d') {
     const h = game.view?.pick(px, py);
     if (!h) return null;
@@ -637,7 +643,10 @@ function drawOver() {
   octx.clearRect(0, 0, W, H);
   const three = cam.mode === '3d';
   if (three && !game.view) return;
-  const at = three ? ([x, y]) => game.view.project([x, y]) : ([x, y]) => cam.toScreen(x, y),
+  const S = cam.sheet(), // as cam.toScreen(), but without asking how large the window is for every point
+    at = three
+      ? ([x, y]) => game.view.project([x, y])
+      : ([x, y]) => [S[0] * x + S[2] * y + S[4], S[1] * x + S[3] * y + S[5]],
     trace = P => {
       const Q = [];
       for (let i = 0; i < P.length; i++) {
@@ -817,6 +826,7 @@ side.addEventListener('submit', e => {
 addEventListener('keydown', e => {
   if (e.target.closest('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'Escape') {
+    if (desk.cabinet.beside.back()) return;
     if (!desk.close()) select(null);
     return;
   }
@@ -863,6 +873,9 @@ const desk = (game.desk = new Desk({
   select,
   jump,
   visit,
+  go,
+  stay: () => (entering = null), // wherever they were being taken
+  showMap,
   changed,
   adopt,
   notice,

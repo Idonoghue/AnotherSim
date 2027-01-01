@@ -1,8 +1,8 @@
 // The departments on the page: the drawer and the Directive, each folder, a personnel file, who could be had for a
-// chair, a proposal signed, changed and refused, a project with an objection, the line on every sheet of who looks
-// after
-// it, the record, and the pencil on the map. By mouse and by keyboard. What the departments propose here is made up
-// (cabinet/test-trial.mjs).
+// chair, a proposal signed, changed and refused, a project with an objection, its place on the map beside it, the bars,
+// the line on every sheet of who looks after it, the record, and the plans on the map. By mouse and by keyboard. What
+// the departments propose here is made up (cabinet/test-trial.mjs). The ground itself needs the graphics card:
+// page/test-ground.mjs.
 //   node tools/test.mjs cabinet
 //   PICTURES=1 node page/test-cabinet.mjs [w h dpr] [look] [real] [plain] [more=3] [names]      look: pictures of every
 //   sheet,
@@ -12,7 +12,7 @@
 import { alone } from '../tools/test/kit.mjs';
 const mine = process.argv[1] === import.meta.filename ? process.argv.slice(2) : [],
   [w = 1280, h = 720, dpr = 1] = mine.filter(a => /^\d/.test(a)).map(Number),
-  ground = mine.includes('ground'), // the pencil over the town itself: this one needs the graphics card
+  ground = mine.includes('ground'), // the plans over the town itself: this one needs the graphics card
   real = mine.includes('real'), // what the departments do by themselves in three years, and nothing made up
   more = +(mine.find(a => /^more=/.test(a)) ?? 'more=0').slice(5), // so many departments besides the four
   look = mine.includes('look') || ground;
@@ -47,7 +47,32 @@ export const test = {
         await calm();
       },
       D = f => d.run(`(${f})(game.world.departments)`),
-      text = q => d.run(q => document.querySelector(q)?.textContent.replace(/\s+/g, ' ').trim() ?? '', q);
+      text = q => d.run(q => document.querySelector(q)?.textContent.replace(/\s+/g, ' ').trim() ?? '', q),
+      // Where the camera stands, and whether all that the open paper is about lies where no paper covers it
+      spot = () => d.run(() => (({ x, y, ppm }) => [x, y, ppm])(game.cam.spot())),
+      free = () =>
+        d.run(async () => {
+          const { points } = await import('./cabinet/plans.mjs'),
+            box = q => document.querySelector(q)?.getBoundingClientRect(),
+            top = document.querySelector('#stage').getBoundingClientRect().top,
+            left = box('#side .minute').right,
+            L = [...document.querySelectorAll('#side .beside > *')].map(e => e.getBoundingClientRect()),
+            P = game.desk.cabinet.beside.placed.flatMap(r => r.marks.flatMap(m => points(game.world, m)));
+          return (
+            P.length > 0 &&
+            P.every(p => {
+              const [x, y] = game.cam.toScreen(...p);
+              return (
+                x > left &&
+                x < innerWidth &&
+                y > 0 &&
+                y + top < box('#rail').top + 40 &&
+                !L.some(b => x > b.left && x < b.right && y + top > b.top && y + top < b.bottom)
+              );
+            })
+          );
+        }),
+      near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < (i < 2 ? 3 : 0.003));
     // A year and a half in which each of them does something by itself, and then four papers at once
     await d.run(
       async (real, more) => {
@@ -337,8 +362,106 @@ export const test = {
         /Borrow £6,000/.test(await text('.steps li')) &&
         /Finance/.test(await text('.objection')),
     );
+    ok(
+      'who proposes it stands at its head, with a picture, and who is against it likewise',
+      (await text('.band .unit')) === 'Economic Planning' &&
+        /Herbert Hebblewhite/.test(await text('.band .lead')) &&
+        (await text('.objection .stand')) === 'Against' &&
+        (await d.run(() => document.querySelectorAll('.band .portrait, .objection .portrait').length)) === 2,
+    );
     await shot('project');
+
+    // ---- Its place beside it
+    await d.run(() => game.desk.close());
+    await d.run(() => game.cam.toMap(6000, 4200, 0.2));
+    await calm();
+    const was = await spot();
+    await open(id('project'));
+    ok('the map goes to where it is, clear of every paper', (await free()) && !near(was, await spot()), await spot());
+    const nth = n => `.steps [data-cab=place][data-n="${n}"]`;
+    await d.move(...(await mid(nth(2))));
+    await calm();
+    ok('pointed at in the list, it lights up on the map', (await d.run(() => game.desk.cabinet.beside.lit)) === 2);
+    const label = await d.run(async () => {
+      const { colours } = await import('./cabinet/plans.mjs'),
+        b = colours().boxes.findLast(b => b[0] === 'n1'),
+        top = document.querySelector('#stage').getBoundingClientRect().top;
+      return [(b[1] + b[3]) / 2, (b[2] + b[4]) / 2 + top];
+    });
+    await d.move(...label);
+    await d.until(() => !!document.querySelector('.steps li.lit'), 8000);
+    ok('and on the map, in the list', (await d.run(() => document.querySelector('.steps li.lit').dataset.n)) === '1');
+    await d.run(n => document.querySelector(n).focus(), nth(2));
+    ok('by keyboard as well', (await d.run(() => game.desk.cabinet.beside.lit)) === 2);
+    await d.key('Enter');
+    await calm();
+    const closer = await spot();
+    await d.key('Enter');
+    await calm();
+    ok(
+      'pressed, it is looked at more closely, and then all of it again',
+      closer[2] > (await spot())[2] && (await free()),
+    );
+    const there = await spot();
+    await d.drag(w * 0.8, 120, w * 0.7, 200);
+    await calm();
+    ok(
+      'the map can be moved while it lies open',
+      !near(there, await spot()) && (await d.run(() => !!document.querySelector('#side .minute'))),
+    );
+    await d.key('Escape');
+    await calm();
+    ok('put away, the map is as it was', near(was, await spot()), [was, await spot()]);
+    await open(id('road'));
+    ok('a road is seen whole', await free());
+    await d.key('Escape');
+    await calm();
     await open(id('borrow'));
+    await calm();
+    ok('a loan leaves the map alone', near(was, await spot()) && !(await d.run(() => stage.matches('.plans'))));
+
+    // ---- What it takes
+    const sums = await d.run(async () => {
+      const { reckon, abreast } = await import('./cabinet/purse.mjs'),
+        B = { cash: 11782, left: 196, income: 540, outgo: 310, service: 157 },
+        one = (take, b = {}) => reckon({ ...B, ...b }, take)[0],
+        fits = (X, L) => X.every((x, i) => x >= -0.5 && x + L[i].w <= 530 && (!i || x >= X[i - 1] + L[i - 1].w));
+      const names = [
+        { w: 105, from: 0, to: 4 },
+        { w: 125, from: 4, to: 8 },
+        { w: 95, from: 8, to: 530 },
+      ];
+      return {
+        loan: one({ cost: 8040, lent: 6000 }),
+        none: one({ cost: 8040 }),
+        large: one({ cost: 2000, lent: 6000 }),
+        alone: one({ lent: 2000 }),
+        short: one({ cost: 15000 }),
+        held: one({ cost: 11700 }),
+        unsure: one({ cost: 8000, more: 0.05 }),
+        month: one({ month: 46 }),
+        over: one({ month: 100 }),
+        gone: one({ month: 46 }, { outgo: 442 }),
+        fits: fits(abreast(names, 530, 13), names),
+      };
+    });
+    const says = Object.fromEntries(Object.entries(sums).map(([k, b]) => [k, b.say]));
+    ok('the whole line is what there is, and the loan', sums.loan.whole === 17782 && sums.loan.parts.length === 3);
+    ok('what it takes comes out of its end', sums.loan.take.join() === '9742,17782');
+    for (const [k, s] of Object.entries({
+      loan: 'This takes £8,040, and leaves £9,546',
+      none: 'This takes £8,040, and leaves £3,546',
+      large: 'This takes £2,000, and leaves £15,586',
+      alone: 'This brings £2,000',
+      short: 'This takes £15,000. We are £3,414 short',
+      held: 'This takes £11,700. With what is promised we are £114 short',
+      unsure: 'This takes £8,000, perhaps £400 more, and leaves £3,186 to £3,586',
+      month: 'This takes £46, and leaves £27',
+      over: 'This takes £100. We are £27 a month short',
+      gone: 'We are £59 a month short. This makes it £105',
+    }))
+      ok(`one line says it: ${k}`, says[k] === s, says[k]);
+    ok('names that would run into each other are pushed apart', sums.fits);
     await press('[data-cab=never]');
     ok(
       'not to be asked again, with a limit',
@@ -394,6 +517,11 @@ export const test = {
     ok(
       'what has lapsed before says so',
       (await d.run(() => document.querySelectorAll('.matters .again').length)) === 1,
+    );
+    ok(
+      'all their places are on the map at once, with the same numbers',
+      (await free()) &&
+        (await d.run(() => [...document.querySelectorAll('.matters .no')].map(e => e.textContent).join())) === '1,2,3',
     );
     await press('.matters li:nth-child(3) .tickline');
     await shot('clip');
@@ -592,12 +720,54 @@ export const test = {
     ok('a line leads to its place', (await d.run(() => game.sel?.road)) === go?.slice(5), go);
     await d.run(() => game.desk.select(null));
 
-    // ---- In pencil
-    await d.run(() => game.cam.toMap(5500, 4100, game.cam.fit()));
+    // ---- The plans on the map
+    await d.run(async () => {
+      const T = await import('./cabinet/test-trial.mjs');
+      game.world.departments.ours = {};
+      T.lay(game.world);
+      T.small(game.world);
+      game.desk.changed(true);
+      game.cam.toMap(5500, 4100, game.cam.fit());
+    });
+    await d.move(640, 20);
     await calm();
-    const I = await d.run(async () => (await import('./cabinet/plans.mjs')).intends(game.world).map(i => i.name));
-    ok('what is intended is on the map', I.length >= 3, I.join(', '));
-    await shot('map');
+    const I = await d.run(async () => (await import('./cabinet/plans.mjs')).intends(game.world).map(i => i.label));
+    ok('what is planned is on the map', I.length >= 5, I.join(', '));
+    ok('the key says what the colours mean', /Waits for you.*Intended/.test(await text('#plankey')));
+    const hidden = () =>
+      d.run(async () => {
+        const { colours } = await import('./cabinet/plans.mjs'),
+          L = colours().labels,
+          meet = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3],
+          names = game.map.boxes.map(([, x, y, w, h]) => [x + 10, y + 4, x + w - 10, y + h - 4]);
+        return [L.length, L.flatMap((a, i) => [...names, ...L.slice(0, i)].filter(b => meet(a, b))).length];
+      });
+    for (const [n, x, y, ppm] of [
+      ['from far off', 5500, 4100, 0],
+      ['over a town', 1900, 6700, 0.6],
+      ['and between', 5500, 4100, 0.16],
+    ]) {
+      await d.run((x, y, ppm) => game.cam.toMap(x, y, ppm || game.cam.fit()), x, y, ppm);
+      await calm();
+      const [many, hit] = await hidden();
+      ok(`no label covers a town's name or another label, ${n}`, many > 0 && !hit, `${many} labels, ${hit} hidden`);
+      if (!ppm) await shot('map');
+    }
+    await press('#plankey');
+    ok('pressed, the map fades behind them', await d.run(() => stage.matches('.plans')));
+    await press('#plankey');
+    const red = await d.run(async () => {
+      const { colours } = await import('./cabinet/plans.mjs'),
+        { boxes } = colours(),
+        id = game.world.departments.proposals.find(p => p.act === 'road').id,
+        b = boxes.findLast(b => b[0] === id);
+      return [(b[1] + b[3]) / 2, (b[2] + b[4]) / 2 + document.querySelector('#stage').getBoundingClientRect().top];
+    });
+    await d.click(...red);
+    await calm();
+    ok('a red label leads to its paper', await d.run(() => game.desk.cabinet.proposal?.act === 'road'));
+    await d.run(() => game.desk.close());
+    await calm();
     await t.noProblems();
   },
 };

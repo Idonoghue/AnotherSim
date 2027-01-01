@@ -1,0 +1,339 @@
+// The place beside the paper. While a proposal lies open at the left, the map itself glides until what it is about lies
+// in the part that no paper covers, and it is drawn there with the numbers it has on the sheet. Put away, the map is as
+// it was. A loan or a rate has no place, and leaves the map alone.
+//   const b = new Beside(cabinet)
+//   b.show(root)        once a sheet is in the page: finds out how much of the window it leaves free, and goes there
+//   b.leave()           the cabinet's papers are put away
+//   b.visit(place)      down to the ground, with the plan drawn there. page() is a slip of paper meanwhile
+//   b.back()            the sheet again. False if nobody is on a visit. surfaced(): the same, for whoever comes up to
+//                       the map by themselves
+//   b.near(n)           closer to one of the places, and back to all of them
+//   b.drawing(o)        what plans.mjs is to draw of the paper, or null if none lies there
+//   b.click(h)          a press on the map. True if that is all it does
+// On the ground, in 3D, somebody who opens a paper about the same town stays there and glides along it: that town is
+// what they are looking at, and the plan can be drawn on it as well as on the map. Anything further off is shown on the
+// map, which comes up as it does with M, and they are set down again on the same spot afterwards: a street in the wrong
+// town beside the sheet would say nothing. No paper opens by itself, so nobody is taken anywhere they haven't asked
+// for.
+import { esc } from '../words.mjs';
+import { colours, draw, hit, planOf, points } from './plans.mjs';
+import { places, rows } from './steps.mjs';
+import { told } from './words.mjs';
+
+const $ = s => document.querySelector(s),
+  GROUND = [1.1, 4.4]; // pixels a metre, on a visit: for a whole quarter, and for one plot
+
+export class Beside {
+  constructor(cabinet) {
+    Object.assign(this, { cabinet, paper: '', from: null, visiting: null, closer: 0, lit: 0, fades: false, was: '' });
+    const side = $('#side'),
+      point = e => {
+        const n = +(e.target.closest?.('#side .proposal [data-n]')?.dataset.n ?? 0);
+        if (n !== this.lit) this.light(n);
+      };
+    for (const t of ['pointerover', 'focusin']) side?.addEventListener(t, point);
+    side?.addEventListener('pointerleave', () => this.light(0));
+    side?.addEventListener('focusout', () => this.light(0));
+    this.key();
+  }
+  get desk() {
+    return this.cabinet.desk;
+  }
+  get cam() {
+    return this.desk.game.cam;
+  }
+  // What the open paper is about, in rows with numbers, or none
+  get rows() {
+    const { proposal: p, clip: q, w } = this.cabinet;
+    return p ? rows(w, p) : q ? places(w, q.items) : [];
+  }
+  get placed() {
+    return this.rows.filter(r => r.n);
+  }
+
+  // ---- The camera
+  show(root) {
+    const { game } = this.desk,
+      L = this.placed,
+      sheet = root.querySelector('.cab.proposal > .minute'),
+      id = L.length && sheet && this.desk.sheets ? this.cabinet.at : '';
+    if (this.visiting) return;
+    const stage = $('#stage').getBoundingClientRect(),
+      slid = root.getBoundingClientRect().top - root.offsetTop; // it is still sliding in
+    this.edge = sheet ? sheet.offsetLeft + sheet.offsetWidth : 0;
+    // What else lies on the map, for the labels to keep clear of
+    this.papers = [...root.querySelectorAll('.cab.proposal > .beside > :not(.slips)')].map(e => {
+      const b = e.getBoundingClientRect();
+      return [b.left - 6, b.top - slid - stage.top - 6, b.right + 6, b.bottom - slid - stage.top + 6, 6, true];
+    });
+    this.desk.stir();
+    if (!id) return this.leave();
+    const cover = [
+        Math.round(sheet.offsetLeft + sheet.offsetWidth),
+        // What lies at the foot, on the right: an objection, and the way down
+        Math.round(
+          Math.max(
+            0,
+            ...[...root.querySelectorAll('.beside > *')].map(e => stage.bottom - e.getBoundingClientRect().top + slid),
+          ),
+        ),
+      ],
+      size = `${innerWidth} ${innerHeight}`,
+      at = [id, ...cover, size].join();
+    if (at === this.was) return;
+    // The same paper again, a line longer: nobody wants to be moved for that
+    const same =
+      id === this.paper &&
+      size === this.size &&
+      Math.abs(cover[0] - (this.cover?.[0] ?? 0)) + Math.abs(cover[1] - (this.cover?.[1] ?? 0)) < 60;
+    this.was = at;
+    this.size = size;
+    if (same && !this.again) return;
+    this.cover = cover;
+    if (id !== this.paper) this.closer = 0;
+    this.paper = id;
+    this.again = false;
+    this.from ??= { ...this.cam.spot(), three: this.cam.mode === '3d' ? game.place : null };
+    this.go();
+  }
+  // How a paper is shown: on the ground if they stand there already, or on the map
+  go() {
+    const { cam } = this,
+      { game } = this.desk,
+      L = this.closer ? this.placed.filter(r => r.n === this.closer) : this.placed,
+      ground =
+        cam.mode === '3d' &&
+        game.place === this.from?.three &&
+        this.placed.every(r => r.place === game.place && !r.marks.some(m => m.road));
+    this.desk.stir();
+    if (ground) {
+      // All of it has to lie in the free part there as well, or the map shows it better
+      const to = this.frame(L, 0.8, [0, GROUND[1]]);
+      if (to.ppm >= 0.9) return cam.fly({ ...to, cover: this.cover }, 1000);
+    }
+    const to = this.frame(L, 0.62, [0, this.closer ? 1.3 : null]);
+    if (cam.mode === '3d') {
+      cam.want.ppm = Math.max(cam.want.ppm, 1); // not as if a hand had drawn back: toMap() would stay where that was
+      return this.desk.showMap(to.x, to.y, to.ppm, this.cover);
+    }
+    cam.fly({ ...to, cover: this.cover }, 1100);
+  }
+  // Where the camera has to stand for all of it to lie in the free part, with room for the labels
+  frame(L, part, [least, most]) {
+    const { cam } = this,
+      w = this.desk.w,
+      [W, H] = cam.size(),
+      [l, foot] = this.cover ?? [0, 0],
+      P = L.flatMap(r => r.marks.flatMap(m => points(w, m))),
+      free = [W - l, H - foot],
+      // The whole town stays in sight round a single plot
+      top = most ?? Math.max(0.42, Math.min(0.9, Math.min(...free) / 780));
+    let ppm = top,
+      to;
+    // How the sheet lies depends on how near it is, and so does how much room a thing takes on it
+    for (let i = 0; i < 4; i++) {
+      const a = ((cam.lie(ppm) + 0.25) * Math.PI) / 2,
+        r = [Math.cos(a), Math.sin(a)],
+        f = [-r[1], r[0]],
+        U = P.map(p => p[0] * r[0] + p[1] * r[1]),
+        V = P.map(p => p[0] * f[0] + p[1] * f[1]),
+        span = Q => Math.max(...Q) - Math.min(...Q),
+        mid = Q => (Math.max(...Q) + Math.min(...Q)) / 2,
+        k = Math.min(top, (free[0] * part) / (span(U) + 30), (free[1] * part) / (span(V) + 30));
+      to = { x: mid(U) * r[0] + mid(V) * f[0], y: mid(U) * r[1] + mid(V) * f[1] };
+      ppm = Math.max(least, k);
+    }
+    return { ...to, ppm };
+  }
+  // Whoever goes elsewhere from here is taken there, for that journey begins after this one and takes its place
+  leave() {
+    const { from, cam } = this;
+    if (!this.paper) return;
+    Object.assign(this, { paper: '', from: null, visiting: null, closer: 0, lit: 0, was: '', cover: null });
+    this.desk.stir();
+    cam.want.cover = [0, 0];
+    if (!from) return;
+    const { x, y, ppm } = from;
+    if (from.three && (cam.mode !== '3d' || this.desk.game.place !== from.three))
+      this.desk.go(from.three, { x, y, ppm });
+    else if (!from.three && cam.mode === '3d') this.desk.showMap(x, y, ppm);
+    else cam.fly({ x, y, ppm, cover: [0, 0] }, 1000);
+  }
+
+  // ---- Down to the ground, and back
+  // [[text, attributes]] for the slips beside the sheet. A road leads to two towns
+  get ways() {
+    if (this.desk.game.noView) return [];
+    const w = this.desk.w,
+      towns = new Set(
+        this.placed.flatMap(r => r.marks.flatMap(m => (m.road ? [w.roads[m.road].a, w.roads[m.road].b] : [r.place]))),
+      );
+    return [...towns]
+      .filter(id => w.places[id])
+      .slice(0, 4)
+      .map(id => [`Visit ${w.places[id].name}`, `data-cab="visit" data-place="${esc(id)}"`]);
+  }
+  async visit(id) {
+    const { desk, cam } = this,
+      w = desk.w,
+      p = w.places[id],
+      c = p.centre ?? [p.at[0] + p.W / 2, p.at[1] + p.D / 2],
+      // Of a road, its first furlong out of the town
+      near = m => (m.road ? points(w, m).filter(q => Math.hypot(q[0] - c[0], q[1] - c[1]) < 420) : points(w, m)),
+      L = this.placed
+        .filter(r => r.place === id || r.marks.some(m => m.road))
+        .map(r => ({ marks: [{ poly: r.marks.flatMap(near) }] }))
+        .filter(r => r.marks[0].poly.length);
+    this.visiting = id;
+    cam.want.cover = [0, 0];
+    desk.paperwork(true);
+    desk.stir();
+    const cover = this.cover;
+    this.cover = [0, 0];
+    const to = L.length ? this.frame(L, 0.5, GROUND) : { x: c[0], y: c[1], ppm: 2.6 };
+    this.cover = cover;
+    this.going = true; // the way there may lead over the map
+    const there = await desk.go(id, to).finally(() => (this.going = false));
+    if (!there && this.visiting === id) this.back();
+  }
+  surfaced() {
+    return !this.going && this.back();
+  }
+  back() {
+    if (!this.visiting) return false;
+    if (this.going) this.desk.stay();
+    this.visiting = null;
+    this.was = '';
+    this.again = true;
+    // The sheet comes back, and show() goes to the place beside it
+    this.desk.paperwork(true);
+    return true;
+  }
+  // What lies on the table during a visit
+  slip() {
+    const { proposal: p, clip: q, w } = this.cabinet,
+      s = p && told(w, p.act, p.args);
+    return `<div class="cab proposal away"><aside class="beside"><section class="tray" data-paper="memo:visit"><p><b>${esc(p ? s.do : `${q.items.length} small matters`)}</b></p><button type="button" class="do" data-cab="back">Back</button></section></aside></div>`;
+  }
+  near(n) {
+    this.closer = this.closer === n ? 0 : n;
+    if (this.cover) this.go();
+  }
+
+  // ---- The hand
+  light(n) {
+    if (n === this.lit) return;
+    this.lit = n;
+    for (const e of document.querySelectorAll('#side .proposal li[data-n]'))
+      e.classList.toggle('lit', +e.dataset.n === n);
+    this.desk.stir();
+  }
+  drawing(o) {
+    if (this.desk.what !== 'cabinet' || !this.placed.length) return null;
+    // Pointed at on the map, its line on the sheet lights up
+    const on = o.hover?.plan?.match(/^n(\d+)$/);
+    if (on || this.onMap) this.light(on ? +on[1] : 0);
+    this.onMap = !!on;
+    const [l, foot] = this.visiting ? [0, 70] : this.cam.cover;
+    const numbers = !!this.cabinet.clip || this.cabinet.proposal?.act === 'project'; // where the sheet has a list
+    return {
+      rows: this.placed,
+      numbers,
+      lit: this.lit,
+      off: this.cabinet.off,
+      room: [l + 8, 8, o.W - 8, o.H - foot - 8],
+    };
+  }
+  draw(o) {
+    const w = this.desk.w,
+      paper = this.drawing(o),
+      R = this.keyBox,
+      P = this.desk.what === 'cabinet' ? (this.papers ?? []) : [];
+    draw(
+      { ...o, room: paper?.room ?? this.room(o), keep: paper ? [] : [...P, ...(R ? [[...R, 6]] : [])] },
+      this.hidden ? null : w,
+      paper,
+    );
+    this.told(paper, colours());
+  }
+  // Under the cash book, a letter or the cabinet's own sheets there is no plan to be seen, only the ends of some
+  get hidden() {
+    const { desk, cabinet: c } = this,
+      { goods, offers } = desk.game;
+    if (!desk.sheets) return false;
+    return (
+      !!(goods?.isOpen || offers?.isOpen) ||
+      ['money', 'games'].includes(desk.what) ||
+      (desk.what === 'cabinet' && !c.proposal && !c.clip)
+    );
+  }
+  // Where labels may lie while no paper has a place of its own: not under the slips at the left, or a sheet
+  room(o) {
+    const { desk } = this,
+      left = desk.what === 'cabinet' ? this.edge + 8 : desk.sheets && !o.three ? 336 : 8,
+      side = $('#side');
+    return [left, 8, (side.hidden || side.classList.contains('lying') ? o.W : side.offsetLeft) - 8, o.H - 16];
+  }
+  click(h) {
+    const { desk } = this,
+      n = h?.plan?.match(/^n(\d+)$/);
+    if (this.paper && !this.visiting) {
+      if (n) this.near(+n[1]);
+      return true;
+    }
+    // On a visit one may look at what is there. Then the paper waits, and they stay where they are
+    if (this.visiting) {
+      if (n || !h || h.land) return true;
+      this.from = null;
+      return false;
+    }
+    if (!h?.plan || desk.what === 'build') return false;
+    const i = planOf(desk.w, h.plan);
+    if (i) desk.open('cabinet', i.go.replace(/^(proposal|dept):/, ''));
+    return true;
+  }
+  // While something is being built, the hand goes through the plans to the ground under them
+  over(x, y) {
+    const id = this.desk.what !== 'build' && hit(x, y);
+    return id && { plan: id };
+  }
+
+  // ---- The key in the corner. Pressed, or under the hand, the map fades behind the plans
+  key() {
+    const e = (this.card = document.createElement('button'));
+    Object.assign(e, { id: 'plankey', type: 'button', hidden: true, title: 'Fade the map' });
+    e.setAttribute('aria-pressed', 'false');
+    e.innerHTML = `<span data-of="red"><svg viewBox="0 0 54 10" aria-hidden="true"><path d="M2 5H52"/></svg>Waits for you</span><span data-of="violet"><svg viewBox="0 0 54 10" aria-hidden="true"><path d="M2 5H52"/></svg>Intended</span>`;
+    e.onclick = () => {
+      this.fades = !this.fades;
+      e.setAttribute('aria-pressed', this.fades);
+      this.fade();
+    };
+    for (const [t, on] of [
+      ['pointerenter', true],
+      ['pointerleave', false],
+    ])
+      e.addEventListener(t, () => {
+        this.held = on;
+        this.fade();
+      });
+    document.body.append(e);
+  }
+  told(paper, { red, violet }) {
+    const lie = [red, violet, !!paper, $('#side').hidden].join();
+    if (lie === this.lay) return;
+    this.lay = lie;
+    this.held = false;
+    this.card.hidden = !!paper || !(red || violet);
+    for (const s of this.card.children) s.hidden = !{ red, violet }[s.dataset.of];
+    const b = this.card.hidden ? null : this.card.getBoundingClientRect(),
+      s = b && $('#stage').getBoundingClientRect();
+    this.keyBox = b && [b.left - 6, b.top - s.top - 6, b.right + 6, b.bottom - s.top + 6];
+    this.reading = !!paper;
+    this.fade();
+    this.desk.stir(); // the labels keep clear of it
+  }
+  fade() {
+    $('#stage').classList.toggle('plans', !!(this.reading || (!this.card.hidden && (this.fades || this.held))));
+  }
+}

@@ -134,7 +134,10 @@ export class Desk {
     this.sheet(this.what === what ? null : what);
   }
   sheet(what) {
-    if (what !== 'cabinet') this.cabinet.unrack();
+    if (what !== 'cabinet') {
+      this.cabinet.unrack();
+      this.cabinet.beside.leave();
+    }
     if (what) this.select(null);
     this.what = what;
     this.plot = this.near = this.q = this.changing = null;
@@ -344,10 +347,11 @@ export class Desk {
     return tip(this.w, h) || intended.at(this.w, h);
   }
   draw(o) {
-    intended.draw(o, this.w);
+    this.cabinet.beside.draw(o);
     this.plans.draw(o);
   }
   click(h, px, py) {
+    if (this.cabinet.beside.click(h)) return true;
     if (this.what !== 'build') return false;
     if (this.tab === 'streets') return this.lay(h, px, py);
     if (!this.model()) return false;
