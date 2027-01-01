@@ -7,11 +7,6 @@
 import * as R from '../record.mjs';
 import { fits, homesIn } from '../raise.mjs';
 import {
-  GOODS,
-  WAYS,
-  LAND,
-  DIG,
-  recipe,
   sum,
   r2,
   clamp,
@@ -25,6 +20,7 @@ import {
   free,
   copyDebts,
 } from './money.mjs';
+import { acre, isLand, isWorks, lies, recipe, travels } from './goods.mjs';
 import {
   HOUSE,
   KIT,
@@ -194,17 +190,17 @@ const plans = {
         }),
       );
     }
-    if (LAND[way]) return no('Farming needs fields, not a building plot');
-    if (!WAYS[way] && !DIG[way]) return no(`Nobody here knows how to run ${A(way)}`);
-    if (DIG[way] && !E.under[p.place]?.includes(way)) return no(`Nobody has found ${DIG[way][1]} under ${at(w, p)}`);
-    const r = recipe(way),
+    if (isLand(way)) return no('Farming needs fields, not a building plot');
+    if (!isWorks(way) && !lies(way)) return no(`Nobody here knows how to run ${A(way)}`);
+    if (lies(way) && !E.under[p.place]?.includes(way)) return no(`Nobody has found ${lies(way)} under ${at(w, p)}`);
+    const r = recipe(w, way),
       s = suited(w, way, p.place),
       q = num(size) ? size : Math.max(1, r.usual / s.work),
       k = KIT(way, q * s.work),
       none = Object.keys(s.use).filter(
         g =>
-          GOODS[g][1] === 'local' &&
-          !Object.values(w.firms).some(f => f.open && f.place === p.place && recipe(f.way).out === g),
+          travels(g) === 'local' &&
+          !Object.values(w.firms).some(f => f.open && f.place === p.place && recipe(w, f.way).out === g),
       );
     if (!(q > 0)) return no('Say how much it is to make');
     if (!fits(k, localPoly(w, p), p.street))
@@ -218,8 +214,8 @@ const plans = {
       title = name || `${at(w, p)} ${way}`;
     if (none.length) {
       const g = none[0],
-        left = g => LAND[g][0] * E.world[g] - LAND[g][1] * E.wage,
-        want = LAND[g] && (left('grain') + LAND[g][1] * E.wage) / LAND[g][0];
+        left = g => acre(w, g).tonnes * E.world[g] - acre(w, g).work * E.wage,
+        want = isLand(g) && (left('grain') + acre(w, g).work * E.wage) / acre(w, g).tonnes;
       if (!want || want <= E.world[g])
         return no(
           `It needs ${none.join(' and ')}. There is none to be had in ${at(w, p)}, and it cannot be brought in`,
@@ -621,7 +617,7 @@ const plans = {
     const f = w.firms[firm];
     if (!f) return no('There is no such works');
     if (f.owner === US) return no('It is ours already');
-    if (LAND[f.way]) return no('The farms are not for sale. Fields are');
+    if (isLand(f.way)) return no('The farms are not for sale. Fields are');
     const gain = (sum(f.books.slice(-12).map(b => b.profit)) * 12) / Math.max(1, Math.min(12, f.books.length)),
       x = f.open ? Math.max(0.3 * f.plant, 10 * gain) + f.cash : shutPrice(f),
       who = f.owner === 'outside' ? 'Its owners Outside' : Cap(whom(w, f.owner));

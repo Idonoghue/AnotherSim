@@ -43,9 +43,7 @@ export const EXCEPTIONS = [
       'page/paper/trade-panel.mjs > trade/web.mjs',
       'page/paper/trade-panel.mjs > trade/goods.mjs',
       'page/paper/trade-panel.mjs > trade/books.mjs',
-      'page/start/facts.mjs > sim/money.mjs',
       'page/start/facts.mjs > trade/goods.mjs',
-      'page/words.mjs > sim/money.mjs',
       'trade/panel.mjs > trade/terms.mjs',
       'trade/web-panel.mjs > trade/goods.mjs',
       'trade/web-panel.mjs > trade/web.mjs',
@@ -59,7 +57,6 @@ export const EXCEPTIONS = [
       'page/build/index.mjs > sim/acts.mjs',
       'page/build/index.mjs > sim/index.mjs',
       'page/desk.mjs > sim/index.mjs',
-      'page/desk.mjs > sim/money.mjs',
       'page/desk.mjs > trade/goods.mjs',
       'page/main.mjs > sim/index.mjs',
       'page/start/index.mjs > sim/index.mjs',
@@ -117,13 +114,6 @@ export const EXCEPTIONS = [
       'trade/offers.mjs > trade/replies.mjs',
       'trade/offers.mjs > trade/gazette.mjs',
       'trade/terms.mjs > trade/clauses.mjs',
-    ],
-  },
-  {
-    why: 'The list of goods and trades is read as a file of code. Goes when goods and trades are registered.',
-    of: [
-      'sim/money.mjs > ../../docs/design/models/goods-1900.mjs',
-      'trade/goods.mjs > ../../docs/design/models/goods-1900.mjs',
     ],
   },
   {

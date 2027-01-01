@@ -72,7 +72,7 @@ const PARTS = {
   ui: ['page/', 'trade/panel.mjs', 'trade/offer-panel.mjs', 'trade/web-panel.mjs'],
   pack: [
     'kits/',
-    '../../docs/design/models/goods-1900.mjs',
+    ...['index', 'goods', 'land', 'trades'].map(f => `packs/base-1904/${f}.mjs`), // what the game plays with already
     'world/region.mjs',
     'world/roads.mjs',
     'world/sites.mjs',

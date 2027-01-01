@@ -3,7 +3,8 @@
 // No dice. The same world and the same offer always get the same answer, and the worth is the sum of the reasons given
 // for it.
 // A promise is weighed by their experience of past bargains. Only the signing check reads our purse.
-import { GOODS, name, low, many } from './goods.mjs';
+import { name, low, many } from './goods.mjs';
+import { travels } from '../sim/goods.mjs';
 import { worksWorth } from '../sim/owners.mjs';
 import {
   US,
@@ -106,7 +107,7 @@ export function roadGain(w, f, n, p) {
       0,
       route(w, f.place).cost - route(w, f.place, undefined, { [p.road]: { mode: p.mode, wear: 0.1 } }).cost,
     ),
-    q = n.out * ({ local: 0, heavy: 0.5, light: 1 }[GOODS[n.good][1]] + sum(Object.values(n.use)));
+    q = n.out * ({ local: 0, heavy: 0.5, light: 1 }[travels(n.good)] + sum(Object.values(n.use)));
   return { tonne, month: tonne * q };
 } // on heavy goods the buyer keeps half of what a better road saves
 

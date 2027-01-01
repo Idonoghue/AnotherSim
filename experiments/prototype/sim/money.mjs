@@ -3,10 +3,7 @@
 // Accounts: a party id ('administration', 'landlords', 'outside'...), 'firm:<id>' (a works' own money), 'home:<place>'
 // (its households), 'shops:<place>', 'carters:<place>', 'pool' (local savings).
 // Nobody but Outside can go below nothing: pay() hands over what there is and returns it, so look at what it returns.
-import './shim.mjs';
-import { GOODS, WAYS, LAND, DIG, CENSUS, GUESS, EATS } from '../../../docs/design/models/goods-1900.mjs';
 import { cos, log } from '../core/sums.mjs';
-export { GOODS, WAYS, LAND, DIG, EATS };
 export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   sum = a => {
     let s = 0;
@@ -163,53 +160,3 @@ export function writeOff(w, l) {
   copyDebts(w);
   return l.left;
 } // whoever lent it bears the loss; the savers do if it was the pool's
-
-// What a way of making something takes. One shape for WAYS, LAND and DIG: { out, use, also, work: months of work a
-// tonne, plant: pounds of buildings and machines for each tonne a month }.
-const P = g => GOODS[g][0],
-  worth = o => sum(Object.entries(o || {}).map(([g, q]) => q * P(g))),
-  made = {};
-export function recipe(way) {
-  if (made[way]) return made[way];
-  let r;
-  const W = WAYS[way];
-  if (W) {
-    const value = P(W[0]) + worth(W[2]),
-      c = CENSUS[W[3]],
-      share = GUESS[way]?.[0] ?? c[2] / c[0],
-      usual = GUESS[way]?.[1] ?? c[3] / c[4];
-    r = {
-      out: W[0],
-      use: W[1],
-      also: W[2] || {},
-      work: (share * value) / 5.4,
-      plant: 12 * 0.8 * value,
-      usual,
-      kind: 'works',
-      value,
-    };
-  } // plant: about ten months' sales, from memory of the 1900 census
-  else if (LAND[way])
-    r = {
-      out: way,
-      use: {},
-      also: {},
-      work: LAND[way][1] / LAND[way][0],
-      plant: (12 / LAND[way][0]) * 6,
-      hectares: 12 / LAND[way][0],
-      kind: 'farm',
-    }; // stock and tackle only, 6 a hectare
-  else if (DIG[way])
-    r = {
-      out: way,
-      use: {},
-      also: {},
-      work: DIG[way][0],
-      plant: 12 * P(way) * 0.9,
-      needs: DIG[way][1],
-      usual: 60,
-      kind: 'dig',
-    };
-  else throw Error(`nobody knows how to run a ${way}`);
-  return (made[way] = r);
-}

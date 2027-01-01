@@ -1,5 +1,8 @@
 // What can be made in 1900, from what, and does the list hold up?   Run: node docs/design/models/goods-1900.mjs
 //
+// A study, and the source of the game's list. The game itself goes by experiments/prototype/packs/base-1904/goods.mjs,
+// land.mjs and trades.mjs: a number changed here changes nothing in it.
+//
 // Prices are Outside, in pounds a tonne. Amounts are per tonne made. "Census" rows are the 1900 US Census of
 // Manufactures,
 // Volume VII, Table 1, in millions of dollars: value of products, materials, wages, then wage-earners and

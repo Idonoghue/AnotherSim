@@ -1,32 +1,63 @@
-// All goods, from today's list. As data, a line each, they would read
-//   "beer": { "price": 6, "travels": "heavy", "bought": 0.15, "swings": 0.3 }
-import { GOODS, EATS } from '../../../../docs/design/models/goods-1900.mjs';
-// What people buy in shops stands in sim/index.mjs (BASKET, TOWNONLY, EXTRA, bread), and how a price follows the times
-// too (CYCLE). Neither can be got at from outside, so they are written down again here
-const SHOPS = 'butter sugar meat beer boots clothes furniture print glass soap ice gas bread'.split(' '),
-  MORE = { milk: 0.08 },
-  SWINGS = {
-    cloth: 1,
-    clothes: 0.8,
-    flax: 0.7,
-    cotton: 0.7,
-    wool: 0.7,
-    castings: 1.1,
-    iron: 1.2,
-    steel: 1.2,
-    coal: 0.8,
-    brick: 0.8,
-    machines: 1.1,
-    planks: 0.8,
-    grain: 0.25,
-    bread: 0.2,
-    beer: 0.3,
-  };
-
+// All goods: pounds a tonne Outside in 1904, how each travels, what a person buys of it in a year, and how far its
+// price
+// follows good and bad times. The prices are from docs/design/models/goods-1900.mjs, the study this list came out of,
+// and what people buy is from memory. Gas is for 1,000 cubic metres and power for 1,000 kWh.
 /** @type {import('../../contracts').Table<import('../../contracts').Good>} */
-export default Object.fromEntries(
-  Object.entries(/** @type {any} */ (GOODS)).map(([id, [price, travels]]) => {
-    const bought = MORE[id] ?? (SHOPS.includes(id) ? EATS[id] : undefined);
-    return [id, { price, travels, ...(bought ? { bought } : {}), ...(SWINGS[id] ? { swings: SWINGS[id] } : {}) }];
-  }),
-);
+export default {
+  grain: { price: 8, travels: 'heavy', swings: 0.25 },
+  hay: { price: 3, travels: 'heavy' },
+  milk: { price: 4, travels: 'local', bought: 0.08 },
+  animals: { price: 24, travels: 'heavy' },
+  beet: { price: 1, travels: 'heavy' },
+  flax: { price: 50, travels: 'light', swings: 0.7 },
+  wool: { price: 45, travels: 'light', swings: 0.7 },
+  cotton: { price: 50, travels: 'light', swings: 0.7 },
+  rubber: { price: 300, travels: 'light' },
+  logs: { price: 1.5, travels: 'heavy' },
+  firewood: { price: 0.6, travels: 'heavy' },
+  coal: { price: 1.25, travels: 'heavy', swings: 0.8 },
+  ore: { price: 0.75, travels: 'heavy' },
+  clay: { price: 0.1, travels: 'heavy' },
+  stone: { price: 0.2, travels: 'heavy' },
+  sand: { price: 0.15, travels: 'heavy' },
+  salt: { price: 1.5, travels: 'heavy' },
+  flour: { price: 10.8, travels: 'heavy' },
+  bran: { price: 5, travels: 'heavy' },
+  bread: { price: 13, travels: 'local', bought: 0.16, swings: 0.2 },
+  butter: { price: 105, travels: 'light', bought: 0.008 },
+  sugar: { price: 12, travels: 'light', bought: 0.036 },
+  meat: { price: 50, travels: 'light', bought: 0.055 },
+  beer: { price: 6, travels: 'heavy', bought: 0.15, swings: 0.3 },
+  ice: { price: 0.9, travels: 'local', bought: 0.03 },
+  hides: { price: 45, travels: 'light' },
+  fat: { price: 25, travels: 'light' },
+  leather: { price: 135, travels: 'light' },
+  boots: { price: 260, travels: 'light', bought: 0.0022 },
+  cloth: { price: 140, travels: 'light', swings: 1 },
+  clothes: { price: 300, travels: 'light', bought: 0.006, swings: 0.8 },
+  rope: { price: 55, travels: 'light' },
+  planks: { price: 5, travels: 'heavy', swings: 0.8 },
+  joinery: { price: 11, travels: 'heavy' },
+  furniture: { price: 18, travels: 'light', bought: 0.006 },
+  paper: { price: 13, travels: 'light' },
+  print: { price: 60, travels: 'light', bought: 0.004 },
+  brick: { price: 1.5, travels: 'heavy', swings: 0.8 },
+  lime: { price: 1.1, travels: 'heavy' },
+  cement: { price: 2, travels: 'heavy' },
+  glass: { price: 10.5, travels: 'light', bought: 0.01 },
+  coke: { price: 2.3, travels: 'heavy' },
+  iron: { price: 5, travels: 'light', swings: 1.2 },
+  steel: { price: 8.5, travels: 'light', swings: 1.2 },
+  castings: { price: 24, travels: 'light', swings: 1.1 },
+  machines: { price: 55, travels: 'light', swings: 1.1 },
+  implements: { price: 30, travels: 'light' },
+  carts: { price: 25, travels: 'light' },
+  cycles: { price: 350, travels: 'light' },
+  copper: { price: 73, travels: 'light' },
+  electrical: { price: 120, travels: 'light' },
+  chemicals: { price: 5, travels: 'light' },
+  soap: { price: 22, travels: 'light', bought: 0.008 },
+  fertiliser: { price: 4.5, travels: 'heavy' },
+  gas: { price: 7, travels: 'local', bought: 0.06 },
+  power: { price: 10, travels: 'local' },
+};

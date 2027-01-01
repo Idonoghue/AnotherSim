@@ -1,14 +1,14 @@
-// For tools/packs-check.mjs: the entries of a mod poured into the lists of today, so that the real economy can be
-// played with them. It shows that an entry says all the rules want to know. In step 3 the rules read the registries
-// themselves, and this file goes.
+// For tools/packs-check.mjs: the real economy played with a mod. Goods, trades and uses of land are read from the
+// registries by the rules themselves; kits, voices and what an owner brings are still poured into the lists of today.
+// In step 3 that goes too, and this file with it.
 //   pour(game, [mods]) -> undo()
 //   pour.settle(game, world, owner)     what the core will do for an owner on the first day
 //   pour.crops(game, world, [mods])     what the step `make` will do for a use of land that names its fields
 //   castOf(voice, id)                   a voice as trade/letters.mjs wants it
 import * as R from '../../record.mjs';
-import { GOODS, WAYS, GUESS, EATS, LAND, DIG } from '../../../../docs/design/models/goods-1900.mjs';
-import { BASKET, HOUSE } from '../../sim/index.mjs';
-import { recipe, made } from '../../sim/money.mjs';
+import { use } from '../../core/game.mjs';
+import { HOUSE } from '../../sim/index.mjs';
+import { recipe } from '../../sim/goods.mjs';
 import { KITS, ADDED, TABLES } from '../../kits/index.mjs';
 import { LAST } from '../../kits/years.mjs';
 import { CAST } from '../../trade/letters.mjs';
@@ -92,18 +92,23 @@ export function pour(G, mods, { year = 1904, all = false } = {}) {
       all || (!(e.years && weight(e.years, year).early != null) && (e.timeline ?? 'history') === 'history'),
     ours = T => Object.entries(T).filter(([id, e]) => mods.includes(id.split(':')[0]) && id.includes(':') && open(e)),
     n = x => at(x, year);
-  for (const [id, e] of ours(G.goods)) {
-    put(GOODS, id, [n(e.price), e.travels]);
-    if (!n(e.bought) || BASKET.includes(id)) continue;
-    put(EATS, id, n(e.bought));
-    BASKET.push(id);
-    back.push(() => BASKET.splice(BASKET.indexOf(id), 1));
-  }
-  const worth = o => Object.entries(o || {}).reduce((s, [g, q]) => s + q * GOODS[g][0], 0);
-  for (const [id, t] of ours(G.trades)) {
-    put(WAYS, id, [t.makes, t.uses || {}, t.also || {}]);
-    put(GUESS, id, [(n(t.work) * 5.4) / (GOODS[t.makes][0] + worth(t.also)), n(t.hands)]);
-  }
+  // The numbers of that year. What the base game has is there in any, and of a mod's what has come by then
+  const there = T => Object.fromEntries(Object.entries(T).filter(([id, e]) => !id.includes(':') || open(e))),
+    day = (T, fields) =>
+      Object.fromEntries(
+        Object.entries(there(T)).map(([id, e]) => [
+          id,
+          { ...e, ...Object.fromEntries(fields.filter(k => e[k] != null).map(k => [k, n(e[k])])) },
+        ]),
+      );
+  back.push(
+    use({
+      ...G,
+      goods: day(G.goods, ['price', 'bought']),
+      trades: day(G.trades, ['work', 'hands', 'plant']),
+      land: day(G.land, ['tonnes', 'work']),
+    }),
+  );
   for (const [id, c] of ours(G.kits)) {
     const draw = dressed(G, id);
     put(KITS, id, [draw, ...c.size]);
@@ -117,21 +122,6 @@ export function pour(G, mods, { year = 1904, all = false } = {}) {
     .map(k => [k.split('/')[0], k.split('/').slice(1).join('/')])
     .filter(([, id]) => !id.includes(':'));
   const of = kind => touched.filter(([k]) => k === kind).map(([, id]) => id);
-  for (const id of of('goods')) {
-    put(GOODS, id, [n(G.goods[id].price), G.goods[id].travels, GOODS[id]?.[2]]);
-    if (G.goods[id].bought) put(EATS, id, n(G.goods[id].bought));
-  }
-  if (of('goods').length || of('trades').length)
-    for (const [id, t] of Object.entries(G.trades)) {
-      if (id.includes(':')) continue;
-      if (t.digs) {
-        put(DIG, id, [n(t.work), t.digs]);
-        continue;
-      }
-      put(WAYS, id, [t.makes, t.uses || {}, t.also || {}]);
-      put(GUESS, id, [(n(t.work) * 5.4) / (GOODS[t.makes][0] + worth(t.also)), n(t.hands)]);
-    }
-  for (const id of of('land')) put(LAND, id, [n(G.land[id].tonnes), n(G.land[id].work)]);
   for (const id of of('kits')) {
     const c = G.kits[id];
     if (HOUSE[id] && c.cost) put(HOUSE, id, { ...HOUSE[id], ...c.cost });
@@ -140,18 +130,9 @@ export function pour(G, mods, { year = 1904, all = false } = {}) {
     if (KITS[id]) put(KITS, id, [KITS[id][0], ...c.size]);
     if (KITS[id] && Object.values(c.styles).some(q => q.numbers || q.like)) put(KITS, id, [dressed(G, id), ...c.size]);
   }
-  const forget = () => {
-    for (const k in made) delete made[k];
-  };
   // Only what a trade makes gets a price of its own today, and farms are down as makers of corn. Without this line
   // nobody would know that there is fruit to be had here
-  forget();
-  for (const [, l] of ours(G.land)) recipe('grain').also[l.gives] = 0;
-  // Pounds of buildings and machines for each tonne a month, where the trade says so
-  for (const [id, t] of Object.entries(G.trades))
-    if (t.plant && (id.includes(':') ? WAYS[id] && mods.includes(id.split(':')[0]) : of('trades').includes(id)))
-      recipe(id).plant = n(t.plant);
-  back.unshift(forget); // the last thing to be undone
+  for (const [, l] of ours(G.land)) recipe(null, 'grain').also[l.gives] = 0;
   return () => back.reverse().forEach(f => f());
 }
 

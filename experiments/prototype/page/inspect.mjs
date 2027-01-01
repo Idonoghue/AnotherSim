@@ -3,8 +3,8 @@
 // Anything with data-go jumps, data-offer opens the offer panel, data-act asks sim/acts.mjs. main.mjs listens for all
 // three.
 import * as R from '../record.mjs';
-import { recipe, LAND, owed } from '../sim/money.mjs';
-import { name as goodName, low, many } from '../trade/goods.mjs';
+import { name as goodName, low, many, wayOf } from '../trade/goods.mjs';
+import { owed } from '../sim/money.mjs';
 import { amount, unit, each, acres, miles, squareYards, tons } from './units.mjs';
 import { jobs, still, doneIn } from './build/hand.mjs';
 import { town } from './figures/index.mjs';
@@ -75,7 +75,7 @@ const busy = (w, f) => {
   return k > 0.9 ? 'All' : k > 0.65 ? 'Most' : k > 0.4 ? 'About half' : k > 0.05 ? 'A little' : 'None';
 };
 export function firmBody(w, f) {
-  const r = recipe(f.way),
+  const r = wayOf(w, f.way),
     out = goodName(r.out),
     b = f.books.at(-1),
     year = f.books.slice(-12),

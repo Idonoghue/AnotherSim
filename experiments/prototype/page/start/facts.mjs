@@ -1,13 +1,13 @@
 // What a region is like, read from its world: for the start page. Nothing here is written down beforehand.
 import { totals } from '../../record.mjs';
-import { LAND } from '../../sim/money.mjs';
+import { G } from '../../core/game.mjs';
 import { name as goodName, low } from '../../trade/goods.mjs';
 import { firmName, when, num } from '../words.mjs';
 import { amount } from '../units.mjs';
 export function facts(w) {
   const firms = Object.values(w.firms).filter(f => f.open),
-    farms = firms.filter(f => LAND[f.way]),
-    works = firms.filter(f => !LAND[f.way]).sort((a, b) => b.hands - a.hands),
+    farms = firms.filter(f => G.land[f.way]),
+    works = firms.filter(f => !G.land[f.way]).sort((a, b) => b.hands - a.hands),
     at = id => w.places[id].name,
     hands = L => L.reduce((n, f) => n + f.hands, 0);
   return {

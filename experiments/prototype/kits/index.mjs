@@ -6,7 +6,7 @@ import { dated, pick } from '../core/time.mjs';
 import { ADD as homes } from './homes.mjs';
 import { ADD as works } from './works.mjs';
 import { ADD as land } from './land.mjs';
-import './cards.mjs';
+import '../packs/base-1904/index.mjs';
 export const ADDED = {};
 for (const [from, set] of Object.entries({ homes, works, land }))
   for (const [k, v] of Object.entries(set)) {

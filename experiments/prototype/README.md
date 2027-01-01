@@ -50,7 +50,7 @@
   - `layOut { place, kit, near }` buys one plot for one building: paid at once, ours at once, and `held`, so that no private builder takes it. Of farmland only what is cut off is paid for, and `econ.forSale` asks less for a field that has become smaller.
   - `layOut` takes `since`, `few` and `shown` as `extend` does, and `build` takes `seed`, so that what was shown is what is built. Quotes for work paid as it goes also have `say`, the sentence without the money, and `now`, what is paid at once; `layOut` adds `note` (why there is room for more or fewer homes than asked) and `taken` (how much farmland, from whom, and what stays). `askOf(args)` and `remember(world, args, answer)` let a worker do the surveying: `page/build/`.
   - A quote is `{ ok, why, cost, ... }`: other numbers are named as they should be read (`months`, `'a month'`), and `needs` is `[{ what, n }]`. An act returns the same `why` and `cost`, and ids for what it made (`site`, `loan`, `firm`, `plots`, `rebake`).
-- `world.econ`: `{ wage, bank, world: { good: price }, prices: { place: { good: price } }, stock, made, used, links, history, news }`. Firms: `world.firms[id] = { id, name, owner, way, place, building, cash, size, hands, out, books: [...], open }`, where `way` is a key of `WAYS`, `LAND` or `DIG` in `docs/design/models/goods-1900.mjs`.
+- `world.econ`: `{ wage, bank, world: { good: price }, prices: { place: { good: price } }, stock, made, used, links, history, news }`. Firms: `world.firms[id] = { id, name, owner, way, place, building, cash, size, hands, out, books: [...], open }`, where `way` is a trade, a digging or a use of land in the registries: `packs/base-1904/trades.mjs` and `land.mjs`. What there is, what it costs and takes is asked through `sim/goods.mjs`: `listed(w, good)`, `bought(w, good)`, `recipe(w, way)`, `acre(w, use)`, `travels(good)`, never read from a list.
   - *What `trade/` reads, so the two sides agree (sim: write it otherwise if you must, and say so here):* `made`, `used`, `stock` are `{ place: { good: tonnes last month } }`, `used` counting people as well as works. `prices[place][good]` is what a buyer pays there. A row of `books` is `{ t, price, goods, wages, keep, profit, out, hands }`: `price`, `goods` (materials) and `wages` a tonne, `keep` (upkeep, rates, interest) and `profit` for the month. `history` is a list of `{ t, world: { good: price } }`, oldest first.
   - *Also in `world.econ` (sim):* `rent[place]` a home a month; `rates` in the pound; `income`, ours in an ordinary month; `loans`; `sites`, building work under way; `flows`, last month's payments (`flows(world, who?)` reads them); `moved`, tonnes last month as `{ 'from>to>good': tonnes }`, with `outside` as a place; `brought` and `sent`, the same over the edge for the whole region. A plot's price is a fifth of a home's rent there over twenty years, times its size.
   - *Also in a row of `books` (sim):* `sold` tonnes, and `sales`, `cost`, `rates`, `interest`, `cash` for the month. `goods` includes `firm.other`: duty, insurance and office costs a tonne, which the goods list leaves out.
@@ -374,15 +374,15 @@ If the game is meant to change, say so in the commit and write the new state dow
 |---|---|---|
 | `shared` | Geometry, chance, the sums that are the same on every machine: `core/sums`, `planning/geo`, `buildings/core`, `buildings/parcels`, `world/shape` | nothing |
 | `contracts` | `contracts/`: types and nothing that runs. Its `README.md` says what each is for | nothing |
-| `core` | `record.mjs`; `core/game` (the registries) and `core/time` (the one way of choosing what is made in which year). The rest of `core/` is a trial that the game doesn't use yet: the loader of packs, words, saves, events | shared |
+| `core` | `record.mjs`; `core/game` (the registries, filled by `packs/base-1904/index.mjs`, and by `use()` with other packs) and `core/time` (the one way of choosing what is made in which year). The rest of `core/` is a trial that the game doesn't use yet: the loader of packs, words, saves, events | shared |
 | `rules` | `sim/`, most of `trade/` | core, shared |
 | `land` | Most of `world/`, `planning/` | core, shared |
 | `models` | `raise.mjs`, most of `buildings/` | core, shared |
 | `picture` | `view/`, `life/`, the drawings (`world/bake`, `scape`, `things`, `far`), shaders in `buildings/` | models, land, core, shared |
 | `ui` | `page/`, the panels in `trade/` | picture, core, shared |
-| `pack` | `kits/`, the goods list, the region, everything people write | models, core, shared |
+| `pack` | `kits/`, `packs/base-1904/` as far as the game plays with it (`index.mjs`: goods, land, trades), the region, everything people write | models, core, shared |
 | `mod` | `mods/`: eleven mods. How to write one: `mods/AGENTS.md` | its own files, and no other mod's |
-| `trial` | `packs/base-1904/`: pieces of the game in the contracts' form, wrapped round the code of today. Nobody imports it but the tools | everything but hosts and tools |
+| `trial` | The rest of `packs/base-1904/`: pieces of the game in the contracts' form, wrapped round the code of today. Nobody imports it but the tools | everything but hosts and tools |
 | `hosts` | `page/serve`, `page/prepare`, the saves and the server's life in `page/start/` | everything but tools |
 | `tools` | `tools/`, tests, checks, sheets to look at | everything, and nobody imports them |
 

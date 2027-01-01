@@ -4,10 +4,10 @@ import { load } from '../world/make.mjs';
 import { start, month, allMoney, flows as money, shut } from '../sim/index.mjs';
 import { pay, draw } from '../sim/money.mjs';
 import { check as checkRecord } from '../record.mjs';
-import { flows, without, EDGES } from './web.mjs';
+import { flows, without, edges } from './web.mjs';
 import { nameOf, ownerOf, cash, US, loan, lastRow } from './books.mjs';
 import * as O from './offers.mjs';
-import { GOODS } from './goods.mjs';
+import { allGoods } from '../sim/goods.mjs';
 import './web-panel.mjs';
 import './offer-panel.mjs';
 
@@ -55,7 +55,7 @@ const w = clone(region);
 tick(w, true);
 for (const where of [undefined, ...Object.keys(w.places)]) {
   const f = flows(w, where);
-  assert.equal(Object.keys(f.goods).length, Object.keys(GOODS).length);
+  assert.equal(Object.keys(f.goods).length, allGoods().length);
   for (const d of Object.values(f.goods)) {
     for (const key of ['price', 'made', 'used', 'stock', 'in', 'out', 'bill', 'earns'])
       assert.ok(Number.isFinite(d[key]) && d[key] >= 0, d.id + ' ' + key);
@@ -67,7 +67,7 @@ for (const where of [undefined, ...Object.keys(w.places)]) {
     assert.ok(Number.isFinite(without(f, d.id).hands));
   }
 }
-assert.ok(EDGES.some(([a, b]) => a === 'flax' && b === 'cloth'));
+assert.ok(edges().some(([a, b]) => a === 'flax' && b === 'cloth'));
 assert.ok(without(flows(w), 'flax').stops.includes('cloth'));
 assert.ok(!without(flows(w), 'clay').stops.includes('brick')); // dug on site
 const firstLetter = O.letters(w)[0];

@@ -1,7 +1,8 @@
 // The goods drawer on paper: the price current on the left, the chart of one trade beside it, and the clerk's note of
 // where it sticks. trade.mjs draws it; this says what is on it.
-import { flows, without, makersOf, EDGES } from '../../trade/web.mjs';
-import { GOODS, name, low, wayOf, many } from '../../trade/goods.mjs';
+import { G } from '../../core/game.mjs';
+import { flows, without, makersOf, edges } from '../../trade/web.mjs';
+import { name, low, wayOf, many, buyer } from '../../trade/goods.mjs';
 import { outside, route, RANK, sent, ownerOf, US, nameOf } from '../../trade/books.mjs';
 import { amount, each, unit } from '../units.mjs';
 import { esc, sterling, when, pounds } from '../words.mjs';
@@ -15,7 +16,7 @@ export let chart = null; // what the painter needs, as plain data
 
 // Who sends and who takes, largest first; a long tail goes together
 // what a works could make besides. A field bears what the harvest gives: that isn't room
-const spare = (w, m) => (m.open && !wayOf(w.firms[m.firm].way).land && m.size > m.out * 1.12 ? m.size - m.out : 0);
+const spare = (w, m) => (m.open && !wayOf(w, w.firms[m.firm].way).land && m.size > m.out * 1.12 ? m.size - m.out : 0);
 function streams(w, d, where) {
   // for one place the record tells only what it made and used, not where the rest came from or went
 
@@ -24,7 +25,7 @@ function streams(w, d, where) {
     R = [],
     who = m => ({ name: m.name, at: m.at, firm: m.firm }),
     way = m => {
-      const k = wayOf(w.firms[m.firm].way);
+      const k = wayOf(w, w.firms[m.firm].way);
       return k;
     };
   for (const m of d.makers) {
@@ -59,7 +60,7 @@ function streams(w, d, where) {
     R.push({
       kind: 'folk',
       n: d.folk,
-      name: GOODS[g][2] && GOODS[g][2] !== 'people' ? cap(GOODS[g][2]) : 'Homes and shops',
+      name: buyer(g) && buyer(g) !== 'people' ? cap(buyer(g)) : 'Homes and shops',
       lines: 2,
     });
   if (d.out > 0.001) R.push({ kind: 'away', n: d.out, name: where ? 'Sent away' : 'Sent Outside', lines: 2 });
@@ -195,8 +196,16 @@ export function mountTrade(dress) {
         rest = Object.values(book.goods)
           .filter(q => !busy.includes(q))
           .sort((a, b) => a.name.localeCompare(b.name)),
-        from = [...new Set((makersOf[pin] || []).filter(m => !m.by).flatMap(m => Object.keys(m.use)))],
-        into = EDGES.filter(e => e[0] === pin).map(e => e[1]),
+        from = [
+          ...new Set(
+            makersOf(pin)
+              .filter(m => !m.by)
+              .flatMap(m => Object.keys(m.use)),
+          ),
+        ],
+        into = edges()
+          .filter(e => e[0] === pin)
+          .map(e => e[1]),
         tag = q => (q.made > 0.001 ? 'made' : 'bought');
       const cut = without(book, pin),
         held = document.activeElement?.closest?.('.trade') && JSON.stringify(document.activeElement.dataset);
@@ -303,7 +312,7 @@ export function mountTrade(dress) {
       paint();
     }
     function open(g) {
-      if (GOODS[g]) pin = g;
+      if (G.goods[g]) pin = g;
       el.hidden = false;
       update(w);
     }

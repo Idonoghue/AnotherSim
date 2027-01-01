@@ -137,15 +137,15 @@ const CUTS = {
   ],
   'sim/index.mjs': [
     swap('    wage: 5,\n    bank: 4,', `    wage: ${S.wage},\n    bank: ${S.bank},`),
-    // what works Outside pay their hands, when it is reckoned what a tonne costs besides
-    swap('work * 5.4', `work * ${S.wage}`),
     // what an ordinary month's pay is worth elsewhere goes with the wage. It stands there in pounds of 1904
     swap('elsewhere: 4.28', `elsewhere: ${4.28 * (S.wage / 5)}`),
     swap('E.elsewhere = 4.28', `E.elsewhere = ${4.28 * (S.wage / 5)}`),
     swap('Math.max(3.2, E.wage)', `Math.max(${3.2 * (S.wage / 5)}, E.wage)`),
-    t => t + '\nexport { BASKET, TOWNONLY, EXTRA, CYCLE, OLD };\n',
+    t => t + '\nexport { OLD };\n',
   ],
   'sim/owners.mjs': [t => t + '\nexport { AGE };\n'],
+  // what works Outside pay their hands, when it is reckoned what a tonne costs besides
+  'sim/goods.mjs': [swap('export const PAY = 5.4;', `export const PAY = ${S.wage};`)],
 };
 registerHooks({
   load(url, context, next) {
@@ -211,29 +211,27 @@ const took = (performance.now() - t0) / 1000;
 const { read } = await import('./read.mjs');
 const { load } = await import('../../core/packs.mjs');
 const { inYear, at: on } = await import('../../core/time.mjs');
-const { start, month: next, BASKET, OLD } = await import('../../sim/index.mjs');
+const { start, month: next, OLD } = await import('../../sim/index.mjs');
+const { use } = await import('../../core/game.mjs');
 const { allMoney } = await import('../../sim/money.mjs');
-const { GOODS, WAYS, GUESS, EATS, LAND } = await import('../../../../docs/design/models/goods-1900.mjs');
 const base = await read(path.join(PROTO, 'packs', 'base-1904'), { trusted: true });
 base.scripts['regions/marrable'].roads = []; // in this process there is no Marrable for them to lead to
 const G = load([base, await read(dir)], { scenario: `${pack.id}:${name}` });
 if (!G.packs.some(p => p.id === pack.id)) throw Error(G.told.map(q => q.text).join('\n'));
-// The lists of today, as this scenario has them: its prices, its years, its old works
-const goods = inYear(G.goods, year);
-const trades = inYear(G.trades, year);
-for (const g in GOODS) if (!goods[g]) delete GOODS[g];
-for (const [g, e] of Object.entries(goods)) {
-  GOODS[g] = [on(e.price, year), e.travels];
-  if (on(e.bought, year) && !BASKET.includes(g) && g.includes(':')) [EATS[g]] = [on(e.bought, year), BASKET.push(g)];
-}
-const worth = o => Object.entries(o || {}).reduce((s, [g, q]) => s + q * GOODS[g][0], 0);
-for (const t in WAYS) if (!trades[t]) delete WAYS[t];
-for (const [id, t] of Object.entries(trades)) {
-  if (t.digs) continue;
-  WAYS[id] = [t.makes, t.uses || {}, t.also || {}];
-  GUESS[id] = [(on(t.work, year) * 5.4) / (GOODS[t.makes][0] + worth(t.also)), on(t.hands, year)];
-}
-for (const [id, l] of Object.entries(G.land)) if (LAND[id]) LAND[id] = [on(l.tonnes, year), on(l.work, year)];
+// The registries as this scenario has them: what there is in its year, and the numbers of that year
+const day = (T, fields) =>
+  Object.fromEntries(
+    Object.entries(inYear(T, year)).map(([id, e]) => [
+      id,
+      { ...e, ...Object.fromEntries(fields.filter(k => e[k] != null).map(k => [k, on(e[k], year)])) },
+    ]),
+  );
+use({
+  ...G,
+  goods: day(G.goods, ['price', 'bought']),
+  trades: day(G.trades, ['work', 'hands', 'plant']),
+  land: day(G.land, ['tonnes', 'work']),
+});
 for (const k in OLD) delete OLD[k];
 for (const f of Object.values(raw.firms)) {
   const { trade, size } = G.scenarios[`${pack.id}:${name}`].owners[f.id].works;

@@ -2,7 +2,8 @@
 // moves, it moves here and nowhere else.
 // Reads only, apart from move(), lendOut(), callIn() and hold(). Those go through sim/money.mjs, so no pound is made or
 // lost here.
-import { GOODS, wayOf, worthAt } from './goods.mjs';
+import { wayOf, worthAt } from './goods.mjs';
+import { listed, travels } from '../sim/goods.mjs';
 import * as S from '../sim/index.mjs';
 import { pay, draw, lend, repayLoan, account } from '../sim/money.mjs';
 import { exp, log, pow } from '../core/sums.mjs';
@@ -89,17 +90,17 @@ export const haul = (w, place) => HAND + route(w, place).cost; // place to Outsi
 
 // ---- Goods
 // ------------------------------------------------------------------------------------------------------------------
-export const outside = (w, g) => w.econ.world?.[g] ?? GOODS[g][0];
+export const outside = (w, g) => w.econ.world?.[g] ?? listed(w, g);
 // what a buyer pays there
 export const price = (w, g, place) =>
-  w.econ.prices?.[place]?.[g] ?? outside(w, g) + (GOODS[g][1] === 'local' ? 0 : haul(w, place));
+  w.econ.prices?.[place]?.[g] ?? outside(w, g) + (travels(g) === 'local' ? 0 : haul(w, place));
 export const sent = (w, g, place, freight) =>
-  GOODS[g][1] === 'local' ? 0 : outside(w, g) - (freight?.[place] ?? haul(w, place));
+  travels(g) === 'local' ? 0 : outside(w, g) - (freight?.[place] ?? haul(w, place));
 export function freight(w) {
   const ways = S.ways(w);
   return Object.fromEntries(Object.keys(w.places).map(p => [p, HAND + ways[p][gate(w)].c]));
 }
-export const inputs = f => f.use ?? wayOf(f.way).use;
+export const inputs = (w, f) => f.use ?? wayOf(w, f.way).use;
 const tonnes = k => (w, g, place) =>
   place ? (w.econ[k]?.[place]?.[g] ?? 0) : sum(Object.keys(w.places).map(p => w.econ[k]?.[p]?.[g] ?? 0));
 export const made = tonnes('made'),
@@ -138,14 +139,14 @@ const row = r =>
     : r;
 export const rows = f => (f.books || []).map(row),
   lastRow = f => (f.books?.length ? row(last(f.books)) : null);
-export const works = f => wayOf(f.way),
+export const works = (w, f) => wayOf(w, f.way),
   gets = (w, g, place) =>
-    GOODS[g][1] === 'local'
+    travels(g) === 'local'
       ? price(w, g, place) * 0.8
       : Math.max(sent(w, g, place), used(w, g) > 0 ? 0.5 * (sent(w, g, place) + price(w, g, place)) : 0);
 // A firm as its owner sees it today: what a tonne brings and costs, and the month
 export function now(w, f) {
-  const k = works(f),
+  const k = works(w, f),
     b = lastRow(f),
     per = f.work ?? k.work,
     office = f.office || 0,
@@ -156,7 +157,7 @@ export function now(w, f) {
     keep = b?.keep ?? (0.1 / 12) * (f.plant || p * f.size * 10);
   return {
     good: k.out,
-    use: inputs(f),
+    use: inputs(w, f),
     p,
     goods,
     wages,
@@ -190,7 +191,7 @@ export function record(w, g) {
       .map(h => h.world?.[g])
       .filter(x => x > 0),
     n = H.length,
-    usual = exp((sum(H.map(log)) + 24 * log(GOODS[g][0])) / (n + 24)),
+    usual = exp((sum(H.map(log)) + 24 * log(listed(w, g))) / (n + 24)),
     stray = Math.sqrt((sum(H.map(x => log(x / usual) ** 2)) + 24 * 0.055 ** 2) / (n + 24));
   return { usual, stray, line: H, n };
 }
