@@ -6,17 +6,13 @@ import * as T from '../../core/time.mjs';
 import { load } from '../../core/packs.mjs';
 import { events } from '../../core/events.mjs';
 import { due } from '../../trade/offers.mjs';
-import { raise } from '../../raise.mjs';
+import { raise, remember } from '../../raise.mjs';
 import { ADDED } from '../../kits/index.mjs';
 import { ADD as HOMES } from '../../kits/homes.mjs';
-import { pick } from '../../kits/homes-parts.mjs';
-import { signOf, SIGNS } from '../../kits/signs.mjs';
-import { tradeOf } from '../../kits/homes-shop.mjs';
+import { signNo, SIGNS } from '../../kits/signs.mjs';
 import { usual, SURFACES } from '../../kits/land-ground.mjs';
-import { pickStyle } from '../../../buildings/walkup.mjs';
 import { STREET, srgb } from '../../../buildings/shade.mjs';
-import { rng } from '../../../buildings/core.mjs';
-import { rowStyle } from '../../world/make.mjs';
+import { pick, pickStyle, signOf, SURFACE } from './as-it-was.mjs';
 import { door, quote } from './door.mjs';
 import { play } from './economy.mjs';
 import { run, holes } from './years.mjs';
@@ -78,62 +74,57 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
   }
   {
     // Written down when it goes up, and drawn from what is written
-    const L = Object.keys(ADDED).flatMap(k =>
-      R.buildingsIn(w)
-        .filter(b => b.kit === k && !b.style)
-        .slice(0, 2),
-    );
-    const off = [];
-    let same = 0;
-    for (const b of L) {
-      const now = raise(w, b.id),
-        name = now.s.info?.name;
-      if (!name) continue;
-      const it = { ...w, buildings: { ...w.buildings, [b.id]: { ...b, style: name } } };
-      same++;
-      if (triangles(raise(it, b.id)) !== triangles(now)) off.push(b.kit);
-    }
+    const standing = R.buildingsIn(w),
+      bare = standing.filter(b => !b.made?.whole.look || b.style);
     ok(
-      'a look that is written down draws the same triangles as one worked out anew',
-      !off.length && same > 15,
-      off.join(', ') || `${same} buildings`,
+      `each of ${standing.length} buildings says what it looks like`,
+      !bare.length,
+      bare
+        .slice(0, 3)
+        .map(b => b.id)
+        .join(', '),
+    );
+    // As an older save has it: nothing written down but a style here and there. What is worked out is what was written
+    const GIVEN = ['terrace', 'farmyard', 'common', 'cottage'],
+      old = copy(w);
+    for (const b of Object.values(old.buildings)) {
+      if (GIVEN.includes(b.kit)) b.style = b.made.whole.look;
+      delete b.made;
+    }
+    const same = Object.keys(ADDED).flatMap(k => standing.filter(b => b.kit === k).slice(0, 2)),
+      undrawn = same.filter(b => triangles(raise(old, b.id)) !== triangles(raise(w, b.id)));
+    ok(
+      'one of an older save is drawn as it always was',
+      !undrawn.length && same.length > 15,
+      undrawn.map(b => b.kit).join(', ') || `${same.length} buildings`,
+    );
+    remember(old);
+    const off = Object.values(w.buildings).filter(b => R.mark(old.buildings[b.id]) !== R.mark(b));
+    ok(
+      'and when it is opened it gets the very same looks and signs',
+      !off.length,
+      off
+        .slice(0, 3)
+        .map(b => `${b.id}: ${R.mark(old.buildings[b.id])} for ${R.mark(b)}`)
+        .join('; '),
     );
   }
   {
-    const ids = Object.keys(B.signs),
-      off = [];
-    let n = 0;
-    const rows = {};
-    for (const b of Object.values(w.buildings))
-      if (b.kit === 'shop' || b.kit === 'inn') (rows[`${b.place}|${w.plots[b.plot]?.on}`] ??= []).push(b);
-    const open = o => Object.values(w.firms).some(f => f.owner === o && f.open);
-    for (const L of Object.values(rows)) {
-      const taken = new Set();
-      for (const b of L.sort((p, q) => p.built - q.built || (p.id < q.id ? -1 : 1))) {
-        const kind = b.kit === 'shop' ? tradeOf(b.seed) : b.kit,
-          can = Object.fromEntries(
-            Object.entries(B.signs).filter(([, e]) => e.for.includes(kind) && (!e.owner || open(e.owner))),
-          ),
-          got = T.pick(B, w, can, b.id, { strand: 'building', throw: rng(b.seed * 13 + 5)(), not: taken });
-        if (got) taken.add(got.id);
-        n++;
-        if (b.gone == null && (got ? ids.indexOf(got.id) : -1) !== signOf(w, b)) off.push(b.id);
-      }
-    }
+    const L = Object.values(w.buildings).filter(b => b.gone == null),
+      off = L.filter(b => signNo(b.made.sign?.look) !== signOf(w, b));
     ok(
-      `the sign on each of ${n} shops and inns, none twice in a street`,
-      !off.length && ids.length === SIGNS.length,
-      off.join(', '),
+      `the sign on each of ${L.filter(b => b.made.sign).length} walls, none twice in a street`,
+      !off.length && Object.keys(B.signs).length === SIGNS.length,
+      off.map(b => b.id).join(', '),
     );
   }
   {
-    const cls = ['road', 'main', 'street', 'lane', 'steps', 'path'],
-      off = cls.filter(c => T.choose(B, w, c, 'x')?.id !== usual({ cls: c }).surface);
-    ok(
-      'what a road, a street, a lane, steps and a path are laid with',
-      !off.length && T.choose(B, w, 'hard road', 'x').id === 'setts',
-      off.join(', '),
+    const off = Object.keys(SURFACE).filter(
+      c => T.choose(B, w, c, 'x')?.id !== SURFACE[c] || (c !== 'hard road' && usual({ cls: c }).surface !== SURFACE[c]),
     );
+    ok('what a road, a hard road, a street, a lane, steps and a path are laid with', !off.length, off.join(', '));
+    const like = ['cinder', 'setts', 'gravel'].filter(s => T.choose(B, w, 'street', 'x', { like: s }).id !== s);
+    ok('a new street is laid as the one beside it', !like.length, like.join(', '));
     const rows = Object.entries(B.surfaces).filter(
       ([id, s], i) =>
         Object.keys(STREET)[i] !== id ||
@@ -164,12 +155,14 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
       if (mine?.id !== today) off.push(`${p.id}: ${mine?.id} for ${today}`);
     }
     ok(`the house that pays best, on ${n} free plots`, !off.length && n > 20, off.slice(0, 3).join('; '));
-    const rows = Object.values(w.buildings).filter(b => b.kit === 'terrace' && b.gone == null && rowStyle(w, b.plot));
+    const rows = Object.values(w.buildings).filter(
+      b => b.kit === 'terrace' && b.gone == null && R.neighbour(w, b.plot, 'terrace'),
+    );
     ok(
       'a row that joins another is built to match it, in fashion or not',
       rows.length > 3 &&
         rows.every(b => {
-          const like = rowStyle(w, b.plot);
+          const like = R.neighbour(w, b.plot, 'terrace');
           return [1904, 1950].every(
             y => T.pick(B, day(y), B.kits.terrace.styles, b.id, { strand: 'building', like }).id === like,
           );

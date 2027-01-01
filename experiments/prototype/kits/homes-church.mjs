@@ -130,7 +130,7 @@ const WHEN = {
   },
   SPAN = { hedge: 14, tree: 32, conifer: 40 };
 export function church(s, r, W, D, st) {
-  const name = P.pick(r, CHURCHES, st, W),
+  const name = P.pick(r, CHURCHES, st),
     S = CHURCHES[name],
     given = st.built;
   P.settle(st, S.tough, S.care);

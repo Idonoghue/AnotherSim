@@ -59,14 +59,14 @@ The registries of surfaces, materials, signs and lamps feed tables that the shad
 
 In order of weight. After each stands who needed it: a mod in `mods/`, or this work.
 
-1. **The look of every building, written down** when it is made, and for old saves when they are opened, with the function that draws it now. Then one way of choosing (`core/time.mjs`) for style, sign, surface, the landlords' house and what joins a row. Until this is so no pack with other years may be loaded. *This work, for time.*
+1. **Done: the look of every building, written down** (`building.made`) when work on it begins, and for old saves when they are opened. And one way of choosing (`core/time.mjs`) for style, sign, surface, the landlords' house and what joins a row. *For time.*
 2. **Numbers as curves that move while a game runs**: prices, work, what people buy. Today the lists of goods and trades are read once, and `recipe()` remembers what it has worked out. A works keeps the numbers of the year its machines were made. This cost its author more than anything else. *saddler; skelder-1930.*
 3. **Saves that lend everything a world names.** `core/save.mjs` lends goods, land, trades and kits of a mod that is gone, and not yet surfaces, styles, forms, signs and timelines. A street of concrete has to open without its mod. *concrete, great-break.*
 4. **What the trial hands to a step and an event, from the running game**: `month.places` and `month.ways`, `world.mods`, `game.told()`, and the lists of `game.buildings()` that are kept. The trial does all of it now. *saddler, no-railway, vicar.*
 5. **The table of surfaces in the ground shader as long as the registry**, sixteen at most. *concrete, tar-roads.*
 6. **A layer's `street` handed on as `road`.** One line: today's page finds a street under that name and paints it, as the layer Roads does. *carts.*
 7. **Whose name an id is.** `nameOf()` takes every colon for an account, so a mod's owner or good gets a wrong name or none in the news. *cider.*
-8. **The sums that are the same everywhere** (`core/sums.mjs`), switched on once, with the golden record. Games already begun go on a little differently from then.
+8. **Done: the sums that are the same everywhere** (`core/sums.mjs`), and one golden record for every machine. Still to come, with mods in the running game: `mend()` before their code is loaded, for they write `Math.exp`.
 
 ## Step 4 has to bring
 

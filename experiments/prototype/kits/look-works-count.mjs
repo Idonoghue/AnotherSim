@@ -1,6 +1,6 @@
 // Where a workplace's triangles go, by surface, in each state. node kits/look-works-count.mjs pit [style] [seed]
 import { Scene } from '../../buildings/core.mjs';
-import { make } from '../../buildings/kits.mjs';
+import { make } from './index.mjs';
 import { ADDED } from './index.mjs';
 const [, , kit = 'mill', style, seed = 3] = process.argv,
   A = ADDED[kit];

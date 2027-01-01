@@ -6,10 +6,8 @@
 // Marrable has three.
 import * as R from '../record.mjs';
 import * as G from './region.mjs';
-import { fits, homesIn } from '../raise.mjs';
+import { fits, homesIn, remember } from '../raise.mjs';
 import { FIRMS } from '../fake.mjs';
-import { TERRACES } from '../kits/homes-terrace.mjs';
-import { pick } from '../kits/homes-parts.mjs';
 import { railY } from '../kits/homes-station.mjs';
 import { rng } from '../../buildings/core.mjs';
 import { nearest, simplify, resample } from '../../planning/geo.mjs';
@@ -36,9 +34,10 @@ import {
   trackStrips,
   railThrough,
   onStreet,
-  beside as touching,
 } from './lay.mjs';
 import { atan2, cos, hypot, sin } from '../core/sums.mjs';
+import { G as GAME } from '../core/game.mjs';
+import { dated, pick } from '../core/time.mjs';
 const C = G.CENTRES,
   off = ([x, y], dx, dy) => [x + dx, y + dy],
   flip = p => p.slice().reverse(),
@@ -588,11 +587,11 @@ function place(w, id, def, seed) {
         q = rng(seed * 977 + Math.round(l.mid[0] * 13 + l.mid[1] * 29)),
         at = year('terrace', q()),
         owner = id === 'holm' && q() < 0.5 ? 'pallister' : id === 'stennet' && q() < 0.7 ? 'broome' : null,
-        style = owner && q() < 0.7 ? 'company' : pick(q, TERRACES, { built: at }, l.fit.W);
+        style = owner && q() < 0.7 ? 'company' : terrace(at, q(), l.fit.W);
       for (let i = 0; i < g.length; i++) {
         row.set(g[i], 1);
         g[i].row = { at: at + (i ? Math.floor(q() * 2) : 0), owner, style };
-        for (const o of T) if (!row.has(o) && !g.includes(o) && touching(g[i], o)) g.push(o);
+        for (const o of T) if (!row.has(o) && !g.includes(o) && R.beside(g[i], o)) g.push(o);
       }
     }
   }
@@ -636,17 +635,14 @@ function place(w, id, def, seed) {
     }
 }
 
+// The look of a whole row of houses that went up in that year, by this throw of the dice
+function terrace(year, roll, W) {
+  const styles = GAME.kits.terrace.styles,
+    fits = s => W >= (styles[s].front ?? 0);
+  return pick(GAME, dated(year), styles, 'row', { strand: 'building', throw: roll, fits }).id;
+}
+
 export { extend } from './extend.mjs';
-// For anyone who puts up a terrace later: the style of the terrace it would join, or undefined. build(..., { kit:
-// 'terrace', style: rowStyle(world, plotId) })
-export const rowStyle = (w, id) => {
-  const p = w.plots[id];
-  for (const q of Object.values(w.plots)) {
-    const b = w.buildings[q.building];
-    if (q.id !== id && q.gone == null && b?.kit === 'terrace' && b.style && q.on === p.on && touching(p, q))
-      return b.style;
-  }
-};
 export function make(seed = 1) {
   Object.assign(PLACES, sites(seed));
   const w = R.empty(seed);
@@ -699,8 +695,15 @@ export function make(seed = 1) {
     value: country(w),
     configurable: true,
   }); /* what came of it, for whoever made it: not part of the record */
+  // Now that everything stands, what each building looks like
+  remember(w);
   return w;
 }
+// One that was saved before looks were written down gets them as it is opened
+const known = w => {
+  remember(w);
+  return w;
+};
 // The saved region, or a new one if there is none or the code that makes it has changed. keep: take what is saved,
 // whatever its age.
 export async function load(seed = 1, fresh = false, keep = false) {
@@ -713,7 +716,7 @@ export async function load(seed = 1, fresh = false, keep = false) {
     mark = path.join(dir, `world-${seed}.code`),
     code = stamp();
   if (!fresh && fs.existsSync(file) && (keep || (fs.existsSync(mark) && fs.readFileSync(mark, 'utf8') === code)))
-    return JSON.parse(fs.readFileSync(file, 'utf8'));
+    return known(JSON.parse(fs.readFileSync(file, 'utf8')));
   // ready-1.json.gz holds the region everybody starts with, worked out beforehand: making it takes a slow laptop half a
   // minute. It counts only while the code that made it is the same.   node make.mjs 1 ready   writes it again.
   let w = null;

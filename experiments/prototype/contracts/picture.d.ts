@@ -6,6 +6,7 @@
 // Nothing may be missing without a word: what `stands` says has to be on the ground, and the picture counts it.
 import type { Building, Change, Field, Id, Place, Plot, Road, Street, Table, Thing } from './world';
 import type { Ground } from './place';
+import type { Parts } from './time';
 
 export interface Feed {
   ground: Ground;
@@ -16,13 +17,19 @@ export interface Feed {
   things: Table<Thing>;
   /** Every plot, and every building with the plot it is on. */
   plots: Table<Pick<Plot, 'id' | 'place' | 'poly' | 'street' | 'floor' | 'on' | 'join' | 'gone' | 'far'>>;
-  stands: Table<
-    Pick<Building, 'id' | 'plot' | 'place' | 'kit' | 'seed' | 'built' | 'style' | 'state' | 'use' | 'gone'>
-  >;
+  stands: Table<Pick<Building, 'id' | 'plot' | 'place' | 'kit' | 'seed' | 'built' | 'made' | 'state' | 'use' | 'gone'>>;
   /** What is being built: which kit on which plot, and how far it is, 0 to 1. */
-  rising: { id: Id; kind: string; plot?: Id; kit?: Id; road?: Id; seed: number; part: number; hands: number }[];
-  /** Owners with an open works. Only their names are painted on walls. */
-  trading: Id[];
+  rising: {
+    id: Id;
+    kind: string;
+    plot?: Id;
+    kit?: Id;
+    road?: Id;
+    seed: number;
+    made?: Parts;
+    part: number;
+    hands: number;
+  }[];
   /** Tonnes last month from one place to another, 'outside' being one of them, and the roads they went by. The carts
    *  follow it. */
   carts: { from: Id; to: Id; good: Id; tonnes: number; by: Id[] }[];

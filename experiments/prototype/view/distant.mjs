@@ -2,8 +2,8 @@
 // the country's worker in the page and, for the file of them that is made once, by world/far.mjs in Node.
 // REG_STEP: metres between two points of the country's ground
 import { cos, hypot, sin } from '../core/sums.mjs';
-export const REG_STEP = 16,
-  marked = b => JSON.stringify([b.kit, b.style, b.seed, b.built, b.state]);
+import { mark } from '../record.mjs';
+export const REG_STEP = 16;
 // Materials as far as they are used: packMesh() fills whole rows of a texture.
 export function thin({ buf, mats, lo, hi }) {
   const u = new Uint32Array(buf);
@@ -86,7 +86,7 @@ export async function distantBuildings(world, ids, say, { near = false, kept: fi
     same = (b, p, at) =>
       JSON.stringify([
         year,
-        marked(b),
+        mark(b),
         at,
         p.poly,
         p.street,
@@ -156,7 +156,7 @@ export async function distantBuildings(world, ids, say, { near = false, kept: fi
       id,
       far: !!p.far,
       full,
-      mark: marked(b),
+      mark: mark(b),
       smoke: smoke.length ? smoke : null,
       why,
     });

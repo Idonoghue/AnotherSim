@@ -20,7 +20,8 @@ import { YARD } from '../../buildings/biome.mjs';
 import { GW } from '../../buildings/ground-gl.mjs';
 import { TYPES } from '../../buildings/glsl.mjs';
 import { corners } from './fields.mjs';
-import { distantBuildings, headOf, marked, thin, REG_STEP } from './distant.mjs';
+import { distantBuildings, headOf, thin, REG_STEP } from './distant.mjs';
+import { lookOf, mark as markOf } from '../record.mjs';
 import { letterRows } from '../kits/signs.mjs';
 // LAND: the material number that marks a pixel of ground. TABLE: rows for where things stand, 1020 to a row
 export const LAND = 0xffffff,
@@ -1899,7 +1900,7 @@ function standIns(all, world, ids) {
     same = m => {
       const b = world.buildings[m.id],
         [kit, style, seed] = JSON.parse(m.mark);
-      return b && b.kit === kit && b.style === (style ?? undefined) && b.seed === seed;
+      return b && b.kit === kit && lookOf(b) === (style ?? undefined) && b.seed === seed;
     },
     cut = ([o, n]) => all.slice(from + o, from + o + n);
   return list
@@ -2031,7 +2032,7 @@ class Country {
               buildings: Object.fromEntries(
                 Object.values(buildings)
                   .filter(b => b.gone == null)
-                  .map(b => [b.id, { id: b.id, kit: b.kit, plot: b.plot, style: b.style, seed: b.seed }]),
+                  .map(b => [b.id, { id: b.id, kit: b.kit, plot: b.plot, made: b.made, seed: b.seed }]),
               ),
             },
           },
@@ -2291,7 +2292,7 @@ class Country {
       want = [];
     for (const id of new Set(ids)) {
       const b = buildings[id],
-        mark = b && b.gone == null ? marked(b) : null;
+        mark = b && b.gone == null ? markOf(b) : null;
       if (!mark) {
         this.asked.delete(id);
         if (this.data) this.remove(id);

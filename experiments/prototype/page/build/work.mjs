@@ -1,7 +1,7 @@
 // The draughtsman: plans streets, fits buildings on plots and sketches them, away from the page. He has a copy of the
 // world of his own, and works on a copy of that, so nothing he draws is ever in the real one.
 import { extend } from '../../world/extend.mjs';
-import { fits, homesIn, raise } from '../../raise.mjs';
+import { chosen, fits, homesIn, raise, remember } from '../../raise.mjs';
 import * as R from '../../record.mjs';
 import { sketch } from './sketch.mjs';
 let world = null,
@@ -49,6 +49,9 @@ const jobs = {
           buildings: { ...world.buildings },
         },
         q = R.build(w, plot, { ...b, id: undefined });
+      // as site() in sim/index.mjs will choose it
+      q.made = { whole: chosen(w, q) };
+      remember(w, q);
       q.id = 'b1000000';
       m = raise(w, q.id);
       if (models.size > 24) models.delete(models.keys().next().value);

@@ -35,6 +35,7 @@ export function pickStyle(r, table, st, W = 99, D = 99) {
 }
 // How far through its long life, 0 to 1. Without a construction year, one is drawn from the style's own dates.
 export const yearsOf = (st, range) => {
+  if (st.stands != null) return Math.max(0, Math.min(1, st.stands / 80)); // the game says how long it has stood
   if (!st.year) return st.old;
   const b = st.built ?? st.hist.range(...range);
   return Math.max(0, Math.min(1, (st.year - b) / 80));

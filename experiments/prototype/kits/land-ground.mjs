@@ -33,15 +33,28 @@ export const yard = (name, x = {}) => {
   return { type: m.type, c: m.c, age: 0.35, ...x };
 };
 // The usual look of each class of street in a small town of 1904. e: see README.md. A bigger place paves more.
-export const usual = e =>
-  ({
-    road: { surface: 'gravel', wear: 0.35, pave: 'gravel', kerb: 'none' },
-    main: { surface: 'setts', wear: 0.3, pave: 'flags', kerb: 'stone' },
-    street: { surface: 'gravel', wear: 0.4, pave: 'brick', kerb: 'stone' },
-    lane: { surface: 'dirt', wear: 0.45, pave: 'verge', kerb: 'none' },
-    steps: { surface: 'flags', wear: 0.3 },
-    path: { surface: 'earth', wear: 0.3 },
-  })[e.cls];
+const WAYS = {
+  road: { wear: 0.35, pave: 'gravel', kerb: 'none' },
+  main: { wear: 0.3, pave: 'flags', kerb: 'stone' },
+  street: { wear: 0.4, pave: 'brick', kerb: 'stone' },
+  lane: { wear: 0.45, pave: 'verge', kerb: 'none' },
+  steps: { wear: 0.3 },
+  path: { wear: 0.3 },
+};
+// What a road, a street and each kind of way in a town is laid with. The rest are for yards and for whoever asks for
+// them by name
+const FOR = {
+  gravel: ['road', 'street'],
+  setts: ['hard road', 'main'],
+  dirt: ['lane'],
+  flags: ['steps'],
+  earth: ['path'],
+};
+export const LAID = Object.fromEntries(
+  STREETS.map(k => [k, { for: FOR[k] ?? [], ...(k === 'setts' ? { wears: 0.4 } : {}) }]),
+);
+// Where nobody says what a street is laid with: a sheet to look at. In the record every street and road says it
+export const usual = e => WAYS[e.cls] && { surface: STREETS.find(k => LAID[k].for.includes(e.cls)), ...WAYS[e.cls] };
 export function code({ surface = 'dirt', wear = 0.3, pave, kerb = 'none' }) {
   const s = STREETS.indexOf(surface),
     p = pave ? STREETS.indexOf(pave) + 1 : 0,

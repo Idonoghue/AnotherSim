@@ -4,6 +4,7 @@
 //   place, the country's worker, and what stands there
 import * as G from './region.mjs';
 import { fits } from '../raise.mjs';
+import { lookOf } from '../record.mjs';
 import { farmPlan, TRODDEN } from '../kits/farm-plan.mjs';
 import { cos, sin } from '../core/sums.mjs';
 const C = 64,
@@ -91,10 +92,11 @@ export function yardStrips(world) {
   }
   for (const b of Object.values(world.buildings || {})) {
     const p = world.plots?.[b.plot];
-    if (b.gone != null || !p?.far || (!(b.kit === 'farmyard' && b.style) && !TRODDEN[b.kit])) continue;
+    if (b.gone != null || !p?.far || (!(b.kit === 'farmyard' && lookOf(b)) && !TRODDEN[b.kit])) continue;
     const f = fits(b.kit, p.poly, p.street);
     if (!f) continue;
-    const Y = b.kit === 'farmyard' ? farmPlan(b.style.split('-')[0], b.seed, f.W, f.D).yard : TRODDEN[b.kit](f.W, f.D),
+    const Y =
+        b.kit === 'farmyard' ? farmPlan(lookOf(b).split('-')[0], b.seed, f.W, f.D).yard : TRODDEN[b.kit](f.W, f.D),
       C = cos(f.a),
       N = sin(f.a),
       at = (x, y) => [f.at[0] + x * C - y * N, f.at[1] + x * N + y * C],

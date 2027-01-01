@@ -2,7 +2,7 @@
 // .claude/skills/not-low-poly. For tools/mod.mjs.
 //   tryKit(game, id) -> { wrong: [...], look: [...], says }       picture(game, id, file)
 import { Scene } from '../../../buildings/core.mjs';
-import { make } from '../../../buildings/kits.mjs';
+import { make } from '../../kits/index.mjs';
 import { packMesh } from '../../../buildings/gpu-worker.mjs';
 import { TYPES } from '../../../buildings/glsl.mjs';
 import { glazeAll } from '../../kits/panes.mjs';

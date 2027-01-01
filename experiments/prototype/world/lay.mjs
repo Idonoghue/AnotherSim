@@ -523,12 +523,6 @@ export function stopShort(net, polys, deg, loose = e => e.cls !== 'road') {
     }
   }
 }
-// Do two plots stand side by side on one street? street: flags per edge.
-export const beside = (a, b) => {
-  const ends = q => q.poly.flatMap((p, i) => (q.street[i] ? [p, q.poly[(i + 1) % q.poly.length]] : [])),
-    E = ends(b);
-  return a.on === b.on && ends(a).some(p => E.some(q => dist(p, q) < 0.9));
-};
 // The line to the Outside. It runs straight through the station's plot where its kit has the rails, a wagon's length or
 // two beyond on the blind side if there is room, and joins the region's line to the east.
 // Q: the station's rectangle, street side first; inset: how far the running line lies from the back; clear(p): is this

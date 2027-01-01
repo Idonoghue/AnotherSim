@@ -3,15 +3,16 @@
 // Browser-safe and repeatable: the same record gives the same triangles.
 import { Scene } from '../buildings/core.mjs';
 import { read, turn } from '../buildings/lots.mjs';
-import { make } from '../buildings/kits.mjs';
-import { KITS, ADDED } from './kits/index.mjs';
+import { KITS, ADDED, make, strandOf, styleFor } from './kits/index.mjs';
 import { date } from './record.mjs';
+import { G } from './core/game.mjs';
+import { dated, made } from './core/time.mjs';
 import { sub, add, unit, left, mixp, dist, inPoly, toSeg } from '../buildings/parcels.mjs';
 import { facing } from './kits/market-plan.mjs';
 import { setting } from './kits/weather.mjs';
 import { glazeAll } from './kits/panes.mjs';
 import { worksSign } from './kits/blank.mjs';
-import { signOf, hemmed } from './kits/signs.mjs';
+import { signFor, signNo, hemmed } from './kits/signs.mjs';
 import { atan2, cos, sin } from './core/sums.mjs';
 
 // Old kits that stand in until the period one exists. raise() says so in `stand`, so nobody mistakes one for the real
@@ -120,6 +121,39 @@ export function fits(kit, poly, street) {
     }
   return best;
 }
+
+// ---- What a building looks like: chosen on the day it goes up, and written down (`made` in record.mjs)
+const roomOf = (w, b) => () => {
+  const p = w.plots[b.plot],
+    [x0, y0] = w.places[p.place].at,
+    f = fits(
+      b.kit,
+      p.poly.map(([x, y]) => [x - x0, y - y0]),
+      p.street,
+    );
+  return f ? [f.W, f.D] : [Infinity, Infinity];
+};
+// For one that goes up now: what is usual by now, or `style` if that can still be made
+export const chosen = (w, b) => made(G, w, strandOf(b.kit), styleFor(w, { ...b, room: roomOf(w, b), like: b.style }));
+// For one that stands and has nothing written down, in an older save or just put in the record: what it has been drawn
+// with up to now, which goes by the year it was built
+const stood = (w, b) => ({ at: b.built, look: b.style ?? styleFor(dated(b.built), { ...b, room: roomOf(w, b) }) });
+// Writes it down for every building that has nothing written, and paints the signs: the older house had its wall
+// painted first. Or only for this one, which has just gone up
+export function remember(w, only) {
+  const L = only ? [only] : Object.values(w.buildings).filter(b => !b.made),
+    when = b => (only ? made(G, w, strandOf(b.kit)).at : b.built);
+  for (const b of L) {
+    b.made ??= { whole: stood(w, b) };
+    delete b.style;
+  }
+  // Shops and inns before the works, which have names of their own
+  const last = b => (b.kit === 'shop' || b.kit === 'inn' ? 0 : 1);
+  for (const b of L.sort((p, q) => last(p) - last(q) || p.built - q.built || (p.id < q.id ? -1 : 1))) {
+    const look = signFor(w, b);
+    if (look) b.made.sign = { at: when(b), look };
+  }
+}
 // A kit marked poly: true in ADD also gets the plot's true outline: st.site = { poly, street, at, a } in the place's
 // frame, and st.outline = the same corners in the kit's own frame, where parts of it may lie outside 0..W by 0..D
 // unless the kit is marked whole.
@@ -148,21 +182,27 @@ export function raise(w, id, lod) {
     s = Object.assign(new Scene(), lod);
   s.info = {};
   // p.join: does a wall touch the neighbour's, left and right as seen from the street
-  const year = date(w).year,
+  // It is told when it was made and how long it has stood, never today's year: or it would change overnight with the
+  // year
+  const stands = Math.max(0, date(w).year - b.built),
+    look = b.made ?? { whole: stood(w, b), sign: { look: signFor(w, b) } },
+    sign = signNo(look.sign?.look),
     [l, r] = p.join || [false, false];
   const height = make(
     s,
     kit,
     b.seed,
     {
-      age: Math.min(0.9, Math.max(0.05, (year - b.built) / 80)),
+      age: Math.min(0.9, Math.max(0.05, stands / 80)),
       ...b.state,
-      year,
+      year: b.built,
       built: b.built,
-      style: b.style,
+      stands,
+      style: look.whole.look,
+      made: look,
       mid: l && r,
       first: !l,
-      sign: signOf(w, b),
+      sign,
       hemmed: hemmed(w, b, f),
       ...setting(p.poly, f.a) /* which way it faces, how damp and sooty the spot is: kits/weather.mjs */,
       ...own,
@@ -170,7 +210,7 @@ export function raise(w, id, lod) {
     f.W,
     f.D,
   );
-  if (['mill', 'pit', 'kiln', 'foundry', 'brewery'].includes(b.kit)) worksSign(s, signOf(w, b), f.a);
+  if (['mill', 'pit', 'kiln', 'foundry', 'brewery'].includes(b.kit)) worksSign(s, sign, f.a);
   glazeAll(s, kit);
   turn(s, f.at, f.a);
   return { s, kit, stand: kit !== b.kit, height, ...f };

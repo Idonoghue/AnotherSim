@@ -18,7 +18,7 @@
 //   triangle counts
 import path from 'node:path';
 import { Scene, rng } from '../../buildings/core.mjs';
-import { make, KITS } from '../../buildings/kits.mjs';
+import { make, KITS } from './index.mjs';
 import { camera, fit, bounds, render } from '../../buildings/trace.mjs';
 import { resolve, LIGHT, png, sheet } from '../../buildings/image.mjs';
 import { srgb } from '../../buildings/shade.mjs';

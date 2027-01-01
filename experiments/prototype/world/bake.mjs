@@ -11,8 +11,8 @@ import { spawnSync } from 'node:child_process';
 import { scape, MARGIN, MONTH } from './scape.mjs';
 import { packGround } from '../../buildings/ground-gl.mjs';
 import { packMesh } from '../../buildings/gpu-worker.mjs';
-import { signOf } from '../kits/signs.mjs';
 import { Scene } from '../../buildings/core.mjs';
+import { mark } from '../record.mjs';
 const OUT = path.join(import.meta.dirname, '..', 'out'),
   HERE = path.join(import.meta.dirname, '..', '..');
 export const fileFor = (seed, place) => path.join(OUT, `bake-${seed}-${place}.bin`);
@@ -57,7 +57,7 @@ export function keyOf(w, id, month = MONTH) {
     live = o => Object.values(o || {}).filter(q => q.gone == null),
     here = o => live(o).filter(q => q.place === id);
   const plots = here(w.plots).map(p => [p.id, p.poly, p.street, p.floor, p.use, p.join, p.building]),
-    buildings = here(w.buildings).map(b => [b.id, b.kit, b.style, b.seed, b.built, b.state, signOf(w, b)]),
+    buildings = here(w.buildings).map(b => [b.id, mark(b)]),
     year = 1904 + Math.floor((w.t + 2) / 12);
   return crypto
     .createHash('sha1')

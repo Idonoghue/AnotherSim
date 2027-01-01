@@ -132,7 +132,7 @@ export const INNS = {
 };
 const WHEN = { front: [0.3, 2], side: [0.5, 4], rough: [0.1, 0.6], barrel: [0.05, 1.5], washing: [0.1, 1] };
 export function inn(s, r, W, D, st) {
-  const name = P.pick(r, INNS, st, W),
+  const name = P.pick(r, INNS, st),
     S = INNS[name];
   P.settle(st, S.tough, S.care);
   if (s.info) s.info.name = name;

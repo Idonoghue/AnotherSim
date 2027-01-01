@@ -4,10 +4,9 @@
 // works are read from the record every month and never counted twice.
 // Money moves only through pay() in money.mjs. Nothing here looks at how the player is doing.
 import * as R from '../record.mjs';
-import { fits, homesIn } from '../raise.mjs';
+import { chosen, fits, homesIn, remember } from '../raise.mjs';
 import { holds } from './holds.mjs';
 import { tillage, sideline } from './farms.mjs';
-import { rowStyle } from '../world/make.mjs';
 import { fortunes, pinched, finish, yieldOf, startMoney, promised, temper } from './owners.mjs';
 import { settling } from './settling.mjs';
 import { OVER, muster, allot, skilled, train } from './builders.mjs';
@@ -42,6 +41,7 @@ import {
   flows,
 } from './money.mjs';
 import { marketDay } from './market.mjs';
+import { G as GAME } from '../core/game.mjs';
 import { exp, log, pow } from '../core/sums.mjs';
 export { pay, flows, account, accounts, allMoney, lend, recipe, news, nameOf, owed, free };
 
@@ -1805,11 +1805,12 @@ function sites(w, G) {
           ...(s.firm ? { firm: s.firm } : {}),
           ...(s.name ? { name: s.name } : {}),
           ...(s.own ? { own: true } : {}),
-          ...(s.style ? { style: s.style } : {}),
+          ...(s.made ? { made: s.made } : s.style ? { style: s.style } : {}),
           state: { empty: s.homes ? 0.1 : 0, settled: 0 },
         },
         `${nameOf(w, s.payer)} had it built for ${pounds(s.paid)}`,
       );
+      remember(w, b);
       b.cost = Math.round(s.paid);
       if (s.homes) b.vacated = w.t;
       if (w.plots[s.plot].lease?.to === s.payer) b.owner = s.payer;
@@ -2172,10 +2173,11 @@ export const sizeOf = (kit, homes = HOUSE[kit].homes) => {
     k = h.homes ? homes / h.homes : 1;
   return { homes, work: h.work * k, brick: h.brick * k, other: h.other * k };
 };
+// A row that joins another is built to match it
 export const row = (w, plot, kit) => {
-  const style = kit === 'terrace' && rowStyle(w, plot);
+  const style = GAME.kits[kit]?.homes?.each && R.neighbour(w, plot, kit);
   return style ? { style } : {};
-}; // a row that joins another is built to match it
+};
 export const localPoly = (w, p) => p.poly.map(([x, y]) => [x - w.places[p.place].at[0], y - w.places[p.place].at[1]]);
 // The plots nobody has built on, in the record's order. The log has a line whenever that changes
 const bareOf = new WeakMap();
@@ -2191,8 +2193,10 @@ export function bare(w) {
 // Measures every free plot for every kind of house, which takes a tenth of a second or two. start() does it, and a page
 // that opens a saved game should call it while it is still opening. Otherwise it falls in the first month
 const readied = new WeakSet();
+// A game saved before looks were written down gets them here too
 export function ready(w) {
   readied.add(w);
+  remember(w);
   for (const p of bare(w)) for (const k of ['terrace', 'cottage', 'villa', 'shop']) homesOn(w, p, k);
 }
 const measured = new WeakMap(); // only a memory: never saved, and forgetting it changes nothing
@@ -2242,6 +2246,11 @@ export function site(w, s) {
     pace: 8,
     ...s,
   };
+  // What it will look like is settled when it is begun: it rises as the house that will stand there
+  if (S.kind === 'building') {
+    S.made = { whole: chosen(w, S) };
+    delete S.style;
+  }
   S.workAll = S.work;
   S.otherAll = S.other;
   w.econ.sites.push(S);

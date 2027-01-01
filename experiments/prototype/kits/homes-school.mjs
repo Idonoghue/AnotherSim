@@ -79,7 +79,7 @@ export const SCHOOLS = {
 const WHEN = { front: [0.02, 0.5], side: [0.2, 2.6], rough: [0.02, 0.3], tree: [0.5, 6], flowers: [0.5, 5] },
   SPAN = { tree: 24 };
 export function school(s, r, W, D, st) {
-  const name = P.pick(r, SCHOOLS, st, W),
+  const name = P.pick(r, SCHOOLS, st),
     S = SCHOOLS[name];
   P.settle(st, S.tough, S.care);
   if (s.info) s.info.name = name;

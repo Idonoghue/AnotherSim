@@ -259,7 +259,7 @@ const WHEN = {
   butt: [0.3, 3],
 };
 export function shop(s, r, W, D, st) {
-  const name = P.pick(r, SHOPS, st, W),
+  const name = P.pick(r, SHOPS, st),
     S = SHOPS[name];
   P.settle(st, S.tough, S.care);
   const trade = roll(r, TRADES),

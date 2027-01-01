@@ -3,6 +3,7 @@
 // Also what a building goes through while it is going up and coming down (life/building.mjs).
 import { load } from '../../world/make.mjs';
 import { raise } from '../../raise.mjs';
+import { lookOf } from '../../record.mjs';
 import { half } from '../../life/building.mjs';
 import { packMesh } from '../../../buildings/gpu-worker.mjs';
 import * as land from '../../../buildings/land.mjs';
@@ -36,6 +37,8 @@ const MORE = {
   church: { 'with a window': [0, { window: 1905 }] },
   market: { empty: [0, { filled: 0 }], half: [0, { filled: 0.5 }], full: [0, { filled: 1 }] },
 };
+// A row, a farm and a cottage out in the fields match what is beside them (world/make.mjs, land.mjs)
+const given = b => ['terrace', 'farmyard', 'common'].includes(b.kit) || (b.kit === 'cottage' && !!w.plots[b.plot].far);
 const AT_WORK = new Set(['mill', 'pit', 'kiln', 'foundry', 'brewery', 'farmyard', 'barn']);
 
 for (const [n, kit] of Object.keys(kits).sort().entries()) {
@@ -54,6 +57,8 @@ for (const [n, kit] of Object.keys(kits).sort().entries()) {
         ...copy(b),
         state: { ...b.state, ...state },
         ...(age != null ? { built: 1904 + Math.floor((t + 2) / 12) - age } : {}),
+        // built in another year, or by another seed, it was made with another look, unless somebody gave it one
+        ...(age != null || i === 'another' ? { made: undefined, style: given(b) ? lookOf(b) : undefined } : {}),
       };
       try {
         const r = raise(w, b.id, lod);

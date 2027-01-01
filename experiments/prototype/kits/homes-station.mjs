@@ -58,7 +58,7 @@ export const railY = D => [D - 5.9, D - 2.3]; // middle of the running line, the
 const FL = 0.92,
   GAUGE = 0.72;
 export function station(s, r, W, D, st) {
-  const name = P.pick(r, STATIONS, st, W),
+  const name = P.pick(r, STATIONS, st),
     S = STATIONS[name];
   s.room = { kind: 'works', trade: 4 };
   P.settle(st, S.tough, S.care);

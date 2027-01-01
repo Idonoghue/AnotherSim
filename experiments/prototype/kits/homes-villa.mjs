@@ -175,7 +175,7 @@ const WHEN = {
   },
   SPAN = { hedge: 15, bush: 11, tree: 30, conifer: 36 };
 export function villa(s, r, W, D, st) {
-  const name = P.pick(r, VILLAS, st, W),
+  const name = P.pick(r, VILLAS, st),
     S = VILLAS[name];
   P.settle(st, S.tough, S.care);
   if (s.info) s.info.name = name;
