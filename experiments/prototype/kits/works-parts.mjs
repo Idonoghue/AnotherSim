@@ -11,6 +11,7 @@ import { emptied } from '../../buildings/ruin.mjs';
 import { SKIN, loadOf } from './panes.mjs';
 import { wreck, crumble } from './works-ruin.mjs';
 import { Years, note, drop, upTo, shrink, building, risen, warp, odds } from './years.mjs';
+import { cos, hypot, sin } from '../core/sums.mjs';
 export { P, srgb, grown, rect, ring, circle, mold, skin, solid };
 
 export const SLATE = [0x4a4e56, 0x545860, 0x4c4c52, 0x585c5c],
@@ -179,10 +180,10 @@ export function strut(s, a, b, w, h, mat) {
     h = Math.max(h, T);
   }
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
-    l = Math.hypot(...d);
+    l = hypot(...d);
   if (l < 0.02) return;
   const n = d.map(v => v / l),
-    q = Math.hypot(n[0], n[1]),
+    q = hypot(n[0], n[1]),
     e = q > 1e-3 ? [((n[1] / q) * w) / 2, ((-n[0] / q) * w) / 2, 0] : [w / 2, 0, 0],
     u = q > 1e-3 ? [(((-n[2] * n[0]) / q) * h) / 2, (((-n[2] * n[1]) / q) * h) / 2, (q * h) / 2] : [0, h / 2, 0];
   const R = p =>
@@ -217,9 +218,7 @@ export function wheel(s, x, y, z, R, axis, mat, o = {}) {
     w = Math.max(o.w ?? 0.3, s.thin),
     t = Math.max(o.t ?? 0.25, s.thin * 0.8),
     at = (a, q, d) =>
-      axis === 'y'
-        ? [x + Math.cos(a) * q, y + d, z + Math.sin(a) * q]
-        : [x + d, y + Math.cos(a) * q, z + Math.sin(a) * q],
+      axis === 'y' ? [x + cos(a) * q, y + d, z + sin(a) * q] : [x + d, y + cos(a) * q, z + sin(a) * q],
     T = 6.28318;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * T,
@@ -239,8 +238,8 @@ const putDown = (s, x, y, fn, turn = 0.09, sag = 0.05) => {
   const n = note(s);
   fn();
   const a = (odds(x, y, 'turned') - 0.5) * 2 * turn,
-    c = Math.cos(a),
-    k = Math.sin(a),
+    c = cos(a),
+    k = sin(a),
     g = odds(x, y, 'sag');
   warp(s, n, (u, v, z) => {
     const p = u - x,
@@ -266,8 +265,8 @@ export function heap(c, x, y, Rx, Ry, H, mat, top = mat) {
         [q, h] = K[k],
         j = J[i % n];
       return [
-        cl(x + Math.cos(a) * Rx * q * j, W),
-        cl(y + Math.sin(a) * Ry * q * j, D),
+        cl(x + cos(a) * Rx * q * j, W),
+        cl(y + sin(a) * Ry * q * j, D),
         k ? H * h * (0.8 + 0.22 * J[(i * 5 + k) % n]) : 0.03,
       ];
     };
@@ -282,8 +281,8 @@ export function heap(c, x, y, Rx, Ry, H, mat, top = mat) {
       const a = odds(x, y, i) * 6.28,
         q = 0.5 + 0.62 * odds(x, y, i, 'far'),
         e = 0.07 + 0.1 * odds(x, y, i, 'big'),
-        X = cl(x + Math.cos(a) * Rx * q, W),
-        Y = cl(y + Math.sin(a) * Ry * q, D),
+        X = cl(x + cos(a) * Rx * q, W),
+        Y = cl(y + sin(a) * Ry * q, D),
         z = q > 1 ? 0.03 : H * Math.max(0.03, 0.9 - 0.9 * q);
       s.tri([X - e, Y - e, z], [X + e, Y - e * 0.5, z], [X, Y, z + e * 1.6], top, 0.3);
       s.tri([X + e, Y - e * 0.5, z], [X, Y + e, z], [X, Y, z + e * 1.6], top, 0.7);
@@ -300,7 +299,7 @@ export function patch(c, x, y, R, type, hex, z = 0.045, o = {}) {
     Q = Array.from({ length: n }, (_, i) => {
       const a = (i / n) * 6.28318,
         q = g.range(o.lo ?? 0.7, 1.12);
-      return [cl(x + Math.cos(a) * R * q, W), cl(y + Math.sin(a) * (o.Ry ?? R) * q, D), z];
+      return [cl(x + cos(a) * R * q, W), cl(y + sin(a) * (o.Ry ?? R) * q, D), z];
     });
   for (let i = 0; i < n; i++) s.tri([cl(x, W), cl(y, D), z], Q[i], Q[(i + 1) % n], M);
 }
@@ -310,8 +309,8 @@ export function log(s, x, y, z, L, R, axis, mat, n = 6, end = mat) {
   for (let i = 0; i < n; i++) {
     const a = (i / n) * 6.28318,
       b = ((i + 1) / n) * 6.28318,
-      p = [Math.cos(a) * R, Math.sin(a) * R + R],
-      q = [Math.cos(b) * R, Math.sin(b) * R + R];
+      p = [cos(a) * R, sin(a) * R + R],
+      q = [cos(b) * R, sin(b) * R + R];
     s.quad2(f(0, ...p), f(L, ...p), f(L, ...q), f(0, ...q), mat, i * 0.11);
     if (i > 0 && i < n - 1) for (const e of [0, L]) s.tri(f(e, R, R), f(e, ...p), f(e, ...q), end, 0.6);
   }
@@ -624,7 +623,7 @@ export function arched(f, m, u, w, h, o = {}) {
   if (o.arch) {
     const p = (j, q) => {
       const y = (j / 8) * Math.PI;
-      return [u - Math.cos(y) * (w / 2 + q), H + Math.sin(y) * (w * 0.35 + q)];
+      return [u - cos(y) * (w / 2 + q), H + sin(y) * (w * 0.35 + q)];
     };
     for (let j = 0; j < 8; j++) {
       f.quad([...p(j, 0), 0.09], [...p(j + 1, 0), 0.09], [...p(j + 1, 0.28), 0.09], [...p(j, 0.28), 0.09], m.trim);
@@ -682,13 +681,13 @@ export function stack(c, x, y, H, R, o = {}) {
     rot = o.kind === 'round' || !o.kind ? 0 : 0.5,
     at = z => R + ((k - R) * (z - ph)) / (H - ph),
     cone = (z0, r0, z1, r1, mt, cap) => {
-      const F = Math.cos(Math.PI / n),
+      const F = cos(Math.PI / n),
         q0 = r0 / (rot ? F : 1),
         q1 = r1 / (rot ? F : 1);
       for (let i = 0; i < n; i++) {
         const a = ((i + rot) / n) * 6.28318,
           b = ((i + 1 + rot) / n) * 6.28318,
-          p = (t, q, z) => [x + Math.cos(t) * q, y + Math.sin(t) * q, z];
+          p = (t, q, z) => [x + cos(t) * q, y + sin(t) * q, z];
         s.quad2(p(a, q0, z0), p(b, q0, z0), p(b, q1, z1), p(a, q1, z1), mt);
         if (cap !== undefined) s.tri([x, y, z1], p(a, q1, z1), p(b, q1, z1), cap);
       }
@@ -756,7 +755,7 @@ export function cowl(c, x, y, z, R, H, mat, white) {
   for (let i = 0; i < 8; i++) {
     const a = a0 + (i / 11) * 6.28318,
       b = a0 + ((i + 1) / 11) * 6.28318,
-      p = (q, e, h) => [x + Math.cos(q) * e, y + Math.sin(q) * e, h];
+      p = (q, e, h) => [x + cos(q) * e, y + sin(q) * e, h];
     s.quad2(p(a, k, t), p(b, k, t), p(b, k * 0.5, t + R * 1.05), p(a, k * 0.5, t + R * 1.05), white);
     s.tri(p(a, k * 0.5, t + R * 1.05), p(b, k * 0.5, t + R * 1.05), [x, y, t + R * 1.35], white);
   }
@@ -764,7 +763,7 @@ export function cowl(c, x, y, z, R, H, mat, white) {
   strut(
     s,
     [x, y, t + R * 0.9],
-    [x + Math.cos(a0 + 2.3) * R * 0.9, y + Math.sin(a0 + 2.3) * R * 0.9, t + R * 0.9],
+    [x + cos(a0 + 2.3) * R * 0.9, y + sin(a0 + 2.3) * R * 0.9, t + R * 0.9],
     0.1,
     0.1,
     white,
@@ -792,7 +791,7 @@ export function stain(c, x, y, Rx, Ry, hex, o = {}) {
     at = (i, l) => {
       const a = ((i + (l & 1) * 0.5) / n) * 6.28318,
         q = (1 - (l * 0.8) / k) * J[l][i % n];
-      return [cl(x + Math.cos(a) * Rx * q, W), cl(y + Math.sin(a) * Ry * q, D), z + l * 0.003];
+      return [cl(x + cos(a) * Rx * q, W), cl(y + sin(a) * Ry * q, D), z + l * 0.003];
     };
   if (c.yr > 14) return;
   for (let l = 0; l < k; l++) {
@@ -826,7 +825,7 @@ export function ruts(c, pts, hex, w = 1.5) {
     N = p.map((_, i) => {
       const a = p[Math.max(0, i - 1)],
         b = p[Math.min(p.length - 1, i + 1)],
-        l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        l = hypot(b[0] - a[0], b[1] - a[1]) || 1;
       return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l];
     }),
     at = (i, d) => [
@@ -850,11 +849,7 @@ export function pond(c, x0, y0, x1, y1, o = {}) {
       J = Array.from({ length: n }, () => g.range(0.8, 1)),
       at = (i, k, z) => {
         const a = (i / n) * 6.28318;
-        return [
-          cx + ((Math.cos(a) * (x1 - x0)) / 2) * J[i % n] * k,
-          cy + ((Math.sin(a) * (y1 - y0)) / 2) * J[i % n] * k,
-          z,
-        ];
+        return [cx + ((cos(a) * (x1 - x0)) / 2) * J[i % n] * k, cy + ((sin(a) * (y1 - y0)) / 2) * J[i % n] * k, z];
       };
     for (let i = 0; i < n; i++) {
       s.tri([cx, cy, 0.07], at(i, 0.86, 0.07), at(i + 1, 0.86, 0.07), W1);
@@ -882,7 +877,7 @@ function wall0(c, x0, y0, x1, y1, h = 1.9, mat, cap, pier = 6) {
   const { s, m } = c;
   mat ??= m.wall;
   cap ??= m.trim;
-  if (Math.hypot(x1 - x0, y1 - y0) < 0.5) return;
+  if (hypot(x1 - x0, y1 - y0) < 0.5) return;
   const X = Math.abs(x1 - x0) > Math.abs(y1 - y0),
     t = 0.18;
   const [a, b] = X ? [Math.min(x0, x1), Math.max(x0, x1)] : [Math.min(y0, y1), Math.max(y0, y1)],
@@ -910,7 +905,7 @@ export function wall(c, x0, y0, x1, y1, h, mat, cap, pier) {
     T = c.T;
   wall0(c, x0, y0, x1, y1, h, mat, cap, pier);
   if (!T) return;
-  const L = Math.hypot(x1 - x0, y1 - y0),
+  const L = hypot(x1 - x0, y1 - y0),
     g = T.part(T.when([0.8, 6], 'wall', x0, y0, x1, y1), clamp(L / 25, 0.3, 2.5));
   if (g >= 1) return;
   run(c, x0, y0, x1, y1, g)(n);
@@ -959,7 +954,7 @@ export function gate(c, x0, x1, y, h = 2.3, o = {}) {
 }
 function pales0(c, x0, y0, x1, y1, h = 1.3, mat) {
   const { s, m } = c,
-    L = Math.hypot(x1 - x0, y1 - y0);
+    L = hypot(x1 - x0, y1 - y0);
   if (L < 1) return;
   const n = Math.max(1, Math.round(L / 2.2)),
     M = mat ?? m.pale,
@@ -1240,7 +1235,7 @@ export function tree(c, x, y, h, form = 'round') {
     n = note(s),
     g = c.T ? c.T.part(c.T.when([0.6, 5], 'tree', x, y), 20) : 1;
   s.leaves = Math.max(k, 3);
-  grown(s, c.r, x, y, h * (0.55 + 0.45 * (c.O || 0) ** 0.5), form, { bare: c.st.bare });
+  grown(s, c.r, x, y, h * (0.55 + 0.45 * Math.sqrt(c.O || 0)), form, { bare: c.st.bare });
   s.leaves = k;
   if (g <= 0) drop(s, n);
   else if (g < 1) shrink(s, n, x, y, 0.15 + 0.85 * g, 0.15 + 0.85 * g, 0.3 + 0.7 * g, 0.2 + 0.8 * g, -1, 0.3);

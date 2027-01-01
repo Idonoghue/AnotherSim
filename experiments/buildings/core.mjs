@@ -1,4 +1,5 @@
 // Geometry builder, seeded random, split helpers. Units are metres; +x east, +y north, +z up.
+import { cos, sin } from '../prototype/core/sums.mjs';
 export function rng(seed) {
   let a = (seed * 2654435761) >>> 0 || 1;
   const r = () => {
@@ -175,10 +176,10 @@ export class Scene {
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2,
         b = ((i + 1) / n) * Math.PI * 2,
-        ca = Math.cos(a),
-        sa = Math.sin(a),
-        cb = Math.cos(b),
-        sb = Math.sin(b);
+        ca = cos(a),
+        sa = sin(a),
+        cb = cos(b),
+        sb = sin(b);
       const p = [cx + ca * r0, cy + sa * r0, z0],
         q = [cx + cb * r0, cy + sb * r0, z0],
         s = [cx + cb * r1, cy + sb * r1, z1],

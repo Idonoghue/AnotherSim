@@ -7,10 +7,11 @@
 import { Scene, rng } from './core.mjs';
 import { srgb } from './shade.mjs';
 import { leafSeed, KIN, SORTS, SOLID } from './leaf.mjs';
+import { atan2, cos, exp, hypot, log, pow, sin } from '../prototype/core/sums.mjs';
 const T = 6.2832,
   cl = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x),
   unit = a => {
-    const l = Math.hypot(...a) || 1;
+    const l = hypot(...a) || 1;
     return a.map(v => v / l);
   };
 
@@ -24,8 +25,8 @@ export function card(s, r, p, n, e, m, seed, { tip = 0.5, up = 1, along } = {}) 
     const x = unit(Math.abs(z[2]) < 0.9 ? [-z[1], z[0], 0] : [0, -z[2], z[1]]),
       q = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]],
       a = r() * T,
-      c = Math.cos(a),
-      t = Math.sin(a);
+      c = cos(a),
+      t = sin(a);
     y = [0, 1, 2].map(i => x[i] * c + q[i] * t);
   }
   const x = [y[1] * z[2] - y[2] * z[1], y[2] * z[0] - y[0] * z[2], y[0] * z[1] - y[1] * z[0]],
@@ -69,7 +70,7 @@ function heap(s, r, boughs, o, k) {
   }
   c = c.map(v => v / w);
   c[2] -= (hi - lo) * 0.12;
-  const R = Math.max(...boughs.map(b => Math.hypot(b[0] - c[0], b[1] - c[1]) + b[3])),
+  const R = Math.max(...boughs.map(b => hypot(b[0] - c[0], b[1] - c[1]) + b[3])),
     H = (hi - lo) / 2,
     size = o.small || 1;
   const whole = p => unit([(p[0] - c[0]) / R, (p[1] - c[1]) / R, (p[2] - c[2]) / H]),
@@ -136,7 +137,7 @@ function heap(s, r, boughs, o, k) {
         const a = (i + r()) * 2.39996,
           z = 1 - ((i + 0.5) / k.tw) * (o.skirt ? 0.9 : 1.45),
           q = Math.sqrt(Math.max(0, 1 - z * z)),
-          d = [Math.cos(a) * q, Math.sin(a) * q, z],
+          d = [cos(a) * q, sin(a) * q, z],
           e = Math.max(b[3], b[4]) * r.range(0.5, 0.66);
         bare([b[0], b[1], Math.max(0.05, b[2] - b[4] * 0.3)], d, e, me);
       }
@@ -149,8 +150,8 @@ function heap(s, r, boughs, o, k) {
       const at = (i, j) => {
         const f = (j / rings - 0.5) * Math.PI,
           a = (i / m) * T + me,
-          q = Math.cos(f) * k.in;
-        return [b[0] + Math.cos(a) * q * b[3], b[1] + Math.sin(a) * q * b[3], b[2] + Math.sin(f) * k.in * b[4]];
+          q = cos(f) * k.in;
+        return [b[0] + cos(a) * q * b[3], b[1] + sin(a) * q * b[3], b[2] + sin(f) * k.in * b[4]];
       };
       for (let j = 0; j < rings; j++)
         for (let i = 0; i < m; i++) {
@@ -175,13 +176,9 @@ function heap(s, r, boughs, o, k) {
         q = Math.sqrt(1 - z * z),
         d = r.range(0.72, 1.03),
         e = e0 * r.range(0.84, 1.32),
-        p = [
-          b[0] + Math.cos(a) * q * b[3] * d,
-          b[1] + Math.sin(a) * q * b[3] * d,
-          b[2] + z * b[4] * d - hang * b[4] * q * r(),
-        ];
+        p = [b[0] + cos(a) * q * b[3] * d, b[1] + sin(a) * q * b[3] * d, b[2] + z * b[4] * d - hang * b[4] * q * r()];
       if (p[2] < 0.04 || inside(p, me)) continue;
-      const own = [Math.cos(a) * q, Math.sin(a) * q, z],
+      const own = [cos(a) * q, sin(a) * q, z],
         all = whole(p),
         n = unit(own.map((v, j) => v * 0.85 + all[j] * 0.6 + (j === 2 ? 0.1 : 0))),
         up = (z + 1) / 2,
@@ -221,7 +218,7 @@ function heap(s, r, boughs, o, k) {
 // through the gaps, in winter it is the tree.
 const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t],
   plus = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k],
-  far3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  far3 = (a, b) => hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const curve = (a, b, c, d, n, r, kink) => {
   const L = far3(a, d);
   return Array.from({ length: n + 1 }, (_, i) => {
@@ -254,12 +251,12 @@ function skeleton(r, B, H, w0, w) {
     bow = r.range(-1, 1) * w.crook * 0.55,
     hf = H * w.fork * r.range(0.84, 1.16),
     top = w.leader ? H * w.leader : hf,
-    ca = Math.cos(la),
-    sa = Math.sin(la),
+    ca = cos(la),
+    sa = sin(la),
     axis = z => {
       const t = Math.max(0, z) / top,
         a = lean * Math.max(0, z) * (0.5 + 0.5 * Math.min(1.4, t)),
-        b = bow * top * Math.sin(Math.min(1.5, t) * 2.6) * 0.3;
+        b = bow * top * sin(Math.min(1.5, t) * 2.6) * 0.3;
       return [ca * a - sa * b, sa * a + ca * b, z];
     };
   for (const b of B) {
@@ -281,7 +278,7 @@ function skeleton(r, B, H, w0, w) {
             : i === 2
               ? 1.14
               : w.leader
-                ? 1 - 0.86 * (z / top) ** 1.2
+                ? 1 - 0.86 * pow(z / top, 1.2)
                 : 1 - (0.16 * z) / top),
     ),
     out = { trunk: { P, W }, limbs: [], boughs: [], small: [], hf, axis };
@@ -313,7 +310,7 @@ function skeleton(r, B, H, w0, w) {
         k = (i + me * 0.37 + r.range(-0.2, 0.2)) * 2.39996,
         z = w.straight ? r.range(0.5, 1) : 1 - ((i + 0.5) / w.small) * 1.35,
         o = Math.sqrt(Math.max(0, 1 - z * z)),
-        d = [Math.cos(k) * o, Math.sin(k) * o, z],
+        d = [cos(k) * o, sin(k) * o, z],
         g = plus([b[0], b[1], b[2]], [d[0] * b[3], d[1] * b[3], d[2] * b[4]], r.range(0.6, 0.82)),
         l = far3(f, g),
         M = plus(
@@ -327,7 +324,7 @@ function skeleton(r, B, H, w0, w) {
   };
   if (w.leader || !w.limbs)
     B.forEach((b, me) => {
-      const d = Math.hypot(b[0] - axis(b[2])[0], b[1] - axis(b[2])[1]),
+      const d = hypot(b[0] - axis(b[2])[0], b[1] - axis(b[2])[1]),
         z = Math.min(top * 0.97, Math.max(hf * 0.8, b[2] - d * w.steep));
       let t = 0;
       for (let i = 1; i < zs.length; i++)
@@ -342,13 +339,13 @@ function skeleton(r, B, H, w0, w) {
     const n = w.limbs + (r() < 0.4 ? -1 : r() < 0.3 ? 1 : 0),
       c0 = axis(hf),
       a0 = r() * T,
-      ang = B.map(b => (((Math.atan2(b[1] - c0[1], b[0] - c0[0]) - a0) % T) + T) % T),
+      ang = B.map(b => (((atan2(b[1] - c0[1], b[0] - c0[0]) - a0) % T) + T) % T),
       S = Array.from({ length: n }, () => []),
       edge = Array.from({ length: n }, (_, i) => ((i + r.range(-0.22, 0.22)) / n) * T),
       mid = B.reduce(
         (m, b, i) =>
-          b[2] - 2 * Math.hypot(b[0] - c0[0], b[1] - c0[1]) >
-          (m < 0 ? -1e9 : B[m][2] - 2 * Math.hypot(B[m][0] - c0[0], B[m][1] - c0[1]))
+          b[2] - 2 * hypot(b[0] - c0[0], b[1] - c0[1]) >
+          (m < 0 ? -1e9 : B[m][2] - 2 * hypot(B[m][0] - c0[0], B[m][1] - c0[1]))
             ? i
             : m,
         -1,
@@ -411,10 +408,8 @@ function tube(s, P, W, sides, m, seed, lobes = 0) {
       const a = (k / sides) * T,
         w =
           W[i] *
-          (1 +
-            (i < 2 ? lobes * (k % 2 ? 0.3 : -0.22) * (i ? 1 : 1.5) : 0) +
-            0.1 * Math.sin(k * 2.3 + i * 1.7 + seed * 40));
-      return [0, 1, 2].map(q => p[q] + (u[q] * Math.cos(a) + v[q] * Math.sin(a)) * w);
+          (1 + (i < 2 ? lobes * (k % 2 ? 0.3 : -0.22) * (i ? 1 : 1.5) : 0) + 0.1 * sin(k * 2.3 + i * 1.7 + seed * 40));
+      return [0, 1, 2].map(q => p[q] + (u[q] * cos(a) + v[q] * sin(a)) * w);
     });
   });
   for (let i = 1; i < P.length; i++)
@@ -484,11 +479,11 @@ function ivy(s, r, K, m, n, e, spin = v => v) {
     side = r() * T;
   for (let i = 0; i < n; i++) {
     const t = (i + r()) / n,
-      z = 0.1 + h * t ** 1.15,
+      z = 0.1 + h * pow(t, 1.15),
       a = side + (r() * 2 - 1) * Math.PI * (1.05 - 0.55 * t),
       c = K.axis(Math.min(z, P.at(-1)[2])),
-      w = K.trunk.W[3] * (1.12 + 0.5 * Math.exp(-z * 1.6)),
-      d = [Math.cos(a), Math.sin(a), 0.12];
+      w = K.trunk.W[3] * (1.12 + 0.5 * exp(-z * 1.6)),
+      d = [cos(a), sin(a), 0.12];
     card(
       s,
       r,
@@ -542,11 +537,11 @@ const waves = (r, n, lo, hi) => {
       z = r.range(-0.8, 0.8),
       q = Math.sqrt(1 - z * z),
       f = r.range(lo, hi);
-    return [Math.cos(a) * q * f, Math.sin(a) * q * f, z * f, r() * T];
+    return [cos(a) * q * f, sin(a) * q * f, z * f, r() * T];
   });
   return p => {
     let v = 0;
-    for (const w of L) v += Math.sin(p[0] * w[0] + p[1] * w[1] + p[2] * w[2] + w[3]);
+    for (const w of L) v += sin(p[0] * w[0] + p[1] * w[1] + p[2] * w[2] + w[3]);
     return v / Math.sqrt(n * 2);
   };
 };
@@ -561,7 +556,7 @@ function hull(r, B, c = CROWNS, size = 1, NA = 56, NZ = 29) {
     cy = B.reduce((n, b, i) => n + b[1] * w[i], 0) / W,
     base = lo + (hi - lo) * c.low,
     cz = lo + (hi - lo) * 0.45,
-    R = Math.max(...B.map(b => Math.hypot(b[0] - cx, b[1] - cy) + b[3] * 0.85)),
+    R = Math.max(...B.map(b => hypot(b[0] - cx, b[1] - cy) + b[3] * 0.85)),
     sz = Math.max(1, (hi - lo) / 2 / R),
     big = waves(r, 8, 0.8 / size, 1.5 / size),
     fine = waves(r, 10, 2 / size, 3.4 / size),
@@ -585,8 +580,8 @@ function hull(r, B, c = CROWNS, size = 1, NA = 56, NZ = 29) {
         const a = ((i + r.range(-0.3, 0.3)) / c.skirt) * T,
           d = R * r.range(0.5, 0.72);
         return [
-          cx + Math.cos(a) * d,
-          cy + Math.sin(a) * d,
+          cx + cos(a) * d,
+          cy + sin(a) * d,
           lo + (hi - lo) * r.range(0.08, 0.2),
           R * r.range(0.27, 0.4),
           (hi - lo) * r.range(0.1, 0.15),
@@ -596,7 +591,7 @@ function hull(r, B, c = CROWNS, size = 1, NA = 56, NZ = 29) {
     k = c.k * R,
     dir = (a, z) => {
       const q = Math.sqrt(1 - z * z);
-      return [Math.cos(a) * q, Math.sin(a) * q, z];
+      return [cos(a) * q, sin(a) * q, z];
     };
   const field = p => {
     let s = 0;
@@ -604,9 +599,9 @@ function hull(r, B, c = CROWNS, size = 1, NA = 56, NZ = 29) {
       const x = (p[0] - b[0]) / b[3],
         y = (p[1] - b[1]) / b[3],
         z = (p[2] - b[2]) / b[4];
-      s += Math.exp((-(Math.sqrt(x * x + y * y + z * z) - 1) * Math.min(b[3], b[4])) / k);
+      s += exp((-(Math.sqrt(x * x + y * y + z * z) - 1) * Math.min(b[3], b[4])) / k);
     }
-    const d = -k * Math.log(s + 1e-30);
+    const d = -k * log(s + 1e-30);
     if (d > 2.2 * size) return d;
     const q = [p[0] - cx, p[1] - cy, p[2]];
     return Math.max(
@@ -642,10 +637,10 @@ function hull(r, B, c = CROWNS, size = 1, NA = 56, NZ = 29) {
           y0 = Math.max(0, j - 1),
           y1 = Math.min(NZ - 1, j + 1);
         let k = 1;
-        for (const [n, f, w] of m) k += w * Math.sin(n * a + f) * Math.sqrt(1 - z * z);
+        for (const [n, f, w] of m) k += w * sin(n * a + f) * Math.sqrt(1 - z * z);
         for (const [f, w, wide, h] of out) {
           const d = Math.abs(((((a - f) % T) + T * 1.5) % T) - T / 2);
-          k += w * Math.exp(-((d / wide) ** 2) - ((z - h) / 0.38) ** 2);
+          k += w * exp(-((d / wide) ** 2) - ((z - h) / 0.38) ** 2);
         }
         G[j * NA + i] =
           k *
@@ -678,7 +673,7 @@ function hull(r, B, c = CROWNS, size = 1, NA = 56, NZ = 29) {
     for (let v = -4; v <= 4; v++)
       for (let u = -7; u <= 7; u++) {
         const y = Math.max(0, Math.min(NZ - 1, j + Math.round((v * NZ) / 29))),
-          g = Math.exp(-((u * u) / 22 + (v * v) / 9));
+          g = exp(-((u * u) / 22 + (v * v) / 9));
         s += G[y * NA + ((i + Math.round((u * NA) / 56) + NA) % NA)] * g;
         n += g;
       }
@@ -738,7 +733,7 @@ function canopy(s, r, h, o, L, tint, { spin = v => v, bloom, few = 1, within } =
     if (within) {
       const u = p[0] - within[0],
         v = p[1] - within[1],
-        d = Math.hypot(u, v),
+        d = hypot(u, v),
         k = Math.max(0, within[2] - e) / (d || 1);
       if (k < 1) p = [within[0] + u * k, within[1] + v * k, p[2]];
     }
@@ -761,12 +756,12 @@ function canopy(s, r, h, o, L, tint, { spin = v => v, bloom, few = 1, within } =
       B = [d[1] * A[2] - d[2] * A[1], d[2] * A[0] - d[0] * A[2], d[0] * A[1] - d[1] * A[0]],
       by = (t, e) => {
         const v = unit(plus(d, t, e));
-        return h.at(Math.atan2(v[1], v[0]), v[2]);
+        return h.at(atan2(v[1], v[0]), v[2]);
       },
       x = plus(by(A, 0.1), by(A, -0.1), -1),
       y = plus(by(B, 0.1), by(B, -0.1), -1),
       n = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
-    return [unit(n), Math.hypot(...n) / 0.04];
+    return [unit(n), hypot(...n) / 0.04];
   };
   // Which way a spot looks for the sun: as the whole crown does there, a little as its own dent does. Tipped up: what
   // faces away from the eye isn't drawn, and at the rim and in the dents that would leave gaps.
@@ -928,7 +923,7 @@ const tiers = (r, R, H, L, squash = 0.8) =>
       const a = a0 + ((i + r.range(-0.28, 0.28)) / n) * T,
         d = out * R * r.range(0.85, 1.12),
         b = big * R * r.range(0.86, 1.16);
-      return [Math.cos(a) * d, Math.sin(a) * d, H * up * r.range(0.95, 1.05), b, b * squash];
+      return [cos(a) * d, sin(a) * d, H * up * r.range(0.95, 1.05), b, b * squash];
     });
   });
 const TREES = {
@@ -1556,8 +1551,8 @@ const form = (k, v) => {
   figure = (r, o, R, H) => {
     const a = r() * T,
       k = o.wood.straight ? 0 : r.range(0.04, 0.2),
-      c = Math.cos(a),
-      q = Math.sin(a),
+      c = cos(a),
+      q = sin(a),
       B = tiers(r, R, H, o.tiers, o.squash),
       lost = B.length > 9 && !o.wood.straight && r() < 0.6 ? 1 + Math.floor(r() * (B.length - 1)) : -1;
     return B.filter((_, i) => i !== lost).map(b => {
@@ -1662,24 +1657,23 @@ function skirts(s, r, x, y, h, R, mats, spin, { rings, m, e, lo = 0.08 }) {
         a = (i / 6) * T,
         b = ((i + 1) / 6) * T;
       s.tri(
-        [x + Math.cos(a) * q, y + Math.sin(a) * q, z0],
-        [x + Math.cos(b) * q, y + Math.sin(b) * q, z0],
+        [x + cos(a) * q, y + sin(a) * q, z0],
+        [x + cos(b) * q, y + sin(b) * q, z0],
         [x, y, z1],
         mats[0],
-        leafSeed(0.08 + (0.1 * j) / 4, spin(unit([Math.cos((a + b) / 2), Math.sin((a + b) / 2), 0.4])), 'needle') -
-          SOLID,
+        leafSeed(0.08 + (0.1 * j) / 4, spin(unit([cos((a + b) / 2), sin((a + b) / 2), 0.4])), 'needle') - SOLID,
       );
     }
   for (let j = 0; j < rings; j++) {
     const t = (j + 0.5) / rings,
-      q = R * (1 - t) ** 0.9 * r.range(0.92, 1.08) + 0.1,
+      q = R * pow(1 - t, 0.9) * r.range(0.92, 1.08) + 0.1,
       n = Math.max(3, Math.round(m * (1 - t) + 2)),
       a0 = r() * T,
       z = h * (lo + (1 - lo) * t);
     for (let i = 0; i < n; i++) {
       const a = a0 + ((i + r.range(-0.25, 0.25)) / n) * T,
-        c = Math.cos(a),
-        d = Math.sin(a),
+        c = cos(a),
+        d = sin(a),
         g = Math.min(e, q * 0.75 + 0.12) * r.range(0.85, 1.15),
         k = Math.max(0.1, q - g * 0.45);
       card(
@@ -1784,7 +1778,7 @@ const mound = (r, R, H, n, wide = 0.5) => [
     const a = ((i + r.range(-0.3, 0.3)) / n) * T,
       d = R * wide * r.range(0.7, 1.25),
       b = r.range(0.34, 0.56);
-    return [Math.cos(a) * d, Math.sin(a) * d, H * r.range(0.12, 0.34), R * b, H * r.range(0.42, 0.72)];
+    return [cos(a) * d, sin(a) * d, H * r.range(0.12, 0.34), R * b, H * r.range(0.42, 0.72)];
   }),
 ];
 const BUSHES = {
@@ -1871,8 +1865,8 @@ function bracken(variant, w) {
     const a = r() * T,
       d = 1.6 * Math.sqrt((i + 0.5) / n),
       h = (0.8 - 0.28 * (d / 1.7) ** 2) * r.range(0.75, 1.1),
-      c = Math.cos(a),
-      q = Math.sin(a);
+      c = cos(a),
+      q = sin(a);
     card(
       s,
       r,
@@ -1911,11 +1905,10 @@ function hedge(v, w) {
     thinAt = r.range(-1.8, 1.8),
     H = x =>
       H0 *
-      (1 + (0.07 + 0.13 * wild) * Math.sin(x * 1.5 + a1) + (0.04 + 0.1 * wild) * Math.sin(x * 3.7 + a2)) *
-      (1 - (0.12 + 0.3 * wild) * Math.exp(-(((x - thinAt) * 1.6) ** 2))),
-    W = x =>
-      (0.62 + 0.3 * wild) * (1 + 0.22 * Math.sin(x * 2.1 + a2)) * (1 - 0.35 * Math.exp(-(((x - thinAt) * 1.6) ** 2))),
-    mid = x => (0.05 + 0.16 * wild) * Math.sin(x * 1.1 + a1 + 2);
+      (1 + (0.07 + 0.13 * wild) * sin(x * 1.5 + a1) + (0.04 + 0.1 * wild) * sin(x * 3.7 + a2)) *
+      (1 - (0.12 + 0.3 * wild) * exp(-(((x - thinAt) * 1.6) ** 2))),
+    W = x => (0.62 + 0.3 * wild) * (1 + 0.22 * sin(x * 2.1 + a2)) * (1 - 0.35 * exp(-(((x - thinAt) * 1.6) ** 2))),
+    mid = x => (0.05 + 0.16 * wild) * sin(x * 1.1 + a1 + 2);
   const n = [6, 5, 3, 2][w],
     at = (x, k) => {
       const end = Math.min(1, (half - Math.abs(x)) / 0.9),
@@ -1971,12 +1964,12 @@ function hedge(v, w) {
     const x = -half + (2 * half * (i + r())) / N,
       h = H(x),
       b = W(x),
-      a = r() ** 0.8 * (r() < 0.5 ? -1 : 1) * 1.75,
+      a = pow(r(), 0.8) * (r() < 0.5 ? -1 : 1) * 1.75,
       d = r.range(0.82, 1.08),
-      up = Math.max(0, Math.cos(a)),
-      y = mid(x) + Math.sin(a) * b * d,
-      z = Math.max(e0 * 0.35, h * (0.42 + 0.58 * Math.cos(a) * d) * (Math.abs(a) > 1.5 ? r.range(0.4, 1) : 1)),
-      way = unit([r.range(-0.35, 0.35), Math.sin(a), 0.25 + 0.9 * up]),
+      up = Math.max(0, cos(a)),
+      y = mid(x) + sin(a) * b * d,
+      z = Math.max(e0 * 0.35, h * (0.42 + 0.58 * cos(a) * d) * (Math.abs(a) > 1.5 ? r.range(0.4, 1) : 1)),
+      way = unit([r.range(-0.35, 0.35), sin(a), 0.25 + 0.9 * up]),
       t = r(),
       shine = (0.16 + 0.5 * up + (0.14 * z) / h) * r.range(0.85, 1.15);
     card(
@@ -2029,11 +2022,11 @@ function hedge(v, w) {
       const a = i * 2.39996,
         d = 0.42 * Math.sqrt((i + 0.5) / q),
         z = h - (0.95 * (i + 0.3)) / q,
-        way = unit([Math.cos(a), Math.sin(a), 0.6]),
-        p = [x + 0.15 + Math.cos(a) * d, y + Math.sin(a) * d, z];
+        way = unit([cos(a), sin(a), 0.6]),
+        p = [x + 0.15 + cos(a) * d, y + sin(a) * d, z];
       card(s, r, p, way, e0 * 1.05, L[i % 3], leafSeed(0.34 + 0.3 * (1 - i / q), way, 'leaf'), { tip: 0.5 });
       if (i % 3 === 0)
-        card(s, r, p, [-Math.sin(a), Math.cos(a), 0.1], e0 * 1.3, twig, leafSeed(0.34, way, 'twig'), {
+        card(s, r, p, [-sin(a), cos(a), 0.1], e0 * 1.3, twig, leafSeed(0.34, way, 'twig'), {
           tip: 0.2,
           along: [0, 0, -1],
         });
@@ -2100,7 +2093,7 @@ function lump(k) {
     at = (i, j) => {
       const f = (j / 4 - 0.5) * Math.PI,
         a = (i / 6) * T;
-      return [Math.cos(a) * Math.cos(f) * r, Math.sin(a) * Math.cos(f) * r, mid + Math.sin(f) * up];
+      return [cos(a) * cos(f) * r, sin(a) * cos(f) * r, mid + sin(f) * up];
     },
     sd = p =>
       leafSeed(
@@ -2111,8 +2104,8 @@ function lump(k) {
   for (let i = 0; i < 6; i++) {
     if (cone) {
       s.tri(
-        [Math.cos((i / 6) * T) * r, Math.sin((i / 6) * T) * r, lo],
-        [Math.cos(((i + 1) / 6) * T) * r, Math.sin(((i + 1) / 6) * T) * r, lo],
+        [cos((i / 6) * T) * r, sin((i / 6) * T) * r, lo],
+        [cos(((i + 1) / 6) * T) * r, sin(((i + 1) / 6) * T) * r, lo],
         [0, 0, K.h],
         m,
         leafSeed(0.4, [1, 0, 0.3], 'evergreen') - SOLID,

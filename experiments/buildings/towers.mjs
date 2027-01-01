@@ -26,6 +26,7 @@ import {
   plant,
   barrel,
 } from './blocks.mjs';
+import { cos, sin } from '../prototype/core/sums.mjs';
 const { gable, hip, curb, shopfront, tank } = P;
 const pick2 = (r, a) => a[Math.floor(r() * a.length)];
 
@@ -1207,7 +1208,7 @@ export function modern(s, r, W, D, st) {
               c0 = (a + b) / 2,
               R = (b - a) / 2,
               HH = Math.min(R, 1.8),
-              q = t => [c0 - Math.cos((t / 6) * Math.PI) * R, gg - 0.1 - HH + Math.sin((t / 6) * Math.PI) * HH, 0.2];
+              q = t => [c0 - cos((t / 6) * Math.PI) * R, gg - 0.1 - HH + sin((t / 6) * Math.PI) * HH, 0.2];
             for (let t = 0; t < 6; t++) f.tri([t < 3 ? a : b, gg, 0.2], q(t), q(t + 1), m.wall);
           }
         }
@@ -1285,7 +1286,7 @@ export function modern(s, r, W, D, st) {
       prism(s, q, 0, g, m.glass);
       for (let i = 0; i < 12; i++) {
         const t = (i / 12) * 6.2832;
-        s.cyl(cx + Math.cos(t) * (R - 0.7), cy + Math.sin(t) * (R - 0.7), 0, 0.4, g, 0.4, 7, m.wall);
+        s.cyl(cx + cos(t) * (R - 0.7), cy + sin(t) * (R - 0.7), 0, 0.4, g, 0.4, 7, m.wall);
       }
     }
     massing(c, m, V, f => {
@@ -1308,8 +1309,8 @@ export function modern(s, r, W, D, st) {
     if (k === 'petals')
       for (let i = 0; i < 12; i++) {
         const t = ((i + 0.5) / 12) * 6.2832,
-          bx = cx + Math.cos(t) * R,
-          by = cy + Math.sin(t) * R;
+          bx = cx + cos(t) * R,
+          by = cy + sin(t) * R;
         for (let j = 0; j < N; j++) {
           s.cyl(bx, by, g + j * fh - 0.1, 1.75, g + j * fh + 0.12, 1.75, 9, m.wall);
           s.cyl(bx, by, g + j * fh + 0.12, 1.75, g + j * fh + 0.95, 1.75, 9, m.trim, 0, m.concrete);

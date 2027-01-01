@@ -351,6 +351,7 @@ Everything here is run from the top folder of the repository. Playing needs noth
 | `node experiments/prototype/tools/test.mjs letters paper` | These, while you work on them. `list` says what there is and what each is about | by the test |
 | `node experiments/prototype/tools/format.mjs` | Puts all code into the common layout. `--check` only says what isn't | no |
 | `node experiments/prototype/tools/parts.mjs` | Refuses imports across the parts that aren't allowed. Under a second. `knots` lists what still is | no |
+| `node experiments/prototype/tools/sums.mjs` | Finds `Math.sin`, `x ** 1.2` and their like in whatever decides what the world is, where the last digit would differ from machine to machine. Take them from `core/sums.mjs`. Under a second | no |
 | `node experiments/prototype/tools/types.mjs` | Holds the packs and mods against the contracts. Half a second; the first run fetches TypeScript | no |
 | `node experiments/prototype/tools/packs-check.mjs` | Pieces of today's game out of the trial pack: the same numbers, triangles and words? Half a minute | no |
 | `node experiments/prototype/tools/golden.mjs check` | Is it the same game to the last bit? Sums, economy, a player who uses every act, all words, shapes, drawings, shaders. Two to four minutes; `check economy player` does only those | no |
@@ -363,15 +364,15 @@ Everything here is run from the top folder of the repository. Playing needs noth
 
 **Writing a test.** `tools/test/kit.mjs` says how, and `page/test-panels.mjs` is a short one to copy. Each test begins in a page and a storage of its own and with an empty shelf of saved games, though they share a browser and a server. Never wait for a time: `calm()` waits until the sheets lie and nothing glides, `still()` until the picture shows what the record says, `rest()` until nothing at all is to come, `d.until()` for anything else, `months(3)` turns the page's own clock. What needs no 3D picture says `flat: true`, and then needs no card. What judges a time does it through `t.judge()`. Then give it a line in `tools/test/list.mjs`. `PICTURES=1` makes the pictures nobody compares.
 
-If the game is meant to change, say so in the commit and write the new state down with `golden.mjs record`, only the parts that changed. The records lie in `golden/`, one set for each kind of machine, because the last digit of a power or a logarithm isn't the same everywhere. Mac and Windows open the same world and part after two to four years, first in the prices outside.
+If the game is meant to change, say so in the commit and write the new state down with `golden.mjs record`, only the parts that changed. The record lies in `golden/` and is the same for every machine, because whatever decides what the world is does its sums with `core/sums.mjs`. Only the pictures are kept for each kind of machine, for its card draws them.
 
 **The parts**, told apart by `tools/parts.mjs` while the files still lie where they did:
 
 | Part | Today | May import, besides itself |
 |---|---|---|
-| `shared` | Geometry, chance: `planning/geo`, `buildings/core`, `buildings/parcels`, `world/shape` | nothing |
+| `shared` | Geometry, chance, the sums that are the same on every machine: `core/sums`, `planning/geo`, `buildings/core`, `buildings/parcels`, `world/shape` | nothing |
 | `contracts` | `contracts/`: types and nothing that runs. Its `README.md` says what each is for | nothing |
-| `core` | `record.mjs`; `core/`, a trial that the game doesn't use yet: the loader of packs, words, saves, events, time (what is made anew in which year), and sums that are the same on every machine | shared |
+| `core` | `record.mjs`; `core/`, a trial that the game doesn't use yet: the loader of packs, words, saves, events, time (what is made anew in which year) | shared |
 | `rules` | `sim/`, most of `trade/` | core, shared |
 | `land` | Most of `world/`, `planning/` | core, shared |
 | `models` | `raise.mjs`, most of `buildings/` | core, shared |

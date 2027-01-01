@@ -19,6 +19,7 @@ import {
   yearsOf,
   gaps,
 } from './walkup.mjs';
+import { cos, pow, sin } from '../prototype/core/sums.mjs';
 const { ground, gable, hip, chimney, curb, clutter } = P;
 
 const PAINT = [0xe4dcc8, 0xd8c8a0, 0xa8b8b0, 0xc8a890, 0xd8d4cc, 0x98a888, 0x8898a8, 0xb89870],
@@ -357,7 +358,7 @@ export function house(s, r, W, D, st) {
         ...skip.map(([a, b]) => [a, b, 0, 99]),
       ],
       {
-        grow: Math.min(0.9, 0.85 * O ** 0.7 + 0.3 * (st.ruin || 0)),
+        grow: Math.min(0.9, 0.85 * pow(O, 0.7) + 0.3 * (st.ruin || 0)),
         age: st.age,
         bare: st.bare,
         bloom: name === 'spanish' || name === 'cape',
@@ -483,7 +484,7 @@ export function house(s, r, W, D, st) {
           H = Math.min(R, 0.9);
         f.box(a, zt - 0.25, b, zt, -0.4, 0, m.wall);
         for (let e = 0; e < 8; e++) {
-          const q = t => [c - Math.cos((t / 8) * Math.PI) * R, zt - 0.25 - H + Math.sin((t / 8) * Math.PI) * H, 0];
+          const q = t => [c - cos((t / 8) * Math.PI) * R, zt - 0.25 - H + sin((t / 8) * Math.PI) * H, 0];
           f.tri([e < 4 ? a : b, zt - 0.24, 0], q(e), q(e + 1), m.wall);
         }
       }
@@ -1204,7 +1205,7 @@ export function house(s, r, W, D, st) {
   const tree = (x, y, k, max, lean) =>
       st.old === undefined
         ? P.tree(s, r, x, y, k, st)
-        : grown(s, r, x, y, 2.4 + (max * hist.range(0.75, 1.05) - 2.4) * O ** 0.75, hist.pick(Y.trees), {
+        : grown(s, r, x, y, 2.4 + (max * hist.range(0.75, 1.05) - 2.4) * pow(O, 0.75), hist.pick(Y.trees), {
             bare: st.bare,
             lean,
           }),
@@ -1716,7 +1717,7 @@ export function rowhouses(s, r, W, D, st) {
           vs,
           z1,
           cols.flatMap(c => rows.map(y => [c.u - 0.7, c.u + 0.7, y.z - 0.1, y.z + y.h + 0.1])),
-          { grow: Math.min(1, 0.9 * O ** 0.7), age: st.age, bare: st.bare },
+          { grow: Math.min(1, 0.9 * pow(O, 0.7)), age: st.age, bare: st.bare },
         );
     }
     wall(
@@ -1743,7 +1744,7 @@ export function rowhouses(s, r, W, D, st) {
           [du - 0.9, du + 0.9, 0, g + 3.2],
           ...(skipB ? [[...skipB, 0, 99]] : []),
         ],
-        { grow: Math.min(0.9, 0.85 * O ** 0.7), age: st.age, bare: st.bare, edge: true },
+        { grow: Math.min(0.9, 0.85 * pow(O, 0.7)), age: st.age, bare: st.bare, edge: true },
       );
     // Roof
     const flat = (z, hp, cap = m.stone, yf = y0) => {
@@ -1961,7 +1962,7 @@ export function rowhouses(s, r, W, D, st) {
         ground(s, a, 0.7, b, yy, 'grass', 0x4c6638, 0.05, { dry: st.vac ? 0.8 : 0 });
         const t = own[0];
         if (st.old !== undefined && t > 0.72 && yy > 1.6)
-          grown(s, hist, (a + b) / 2, 1.5, 2.2 + 5 * O ** 0.7, 'round', { bare: st.bare, lean: [0, -0.8] });
+          grown(s, hist, (a + b) / 2, 1.5, 2.2 + 5 * pow(O, 0.7), 'round', { bare: st.bare, lean: [0, -0.8] });
         else for (let x = a + 0.5; x < b; x += 1) if (r.chance(0.6)) P.shrub(s, r, x, yy - 0.5, 0.6);
       }
     }
@@ -1980,7 +1981,7 @@ export function rowhouses(s, r, W, D, st) {
     if (back < 0.35)
       st.old === undefined
         ? P.tree(s, r, px, D - 2.2, 0.65, st)
-        : grown(s, r, px, D - 2.2, 2.4 + 8 * O ** 0.75 * (0.7 + 0.3 * own[2]), 'round', { bare: st.bare });
+        : grown(s, r, px, D - 2.2, 2.4 + 8 * pow(O, 0.75) * (0.7 + 0.3 * own[2]), 'round', { bare: st.bare });
     else if (back < 0.6) {
       s.box(px - 0.9, D - 2.2, 0, px + 0.9, D - 0.5, 1.9, m.wood, 0, m.metal);
     } else if (back < 0.8)

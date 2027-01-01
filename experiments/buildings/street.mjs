@@ -4,6 +4,7 @@ import { make, KITS, inDate } from './kits.mjs';
 import * as P from './parts.mjs';
 import { grown } from './plants.mjs';
 import { srgb, fbm } from './shade.mjs';
+import { hypot, pow } from '../prototype/core/sums.mjs';
 export const BW = 92,
   BD = 58,
   RW = 13,
@@ -63,7 +64,7 @@ export function city(s, seed, plan, st = {}, onLot, keep, tile) {
       let a = 0,
         b = 0;
       for (const [u, v, on] of homes) {
-        const w = Math.max(0, 1 - Math.hypot(u - x, v - y) / 60);
+        const w = Math.max(0, 1 - hypot(u - x, v - y) / 60);
         a += w * on;
         b += w;
       }
@@ -217,7 +218,7 @@ export function city(s, seed, plan, st = {}, onLot, keep, tile) {
             return;
           }
           const g = Math.max(0, Math.min(1, ((u < 0.36 ? S.year - 6 * v : set) - S.year) / -50));
-          grown(s, r, x, y, 3 + (kindOf === 'column' ? 8 : 6.6) * g ** 0.7 * (0.85 + 0.3 * v), kindOf, {
+          grown(s, r, x, y, 3 + (kindOf === 'column' ? 8 : 6.6) * pow(g, 0.7) * (0.85 + 0.3 * v), kindOf, {
             bare: S.bare,
             lean: [0, d],
           });

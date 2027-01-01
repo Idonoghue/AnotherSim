@@ -3,6 +3,7 @@
 // bytes and no triangles.
 // The slow tracer draws them too, more simply. Whatever is turned with a building turns `spot` with it: turn() in
 // buildings/lots.mjs.
+import { hypot, pow } from '../core/sums.mjs';
 export const GLAZE = { two: 0, six: 1, case: 2, one: 3, lat: 4, shop: 5, mill: 6, none: 7 },
   KIND = { home: 0, shop: 1, church: 2, works: 3 };
 // skin: what a wall is finished with, or what is marked on it
@@ -80,7 +81,7 @@ export function glazeAll(s, kit) {
       const u = b.map((v, k) => v - a[k]),
         v = c.map((w, k) => w - a[k]),
         n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]],
-        l = Math.hypot(...n) || 1;
+        l = hypot(...n) || 1;
       return n.map(x => x / l);
     },
     dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
@@ -132,7 +133,7 @@ export function glazeAll(s, kit) {
         });
       if (inn(0.5) && !inn(-0.5)) n = n.map(v => -v);
     } // some discs are wound the other way: the house is behind the glass
-    const l = Math.hypot(n[0], n[1]),
+    const l = hypot(n[0], n[1]),
       T = [-n[1] / l, n[0] / l, 0],
       V = [n[1] * T[2] - n[2] * T[1], n[2] * T[0] - n[0] * T[2], n[0] * T[1] - n[1] * T[0]],
       U = pts.map(p => dot(p, T)),
@@ -153,7 +154,7 @@ export function glazeAll(s, kit) {
       hex = IRONWORK[name ?? 'works'],
       sash = [16, 8, 0].map(b => {
         const v = ((hex >> b) & 255) / 255;
-        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4);
       });
     const { org, ...o } = m,
       code =

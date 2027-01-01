@@ -9,6 +9,7 @@
 // or a scrap no team could turn in, the line runs on to the edge of the field instead, and the scrap goes with the
 // rest.
 import { area, inPoly, toSeg, mean, dist, sub, add, unit, left, mixp } from '../../buildings/parcels.mjs';
+import { atan2, cos, sin } from '../core/sums.mjs';
 // least: hectares of the smallest field worth keeping. turn: metres a team needs to each side to turn, reach: how far
 // beyond that it can still work. waste, side, piece: what a square metre no plough gets to, a line across the field and
 // a field in two pieces count for, in square metres of ground bought
@@ -185,7 +186,7 @@ export function gateFor(P, old, way, shut = () => false) {
         w = way(p, n);
       if (w == null || shut(p, n)) continue;
       const s = w + (old ? dist(p, old) / 60 : 0);
-      if (!best || s < best.s) best = { s, gate: [r2(p[0]), r2(p[1]), Math.round(Math.atan2(u[1], u[0]) * 1e3) / 1e3] };
+      if (!best || s < best.s) best = { s, gate: [r2(p[0]), r2(p[1]), Math.round(atan2(u[1], u[0]) * 1e3) / 1e3] };
     }
   });
   return best?.gate || null;
@@ -199,8 +200,8 @@ export function divide(P, groups, { gate, way = () => 0, shut } = {}) {
   if (scrap(P)) return { keep: [], take: all };
   let left_ = [P];
   for (const { a, shapes } of groups.slice().sort((p, q) => q.shapes.length - p.shapes.length)) {
-    const c = Math.cos(a),
-      s = Math.sin(a),
+    const c = cos(a),
+      s = sin(a),
       to = ([x, y]) => [x * c + y * s, y * c - x * s],
       back = ([u, v]) => [u * c - v * s, u * s + v * c],
       next = [];

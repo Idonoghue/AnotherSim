@@ -6,8 +6,9 @@ import { Scene, rng } from '../../buildings/core.mjs';
 import { srgb, noise } from '../../buildings/shade.mjs';
 import { leafSeed, KIN, SOLID } from '../../buildings/leaf.mjs';
 import { card } from '../../buildings/greenery.mjs';
+import { atan2, cos, hypot, sin } from '../core/sums.mjs';
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x),
-  dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  dist = (a, b) => hypot(a[0] - b[0], a[1] - b[1]);
 // The renderers strengthen colours, so paint, hides and leaves are mixed towards a warm grey first.
 export const dull = (hex, k = 0.42) => {
   const q = srgb(hex),
@@ -23,7 +24,7 @@ export function along(p, s) {
     b = p[i],
     l = dist(a, b) || 1,
     t = s / l;
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[1] - a[1], b[0] - a[0])];
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, atan2(b[1] - a[1], b[0] - a[0])];
 }
 export function part(p, from, to) {
   const o = [along(p, from).slice(0, 2)];
@@ -37,8 +38,8 @@ export function part(p, from, to) {
 }
 // Put a finished model into another scene, turned by any angle. Scene.push only knows quarter turns.
 export function stamp(s, m, x, y, z = 0, a = 0) {
-  const c = Math.cos(a),
-    n = Math.sin(a),
+  const c = cos(a),
+    n = sin(a),
     M = m.mats.map(q =>
       s.material({
         ...q,
@@ -78,7 +79,7 @@ function stations(p, step, h) {
       b = i < q.length - 1 ? dir(v, q[i + 1]) : shut ? dir(v, q[1]) : a,
       x = a[0] + b[0],
       y = a[1] + b[1],
-      l = Math.hypot(x, y) || 1,
+      l = hypot(x, y) || 1,
       k = 1 / Math.max(0.5, (x * a[0] + y * a[1]) / l);
     return { x: v[0], y: v[1], z: h(v[0], v[1]), nx: (-y / l) * k, ny: (x / l) * k, tx: x / l, ty: y / l, s };
   });
@@ -146,7 +147,7 @@ export const LINES = {
       k = q => 0.72 + 0.56 * noise(q.x * 0.21, q.y * 0.21, 87),
       w = q => 0.8 + 0.5 * noise(q.x * 0.33, q.y * 0.33, 88),
       side = (q, d, up) => {
-        const l = Math.hypot(d, up) || 1;
+        const l = hypot(d, up) || 1;
         return [(q.nx * d) / l, (q.ny * d) / l, up / l];
       };
     sweep(

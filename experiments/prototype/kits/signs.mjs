@@ -6,6 +6,7 @@
 // texts first and then the letters.
 import { rng } from '../../buildings/core.mjs';
 import { tradeOf } from './homes-shop.mjs';
+import { cos, hypot, pow, sin } from '../core/sums.mjs';
 const S = (kind, text, owner) => ({ kind, lines: text.split(' / '), owner });
 export const SIGNS = [
   S('inn', "TOLLEY'S / ALES", 'tolley'),
@@ -89,8 +90,8 @@ const inside = (P, x, y) => {
 export function hemmed(w, b, f) {
   if (b.kit !== 'shop' && b.kit !== 'inn') return [];
   const [ox, oy] = w.places[b.place].at,
-    C = Math.cos(f.a),
-    N = Math.sin(f.a),
+    C = cos(f.a),
+    N = sin(f.a),
     at = (u, v) => [f.at[0] + ox + u * C - v * N, f.at[1] + oy + u * N + v * C],
     rows = Object.values(w.buildings).filter(
       q =>
@@ -122,7 +123,7 @@ export const LETTERS = " ABCDEFGHIJKLMNOPRSTUVWY&'QXZ",
 const arc = (x, y, rx, ry, a, b, n = 10) =>
   Array.from({ length: n + 1 }, (_, i) => {
     const t = ((a + ((b - a) * i) / n) * Math.PI) / 180;
-    return [x + Math.cos(t) * rx, y + Math.sin(t) * ry];
+    return [x + cos(t) * rx, y + sin(t) * ry];
   });
 const l = 0.1,
   r = 0.64,
@@ -358,7 +359,7 @@ const off = (x, y, [a, b], [c, d]) => {
   const u = c - a,
     v = d - b,
     t = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1)));
-  return Math.hypot(x - a - u * t, y - b - v * t);
+  return hypot(x - a - u * t, y - b - v * t);
 };
 // Three rows of four numbers for each sign: twelve letters to a line, four in a number, then how many there are; the
 // first line also says how many lines. After TEXTS rows the letters, COLS x ROWS each, four spots in a row.
@@ -373,7 +374,7 @@ export function letterRows() {
       [...t].forEach((c, j) => {
         const n = LETTERS.indexOf(c);
         if (n < 0) throw Error('no letter ' + c);
-        out[o + (j >> 2)] += n * 32 ** (j & 3);
+        out[o + (j >> 2)] += n * pow(32, j & 3);
       });
       out[o + 3] = t.length + (k ? 0 : 32 * q.lines.length);
     }),

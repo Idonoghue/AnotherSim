@@ -12,6 +12,7 @@ import { setting } from './kits/weather.mjs';
 import { glazeAll } from './kits/panes.mjs';
 import { worksSign } from './kits/blank.mjs';
 import { signOf, hemmed } from './kits/signs.mjs';
+import { atan2, cos, sin } from './core/sums.mjs';
 
 // Old kits that stand in until the period one exists. raise() says so in `stand`, so nobody mistakes one for the real
 // thing.
@@ -72,8 +73,8 @@ const inside = (poly, a, b, tol) => {
 // For a kit that spreads over the whole of its plot (whole): the box round the plot, squared to its longest street
 // front or turned as the kit says.
 const round = (poly, a) => {
-  const c = Math.cos(a),
-    n = Math.sin(a),
+  const c = cos(a),
+    n = sin(a),
     X = poly.map(([x, y]) => x * c + y * n),
     Y = poly.map(([x, y]) => y * c - x * n),
     x0 = Math.min(...X),
@@ -111,7 +112,7 @@ export function fits(kit, poly, street) {
               Q.every(q => inPoly(poly, q) || poly.some((p, j) => toSeg(q, p, poly[(j + 1) % poly.length]) < 0.1)) &&
               Q.every((q, i) => inside(poly, q, Q[(i + 1) % 4], 0.1))
             ) {
-              best = { at: p, a: Math.atan2(d[1], d[0]), W, D, Q };
+              best = { at: p, a: atan2(d[1], d[0]), W, D, Q };
               break;
             }
           }
@@ -137,8 +138,8 @@ export function raise(w, id, lod) {
   const own = ADDED[kit]?.poly && {
       site: { poly, street: p.street, at: f.at, a: f.a, seed: b.seed },
       outline: poly.map(([x, y]) => {
-        const c = Math.cos(f.a),
-          n = Math.sin(f.a),
+        const c = cos(f.a),
+          n = sin(f.a),
           u = x - f.at[0],
           v = y - f.at[1];
         return [u * c + v * n, v * c - u * n];

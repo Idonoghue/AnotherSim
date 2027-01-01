@@ -42,6 +42,7 @@ import {
   flows,
 } from './money.mjs';
 import { marketDay } from './market.mjs';
+import { exp, log, pow } from '../core/sums.mjs';
 export { pay, flows, account, accounts, allMoney, lend, recipe, news, nameOf, owed, free };
 
 export const WANT = 0.42; // of all people, how many want paid work
@@ -235,8 +236,8 @@ function outside(w) {
   const crop = clamp(1 + 0.13 * bell(w, 'harvest outside', y), 0.7, 1.3);
   for (const g in GOODS) {
     const drift = 1 + (unit(w, g, 'trend') - 0.5) * 0.004,
-      base = GOODS[g][0] * drift ** t * (1 - S.now * (CYCLE[g] ?? 0.5)) * (g === 'grain' ? 1 + (1 - crop) * 0.6 : 1);
-    E.world[g] *= Math.exp(0.02 * bell(w, 'price', g, t) - 0.1 * Math.log(E.world[g] / base));
+      base = GOODS[g][0] * pow(drift, t) * (1 - S.now * (CYCLE[g] ?? 0.5)) * (g === 'grain' ? 1 + (1 - crop) * 0.6 : 1);
+    E.world[g] *= exp(0.02 * bell(w, 'price', g, t) - 0.1 * log(E.world[g] / base));
   }
   const scare = S.left > 0 && S.now < S.deep * 0.8;
   E.ease = (E.ease || 0) * 0.94 + 0.15 * bell(w, 'bank', t);
@@ -456,7 +457,7 @@ function shopping(w, D) {
     for (const k in SPEND) {
       const [share, cut, reach] = SPEND[k],
         pull = ids.map(
-          j => Math.max(E.at[j].shops.takings, 5) ** (reach < 5 ? 1 : 1.2) * Math.exp(-((D[i][j].km / reach) ** 2)),
+          j => pow(Math.max(E.at[j].shops.takings, 5), reach < 5 ? 1 : 1.2) * exp(-((D[i][j].km / reach) ** 2)),
         ) /* nobody walks to the next town for a loaf. For a coat they do, and a bigger town has more to choose from */,
         all = sum(pull);
       ids.forEach((j, n) => {
@@ -662,7 +663,7 @@ export function start(w) {
   }
   E.loans = quiet;
   w.t = 0;
-  for (const g in GOODS) E.world[g] *= Math.exp(0.05 * bell(w, 'start', g));
+  for (const g in GOODS) E.world[g] *= exp(0.05 * bell(w, 'start', g));
   /* those years had ordinary prices. Today's are today's */ w.log.splice(
     0,
     w.log.length,

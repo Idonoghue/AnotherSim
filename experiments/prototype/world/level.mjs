@@ -5,6 +5,7 @@
 import * as G from './region.mjs';
 import { fits } from '../raise.mjs';
 import { farmPlan, TRODDEN } from '../kits/farm-plan.mjs';
+import { cos, sin } from '../core/sums.mjs';
 const C = 64,
   S = t => {
     t = t < 0 ? 0 : t > 1 ? 1 : t;
@@ -72,8 +73,8 @@ export function yardStrips(world) {
     if (b.gone != null || !p?.far || b.kit !== 'cottage') continue;
     const f = fits(b.kit, p.poly, p.street);
     if (!f) continue;
-    const C = Math.cos(f.a),
-      N = Math.sin(f.a),
+    const C = cos(f.a),
+      N = sin(f.a),
       at = (x, y) => [f.at[0] + x * C - y * N, f.at[1] + x * N + y * C];
     for (let y = 1.8; y < f.D; y += 3.4)
       o.push({
@@ -94,8 +95,8 @@ export function yardStrips(world) {
     const f = fits(b.kit, p.poly, p.street);
     if (!f) continue;
     const Y = b.kit === 'farmyard' ? farmPlan(b.style.split('-')[0], b.seed, f.W, f.D).yard : TRODDEN[b.kit](f.W, f.D),
-      C = Math.cos(f.a),
-      N = Math.sin(f.a),
+      C = cos(f.a),
+      N = sin(f.a),
       at = (x, y) => [f.at[0] + x * C - y * N, f.at[1] + x * N + y * C],
       y1 = Math.max(...Y.map(q => q[1]));
     for (let y = w * 0.5; y < y1 - w * 0.3; y += w * 0.82) {

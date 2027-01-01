@@ -5,10 +5,11 @@
 import { SKIN } from './panes.mjs';
 import { odds, warp, note } from './years.mjs';
 import { strut } from './works-parts.mjs';
+import { cos, sin } from '../core/sums.mjs';
 const T = 6.28318,
   tilt = (s, n, x, y, a) => {
-    const c = Math.cos(a),
-      k = Math.sin(a);
+    const c = cos(a),
+      k = sin(a);
     warp(s, n, (u, v) => {
       const p = u - x,
         q = v - y;
@@ -25,12 +26,12 @@ export const irons = c =>
 function turned(s, x, y, z, prof, n, M, cap) {
   const from = s.n,
     R = Math.max(...prof.map(p => p[1])),
-    p = (a, u, r) => [x + u, y + Math.cos(a) * r, z + R + Math.sin(a) * r];
+    p = (a, u, r) => [x + u, y + cos(a) * r, z + R + sin(a) * r];
   for (let k = 1; k < prof.length; k++)
     for (let i = 0; i < n; i++) {
       const a = (i / n) * T - 1.2,
         b = ((i + 1) / n) * T - 1.2;
-      if (Math.sin((a + b) / 2) < -0.75) continue;
+      if (sin((a + b) / 2) < -0.75) continue;
       s.quad2(p(a, ...prof[k - 1]), p(b, ...prof[k - 1]), p(b, ...prof[k]), p(a, ...prof[k]), M);
     }
   s.smooth(from, 50);
@@ -118,7 +119,7 @@ export function flatWheel(c, x, y, R, z = 0, w = 0.16) {
     n = s.thin ? 8 : 14,
     k = 5,
     a0 = odds(x, z) * T,
-    p = (a, r, h) => [x + Math.cos(a) * r, y + Math.sin(a) * r, z + h],
+    p = (a, r, h) => [x + cos(a) * r, y + sin(a) * r, z + h],
     from = s.n;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * T,

@@ -41,6 +41,7 @@ import {
   STONE,
   TRIM,
 } from './works-parts.mjs';
+import { cos, sin } from '../core/sums.mjs';
 export const MILL = {
   stone: { w: 1, built: [1822, 1864], wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM },
   fireproof: { w: 1.2, built: [1846, 1888], wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
@@ -400,11 +401,11 @@ export function mill(s, r, W, D, st) {
         const a = (i / 20) * 6.2832;
         s.box(
           wx - 0.95,
-          wy - 2.5 + Math.cos(a) * R - 0.05,
-          R + 0.1 + Math.sin(a) * R - 0.05,
+          wy - 2.5 + cos(a) * R - 0.05,
+          R + 0.1 + sin(a) * R - 0.05,
           wx + 0.95,
-          wy - 2.5 + Math.cos(a) * (R - 0.5) + 0.05,
-          R + 0.1 + Math.sin(a) * (R - 0.5) + 0.05,
+          wy - 2.5 + cos(a) * (R - 0.5) + 0.05,
+          R + 0.1 + sin(a) * (R - 0.5) + 0.05,
           m.plank,
         );
       }

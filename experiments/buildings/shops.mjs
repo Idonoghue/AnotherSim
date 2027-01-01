@@ -21,6 +21,7 @@ import {
   top,
   prism,
 } from './blocks.mjs';
+import { cos, sin } from '../prototype/core/sums.mjs';
 const { gable, hip, chimney, curb, shopfront, awning } = P;
 const BRICK = [0x8c4636, 0x9c5a3e, 0x7a4438, 0xa07050, 0xb08a5c, 0x6a4238],
   PALE = [0xc4b8a4, 0xd0c4b0, 0xb4a894],
@@ -636,7 +637,7 @@ const KIND = {
         R = (e - a) / 2,
         c0 = (a + e) / 2,
         H = Math.min(R, 1.2),
-        p = t => [c0 - Math.cos((t / 8) * Math.PI) * R, g - 0.5 - H + Math.sin((t / 8) * Math.PI) * H, 0];
+        p = t => [c0 - cos((t / 8) * Math.PI) * R, g - 0.5 - H + sin((t / 8) * Math.PI) * H, 0];
       f.box(a, g - 0.5, e, g, -0.5, 0, m.wall);
       for (let t = 0; t < 8; t++) f.tri([t < 4 ? a : e, g - 0.49, 0], p(t), p(t + 1), m.wall);
     }
@@ -1145,7 +1146,7 @@ const KIND = {
         for (let i = 0; i < 10; i++) {
           const a = (i / 10) * Math.PI,
             b = ((i + 1) / 10) * Math.PI,
-            q = t => [x, y0 + 3.6 - Math.cos(t) * 4.4, Math.sin(t) * 7.4];
+            q = t => [x, y0 + 3.6 - cos(t) * 4.4, sin(t) * 7.4];
           P.beam(s, q(a), q(b), 0.4, 0.4, m.M('plain', 0xd8a838, { old: 0 }));
         }
     } else {

@@ -7,6 +7,7 @@
 import { Scene, rng } from '../../buildings/core.mjs';
 import { dull } from '../kits/land-lines.mjs';
 import { stacks as piles } from '../kits/stacks.mjs';
+import { atan2, cos, hypot, sin } from '../core/sums.mjs';
 const ROOF = new Set(['shingle', 'thatch', 'corr', 'tile']),
   clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x),
   ease = (p, a, b) => clamp((p - a) / (b - a));
@@ -26,7 +27,7 @@ const seg = (x, y, a, b) => {
     const dx = b[0] - a[0],
       dy = b[1] - a[1],
       t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1));
-    return Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t);
+    return hypot(x - a[0] - dx * t, y - a[1] - dy * t);
   },
   near = (F, x, y) => {
     let d = 1e9;
@@ -142,10 +143,10 @@ export function half(s, foot, plot, p, { down = false, seed = 1, only = false } 
   if (!mains.length) mains.push(foot.slice().sort((a, b) => Math.abs(area(b)) - Math.abs(area(a)))[0]);
   const strut = (a, b, w, h, m) => {
     const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
-      l = Math.hypot(...d);
+      l = hypot(...d);
     if (l < 0.03) return;
     const n = d.map(v => v / l),
-      q = Math.hypot(n[0], n[1]),
+      q = hypot(n[0], n[1]),
       e = q > 1e-3 ? [((n[1] / q) * w) / 2, ((-n[0] / q) * w) / 2, 0] : [w / 2, 0, 0],
       u = q > 1e-3 ? [(((-n[2] * n[0]) / q) * h) / 2, (((-n[2] * n[1]) / q) * h) / 2, (q * h) / 2] : [0, h / 2, 0],
       R = p =>
@@ -182,7 +183,7 @@ export function half(s, foot, plot, p, { down = false, seed = 1, only = false } 
       a = [P[q + 3] - P[q], P[q + 4] - P[q + 1], P[q + 5] - P[q + 2]],
       b = [P[q + 6] - P[q], P[q + 7] - P[q + 1], P[q + 8] - P[q + 2]],
       n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
-      l = Math.hypot(...n) || 1;
+      l = hypot(...n) || 1;
     return n.map(v => v / l);
   };
   for (let i = 0; i < N; i++) {
@@ -298,7 +299,7 @@ export function half(s, foot, plot, p, { down = false, seed = 1, only = false } 
       if (kind[i] === WALL) {
         const r = root(i),
           q = i * 9,
-          a = Math.hypot(
+          a = hypot(
             (P[q + 4] - P[q + 1]) * (P[q + 8] - P[q + 2]) - (P[q + 5] - P[q + 2]) * (P[q + 7] - P[q + 1]),
             (P[q + 5] - P[q + 2]) * (P[q + 6] - P[q]) - (P[q + 3] - P[q]) * (P[q + 8] - P[q + 2]),
           );
@@ -428,7 +429,7 @@ export function half(s, foot, plot, p, { down = false, seed = 1, only = false } 
   // The top of an unfinished wall is as thick as a wall, and its corners are carried up first.
   if (p >= 0.05 && !done)
     for (const [a, b, m, h] of section) {
-      const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const l = hypot(b[0] - a[0], b[1] - a[1]);
       if (l < 0.12) continue;
       const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l],
         mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
@@ -453,7 +454,7 @@ export function half(s, foot, plot, p, { down = false, seed = 1, only = false } 
         const A = at(i, 0),
           B = at(i, 1),
           D = at(i, 2),
-          a = Math.hypot(
+          a = hypot(
             (B[1] - A[1]) * (D[2] - A[2]) - (B[2] - A[2]) * (D[1] - A[1]),
             (B[2] - A[2]) * (D[0] - A[0]) - (B[0] - A[0]) * (D[2] - A[2]),
           );
@@ -471,7 +472,7 @@ export function half(s, foot, plot, p, { down = false, seed = 1, only = false } 
         )
           return;
         for (const e of [f[(i + 1) % f.length], f[(i + f.length - 1) % f.length]]) {
-          const l = Math.hypot(e[0] - c[0], e[1] - c[1]);
+          const l = hypot(e[0] - c[0], e[1] - c[1]);
           if (l < 2.4) continue;
           const u = [(e[0] - c[0]) / l, (e[1] - c[1]) / l],
             g = f.reduce((s, q) => [s[0] + q[0] / f.length, s[1] + q[1] / f.length], [0, 0]),
@@ -483,11 +484,10 @@ export function half(s, foot, plot, p, { down = false, seed = 1, only = false } 
                   ([a, b, , z]) =>
                     Math.abs(z - h) < 0.01 &&
                     seg(c[0], c[1], a, b) < 0.6 &&
-                    Math.abs((b[0] - a[0]) * u[1] - (b[1] - a[1]) * u[0]) < 0.25 * Math.hypot(b[0] - a[0], b[1] - a[1]),
+                    Math.abs((b[0] - a[0]) * u[1] - (b[1] - a[1]) * u[0]) < 0.25 * hypot(b[0] - a[0], b[1] - a[1]),
                 )
                 .sort(
-                  (p, q) =>
-                    Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) - Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]),
+                  (p, q) => hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) - hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]),
                 )[0]?.[2] ?? bricks[k];
           /* of what the wall under it is made of */ for (const [len, z0, z1] of [
             [1.5, 0, 0.22],
@@ -517,7 +517,7 @@ export function half(s, foot, plot, p, { down = false, seed = 1, only = false } 
   if (p > 0.15 && !done && !only)
     mains.forEach((f, k) => {
       if (f.length !== 4 || Math.abs(area(f)) < 14) return;
-      const L = [0, 1].map(i => Math.hypot(f[i + 1][0] - f[i][0], f[i + 1][1] - f[i][1])),
+      const L = [0, 1].map(i => hypot(f[i + 1][0] - f[i][0], f[i + 1][1] - f[i][1])),
         i = L[0] > L[1] ? 0 : 1,
         [a, b, c, d] = [f[i], f[(i + 1) % 4], f[(i + 2) % 4], f[(i + 3) % 4]],
         n = Math.round(L[i] / 0.55),
@@ -528,7 +528,7 @@ export function half(s, foot, plot, p, { down = false, seed = 1, only = false } 
   // ---- The roof: rafters along it as they go up, battens, and slates from the eaves.
   if (rafters > 0 && !(laid >= 1))
     for (const { n, T } of planes.values()) {
-      const l = Math.hypot(n[0], n[1]);
+      const l = hypot(n[0], n[1]);
       if (l < 0.1) {
         if (laid > 0) for (const i of T) push(at(i, 0), at(i, 1), at(i, 2), i);
         continue;
@@ -610,7 +610,7 @@ export function half(s, foot, plot, p, { down = false, seed = 1, only = false } 
         const level = levels[k],
           eaves = eavesOf[k],
           b = f[(i + 1) % f.length],
-          l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          l = hypot(b[0] - a[0], b[1] - a[1]);
         if (l < 2.2) return;
         const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l],
           n = [u[1], -u[0]],
@@ -682,7 +682,7 @@ export function half(s, foot, plot, p, { down = false, seed = 1, only = false } 
             stands.push([
               ...pt((l * (j - 0.5)) / n0, up && level >= LIFT ? 0.72 : 0.8),
               up && level >= LIFT ? level + 0.03 : 0,
-              Math.atan2(-n[1], -n[0]),
+              atan2(-n[1], -n[0]),
               k * 10 + i,
             ]);
         if (up && level >= LIFT && !ladder && n0 > 1) {
@@ -707,7 +707,7 @@ export function half(s, foot, plot, p, { down = false, seed = 1, only = false } 
     for (const f of mains)
       f.forEach((a, i) => {
         const b = f[(i + 1) % f.length],
-          l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+          l = hypot(b[0] - a[0], b[1] - a[1]) || 1,
           u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l],
           n = [u[1], -u[0]];
         for (const [q, e] of [
@@ -756,7 +756,7 @@ export function half(s, foot, plot, p, { down = false, seed = 1, only = false } 
           poly.some((a, i) => seg(x, y, a, poly[(i + 1) % poly.length]) < R + 0.2) ||
           d < R + 1.9 ||
           d > 11 + t * 0.05 ||
-          taken.some(q => Math.hypot(q[0] - x, q[1] - y) < R + q[2])
+          taken.some(q => hypot(q[0] - x, q[1] - y) < R + q[2])
         )
           continue;
         taken.push([x, y, R]);
@@ -765,7 +765,7 @@ export function half(s, foot, plot, p, { down = false, seed = 1, only = false } 
       return null;
     },
     box = (c, w, d, z0, z1, m, a) => {
-      const u = [Math.cos(a), Math.sin(a)],
+      const u = [cos(a), sin(a)],
         Q = [
           [-w, -d],
           [w, -d],
@@ -779,7 +779,7 @@ export function half(s, foot, plot, p, { down = false, seed = 1, only = false } 
       o.quad2(...Q.map(q => [...q, z1]), m, 0.6);
     },
     lay = piles(o, r);
-  const a0 = Math.atan2(mains[0][1][1] - mains[0][0][1], mains[0][1][0] - mains[0][0][0]),
+  const a0 = atan2(mains[0][1][1] - mains[0][0][1], mains[0][1][0] - mains[0][0][0]),
     big = Math.min(4, Math.max(1, Math.round(mains.reduce((q, f) => q + Math.abs(area(f)), 0) / 45)));
   let store = null;
   for (let i = 0; i < big; i++) {
@@ -801,11 +801,7 @@ export function half(s, foot, plot, p, { down = false, seed = 1, only = false } 
     const q = spot(1.2);
     if (q && p > 0.58 && p < 0.92)
       for (const e of [-0.42, 0.42])
-        lay.slates(
-          [q[0] - Math.sin(a0) * e, q[1] + Math.cos(a0) * e],
-          Math.round(6 + 34 * (1 - laid)),
-          a0 + 0.2 + e * 0.1,
-        );
+        lay.slates([q[0] - sin(a0) * e, q[1] + cos(a0) * e], Math.round(6 + 34 * (1 - laid)), a0 + 0.2 + e * 0.1);
     const v = spot(0.8);
     if (v && p > 0.1 && p < 0.96) {
       box(v, 0.5, 0.4, 0, 0.12, board, a0);

@@ -5,6 +5,7 @@
 import { GOODS, wayOf, worthAt } from './goods.mjs';
 import * as S from '../sim/index.mjs';
 import { pay, draw, lend, repayLoan, account } from '../sim/money.mjs';
+import { exp, log, pow } from '../core/sums.mjs';
 export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   sum = a => {
     let s = 0;
@@ -19,7 +20,7 @@ export const hash = (...k) => {
   h = Math.imul(h, 2246822507);
   h ^= h >>> 13;
   h = Math.imul(h, 3266489909);
-  return ((h ^ (h >>> 16)) >>> 0) / 2 ** 32;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
 export const US = 'administration';
 
@@ -189,17 +190,17 @@ export function record(w, g) {
       .map(h => h.world?.[g])
       .filter(x => x > 0),
     n = H.length,
-    usual = Math.exp((sum(H.map(Math.log)) + 24 * Math.log(GOODS[g][0])) / (n + 24)),
-    stray = Math.sqrt((sum(H.map(x => Math.log(x / usual) ** 2)) + 24 * 0.055 ** 2) / (n + 24));
+    usual = exp((sum(H.map(log)) + 24 * log(GOODS[g][0])) / (n + 24)),
+    stray = Math.sqrt((sum(H.map(x => log(x / usual) ** 2)) + 24 * 0.055 ** 2) / (n + 24));
   return { usual, stray, line: H, n };
 }
 const PULL = 0.9;
 export function ahead(w, g, z, months) {
   const { usual, stray } = record(w, g),
-    a = Math.log(usual / outside(w, g));
+    a = log(usual / outside(w, g));
   return Array.from({ length: months }, (_, i) => {
-    const k = PULL ** (i + 1);
-    return Math.exp(a * (1 - k) + z * stray * Math.sqrt(1 - k * k));
+    const k = pow(PULL, i + 1);
+    return exp(a * (1 - k) + z * stray * Math.sqrt(1 - k * k));
   });
 } // as times today's price
 

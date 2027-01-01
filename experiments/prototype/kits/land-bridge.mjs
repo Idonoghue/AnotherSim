@@ -10,6 +10,7 @@ import { srgb } from '../../buildings/shade.mjs';
 import { SURFACES } from './land-ground.mjs';
 import { line } from './land-lines.mjs';
 import { strut } from './works-parts.mjs';
+import { cos, hypot, pow, sin } from '../core/sums.mjs';
 export const BRIDGE = ['stone', 'timber', 'iron'];
 // What a crossing would have had: the railway iron, cart tracks timber, everything else stone while the spans stay
 // short.
@@ -62,7 +63,7 @@ export function bridge(o) {
     // One face: walls over the arches as strips that follow the ring, with the ring itself standing out a little.
     const arc = (x0, j) => {
       const t = (j / k) * Math.PI;
-      return [x0 + a / 2 - (Math.cos(t) * a) / 2, spring + Math.sin(t) ** 0.85 * rise];
+      return [x0 + a / 2 - (cos(t) * a) / 2, spring + pow(sin(t), 0.85) * rise];
     };
     for (const e of [-1, 1]) {
       const Y = e * y;
@@ -77,7 +78,7 @@ export function bridge(o) {
             const g = ([x, z]) => {
                 const dx = x - x0 - a / 2,
                   dz = (z - spring) * (a / 2 / rise) ** 2,
-                  l = Math.hypot(dx, dz) || 1;
+                  l = hypot(dx, dz) || 1;
                 return [x + (dx / l) * 0.5, z + Math.max(0, dz / l) * 0.5];
               },
               C = g(A),

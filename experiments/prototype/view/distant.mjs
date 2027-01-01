@@ -1,6 +1,7 @@
 // The buildings one sees from afar: those of the other places, and the farms and cottages out in the country. Used by
 // the country's worker in the page and, for the file of them that is made once, by world/far.mjs in Node.
 // REG_STEP: metres between two points of the country's ground
+import { cos, hypot, sin } from '../core/sums.mjs';
 export const REG_STEP = 16,
   marked = b => JSON.stringify([b.kit, b.style, b.seed, b.built, b.state]);
 // Materials as far as they are used: packMesh() fills whole rows of a texture.
@@ -30,7 +31,7 @@ function outside(s, F, H, seed, settle, footing) {
             [a, b],
             [b, c],
             [c, a],
-          ].map(([p, q]) => Math.hypot(p[0] - q[0], p[1] - q[1])),
+          ].map(([p, q]) => hypot(p[0] - q[0], p[1] - q[1])),
           most = Math.max(...l);
         if (most > 4 && deep < 9) {
           const i = l.indexOf(most),
@@ -123,8 +124,8 @@ export async function distantBuildings(world, ids, say, { near = false, kept: fi
       continue;
     }
     // Its smoke, moved as work.mjs does it.
-    const cs = Math.cos(got.a),
-      sn = Math.sin(got.a),
+    const cs = cos(got.a),
+      sn = sin(got.a),
       smoke = (s.info?.smoke || []).map(([u, v, z, much]) => [
         got.at[0] + cs * u - sn * v,
         got.at[1] + sn * u + cs * v,
@@ -141,7 +142,7 @@ export async function distantBuildings(world, ids, say, { near = false, kept: fi
         u = f[j + 6] - f[j],
         v = f[j + 7] - f[j + 1],
         w = f[j + 8] - f[j + 2];
-      if (!p.far && Math.hypot(c * w - e * v, e * u - a * w, a * v - c * u) < 0.8) continue;
+      if (!p.far && hypot(c * w - e * v, e * u - a * w, a * v - c * u) < 0.8) continue;
       f.copyWithin(n * 9, j, j + 9);
       s.mat[n] = s.mat[i];
       s.seed[n++] = s.seed[i];

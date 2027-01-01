@@ -10,6 +10,7 @@ import { srgb } from './shade.mjs';
 import { habitat, plantBook, plantOut, YARD, CLIMATES, cl, sm, h2 } from './biome.mjs';
 import * as K from './parts.mjs';
 import { corners } from './round.mjs';
+import { atan2, cos, exp, hypot, sin } from '../prototype/core/sums.mjs';
 const share = a => {
     const s = new a.constructor(new SharedArrayBuffer(a.byteLength || 16));
     s.set(a);
@@ -140,7 +141,7 @@ const nearTo = Q => {
           f = y - (a[1] + Y * t),
           q = e * e + f * f;
         if (q * 0.999999 > best) continue;
-        const h = Math.hypot(e, f);
+        const h = hypot(e, f);
         if (h < d) d = h;
         if (q < best) best = q;
       }
@@ -262,11 +263,7 @@ const longest = (a, b, c, G) => {
   const i = u === m ? 0 : v === m ? 1 : 2,
     n = i === 0 ? Math.max(v, w) : i === 1 ? Math.max(u, w) : Math.max(u, v);
   if (m > g * 1.000001 && n < m * 0.999999) return i;
-  const l = [
-      Math.hypot(a[0] - b[0], a[1] - b[1]),
-      Math.hypot(b[0] - c[0], b[1] - c[1]),
-      Math.hypot(c[0] - a[0], c[1] - a[1]),
-    ],
+  const l = [hypot(a[0] - b[0], a[1] - b[1]), hypot(b[0] - c[0], b[1] - c[1]), hypot(c[0] - a[0], c[1] - a[1])],
     k = Math.max(...l);
   return k > G ? l.indexOf(k) : -1;
 };
@@ -311,7 +308,7 @@ export function settle(s, F, H, seed = 1, hidden = () => false) {
       if (!move[k] && low[k] < 1e8 && low[k] >= 0.6) {
         const [x, y] = s.pins[k];
         if (D(x, y) < 0.3) continue;
-        const b = base.find(b => Math.hypot(s.pins[b][0] - x, s.pins[b][1] - y) < 0.8);
+        const b = base.find(b => hypot(s.pins[b][0] - x, s.pins[b][1] - y) < 0.8);
         if (b) move[k] = move[b];
       }
   }
@@ -695,7 +692,7 @@ export async function town(g, P, o = {}) {
                 [0.2, 0],
                 [0.5, 0],
                 [0.8, 0],
-              ].map(([u]) => [l.x + Math.cos(l.a) * l.W * u, l.y + Math.sin(l.a) * l.W * u]),
+              ].map(([u]) => [l.x + cos(l.a) * l.W * u, l.y + sin(l.a) * l.W * u]),
             )
           : pts.reduce((q, p) => q + h(...p) / pts.length, 0) + 0.3,
         seed: 9,
@@ -703,13 +700,13 @@ export async function town(g, P, o = {}) {
     };
   for (const l of P.lots) if (l.kit === 'school') civic(W.school(), l.x, l.y, l.a, l);
   const rd = nearest(g.road, ...g.anchor),
-    ra = Math.atan2(rd.ty, rd.tx);
+    ra = atan2(rd.ty, rd.tx);
   civic(
     W.church(),
     ...g.landmark,
-    P.hand === 'kettering' ? Math.atan2(g.landmark[1] - g.anchor[1], g.landmark[0] - g.anchor[0]) - Math.PI / 2 : 0,
+    P.hand === 'kettering' ? atan2(g.landmark[1] - g.anchor[1], g.landmark[0] - g.anchor[0]) - Math.PI / 2 : 0,
   );
-  civic(W.station(), g.anchor[0] + Math.sin(ra) * 17, g.anchor[1] - Math.cos(ra) * 17, ra);
+  civic(W.station(), g.anchor[0] + sin(ra) * 17, g.anchor[1] - cos(ra) * 17, ra);
   // 2. Ground meets walls: a gentle terrace round each building, never steeper than a bank, never above the floor at
   // the wall.
   const nd = new Float32Array(nx * ny).fill(1e9),
@@ -748,7 +745,7 @@ export async function town(g, P, o = {}) {
   };
   for (let k = 0; k < nd.length; k++)
     if (!street[k]) {
-      if (nd[k] < 13 && nd[k] > 0.01) Z.a[k] += (nf[k] - Z.a[k]) * 0.55 * Math.exp(-nd[k] / 5);
+      if (nd[k] < 13 && nd[k] > 0.01) Z.a[k] += (nf[k] - Z.a[k]) * 0.55 * exp(-nd[k] / 5);
       lim(k);
     }
   for (let q = 0; q < 3; q++) {
@@ -836,7 +833,7 @@ export async function town(g, P, o = {}) {
         d = dist(p, e);
       if (d > bd) {
         bd = d;
-        a = Math.atan2(e[1] - p[1], e[0] - p[0]);
+        a = atan2(e[1] - p[1], e[0] - p[0]);
       }
     });
     turnOf.push(a);
@@ -855,8 +852,8 @@ export async function town(g, P, o = {}) {
   );
   for (const l of P.lots)
     if (l.kit === 'school') {
-      const c = Math.cos(l.a),
-        s = Math.sin(l.a);
+      const c = cos(l.a),
+        s = sin(l.a);
       fillPoly(
         [
           [0, 0],
@@ -922,8 +919,7 @@ export async function town(g, P, o = {}) {
         b = brook(x, y),
         rise = h(x, y) - h(b.x, b.y);
       return cl(
-        1.05 * Math.exp(-b.d / 42) * Math.exp(-Math.max(0, rise - 0.8) / 3.2) +
-          cl((wide.at(X, Y) - h(x, y)) * 0.3) * 0.7,
+        1.05 * exp(-b.d / 42) * exp(-Math.max(0, rise - 0.8) / 3.2) + cl((wide.at(X, Y) - h(x, y)) * 0.3) * 0.7,
       );
     }),
     wood = big(10).fill((x, y) => g.woods(x + EDGE[0], y + EDGE[1])),
@@ -1001,8 +997,8 @@ export async function town(g, P, o = {}) {
       if (!inside(x, y)) return true;
       if (nd[at(x, y)] < r + 0.8) return false;
       for (let i = 0; i < 6; i++) {
-        const X = x + Math.cos(i * 1.047) * r,
-          Y = y + Math.sin(i * 1.047) * r;
+        const X = x + cos(i * 1.047) * r,
+          Y = y + sin(i * 1.047) * r;
         if (inside(X, Y) && street[at(X, Y)]) return false;
       }
       return true;
@@ -1090,7 +1086,7 @@ export async function town(g, P, o = {}) {
       const b = l.poly[(i + 1) % l.poly.length],
         L = dist(a, b),
         n = Math.floor(L / 2),
-        t = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        t = atan2(b[1] - a[1], b[0] - a[0]);
       for (let q = 0; q < n; q++) {
         const p = mixp(a, b, (q * 2) / L),
           m = mixp(a, b, (q * 2 + 1) / L),
@@ -1106,7 +1102,7 @@ export async function town(g, P, o = {}) {
   for (const { kind, a, b, id } of inner) {
     if (kind !== 'asphalt') continue;
     const c = mean(b.poly),
-      u = [Math.cos(a), Math.sin(a)],
+      u = [cos(a), sin(a)],
       v = left(u);
     if (!seen(c, 60)) continue;
     for (let i = -40; i < 40; i++)
@@ -1143,7 +1139,7 @@ export async function town(g, P, o = {}) {
           ty = (b[1] - a[1]) / l,
           x = p[i][0] - ty * off,
           y = p[i][1] + tx * off;
-        if (seen([x, y], 12)) f(x, y, Math.atan2(ty, tx));
+        if (seen([x, y], 12)) f(x, y, atan2(ty, tx));
       },
       K_ = P.hand === 'kettering',
       gap = P.hand === 'falk' ? 17 : P.hand === 'amsel' ? 23 : 0,
@@ -1176,14 +1172,14 @@ export async function town(g, P, o = {}) {
   for (const [p, r] of P.places)
     if (r > 20) {
       copies.push([f, ...p, h(...p), 0]);
-      const ax = Math.atan2(g.landmark[1] - g.anchor[1], g.landmark[0] - g.anchor[0]);
+      const ax = atan2(g.landmark[1] - g.anchor[1], g.landmark[0] - g.anchor[0]);
       for (let i = 0; i < 70; i++) {
         const a = rn() * 6.28,
           d = 9 + rn() * 34,
-          x = p[0] + Math.cos(a) * d,
-          y = p[1] + Math.sin(a) * d,
-          u = (x - p[0]) * Math.cos(ax) + (y - p[1]) * Math.sin(ax),
-          v = (y - p[1]) * Math.cos(ax) - (x - p[0]) * Math.sin(ax);
+          x = p[0] + cos(a) * d,
+          y = p[1] + sin(a) * d,
+          u = (x - p[0]) * cos(ax) + (y - p[1]) * sin(ax),
+          v = (y - p[1]) * cos(ax) - (x - p[0]) * sin(ax);
         if (code(x, y) === 4 && Math.abs(u) > 3.4 && Math.abs(v) > 3.4 && room(x, y, 2)) plant('open', x, y);
       }
     }
@@ -1191,7 +1187,7 @@ export async function town(g, P, o = {}) {
     if (dist(c, g.landmark) > 5) {
       copies.push([f, ...c, h(...c), 0]);
       for (let i = 0; i < 12; i++)
-        plant('open', c[0] + Math.cos(i * 0.5236) * (r - 11), c[1] + Math.sin(i * 0.5236) * (r - 11), rn() * 0.5);
+        plant('open', c[0] + cos(i * 0.5236) * (r - 11), c[1] + sin(i * 0.5236) * (r - 11), rn() * 0.5);
     }
   const ground = { ...W.groundData(g, P, Z, coarse, {}), bio };
   stats.buildings = B0.length;

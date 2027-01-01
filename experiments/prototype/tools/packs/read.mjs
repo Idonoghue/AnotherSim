@@ -6,13 +6,14 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { KINDS, DATA, meant } from '../../core/shapes.mjs';
+import { POWER } from '../sums.mjs';
 
 const slash = f => f.replaceAll('\\', '/');
 // What gives another result from one machine to the next, or from one day to the next, and can't be put right by
 // core/sums.mjs. Looked for in the files of a pack that rules run: acts, steps, events, and what they import
 const RULES = ['acts', 'steps', 'events'];
 const NEVER = [
-  [/\*\*(?!\s*2\b)(?![/*])/, 'x ** y', 'Math.pow(x, y), for ** differs from machine to machine'],
+  [POWER, 'x ** y', 'Math.pow(x, y), for ** differs from machine to machine'],
   [/\bMath\.random\b/, 'Math.random', 'game.chance(...), so that a game can be played again'],
   [/\b(new Date|Date\.now|performance\.now)\b/, 'the clock on the wall', 'world.t, game.year or game.month'],
   [

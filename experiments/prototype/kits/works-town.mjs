@@ -53,6 +53,7 @@ import {
 } from './works-parts.mjs';
 import { irons, column, pipes, flatWheel, wheels, gratings, railings, flasks, pigs } from './castings.mjs';
 import { face } from '../../buildings/walkup.mjs';
+import { cos, sin } from '../core/sums.mjs';
 const side = c => f => (c.flip ? (f === 1 ? 3 : f === 3 ? 1 : f) : f);
 // A round thing from its outline: [[height, radius], ...] from the ground up.
 export function lathe(s, x, y, prof, n, mat, cap = mat) {
@@ -64,7 +65,7 @@ export function lathe(s, x, y, prof, n, mat, cap = mat) {
     for (let i = 0; i < n; i++) {
       const a = (i / n) * 6.28318,
         b = ((i + 1) / n) * 6.28318,
-        p = (t, r, z) => [x + Math.cos(t) * r, y + Math.sin(t) * r, z];
+        p = (t, r, z) => [x + cos(t) * r, y + sin(t) * r, z];
       if (r1 < 0.02) s.tri(p(a, r0, z0), p(b, r0, z0), [x, y, z1], M);
       else if (r0 < 0.02) s.tri([x, y, z0], p(b, r1, z1), p(a, r1, z1), M);
       else s.quad2(p(a, r0, z0), p(b, r0, z0), p(b, r1, z1), p(a, r1, z1), M);
@@ -75,12 +76,7 @@ export function lathe(s, x, y, prof, n, mat, cap = mat) {
     for (let i = 0; i < n; i++) {
       const a = (i / n) * 6.28318,
         b = ((i + 1) / n) * 6.28318;
-      s.tri(
-        [x, y, z],
-        [x + Math.cos(a) * q, y + Math.sin(a) * q, z],
-        [x + Math.cos(b) * q, y + Math.sin(b) * q, z],
-        cap,
-      );
+      s.tri([x, y, z], [x + cos(a) * q, y + sin(a) * q, z], [x + cos(b) * q, y + sin(b) * q, z], cap);
     }
 }
 // Dark arched openings round the foot of a kiln.
@@ -88,7 +84,7 @@ function mouths(c, x, y, R, n, w, h, a0 = 0, M) {
   const { s, m } = c;
   for (let i = 0; i < n; i++) {
     const a = a0 + (i / n) * 6.28318,
-      d = [Math.cos(a), Math.sin(a)],
+      d = [cos(a), sin(a)],
       p = [x + d[0] * R + d[1] * w, y + d[1] * R - d[0] * w],
       q = [x + d[0] * R - d[1] * w, y + d[1] * R + d[0] * w],
       f = face(s, q, p, 0, 0, 5);
@@ -139,15 +135,14 @@ export function kiln(s, r, W, D, st) {
   const cl = [0x7d705c, 0x96714a, 0x86603f].map(h => m.M('dirt', h, { plant: 1 })),
     N = Math.round(W / (s.thin ? 3 : 1.3)),
     id = r() * 50,
-    dep = x =>
-      6.2 + 1.7 * Math.sin(x * 0.13 + id) + 0.8 * Math.sin(x * 0.31 + id * 2) + 0.35 * Math.sin(x * 0.9 + id * 3),
+    dep = x => 6.2 + 1.7 * sin(x * 0.13 + id) + 0.8 * sin(x * 0.31 + id * 2) + 0.35 * sin(x * 0.9 + id * 3),
     P0 = i => {
       const x = Math.min(W - 0.05, Math.max(0.05, (i * W) / N)),
         d = dep(x),
         e =
           Math.max(0, Math.min(1, ((W / 2) * (0.35 + 0.65 * dug) - Math.abs(x - W / 2)) / 5)) *
           (0.3 + 0.7 * dug) /* the clay pit gets wider and deeper as it is dug */,
-        k = 0.12 * Math.sin(x * 1.1 + id),
+        k = 0.12 * sin(x * 1.1 + id),
         h = [0.03, 1.25, 1.35, 2.5, 2.6, 3.4].map(z => z * e + 0.03);
       return [
         [x, D - d - 1.5 + k, 0.03],
@@ -294,8 +289,7 @@ export function kiln(s, r, W, D, st) {
           [0, R],
           [h, R * 0.98],
         ];
-      for (let j = 1; j <= 5; j++)
-        prof.push([h + Math.sin((j / 5) * 1.45) * R * 0.42, R * 0.98 * Math.cos((j / 5) * 1.45)]);
+      for (let j = 1; j <= 5; j++) prof.push([h + sin((j / 5) * 1.45) * R * 0.42, R * 0.98 * cos((j / 5) * 1.45)]);
       lathe(s, x, cy, prof, 22, m.wall);
       for (const z of [0.7, 1.6, 2.5])
         lathe(
@@ -331,11 +325,11 @@ export function kiln(s, r, W, D, st) {
       pts = [];
     for (let i = 0; i <= 8; i++) {
       const a = -Math.PI / 2 + (i / 8) * Math.PI;
-      pts.push([x0 + L - R + Math.cos(a) * R, y0 + R + Math.sin(a) * R]);
+      pts.push([x0 + L - R + cos(a) * R, y0 + R + sin(a) * R]);
     }
     for (let i = 0; i <= 8; i++) {
       const a = Math.PI / 2 + (i / 8) * Math.PI;
-      pts.push([x0 + R + Math.cos(a) * R, y0 + R + Math.sin(a) * R]);
+      pts.push([x0 + R + cos(a) * R, y0 + R + sin(a) * R]);
     }
     const g = (p, k) => [x0 + L / 2 + (p[0] - x0 - L / 2) * (1 - k / (L / 2)), y0 + R + (p[1] - y0 - R) * (1 - k / R)];
     for (let i = 0; i < pts.length; i++) {
@@ -571,8 +565,8 @@ export function foundry(s, r, W, D, st) {
     for (const a of [0.5, 2.6, 4.7])
       strut(
         s,
-        [x + Math.cos(a) * 0.85, y + Math.sin(a) * 0.85, t],
-        [x + Math.cos(a) * 0.85, y + Math.sin(a) * 0.85, t + 1.1],
+        [x + cos(a) * 0.85, y + sin(a) * 0.85, t],
+        [x + cos(a) * 0.85, y + sin(a) * 0.85, t + 1.1],
         0.1,
         0.1,
         m.iron,

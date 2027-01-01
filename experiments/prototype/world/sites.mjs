@@ -20,9 +20,10 @@
 //   that climbs to the fresh air. A town grows from its middle outwards, so each stands as near as ground, water and
 //   works let it, and older houses line the road between
 import * as G from './region.mjs';
+import { acos, atan2, cos, hypot, sin } from '../core/sums.mjs';
 const C = G.CENTRES,
   T = Math.PI * 2,
-  dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]),
+  dist = (a, b) => hypot(a[0] - b[0], a[1] - b[1]),
   clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x),
   S = t => {
     t = clamp(t);
@@ -123,7 +124,7 @@ export const clay = (x, y, seed) =>
 const water = (x, y) => Math.min(G.RIVER.d(x, y) - G.HALF, G.BROOK.d(x, y)),
   above = (x, y) => (G.RIVER.d(x, y) < 420 ? G.height(x, y) - G.water(x, y) : 9),
   slope = (x, y, e = 12) =>
-    Math.hypot(G.height(x + e, y) - G.height(x - e, y), G.height(x, y + e) - G.height(x, y - e)) / 2 / e,
+    hypot(G.height(x + e, y) - G.height(x - e, y), G.height(x, y + e) - G.height(x, y - e)) / 2 / e,
   wet = (x, y) => G.RIVER.d(x, y) < G.HALF + 14 || G.BROOK.d(x, y) < 13 || G.marsh(x, y) > 0.45;
 
 export function sites(seed) {
@@ -225,7 +226,7 @@ function one(id, seed) {
           v = j + b;
         if (u < 0 || v < 0 || u >= n || v >= n) continue;
         const e = [x0 + u * Q, y0 + v * Q],
-          l = Math.hypot(a, b) * Q,
+          l = hypot(a, b) * Q,
           gr = Math.abs(G.height(...e) - z) / l;
         if (keep(e)) continue;
         const w = d + l * (1 + (wet(...e) ? 30 : 0) + 120 * gr * gr + 30 * Math.max(0, gr - 0.07));
@@ -256,7 +257,7 @@ function one(id, seed) {
     for (let d = d0; d <= d1; d += 20)
       for (let i = 0; i < 30; i++) {
         const t = ((i + h(d, 5) * 0.6) / 30) * T,
-          m0 = [c[0] + Math.cos(t) * d, c[1] + Math.sin(t) * d];
+          m0 = [c[0] + cos(t) * d, c[1] + sin(t) * d];
         if (wet(...m0) || above(...m0) < 1.6) continue;
         let m = m0;
         const e = 16,
@@ -266,12 +267,12 @@ function one(id, seed) {
           sd = q.tx * (m[1] - q.y) - q.ty * (m[0] - q.x) > 0 ? 1 : -1,
           by =
             !angles && q.d > 4 && q.d < D / 2 + 70
-              ? [[Math.atan2(q.ty * sd, q.tx * sd), [q.x - q.ty * sd * (D / 2 + 5.8), q.y + q.tx * sd * (D / 2 + 5.8)]]]
+              ? [[atan2(q.ty * sd, q.tx * sd), [q.x - q.ty * sd * (D / 2 + 5.8), q.y + q.tx * sd * (D / 2 + 5.8)]]]
               : [];
-        for (const [a0, at] of [...(angles ? angles(m) : [Math.atan2(gx, -gy)]).map(a => [a, m0]), ...by]) {
+        for (const [a0, at] of [...(angles ? angles(m) : [atan2(gx, -gy)]).map(a => [a, m0]), ...by]) {
           m = at; // as the ground lies, or moved up to stand on the road itself
-          const s0 = at !== m0 || Math.sin(a0) * (c[0] - m[0]) - Math.cos(a0) * (c[1] - m[1]) > 0 ? a0 : a0 + Math.PI,
-            u = [Math.cos(s0), Math.sin(s0)],
+          const s0 = at !== m0 || sin(a0) * (c[0] - m[0]) - cos(a0) * (c[1] - m[1]) > 0 ? a0 : a0 + Math.PI,
+            u = [cos(s0), sin(s0)],
             v = [-u[1], u[0]],
             F = (x, y) => [m[0] + u[0] * x + v[0] * y, m[1] + u[1] * x + v[1] * y],
             P = [
@@ -287,7 +288,7 @@ function one(id, seed) {
           if (
             P.some(p => wet(...p)) ||
             arms.some(a => ((a.line ??= G.line(a.pts)), [...P, m].some(p => a.line.d(...p) < 5.3))) ||
-            taken.some(b => dist(b.m, m) < b.R + Math.hypot(W, D) / 2 + keep)
+            taken.some(b => dist(b.m, m) < b.R + hypot(W, D) / 2 + keep)
           )
             continue;
           const z = P.map(p => G.height(...p)),
@@ -301,7 +302,7 @@ function one(id, seed) {
             (along ? 0 : 0.3 + far * f.d + (f.d < 60 ? 0.5 : 0)) +
             0.45 * h(d, i, 3);
           if (relief > rough * 2.6) s -= 3;
-          if (!best || s > best.s) best = { s, m, u, v, W, D, along, F, R: Math.hypot(W, D) / 2, kind };
+          if (!best || s > best.s) best = { s, m, u, v, W, D, along, F, R: hypot(W, D) / 2, kind };
         }
       }
     return best;
@@ -375,13 +376,13 @@ function one(id, seed) {
           rough: 1.6,
           angles: m => {
             const q = G.RAIL.at(-1),
-              a = Math.atan2(q[1] - m[1], q[0] - m[0]);
+              a = atan2(q[1] - m[1], q[0] - m[0]);
             return [a, a + 0.16, a - 0.16, a + 0.32, a - 0.32];
           },
         },
       );
     def.station = settle(b, name('station'));
-    if (b) def.stationTurn = Math.atan2(b.u[1], b.u[0]);
+    if (b) def.stationTurn = atan2(b.u[1], b.u[0]);
   }
   if (!g.works.some(w => w[1] === 'mill'))
     for (const k of g.free) {
@@ -416,7 +417,7 @@ function one(id, seed) {
     let best = null;
     for (let i = 0; i < 24; i++) {
       const t = (i / 24) * T,
-        u = [Math.cos(t), Math.sin(t)];
+        u = [cos(t), sin(t)];
       let bad = 0,
         gap = 9;
       for (let d = 30; d <= 330; d += 30) {
@@ -430,7 +431,7 @@ function one(id, seed) {
       for (const a of arms) {
         const p = a.line.at(Math.min(200, a.line.L));
         if (dist(p, c) < 400)
-          gap = Math.min(gap, Math.acos(clamp(((p[0] - c[0]) * u[0] + (p[1] - c[1]) * u[1]) / dist(p, c), -1, 1)));
+          gap = Math.min(gap, acos(clamp(((p[0] - c[0]) * u[0] + (p[1] - c[1]) * u[1]) / dist(p, c), -1, 1)));
       }
       const s = 1.3 * Math.min(gap, 1.9) - 0.35 * bad + 0.5 * h(i, 9);
       if (!best || s > best.s) best = { s, u, t };
@@ -475,7 +476,7 @@ function one(id, seed) {
         let s = 0;
         for (const e of [-0.5, 0, 0.5])
           for (const d of [70, 130, 190]) {
-            const p = [o[0] + Math.cos((k * T) / 4 + e) * d, o[1] + Math.sin((k * T) / 4 + e) * d];
+            const p = [o[0] + cos((k * T) / 4 + e) * d, o[1] + sin((k * T) / 4 + e) * d];
             s += (wet(...p) ? -1 : 0) - 5 * slope(...p) - (above(...p) < 2 ? 0.5 : 0);
           }
         return clamp(1 + s / 9, 0.35, 1);
@@ -504,7 +505,7 @@ function one(id, seed) {
     const A = arms.filter(a => a.road),
       dirs = A.map(a => {
         const [x, y] = a.line.at(75);
-        return Math.atan2(y - c[1], x - c[0]);
+        return atan2(y - c[1], x - c[0]);
       })
         .sort((a, b) => a - b)
         .filter((t, i, L) => !i || t - L[i - 1] > 0.3),
@@ -513,7 +514,7 @@ function one(id, seed) {
           const e = i + 1 < dirs.length ? dirs[i + 1] : dirs[0] + T,
             gap = e - t,
             m = t + gap / 2,
-            p = [c[0] + Math.cos(m) * 52, c[1] + Math.sin(m) * 52];
+            p = [c[0] + cos(m) * 52, c[1] + sin(m) * 52];
           return {
             m,
             p,
@@ -527,7 +528,7 @@ function one(id, seed) {
         })
         .sort((a, b) => b.s - a.s)[0];
     def.market = r1(corner.p);
-    def.office = r1([c[0] + Math.cos(corner.m + 0.5) * 92, c[1] + Math.sin(corner.m + 0.5) * 92]);
+    def.office = r1([c[0] + cos(corner.m + 0.5) * 92, c[1] + sin(corner.m + 0.5) * 92]);
     const spot = (n, like, not) => {
       let b = null;
       for (const a of A)
@@ -537,12 +538,12 @@ function one(id, seed) {
           for (let q = 40; q <= s; q += 20) if (G.RIVER.d(...a.line.at(q).slice(0, 2)) < G.HALF + 10) over = true;
           if (over || dist([x, y], c) < 245) continue;
           for (const e of [-45, 0, 45]) {
-            const p = [x - Math.sin(t) * e, y + Math.cos(t) * e];
+            const p = [x - sin(t) * e, y + cos(t) * e];
             if (not.some(q => dist(q, p) < 340)) continue;
             let bad = 0;
             for (let i = 0; i < 12; i++)
               for (const d of [80, 170]) {
-                const v = [p[0] + Math.cos((i * T) / 12) * d, p[1] + Math.sin((i * T) / 12) * d];
+                const v = [p[0] + cos((i * T) / 12) * d, p[1] + sin((i * T) / 12) * d];
                 bad += (wet(...v) ? 1 : 0) + 4 * slope(...v) + (taken.some(k => dist(k.m, v) < k.R + 10) ? 0.5 : 0);
               }
             const v =
@@ -605,7 +606,7 @@ function one(id, seed) {
     for (let d = d0; d <= d1; d += 15)
       for (let i = 0; i < 24; i++) {
         const t = (i / 24) * T,
-          m = [o[0] + Math.cos(t) * d, o[1] + Math.sin(t) * d];
+          m = [o[0] + cos(t) * d, o[1] + sin(t) * d];
         if (wet(...m) || above(...m) < 2) continue;
         const q = near(m).d;
         let s =
@@ -650,10 +651,10 @@ function one(id, seed) {
   // runs along above the race.
   function mill(title) {
     const [wx, wy, wa] = G.RIVER.at(G.WEIR_S),
-      side = -Math.sin(wa) * (c[0] - wx) + Math.cos(wa) * (c[1] - wy) > 0 ? 1 : -1,
+      side = -sin(wa) * (c[0] - wx) + cos(wa) * (c[1] - wy) > 0 ? 1 : -1,
       beside = (s, out) => {
         const [x, y, a] = G.RIVER.at(G.WEIR_S + s);
-        return r1([x - Math.sin(a) * out * side, y + Math.cos(a) * out * side]);
+        return r1([x - sin(a) * out * side, y + cos(a) * out * side]);
       },
       quay = G.HALF + 68;
     let best = null;

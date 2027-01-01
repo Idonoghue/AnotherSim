@@ -3,6 +3,7 @@
 // Patterns are worked out in metres along the surface, in the building's own frame, in true sizes, and each part of a
 // pattern fades into its average as it gets finer than a pixel: see span() and seam().
 // Relief is a bent normal in stuffBump, as for the materials in stuff.mjs; the lighting pass adds it.
+import { atan2, exp, hypot, pow, sin } from '../prototype/core/sums.mjs';
 export const FACING = `
 #ifdef FACING
 vec3 inward = vec3(0., 0., -1.), sunward = vec3(0., 0., 1.); // which way the eye looks and where the sun is, in the building's own frame
@@ -293,12 +294,12 @@ export function faced(m, px, py, pz, nx, ny, nz, noise, fbm, h3, o) {
     tint = (a, b, t) => {
       for (let i = 0; i < 3; i++) c[i] *= a[i] + (b[i] - a[i]) * t;
     };
-  const L = Math.hypot(nx, ny) || 1,
+  const L = hypot(nx, ny) || 1,
     tx = L > 0.01 ? -ny / L : 1,
     ty = L > 0.01 ? nx / L : 0,
     A = m.type === 'corr' && m.bend && m.axis,
-    u = A ? (px * A[0] + py * A[1]) / Math.hypot(A[0], A[1]) : px * tx + py * ty,
-    v = A ? 1 - m.bend * Math.atan2(L, Math.max(0.01, nz)) : px * -nz * ty + py * nz * tx + pz * (nx * ty - ny * tx),
+    u = A ? (px * A[0] + py * A[1]) / hypot(A[0], A[1]) : px * tx + py * ty,
+    v = A ? 1 - m.bend * atan2(L, Math.max(0.01, nz)) : px * -nz * ty + py * nz * tx + pz * (nx * ty - ny * tx),
     who = fl(m.org[0] * 3 + m.org[1] * 7),
     age = m.age ?? 0.35,
     years = m.old || 0,
@@ -326,18 +327,14 @@ export function faced(m, px, py, pz, nx, ny, nz, noise, fbm, h3, o) {
       z = h3_ < 0.1 ? 1.25 : 1.05,
       t = 0.93 + 0.24 * (h - 0.5) + 0.22 * (wide - 0.5) + 0.16 * (run - 0.5);
     for (let i = 0; i < 3; i++) c[i] = (y * [1.02, 1, 0.95][i] * z * (1 - paint) + c[i] * paint) * t;
-    const laps =
-        Math.exp(-up / 0.16) + 0.7 * Math.exp(-(2.1 - up) / 0.07) + 0.3 * Math.exp(-Math.min(x, 0.66 - x) / 0.03),
+    const laps = exp(-up / 0.16) + 0.7 * exp(-(2.1 - up) / 0.07) + 0.3 * exp(-Math.min(x, 0.66 - x) / 0.03),
       s = cl(spot * 1.3 - 0.2),
       b = 0.75 + 0.6 * run;
     mix(
       [(0.19 - 0.085 * s) * b, (0.082 - 0.032 * s) * b, (0.036 - 0.006 * s) * b],
       0.92 * cl((0.42 * wide + 0.3 * run + 0.22 * spot + 0.2 * laps - (1.02 - 0.72 * bad)) * 4.2),
     );
-    k =
-      (1 + 0.2 * Math.sin((u / 0.13) * 6.2832)) *
-      (2.1 - up < 0.024 ? 0.5 : 1) *
-      (Math.min(x, 0.66 - x) < 0.007 ? 0.7 : 1);
+    k = (1 + 0.2 * sin((u / 0.13) * 6.2832)) * (2.1 - up < 0.024 ? 0.5 : 1) * (Math.min(x, 0.66 - x) < 0.007 ? 0.7 : 1);
   } else {
     const own = h3(who, fl(c[0] * 4001), 81),
       K = ratio < 1.2 ? 0 : ratio > 2.6 ? 1 : c[1] > c[0] * 0.87 ? 2 : 3,
@@ -482,8 +479,8 @@ export function fronted(m, px, py, pz, nx, ny, nz, seed, noise, fbm, h3, o) {
       c[1] *= g;
       c[2] *= b;
     },
-    L = Math.hypot(nx, ny) || 1,
-    flat = Math.hypot(nx, ny) < 0.01,
+    L = hypot(nx, ny) || 1,
+    flat = hypot(nx, ny) < 0.01,
     tx = flat ? 1 : -ny / L,
     ty = flat ? 0 : nx / L,
     u = px * tx + py * ty,
@@ -581,14 +578,14 @@ export function fronted(m, px, py, pz, nx, ny, nz, seed, noise, fbm, h3, o) {
       if (d > 0) k *= 0.9;
       if (Math.abs(d) < 0.02) k *= 0.72;
     }
-    k *= 1 - 0.3 * Math.exp(-b / 0.16);
+    k *= 1 - 0.3 * exp(-b / 0.16);
     return end();
   }
   if (T === 'plain' && (skin === 3 || skin === 4 || skin === 6)) {
     const v = wall ? pz : px * -ty + py * tx,
       f = fbm(u * 0.8 + own * 9, v * 0.9, 241);
     k = 1 + (f - 0.5) * 0.44 + (noise(u * 5.2, v * 0.5, 243) - 0.5) * 0.2;
-    const w = 1 - (1 - years) ** 5;
+    const w = 1 - pow(1 - years, 5);
     k *= 1 - 0.34 * w;
     tint(1, 1 - 0.03 * years, 1 - 0.14 * years);
     if (skin === 4) {
@@ -602,7 +599,7 @@ export function fronted(m, px, py, pz, nx, ny, nz, seed, noise, fbm, h3, o) {
   if (T === 'plain') {
     const f = fbm(u * 0.5 + own * 20, z * 0.55, 111),
       g = fbm(u * 1.9, z * 2.2 + own * 9, 112),
-      w = 1 - (1 - years) ** 5;
+      w = 1 - pow(1 - years, 5);
     k =
       (0.99 - 0.27 * w) *
       (1 + (f - 0.5) * 0.6 + (g - 0.5) * 0.38 + (noise(u * 3.1 + own * 7, z * 0.24, 114) - 0.5) * 0.35);
@@ -664,8 +661,8 @@ export function fronted(m, px, py, pz, nx, ny, nz, seed, noise, fbm, h3, o) {
     const w = 0.45 + 0.55 * cl(age * 1.5 + 0.3 * years),
       e = fbm(u * 0.7 + own * 17, 3, 171),
       foot = cl((0.42 + 1.7 * e * e * (0.5 + 0.7 * years) - z) / 0.3 + 0.5);
-    k *= 1 - w * (0.27 * foot + 0.34 * Math.exp(-Math.max(z - 0.3, 0) / 0.22));
-    if (m.eaves && seed > 1) k *= 1 - 0.3 * Math.exp(-Math.max(0, seed - pz) / 0.16);
+    k *= 1 - w * (0.27 * foot + 0.34 * exp(-Math.max(z - 0.3, 0) / 0.22));
+    if (m.eaves && seed > 1) k *= 1 - 0.3 * exp(-Math.max(0, seed - pz) / 0.16);
     if (m.ivy) mix([0.04, 0.09, 0.02], cl((fbm(u * 0.7, pz * 0.5, 31) + m.ivy * 0.75 - z * 0.055 - 0.62) * 7));
   }
   return end();

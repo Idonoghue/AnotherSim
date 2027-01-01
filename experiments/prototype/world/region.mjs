@@ -8,6 +8,7 @@
 // clear of the weir)  marsh, woods: 0..1  fieldAt(x, y): { id, place, crop, ... } or null  fields(): every field with
 // its corners
 import { ROUTES } from './roads.mjs';
+import { atan2, cos, exp, hypot, sin } from '../core/sums.mjs';
 export const BOUNDS = [0, 0, 11000, 8250],
   RIVER_W = 44,
   WEIR_X = 1850;
@@ -19,7 +20,7 @@ const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x),
     t = clamp(t);
     return t * t * (3 - 2 * t);
   },
-  dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  dist = (a, b) => hypot(a[0] - b[0], a[1] - b[1]);
 export const hash = (x, y = 0, s = 0) => {
   let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1274126177);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -257,7 +258,7 @@ export function line(p) {
     }
     const l = S0[a] - S0[a - 1] || 1,
       t = (s - S0[a - 1]) / l;
-    return [lerp(X[a - 1], X[a], t), lerp(Y[a - 1], Y[a], t), Math.atan2(Y[a] - Y[a - 1], X[a] - X[a - 1])];
+    return [lerp(X[a - 1], X[a], t), lerp(Y[a - 1], Y[a], t), atan2(Y[a] - Y[a - 1], X[a] - X[a - 1])];
   };
   // enough: whoever asks doesn't mind which number they get, as long as it is above this, when the line is farther off
   // than this.
@@ -287,18 +288,18 @@ const raw = (x, Y) => {
   const y = TOP - Y,
     n = fbm(x / 1500, y / 1500, 3),
     a =
-      210 * Math.exp(-(((y + 300 - 0.06 * x) / 1500) ** 2)) +
-      60 * Math.exp(-(((x - 5150) / 520) ** 2) - ((y - 3480) / 420) ** 2) +
-      120 * Math.exp(-(((x + 200) / 1700) ** 2) - ((y - 4300) / 1500) ** 2) +
-      70 * Math.exp(-(((x - 4300) / 900) ** 2) - ((y - 7700) / 700) ** 2) +
-      60 * Math.exp(-(((x - 9900) / 900) ** 2) - ((y - 3000) / 1000) ** 2);
+      210 * exp(-(((y + 300 - 0.06 * x) / 1500) ** 2)) +
+      60 * exp(-(((x - 5150) / 520) ** 2) - ((y - 3480) / 420) ** 2) +
+      120 * exp(-(((x + 200) / 1700) ** 2) - ((y - 4300) / 1500) ** 2) +
+      70 * exp(-(((x - 4300) / 900) ** 2) - ((y - 7700) / 700) ** 2) +
+      60 * exp(-(((x - 9900) / 900) ** 2) - ((y - 3000) / 1000) ** 2);
   return a * (0.55 + 0.9 * n) + 34 * fbm(x / 420, y / 420, 9);
 };
 // Stennet stands on a shelf of the northern hills: the slope there is a third of what lies above and below.
 const SHELF = [...CENTRES.stennet, raw(...CENTRES.stennet)],
   hills = (x, y) => {
     const z = raw(x, y),
-      d = Math.hypot(x - SHELF[0], y - SHELF[1]);
+      d = hypot(x - SHELF[0], y - SHELF[1]);
     return d > 1100 ? z : SHELF[2] + (z - SHELF[2]) * (0.3 + 0.7 * S((d - 260) / 840));
   };
 const bank = x => 16 - 0.00115 * x; // the valley floor falls 13 m from west to east
@@ -308,14 +309,12 @@ export const WEIR_S = RIVER.near(
 ).s; // how far along the river the weir stands
 // held up behind the weir, 1.9 m lower below it
 export const level = (x, below) =>
-  bank(x) -
-  0.9 +
-  (below ? -1.4 * Math.exp(Math.min(0, WEIR_X - x) / 3000) : 0.5 * Math.exp(Math.min(0, x - WEIR_X) / 900));
+  bank(x) - 0.9 + (below ? -1.4 * exp(Math.min(0, WEIR_X - x) / 3000) : 0.5 * exp(Math.min(0, x - WEIR_X) / 900));
 export const water = (x, y) => level(x, y === undefined ? x >= WEIR_X : RIVER.near(x, y).s > WEIR_S);
 export const marsh = (x, Y) => {
   const y = TOP - Y;
   return clamp(
-    (clamp(1.25 - Math.hypot((x - 7750) / 1300, (y - 5650) / 760) + 0.5 * (fbm(x / 300, y / 300, 21) - 0.5)) *
+    (clamp(1.25 - hypot((x - 7750) / 1300, (y - 5650) / 760) + 0.5 * (fbm(x / 300, y / 300, 21) - 0.5)) *
       (y < 6900 ? 1 : 0.3) -
       0.15) *
       2.2,
@@ -331,7 +330,7 @@ export function height(x, y) {
   let z = bank(x) + hills(x, y) * k;
   if (m) z = lerp(z, bank(x) + 0.25 * (z - bank(x)), m * 0.8); // the marsh lies flat
   const dry = S((d - HALF) / 30);
-  z -= (2.2 * Math.exp(-((b / 8) ** 2)) + 0.9 * Math.exp(-((b / 2.4) ** 2))) * dry;
+  z -= (2.2 * exp(-((b / 8) ** 2)) + 0.9 * exp(-((b / 2.4) ** 2))) * dry;
   // the bank comes down gently below the weir, though the water drops at once
   const q = s - WEIR_S,
     shore = q > 0 && q < 40 ? lerp(level(x, false), w, S((q - 10) / 30)) : w;
@@ -352,7 +351,7 @@ const REACH_ = { marrable: 1.25, lowmere: 1.35, cray: 0.92 },
     let k = 0,
       b = 1e9;
     towns.forEach(([id, t], i) => {
-      const d = Math.hypot(x - t[0], Y - t[1]) / (REACH_[id] || 1);
+      const d = hypot(x - t[0], Y - t[1]) / (REACH_[id] || 1);
       if (d < b) {
         b = d;
         k = i;
@@ -364,7 +363,7 @@ const worth = (x, Y) => {
   const y = TOP - Y,
     z = hills(x, Y),
     e = 25,
-    steep = Math.hypot(hills(x + e, Y) - z, hills(x, Y + e) - z) / e,
+    steep = hypot(hills(x + e, Y) - z, hills(x, Y + e) - z) / e,
     d = nearest_(x, Y)[1];
   return (
     0.57 -
@@ -407,8 +406,8 @@ const CROP = ['grain', 'plough', 'pasture', 'roots', 'hay'],
   V = 150;
 export const LONG = (() => {
   const [x, y, w, h, a] = [6640, 4080, 330, 190, 0.12],
-    c = Math.cos(a),
-    s = Math.sin(a);
+    c = cos(a),
+    s = sin(a);
   return [
     [-1, 1],
     [1, 1],
@@ -429,8 +428,8 @@ const strip = (fi, k) => [0.75 + 1.1 * hash(fi, k, 21), hash(fi, k, 22)];
 const cellOf = (x, Y, k) => {
   const y = TOP - Y,
     a = TURN[k],
-    u = (x * Math.cos(a) + y * Math.sin(a)) / U + 0.5 * noise(x / 420, y / 420, 8),
-    v0 = (y * Math.cos(a) - x * Math.sin(a)) / V + 0.5 * noise(x / 420, y / 420, 12),
+    u = (x * cos(a) + y * sin(a)) / U + 0.5 * noise(x / 420, y / 420, 8),
+    v0 = (y * cos(a) - x * sin(a)) / V + 0.5 * noise(x / 420, y / 420, 12),
     fi = Math.floor(u),
     [size, off] = strip(fi, k);
   return [fi, Math.floor(v0 / size + off), u, v0 / size + off];
@@ -438,8 +437,8 @@ const cellOf = (x, Y, k) => {
 const unbend = (u, v, fi, k) => {
   const [size, off] = strip(fi, k),
     a = TURN[k],
-    c = Math.cos(a),
-    s = Math.sin(a),
+    c = cos(a),
+    s = sin(a),
     w = (v - off) * size;
   let x = 0,
     y = 0;

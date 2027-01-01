@@ -7,6 +7,7 @@ import { drive, stations, solve } from './levels.mjs';
 import { LOOK, Streets, section, runs, thickness } from './sections.mjs';
 import { barriers, flood } from './flood.mjs';
 import { choose, tallest, RATES } from './techniques.mjs';
+import { atan2, cos, hypot, pow, sin } from '../prototype/core/sums.mjs';
 
 const SPREAD = 0.3; // paving to wall face
 const half = e => e.w / 2 + e.walk + SPREAD;
@@ -67,7 +68,7 @@ function outline(net, g, H, only) {
     ...turns.flatMap(t =>
       Array.from({ length: 30 }, (_, i) => ({
         id: t.edge,
-        p: [t.p[0] + (t.r - 1) * Math.cos((i * Math.PI) / 15), t.p[1] + (t.r - 1) * Math.sin((i * Math.PI) / 15)],
+        p: [t.p[0] + (t.r - 1) * cos((i * Math.PI) / 15), t.p[1] + (t.r - 1) * sin((i * Math.PI) / 15)],
         r: 1,
       })),
     ),
@@ -97,7 +98,7 @@ function outline(net, g, H, only) {
     st.beside = !foot && near.gap(p[0] + n[0] * 0.8, p[1] + n[1] * 0.8, edge) > 0.3;
     // Nobody will be sold ground this steep, so a bank may use more of it.
     const m = [p[0] + n[0] * 9, p[1] + n[1] * 9];
-    if (Math.hypot(...g.broad.grad(...m, 12)) > H.steep) {
+    if (hypot(...g.broad.grad(...m, 12)) > H.steep) {
       st.open = true;
       st.allow += 8;
     }
@@ -138,7 +139,7 @@ function outline(net, g, H, only) {
         node: t.node,
         stations: Array.from({ length: n }, (_, i) => {
           const a = (2 * Math.PI * i) / n,
-            d = [Math.cos(a), Math.sin(a)],
+            d = [cos(a), sin(a)],
             p = [t.p[0] + d[0] * t.r, t.p[1] + d[1] * t.r];
           const st = look(p, d, t.edge, { spare: t.tip ? 0 : Math.max(0, 10 - t.r) });
           if (t.tip ? d[0] * out[0] + d[1] * out[1] < -0.12 : nearest(e.pts, ...p).d < half(e) + 1) {
@@ -158,7 +159,7 @@ function outline(net, g, H, only) {
     if (on.some(([e]) => e.bridge || e.cls === 'road') || !on.some(([e]) => drive(e))) continue;
     if (
       !Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 6).some(a =>
-        [14, 24, 34].some(r => keep(p[0] + r * Math.cos(a), p[1] + r * Math.sin(a))),
+        [14, 24, 34].some(r => keep(p[0] + r * cos(a), p[1] + r * sin(a))),
       )
     )
       continue;
@@ -174,7 +175,7 @@ function outline(net, g, H, only) {
       edges: on.map(q => q[1]),
       stations: Array.from({ length: n }, (_, i) => {
         const a = (2 * Math.PI * i) / n,
-          d = [Math.cos(a), Math.sin(a)],
+          d = [cos(a), sin(a)],
           q = [p[0] + d[0] * r, p[1] + d[1] * r],
           st = look(q, d, -1);
         const beside = near.gap(q[0] + d[0] * 0.8, q[1] + d[1] * 0.8) > 0.6 && !feet.some(f => dist(q, f) < 2.6);
@@ -409,13 +410,13 @@ function wallLine(side, run, offset) {
     if (a && !s.corner && dist(a, q) > 4 && dist(o.c || o.p, s.c || s.p) < 3) {
       const c = s.c || s.p,
         r = dist(c, s.p) + offset,
-        f = Math.atan2(o.n[1], o.n[0]);
-      let turn = Math.atan2(s.n[1], s.n[0]) - f;
+        f = atan2(o.n[1], o.n[0]);
+      let turn = atan2(s.n[1], s.n[0]) - f;
       turn -= 2 * Math.PI * Math.round(turn / 2 / Math.PI);
       const m = Math.ceil((Math.abs(turn) * r) / 2);
       for (let t = 1; t < m; t++) {
         const b = f + (turn * t) / m;
-        out.push([c[0] + r * Math.cos(b), c[1] + r * Math.sin(b)]);
+        out.push([c[0] + r * cos(b), c[1] + r * sin(b)]);
         ids.push(i);
       }
     }
@@ -520,7 +521,7 @@ function corners(walls, near) {
       v = [q[0] - q1[0], q[1] - q1[1]],
       k = u[0] * v[1] - u[1] * v[0];
     let m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-    if (Math.abs(k) > 0.15 * Math.hypot(...u) * Math.hypot(...v)) {
+    if (Math.abs(k) > 0.15 * hypot(...u) * hypot(...v)) {
       const t = ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / k,
         x = [p[0] + u[0] * t, p[1] + u[1] * t];
       if (t > 0 && dist(x, p) < Math.min(9, 1.5 * d) && dist(x, q) < Math.min(9, 1.5 * d)) m = x;
@@ -631,10 +632,9 @@ function abutments(net, g, H, sides) {
                 sign * ((q[0] - p[0]) * n[0] + (q[1] - p[1]) * n[1]),
               ];
             const [u, v] = polar(line[0]),
-              end = Math.atan2(u, v),
+              end = atan2(u, v),
               bend = [];
-            for (let a = 0.2; a < end - 0.1; a += 0.2)
-              bend.push(at((r + 0.2) * Math.sin(a), sign * (r + 0.2) * Math.cos(a)));
+            for (let a = 0.2; a < end - 0.1; a += 0.2) bend.push(at((r + 0.2) * sin(a), sign * (r + 0.2) * cos(a)));
             return [...bend, ...line];
           }
           return [
@@ -704,12 +704,10 @@ function stamp(net, g, H, L, z, form, who) {
       near(a, b, r, (x, y, k) => {
         const u = ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / l2;
         // The deck takes over at the abutment. No fill in front of it.
-        if (
-          stop.some(([p, v]) => (x - p[0]) * v[0] + (y - p[1]) * v[1] > -0.13 && Math.hypot(x - p[0], y - p[1]) < r + 6)
-        )
+        if (stop.some(([p, v]) => (x - p[0]) * v[0] + (y - p[1]) * v[1] > -0.13 && hypot(x - p[0], y - p[1]) < r + 6))
           return;
         const t = clamp(u),
-          d = Math.hypot(x - lerp(a[0], b[0], t), y - lerp(a[1], b[1], t));
+          d = hypot(x - lerp(a[0], b[0], t), y - lerp(a[1], b[1], t));
         if (d > r) return;
         const v = 1 / (d + 0.4) ** 2;
         w[k] += v;
@@ -723,7 +721,7 @@ function stamp(net, g, H, L, z, form, who) {
   }
   for (const t of turning(net, H))
     near(t.p, t.p, t.r, (x, y, k) => {
-      if (Math.hypot(x - t.p[0], y - t.p[1]) > t.r) return;
+      if (hypot(x - t.p[0], y - t.p[1]) > t.r) return;
       if (!w[k]) {
         w[k] = 1;
         sum[k] = z[t.node];
@@ -1098,13 +1096,13 @@ export function survey(walls, Z, nx, ny) {
         for (let x = Math.max(0, Math.floor(p[0]) - 2); x <= Math.min(nx - 1, p[0] + 3); x++) {
           const dx = x - p[0],
             dy = y - p[1],
-            d = Math.hypot(dx, dy),
+            d = hypot(dx, dy),
             u = dx * m[0] + dy * m[1];
           if (d > 2.1 || Math.abs(u) < 0.08) continue;
           // Follow the wall itself round a bend.
           const q = nearest(w.line, x, y),
             k = q.side > 0 ? 1 : 0,
-            v = 1 / (d + 0.25) ** 3;
+            v = 1 / pow(d + 0.25, 3);
           side[k][0] += v;
           side[k][1] += v * Z[y * nx + x];
         }

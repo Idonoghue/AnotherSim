@@ -25,7 +25,7 @@ common another as it is 1048 triangles 6ea3a01df422 e33a244c2548
 common another in bad repair 868 triangles ade34dc9b6d6 e33a244c2548 
 common another falling down 1080 triangles 480d851ab472 e33a244c2548 
 common another light 570 triangles 69e49d28944c e33a244c2548 
-market b63 new 20188 triangles be95a53b3b9a 03d87c02edb1 
+market b63 new 20188 triangles 16bfd2c5d566 09045f68d362 
 market b63 going up 0.02 cf2e65d6d4ca
 market b63 coming down 0.02 b8ea8a25a379
 market b63 going up 0.15 682a75e3771e
@@ -36,24 +36,24 @@ market b63 going up 0.7 f846b720df07
 market b63 coming down 0.7 3bdcd9150746
 market b63 going up 0.95 f574fd3e8827
 market b63 coming down 0.95 d10dfe6353a4
-market b63 five years on 20188 triangles 293559a6f1f7 03d87c02edb1 
-market b63 old 19372 triangles 9e400f5edc9d d433406d5c64 
-market b63 as it is 20188 triangles deda7e3b9a50 03d87c02edb1 
-market b63 empty 8876 triangles 3c184309461b 03d87c02edb1 
-market b63 neglected 7451 triangles 3e8ebb823f9c 03d87c02edb1 
-market b63 in bad repair 11806 triangles d9d77bebed42 03d87c02edb1 
-market b63 falling down 13039 triangles 42d7b3bf6aed 03d87c02edb1 
-market b63 light 10481 triangles f571820e0cad 03d87c02edb1 
-market b63 half 16647 triangles 5f7e2728f6a6 03d87c02edb1 
-market b63 full 22867 triangles 29e58f33c42a 03d87c02edb1 
-market another new 17561 triangles a4f721a7888c 03d87c02edb1 
-market another old 17419 triangles 4633f3eaab48 953e0ce48c6d 
-market another as it is 17561 triangles 2fd90e83c7ac 03d87c02edb1 
-market another in bad repair 11535 triangles cf3141ea137a 03d87c02edb1 
-market another falling down 12749 triangles 28f2ac3a190a 03d87c02edb1 
-market another light 9503 triangles c705975e1412 03d87c02edb1 
-market another half 14172 triangles 83f72da21c7e 03d87c02edb1 
-market another full 21042 triangles 1515429a72fd 03d87c02edb1 
+market b63 five years on 20188 triangles f98ed6da35ce 09045f68d362 
+market b63 old 19372 triangles c4bce7609531 46cc973dfa3d 
+market b63 as it is 20188 triangles 54e88627366d 09045f68d362 
+market b63 empty 8876 triangles c70b4070a05d 09045f68d362 
+market b63 neglected 7451 triangles 399ea8e8b8ca 09045f68d362 
+market b63 in bad repair 11806 triangles 83a756389990 09045f68d362 
+market b63 falling down 13039 triangles d73cba63dac0 09045f68d362 
+market b63 light 10481 triangles 39ef6fced560 09045f68d362 
+market b63 half 16647 triangles 03462f415762 09045f68d362 
+market b63 full 22867 triangles f31902cd316a 09045f68d362 
+market another new 17561 triangles 0732a4d1caa3 09045f68d362 
+market another old 17419 triangles 8a2a02674c2c 3c2bf8d80206 
+market another as it is 17561 triangles 7ca6ed73f4ab 09045f68d362 
+market another in bad repair 11535 triangles 162882b30425 09045f68d362 
+market another falling down 12749 triangles 8afca927eebd 09045f68d362 
+market another light 9503 triangles 045034c713bc 09045f68d362 
+market another half 14172 triangles 851aa9fff352 09045f68d362 
+market another full 21042 triangles 63d4068448a5 09045f68d362 
 terrace b100 new 3923 triangles 11e4d352099b 282233c53d2d 
 terrace b100 going up 0.02 6e8cddee7775
 terrace b100 coming down 0.02 1160dbe37432

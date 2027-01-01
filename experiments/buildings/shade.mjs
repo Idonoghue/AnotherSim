@@ -1,6 +1,7 @@
 // Procedural materials, evaluated at the hit point in metres. No image textures anywhere.
 import { STUFFS, stuffed } from './stuff.mjs';
 import { faced, fronted } from './facing.mjs';
+import { exp, hypot, pow } from '../prototype/core/sums.mjs';
 const h3 = (x, y, z) => {
   let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647 ^ 0x5bd1e995);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -28,7 +29,7 @@ export const fbm = (x, y, z) =>
 export const srgb = hex =>
   [16, 8, 0].map(s => {
     const c = ((hex >> s) & 255) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4);
   });
 const fr = x => x - Math.floor(x);
 // Black water stains: they start at leaks along the roof edge and hang down like stalactites, thick at the top and
@@ -47,7 +48,7 @@ export function drip(u, z, top, wet) {
       L = (i ? 4 + 12 * h * h : 2.2 + 7 * h) * (0.3 + 0.7 * wet) * (0.45 + 0.55 * leak) * clamp(top / 13, 0.75, 2.2),
       q = 1 - d / L;
     if (q <= 0 || h3(c, 41 + i, Math.floor(top)) > 0.25 + 0.4 * wet) continue;
-    a = Math.max(a, clamp(((i ? 0.34 : 0.85) * q ** 0.6 - Math.abs(x - (c + 0.5) * w)) * 5) * (0.78 + 0.22 * q));
+    a = Math.max(a, clamp(((i ? 0.34 : 0.85) * pow(q, 0.6) - Math.abs(x - (c + 0.5) * w)) * 5) * (0.78 + 0.22 * q));
   }
   return a * leak * Math.min(1, 0.25 + wet * 1.5);
 }
@@ -259,7 +260,7 @@ export function shade(m, px, py, pz, nx, ny, nz, seed, opts, o) {
     }
     if (m.type === 'plain' || m.type === 'stone') {
       // trim: rain and soot take the crisp white off, most of all on ledges and caps
-      const w = 1 - (1 - old) ** 5; // caps go grey in the first ten or twenty years, long before the walls mellow
+      const w = 1 - pow(1 - old, 5); // caps go grey in the first ten or twenty years, long before the walls mellow
       if (nz > 0.4) {
         const f = clamp((fbm(px * 0.8, py * 0.8, 23) - 0.4) * 3.2),
           c = h3(Math.floor(px / 1.3), Math.floor(py / 1.3), 24);
@@ -289,7 +290,7 @@ export function shade(m, px, py, pz, nx, ny, nz, seed, opts, o) {
     if (wall) {
       const st = noise(u * 2.6, pz * 0.11, 3 + (nx ? 5 : 0)) * noise(u * 0.5 + 9, pz * 0.06, 1); // vertical runs
       k *= 1 - clamp((st - 0.3 + age * 0.22) * 3) * (seed > 1 ? 0.42 : 0.8) * age;
-      k *= 1 - 0.5 * age * Math.exp(-Math.max(0, z) / 1.4); // splash zone
+      k *= 1 - 0.5 * age * exp(-Math.max(0, z) / 1.4); // splash zone
       const peel = age > 0.6 ? clamp((fbm(u * 1.4, pz * 1.1, 11) - 0.57) * 9) * (age - 0.6) * 2 : 0;
       r = lerp(r, 0.2, peel);
       g = lerp(g, 0.17, peel);
@@ -402,7 +403,7 @@ export function laid(T, c, a, b, f) {
       d = fr(b / Y);
     const gap =
         T === 22
-          ? 0.2 - 0.05 * t - Math.hypot((e - 0.5) * X, (d - 0.5) * Y)
+          ? 0.2 - 0.05 * t - hypot((e - 0.5) * X, (d - 0.5) * Y)
           : Math.min(Math.min(e, 1 - e) * X, Math.min(d, 1 - d) * Y),
       j = clamp(1.4 - gap / P.joint),
       w = (h3(col, row, 76) - 0.5) * 0.16;
@@ -516,10 +517,10 @@ function through(g, ci, x, y, rag) {
     if (seg[s + 6] >= 3.5 || c < 15.5) continue;
     const dx = seg[s + 2] - seg[s],
       dy = seg[s + 3] - seg[s + 1],
-      L = Math.hypot(dx, dy),
+      L = hypot(dx, dy),
       a = ((x - seg[s]) * dx + (y - seg[s + 1]) * dy) / L,
       t = Math.max(0, Math.min(L, a)),
-      D = Math.hypot(x - seg[s] - (dx * t) / L, y - seg[s + 1] - (dy * t) / L) - seg[s + 4];
+      D = hypot(x - seg[s] - (dx * t) / L, y - seg[s + 1] - (dy * t) / L) - seg[s + 4];
     if (D >= 0) continue;
     const k = 0.2 * D - 20 * RANK[c & 15] - 2 * (5 - seg[s + 6]) - (Math.abs(a - t) < 0.4 + 0.5 * rag ? 1000 : 0);
     if (k < best) {
@@ -542,7 +543,7 @@ export function period(g, C, W, P, ci, wi, pi, cl_, ct, wl, wt, pl, pt, x, y, ra
   if (L < 0) return false;
   const dx = seg[q + 2] - seg[q],
     dy = seg[q + 3] - seg[q + 1],
-    len_ = Math.hypot(dx, dy),
+    len_ = hypot(dx, dy),
     ex = x - seg[q],
     ey = y - seg[q + 1],
     u = (dx * ey - dy * ex) / len_,
@@ -613,7 +614,7 @@ export function fieldAt(g, x, y) {
       if (ay > y !== ay + dy > y && x < ax + (dx * (y - ay)) / dy) inside = !inside;
       const L = dx * dx + dy * dy,
         t = clamp(((x - ax) * dx + (y - ay) * dy) / L),
-        r = Math.hypot(x - ax - dx * t, y - ay - dy * t);
+        r = hypot(x - ax - dx * t, y - ay - dy * t);
       if (r < best) {
         best = r;
         along = ((x - ax) * dx + (y - ay) * dy) / Math.sqrt(L);

@@ -4,6 +4,7 @@ import * as P from './homes-parts.mjs';
 import { yard as laid } from './land-ground.mjs';
 import { clothe } from './weather.mjs';
 import { pane, knows, WHERE } from './panes.mjs';
+import { cos, pow, sin } from '../core/sums.mjs';
 const { flat, ledge, clamp } = P;
 
 // Wraps a kit. After the damage pass, rubble that rolled over the boundary stops at the boundary. st.raw leaves it
@@ -97,8 +98,8 @@ export function lancet(f, m, u, v, w, h, o = {}) {
       Array.from({ length: N + 1 }, (_, i) => {
         const t = i / N;
         return kind === 'round'
-          ? [Math.cos((t * Math.PI) / 2) * W, Math.sin((t * Math.PI) / 2) * R]
-          : [W * (1 - t ** 1.6), R * t];
+          ? [cos((t * Math.PI) / 2) * W, sin((t * Math.PI) / 2) * R]
+          : [W * (1 - pow(t, 1.6)), R * t];
       }),
     glass = o.glass ?? m.glass,
     id = o.seed ?? 0.4,
@@ -238,13 +239,7 @@ export function disc(f, u, v, R, d, mat, n = 10) {
   for (let i = 0; i < n; i++) {
     const a = (i / n) * 6.2832,
       b = ((i + 1) / n) * 6.2832;
-    f.tri(
-      [u, v, d],
-      [u + Math.cos(a) * R, v + Math.sin(a) * R, d],
-      [u + Math.cos(b) * R, v + Math.sin(b) * R, d],
-      mat,
-      0.3,
-    );
+    f.tri([u, v, d], [u + cos(a) * R, v + sin(a) * R, d], [u + cos(b) * R, v + sin(b) * R, d], mat, 0.3);
   }
 }
 // Clock: a pale face, a dark rim, two hands.

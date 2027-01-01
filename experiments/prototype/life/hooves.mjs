@@ -222,9 +222,9 @@ export function horse(light, { heavy = 0, harness = '', rider = 0 } = {}) {
     m.tint(0, M.leather);
     const C = (r, t, x, z) => {
       const R = Array.from({ length: light ? 9 : 16 }, (_, i, a = (i / (light ? 9 : 16)) * Math.PI * 2) => [
-        x - Math.sin(a) * r[1] * 0.42,
-        Math.cos(a) * r[0],
-        z + Math.sin(a) * r[1],
+        x - sin(a) * r[1] * 0.42,
+        cos(a) * r[0],
+        z + sin(a) * r[1],
       ]);
       m.bone(
         [...R, R[0]].map(p => [...p, t]),
@@ -359,6 +359,7 @@ export function horse(light, { heavy = 0, harness = '', rider = 0 } = {}) {
   return m.done();
 }
 import { headOn, hatOn } from './figures.mjs';
+import { cos, sin } from '../core/sums.mjs';
 const hat = (m, light) => {
   headOn(m, 2.335, light, { x: -0.04, shade: 0.72 });
   m.dark = 1;

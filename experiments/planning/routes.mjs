@@ -4,6 +4,7 @@ import { splineRing, portion } from './cubic.mjs';
 import { length, point } from './arcs.mjs';
 import { detours } from './detour.mjs';
 import { deck } from './profiles.mjs';
+import { hypot } from '../prototype/core/sums.mjs';
 
 // Adaptive chords for clients that consume points. The whole control hull
 // must be within 3 cm of the chord, including on an S-shaped span.
@@ -123,7 +124,7 @@ export function route(net, g, H) {
   for (let x = 5; x < g.W; x += 10)
     for (let y = 5; y < g.D; y += 10) {
       const p = [x, y];
-      if (!inside(p) || space(p) <= 0 || Math.hypot(...g.broad.grad(x, y, 12)) > H.steep) continue;
+      if (!inside(p) || space(p) <= 0 || hypot(...g.broad.grad(x, y, 12)) > H.steep) continue;
       const n = bank(p);
       if (n.d > H.gully) banks[+(n.side > 0)]++;
     }

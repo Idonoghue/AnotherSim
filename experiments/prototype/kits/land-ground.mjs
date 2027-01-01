@@ -4,6 +4,7 @@
 // Browser-safe. dress(ground, { street, month, fields }) changes ground in place; README.md says how the bake uses it.
 import { STREET, STREETS, KERBS, FIELD, srgb } from '../../buildings/shade.mjs';
 import { CLIMATES } from '../../buildings/biome.mjs';
+import { cos, hypot, sin } from '../core/sums.mjs';
 const Y = (type, hex, what, x) => ({ type, c: srgb(hex), age: 0.35, yard: true, what, ...x }),
   S = (name, what) => ({ ...STREET[name], street: true, what });
 export const SURFACES = {
@@ -169,8 +170,8 @@ export function fieldData(f, month, corners) {
       return q.map((x, i) => (x * 0.65 + l * [0.38, 0.36, 0.17][i]) * v * 0.95 * [1 + warm, 1, 1 - warm * 1.4][i]);
     }; // crops are duller seen from above than close to, and no two fields quite alike
   return [
-    Math.cos(a),
-    Math.sin(a),
+    cos(a),
+    sin(a),
     q.rows,
     q.share,
     q.ridge,
@@ -284,7 +285,7 @@ export function dress(g, { street, month = 2, fields = [] } = {}) {
   for (const e of real) e.look = { ...usual(e), ...street?.(e) }; // what the caller leaves out stays usual
   for (const e of E)
     if (e.turn) {
-      const d = q => Math.min(...q.pts.map(p => Math.hypot(p[0] - e.pts[0][0], p[1] - e.pts[0][1]))),
+      const d = q => Math.min(...q.pts.map(p => hypot(p[0] - e.pts[0][0], p[1] - e.pts[0][1]))),
         near = real.filter(q => q.cls !== 'path' && q.cls !== 'steps').sort((a, b) => d(a) - d(b))[0];
       e.look = near?.look || usual(e);
     }
@@ -293,7 +294,7 @@ export function dress(g, { street, month = 2, fields = [] } = {}) {
     [0, 1].map(k => {
       const p = k ? e.pts.at(-1) : e.pts[0],
         q = k ? e.pts.at(-2) : e.pts[1],
-        l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+        l = hypot(q[0] - p[0], q[1] - p[1]) || 1;
       return { e, k, p, d: [(q[0] - p[0]) / l, (q[1] - p[1]) / l] };
     }),
   );
@@ -304,7 +305,7 @@ export function dress(g, { street, month = 2, fields = [] } = {}) {
           b.e !== a.e &&
           b.e.look.surface === a.e.look.surface &&
           b.e.cls === a.e.cls &&
-          Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]) < 0.6 &&
+          hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]) < 0.6 &&
           b.d[0] * a.d[0] + b.d[1] * a.d[1] < -0.85,
       )
     )
@@ -380,7 +381,7 @@ export function pave(g, name, pts, width = 0) {
             dx = pts[i][0] - ax,
             dy = pts[i][1] - ay,
             t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-          if (Math.hypot(x - ax - dx * t, y - ay - dy * t) < h) return true;
+          if (hypot(x - ax - dx * t, y - ay - dy * t) < h) return true;
         }
         return false;
       }

@@ -8,6 +8,7 @@ import { srgb } from '../../buildings/shade.mjs';
 import { emptied } from '../../buildings/ruin.mjs';
 import { Years } from './years.mjs';
 import { setPane, leaf, knows, loadOf, SKIN } from './panes.mjs';
+import { cos, hypot, sin } from '../core/sums.mjs';
 export { faces, srgb };
 export const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x),
   lerp = (a, b, t) => a + (b - a) * t;
@@ -379,7 +380,7 @@ export function gable(s, m, x0, y0, x1, y1, z, rise, axis, o = {}) {
     hc = clip * rise,
     back = clip * (b1 - b0) * 0.32;
   const n = o.sag ? 4 : 1,
-    zr = t => top - (o.sag || 0) * Math.sin(t * Math.PI),
+    zr = t => top - (o.sag || 0) * sin(t * Math.PI),
     up = p => [p[0], p[1], p[2] + th],
     R0 = A0 + back,
     R1 = A1 - back;
@@ -482,7 +483,7 @@ export function hip(s, m, x0, y0, x1, y1, z, rise, o = {}) {
   s.box(X0, Y0, z - 0.16, X1, Y1, z, o.edge ?? m.trim);
   const cap = (p, q) => {
     const w = 0.13,
-      L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1,
+      L = hypot(q[0] - p[0], q[1] - p[1]) || 1,
       nx = (-(q[1] - p[1]) / L) * w,
       ny = ((q[0] - p[0]) / L) * w;
     for (const g of [-1, 1])
@@ -501,7 +502,7 @@ export function hip(s, m, x0, y0, x1, y1, z, rise, o = {}) {
     [D, d],
   ])
     cap(p, q);
-  if (k === 1 && Math.hypot(a[0] - c[0], a[1] - c[1]) > 0.1) cap(X1 - X0 > Y1 - Y0 ? a : a, X1 - X0 > Y1 - Y0 ? b : d);
+  if (k === 1 && hypot(a[0] - c[0], a[1] - c[1]) > 0.1) cap(X1 - X0 > Y1 - Y0 ? a : a, X1 - X0 > Y1 - Y0 ? b : d);
 }
 // Lean-to: a small block whose roof falls away from the building. side: where its low edge faces (0 street, 1 right, 2
 // back, 3 left).
@@ -724,7 +725,7 @@ export function bay(s, m, r, st, x, y, w, g, z1, floors, o = {}) {
     q = o.wall ?? m.wall;
   for (let i = 0; i < 3; i++) {
     const [a, b] = [P[i], P[i + 1]],
-      L = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      L = hypot(b[0] - a[0], b[1] - a[1]),
       ux = (b[0] - a[0]) / L,
       uy = (b[1] - a[1]) / L,
       nx = uy,
@@ -808,8 +809,8 @@ export function hanging(s, m, r, x, y, z, hex, dev, o = {}) {
         b = ((i + 1) / 6) * 6.2832;
       s.tri(
         [X2, cy, cz],
-        [X2, cy + Math.cos(a) * R, cz + Math.sin(a) * R * 1.2],
-        [X2, cy + Math.cos(b) * R, cz + Math.sin(b) * R * 1.2],
+        [X2, cy + cos(a) * R, cz + sin(a) * R * 1.2],
+        [X2, cy + cos(b) * R, cz + sin(b) * R * 1.2],
         e,
       );
     }

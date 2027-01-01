@@ -1,6 +1,7 @@
 // Two passes over a finished building of any kit: where each wall's roof edge is (for water stains), and graffiti.
 import { rng } from './core.mjs';
 import { srgb, WET } from './shade.mjs';
+import { cos, hypot, pow, sin } from '../prototype/core/sums.mjs';
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
 
 export function roofLines(s, from, massFrom) {
@@ -13,7 +14,7 @@ export function roofLines(s, from, massFrom) {
       nz = (p[o + 3] - p[o]) * (p[o + 7] - p[o + 1]) - (p[o + 4] - p[o + 1]) * (p[o + 6] - p[o]),
       nx = (p[o + 4] - p[o + 1]) * (p[o + 8] - p[o + 2]) - (p[o + 5] - p[o + 2]) * (p[o + 7] - p[o + 1]),
       ny = (p[o + 5] - p[o + 2]) * (p[o + 6] - p[o]) - (p[o + 3] - p[o]) * (p[o + 8] - p[o + 2]);
-    if (Math.abs(nz) > Math.hypot(nx, ny)) continue;
+    if (Math.abs(nz) > hypot(nx, ny)) continue;
     const x = (p[o] + p[o + 3] + p[o + 6]) / 3,
       y = (p[o + 1] + p[o + 4] + p[o + 7]) / 3,
       z = Math.max(p[o + 2], p[o + 5], p[o + 8]);
@@ -156,7 +157,7 @@ export function graffiti(s, from, massFrom, st, seed) {
           for (let j = 0; j < P.length - 1; j++) {
             const [a, b] = P[j],
               [c, d] = P[j + 1],
-              e = Math.hypot(c - a, d - b) || 1,
+              e = hypot(c - a, d - b) || 1,
               x = (-(d - b) / e) * k,
               y = ((c - a) / e) * k;
             tri([a - x, b - y], [c - x, d - y], [c + x, d + y], mt, l);
@@ -214,10 +215,7 @@ export function graffiti(s, from, massFrom, st, seed) {
           const P = [];
           for (let j = 0; j < 18; j++) {
             const a = (j / 18) * 6.2832;
-            P.push([
-              w / 2 + Math.cos(a) * w * 0.5 * q.range(0.94, 1.04),
-              h / 2 + Math.sin(a) * h * 0.5 * q.range(0.88, 1.06),
-            ]);
+            P.push([w / 2 + cos(a) * w * 0.5 * q.range(0.94, 1.04), h / 2 + sin(a) * h * 0.5 * q.range(0.88, 1.06)]);
           }
           poly(P, bg, 0);
         }
@@ -231,10 +229,10 @@ export function graffiti(s, from, massFrom, st, seed) {
             P = k =>
               Array.from({ length: 12 }, (_, e) => {
                 const a = (e / 12) * 6.2832,
-                  c = Math.cos(a),
-                  n = Math.sin(a),
-                  y = Math.sign(n) * Math.abs(n) ** sq * (ry + k);
-                return [cx + Math.sign(c) * Math.abs(c) ** sq * (rx + k) + y * sh, cy + y];
+                  c = cos(a),
+                  n = sin(a),
+                  y = Math.sign(n) * pow(Math.abs(n), sq) * (ry + k);
+                return [cx + Math.sign(c) * pow(Math.abs(c), sq) * (rx + k) + y * sh, cy + y];
               });
           poly(P(0.09), dark, 1 + j * 0.01);
           poly(P(-0.02), fill, 2 + j * 0.01);
@@ -272,7 +270,7 @@ export function graffiti(s, from, massFrom, st, seed) {
 // around.
 export function litter(s, from, massFrom, st, seed, W, D) {
   const age = st.age ?? 0,
-    amount = st.trash ?? (st.near === undefined ? 0 : st.near ** 0.6 * clamp((age - 0.45) * 2.4));
+    amount = st.trash ?? (st.near === undefined ? 0 : pow(st.near, 0.6) * clamp((age - 0.45) * 2.4));
   if (amount <= 0) return;
   const r = rng(seed * 691 + 47),
     t = s.t,
@@ -338,8 +336,8 @@ export function litter(s, from, massFrom, st, seed, W, D) {
         for (let i = 0; i < 9; i++) {
           const a = q() * 6.2832,
             d = R * 1.5 * Math.sqrt(q()),
-            x = X + Math.cos(a) * d,
-            y = Y + Math.sin(a) * d,
+            x = X + cos(a) * d,
+            y = Y + sin(a) * d,
             l = i < 3 ? q.range(0.5, 1.1) : q.range(0.12, 0.3),
             c = q();
           if (
@@ -363,8 +361,8 @@ export function litter(s, from, massFrom, st, seed, W, D) {
       for (let i = 0; i < N; i++) {
         const a = q() * 6.2832,
           d = R * Math.sqrt(q()),
-          x = X + Math.cos(a) * d,
-          y = Y + Math.sin(a) * d,
+          x = X + cos(a) * d,
+          y = Y + sin(a) * d,
           k = q(),
           c = q(),
           w = q.range(0.8, 1.25),

@@ -12,6 +12,7 @@ import { contains, intersections } from './arcs.mjs';
 import { section, total } from './streets.mjs';
 import { streetWorks } from './earthworks.mjs';
 import { siteWorks } from './sites.mjs';
+import { atan2, cos, exp, hypot, sin } from '../prototype/core/sums.mjs';
 // The directors are presets. Each field can be replaced independently.
 export const HANDS = {
   falk: {
@@ -87,12 +88,12 @@ const mean = parts => {
   let c = 0,
     s = 0;
   for (const [w, a] of parts) {
-    c += w * Math.cos(2 * a);
-    s += w * Math.sin(2 * a);
+    c += w * cos(2 * a);
+    s += w * sin(2 * a);
   }
-  return Math.atan2(s, c) / 2;
+  return atan2(s, c) / 2;
 };
-const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+const ang = (a, b) => atan2(b[1] - a[1], b[0] - a[0]);
 
 export function resolve(hand, pattern, opt = {}) {
   const defaults = {
@@ -209,15 +210,15 @@ export function plan(g, handId, pattern, opt = {}) {
   const inGully = (x, y) => H.gully && g.brookDist.at(x, y) < H.gully;
   const slope = (x, y) => {
       const [a, b] = g.broad.grad(x, y, 12);
-      return [Math.hypot(a, b), Math.atan2(a, -b)];
+      return [hypot(a, b), atan2(a, -b)];
     },
     brookDir = (x, y) => {
       const n = nearest(g.brook, x, y);
-      return Math.atan2(n.ty, n.tx);
+      return atan2(n.ty, n.tx);
     },
     roadDir = (x, y) => {
       const n = nearest(g.road, x, y);
-      return Math.atan2(n.ty, n.tx);
+      return atan2(n.ty, n.tx);
     };
   const pts = [];
   for (let x = 20; x < g.W; x += 24) for (let y = 20; y < g.D; y += 24) if (inside(x, y)) pts.push([x, y]);
@@ -232,7 +233,7 @@ export function plan(g, handId, pattern, opt = {}) {
           return [
             [m, a],
             [0.012, roadDir(...p)],
-            [0.02 * Math.exp(-g.brookDist.at(...p) / 60), brookDir(...p)],
+            [0.02 * exp(-g.brookDist.at(...p) / 60), brookDir(...p)],
           ];
         }),
     );
@@ -250,7 +251,7 @@ export function plan(g, handId, pattern, opt = {}) {
           return mean([
             [m, a],
             [0.012, roadDir(x, y)],
-            [0.05 * Math.exp(-g.brookDist.at(x, y) / 55), brookDir(x, y)],
+            [0.05 * exp(-g.brookDist.at(x, y) / 55), brookDir(x, y)],
           ]);
         },
     amsel: straight
@@ -259,7 +260,7 @@ export function plan(g, handId, pattern, opt = {}) {
           mean([
             ...trails.map(t => {
               const n = nearest(t, x, y);
-              return [Math.exp(-n.d / 55) + 0.001, Math.atan2(n.ty, n.tx) + Math.PI / 2];
+              return [exp(-n.d / 55) + 0.001, atan2(n.ty, n.tx) + Math.PI / 2];
             }),
             [0.12, roadDir(x, y)],
           ]),
@@ -267,9 +268,9 @@ export function plan(g, handId, pattern, opt = {}) {
   }[handId];
   if (handId === 'amsel' && !straight) {
     const f = along,
-      c = new Raster(g.W, g.D, 8).fill((x, y) => Math.cos(2 * f(x, y))).blur(16),
-      s = new Raster(g.W, g.D, 8).fill((x, y) => Math.sin(2 * f(x, y))).blur(16);
-    along = (x, y) => Math.atan2(s.at(x, y), c.at(x, y)) / 2;
+      c = new Raster(g.W, g.D, 8).fill((x, y) => cos(2 * f(x, y))).blur(16),
+      s = new Raster(g.W, g.D, 8).fill((x, y) => sin(2 * f(x, y))).blur(16);
+    along = (x, y) => atan2(s.at(x, y), c.at(x, y)) / 2;
   } // no sudden change of mind between two paths
   const across = (x, y) => along(x, y) + Math.PI / 2;
 
@@ -277,7 +278,7 @@ export function plan(g, handId, pattern, opt = {}) {
   const far = () => {
     let p = g.anchor;
     for (let d = 0; d < 700; d += 5) {
-      const q = [g.anchor[0] + Math.cos(axis) * d, g.anchor[1] + Math.sin(axis) * d];
+      const q = [g.anchor[0] + cos(axis) * d, g.anchor[1] + sin(axis) * d];
       if (d > 30 && !inside(...q)) break;
       p = q;
     }
@@ -338,9 +339,9 @@ export function plan(g, handId, pattern, opt = {}) {
           g.anchor,
           [
             g.anchor[0] +
-              Math.abs(Math.sin(along(...g.anchor))) * 0 -
-              Math.sin(along(...g.anchor)) * Math.sign(Math.cos(along(...g.anchor))) * 400,
-            g.anchor[1] + Math.abs(Math.cos(along(...g.anchor))) * 400,
+              Math.abs(sin(along(...g.anchor))) * 0 -
+              sin(along(...g.anchor)) * Math.sign(cos(along(...g.anchor))) * 400,
+            g.anchor[1] + Math.abs(cos(along(...g.anchor))) * 400,
           ],
         ],
         5,
@@ -411,7 +412,7 @@ export function plan(g, handId, pattern, opt = {}) {
             up = i ? [q[0] - r.x, q[1] - r.y] : [0, 1];
           if (mainPts && nearest(mainPts, ...q).d < 34) continue;
           let a = across(...q),
-            u = [Math.cos(a), Math.sin(a)];
+            u = [cos(a), sin(a)];
           if (u[0] * up[0] + u[1] * up[1] < 0) u = [-u[0], -u[1]];
           const o = [q.slice()];
           let x = q[0],
@@ -419,7 +420,7 @@ export function plan(g, handId, pattern, opt = {}) {
             got = -1;
           for (let s = 0; s < sep * 1.7 && got < 0; s += 4) {
             a = across(x, y);
-            let v = [Math.cos(a), Math.sin(a)];
+            let v = [cos(a), sin(a)];
             if (v[0] * u[0] + v[1] * u[1] < 0) v = [-v[0], -v[1]];
             u = v;
             x += v[0] * 4;
@@ -457,14 +458,14 @@ export function plan(g, handId, pattern, opt = {}) {
       for (const l of spines.length ? [spines[Math.floor(spines.length * 0.4)], ...spines] : [])
         seeds.push(...resample(l.pts, block / 2));
       if (mainPts && handId === 'kettering' && straight) {
-        const n = [-Math.sin(axis), Math.cos(axis)];
+        const n = [-sin(axis), cos(axis)];
         seeds.length = 0;
         for (const d of [150, 260, 70])
           for (let k = 1; k < 5; k++)
             for (const s of [1, -1])
               seeds.push([
-                g.anchor[0] + Math.cos(axis) * d + n[0] * s * k * block,
-                g.anchor[1] + Math.sin(axis) * d + n[1] * s * k * block,
+                g.anchor[0] + cos(axis) * d + n[0] * s * k * block,
+                g.anchor[1] + sin(axis) * d + n[1] * s * k * block,
               ]);
       }
       lines.push(
@@ -487,7 +488,7 @@ export function plan(g, handId, pattern, opt = {}) {
               const i = net.i(X, y),
                 xx = (i % net.nx) * c,
                 yy = Math.floor(i / net.nx) * c,
-                d = Math.hypot(xx - q[0], yy - q[1]);
+                d = hypot(xx - q[0], yy - q[1]);
               if (d < net.a[i]) net.a[i] = d;
             }
       };
@@ -637,7 +638,7 @@ export function plan(g, handId, pattern, opt = {}) {
               const T = sep * (handId === 'amsel' ? 0.3 + 0.2 * at(...p[i], 3) : 0.36);
               let ok = true;
               for (let d = 5; d <= T; d += 5) {
-                const q = [p[i][0] + Math.cos(a) * d * s, p[i][1] + Math.sin(a) * d * s];
+                const q = [p[i][0] + cos(a) * d * s, p[i][1] + sin(a) * d * s];
                 if (!inside(...q) || inGully(...q) || nearest(g.road, ...q).d < 26) {
                   ok = d > 24;
                   break;
@@ -663,7 +664,7 @@ export function plan(g, handId, pattern, opt = {}) {
     // the axis opens into a circle round the landmark, or at its far end
     const R = 27,
       e = mainPts.at(-1),
-      c = inside(...g.landmark) ? g.landmark : [e[0] - Math.cos(axis) * 26, e[1] - Math.sin(axis) * 26];
+      c = inside(...g.landmark) ? g.landmark : [e[0] - cos(axis) * 26, e[1] - sin(axis) * 26];
     circles.push([c, R]);
     const out = [];
     for (const l of lines)
@@ -680,10 +681,7 @@ export function plan(g, handId, pattern, opt = {}) {
       lines.length,
       ...out,
       S(
-        Array.from({ length: 41 }, (_, i) => [
-          c[0] + Math.cos((i / 40) * 6.28319) * R,
-          c[1] + Math.sin((i / 40) * 6.28319) * R,
-        ]),
+        Array.from({ length: 41 }, (_, i) => [c[0] + cos((i / 40) * 6.28319) * R, c[1] + sin((i / 40) * 6.28319) * R]),
         'street',
         { loop: true, tag: 'ring' },
       ),
@@ -836,7 +834,7 @@ export function toTiles(net, c = 16) {
         if (f > 26) continue;
         const v =
             w +
-            Math.hypot(...D8[n]) * (1 + f / 7) +
+            hypot(...D8[n]) * (1 + f / 7) +
             (h >= 0 && h !== n ? 0.6 + (Math.min((n - h + 8) % 8, (h - n + 8) % 8) > 1 ? 3 : 0) : 0),
           z = [a, b, n].join();
         if (v < (best.get(z) ?? 1e9)) {
@@ -972,14 +970,14 @@ function furnish(g, H, handId, pattern, net, c) {
       while (i < mainPts.length - 1 && l < L * f) l += dist(mainPts[i - 1], mainPts[i++]);
       const p = mainPts[i];
       for (const s of [1, -1]) {
-        const q = [p[0] - Math.sin(axis) * s * 45, p[1] + Math.cos(axis) * s * 45];
+        const q = [p[0] - sin(axis) * s * 45, p[1] + cos(axis) * s * 45];
         if (pattern === 'organic') {
           const w = 27,
             cells = [];
           for (let u = -w; u <= w; u += 0.5)
             for (let v = 13; v <= 13 + w * 2; v += 0.5) {
-              const X = p[0] + Math.cos(axis) * u - Math.sin(axis) * s * v,
-                Y = p[1] + Math.sin(axis) * u + Math.cos(axis) * s * v,
+              const X = p[0] + cos(axis) * u - sin(axis) * s * v,
+                Y = p[1] + sin(axis) * u + cos(axis) * s * v,
                 k = R.i(X, Y);
               if (R.a[k] === 5) continue search;
               if (!R.a[k]) cells.push(k);
@@ -992,10 +990,7 @@ function furnish(g, H, handId, pattern, net, c) {
             [w, 13],
             [w, 13 + w * 2],
             [-w, 13 + w * 2],
-          ].map(([u, v]) => [
-            p[0] + Math.cos(axis) * u - Math.sin(axis) * s * v,
-            p[1] + Math.sin(axis) * u + Math.cos(axis) * s * v,
-          ]);
+          ].map(([u, v]) => [p[0] + cos(axis) * u - sin(axis) * s * v, p[1] + sin(axis) * u + cos(axis) * s * v]);
           break search;
         }
         const b = flood(...q, 8200);
@@ -1104,7 +1099,7 @@ function furnish(g, H, handId, pattern, net, c) {
           b = {
             x: o[0],
             y: o[1],
-            a: Math.atan2(t[1], t[0]),
+            a: atan2(t[1], t[0]),
             W,
             D,
             kit: 'school',
@@ -1117,7 +1112,7 @@ function furnish(g, H, handId, pattern, net, c) {
     if (b) {
       for (let u = 0.3; u < W; u += 0.7)
         for (let v = 0.3; v < D; v += 0.7)
-          R.a[R.i(b.x + Math.cos(b.a) * u - Math.sin(b.a) * v, b.y + Math.sin(b.a) * u + Math.cos(b.a) * v)] = 2;
+          R.a[R.i(b.x + cos(b.a) * u - sin(b.a) * v, b.y + sin(b.a) * u + cos(b.a) * v)] = 2;
       lots.push(b);
     }
   };
@@ -1146,7 +1141,7 @@ function furnish(g, H, handId, pattern, net, c) {
     lots.push({
       x: o[0],
       y: o[1],
-      a: Math.atan2(t[1], t[0]),
+      a: atan2(t[1], t[0]),
       W,
       D,
       kit,
@@ -1225,7 +1220,7 @@ function furnish(g, H, handId, pattern, net, c) {
             if (!A || !B) break;
             const tx = B[0] - A[0],
               ty = B[1] - A[1],
-              l = Math.hypot(tx, ty);
+              l = hypot(tx, ty);
             if (l < w * 0.8) break;
             const T = [tx / l, ty / l],
               n = [-T[1] * s, T[0] * s],
@@ -1417,10 +1412,7 @@ function furnish(g, H, handId, pattern, net, c) {
         ...l,
         from: null,
         units: l.kit === 'rowhouses' ? Math.max(2, Math.round(dist(...l.front) / 6.2)) : 0,
-        brook: g.brookDist.at(
-          l.x + (Math.cos(l.a) * l.W) / 2 - Math.sin(l.a) * 10,
-          l.y + (Math.sin(l.a) * l.W) / 2 + Math.cos(l.a) * 10,
-        ),
+        brook: g.brookDist.at(l.x + (cos(l.a) * l.W) / 2 - sin(l.a) * 10, l.y + (sin(l.a) * l.W) / 2 + cos(l.a) * 10),
       });
     // What is still open: big pieces become shared ground, scraps stay scraps.
     markCourts(R);

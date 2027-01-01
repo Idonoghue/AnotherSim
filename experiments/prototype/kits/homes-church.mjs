@@ -16,6 +16,7 @@ import {
   battlements,
 } from './homes-more.mjs';
 import { note, drop } from './years.mjs';
+import { hypot } from '../core/sums.mjs';
 const { HEX, clamp, flat, ledge, faces } = P;
 // top: what stands over the tower or the front. win: window heads. aisle: chance of low aisles beside the nave.
 export const CHURCHES = {
@@ -608,7 +609,7 @@ function yard(s, m, y, r, st, k) {
   for (let i = 0, t = 0; i < nt && t < 40; t++) {
     const x = r.pick([r.range(2, 5), W - r.range(2, 5), r.range(3, W - 3)]),
       v = r.range(3, D - 3);
-    if (!free(x, v, 2.2) || trees.some(q => Math.hypot(q[0] - x, q[1] - v) < 4.5)) continue;
+    if (!free(x, v, 2.2) || trees.some(q => hypot(q[0] - x, q[1] - v) < 4.5)) continue;
     const hh = Math.min(r.range(5.5, 9), 2.6 * Math.min(x, W - x, D - v) + 0.6);
     if (r.chance(0.5)) Y.conifer(s, y, x, v, hh * 0.8, { slim: r.chance(0.5) });
     else Y.tree(s, y, x, v, Math.min(hh * 1.6, 2.6 * Math.min(x, W - x, D - v) + 0.6), { wide: 0.34, span: 60 });
@@ -627,7 +628,7 @@ function yard(s, m, y, r, st, k) {
         mt = r.pick(mats),
         X = x + dx,
         V = v + dy;
-      if (a > thick * (free(X, V) ? 1 : 0) || trees.some(q => Math.hypot(q[0] - X, q[1] - V) < 1.1)) continue;
+      if (a > thick * (free(X, V) ? 1 : 0) || trees.some(q => hypot(q[0] - X, q[1] - V) < 1.1)) continue;
       left--;
       const at = note(s),
         dug = 0.3 + 32 * ((0.5 * v) / D + 0.5 * y.T.odds('grave', x, v));

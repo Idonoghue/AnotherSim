@@ -45,6 +45,7 @@ import {
   STONE,
   TRIM,
 } from './works-parts.mjs';
+import { cos, hypot, pow, sin } from '../core/sums.mjs';
 export const PIT = {
   timber: { w: 1, built: [1834, 1884], wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM },
   tower: { w: 0.7, built: [1852, 1880], wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
@@ -157,7 +158,7 @@ function headgear(c, x, y, H, dir, L, o) {
 // it goes on growing as long as the pit does.
 function tip(c, x0, y0, x1, y1, H, dir) {
   const { s, r, m } = c,
-    f = c.T ? Math.max(0.24, (Math.min(c.T.y, 90) / 30) ** 0.36) : 1;
+    f = c.T ? Math.max(0.24, pow(Math.min(c.T.y, 90) / 30, 0.36)) : 1;
   {
     const k = Math.min(1, f),
       mid = (y0 + y1) / 2,
@@ -182,12 +183,12 @@ function tip(c, x0, y0, x1, y1, H, dir) {
   for (let i = 0; i < ns; i++) S.push([a0 + (L * i) / ns, 0, -1]);
   for (let i = 0; i < nh; i++) {
     const a = -Math.PI / 2 + (i / nh) * Math.PI;
-    S.push([a1, Math.cos(a), Math.sin(a)]);
+    S.push([a1, cos(a), sin(a)]);
   }
   for (let i = 0; i < ns; i++) S.push([a1 - (L * i) / ns, 0, 1]);
   for (let i = 0; i < nh; i++) {
     const a = Math.PI / 2 + (i / nh) * Math.PI;
-    S.push([a0, Math.cos(a), Math.sin(a)]);
+    S.push([a0, cos(a), sin(a)]);
   }
   const n = S.length,
     along = x => {
@@ -202,7 +203,7 @@ function tip(c, x0, y0, x1, y1, H, dir) {
       return Array.from({ length: K + 1 }, (_, k) => {
         const f = k / K,
           d = foot + (crest - foot) * f,
-          w = Math.sin(f * Math.PI);
+          w = sin(f * Math.PI);
         return [
           Math.min(x1, Math.max(x0, px + nx * d)),
           Math.min(y1, Math.max(y0, my + ny * d)),
@@ -505,7 +506,7 @@ export function pit(s, r, W, D, st) {
     }
     strut(s, A, B, 1.5, 0.2, deckM);
     if (!s.thin) {
-      const l = Math.hypot(B[0] - A[0], B[1] - A[1]),
+      const l = hypot(B[0] - A[0], B[1] - A[1]),
         nx = (-(B[1] - A[1]) / l) * 0.35,
         ny = ((B[0] - A[0]) / l) * 0.35;
       for (const e of [-1, 1])
@@ -699,7 +700,7 @@ export function pit(s, r, W, D, st) {
 function pales2(c, x0, y0, x1, y1, z) {
   const { s, m } = c;
   if (s.thin > 0.2) return;
-  const L = Math.hypot(x1 - x0, y1 - y0),
+  const L = hypot(x1 - x0, y1 - y0),
     n = Math.max(1, Math.round(L / 2));
   for (let i = 0; i <= n; i++) {
     const x = x0 + ((x1 - x0) * i) / n,

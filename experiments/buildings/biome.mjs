@@ -6,6 +6,7 @@ import { rng, Scene } from './core.mjs';
 import { shade, srgb, noise, fbm } from './shade.mjs';
 import { grown, hedge } from './plants.mjs';
 import * as P from './parts.mjs';
+import { cos, hypot, sin } from '../prototype/core/sums.mjs';
 const cl = x => (x < 0 ? 0 : x > 1 ? 1 : x),
   sm = t => {
     t = cl(t);
@@ -142,7 +143,7 @@ export function habitat(B) {
   return (x, y, gx, gy, bd) => {
     const big = fbm(x * 0.0065 + 11, y * 0.0065, 95),
       mid = fbm(x * 0.024, y * 0.024, 96),
-      steep = Math.hypot(gx, gy),
+      steep = hypot(gx, gy),
       w0 = read(B.wet, x, y);
     H.wet = cl(w0 + (mid - 0.5) * 0.7 - K.dry);
     H.wood = cl((read(B.wood, x, y) * K.wood + (mid - 0.5) * 0.35 - 0.36) * 3);
@@ -251,7 +252,7 @@ export function natural(g) {
     if (k) {
       const lean = n[2] + fa * 0.12;
       if (lean < 0.6) {
-        const q = Math.hypot(n[0], n[1]) || 1;
+        const q = hypot(n[0], n[1]) || 1;
         shade(G.wall, x, y, pz, n[0] / q, n[1] / q, 0, 0, O, A);
         return;
       }
@@ -296,8 +297,8 @@ export function natural(g) {
       const bi = Math.round(x),
         bj = Math.round(y),
         a = bi >= 0 && bj >= 0 && bi < B.nx && bj < B.ny ? B.turn[B.block[bj * B.nx + bi]] : 0,
-        u = x * Math.cos(a) + y * Math.sin(a),
-        v = y * Math.cos(a) - x * Math.sin(a),
+        u = x * cos(a) + y * sin(a),
+        v = y * cos(a) - x * sin(a),
         f = q => q - Math.floor(q);
       if (k === YARD.beds || k === YARD.allotment) {
         const plot =
@@ -363,7 +364,7 @@ export function natural(g) {
       if (q < H.flower * 0.2)
         lerp3(A, S.flower[Math.floor(fbm(x * 0.02, y * 0.02, 31) * 3.99 + h2(i, j, 12) * 1.2) & 3], 0.48);
     }
-    if (H.wet > 0.72 && Math.hypot(gx, gy) < 0.16) {
+    if (H.wet > 0.72 && hypot(gx, gy) < 0.16) {
       const pool = cl((fbm(x * 0.16, y * 0.16, 32) - 0.63) * 12) * cl((H.wet - 0.72) * 6);
       lerp3(A, S.mud, pool * 0.8);
       if (pool > 0.7) A[4] = 0.05;
@@ -401,14 +402,14 @@ const blades = (s, r, n, R, h, hex, w = 0.05) => {
   for (let i = 0; i < n; i++) {
     const a = r() * 6.28,
       d = R * Math.sqrt(r()),
-      x = Math.cos(a) * d,
-      y = Math.sin(a) * d,
+      x = cos(a) * d,
+      y = sin(a) * d,
       b = r() * 6.28,
       l = h * r.range(0.6, 1.1),
       e = l * 0.35;
     s.tri(
-      [x - Math.cos(b) * w, y - Math.sin(b) * w, 0],
-      [x + Math.cos(b) * w, y + Math.sin(b) * w, 0],
+      [x - cos(b) * w, y - sin(b) * w, 0],
+      [x + cos(b) * w, y + sin(b) * w, 0],
       [x + r.range(-e, e), y + r.range(-e, e), l],
       m,
       r.range(0.3, 1),
@@ -424,8 +425,8 @@ const bush = (s, r, R, hex, tip) => {
       c = r.range(-0.1, 1),
       k = Math.sqrt(1 - c * c) * R * r.range(0.7, 1.05),
       e = 0.24,
-      X = Math.cos(a) * k,
-      Y = Math.sin(a) * k,
+      X = cos(a) * k,
+      Y = sin(a) * k,
       Z = 0.1 + c * R * 0.85;
     const v = () => [X + r.range(-e, e), Y + r.range(-e, e), Z + r.range(-e, e)];
     s.tri(v(), v(), v(), tip && r() < 0.35 ? q : m, r() * (0.4 + 0.6 * cl(c)));
@@ -438,7 +439,7 @@ const boulder = (s, r, R, c) => {
       Array.from({ length: n }, (_, i) => {
         const a = (i / n) * 6.283 + r() * 0.5,
           d = R * k * r.range(0.75, 1.15);
-        return [Math.cos(a) * d, Math.sin(a) * d * 0.8, z * R * r.range(0.85, 1.15)];
+        return [cos(a) * d, sin(a) * d * 0.8, z * R * r.range(0.85, 1.15)];
       }),
     A = ring(-0.2, 1),
     B = ring(0.38, 0.95),

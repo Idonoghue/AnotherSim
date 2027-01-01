@@ -74,7 +74,7 @@ const swap = (a, b) => text => {
   return text.replaceAll(a, b);
 };
 const bump = (L, x, y) =>
-  `(${(L || []).map(([u, v, h, a, b]) => `${h} * Math.exp(-(((${x} - ${u}) / ${a}) ** 2) - ((${y} - ${v}) / ${b}) ** 2)`).join(' + ') || 0})`;
+  `(${(L || []).map(([u, v, h, a, b]) => `${h} * exp(-(((${x} - ${u}) / ${a}) ** 2) - ((${y} - ${v}) / ${b}) ** 2)`).join(' + ') || 0})`;
 const CUTS = {
   'record.mjs': [
     swap(
@@ -115,8 +115,8 @@ const CUTS = {
     t => t.replace(/a =\n\s+210 \*[\s\S]*?;\n/, `a = ${bump(R.hills, 'x', 'Y')};\n`),
     set('SHELF', '[-1e9, -1e9, 0]'),
     swap(
-      'Math.hypot((x - 7750) / 1300, (y - 5650) / 760)',
-      `Math.min(9, ${(R.marsh || []).map(([x, y, a, b]) => `Math.hypot((x - ${x}) / ${a}, (Y - ${y}) / ${b})`).join(', ') || 9})`,
+      'hypot((x - 7750) / 1300, (y - 5650) / 760)',
+      `Math.min(9, ${(R.marsh || []).map(([x, y, a, b]) => `hypot((x - ${x}) / ${a}, (Y - ${y}) / ${b})`).join(', ') || 9})`,
     ),
     set('TURN', J(places.map((_, i) => ((i * 0.37) % 1) - 0.5))),
     set('REACH_', J({ [main]: 1.25 })),

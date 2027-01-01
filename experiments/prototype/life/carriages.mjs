@@ -3,6 +3,7 @@
 // A load is a model of its own ('cart:coal', 'waggon:sacks'), drawn in the same spot when there is one.
 import { Model, M, T, unit } from './model.mjs';
 import { driver } from './figures.mjs';
+import { cos, pow, sin } from '../core/sums.mjs';
 // from the origin forward to the middle of the horse
 export const HITCH = { cart: 3.05, trap: 2.9, waggon: 4.4, van: 4.4, dray: 4.4, bicycle: 0, ridden: 0 };
 const PLANK = 0x64523e,
@@ -258,10 +259,10 @@ function van(light) {
         e = 1 + (i === 0 || i === h - 1 ? 0.03 : 0);
       return Array.from({ length: n + 1 }, (_, k) => {
         const a = (k / n) * Math.PI,
-          c = Math.cos(a),
-          q = Math.sin(a),
+          c = cos(a),
+          q = sin(a),
           y = c * 1.03 * (q < 0.3 ? 1 : s) * e,
-          z = 1.62 + (q ** 0.72 * 1.16 - 0.06 * (1 - q)) * s * e + (light ? 0 : (m.r() - 0.5) * 0.02);
+          z = 1.62 + (pow(q, 0.72) * 1.16 - 0.06 * (1 - q)) * s * e + (light ? 0 : (m.r() - 0.5) * 0.02);
         return [
           [x + (light ? 0 : (m.r() - 0.5) * 0.03), y, z],
           unit([on ? 0 : 0, c * 0.95, q + 0.06]),
@@ -367,8 +368,8 @@ const BED = {
 };
 // A sack lying down, fat in the middle, its corners like ears.
 export const sackAt = (m, x, y, z, a, light, hex = 0xb8a888, k = 1) => {
-  const c = Math.cos(a),
-    s = Math.sin(a),
+  const c = cos(a),
+    s = sin(a),
     P = u => [x + c * u * k, y + s * u * k, z];
   m.tint(3, M.sack);
   if (light) {
@@ -452,7 +453,7 @@ const LOAD = {
           u = ((x - a) / (b - a)) * 2 - 1,
           v = y / w;
         m.ball(
-          [x, y, z + h * 0.8 + 0.4 * Math.pow((1 - u * u) * (1 - v * v), 0.35)],
+          [x, y, z + h * 0.8 + 0.4 * pow((1 - u * u) * (1 - v * v), 0.35)],
           [0.05 + 0.05 * m.r(), 0.05 + 0.04 * m.r(), 0.05 + 0.03 * m.r()],
           4,
           2,
@@ -498,7 +499,7 @@ const LOAD = {
     const n = l ? 8 : 18,
       c = (a + b) / 2,
       L = (b - a) / 2,
-      q = v => Math.sign(v) * Math.abs(v) ** 0.55,
+      q = v => Math.sign(v) * pow(Math.abs(v), 0.55),
       rows = [
         [0.7 * h, 0.98, 0.97, 0.6],
         [h + 0.02, 1.05, 1.12, 0.8],
@@ -511,8 +512,8 @@ const LOAD = {
       R = (l ? [rows[0], rows[2], rows[4], rows[5]] : rows).map(([zz, p, r, s = 1], i) =>
         Array.from({ length: n }, (_, k) => {
           const t = ((k + 0.5) / n) * T,
-            C = Math.cos(t),
-            S = Math.sin(t),
+            C = cos(t),
+            S = sin(t),
             g = 1 + (l ? 0.05 : 0.15) * (m.r() - 0.5);
           return [
             [c + q(C) * L * p * g, q(S) * w * r * g, z + zz + (l || !i ? 0 : (m.r() - 0.5) * 0.16)],
@@ -527,8 +528,8 @@ const LOAD = {
     for (let i = 0; i < 120; i++) {
       const t = m.r() * T,
         u = m.r(),
-        C = Math.cos(t),
-        S = Math.sin(t),
+        C = cos(t),
+        S = sin(t),
         top = u > 0.62,
         zz = z + h + (top ? 1.0 + 0.12 * m.r() : 0.08 + u * 1.5),
         k = top ? 0.85 * m.r() : 1,
@@ -550,7 +551,7 @@ const LOAD = {
       m.bone(
         Array.from({ length: 9 }, (_, i) => {
           const g = (i / 8) * Math.PI;
-          return [x, q(Math.cos(g)) * w * 1.33, z + h + 0.1 + q(Math.sin(g)) * 1.06, 0.014];
+          return [x, q(cos(g)) * w * 1.33, z + h + 0.1 + q(sin(g)) * 1.06, 0.014];
         }),
         3,
         0x4c3c28,

@@ -5,9 +5,10 @@
 // Colours come in four sorts (slot): 0 as given; 1, 2, 3 are multiplied by the instance's own three tints. What has
 // slot 3 isn't there when the third tint has alpha 0.
 import { dull } from '../kits/land-lines.mjs';
+import { cos, hypot, pow, sin } from '../core/sums.mjs';
 export const T = Math.PI * 2,
   unit = a => {
-    const l = Math.hypot(...a) || 1;
+    const l = hypot(...a) || 1;
     return a.map(v => v / l);
   },
   sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
@@ -156,9 +157,9 @@ export class Model {
         f = fold ? fold[1] * (1 - i / (P.length - 1)) : 0;
       return Array.from({ length: arc ? n + 1 : n }, (_, k) => {
         const t = arc ? arc[0] + ((arc[1] - arc[0]) * k) / n : ((k + 0.5) / n) * T,
-          c = Math.cos(t),
-          s = Math.sin(t),
-          g = 1 + (f ? f * Math.cos(t * fold[0] + i * 0.4) : 0) + (rag ? rag * (this.r() - 0.5) : 0),
+          c = cos(t),
+          s = sin(t),
+          g = 1 + (f ? f * cos(t * fold[0] + i * 0.4) : 0) + (rag ? rag * (this.r() - 0.5) : 0),
           h = unit([c / a, s / b]);
         return [
           [x + dx + c * a * g, y + dy + s * b * g, z],
@@ -174,15 +175,15 @@ export class Model {
     const R = P.map((p, i) => {
       const a = P[Math.max(0, i - 1)],
         b = P[Math.min(P.length - 1, i + 1)],
-        l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+        l = hypot(b[0] - a[0], b[1] - a[1]) || 1,
         u = (b[0] - a[0]) / l,
         v = (b[1] - a[1]) / l,
         dr = (b[2] + b[3] - a[2] - a[3]) / 2 / l,
-        q = Math.hypot(1, dr);
+        q = hypot(1, dr);
       return Array.from({ length: n }, (_, k) => {
         const t = ((k + 0.5) / n) * T,
-          c = Math.cos(t),
-          s = Math.sin(t),
+          c = cos(t),
+          s = sin(t),
           g = 1 + rag * (this.r() - 0.5),
           h = unit([c / p[2], s / p[3]]);
         return [
@@ -209,11 +210,11 @@ export class Model {
         ),
       );
       const f = cross(u, e),
-        dr = (b[3] - a[3]) / (Math.hypot(...sub(b, a)) || 1);
+        dr = (b[3] - a[3]) / (hypot(...sub(b, a)) || 1);
       return Array.from({ length: n }, (_, k) => {
         const t = ((k + 0.5) / n) * T,
-          c = Math.cos(t),
-          s = Math.sin(t),
+          c = cos(t),
+          s = sin(t),
           d = [0, 1, 2].map(j => e[j] * c * wide + f[j] * s);
         return [
           [0, 1, 2].map(j => p[j] + d[j] * p[3]),
@@ -228,13 +229,13 @@ export class Model {
     const R = [];
     for (let i = 0; i <= m; i++) {
       const f = -Math.PI / 2 + ((i + 0.5) / (m + 1)) * Math.PI,
-        r = Math.cos(f),
-        h = Math.sin(f);
+        r = cos(f),
+        h = sin(f);
       R.push(
         Array.from({ length: n }, (_, k) => {
           const t = ((k + 0.5) / n) * T,
-            cc = Math.cos(t) * r,
-            s = Math.sin(t) * r,
+            cc = cos(t) * r,
+            s = sin(t) * r,
             g = 1 + rag * (this.r() - 0.5);
           return [
             [x + cc * a * g, y + s * b * g, z + h * c * g],
@@ -266,7 +267,7 @@ export class Model {
   }
   strut(a, b, w, h, hex) {
     const n = unit(sub(b, a)),
-      q = Math.hypot(n[0], n[1]),
+      q = hypot(n[0], n[1]),
       e = q > 1e-3 ? [((n[1] / q) * w) / 2, ((-n[0] / q) * w) / 2, 0] : [0, -w / 2, 0],
       u = q > 1e-3 ? [(((-n[2] * n[0]) / q) * h) / 2, (((-n[2] * n[1]) / q) * h) / 2, (q * h) / 2] : [h / 2, 0, 0],
       R = p =>
@@ -292,9 +293,9 @@ export class Model {
     const n = light ? 9 : 16,
       w = Math.min(0.05, R * 0.09),
       t = Math.min(0.09, R * 0.16),
-      P = (a, r, d) => [x + Math.cos(a) * r, y + d, R + Math.sin(a) * r],
-      o = a => [Math.cos(a), 0, Math.sin(a)],
-      i_ = a => [-Math.cos(a), 0, -Math.sin(a)];
+      P = (a, r, d) => [x + cos(a) * r, y + d, R + sin(a) * r],
+      o = a => [cos(a), 0, sin(a)],
+      i_ = a => [-cos(a), 0, -sin(a)];
     for (let i = 0; i < n; i++) {
       const a = (i / n) * T,
         b = ((i + 1) / n) * T;
@@ -352,7 +353,7 @@ export class Model {
           const u = (i / nx) * 2 - 1,
             v = (k / ny) * 2 - 1,
             e = Math.max(Math.abs(u), Math.abs(v)) > 0.99,
-            d = Math.pow(Math.max(0, (1 - u * u) * (1 - v * v)), flat);
+            d = pow(Math.max(0, (1 - u * u) * (1 - v * v)), flat);
           return [
             x0 + ((x1 - x0) * (i + (e ? 0 : (this.r() - 0.5) * 0.6))) / nx,
             y0 + ((y1 - y0) * (k + (e ? 0 : (this.r() - 0.5) * 0.6))) / ny,
@@ -432,7 +433,7 @@ export class Model {
   done() {
     if (Model.far) {
       let r = 0;
-      for (const [p] of this.v) r = Math.max(r, Math.hypot(...p));
+      for (const [p] of this.v) r = Math.max(r, hypot(...p));
       this.coarsen(r > 2.6 ? 0.17 : r > 1.3 ? 0.105 : 0.085);
     }
     const buf = new ArrayBuffer(this.v.length * BYTES),
@@ -463,7 +464,7 @@ export class Model {
       let i = seen.get(key);
       if (i === undefined) {
         seen.set(key, (i = n++));
-        R = Math.max(R, Math.hypot(p[0], p[1]));
+        R = Math.max(R, hypot(p[0], p[1]));
         H = Math.max(H, p[2]);
       }
       index.push(i);

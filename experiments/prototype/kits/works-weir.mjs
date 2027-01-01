@@ -6,6 +6,7 @@ import { Scene, rng } from '../../buildings/core.mjs';
 import { fbm } from '../../buildings/shade.mjs';
 import { turn } from '../../buildings/lots.mjs';
 import { start, block, pitch, strut, log, steps, SLATE, STONE, TRIM } from './works-parts.mjs';
+import { cos, sin, tan } from '../core/sums.mjs';
 export const WEIR = {
   slope: { w: 1.3, built: [1700, 1900], wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM },
   steps: { w: 1, built: [1780, 1904], wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM },
@@ -34,7 +35,7 @@ export function weir(s, seed = 1, o = {}) {
   s.info ||= {};
   const c = start(s, r, W, 30, st, WEIR),
     { m, name } = c,
-    k = Math.tan(skew),
+    k = tan(skew),
     H = W / 2,
     id = seed % 97,
     at = (u, v, z) => [u + v * k, v, z],
@@ -313,7 +314,7 @@ export function raiseWeir(w, id, lod) {
   s.info = {};
   const b = Object.values(w.buildings).find(b => b.place === t.place && b.kit === 'mill' && b.gone == null),
     m = b && w.plots[b.plot].poly.reduce((a, p, i, P) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]),
-    mill = m ? Math.sign(-(m[0] - t.x) * Math.sin(t.a) + (m[1] - t.y) * Math.cos(t.a)) || 1 : 1,
+    mill = m ? Math.sign(-(m[0] - t.x) * sin(t.a) + (m[1] - t.y) * cos(t.a)) || 1 : 1,
     f = b?.firm && w.firms[b.firm];
   const work = t.work ?? b?.state.work ?? ((f && !f.open) || b?.state.empty ? 0 : 1),
     height = weir(s, t.seed ?? w.seed, { W: t.W, drop: t.drop ?? 1.9, skew: t.skew ?? t.a, mill, work }),

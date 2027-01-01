@@ -46,6 +46,7 @@ import { takes } from './builders.mjs';
 import { stalls } from './market.mjs';
 import { acres, miles, yards, feet, tons, amount as weight, percent } from '../page/units.mjs';
 import { sterling, shillings } from '../page/words.mjs';
+import { hypot } from '../core/sums.mjs';
 let extend = null;
 try {
   ({ extend = null } = await import('../world/extend.mjs'));
@@ -326,7 +327,7 @@ const plans = {
     if (shown && shown !== x.drawing) return no('The ground has changed since this was drawn. Look at it again');
     const metres = sum(
         x.streets.flatMap(id =>
-          W2.streets[id].pts.map((p, k, L) => (k ? Math.hypot(p[0] - L[k - 1][0], p[1] - L[k - 1][1]) : 0)),
+          W2.streets[id].pts.map((p, k, L) => (k ? hypot(p[0] - L[k - 1][0], p[1] - L[k - 1][1]) : 0)),
         ),
       ),
       land = x.fields.map(id => W2.fields[id]),

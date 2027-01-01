@@ -2,6 +2,7 @@
 // wagon's paint, slot 3 its load.
 import { Model, M, T, WHEEL, unit } from './model.mjs';
 import { man, driver } from './figures.mjs';
+import { cos, sin } from '../core/sums.mjs';
 const K = 0x34383a,
   G = 0x37503c,
   R = 0x8a3a30,
@@ -202,8 +203,8 @@ export function loco(l) {
               Array.from({ length: 9 }, (_, k) => {
                 const a = (k / 8) * Math.PI;
                 return [
-                  [x + Math.cos(a) * r * (s < 0 ? 1 : 1), e * 0.94 + s * 0.2 * 1, 0.74 + Math.sin(a) * r],
-                  unit([Math.cos(a), 0, Math.sin(a)]),
+                  [x + cos(a) * r * (s < 0 ? 1 : 1), e * 0.94 + s * 0.2 * 1, 0.74 + sin(a) * r],
+                  unit([cos(a), 0, sin(a)]),
                 ];
               }),
             )
@@ -513,8 +514,8 @@ export function roller(l) {
     roll = (x, r, y0, y1) => {
       m.limb(WHEEL, [x, r], [0, 0], 0, 1 / r);
       m.tint(0, M.iron);
-      const P = (i, y, q = r) => [x + Math.cos((i / n) * T) * q, y, r + Math.sin((i / n) * T) * q],
-        N = i => [Math.cos((i / n) * T), 0, Math.sin((i / n) * T)];
+      const P = (i, y, q = r) => [x + cos((i / n) * T) * q, y, r + sin((i / n) * T) * q],
+        N = i => [cos((i / n) * T), 0, sin((i / n) * T)];
       for (let i = 0; i < n; i++) {
         m.quad(P(i, y0), P(i + 1, y0), P(i + 1, y1), P(i, y1), 0x7c7a75, [N(i), N(i + 1), N(i + 1), N(i)]);
         for (const [y, s] of [
@@ -531,8 +532,8 @@ export function roller(l) {
           const a = (i / (l ? 5 : 9)) * T;
           m.bone(
             [
-              [x + Math.cos(a) * 0.1, y, r + Math.sin(a) * 0.1, 0.045],
-              [x + Math.cos(a) * r * 0.88, y, r + Math.sin(a) * r * 0.88, 0.04],
+              [x + cos(a) * 0.1, y, r + sin(a) * 0.1, 0.045],
+              [x + cos(a) * r * 0.88, y, r + sin(a) * r * 0.88, 0.04],
             ],
             4,
             R,
@@ -746,8 +747,8 @@ export function brazier(l) {
     const a = i * 2.094;
     m.bone(
       [
-        [Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0, 0.015],
-        [Math.cos(a) * 0.17, Math.sin(a) * 0.17, 0.34, 0.015],
+        [cos(a) * 0.2, sin(a) * 0.2, 0, 0.015],
+        [cos(a) * 0.17, sin(a) * 0.17, 0.34, 0.015],
       ],
       3,
       0x3a3430,

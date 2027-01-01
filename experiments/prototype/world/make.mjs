@@ -38,6 +38,7 @@ import {
   onStreet,
   beside as touching,
 } from './lay.mjs';
+import { atan2, cos, hypot, sin } from '../core/sums.mjs';
 const C = G.CENTRES,
   off = ([x, y], dx, dy) => [x + dx, y + dy],
   flip = p => p.slice().reverse(),
@@ -47,9 +48,9 @@ const C = G.CENTRES,
 const reach = (c, r, own = () => true) =>
   Array.from({ length: 28 }, (_, i) => {
     const a = (i / 28) * 2 * Math.PI,
-      u = Math.cos(a),
-      v = Math.sin(a),
-      R0 = 1 / Math.hypot(u / (u > 0 ? r[0] : r[2]), v / (v > 0 ? r[1] : r[3]));
+      u = cos(a),
+      v = sin(a),
+      R0 = 1 / hypot(u / (u > 0 ? r[0] : r[2]), v / (v > 0 ? r[1] : r[3]));
     let d = 20;
     while (d < R0) {
       const p = [c[0] + u * (d + 5), c[1] + v * (d + 5)];
@@ -626,7 +627,7 @@ function place(w, id, def, seed) {
         kind: 'weir',
         x: Math.round(n.x),
         y: Math.round(n.y),
-        a: Math.atan2(n.ty, n.tx),
+        a: atan2(n.ty, n.tx),
         W: G.RIVER_W,
         z: Math.round(G.level(n.x, true) * 1000) / 1000,
         drop: Math.round((G.level(n.x, false) - G.level(n.x, true)) * 1000) / 1000,

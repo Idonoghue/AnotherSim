@@ -2,6 +2,7 @@
 // from every metre
 // of it, and share the ground so that neighbours meet along one line. Lots keep their area, not their shape.
 import { dist, resample, clamp, lerp, simplify, inPoly } from './geo.mjs';
+import { asin, atan2, cos, hypot, sin } from '../prototype/core/sums.mjs';
 
 export const areaOf = p => {
   let a = 0;
@@ -34,7 +35,7 @@ export function fronts(net, half, use, turns = []) {
         b = back ? e.a : e.b,
         p = resample(pts, 4),
         q = p[Math.min(p.length - 1, 2)],
-        h = { e, i, a, b, pts, back, dir: Math.atan2(q[1] - p[0][1], q[0] - p[0][0]) };
+        h = { e, i, a, b, pts, back, dir: atan2(q[1] - p[0][1], q[0] - p[0][0]) };
       H.push(h);
       out[a].push(h);
     }
@@ -85,13 +86,13 @@ export function fronts(net, half, use, turns = []) {
       if (turn > 0.12) {
         const r = B ? B[1] + 0.1 : off,
           o = net.nodes[h.b],
-          cut = B ? Math.asin(Math.min(1, off / r)) : 0,
+          cut = B ? asin(Math.min(1, off / r)) : 0,
           from = twin(h).dir - (B ? cut : Math.PI / 2),
           sweep = B ? Math.PI * 2 - cut * 2 : turn,
           n = Math.max(2, Math.round(sweep * Math.max(r, 5)));
         for (let k = 0; k <= n; k++) {
           const a = from - (sweep * k) / n,
-            v = [Math.cos(a), Math.sin(a)];
+            v = [cos(a), sin(a)];
           c.push({ x: o[0] + v[0] * r, y: o[1] + v[1] * r, n: v, i: h.i, fan: true });
         }
       }
@@ -111,7 +112,7 @@ export function fronts(net, half, use, turns = []) {
         x += m[0];
         y += m[1];
       }
-      const l = Math.hypot(x, y) || 1;
+      const l = hypot(x, y) || 1;
       q.n = [x / l, y / l];
     });
   }
@@ -151,13 +152,7 @@ export function plot(poly, A, B, sizes, minD, maxD = 30) {
           if (fits(u, v, w, minD)) {
             let d = minD;
             while (d + 1 <= maxD && fits(u, v, w, d + 1)) d++;
-            return {
-              x: A[0] + t[0] * u + n[0] * v,
-              y: A[1] + t[1] * u + n[1] * v,
-              a: Math.atan2(t[1], t[0]),
-              W: w,
-              D: d,
-            };
+            return { x: A[0] + t[0] * u + n[0] * v, y: A[1] + t[1] * u + n[1] * v, a: atan2(t[1], t[0]), W: w, D: d };
           }
   }
   return null;

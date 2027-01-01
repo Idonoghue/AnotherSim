@@ -1,0 +1,21 @@
+# node v22.17.0, v8 12.4.254.21-node.26
+exp ec74d32de134
+exp of little a05fbbff6ee5
+log 226b664bd0a2
+atan2 0aff57580342
+asin 356f5ede0107
+acos f2b47f6617f1
+hypot ddefae209ce7
+hypot of three 9b681efe575e
+to the 1.2 47c0e13f28f3
+to whole numbers 70b8432c9c74
+log2 cf937822a80f
+sin 9b855bbbc41e
+cos 79184af85001
+tan e549a83b9db6
+atan 3682cbc73aa1
+tanh 1bca2bb62933
+cbrt e58e7c787dd7
+JavaScript: to the 2 e7f1aa8d45d5
+JavaScript: square root a796d1d5b1bb
+words 60a93fff67fe

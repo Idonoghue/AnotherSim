@@ -14,6 +14,7 @@ const PROTO = path.join(import.meta.dirname, '..'),
     'world/raster.mjs',
     'raise.mjs',
     'record.mjs',
+    'core/sums.mjs',
     'fake.mjs',
   ];
 // Line ends are left out, so Windows and Mac agree.

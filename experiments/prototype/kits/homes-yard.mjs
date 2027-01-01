@@ -8,11 +8,12 @@ import { garden, shrub, fir, card } from '../../buildings/greenery.mjs';
 import { leafSeed, SOLID, KIN } from '../../buildings/leaf.mjs';
 import { TYPES } from '../../buildings/glsl.mjs';
 import { Years, note, drop, upTo, shrink, odds, building, risen, warp } from './years.mjs';
+import { cos, exp, hypot, pow, sin } from '../core/sums.mjs';
 const G = (s, type, hex, x = {}) => s.material({ type, c: srgb(hex), age: 0.25, ...x });
 // One of Look's newer materials if it is there, or the nearest old one.
 export const stuff = (name, old) => (TYPES.includes(name) ? name : old);
 // a slow, uneven wave, -1 to 1
-const bend = (u, k) => Math.sin(u * 0.83 + k) * 0.6 + Math.sin(u * 2.17 + k * 1.7) * 0.4;
+const bend = (u, k) => sin(u * 0.83 + k) * 0.6 + sin(u * 2.17 + k * 1.7) * 0.4;
 export const sheet = (s, x0, y0, x1, y1, z, mat) => s.quad2([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], mat);
 export const LEAVE = { washing: 0, hens: 0 }; // set to 1 if something else draws them
 // Years, for a cottage. The larger kits hand yard() their own.
@@ -112,8 +113,8 @@ function tree0(s, y0, x, y, h, o = {}) {
     for (let i = 0; i < 9 * R; i++) {
       const a = r() * 6.2832,
         q = R * r.range(0.5, 0.95),
-        X = x + Math.cos(a) * q,
-        Y = y + Math.sin(a) * q,
+        X = x + cos(a) * q,
+        Y = y + sin(a) * q,
         Z = h * r.range(0.4, 0.7);
       s.tri([X - 0.09, Y, Z], [X + 0.09, Y, Z], [X, Y + 0.05, Z + 0.16], o.fruit);
     }
@@ -174,10 +175,10 @@ function hedge0(s, y0, x0, ya, x1, yb, h) {
     a1 = r() * 6.28,
     a2 = r() * 6.28,
     thin = L > 2.4 ? r.range(0.2, 0.8) * L : -9,
-    gap = u => Math.exp(-(((u - thin) * 1.9) ** 2)),
-    top = u => h * (1 + 0.035 * Math.sin(u * 1.1 + a1) + 0.025 * Math.sin(u * 2.9 + a2)) * (1 - 0.16 * gap(u)),
-    half = u => W * 0.5 * (0.94 + 0.08 * Math.sin(u * 1.7 + a2)) * (1 - 0.22 * gap(u)),
-    mid = u => W * 0.05 * Math.sin(u * 0.9 + a1),
+    gap = u => exp(-(((u - thin) * 1.9) ** 2)),
+    top = u => h * (1 + 0.035 * sin(u * 1.1 + a1) + 0.025 * sin(u * 2.9 + a2)) * (1 - 0.16 * gap(u)),
+    half = u => W * 0.5 * (0.94 + 0.08 * sin(u * 1.7 + a2)) * (1 - 0.22 * gap(u)),
+    mid = u => W * 0.05 * sin(u * 0.9 + a1),
     at = (u, v, z) => (long ? [x0 + u, ya + W / 2 + v, z] : [x0 + W / 2 + v, ya + u, z]),
     nrm = (u, v, z) => (long ? [u, v, z] : [v, u, z]);
   // The dark inside, narrower than the leaves and short of its ends.
@@ -433,8 +434,7 @@ function fence0(s, y0, kind, a, b, o = {}) {
         lean = bend(u * 0.7, id) * k * Math.min(1.2, z / h),
         up =
           z > 0.3
-            ? (bend(u * 1.1, id + 9) * 0.055 * z) / h +
-              (kind === 'pale' && z > h * 0.9 ? 0.03 * Math.sin(u * 37 + id) : 0)
+            ? (bend(u * 1.1, id + 9) * 0.055 * z) / h + (kind === 'pale' && z > h * 0.9 ? 0.03 * sin(u * 37 + id) : 0)
             : 0;
       return along ? [0, clamp(lean, -0.05, 0.05) * (y < 0.1 ? 0.4 : 1), up] : [clamp(lean, -0.05, 0.05), 0, up];
     });
@@ -470,13 +470,13 @@ function heads(s, y0, r, a, b, y) {
     for (let j = 0; j < 3; j++) {
       const t = t0 + j * 2.094 + r.range(-0.25, 0.25),
         R = 0.27 * g * r.range(0.85, 1.15),
-        p = (t, q, z) => [x + Math.cos(t) * q, v + Math.sin(t) * q, z];
+        p = (t, q, z) => [x + cos(t) * q, v + sin(t) * q, z];
       s.tri(
         p(t - 0.82, R, 0.05 + 0.1 * r()),
         p(t + 0.82, R, 0.05 + 0.1 * r()),
         p(t + 3.14, 0.06, 0.19 * g),
         M[c],
-        leafSeed(r.range(0.35, 0.8), [Math.cos(t) * 0.7, Math.sin(t) * 0.7, 0.8], 'evergreen') - SOLID,
+        leafSeed(r.range(0.35, 0.8), [cos(t) * 0.7, sin(t) * 0.7, 0.8], 'evergreen') - SOLID,
       );
     }
     s.tri(
@@ -655,9 +655,9 @@ function hut0(s, y0, x0, ya, x1, yb, h, low, o = {}) {
     warp(s, from, (x, y, z) => {
       const t = z / h;
       return [
-        Math.cos(k) * a * t,
-        Math.sin(k) * a * t,
-        z > h - 0.5 ? -0.07 * b * Math.sin(3.1 * clamp((x - x0) / (x1 - x0))) + 0.045 * Math.sin(x * 5 + y * 3 + k) : 0,
+        cos(k) * a * t,
+        sin(k) * a * t,
+        z > h - 0.5 ? -0.07 * b * sin(3.1 * clamp((x - x0) / (x1 - x0))) + 0.045 * sin(x * 5 + y * 3 + k) : 0,
       ];
     });
   }
@@ -702,11 +702,11 @@ function cloth(s, a, b, c, d, n, m, r) {
         const u = i / nx,
           v = j / ny,
           q = [0, 1, 2].map(k => (a[k] * (1 - u) + b[k] * u) * (1 - v) + (c[k] * (1 - u) + d[k] * u) * v),
-          out = belly * Math.sin(u * 3.14) * Math.sin(0.5 + v * 1.9) + 0.035 * Math.sin(u * 9 + f) * v;
+          out = belly * sin(u * 3.14) * sin(0.5 + v * 1.9) + 0.035 * sin(u * 9 + f) * v;
         return [
           q[0] + n[0] * out,
           q[1] + n[1] * out,
-          q[2] - (j === 0 ? 0.05 * Math.sin(u * 3.14) : 0) + (j === ny ? 0.05 * Math.sin(u * 7 + f) : 0),
+          q[2] - (j === 0 ? 0.05 * sin(u * 3.14) : 0) + (j === ny ? 0.05 * sin(u * 7 + f) : 0),
         ];
       }),
     );
@@ -715,7 +715,7 @@ function cloth(s, a, b, c, d, n, m, r) {
 }
 function washing0(s, y0, x0, ya, x1, yb) {
   const r = y0.r.fork(),
-    L = Math.hypot(x1 - x0, yb - ya);
+    L = hypot(x1 - x0, yb - ya);
   if (L < 2.5) return;
   const ux = (x1 - x0) / L,
     uy = (yb - ya) / L;
@@ -726,7 +726,7 @@ function washing0(s, y0, x0, ya, x1, yb) {
     s.box(x - 0.05, y - 0.05, 0, x + 0.05, y + 0.05, 2.2, y0.wood);
   }
   if (y0.st.wild >= 1 || y0.st.empty > 0) return;
-  const z = t => 2.1 - 0.35 * Math.sin(t * Math.PI),
+  const z = t => 2.1 - 0.35 * sin(t * Math.PI),
     P = (t, d) => [x0 + ux * L * t, ya + uy * L * t, z(t) - d];
   for (let i = 0; i < 4; i++) s.quad(P(i / 4, 0), P((i + 1) / 4, 0), P((i + 1) / 4, 0.03), P(i / 4, 0.03), y0.wood);
   let t = 0.08;
@@ -752,7 +752,7 @@ function hoop(s, x, y, z, R, m) {
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * 6.2832,
       b = ((i + 1) / 8) * 6.2832,
-      P = (t, v) => [x + Math.cos(t) * R, y + Math.sin(t) * R, v];
+      P = (t, v) => [x + cos(t) * R, y + sin(t) * R, v];
     s.quad(P(a, z - 0.025), P(b, z - 0.025), P(b, z + 0.025), P(a, z + 0.025), m);
   }
 }
@@ -766,7 +766,7 @@ function butt0(s, y0, x, y) {
   hoop(s, x, y, 0.84, 0.312, y0.iron);
   hoop(s, x, y, 0.36, 0.306, y0.iron);
   const k = odds(x, y) * 6.28;
-  warp(s, from, (a, b, z) => (z > 0.16 ? [0.035 * z * Math.cos(k), 0.035 * z * Math.sin(k), 0] : [0, 0, 0]));
+  warp(s, from, (a, b, z) => (z > 0.16 ? [0.035 * z * cos(k), 0.035 * z * sin(k), 0] : [0, 0, 0]));
   s.release(h);
 }
 function logs0(s, y0, x0, ya, x1, yb, h = 0.9) {
@@ -796,9 +796,9 @@ function logs0(s, y0, x0, ya, x1, yb, h = 0.9) {
         o = D + r.range(-0.03, 0.06),
         t = r() * 2;
       s.tri(
-        at(c + Math.cos(t) * q, o, v + Math.sin(t) * q),
-        at(c + Math.cos(t + 2.1) * q, o, v + Math.sin(t + 2.1) * q),
-        at(c + Math.cos(t + 4.2) * q, o, v + Math.sin(t + 4.2) * q),
+        at(c + cos(t) * q, o, v + sin(t) * q),
+        at(c + cos(t + 2.1) * q, o, v + sin(t + 2.1) * q),
+        at(c + cos(t + 4.2) * q, o, v + sin(t + 4.2) * q),
         r.pick(E),
         r(),
       );
@@ -827,8 +827,8 @@ function hens0(s, y0, x, y, n) {
       Y = y + r.range(-1.2, 1.2),
       c = r.pick(M),
       a = r() * 6.28,
-      C = Math.cos(a),
-      S = Math.sin(a),
+      C = cos(a),
+      S = sin(a),
       g = r.range(0.85, 1.1),
       low = r.chance(0.4),
       P = (u, v, z) => [X + (C * u - S * v) * g, Y + (S * u + C * v) * g, z * g],
@@ -870,7 +870,7 @@ function barrow0(s, y0, x, y) {
   for (let i = 0; i < 8; i++) {
     const p = (i / 8) * 6.2832,
       q = ((i + 1) / 8) * 6.2832,
-      P = (t, R) => [x, y - 0.66 + Math.cos(t) * R, 0.2 + Math.sin(t) * R];
+      P = (t, R) => [x, y - 0.66 + cos(t) * R, 0.2 + sin(t) * R];
     s.quad(
       [x - 0.03, ...P(p, 0.2).slice(1)],
       [x + 0.03, ...P(p, 0.2).slice(1)],
@@ -954,8 +954,8 @@ export function neglect(s, y0, W, D, B, near = 1) {
       a = r() * 6.28,
       L = r.range(0.2, 0.9),
       w = r.range(0.08, 0.2),
-      c = Math.cos(a),
-      q = Math.sin(a),
+      c = cos(a),
+      q = sin(a),
       z = 0.06 + 0.05 * r();
     if (out(x, y, 0))
       s.quad(
@@ -982,7 +982,7 @@ const small = (s, y0, n, x, y, g, h, o = {}) => {
       y,
       mix(o.thin ?? 0.12, 1, g),
       mix(o.thin ?? 0.12, 1, g),
-      mix(Math.min(1, (o.low ?? 1.3) / h), 1, g ** 0.85),
+      mix(Math.min(1, (o.low ?? 1.3) / h), 1, pow(g, 0.85)),
       mix(o.few ?? 0.16, 1, g),
       -1,
       0.3,
@@ -1022,7 +1022,7 @@ export function hedge(s, y0, x0, ya, x1, yb, h, o = {}) {
       along ? (ya + yb) / 2 : ya,
       along ? 1 : w,
       along ? w : 1,
-      mix(0.3, 1, g ** 0.9),
+      mix(0.3, 1, pow(g, 0.9)),
       mix(0.3, 1, g),
       g < 0.3 ? L : -1,
     );
@@ -1206,8 +1206,8 @@ export function bare(s, y0, W, D, o = {}) {
       const ring = (q, z, m) => {
         const R = k * 1.02 * Math.min(1, Math.sqrt(g)) * q,
           P = J.map((v, n) => [
-            cl(x + Math.cos((n / 8) * 6.2832) * R * v, W),
-            Math.max(Y0 + 0.02, cl(y + Math.sin((n / 8) * 6.2832) * R * v, D)),
+            cl(x + cos((n / 8) * 6.2832) * R * v, W),
+            Math.max(Y0 + 0.02, cl(y + sin((n / 8) * 6.2832) * R * v, D)),
             z,
           ]);
         for (let n = 0; n < 8; n++) s.tri([x, y, z], P[n], P[(n + 1) % 8], m);
@@ -1253,8 +1253,8 @@ export function leavings(s, y0, W, D, free, o = {}) {
     for (let i = 0; i < 9; i++) {
       const a = q[i] * 6.28,
         d = 0.75 * Math.sqrt(q[(i * 5 + 3) % 16]),
-        x = p2[0] + Math.cos(a) * d,
-        y = p2[1] + Math.sin(a) * d,
+        x = p2[0] + cos(a) * d,
+        y = p2[1] + sin(a) * d,
         e = 0.1 + 0.13 * q[(i * 3 + 1) % 16],
         h = 0.12 + 0.28 * (1 - d);
       s.tri([x - e, y - e, 0], [x + e, y - e * 0.6, 0], [x, y, h], i % 3 ? B : M, q[i]);
@@ -1272,8 +1272,8 @@ export function leavings(s, y0, W, D, free, o = {}) {
   if (p4 && has(0.2, 1.5, 4))
     for (let i = 0; i < 5; i++) {
       const a = 0.3 + q[i] * 0.5,
-        c = Math.cos(a),
-        n = Math.sin(a),
+        c = cos(a),
+        n = sin(a),
         l = 0.7 + 0.5 * q[i + 5],
         x = p4[0] - c * l + (q[i + 9] - 0.5) * 0.5,
         y = p4[1] - n * l + (q[i + 3] - 0.5) * 0.5,
@@ -1333,8 +1333,8 @@ export function coal(s, y0, x, y, o = {}) {
     const a = r() * 6.28,
       d = w * r.range(1.05, 1.6),
       e = r.range(0.03, 0.07),
-      X = x + Math.cos(a) * d,
-      Y = y + Math.sin(a) * d;
+      X = x + cos(a) * d,
+      Y = y + sin(a) * d;
     s.tri([X - e, Y - e, 0.035], [X + e, Y - e * 0.4, 0.035], [X, Y + e * 0.5, 0.035 + e * 1.4], C, r());
   }
 }
@@ -1346,7 +1346,7 @@ function mound(s, r, x, y, Rx, Ry, z, H, m) {
       const a = (i / n) * 6.2832,
         j = J[i % n],
         q = k ? j[1] : j[0];
-      return [x + Math.cos(a) * Rx * q, y + Math.sin(a) * Ry * q, k ? z + H * j[2] : z];
+      return [x + cos(a) * Rx * q, y + sin(a) * Ry * q, k ? z + H * j[2] : z];
     },
     top = [x + r.range(-0.1, 0.1) * Rx, y + r.range(-0.1, 0.1) * Ry, z + H];
   for (let i = 0; i < n; i++) {

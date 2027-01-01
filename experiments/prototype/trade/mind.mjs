@@ -51,6 +51,7 @@ import {
   interest,
   nextRoad,
 } from './terms.mjs';
+import { pow } from '../core/sums.mjs';
 const Z = [-1.4, 0, 1.4],
   YEAR = 12;
 
@@ -313,7 +314,7 @@ export function years(B, zi, H, deals) {
   }
   const pain = -B.stand * (0.5 * short(least) ** 2 + (0.5 * dry) / H); // running dry, by how much and for how long
   return {
-    v: A * (1 + B.save / YEAR) ** -H + extra + pain,
+    v: A * pow(1 + B.save / YEAR, -H) + extra + pain,
     pain,
     least,
     firstDry,
@@ -385,7 +386,7 @@ export function weigh(w, o, B, base) {
   if (keep && n)
     terms.push({
       k: 'tied',
-      worth: -0.004 * Math.min(1, keep.hands / Math.max(1, n.hands)) * n.wages * n.size * o.months ** 0.5,
+      worth: -0.004 * Math.min(1, keep.hands / Math.max(1, n.hands)) * n.wages * n.size * Math.sqrt(o.months),
     });
   return { B, O, base, got, terms, worth: sum(terms.map(t => t.worth)), at, H };
 }

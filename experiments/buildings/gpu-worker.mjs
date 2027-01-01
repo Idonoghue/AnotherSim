@@ -4,6 +4,7 @@ import { city, BW, BD, RW } from './street.mjs';
 import { TYPES } from './glsl.mjs';
 import { STUFFS, stuffRow } from './stuff.mjs';
 import { roundSeeds } from './round.mjs';
+import { atan2 } from '../prototype/core/sums.mjs';
 export const PX = BW + RW,
   PY = BD + RW;
 const BASE = [
@@ -32,7 +33,7 @@ const bentRow = q => [
   q.bend,
   16,
   q.laps?.[0] ?? 1,
-  Math.atan2(q.axis[1], q.axis[0]),
+  atan2(q.axis[1], q.axis[0]),
   q.laps?.[1] ?? 2,
   0,
   q.old || 0,
