@@ -54,7 +54,7 @@ A head also has **leanings**: thrift or growth, public or private, care or order
 - **Each action follows its department** until it is set by itself (user). It may have a limit: *borrow up to £5,000 without asking*.
 - **It can be set where it comes up.** A proposal carries *don't ask me about this again*, and every sheet says who looks after this action and how. Nobody needs to fill in a table.
 - **You can always step in**, whatever the setting. What you have decided, a department leaves alone for a year, unless you hand it back.
-- **Where a game begins:** the start page asks once, for everything: by hand, ask me or run it. *Ask me* is chosen at first, with repayments and routine mending already running.
+- **Where a game begins:** the start page asks once, for everything: by hand, ask me or run it. *Ask me* is chosen at first, with the common-sense duties already running (user): repayments, routine mending, collecting the rates.
 
 ## What they aim at
 
