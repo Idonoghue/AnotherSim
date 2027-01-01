@@ -22,7 +22,7 @@ Types, and nothing that runs. Start with `index.d.ts`; each file says at its hea
 
 ## The 170 exceptions in `tools/parts-exceptions.mjs`
 
-Read one by one at the end of step 2, by what each really imports. **88 go with a contract, 82 don't.** Since then 147 are left of them: the 12 of the card have gone, the two lists of goods, and what the page asked of both.
+Read one by one at the end of step 2, by what each really imports. **88 go with a contract, 82 don't.** Since then 146 are left of them: the 12 of the card have gone, the two lists of goods, and what the page asked of both.
 
 | Goes with | How many | Which |
 |---|---|---|
@@ -61,11 +61,11 @@ In order of weight. After each stands who needed it: a mod in `mods/`, or this w
 
 1. **Done: the look of every building, written down** (`building.made`) when work on it begins, and for old saves when they are opened. And one way of choosing (`core/time.mjs`) for style, sign, surface, the landlords' house and what joins a row. *For time.*
 2. **Done: numbers as curves that move while a game runs**: prices, work, hands, crops, what people buy (`sim/goods.mjs`). A works keeps the numbers of the year its machines were made. *saddler; skelder-1930.*
-3. **Saves that lend everything a world names.** `core/save.mjs` lends goods, land, trades and kits of a mod that is gone, and not yet surfaces, styles, forms, signs and timelines. A street of concrete has to open without its mod. *concrete, great-break.*
+3. **Done: saves that lend everything a world names** (`core/save.mjs`, and `tools/packs/lending.mjs` tries it on seven mods). What a mod says in `words/` isn't lent: its owner writes like anybody, and a good goes by its id. A surface and a sign of a mod are kept and go on being chosen, and the picture has to learn to read them from the registry before it can show them (5). *concrete, great-break.*
 4. **What the trial hands to a step and an event, from the running game**: `month.places` and `month.ways`, `world.mods`, `game.told()`, and the lists of `game.buildings()` that are kept. The trial does all of it now. *saddler, no-railway, vicar.*
 5. **The table of surfaces in the ground shader as long as the registry**, sixteen at most. *concrete, tar-roads.*
 6. **A layer's `street` handed on as `road`.** One line: today's page finds a street under that name and paints it, as the layer Roads does. *carts.*
-7. **Whose name an id is.** `nameOf()` takes every colon for an account, so a mod's owner or good gets a wrong name or none in the news. *cider.*
+7. **Done: whose name an id is.** `nameOf()` asks for an owner before it takes a colon for an account, and a good or a trade without words of its own is called by the last part of its name. *cider.*
 8. **Done: the sums that are the same everywhere** (`core/sums.mjs`), and one golden record for every machine. Still to come, with mods in the running game: `mend()` before their code is loaded, for they write `Math.exp`.
 
 ## Step 4 has to bring
@@ -92,7 +92,7 @@ Clauses, new reasons to write, new habits of owners, answers to our offers. Regi
 2. **Hiring isn't a step.** Every offer of work carries a function that writes down who came, so nobody can hire otherwise without calling them all. The month is one function of nearly 490 lines, with the rest inside it.
 3. **Pounds of 1904 stand in the rules**: freight, what a home costs to finish, what people spend, 5.4 for a month's pay. Another year needs them as data.
 4. **Sentences are made while the sums are done.** Borrowing had to be written anew to get at its facts. `build` is only wrapped.
-5. **An id with a colon is taken for an account** (`home:cray`) by `nameOf()`, and names are guessed from ids, so the news would write "cider:cider sells".
+5. **Names are guessed from ids.** An owner with a colon is known now, and a good of a mod goes by the last part of its name; what `words/` calls it only the trial knows.
 6. **Only what a trade makes has a price of its own.** Milk, beasts and fruit from the land cost what they cost Outside.
 7. **Orchards are drawn, and grow corn in the books.** The 66 orchards of the region count as ploughland. Fruit exists only as money that a farmer is paid.
 8. **Lists that nobody can get at**: the owners' ages and the old works' hands. They are written down twice now, and the test holds the copies together.
