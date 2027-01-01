@@ -20,6 +20,7 @@ import { letterStock, officeStock, slipStock, answerStock } from './letters.mjs'
 import { tradeStock, currentStock } from './trade.mjs';
 import { bundleStock } from './records.mjs';
 import { book, plateStock, orderStock } from './ledger.mjs';
+import { minuteStock, objectionStock } from '../cabinet/stocks.mjs';
 // How a sheet lies: its turn and folds, which the ink has to follow
 const LIE = {
   bundle: (k, w, h) => bundleStock(k.slice(6), w, h),
@@ -36,6 +37,8 @@ const LIE = {
   slip: slipStock,
   answer: answerStock,
   order: orderStock,
+  minute: (k, w, h) => minuteStock(k.slice(6), w, h),
+  objection: (k, w, h) => objectionStock(k.slice(9), w, h),
 };
 export function lie(kind, id, w, h, d, facts) {
   const o = kind === 'letter' ? letterStock(facts, facts.letter, id, w, h, d) : LIE[kind]?.(kind + id, w, h, d, facts);

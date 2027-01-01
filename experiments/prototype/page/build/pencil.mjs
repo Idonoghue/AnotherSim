@@ -256,3 +256,164 @@ export function here(o, eye, p) {
     c.stroke();
   }
 }
+
+// ---- What is only intended (page/cabinet/plans.mjs). No pegs and no wash, for nothing has been measured out: a broken
+// line gone over twice, a few strokes of shading, and far off a ring round the spot
+const far = (o, P) => {
+  const Q = P.map(p => o.at(p.slice(0, 2))),
+    X = Q.map(q => q[0]),
+    Y = Q.map(q => q[1]);
+  return Math.max(Math.max(...X) - Math.min(...X), Math.max(...Y) - Math.min(...Y));
+};
+const ring = (o, x, y, R) => {
+  const { c } = o;
+  c.setLineDash([]);
+  c.lineCap = 'round';
+  // Once round and a little over, as a hand does it
+  for (const [off, dark, wide] of [
+    [0, 0.9, 1.7],
+    [1.6, 0.45, 1.1],
+  ]) {
+    const way = () => {
+      c.beginPath();
+      for (let i = 0; i <= 26; i++) {
+        const a = -2.2 + (i / 24) * Math.PI * 2,
+          r = R + off + wob(i, x) * 1.4 + i * 0.09;
+        c.lineTo(x + Math.cos(a) * r * 1.12, y + Math.sin(a) * r * 0.9);
+      }
+    };
+    if (!off) {
+      way();
+      c.strokeStyle = `rgba(${PALE}, .6)`;
+      c.lineWidth = wide + 2.6;
+      c.stroke();
+    }
+    way();
+    c.strokeStyle = `rgba(${LEAD}, ${dark})`;
+    c.lineWidth = wide;
+    c.stroke();
+  }
+};
+export const pencilled = {
+  plot(o, poly) {
+    const Q = lay(o, poly, true),
+      { c } = o;
+    if (!Q) return;
+    if (far(o, poly) < 15) {
+      const [x, y] = o.at([
+        poly.reduce((s, p) => s + p[0], 0) / poly.length,
+        poly.reduce((s, p) => s + p[1], 0) / poly.length,
+      ]);
+      return ring(o, x, y, 9);
+    }
+    c.save();
+    path(c, Q, true);
+    c.fillStyle = `rgba(${PALE}, .34)`;
+    c.fill();
+    c.clip();
+    const X = Q.map(q => q[0]),
+      Y = Q.map(q => q[1]),
+      [x0, x1, y0, y1] = [Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)];
+    c.strokeStyle = `rgba(${LEAD}, .42)`;
+    c.lineWidth = 0.9;
+    c.setLineDash([]);
+    for (let u = x0 - (y1 - y0), i = 0; u < x1; u += 6.5, i++) {
+      c.beginPath();
+      c.moveTo(u + wob(i, 1) * 3, y1 + 2);
+      c.lineTo(u + (y1 - y0) + wob(1, i) * 3, y0 - 2);
+      c.stroke();
+    }
+    c.restore();
+    rule(o, Q, true, { wide: 1.6, dark: 0.9, pale: 0.6, dash: [7, 5] });
+  },
+  // Beside the road that is there, not over it. Without strokes across: on a map that is a railway
+  road(o, pts) {
+    const { c } = o,
+      S = pts.map(p => o.at(p.slice(0, 2))),
+      off = 7,
+      L = S.map((p, i) => {
+        const a = S[Math.max(0, i - 1)],
+          b = S[Math.min(S.length - 1, i + 1)],
+          l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        return [p[0] - ((b[1] - a[1]) / l) * off, p[1] + ((b[0] - a[0]) / l) * off];
+      });
+    if (!L.some(q => q[0] > -60 && q[1] > -60 && q[0] < o.W + 60 && q[1] < o.H + 60)) return;
+    c.strokeStyle = `rgba(${PALE}, .55)`;
+    c.lineWidth = 4.4;
+    c.setLineDash([]);
+    path(c, L, false);
+    c.stroke();
+    rule(o, L, false, { wide: 2, dark: 0.92, pale: 0, dash: [11, 7] });
+  },
+  // Streets somewhere about here: a round about as large as the homes would take, and where the surveyor would begin
+  spot(o, near, homes) {
+    const [x, y] = o.at(near),
+      R = Math.sqrt((homes * 420) / Math.PI),
+      e = o.at([near[0] + R, near[1]]),
+      r = Math.max(11, Math.hypot(e[0] - x, e[1] - y));
+    if (x < -r || y < -r || x > o.W + r || y > o.H + r) return;
+    if (r < 26) return ring(o, x, y, r);
+    const Q = Array.from({ length: 28 }, (_, i) => {
+      const a = (i / 28) * Math.PI * 2,
+        k = R * (1 + wob(i, near[0]) * 0.1);
+      return o.at([near[0] + Math.cos(a) * k, near[1] + Math.sin(a) * k]);
+    });
+    path(o.c, Q, true);
+    o.c.fillStyle = `rgba(${PALE}, .26)`;
+    o.c.fill();
+    rule(o, Q, true, { wide: 1.6, dark: 0.9, pale: 0.6, dash: [9, 6] });
+    for (const s of [-0.34, 0.34]) {
+      const L = [
+        o.at([near[0] - R * 0.72, near[1] + R * s]),
+        o.at([near[0] + R * 0.72, near[1] + R * s * 0.8]),
+      ];
+      rule(o, L, false, { wide: 1.1, dark: 0.6, pale: 0.3, dash: [4, 4] });
+    }
+  },
+  // A word at each, in the clerk's hand, clear of one another, of the edge and of o.names, what the map has written
+  notes(o, L) {
+    const { c } = o,
+      put = (o.names ?? []).map(([, x, y, w, h]) => [x, y, x + w, y + h]);
+    c.save();
+    c.font = '19px "Aurore 1", "Belle Aurore", cursive';
+    c.textBaseline = 'alphabetic';
+    c.lineJoin = 'round';
+    c.setLineDash([]);
+    for (const { at, text } of L) {
+      const [x, y] = at;
+      if (x < 0 || y < 0 || x > o.W || y > o.H) continue;
+      const w = c.measureText(text).width;
+      let best = null;
+      for (const [dx, dy] of [
+        [20, -16],
+        [20, 26],
+        [-20 - w, -16],
+        [-20 - w, 26],
+        [20, -38],
+        [-20 - w, -38],
+        [20, 46],
+        [-20 - w, 46],
+      ]) {
+        const b = [x + dx - 4, y + dy - 17, x + dx + w + 4, y + dy + 6],
+          hit = put.filter(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]).length,
+          out = b[0] < 8 || b[2] > o.W - 8 || b[1] < 8 || b[3] > o.H - 100 ? 2 : 0;
+        if (!best || hit + out < best.cost) best = { cost: hit + out, b, dx, dy };
+      }
+      put.push(best.b);
+      const X = x + best.dx,
+        Y = y + best.dy;
+      c.strokeStyle = `rgba(${LEAD}, .7)`;
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(x + Math.sign(best.dx) * 9, y + Math.sign(best.dy) * 6);
+      c.lineTo(best.dx > 0 ? X - 3 : X + w + 3, Y - 5);
+      c.stroke();
+      c.strokeStyle = `rgba(${PALE}, .85)`;
+      c.lineWidth = 3.6;
+      c.strokeText(text, X, Y);
+      c.fillStyle = `rgba(${LEAD}, .96)`;
+      c.fillText(text, X, Y);
+    }
+    c.restore();
+  },
+};

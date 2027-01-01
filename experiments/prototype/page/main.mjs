@@ -427,10 +427,12 @@ function select(sel) {
   overDirty = true;
   paperwork(true);
 }
-let shown = '';
+let shown = '',
+  reading = false; // a paper of the cabinet lies open, and time stands still for it
 function paperwork(fresh) {
   const html = desk?.page() ?? (game.sel ? inspect(game.world, game.sel) : null),
-    lying = paper && (desk?.what === 'money' || desk?.what === 'games');
+    lying = paper && ['money', 'games', 'cabinet'].includes(desk?.what);
+  if (reading !== !!desk?.reading) pace.sheet((reading = !reading));
   side.classList.toggle('lying', !!html && !!lying);
   if (!html) {
     side.hidden = true;
@@ -458,7 +460,9 @@ function paperwork(fresh) {
   side.classList.remove('cards');
   side.innerHTML = `${lying ? '' : '<button class="x" data-do="shut" title="Close (Esc)" aria-label="Close">×</button>'}${html}`;
   side.hidden = false;
+  if (desk.what === 'cabinet') desk.cabinet.fit(side);
   if (lying) paper.dress(side, game.world);
+  if (desk.what === 'cabinet') desk.cabinet.dressed(side);
   if (!desk.page()) desk.extras(side, game.sel);
   side.scrollTop = top;
   if (had) side.querySelector(`[data-keep="${had}"]`)?.focus();
@@ -487,12 +491,16 @@ async function jump(o) {
                   : null;
   if (!sel) return;
   if (sel.road) return select(sel);
-  const p = polyOf(sel),
-    place = p?.place || o.place || (sel.firm && w.firms[sel.firm].place);
   select(sel);
+  await visit(sel);
+}
+// The camera alone. at: a spot in that place
+async function visit(sel, at) {
+  const p = polyOf(sel),
+    place = p?.place || sel.place || (sel.firm && game.world.firms[sel.firm].place);
   if (!place) return;
-  const [x, y] = p ? middle(p) : [];
-  await go(place, p ? { x, y, ppm: Math.max(4.4, cam.mode === '3d' ? cam.spot().ppm : 0) } : {});
+  const [x, y] = at || (p ? middle(p) : []);
+  await go(place, x != null ? { x, y, ppm: Math.max(at ? 2.6 : 4.4, cam.mode === '3d' ? cam.spot().ppm : 0) } : {});
 }
 
 // ---- The bar and the news ----
@@ -514,6 +522,7 @@ function bar() {
   const n = game.offers ? game.letters?.(w).length || 0 : 0;
   $('#letters').hidden = !n;
   $('#letters').textContent = n;
+  $('#tools [data-open=cabinet]').dataset.n = w.departments?.proposals.length ?? 0;
 }
 const pence = s => (/in the pound/.test(s) ? s.replace(/\b(\d+)p\b/g, (_, n) => shillings(n / 100)) : s);
 let allNews = false;
@@ -668,7 +677,7 @@ function drawOver() {
     s = polyOf(game.sel);
   if (h && h !== s) line(h.poly, 'rgba(251, 245, 228, .95)', 1.6);
   if (s) line(s.poly, '#fbf5e4', 3);
-  desk.draw({ c: octx, at, three, here, hover, hoverAt, W, H });
+  desk.draw({ c: octx, at, three, here, hover, hoverAt, W, H, names: three ? [] : map.boxes });
 }
 
 // ---- One frame ----
@@ -738,6 +747,10 @@ function frame(now) {
 const jumpTo = s => {
     const [k, id] = [s.slice(0, s.indexOf(':')), s.slice(s.indexOf(':') + 1)];
     if (k === 'letter') return desk.open('offers', id);
+    if (k === 'proposal' || k === 'dept') return desk.open('cabinet', id);
+    if (k === 'money') return desk.open('money');
+    if (k === 'site') return desk.goTo(id);
+    if (k === 'road') return desk.turnTo({ road: id });
     jump({ [k]: id });
   },
   follow = b => {
@@ -807,6 +820,7 @@ addEventListener('keydown', e => {
     KeyB: () => desk.open('build'),
     KeyG: () => desk.open('goods'),
     KeyO: () => desk.open('offers'),
+    KeyC: () => desk.open('cabinet'),
     KeyN: () => cam.north(),
     Home: () => go('marrable'),
   }[e.code];
@@ -832,6 +846,7 @@ const desk = (game.desk = new Desk({
   sheets: paper,
   select,
   jump,
+  visit,
   changed,
   adopt,
   notice,

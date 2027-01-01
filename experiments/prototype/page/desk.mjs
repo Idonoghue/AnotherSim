@@ -12,6 +12,8 @@ import { chart, key } from './inspect.mjs';
 import { amount, miles, tons } from './units.mjs';
 import { Proposals, seedFor } from './build/index.mjs';
 import { list, lies, tip, title, where } from './build/hand.mjs';
+import { Cabinet, line } from './cabinet/index.mjs';
+import * as intended from './cabinet/plans.mjs';
 const $ = s => document.querySelector(s),
   Cap = s => s[0].toUpperCase() + s.slice(1);
 const WHAT = {
@@ -60,7 +62,9 @@ export class Desk {
       saves: null,
       sure: null,
       plans: new Proposals(this),
+      changing: null,
     });
+    this.cabinet = new Cabinet(this);
   }
   get w() {
     return this.game.world;
@@ -112,12 +116,17 @@ export class Desk {
       return this.lit();
     }
     for (const k of ['goods', 'offers']) if (g[k]?.isOpen) g[k].close();
+    if (what === 'cabinet') {
+      if (this.what === what && arg === undefined) return this.sheet(null);
+      this.cabinet.open(arg);
+      return this.sheet(what);
+    }
     this.sheet(this.what === what ? null : what);
   }
   sheet(what) {
     if (what) this.select(null);
     this.what = what;
-    this.plot = this.near = this.q = null;
+    this.plot = this.near = this.q = this.changing = null;
     this.plans.clear();
     this.note = '';
     this.sure = null;
@@ -152,7 +161,7 @@ export class Desk {
       }
     }
     if (this.what) this.sheet(null);
-    this.q = null;
+    this.q = this.changing = null;
     this.lit();
     return was;
   }
@@ -174,7 +183,13 @@ export class Desk {
         ? this.money()
         : this.what === 'games'
           ? this.games()
-          : null;
+            : this.what === 'cabinet'
+              ? this.cabinet.page()
+              : null;
+  }
+  // A paper lies open that stops the clock, as a letter does: of the cabinet, or a proposal of its that we are changing
+  get reading() {
+    return this.what === 'cabinet' || !!(this.changing && this.q);
   }
 
   // ---- Putting a question ----
@@ -189,7 +204,7 @@ export class Desk {
     const q = this.q;
     if (!q) return '';
     const t = this.asked();
-    return `<div data-ask><h3>${esc(q.title)}</h3>${(q.fields || []).map(f => (this.sheets ? this.sheets.quantity({ ...f, id: `${q.act}.${f.key}`, v: q.args[f.key], attrs: `data-field="${f.key}" data-keep="${f.key}"`, out: `data-out="${f.key}"`, tag: 'output' }) : `<label class="slide"><span>${esc(f.label)}</span><output data-out="${f.key}">${esc(f.show(q.args[f.key]))}</output><input type="range" data-field="${f.key}" data-keep="${f.key}" min="${f.lo}" max="${f.hi}" step="${f.step}" value="${q.args[f.key]}"></label>`)).join('')}<div data-terms>${this.terms(t)}</div><div class="two"><button class="go" data-press="no">${q.no || 'Cancel'}</button><button class="go first" data-press="yes" ${t.ok ? '' : 'disabled'}>${esc(this.price(t))}</button></div></div>`;
+    return `<div data-ask><h3>${esc(q.title)}</h3>${(q.fields || []).map(f => (this.sheets ? this.sheets.quantity({ ...f, id: `${q.act}.${f.key}`, v: q.args[f.key], attrs: `data-field="${f.key}" data-keep="${f.key}"`, out: `data-out="${f.key}"`, tag: 'output' }) : `<label class="slide"><span>${esc(f.label)}</span><output data-out="${f.key}">${esc(f.show(q.args[f.key]))}</output><input type="range" data-field="${f.key}" data-keep="${f.key}" min="${f.lo}" max="${f.hi}" step="${f.step}" value="${q.args[f.key]}"></label>`)).join('')}<div data-terms>${this.terms(t)}</div><div class="two"><button class="go" data-press="no">${q.no || 'Cancel'}</button><button class="go first" data-press="yes" ${t.ok ? '' : 'disabled'}>${esc(this.price(t))}</button></div>${line(this, q.act)}</div>`;
   }
   // The question's quote. Streets are drawn first, elsewhere, and priced when the drawing comes
   asked() {
@@ -297,9 +312,11 @@ export class Desk {
     return this.plans.tip(id);
   }
   jobTip(h) {
-    return tip(this.w, h);
+    const i = intended.at(this.w, h);
+    return tip(this.w, h) || (i ? `Intended: ${i.name.replace(/\?$/, '')}. ${i.why ?? ''}` : '');
   }
   draw(o) {
+    intended.draw(o, this.w);
     this.plans.draw(o);
   }
   click(h, px, py) {
@@ -455,12 +472,13 @@ export class Desk {
       ];
     let o = `<h2>Build</h2><div class="tabs">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${this.tab === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
     if (this.q) return o + this.form();
-    if (this.tab === 'hand') return o + list(w);
+    if (this.tab === 'hand') return o + list(w) + line(this, ['putFirst', 'stopWork', 'goOn']);
     if (this.tab === 'streets')
       return (
         o +
         `<p>${here || this.game.cam.ppm > 0.3 ? 'Point at a street or open ground.' : 'Go to a place first.'}</p>` +
-        (this.note ? `<p class="bad">${esc(this.note)}</p>` : '')
+        (this.note ? `<p class="bad">${esc(this.note)}</p>` : '') +
+        line(this, 'layOut')
       );
     if (this.tab === 'roads')
       return (
@@ -470,7 +488,8 @@ export class Desk {
             const site = w.econ.sites.find(s => s.road === r.id);
             return `<button class="pick" data-road="${r.id}" ${site || r.mode === 'metalled' || r.mode === 'rail' ? 'disabled' : ''}><span>${site ? 'Under way' : ROAD[r.mode] || r.mode}</span>${esc(w.places[r.a].name)} to ${esc(w.places[r.b].name)}<small>${miles(r.km)}, ${tons(w.econ.links?.[r.id]?.tonnes || 0)} last month</small></button>`;
           })
-          .join('')
+          .join('') +
+        line(this, 'road')
       );
     const model = this.model(),
       L = model ? this.plots(here) : [];
@@ -487,7 +506,8 @@ export class Desk {
             const r = sim.recipe(this.w, k);
             return `<button class="pick ${this.way === k ? 'on' : ''}" data-way="${esc(k)}"><span>${count(r.usual, 'hand')}</span>${esc(sim.lies(k) ? goodName(k) + ' pit' : Cap(k))}<small>${esc(goodName(r.out))}${Object.keys(r.use).length ? ' from ' + esc(Object.keys(r.use).map(low).join(', ')) : ''}</small></button>`;
           })
-          .join('')
+          .join('') +
+        line(this, 'build')
       );
     }
     return (
@@ -498,7 +518,8 @@ export class Desk {
           k =>
             `<button class="pick ${this.kit === k ? 'on' : ''}" data-kit="${k}"><span>about ${pounds(sim.houseCost(w, place, k))}</span>${kitName(k)}<small>${WHAT[k] || ''}</small></button>`,
         )
-        .join('')
+        .join('') +
+      line(this, 'build')
     );
   }
 
@@ -734,6 +755,7 @@ export class Desk {
       ['Pause', 'Space'],
       ['Play, faster', '1, 2'],
       ['Build, goods, letters', 'B, G, O'],
+      ['Cabinet', 'C'],
       ['Close', 'Esc'],
     ]
       .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)
@@ -788,6 +810,7 @@ export class Desk {
         this.stir();
         this.paperwork(true);
       };
+    if (d.cab) return this.cabinet.press(b);
     if (d.tab) {
       this.tab = d.tab;
       this.kit = this.way = null;
@@ -918,20 +941,25 @@ export class Desk {
       },
     })[d.press]?.();
   }
-  // To where a job lies. A road lies between two places, so it is the map that shows it
+  // To a thing, with its sheet open. A road lies between two places, so it is the map that shows it
+  turnTo(sel) {
+    this.select(sel);
+    sel.road ? this.along(sel.road) : this.visit(sel);
+  }
+  // To where a job lies.
   goTo(id) {
+    const s = this.w.econ.sites.find(s => s.id === id),
+      at = s && lies(this.w, s);
+    if (at) this.turnTo(at);
+  }
+  along(road) {
     const { game, w } = this,
-      s = w.econ.sites.find(s => s.id === id),
-      at = s && lies(w, s);
-    if (!at) return;
-    if (!at.road) return this.jump(at);
-    const P = w.roads[at.road].pts,
+      P = w.roads[road].pts,
       X = P.map(p => p[0]),
       Y = P.map(p => p[1]),
       [W, H] = game.cam.size(),
       span = L => Math.max(...L) - Math.min(...L),
       mid = L => (Math.max(...L) + Math.min(...L)) / 2;
-    this.select(at);
     game.cam.hooks.leave(
       mid(X),
       mid(Y),

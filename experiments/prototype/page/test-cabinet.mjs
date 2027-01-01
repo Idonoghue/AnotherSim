@@ -1,0 +1,241 @@
+// The departments on the page: the cabinet sheet, one department, a proposal signed, changed and refused, a project with
+// an objection, the line on every sheet of who looks after it, the day book, and the pencil on the map. By mouse and by
+// keyboard. What the departments propose here is made up (cabinet/trial.mjs).
+//   node tools/test.mjs cabinet
+//   PICTURES=1 node page/test-cabinet.mjs [w h dpr] [look]      look: pictures of every sheet and nothing else
+import { alone } from '../tools/test/kit.mjs';
+const mine = process.argv[1] === import.meta.filename ? process.argv.slice(2) : [],
+  [w = 1280, h = 720, dpr = 1] = mine.filter(a => /^\d/.test(a)).map(Number),
+  look = mine.includes('look');
+
+export const test = {
+  page: 'at=holm',
+  flat: true,
+  w,
+  h,
+  dpr,
+  async run(t) {
+    const { d, ok, calm } = t,
+      shot = n => d.shot(`cabinet-${n}-${w}`),
+      mid = q =>
+        d.run(q => {
+          const e = [...document.querySelectorAll(q)].find(e => e.getClientRects().length);
+          if (!e) return null;
+          const b = e.getBoundingClientRect();
+          return [b.x + b.width / 2, b.y + b.height / 2];
+        }, q),
+      press = async q => {
+        const p = await mid(q);
+        if (!p) throw Error('nothing to press: ' + q);
+        await d.click(...p);
+        await calm();
+      },
+      open = async at => {
+        await d.run(at => {
+          if (game.desk.what === 'cabinet') game.desk.close();
+          game.desk.open('cabinet', at);
+        }, at);
+        await calm();
+      },
+      D = f => d.run(`(${f})(game.world.departments)`),
+      text = q => d.run(q => document.querySelector(q)?.textContent.replace(/\s+/g, ' ').trim() ?? '', q);
+    // A year and a half in which each of them does something by itself, and then four papers at once
+    await d.run(async () => {
+      const T = await import('./cabinet/trial.mjs'),
+        sim = await import('../sim/index.mjs'),
+        { act } = await import('../core/door.mjs'),
+        w = game.world;
+      T.trial(w);
+      for (const dept of ['staff', 'finance', 'works', 'planning']) act(w, 'leaveTo', { dept, set: 'run' });
+      for (let i = 0; i < 19; i++) sim.month(w, { due: game.due });
+      for (const dept of ['staff', 'finance', 'works', 'planning']) act(w, 'leaveTo', { dept, set: 'ask' });
+      w.departments.of.works.staff = 7;
+      w.departments.of.finance.staff = 9;
+      window.laid = T.lay(w);
+      T.intend(w);
+      const l = w.trade.letters.find(l => l.to === 'pallister');
+      Object.assign(l, { state: 'open', t: w.t - 1, until: w.t + 3, desk: undefined });
+      game.part = 0.4;
+      game.desk.changed(true);
+    });
+    await calm();
+    const P = await D(D => D.proposals.map(p => [p.id, p.act])),
+      id = act => P.find(p => p[1] === act)?.[0];
+    ok('four proposals wait', P.length === 4, JSON.stringify(await d.run(() => window.laid)));
+    if (look) {
+      const all = {
+        map: () => d.run(() => game.desk.close()),
+        all: () => open(''),
+        one: () => open('finance'),
+        plan: () => open('planning'),
+        road: () => open(id('road')),
+        loan: () => open(id('borrow')),
+        project: () => open(id('project')),
+        done: () => open('done'),
+        sheet: () => d.run(() => (game.desk.open('money'), game.desk.borrow('outside'))),
+        build: () => d.run(() => (game.desk.close(), game.desk.open('build'))),
+        letter: () => d.run(() => (game.desk.close(), game.desk.open('offers', game.letters(game.world)[0]?.id))),
+        post: () => d.run(() => (game.desk.close(), game.desk.open('offers'))),
+      };
+      for (const [n, f] of Object.entries(all)) {
+        if (mine.some(a => a in all) && !mine.includes(n)) continue;
+        await f();
+        await calm();
+        console.log(await t.photo(`cabinet-${n}-${w}`));
+      }
+      console.log(JSON.stringify(await t.problems()), d.log.slice(-6).join('\n'));
+      return;
+    }
+
+    // ---- The pile, and the clock
+    ok('one asks for attention, and the rest lie under it', /3 more/.test(await text('#news .minuted')), await text('#news .minuted'));
+    await d.run(() => document.querySelector('#clock [data-speed="1"]').click());
+    await press('#news .minuted button');
+    ok('opened from the pile, time stands still', await d.run(() => !!document.querySelector('#side .minute') && game.speed === 0));
+    await shot('proposal');
+    await d.key('Escape');
+    await calm();
+    ok('put away, it goes on', await d.run(() => document.querySelector('#side').hidden && game.speed === 1));
+    await d.run(() => document.querySelector('#clock [data-speed="0"]').click());
+
+    // ---- The cabinet, and a department
+    await d.key('c');
+    await calm();
+    ok('C opens the cabinet, a row for each', (await d.run(() => document.querySelectorAll('.dept[data-dept]').length)) === 4);
+    ok(
+      'and nothing stands outside the window',
+      await d.run(() =>
+        [...document.querySelectorAll('#side [data-paper]')].every(e => {
+          const b = e.getBoundingClientRect(),
+            foot = document.querySelector('#rail').getBoundingClientRect().top + 40;
+          return b.left >= 0 && b.right <= innerWidth && b.bottom <= foot;
+        }),
+      ),
+    );
+    await shot('all');
+    await press('.dept[data-dept=works] .box[data-set=run]');
+    ok('a tick leaves Works to itself', (await D(D => D.of.works.set)) === 'run');
+    await press('.dept[data-dept=works] .box[data-set=ask]');
+    await press('.aim [data-aim=debt]');
+    ok('one line says what they aim at', (await D(D => D.brief?.aim)) === 'debt');
+    await press('.aim [data-aim=keep]');
+    await press('.aim.towns [data-place=gant]');
+    ok('or which town they keep alive', (await D(D => D.brief?.place)) === 'gant' && /Keep Gant/.test(await text('.aim')));
+    await press('.aim [data-aim=""]');
+    ok('or nothing', (await D(D => D.brief)) == null);
+    await press('.dept[data-dept=planning] .into');
+    ok('a row opens into its department', /Economic Planning/.test(await text('.sheet h2')));
+    await shot('planning');
+    await press('.left.group [data-group=Works]');
+    await press('.left.sub .box[data-acts=lend][data-set=run]');
+    ok('one act by itself', (await D(D => D.of.planning.sets.lend)) === 'run' && (await D(D => D.of.planning.sets.give)) == null);
+    await press('.left.sub .upto[data-act=lend]');
+    await d.run(() => {
+      const r = document.querySelector('[data-limit=lend]');
+      r.value = 800;
+      for (const k of ['input', 'change']) r.dispatchEvent(new Event(k, { bubbles: true }));
+    });
+    await calm();
+    ok('with a limit', (await D(D => D.of.planning.sets.lend))?.upTo === 800, JSON.stringify(await D(D => D.of.planning.sets)));
+    await press('.left.sub .rubout[data-acts=lend]');
+    ok('rubbed out, it goes by the rule again', (await D(D => D.of.planning.sets.lend)) == null);
+    await press('.staffing [data-cab=size][data-want]:not([data-want=""])');
+    ok('how many clerks can be fixed', await D(D => D.of.planning.fixed === true));
+    await press('.staffing [data-cab=size][data-want=""]');
+    ok('and left to the Chief of Staff', !(await D(D => D.of.planning.fixed)));
+    // By keyboard: into the boxes, along them, and press
+    await d.run(() => document.querySelector('.left.rule .box[aria-checked=true]').focus());
+    await d.key('ArrowRight');
+    await d.key('Enter');
+    await calm();
+    ok('by the arrows and Enter as well', (await D(D => D.of.planning.set)) === 'run');
+    ok('and the keyboard stays where it was', (await d.run(() => document.activeElement?.dataset.set)) === 'run');
+    await d.run(async () => {
+      const { act } = await import('../core/door.mjs');
+      act(game.world, 'leaveTo', { dept: 'planning', set: 'ask' });
+    });
+
+    // ---- A proposal
+    await open(id('project'));
+    ok(
+      'a project has its steps, its loan first, and the objection',
+      (await d.run(() => document.querySelectorAll('.steps li').length)) === 3 &&
+        /Borrow £6,000/.test(await text('.steps li')) &&
+        /Finance/.test(await text('.objection')),
+    );
+    await shot('project');
+    await open(id('borrow'));
+    await press('[data-cab=never]');
+    ok('not to be asked again, with a limit', (await d.run(() => !!document.querySelector('.never input[data-upto]'))) === true);
+    await shot('never');
+    const loans = () => d.run(() => game.world.econ.loans.filter(l => l.to === 'administration').length),
+      had = await loans();
+    await press('.minute .signline');
+    await d.until(() => document.querySelector('#side').hidden, 8000);
+    await calm();
+    ok('signed, it is done', (await loans()) === had + 1 && (await D(D => D.done.at(-1).signed)) === true);
+    ok('and left to Finance from now on, up to a sum', (await D(D => D.of.finance.sets.borrow))?.upTo >= 2000, JSON.stringify(await D(D => D.of.finance.sets.borrow)));
+    await open(id('build'));
+    await press('[data-cab=change]');
+    ok(
+      'changed: the ordinary sheet, filled in, and time still stands',
+      await d.run(() => game.desk.what === 'build' && game.desk.q?.act === 'build' && game.desk.q.args.kit === 'cottage' && game.desk.reading),
+    );
+    await d.run(() => game.desk.close());
+    await open(id('road'));
+    await press('[data-cab=refuse]');
+    await d.until(() => document.querySelector('#side').hidden, 8000);
+    ok('refused, it is gone', !(await D(D => D.proposals.some(p => p.act === 'road'))) && (await D(D => 'road:marrable-gant' in D.ours)));
+
+    // ---- Who looks after this, on the sheets there are
+    await d.run(() => {
+      game.desk.open('money');
+      game.desk.press({ dataset: { press: 'rates' } });
+    });
+    await calm();
+    ok('the rates say whose they are', /Finance/.test(await text('#side .who')));
+    await shot('sheet');
+    await press('#side .who [data-set=hand]');
+    ok('and it is changed there', (await D(D => D.of.finance.sets.rates)) === 'hand' && (await d.run(() => game.desk.q?.act)) === 'rates');
+    for (const [tab, act] of [
+      ['homes', 'build'],
+      ['streets', 'layOut'],
+      ['roads', 'road'],
+    ]) {
+      await d.run(tab => {
+        if (game.desk.what !== 'build') game.desk.open('build');
+        game.desk.press({ dataset: { tab } });
+      }, tab);
+      ok(`building has the line, ${tab}`, (await d.run(() => document.querySelector('#side .who')?.dataset.who)) === act);
+    }
+    await d.run(() => (game.desk.close(), game.desk.open('offers', game.letters(game.world)[0].id)));
+    await calm();
+    ok('and a letter', (await d.run(() => !!document.querySelector('#offers .whoslip .who'))) === true);
+    await press('#offers .whoslip [data-set=run]');
+    ok('where it can be changed too', (await D(D => D.of.planning.sets.send)) === 'run');
+    await d.run(async () => {
+      const { act } = await import('../core/door.mjs');
+      for (const a of ['send', 'decline', 'leave']) act(game.world, 'leaveTo', { dept: 'planning', act: a, set: null });
+      game.desk.close();
+    });
+
+    // ---- The day book
+    await open('done');
+    const E = await d.run(() => [...document.querySelectorAll('.entry')].map(e => [e.querySelector('time').textContent, e.dataset.go, e.textContent]));
+    ok('the newest stands first, each with its reason', E.length === (await D(D => D.done.length)) && E.every(e => e[2].length > 40), JSON.stringify(E[0]));
+    await shot('done');
+    const go = E.find(e => /^road:/.test(e[1]))?.[1];
+    await press(`.entry[data-go="${go}"]`);
+    ok('a line leads to its place', (await d.run(() => game.sel?.road)) === go?.slice(5), go);
+    await d.run(() => game.desk.select(null));
+
+    // ---- In pencil
+    await d.run(() => game.cam.toMap(5500, 4100, game.cam.fit()));
+    await calm();
+    const I = await d.run(async () => (await import('./cabinet/plans.mjs')).intends(game.world).map(i => i.name));
+    ok('what is intended is on the map', I.length >= 5, I.join(', '));
+    await shot('map');
+    await t.noProblems();
+  },
+};
+await alone(import.meta, test);
