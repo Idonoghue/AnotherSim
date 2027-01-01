@@ -366,7 +366,7 @@ export default {
     ['kept', 'Done, and when they said'],
   ],
   'road-done.bank': [
-    'Carts over it at last',
+    'Dry wheels at last',
     ['hard', 'Stone from end to end'],
     ['kept', 'Finished in good time'],
     ['lateby', '{lateby} months behind, but done'],

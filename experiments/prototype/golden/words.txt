@@ -4945,8 +4945,8 @@ WORK | May be had at Lowmere. Bring your own dinner. Apply at any of the works
 == in the newspaper | 83e6dc33745f | as before
 == in the newspaper | 5dd978fe3421
 The old year and the new | If 1907 were to be judged like a shopkeeper, by what is in the till, here is the till. People: 4,500, or 379 more. New houses: four. We have known worse years, and worse Administrations. May we be able to write the same when this one is out.
-== in the newspaper | 00092d29b80c
-Carts on the new road | Carts over it at last | The carter’s horse approves | You can now go from Marrable to Gant's End and keep your hat on. The new road is 2¾ miles of sound work. An old carter who was asked what he thought got down, stamped on it, and got up again. It was promised for January, and there it lies. We have waited years to be able to print such a sentence. Credit where it is due: the Administration said that it would make a road, and it has made one. Now for the next.
+== in the newspaper | bfb4b2155244
+Carts on the new road | Dry wheels at last | The carter’s horse approves | You can now go from Marrable to Gant's End and keep your hat on. The new road is 2¾ miles of sound work. An old carter who was asked what he thought got down, stamped on it, and got up again. It was promised for January, and there it lies. We have waited years to be able to print such a sentence. Credit where it is due: the Administration said that it would make a road, and it has made one. Now for the next.
 == told by the bargains | da39a3ee5e6b | as before
 == work in hand | aeb604d7d0f8
 51 builders in the region: 22 on our work, 29 on others’, 0 free.
