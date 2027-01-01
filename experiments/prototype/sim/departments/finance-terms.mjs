@@ -13,8 +13,10 @@ import { departments, handed, usual } from './index.mjs';
 
 const US = 'administration';
 const HEAD = 2, // the best head there is has it 1 per cent a year cheaper than a middling one, the worst 1 dearer
-  SHARE = 0.4, // of our income may go on loans
+  SHARE = 0.5, // of our income may go on loans. Enough to build a mill with, and enough to be ruined by it
   SHORT = 0.85; // one or two clerks short of the usual are made up for by the others
+// Savers look at the whole of what we owe besides, since with bonds all of it falls due one day: so many years' income
+export const YEARS = 8;
 const full = s => (s < 1 ? Math.min(1, s / SHORT) : s),
   reach = s => clamp(Math.sqrt(full(s)), 0.5, 1.75);
 

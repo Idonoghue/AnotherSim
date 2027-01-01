@@ -15,7 +15,7 @@ import { can } from '../../core/door.mjs';
 import { date } from '../../core/time.mjs';
 import { making, repair } from '../acts.mjs';
 import { allot, OVER } from '../builders.mjs';
-import { costOf, FREIGHT, rough } from '../index.mjs';
+import { costOf, FREIGHT, ROAD, rough } from '../index.mjs';
 import { clamp, sum } from '../money.mjs';
 import { foresee, jobOf, usually, wears } from '../renewal.mjs';
 import { wouldRaise } from './finance.mjs';
@@ -29,6 +29,7 @@ const US = 'administration',
   // what a bad road costs besides the carting that is paid for: horses, carts, and everybody else who uses it
   HARM = 1.5,
   WALK = 0.012, // pounds a month to each who lives at the smaller end, between mud and a sound road
+  TOWN = 0.018, // and what a hard road is worth to each of them against gravel: custom, neighbours, and works that come
   MONTHS = [
     ...['January', 'February', 'March', 'April', 'May', 'June', 'July'],
     ...['August', 'September', 'October', 'November', 'December'],
@@ -94,7 +95,11 @@ const waits = (w, me, act) => me.setting(act) === 'ask' && w.departments.proposa
 const harm = (r, mode, wear) => {
   const [hand, far] = FREIGHT[mode] ?? FREIGHT.road,
     wet = mode === 'marsh' || mode === 'track' ? 1.15 : 1; // four bad months in twelve
-  return HARM * r.tonnes * (hand + far * r.l.km) * rough({ mode, wear }) * wet + WALK * r.folk * wear;
+  return (
+    HARM * r.tonnes * (hand + far * r.l.km) * rough({ mode, wear }) * wet +
+    WALK * r.folk * wear +
+    TOWN * r.folk * (1 - (ROAD[mode] ?? 0))
+  );
 };
 // Where its wear settles if so much is spent on it from now on
 const YEAR = (5 * 1.6 + 7 * 0.6) / 12 / 1.6; // an average month, as a part of one in winter
@@ -371,6 +376,9 @@ function better(w, me, V) {
     return;
   }
   const bold = me.leans.daring > 0.4;
+  // Economic Planning has a works on its drawing board. Somebody able hears of that, and waits to see what it leaves
+  if (me.able >= 0.4 && w.departments.of.planning?.notes.plans?.some(p => p.state === 'drawing' && p.what === 'works'))
+    return;
   if (V.short || digging(V) >= (bold ? 2 : 1) || waits(w, me, 'road')) return;
   // They look about them first, and then there is some time between one road and the next
   if (w.t < 4 || w.t - (me.notes.made ?? -99) < 9 || me.brief?.aim === 'debt') return;

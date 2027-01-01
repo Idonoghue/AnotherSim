@@ -70,7 +70,10 @@ department('planning', {
     carryOn(w);
     come(w);
     const x = look(w, me);
-    x.saving = me.notes.plans?.some(p => p.state === 'saving');
+    // Money that is meant for something large isn't spent on a cottage now and a cottage then
+    x.saving = me.notes.plans?.some(
+      p => p.state === 'saving' || (p.state === 'drawing' && p.what === 'works' && me.leans.daring > 0.35),
+    );
     callers(x);
     think(x);
     answers(x);

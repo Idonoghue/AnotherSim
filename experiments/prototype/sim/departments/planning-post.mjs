@@ -23,7 +23,7 @@ const worth = (w, to, side, p) => sum(picks(w, to, side, p).map(q => plotPrice(w
 function worthToUs(x, f) {
   const { cash, income, outgo, service } = x.B;
   if (cash < 1.2 * x.month && income < outgo + service) return 0.7 * worksWorth(f);
-  const y = feel(x, 'firm:' + f.id, pays(x, f.way, f.place, f.size, f.work), 0.13);
+  const y = feel(x, 'firm:' + f.id, pays(x, f.way, f.place, f.size, f.work, 0), 0.13);
   return Math.max(worksWorth(f), f.open ? 0.3 * f.plant + 7 * y * f.plant + f.cash : 0);
 }
 export function gain(x, o) {

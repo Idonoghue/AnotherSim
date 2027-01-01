@@ -39,7 +39,9 @@ export const departments = () => {
   return Object.fromEntries(Object.entries(ALL).sort(([a], [b]) => at(a) - at(b) || (a < b ? -1 : 1)));
 };
 
-const people = w => sum(Object.values(w.buildings).map(b => (b.gone == null ? b.people : 0)));
+// As many as there were last month. It is asked dozens of times a month, and there are a thousand houses
+const people = w =>
+  w.econ?.history?.at(-1)?.people ?? sum(Object.values(w.buildings).map(b => (b.gone == null ? b.people : 0)));
 export const usual = (w, id, all = people(w)) => Math.max(1, Math.round((ALL[id].clerks * all) / 1000));
 
 export function office(w) {
