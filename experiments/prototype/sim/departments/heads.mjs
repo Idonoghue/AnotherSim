@@ -245,7 +245,7 @@ export function live(w) {
     if (d.head && d.head.born == null) d.head = { ...plain(w, id), ...d.head };
     const c = N.clerks?.[id];
     // The clerk who has been there longest doesn't wait for ever either
-    if (age(w, clerk(w, id)) > 64) (N.clerks ??= {})[id] = { k: (c?.k ?? 0) + 1, t: w.t };
+    if (date(w).month === 0 && age(w, clerk(w, id)) > 64) (N.clerks ??= {})[id] = { k: (c?.k ?? 0) + 1, t: w.t };
     const h = d.head;
     if (!h) continue;
     const old = age(w, h),

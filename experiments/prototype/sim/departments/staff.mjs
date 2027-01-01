@@ -140,22 +140,23 @@ acts({
 // ---- Chairs
 // Whoever is near sixty won't be there for long
 const old = (w, p) => 0.015 * Math.max(0, age(w, p) - 52);
-function choose(w, me, dept, L) {
+export function choose(w, me, dept, L) {
   const kin = me.head?.kin ?? 0,
     thrift = Math.max(0, -me.leans.daring),
     able = p => me.guess('person:' + p.id, p.able[dept] ?? 0.3, { spread: 0.9 }),
     likes = p => (me.head ? regard(w, me.head, p) : 0),
     by = f => L.reduce((a, p) => (f(p) > f(a) ? p : a)),
     best = by(p => able(p) + (0.12 + 0.7 * kin) * likes(p) - 0.4 * thrift * (p.pay / 1.6 - 1) - old(w, p)),
-    first = by(p => able(p) - old(w, p));
+    first = by(p => able(p) - old(w, p)),
+    who = `${best.name}, aged ${age(w, best)}. ${best.life[0]}`;
   const why =
     best === first
-      ? `${cap(best.life[0])} ${L.length > 1 ? `Of the ${few(L.length)} who were thought of, the best for the work.` : 'Nobody else was to be had.'}`
+      ? `${who} ${L.length > 1 ? `Of the ${few(L.length)} who were thought of, the best for the work.` : 'Nobody else was to be had.'}`
       : kin > 0.3 && likes(best) > 0
-        ? `${cap(best.life[0])} Known to this office for a long time, and can be relied upon.`
+        ? `${who} Known to this office for a long time, and can be relied upon.`
         : best.pay < first.pay && thrift > 0.3
-          ? `${cap(best.life[0])} Asks ${pounds(yearly(w, first) - yearly(w, best))} a year less than ${first.name}, and will do.`
-          : `${cap(best.life[0])} Will get on with the rest of us.`;
+          ? `${who} Asks ${pounds(yearly(w, first) - yearly(w, best))} a year less than ${first.name}, and will do.`
+          : `${who} Will get on with the rest of us.`;
   return { p: best, why };
 }
 // The heads of the others choose the Chief of Staff, each by their own lights: whom they think able, whom they get on
@@ -180,7 +181,7 @@ function elect(w, L) {
     why: [
       were.length
         ? `${names(were)} ${were.length > 1 ? 'were' : 'was'} for ${best.name}`
-        : `Nobody's first choice, and nobody had much against it`,
+        : `${best.name} was nobody's first choice, and nobody had much against it`,
       ...others.map(
         ([v, p]) => `${v.name} ${p.id === v.id ? 'would have taken it' : `would sooner have had ${p.name}`}`,
       ),
@@ -301,8 +302,10 @@ function sizes(w, me) {
       ),
     ),
     month = Math.max(1, B.outgo + B.service + gone),
-    // It is running out, and anybody can see it. A bold one sees it later
-    pinched = B.cash < month * (3 - 1.5 * bold) && B.income < month && w.t - (N.cut ?? -99) > 2,
+    // It is running out, and anybody can see that there is a year left. A bold one waits for some months more. What we
+    // pay is the middle of half a year, so the last cut has to show in it before there is another
+    loses = month - B.income,
+    pinched = loses > 0 && B.cash < month + loses * (12 - 4 * bold) && w.t - (N.cut ?? -99) > 5,
     usually = date(w).month === 2 || (me.head && w.t - me.head.since === 3) || let_go;
   N.held = Object.keys(D.of).filter(id => D.of[id].fixed);
   if (!free.length || !(usually || pinched)) return;
@@ -322,15 +325,17 @@ function sizes(w, me) {
         view = (N.view.work[id] = (N.view.work[id] ?? looks) + 0.3 * (looks - (N.view.work[id] ?? looks))),
         n = base[id] * view * taste * own * (1 + kin * (friend(id) || id === 'staff' ? 0.9 : 0.2));
       want[id] = Math.round(clamp(n, Math.max(1, 0.4 * base[id]), 2.5 * base[id]));
-      // Nobody is given notice for the sake of one in seven
-      if (Math.abs(want[id] - now[id]) < Math.max(1, 0.15 * now[id])) want[id] = now[id];
+      // One more or less is not worth a paper, nor is one in seven
+      if (Math.abs(want[id] - now[id]) < Math.max(2, 0.15 * now[id])) want[id] = now[id];
+      // Who has had to give people notice takes on nobody for two years after
+      if (w.t - (N.cut ?? -99) < 24) want[id] = Math.min(want[id], now[id]);
     }
   }
   // For how long could it be paid, with something left in hand at the end? By the figures as they see them
   const keep = clamp(3 - 2.5 * bold, 0.5, 5.5) * month,
     months = clamp(24 - 14 * bold, 8, 40),
     spare = me.guess('comes in', B.income, { spread: 0.15, rosy: 1 }) - month - B.left / months,
-    most = spare + (B.cash - keep) / months,
+    most = pinched ? -loses : spare + (B.cash - keep) / months,
     more = costs(w, want) - costs(w, now);
   let saving = false;
   if (more > most && more > 0) {
@@ -338,26 +343,37 @@ function sizes(w, me) {
     for (const id of free) if (want[id] > now[id]) want[id] = now[id] + Math.floor(k * (want[id] - now[id]));
   }
   if (most < 0) {
-    // Somebody has to go. Whoever knows the work spares the collectors, who bring in more than they are paid
+    // Somebody has to go. Whoever knows the work spares the collectors there is work for, since they bring in more than
+    // they are paid. Nobody is so poor at it that the rates are left lying: with fewer than this, every month there
+    // would be less to pay with
     saving = true;
-    const spared = id => id === 'finance' && me.able > 0.4,
-      from = free.filter(id => !spared(id)),
-      part = clamp(-most / Math.max(1, costs(w, now) - costs(w, Object.fromEntries(from.map(id => [id, 0])))), 0, 0.5);
+    const least = id => Math.max(1, Math.round((id === 'finance' ? 0.8 : 0.4) * base[id])),
+      spared = id => id === 'finance' && me.able > 0.4,
+      from = free.filter(id => !spared(id));
+    for (const id of free) want[id] = Math.min(want[id], now[id]);
+    if (free.some(spared))
+      want.finance = clamp(now.finance, least('finance'), Math.max(least('finance'), base.finance));
+    const still = -most - (costs(w, now) - costs(w, { ...now, finance: want.finance })),
+      part = clamp(still / Math.max(1, costs(w, now) - costs(w, Object.fromEntries(from.map(id => [id, 0])))), 0, 0.5);
     for (const id of from)
-      want[id] = Math.min(want[id], Math.max(1, Math.round(0.4 * base[id]), Math.round(now[id] * (1 - part))), now[id]);
-    // And nobody is so poor at it that the rates are left lying: fewer than this, and every month there is less to pay
-    // with
-    if (free.includes('finance'))
-      want.finance = Math.max(want.finance, Math.round(0.8 * base.finance), spared('finance') ? now.finance : 0);
+      want[id] =
+        id === 'finance' || now[id] > least(id)
+          ? Math.max(least(id), Math.min(want[id], Math.round(now[id] * (1 - part))))
+          : now[id];
   }
   const changed = free.filter(id => want[id] !== now[id]);
   if (!changed.length) return;
+  // What was laid before the player and not signed isn't brought every year
+  const asks = me.setting('posts', 1) === 'ask';
+  if (asks && !saving && !let_go && w.t - (N.laid ?? -99) < 36) return;
   const by = id => want[id] - now[id],
     top = changed.reduce((a, id) => (Math.abs(by(id)) > Math.abs(by(a)) ? id : a)),
     up = by(top) > 0,
     all = costs(w, want) - costs(w, now),
     why = saving
-      ? 'What comes in will not pay everybody through the year.'
+      ? up
+        ? 'The rates are not got in, for want of collectors.'
+        : 'What comes in will not pay everybody through the year.'
       : up && kin > 0.3 && (friend(top) || top === 'staff')
         ? 'There are steady people known to this office who are in want of a place.'
         : up && taste > 1.15
@@ -379,6 +395,7 @@ function sizes(w, me) {
       },
     );
   if (r.ok && saving) N.cut = w.t;
+  if (r.asked) N.laid = w.t;
 }
 
 function busyWith(w) {

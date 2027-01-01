@@ -9,9 +9,8 @@
 // A clerk gets less than a hand at the mill, for half of them are boys and young women, and a head gets twice as much
 // as a clerk. Together that is what the bill came to before there were departments: 142 pounds for 4,300 people.
 // NOBODY WHO ISN'T PAID STAYS FOR LONG: half of them are gone the next month, as with teachers and road men. If there
-// is
-// not enough for all, the collectors are paid first, and while there is little in hand nobody else is taken on. Each of
-// them brings in several times what they cost, and so an Administration without a penny can get up again. When
+// is not enough for all, the collectors are paid first, and while there is little in hand nobody else is taken on. Each
+// of them brings in several times what they cost, and so an Administration without a penny can get up again. When
 // everybody got the same part of what there was, all of them went, and it never did.
 // New ones come as they can be found: quickly where people are out of work, slowly where everybody has a place, and
 // slower to somebody known not to pay. A large office of the Chief of Staff finds them sooner.
@@ -44,9 +43,8 @@ export function manned(w, { got, all }) {
     idle = E.at[E.main].idle + 0.25 * sum(Object.keys(E.at).map(p => (p === E.main ? 0 : E.at[p].idle))),
     found = idle > 2 ? 1 : 0.4,
     sooner = D.of.staff && known.staff ? clamp(D.of.staff.staff / usual(w, 'staff', all), 0.5, 1.6) : 1,
-    // A tenth of all that are usual here in a month, as it was before. It gets about who isn't paid, and the
-    // collectors,
-    // who are paid first, hear less of it
+    // A tenth of all that are usual here in a month, as it was before. Word gets about that we don't pay, and the
+    // collectors, who are paid first, hear less of it
     come = (0.1 * sum(Object.keys(D.of).map(id => known[id]?.clerks ?? 1)) * all * found * sooner) / 1000,
     trust = id => 1 / (1 + (id === 'finance' ? 0.03 : 0.12) * E.marks.length),
     taken = id => id === 'finance' || !little,
