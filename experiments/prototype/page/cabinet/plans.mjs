@@ -9,7 +9,7 @@
 //   at(w, h)          what is intended for the plot, field or road under the hand, if anything
 import { middle } from '../words.mjs';
 import { pencilled } from '../build/pencil.mjs';
-import { office } from '../../sim/departments/index.mjs';
+import { office } from './read.mjs';
 import { told } from './words.mjs';
 
 const MOST = 12; // more than that is no plan to be read

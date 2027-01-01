@@ -4,8 +4,7 @@
 import { dice, pen } from '../paper/stock.mjs';
 import { cut } from '../paper/print.mjs';
 import { lines, wash, INK, BLUE, RED } from '../paper/playfair.mjs';
-import { office } from '../../sim/departments/index.mjs';
-import { owed } from '../../sim/money.mjs';
+import { books, office } from './read.mjs';
 import { dateAt, num, pounds, US } from '../words.mjs';
 import { state } from '../figures/read.mjs';
 import { bars, quoted } from './proposal.mjs';
@@ -33,10 +32,13 @@ const head = (x, k) => {
   x.beginPath();
   x.ellipse(6 * k, 4.6 * k, 2.9 * k, 3.5 * k, 0, 0, 7);
 };
-// At work in ink, wanted in outline, and in red whoever is to go. In fives, so that they can be counted
+// At work in ink, wanted in outline, and in red whoever is to go. In fives, so that they can be counted; of a large
+// office each figure stands for five
 export function clerks(c, at, want, dpr) {
   const [x, w, h] = ready(c, dpr),
-    n = Math.max(at, want, 1),
+    five = Math.max(at, want) > 20;
+  if (five) [at, want] = [at, want].map(v => Math.round(v / 5));
+  const n = Math.max(at, want, 1),
     k = Math.min(h / 19, 1.5),
     gap = 5 * k,
     fives = Math.floor((n - 1) / 5),
@@ -60,6 +62,10 @@ export function clerks(c, at, want, dpr) {
     }
     x.restore();
   }
+  if (!five) return;
+  x.fillStyle = INK;
+  x.font = 'italic 13px "Old Standard"';
+  x.fillText('five each', Math.min(w - 50, (n - 1) * step + Math.floor((n - 1) / 5) * gap + 17 * k), h - 3);
 }
 
 // What is in hand, as long as the sheet is wide; out of its right end comes what this would take, then what is promised
@@ -122,7 +128,7 @@ const mean = (L, v, by) =>
 const COURSE = {
   finance: {
     of: h => [h.cash, h.debt],
-    now: w => [w.parties[US].cash, owed(w, US)],
+    now: w => [w.parties[US].cash, books(w).owed],
     lines: ['In hand', 'Owed'],
     says: pounds,
     least: 1000,

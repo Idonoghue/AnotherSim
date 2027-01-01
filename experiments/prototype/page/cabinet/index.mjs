@@ -10,7 +10,7 @@
 // It reads the world and changes it only through the door: sign, refuse, leaveTo, brief, size. What a sheet looks like
 // is in cabinet.css, its paper in stocks.mjs, its words in words.mjs.
 import { act as through } from '../../core/door.mjs';
-import { office } from '../../sim/departments/index.mjs';
+import { office } from './read.mjs';
 import { when } from '../words.mjs';
 import { cabinet, file } from './sheet.mjs';
 import { asks, change, handed, minute, quoted, slip as slipOf } from './proposal.mjs';

@@ -1,7 +1,7 @@
 // The departments on the page: the cabinet sheet, one department, a proposal signed, changed and refused, a project
 // with
 // an objection, the line on every sheet of who looks after it, the day book, and the pencil on the map. By mouse and by
-// keyboard. What the departments propose here is made up (cabinet/trial.mjs).
+// keyboard. What the departments propose here is made up (cabinet/test-trial.mjs).
 //   node tools/test.mjs cabinet
 //   PICTURES=1 node page/test-cabinet.mjs [w h dpr] [look]      look: pictures of every sheet and nothing else
 import { alone } from '../tools/test/kit.mjs';
@@ -43,7 +43,7 @@ export const test = {
       text = q => d.run(q => document.querySelector(q)?.textContent.replace(/\s+/g, ' ').trim() ?? '', q);
     // A year and a half in which each of them does something by itself, and then four papers at once
     await d.run(async () => {
-      const T = await import('./cabinet/trial.mjs'),
+      const T = await import('./cabinet/test-trial.mjs'),
         sim = await import('../sim/index.mjs'),
         { act } = await import('../core/door.mjs'),
         w = game.world;

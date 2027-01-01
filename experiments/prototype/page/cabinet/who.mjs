@@ -6,7 +6,7 @@
 //   limit(w, act, o)        how much without asking: the figure, and the printed scale to move it on
 //   leave(w, acts, set)     through the door
 import { act as through } from '../../core/door.mjs';
-import { departments, keyOf, office, settingOf } from '../../sim/departments/index.mjs';
+import { departments, keyOf, office, settingOf } from './read.mjs';
 import { esc, pounds, when } from '../words.mjs';
 import { mark, sums } from './words.mjs';
 

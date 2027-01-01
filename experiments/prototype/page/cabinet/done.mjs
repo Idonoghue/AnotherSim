@@ -1,6 +1,6 @@
 // The day book: everything that was done in our name, the newest first, each with its reason, and each line leads to
 // the place it is about. The same book as the cash book, ruled for the purpose.
-import { departments, office } from '../../sim/departments/index.mjs';
+import { departments, office } from './read.mjs';
 import { dateAt, esc, MONTHS, pounds, told as oldMoney } from '../words.mjs';
 import { goes, mark, short, told } from './words.mjs';
 

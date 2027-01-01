@@ -10,8 +10,7 @@
 // An act nobody has told us about, from a mod or a new one of a department's, goes by its own name: say(act, entry)
 // gives it better words.
 import { can } from '../../core/door.mjs';
-import { departments } from '../../sim/departments/index.mjs';
-import { nameOf } from '../../trade/books.mjs';
+import { departments, nameOf } from './read.mjs';
 import { num, pounds, count, kitName, firmName, buildingName, shillings, sterling, US } from '../words.mjs';
 import { title } from '../build/hand.mjs';
 
@@ -138,8 +137,11 @@ export function told(w, act, args = {}) {
 }
 export function groups(id) {
   const G = new Map();
-  for (const { name, dept } of can())
-    if (dept === id) {
+  const all = can(),
+    // `size` is our own word about the clerks; the Chief of Staff has an act of their own for it, once there is one
+    posts = all.some(a => a.name === 'posts');
+  for (const { name, dept } of all)
+    if (dept === id && !(name === 'size' && posts)) {
       const g = SAY[name]?.[0] ?? plain(name);
       (G.get(g) ?? G.set(g, []).get(g)).push(name);
     }

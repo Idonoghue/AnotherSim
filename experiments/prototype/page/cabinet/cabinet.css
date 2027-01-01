@@ -79,7 +79,7 @@ svg:is(#none, .crest) {
   gap: 0 9px;
   white-space: nowrap;
 }
-.choice {
+:is(.trio, .aim, .sift) .choice {
   position: relative;
   padding: 0 4px;
   border: 0;
@@ -97,7 +97,7 @@ svg:is(#none, .crest) {
   padding: 0;
   border-bottom: 1px solid #5d4d33;
 }
-.choice:hover {
+:is(.trio, .aim, .sift) .choice:hover {
   background: rgba(150, 110, 50, 0.16);
 }
 body:not(.paper) .choice.on {
@@ -137,7 +137,7 @@ body:not(.paper) .choice.on {
   border: 0;
   font: italic 1.06em/1.3 var(--type);
 }
-.aim {
+.cab .aim {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -146,18 +146,18 @@ body:not(.paper) .choice.on {
   font-size: 1.1em;
   line-height: 1.5;
 }
-.aim b {
+.cab .aim b {
   margin-right: 2px;
   font-size: 0.95em;
 }
-.aim.towns {
+.cab .aim.towns {
   margin-top: 0;
   font-size: 1em;
 }
-.depts {
+.cab .depts {
   margin: 11px 0 0;
 }
-.dept {
+.cab .dept {
   position: relative;
   display: grid;
   grid-template-columns: 2.4em 11em 13em 1fr 4.3em 13.5em;
@@ -165,42 +165,42 @@ body:not(.paper) .choice.on {
   height: 4.15em;
   border-top: 1px solid #6a5a3e;
 }
-.dept.top {
+.cab .dept.top {
   height: 1.75em;
   border: 0;
 }
-.dept.top i {
+.cab .dept.top i {
   font: italic 0.95em/1.2 var(--type);
   --dye: faint;
 }
-.dept:last-child {
+.cab .dept:last-child {
   border-bottom: 1px solid #6a5a3e;
 }
-.dept .into {
+.cab .dept .into {
   position: absolute;
   inset: 0 13.5em 0 -8px;
   border: 0;
   background: none;
   cursor: pointer;
 }
-.dept .into:hover {
+.cab .dept .into:hover {
   background: rgba(150, 110, 50, 0.13);
 }
-.dept > :not(.into) {
+.cab .dept > :not(.into) {
   position: relative;
 }
-.dept > :is(.crest, .name, .clerks) {
+.cab .dept > :is(.crest, .name, .clerks) {
   pointer-events: none;
 }
-.dept svg:is(#none, .crest) {
+.cab .dept svg:is(#none, .crest) {
   width: 1.7em;
   height: 1.7em;
 }
-.dept .name b {
+.cab .dept .name b {
   display: block;
   font: 700 1.16em/1.25 var(--type);
 }
-.dept .name small {
+.cab .dept .name small {
   display: block;
   font:
     1.02em/1.15 'Petit Formal',
@@ -208,25 +208,25 @@ body:not(.paper) .choice.on {
   --how: pen;
   --dye: blueblack;
 }
-.dept .name em {
+.cab .dept .name em {
   font: italic 1em var(--type);
   --how: print;
   --dye: red;
 }
-.dept .clerks {
+.cab .dept .clerks {
   display: flex;
   align-items: flex-end;
   gap: 8px;
 }
-.dept .clerks canvas {
+.cab .dept .clerks canvas {
   width: 9.2em;
   height: 1.7em;
 }
-.dept .clerks small {
+.cab .dept .clerks small {
   font-size: 0.94em;
   line-height: 1.1;
 }
-.dept .doing {
+.cab .dept .doing {
   padding-right: 14px;
   pointer-events: none;
   font:
@@ -247,7 +247,7 @@ body:not(.paper) .choice.on {
   text-decoration: none;
   --rule-dye: soot;
 }
-.dept .tosign button {
+.cab .dept .tosign button {
   display: flex;
   padding: 7px 5px;
   margin-left: -5px;
@@ -255,15 +255,15 @@ body:not(.paper) .choice.on {
   background: none;
   cursor: pointer;
 }
-.dept .tosign button:hover {
+.cab .dept .tosign button:hover {
   background: rgba(150, 110, 50, 0.2);
 }
-.dept .tosign svg:is(#none, .crest) {
+.cab .dept .tosign svg:is(#none, .crest) {
   width: 1.55em;
   height: 1.55em;
   --dye: red;
 }
-.dept .tosign svg:is(#none, .crest) + .crest {
+.cab .dept .tosign svg:is(#none, .crest) + .crest {
   margin-left: -0.55em;
 }
 .paper #side .sheet .waits {
@@ -273,7 +273,7 @@ body:not(.paper) .choice.on {
   --dye: red;
   --rule-dye: red;
 }
-.sheet .waits svg:is(#none, .crest) {
+.cab .sheet .waits svg:is(#none, .crest) {
   margin-right: 5px;
   --dye: red;
 }
@@ -281,19 +281,19 @@ body:not(.paper) .choice.on {
   background: rgba(150, 110, 50, 0.16);
 }
 /* Three boxes of a printed form */
-.boxes {
+.cab .boxes {
   display: grid;
   grid-template-columns: repeat(3, 4.5em);
   height: 100%;
 }
-.boxes.heads {
+.cab .boxes.heads {
   align-items: end;
 }
-.boxes.heads i {
+.cab .boxes.heads i {
   text-align: center;
   white-space: nowrap;
 }
-.box {
+.cab .box {
   height: 100%;
   padding: 0;
   border: 0;
@@ -301,7 +301,7 @@ body:not(.paper) .choice.on {
   background: none;
   cursor: pointer;
 }
-.box:hover {
+.cab .box:hover {
   background: rgba(150, 110, 50, 0.17);
 }
 :is(#none, .box) svg {
@@ -310,54 +310,54 @@ body:not(.paper) .choice.on {
   height: 1.55em;
   margin: 0 auto;
 }
-.left :is(#none, .box) svg {
+.leaves .left :is(#none, .box) svg {
   width: 1.32em;
   height: 1.2em;
 }
 :is(#none, .box) svg path {
   stroke-width: 2.3;
 }
-.box .own {
+.cab .box .own {
   --how: pen;
   --dye: blueblack;
 }
-.box .rule {
+.cab .box .rule {
   --how: pencil;
   --dye: lead;
 }
 :is(#none, .box) svg.rule path {
   stroke-width: 1.5;
 }
-.lately {
+.cab .lately {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: start;
   gap: 0 26px;
   margin: 12px 0 0;
 }
-.lately ul {
+.cab .lately ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.lately li {
+.cab .lately li {
   display: flex;
   align-items: center;
   gap: 8px;
   line-height: 1.5;
 }
-.lately small {
+.cab .lately small {
   font: italic 0.94em/1.3 var(--type);
   --dye: faint;
 }
-.lately li svg:is(#none, .crest) {
+.cab .lately li svg:is(#none, .crest) {
   width: 1.1em;
   height: 1.1em;
 }
 .paper #side .cab p {
   margin: 0;
 }
-.deed {
+.cab .deed {
   flex: none;
   padding: 0 3px;
   border: 0;
@@ -367,10 +367,10 @@ body:not(.paper) .choice.on {
   text-align: left;
   cursor: pointer;
 }
-.deed:hover {
+.cab .deed:hover {
   background: rgba(150, 110, 50, 0.16);
 }
-.deed time {
+.cab .deed time {
   display: inline-block;
   width: 2.5em;
   font-style: italic;
@@ -433,11 +433,11 @@ body:not(.paper) .choice.on {
   --dye: soot;
   font: 15px/20px var(--type);
 }
-.sheet.office {
+.cab .sheet.office {
   font-size: 1em;
   padding-bottom: 24px;
 }
-.sheet .tabs {
+.cab .sheet .tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 0 18px;
@@ -456,64 +456,64 @@ body:not(.paper) .choice.on {
 .paper #side .sheet .tabs .on {
   font-weight: 700;
 }
-.sheet h2 svg:is(#none, .crest) {
+.cab .sheet h2 svg:is(#none, .crest) {
   width: 1.1em;
   height: 1.1em;
   margin-right: 8px;
 }
-.sheet .course {
+.cab .sheet .course {
   position: relative;
   height: 8.6em;
   margin: 6px 0 2px -6px;
 }
-.sheet .course canvas {
+.cab .sheet .course canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.leaves {
+.cab .leaves {
   margin: 4px 0 0;
 }
-.left {
+.leaves .left {
   display: grid;
   grid-template-columns: 1fr 13.5em 10.5em;
   align-items: center;
   height: 1.72em;
   border-top: 1px dotted #8d7d5f;
 }
-.left.top {
+.leaves .left.top {
   border: 0;
   height: 1.5em;
   font-size: 1em;
 }
-.left.top i {
+.leaves .left.top i {
   font: italic 0.95em/1.3 var(--type);
   --dye: faint;
 }
-.left.rule {
+.leaves .left.rule {
   border-top: 1px solid #6a5a3e;
   border-bottom: 1px solid #6a5a3e;
   font-weight: 700;
 }
-.left .what {
+.leaves .left .what {
   justify-self: start;
 }
-.left.group .what {
+.leaves .left.group .what {
   border-bottom-style: dotted !important;
 }
-.left.one .what {
+.leaves .left.one .what {
   padding-left: 1.5em;
   --dye: faint;
 }
-.left .end {
+.leaves .left .end {
   display: flex;
   justify-content: space-between;
   gap: 10px;
   padding-left: 12px;
   font-size: 0.95em;
 }
-.left .rubout {
+.leaves .left .rubout {
   margin-left: auto;
   --how: pencil;
   --dye: office;
@@ -523,12 +523,12 @@ body:not(.paper) .choice.on {
     Dawning,
     cursive !important;
 }
-.left.scale {
+.leaves .left.scale {
   display: block;
   height: auto;
   padding: 2px 30px 6px 8em;
 }
-.recent {
+.cab .recent {
   position: relative;
   margin: 0 0 0 4px;
   padding: 18px 16px 16px 18px;
@@ -539,12 +539,12 @@ body:not(.paper) .choice.on {
 .paper #side .recent h3 {
   font: italic 16px/19px var(--type);
 }
-.recent .deed {
+.cab .recent .deed {
   display: grid;
   grid-template-columns: 2.7em 1fr;
   padding: 0;
 }
-.recent small {
+.cab .recent small {
   display: block;
   margin: 0 0 3px 2.9em;
   font: italic 14px/17px var(--type);
@@ -580,19 +580,19 @@ body:not(.paper) .choice.on {
   margin: 13px 0 0;
   font: 700 1.72em/1.16 var(--type);
 }
-.minute h2 span {
+.cab .minute h2 span {
   font-weight: 400;
 }
 .paper #side .minute .terms {
   margin-top: 5px;
 }
-.steps {
+.cab .steps {
   margin: 8px 0 0;
   padding: 0;
   list-style: none;
   counter-reset: step;
 }
-.steps li {
+.cab .steps li {
   display: flex;
   align-items: baseline;
   gap: 10px;
@@ -600,7 +600,7 @@ body:not(.paper) .choice.on {
   border-bottom: 1px dotted #8d7d5f;
   counter-increment: step;
 }
-.steps li b {
+.cab .steps li b {
   margin-left: auto;
 }
 .paper #side .minute .says {
@@ -620,7 +620,7 @@ body:not(.paper) .choice.on {
 .paper #side .minute .says p + p {
   margin-top: 2px;
 }
-.minute .says i {
+.cab .minute .says i {
   margin-right: 5px;
   font: italic 16px/1 var(--type);
   font-size: calc(16px * var(--k));
@@ -633,25 +633,25 @@ body:not(.paper) .choice.on {
   font-size: 1.12em;
   line-height: 1.2;
 }
-.purse {
+.cab .purse {
   margin: 9px 0 0;
 }
-.purse p {
+.cab .purse p {
   display: flex;
   align-items: baseline;
   gap: 0 18px;
   font-size: 0.96em;
 }
-.purse p > b {
+.cab .purse p > b {
   margin-right: auto;
 }
-.purse canvas {
+.cab .purse canvas {
   display: block;
   width: 100%;
   height: 1.25em;
   margin: 2px 0 0;
 }
-.purse :is(.this, .bad) {
+.cab .purse :is(.this, .bad) {
   --dye: red;
 }
 .paper #side .minute .foot {
@@ -661,7 +661,7 @@ body:not(.paper) .choice.on {
   gap: 0 34px;
   margin: 8px 0 0;
 }
-.minute .dos {
+.cab .minute .dos {
   display: flex;
   gap: 0 30px;
   margin-bottom: 19px;
@@ -672,12 +672,12 @@ body:not(.paper) .choice.on {
 .paper .minute .foot .signline {
   height: 52px;
 }
-.never {
+.cab .never {
   margin: 9px 0 0;
   padding: 7px 0 0;
   border-top: 1px dotted #8d7d5f;
 }
-.tickline {
+.cab .tickline {
   display: flex;
   align-items: center;
   gap: 15px;
@@ -688,7 +688,7 @@ body:not(.paper) .choice.on {
   font: inherit;
   cursor: pointer;
 }
-.tickline:hover {
+.cab .tickline:hover {
   background: rgba(150, 110, 50, 0.16);
 }
 .cab .tickbox {
@@ -714,14 +714,14 @@ body:not(.paper) .choice.on {
 .cab :is(#none, .tickbox) svg path {
   stroke-width: 2.4;
 }
-.never .qty {
+.cab .never .qty {
   margin-top: 6px;
 }
-.never p {
+.cab .never p {
   --dye: faint;
   font-size: 0.97em;
 }
-.beside {
+.cab .beside {
   display: grid;
   align-content: start;
   gap: 20px;
@@ -734,11 +734,11 @@ body:not(.paper) .choice.on {
   --how: print;
   --dye: soot;
 }
-.objection .from {
+.cab .objection .from {
   padding-right: 0;
   border-bottom-width: 1px;
 }
-.objection .from span {
+.cab .objection .from span {
   --dye: red;
   font-weight: 700;
   font-style: normal;
@@ -765,7 +765,7 @@ body:not(.paper) .choice.on {
 .proposal:not(.opposed) .tray {
   margin-top: 64px;
 }
-.tray .do {
+.cab .tray .do {
   margin-top: 6px !important;
 }
 .cab .imprint {
@@ -907,7 +907,7 @@ body:not(.paper) :is(.cab, .daybook) .corner {
 .paper #side .daybook h3 {
   margin-left: 2px;
 }
-.entry {
+.daybook .entry {
   position: relative;
   display: grid;
   grid-template-columns: 42px 24px 1fr 84px;
@@ -921,25 +921,25 @@ body:not(.paper) :is(.cab, .daybook) .corner {
   text-align: left;
   cursor: pointer;
 }
-.entry:disabled {
+.daybook .entry:disabled {
   cursor: default;
 }
-.entry:hover:not(:disabled) {
+.daybook .entry:hover:not(:disabled) {
   background: rgba(150, 110, 50, 0.13);
 }
 .daybook .page.r .entry {
   grid-template-columns: 46px 24px 1fr 84px;
 }
-.entry svg:is(#none, .crest) {
+.daybook .entry svg:is(#none, .crest) {
   width: 17px;
   height: 17px;
   align-self: center;
 }
-.entry time {
+.daybook .entry time {
   font-style: italic;
   --dye: faint;
 }
-.entry b {
+.daybook .entry b {
   padding-left: 12px;
   font:
     17px/24px 'Petit Formal',
@@ -950,11 +950,11 @@ body:not(.paper) :is(.cab, .daybook) .corner {
   --how: pen;
   --dye: blueblack;
 }
-.entry .sum {
+.daybook .entry .sum {
   text-align: right;
   padding-right: 8px;
 }
-.entry small {
+.daybook .entry small {
   grid-column: 3;
   padding-left: 12px;
   display: -webkit-box;
@@ -964,6 +964,6 @@ body:not(.paper) :is(.cab, .daybook) .corner {
   font: 15px/24px var(--type);
   --dye: faint;
 }
-.entry small em {
+.daybook .entry small em {
   white-space: nowrap;
 }

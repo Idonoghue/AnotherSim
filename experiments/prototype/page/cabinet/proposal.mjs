@@ -9,8 +9,7 @@
 // their words: against: { dept, why } or a list of them, in the quote or among the arguments of the act. A quote with a
 // life in it is about somebody (appoint), whose card lies beside the sheet.
 import { quote as ask } from '../../core/door.mjs';
-import { books } from '../../sim/departments/judge.mjs';
-import { departments, office } from '../../sim/departments/index.mjs';
+import { books, departments, office } from './read.mjs';
 import { dateAt, esc, MONTHS, pounds, told as oldMoney, when } from '../words.mjs';
 import { mark, sums, told, goes } from './words.mjs';
 import { limit } from './who.mjs';

@@ -32,6 +32,9 @@ export const EXCEPTIONS = [
     of: [
       'page/build/hand.mjs > sim/builders.mjs',
       'page/build/hand.mjs > sim/money.mjs',
+      'page/cabinet/read.mjs > sim/departments/index.mjs',
+      'page/cabinet/read.mjs > sim/departments/judge.mjs',
+      'page/cabinet/read.mjs > trade/books.mjs',
       'page/figures/read.mjs > sim/index.mjs',
       'page/figures/read.mjs > trade/goods.mjs',
       'page/inspect.mjs > sim/money.mjs',
