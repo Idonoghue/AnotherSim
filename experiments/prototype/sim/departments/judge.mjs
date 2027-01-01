@@ -1,0 +1,74 @@
+// How a head sees a figure, and whether they think a thing is sound. Nobody has a share of the money to spend: each
+// judges
+// for themselves (docs/design/36-departments.md, "What they aim at").
+//   books(w)                          how we stand: true figures, and no opinion. { cash, income, outgo, service, left
+//   }
+//   guess(w, me, what, truth, o)      what the head takes a true figure for. The same head gives the same answer to the
+//                                     same question for a year. rosy: 1 for what it brings, -1 for what it costs
+//   sound(w, me, project)             would this head do it? contracts/departments.d.ts, Project and Verdict
+// Ability is how near a guess comes to the truth, and whether what has been promised already is remembered. Daring is
+// how
+// little they want to have left at the worst moment, how well they think of their own plans, and how long they wait for
+// their money. Neither stops anybody from staking nearly everything: a loan that pays for itself is no risk to a bold
+// head, and a region that is never in danger is a dull one.
+import { exp } from '../../core/sums.mjs';
+import { bell, clamp, sum } from '../money.mjs';
+
+const US = 'administration';
+
+// Pounds a month for income, outgo (everybody and everything we pay, without loans) and service (loans). left: what the
+// work that is under way for us will still cost
+export function books(w) {
+  const E = w.econ,
+    H = E.history.slice(-6),
+    mine = E.loans.filter(l => l.to === US);
+  return {
+    cash: w.parties[US].cash,
+    income: E.income,
+    outgo: H.length ? sum(H.map(h => h.gave)) / H.length : 0,
+    service: sum(mine.map(l => l.each + (l.left * l.rate) / 1200)),
+    owed: sum(mine.map(l => l.left)),
+    left: sum(
+      E.sites
+        .filter(s => s.payer === US)
+        .map(s => s.work * E.wage * 1.05 + (s.other || 0) + (s.brick || 0) * (E.prices[s.place]?.brick ?? 0)),
+    ),
+  };
+}
+
+export function guess(w, me, what, truth, { spread = 0.6, rosy } = {}) {
+  const who = me.head?.id ?? 'clerk',
+    off = (1 - me.able) * spread * clamp(bell(w, 'guess', me.id, who, what, Math.floor(w.t / 12)), -2, 2),
+    hope = rosy ? rosy * me.leans.daring * (1 - me.able) * spread * 0.7 : 0;
+  return truth * exp(off + hope);
+}
+
+// Plays the next years through in a few steps, with the figures as the head sees them
+export function sound(w, me, { key, cost, brings = 0, after = 6, worth = 0, loan }) {
+  const B = books(w),
+    bold = me.leans.daring,
+    c = guess(w, me, key + ':cost', cost, { rosy: -1 }),
+    b = guess(w, me, key + ':brings', brings, { rosy: 1 }),
+    // A poor head forgets part of what is promised already
+    left = B.left * (me.able >= 0.6 ? 1 : 0.4 + me.able),
+    spare = B.income - B.outgo - B.service,
+    pays = loan ? loan.amount / loan.months + (loan.amount * loan.rate) / 1200 : 0,
+    // Everything we pay in a month. What is in hand is counted in these
+    month = Math.max(1, B.outgo + B.service + pays);
+  let cash = B.cash + (loan?.amount ?? 0),
+    low = Infinity;
+  for (let t = 1; t <= 48; t++) {
+    cash += spare - pays + (t > after ? b : 0) - (t <= 12 ? left / 12 : 0) - (t <= after ? c / Math.max(1, after) : 0);
+    low = Math.min(low, cash);
+  }
+  const want = clamp(3 - 2.5 * bold, 0.5, 5.5), // months in hand, at the worst
+    years = clamp(14 + 8 * bold, 6, 22), // to have the money back
+    value = b * 12 * years + worth * (1 + 0.6 * me.leans.care),
+    say = (ok, why) => ({ ok, why, cost: c, brings: b, left: low / month });
+  if (low < 0) return say(false, 'dear');
+  if (low < want * month) return say(false, 'bare');
+  if (value < c) return say(false, 'poor');
+  // How much of what comes in may go on loans. Whether anybody would lend it is for the lenders to say
+  if (loan && B.service + pays > (0.35 + 0.2 * bold) * (B.income + b)) return say(false, 'pinched');
+  return say(true, 'sound');
+}

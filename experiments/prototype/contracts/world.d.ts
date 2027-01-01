@@ -43,6 +43,8 @@ export interface World {
   time?: import('./time').Time;
   /** The Administration's own things and habits, each with the day it was made: the paper, the clerk's hand, a form. */
   office?: Table<import('./time').Made>;
+  /** Who does what in our name: departments.d.ts. */
+  departments?: import('./departments').Departments;
   /** Letters and bargains: see play.d.ts. */
   trade?: import('./play').Post;
   /** Since when something has been so, and whether it has been told: the game's own notes about events. */

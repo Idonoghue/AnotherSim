@@ -12,6 +12,7 @@ export * from './sheets';
 export * from './game';
 export * from './acts';
 export * from './month';
+export * as Departments from './departments';
 export * from './save';
 export * from './picture';
 export * from './world';

@@ -1,0 +1,41 @@
+# Building the departments, five at once
+
+For the agents who build them. Read first: [36 Departments](../../../docs/design/36-departments.md), `contracts/departments.d.ts`, `sim/departments/index.mjs` and `judge.mjs`, and the head of `core/door.mjs`. They are short. Then the files of your own part.
+
+## Who has what
+
+| Part | Its own files | May change besides |
+|---|---|---|
+| **finance** | `sim/departments/finance*.mjs`, `sim/money.mjs` | In `sim/acts.mjs`: borrow, repay, rates, dues. In `sim/index.mjs`: `paidUp`, `collect`, `court` |
+| **planning** | `sim/departments/planning*.mjs`, `trade/offers.mjs`, `trade/garside.mjs` | In `sim/acts.mjs`: build, layOut, buyLand, offerLand, lend, give, buyWorks, reopen, closeWorks, relief |
+| **works** | `sim/departments/works*.mjs`, `sim/builders.mjs`, `sim/renewal.mjs` | In `sim/acts.mjs`: spend, road, mend, demolish, stopWork, goOn, putFirst |
+| **staff** | `sim/departments/staff*.mjs`, `heads.mjs` | In `sim/index.mjs`: the clerks (`staff` in the hiring, `bills`, `crewed`) |
+| **page** | `page/cabinet/`, and what it needs in `page/` | Nothing in `sim/`, `trade/` or `core/` |
+
+New acts go into files of your own part, entered with `acts()` and with their `dept`. The frame (`index.mjs`, `judge.mjs`, `all.mjs`, `tools/unattended.mjs`, the contract) belongs to the coordinator. If you need something of it, make the change small, in a commit of its own, and name it in your report. Don't build a way round it.
+
+Somebody else is working in the same minutes on the core (freezing, timelines, cutting off trade), in `core/time.mjs`, `core/save.mjs` and `sim/older.mjs`. Leave those.
+
+## What holds for all
+
+- **The user's rules**, and nobody softens them: the head decides how well, staff only how much or how fast. Nobody gets a share of the money: each head judges for themselves. Every action can be left to its department. There is no limit on plans. Nothing waits for the player when all is on *run*.
+- **No middling road.** Different heads have to leave plainly different regions. A bold one borrows and builds something large, and may fail at it. A careful one does little and sleeps well. Don't smooth that away. A fault is only what no head of sense would do, such as a payment missed that anybody could see coming.
+- **Able .5, as many clerks as usual, no leanings: the terms of today.** So a game in which everything is left at *by hand* comes out as it did before.
+- **A department decides from the world and its seed** (`unit`, `bell` in `sim/money.mjs`) and through `me.put`. A figure that it guesses goes through `me.guess`, so that an able head is nearer the truth. Whether a thing is worth it: `me.sound`, or your own judgement if that doesn't fit, by the same rules.
+- **Look at a handful of possibilities a month.** A quote for each plot is too much. All departments together may cost 2 ms a month on a quiet Mac.
+- **Every deed has a reason that the player can read**, in the department's words: what it is for, what it is hoped will come of it. Plain and short. Period people, and no jokes. `.claude/skills/period-letters` has the tone. No numbers of ability or leaning are ever shown.
+- **Old saves open**, and a game played again comes out the same.
+
+## How to work
+
+- Work in your own checkout and branch. Commit as you go, push your branch at each state that works. Commit messages end with `Co-Authored-By: Claude Code <noreply@anthropic.com>`.
+- The Mac is loaded, and several of you work at once. **Run what your own change can break and no more:** your own check (`sim/departments/<part>-check.mjs`, or a page test), `sim/departments/check.mjs`, and `tools/unattended.mjs` with one or two seeds. `tools/test.mjs changed` once before you hand over. Never `all`: the coordinator runs that when the parts are together.
+- `tools/golden.mjs check economy` shows whether a game without departments is still the same. Don't record a new one.
+- Times measured now are worth little. Count work instead: how many quotes a month.
+- Whatever draws on the graphics card goes through `gpu.mjs`, as `tools/test.mjs` does by itself.
+- Nothing goes near `saves/` or port 1904. They are the user's. Don't touch processes of other projects.
+- No subagents.
+
+## The report
+
+Under 50 lines: what it does now, what `unattended` shows for different heads (the table), what you changed outside your own files, what you left out, and what you would look at first if it turned out not to be fun.
