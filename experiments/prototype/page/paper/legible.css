@@ -24,9 +24,6 @@
   .paper #side .card th {
     font-size: 15px;
   }
-  .paper #news time {
-    font-size: 13.5px;
-  }
   .paper :is(.corner, .turnback) {
     font-size: 13.5px;
   }

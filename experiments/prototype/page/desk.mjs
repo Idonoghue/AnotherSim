@@ -619,24 +619,12 @@ export class Desk {
         } else {
           add('Reopen', { act: 'reopen', args: { firm: f.id }, title: `Reopen ${firmName(f)}`, go: 'Reopen' });
           if (ours)
-            add('Pull down', {
-              act: 'demolish',
-              args: { building: b.id },
-              title: 'Pull down',
-              go: 'Pull down',
-              then: r => r.plot && this.select({ plot: r.plot }),
-            });
+            add('Pull down', { act: 'demolish', args: { building: b.id }, title: 'Pull down', go: 'Pull down' });
         }
       } else if (ours) {
         if (b.state.ruin > 0 || b.state.vac)
           add('Mend', { act: 'mend', args: { building: b.id }, title: 'Mend', go: 'Mend' });
-        add('Pull down', {
-          act: 'demolish',
-          args: { building: b.id },
-          title: 'Pull down',
-          go: 'Pull down',
-          then: r => r.plot && this.select({ plot: r.plot }),
-        });
+        add('Pull down', { act: 'demolish', args: { building: b.id }, title: 'Pull down', go: 'Pull down' });
       } else if (!f)
         add('Buy', { act: 'buyLand', args: { plot: b.plot }, title: 'Buy the building and plot', go: 'Buy' });
       return o;

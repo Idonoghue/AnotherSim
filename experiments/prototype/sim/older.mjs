@@ -9,6 +9,7 @@
 import { FORMAT } from '../core/save.mjs';
 import { begun, remember } from '../core/looks.mjs';
 import { muster } from './builders.mjs';
+import { muster as muster_ } from './gangs.mjs';
 import { nameOf } from './money.mjs';
 
 const sites = w => w.econ.sites.filter(s => s.kind === 'building' && !s.made);
@@ -60,6 +61,25 @@ export const STEPS = [
     lacks: w => Object.values(w.roads).some(l => l.mended == null),
     up(w) {
       for (const l of Object.values(w.roads)) l.mended ??= 0;
+    },
+  },
+  {
+    to: 8, // 80066d7, 1 January 2027
+    what: 'Works is made of gangs, and the money for the roads is how many there are',
+    lacks: w => !w.econ.gangs,
+    up(w) {
+      const d = w.departments?.of.works;
+      if (d) {
+        // Its clerks are overhead from now on, and the gangs are the men its road money has paid all along
+        d.office ??= Math.max(1, d.staff);
+        delete d.fixed;
+        delete d.sets.spend;
+        if (d.set !== 'hand') d.sets.station ??= 'run';
+        w.departments.proposals = w.departments.proposals.filter(p => p.act !== 'spend');
+      }
+      if (!w.econ.gangs) muster_(w);
+      // What was dug by builders waits for a gang now, and has one next month
+      for (const s of w.econ.sites) delete s.from;
     },
   },
 ];

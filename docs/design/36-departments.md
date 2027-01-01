@@ -19,7 +19,7 @@ The user's direction, 1 January 2027: **whatever the player can do, a department
 | **Chief of Staff** | None | Hiring, pay, the size of each department, choosing heads | Better candidates, and sizes that fit the work | Posts are filled sooner |
 | **Finance** | Borrow, repay, rates, market dues | Renegotiating, bonds, forecasts | Cheaper interest, truer forecasts | A higher ceiling for loans, more of the rates collected |
 | **Economic Planning** | Homes, land, plots, loans and gifts to works, buying, reopening and closing works, relief, answers to owners | State-run works by its own proposal, incentives to attract a firm | Knows what would pay here, who is bluffing, and the least an owner would take | Each matter takes less time |
-| **Works** | Roads, mending, pulling down, the order of building | Renewal planned ahead | Truer costs and dates, sounder work | More gangs looked after, less delay |
+| **Works** | Roads, mending, pulling down, the order of building, where each gang goes | Renewal planned ahead | Truer costs and dates, sounder work, gangs where they are needed | It has gangs and no clerks (user): better roads and streets, and jobs begun sooner |
 
 - **Economic Planning has no limit on plans** (user). A small office takes longer over each.
 - **It holds about half of all actions.** That is accepted. Trade, Housing or Relief can split off as the region grows, which is how the cabinet grows.
@@ -104,7 +104,7 @@ On *ask me* the same people are proposed to you. At random means out of the game
 6. **A limit says so where it is met**, and what would move it: *Two more clerks could look after £2,000 more.*
 7. **What Economic Planning intends is pencilled on the map** before anything is paid for.
 
-At most one proposal at a time asks for attention. The others wait in the pile.
+Proposals wait for the newspaper, which comes once a month, and lie beside it, the soonest to lapse first (`notes/news.md` in the prototype).
 
 ## How it is made
 

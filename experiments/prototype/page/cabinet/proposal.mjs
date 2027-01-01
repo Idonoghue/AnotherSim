@@ -50,9 +50,9 @@ function others(p, q) {
   return { why, others: L };
 }
 
-// Without a head the longest-serving clerk acts
+// Without a head the longest-serving clerk acts, or foreman
 const sender = (w, dept) =>
-  `<span class="mount">${portrait(headOf(w, dept))}</span><div class="sender"><p class="unit">${esc(departments()[dept]?.name ?? dept)}</p><p class="lead">${esc(headOf(w, dept)?.name ?? 'The senior clerk')}</p></div>`;
+  `<span class="mount">${portrait(headOf(w, dept))}</span><div class="sender"><p class="unit">${esc(departments()[dept]?.name ?? dept)}</p><p class="lead">${esc(headOf(w, dept)?.name ?? `The senior ${departments()[dept]?.gangs ? 'foreman' : 'clerk'}`)}</p></div>`;
 export const head = (w, dept, { t, until, again }) =>
   `<header class="band" style="--band:${colour(dept).paper};--edge:${colour(dept).dark}">${sender(w, dept)}<p class="dates"><span>${when(t)}</span><b>${by({ until })}</b>${again != null ? `<i>Not answered in ${when(again)}</i>` : ''}</p></header>`;
 const slip = (text, attrs) =>

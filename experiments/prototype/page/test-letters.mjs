@@ -1,5 +1,6 @@
-// Letters and notices from opening to filing, March 1904 to January 1905: the three states, the pause and its return, a
-// press beside the papers, unsent changes, a letter that lapses, the file, and a notice that leads to what it is about.
+// Letters from opening to filing, March 1904 to January 1905: where they lie, the pause and its return, a press beside
+// the
+// papers, unsent changes, a letter that lapses, and the file. The newspaper itself is in test-news.mjs.
 // node tools/test.mjs letters, or node test-letters.mjs [pictures]
 import { alone } from '../tools/test/kit.mjs';
 const pics = process.argv.includes('pictures');
@@ -16,17 +17,7 @@ export const test = {
         const sim = await import('../sim/index.mjs'),
           w = game.world;
         while (w.t < t) {
-          sim.month(w, {
-            due: w => {
-              for (const e of game.due(w) || [])
-                w.econ.news.push({
-                  t: e.t,
-                  text: e.text,
-                  ...(e.letter ? { letter: e.letter } : {}),
-                  ...(e.bargain ? { bargain: e.bargain } : {}),
-                });
-            },
-          });
+          sim.month(w, { due: game.due });
           game.desk.changed(true);
         }
       }, t);
@@ -50,11 +41,21 @@ export const test = {
             !document.querySelector('#offers').hidden &&
             !!document.querySelector('#offers .epistle, #offers .contract'),
         );
+    // What wants an answer lies beside the newspaper
     const stack = () =>
-        d.run(() => ({
-          letters: [...document.querySelectorAll('#news .want')].map(e => e.innerText.replace(/\s+/g, ' ')),
-          notices: [...document.querySelectorAll('#news .cuttings li')].map(e => e.innerText.replace(/\s+/g, ' ')),
-        })),
+        d.run(() => {
+          game.news.open();
+          return {
+            letters: [...document.querySelectorAll('#press .ask.post')].map(e => e.innerText.replace(/\s+/g, ' ')),
+          };
+        }),
+      away = () => d.run(() => game.news.away()),
+      first = async () => {
+        await stack();
+        await calm();
+        await press('#press .ask.post button');
+        await calm();
+      },
       letter = id =>
         d.run(id => {
           const l = game.world.trade.letters.find(l => l.id === id);
@@ -94,16 +95,15 @@ export const test = {
       /Ockenden.*Answer by July/.test(s.letters[0]) && s.letters.every(t => /New/.test(t) && /Answer by/.test(t)),
       JSON.stringify(s),
     );
-    ok('a notice is new', s.notices.length > 0 && s.notices.every(t => /New/.test(t)));
+    await away();
 
     // Time stops and goes on
     await key(1);
     await d.until(() => game.part > 0, 20000);
     const part = await d.run(() => game.part);
     ok('time runs', (await speed()) === 1 && part > 0);
-    await press('#news .want button');
-    await calm();
-    ok('pressed while time runs, the letter opens', await open());
+    await first();
+    ok('pressed in the paper while time runs, the letter opens', await open());
     ok('opening it stops time', (await speed()) === 0);
     ok('the stamps and Garside come with it', (await tools()) === 'visible,visible', await tools());
     await shot('open');
@@ -111,56 +111,41 @@ export const test = {
     await nap(300);
     ok('and time stands', p0 === (await d.run(() => game.part)));
     await d.key('Escape');
+    await d.until(() => game.news.state === 'open', 5000);
     await calm();
-    ok('closed, time goes on as it went', (await speed()) === 1 && !(await open()));
+    ok('closed, the paper is there again, and time still stands', (await speed()) === 0 && !(await open()));
     ok('and the stamps are gone', (await tools()) === 'hidden,hidden', await tools());
-    await key(0);
     s = await stack();
+    await d.key('Escape');
+    await calm();
+    ok('the paper put away, time goes on as it went', (await speed()) === 1);
+    await key(0);
     ok(
       'read, it is no longer new but still wants an answer',
       !/New/.test(s.letters[0]) && /New/.test(s.letters[1]) && /Answer by July/.test(s.letters[0]),
       s.letters[0],
     );
     await key(2);
-    await press('#news .want button');
+    await first();
     await key(1);
     ok('a pace set while it lies open', (await speed()) === 1);
     await d.key('Escape');
     await calm();
-    ok('stays after it is closed', (await speed()) === 1);
+    ok(
+      'stays after it is closed, and the paper is done with',
+      (await speed()) === 1 && !(await d.run(() => game.news.state)),
+    );
     await key(0);
-    await press('#news .want button');
+    await first();
+    await d.key('Escape');
+    await d.until(() => game.news.state === 'open', 5000);
     await d.key('Escape');
     await calm();
     ok('and what stood still stands still', (await speed()) === 0);
-    {
-      const q = await mid('#news .want button');
-      await d.ask('Input.dispatchMouseEvent', { type: 'mouseMoved', x: q[0], y: q[1], button: 'none' });
-      await d.ask('Input.dispatchMouseEvent', {
-        type: 'mousePressed',
-        x: q[0],
-        y: q[1],
-        button: 'left',
-        buttons: 1,
-        clickCount: 1,
-      });
-      await to(3);
-      await d.ask('Input.dispatchMouseEvent', {
-        type: 'mouseReleased',
-        x: q[0],
-        y: q[1],
-        button: 'left',
-        clickCount: 1,
-      });
-      await calm();
-      ok('a month that turns under the finger does not lose the letter', await open());
-      await d.key('Escape');
-      await calm();
-    }
+    await to(3);
 
     // Beside the papers
-    await press('#news .want button');
-    await calm();
+    await first();
     await d.run(() => document.querySelector('.draftpad').click());
     await calm();
     await d.run(() => {
@@ -175,8 +160,8 @@ export const test = {
     await calm();
     await d.key('Escape');
     await calm();
-    await press('#news .want button');
-    await calm();
+    await d.until(() => game.news.state === 'open', 5000);
+    await first();
     const again = await d.run(() => document.querySelector('#offers .contract .our')?.innerText);
     ok('what we had written and not sent is still there', mine && mine === again, `${mine} / ${again}`);
     await d.key('Escape');
@@ -226,53 +211,12 @@ export const test = {
     await d.key('Escape');
     await calm();
 
-    // The notice of five houses
-    await to(6);
-    await calm();
-    s = await stack();
-    await d.run(() => {
-      const b = document.querySelector('#news .cuttings li:last-child [data-go]');
-      if (!b || !/To be Sold/.test(b.innerText)) document.querySelector('#news .clip')?.click();
-    });
-    await calm();
-    const lead = await d.run(() => {
-      const b = [...document.querySelectorAll('#news .cuttings li')]
-        .find(e => /To be Sold/.test(e.innerText))
-        ?.querySelector('[data-go]');
-      if (b) b.dataset.here = 1;
-      return b?.dataset.go;
-    });
-    await press('#news [data-here]');
-    await calm();
-    const at = await d.run(() => {
-      const b = game.world.buildings[game.sel?.building];
-      return (
-        b && {
-          homes: b.homes,
-          place: b.place,
-          firm: b.firm ?? null,
-          sale: game.world.econ.forSale.some(s => s.building === b.id),
-        }
-      );
-    });
-    await shot('for-sale');
-    ok(
-      'the notice of five houses leads to the five houses',
-      at?.homes === 5 && at.place === 'holm' && !at.firm && at.sale,
-      lead + ' ' + JSON.stringify(at),
-    );
-    ok(
-      'and once pressed it has left the stack',
-      !(await stack()).notices.some(t => /To be Sold/.test(t)),
-      JSON.stringify((await stack()).notices),
-    );
-    await d.key('Escape');
-
     // Answered
     await to(7);
     await calm();
     const id = await d.run(() => game.world.trade.letters.findLast(l => l.state === 'open').id);
-    await d.run(id => document.querySelector(`#news [data-go="letter:${id}"]`).click(), id);
+    await stack();
+    await d.run(id => document.querySelector(`#press [data-go="letter:${id}"]`).click(), id);
     await calm();
     await d.run(() => document.querySelector('#rack [data-act=decline]').focus());
     await d.key('Enter');
@@ -280,38 +224,14 @@ export const test = {
     await d.key('Enter');
     await calm();
     ok(
-      'a letter declined leaves the stack, and takes the stamps with it',
+      'a letter declined lies beside the paper no more, and takes the stamps with it',
       (await letter(id)).state === 'declined' &&
         !(await open()) &&
-        // What a department lays before us lies in the same stack, and stays there
-        !(await stack()).letters.some(t => !/^(Chief of Staff|Finance|Economic Planning|Works) /.test(t)) &&
-        (await tools()) === 'hidden,hidden',
+        (await tools()) === 'hidden,hidden' &&
+        !(await stack()).letters.length,
       JSON.stringify([await stack(), await tools()]),
     );
-
-    // Read, without a press
-    {
-      await d.run(() => {
-        if (document.querySelector('#news .clip[aria-expanded=true]')) document.querySelector('#news .clip').click();
-      });
-      await calm();
-      const top = await d.run(() => document.querySelector('#news .cuttings li:last-child')?.innerText);
-      if (top) {
-        await d.move(700, 300);
-        await d.run(() => T.ticks(400, 24)); // looked at for ten seconds
-        ok(
-          'a notice that has been read stays while time stands',
-          await d.run(t => document.querySelector('#news .cuttings li:last-child')?.innerText === t, top),
-        );
-        await to(8);
-        await calm();
-        ok(
-          'and goes to the file when the month turns',
-          !(await d.run(t => [...document.querySelectorAll('#news .cuttings li')].some(e => e.innerText === t), top)),
-          top.replace(/\s+/g, ' ').slice(0, 60),
-        );
-      } else ok('there was a notice to read', false);
-    }
+    await away();
 
     // The file, January 1905
     await to(10);
@@ -331,7 +251,7 @@ export const test = {
     await calm();
     await shot('notices');
     f = await file();
-    ok('and the notices that were read', /To be Sold/.test(f));
+    ok('and every newspaper, the last first', /January 1905.*December 1904.*November 1904/i.test(f), f.slice(0, 420));
     await d.run(() => document.querySelector('#offers [data-file=letters]').click());
     await calm();
     await d.run(() => document.querySelector('#offers table.filed [data-open=l1]').click());
@@ -344,35 +264,11 @@ export const test = {
         ),
     );
     await d.key('Escape');
-    await to(11);
-    await calm();
-    await d.run(() => {
-      const b = [...document.querySelectorAll('#news .cuttings li')].find(e => /repair of houses/.test(e.innerText));
-      if (!b) document.querySelector('#news .clip').click();
-    });
-    await calm();
-    await shot('spread');
-    await d.run(() =>
-      [...document.querySelectorAll('#news .cuttings li')]
-        .find(e => /repair of houses/.test(e.innerText))
-        .querySelector('button')
-        .click(),
-    );
-    await calm();
-    await shot('several');
-    {
-      const q = await d.run(() => [game.about?.length, game.sel, document.querySelector('#notice').textContent]);
-      ok(
-        'a notice about several houses says so and marks them',
-        q[0] === 4 && !q[1] && /Four places in Holm Weir/.test(q[2]),
-        JSON.stringify(q),
-      );
-    }
     ok(
       'a saved game keeps what was read',
       await d.run(() => {
         const w = JSON.parse(JSON.stringify(game.world));
-        return w.trade.letters[0].read != null && w.econ.cuttings.some(c => c.read != null);
+        return w.trade.letters[0].read != null && w.econ.issues.some(q => q.read != null);
       }),
     );
     await t.replays();

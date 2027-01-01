@@ -43,6 +43,7 @@ for (const f of ['cabinet.css', 'drawer.css', 'proposal.css']) {
 
 const seen = new Set(); // proposals that have been looked at, since the page was opened
 export const slip = w => slipOf(w, seen);
+export const seenProposal = id => seen.has(id);
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class Cabinet {
@@ -276,6 +277,15 @@ export class Cabinet {
       aiming: () => {
         this.panel = 'aim';
         this.choosing = false;
+        this.again();
+      },
+      // A gang, and where it could go
+      sending: () => {
+        this.panel = 'send:' + d.gang;
+        this.again();
+      },
+      station: () => {
+        this.act('station', { gang: d.gang, ...JSON.parse(d.to) });
         this.again();
       },
       chair: () => this.to('chair:' + d.dept),

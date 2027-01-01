@@ -3,7 +3,7 @@ Stage: `why`, quotes, units, the contract's clauses and shorter first approaches
 
 Installed
 - trade/garside.mjs: `opinion(world, letter or { to, offer })`, a line or two. The sums and his view of each person are in one list there. trade/offer-panel.mjs asks it.
-- trade/gazette.mjs: The Marrable Advertiser. `print(world)` runs at the end of offers.due() and adds to econ.cuttings: { t, head, text, kind?, rows?, cols?, place, building, firm, plot, road, who }. econ.news stays as it was, the plain record, and nothing in sim/ has changed. A pattern there reads each plain sentence, so whoever changes a sentence in sim/ should run news.mjs: a sentence it doesn't know is printed as it stands.
+- trade/gazette.mjs: The Marrable Advertiser, an issue a month: notes/news.md. econ.news stays as it was, the plain record, and nothing in sim/ has changed. A pattern there reads each plain sentence, so whoever changes a sentence in sim/ should run tools/paper-check.mjs: a sentence it doesn't know is printed as it stands.
 - sim/acts.mjs: every quote and refusal written again, as an estimate would put it.
 - trade/letters.mjs: a turn like "so-and-so has written to you about it" is used once in eight months, whoever writes (TURNS). No two letters within eight months begin with the same four words if it can be helped.
 - trade/letters.mjs: letters lean on what has happened (mid, sore), some have a thing beside the point (aside), and foremen who take over a works have a name and one of three manners. trade/facts.mjs has what that needs. trade/replies.mjs gives a foreman his manner.
@@ -41,8 +41,6 @@ Weights and measures: page/units.mjs, the only place where anything is converted
 
 For Paper
 - I changed " a tonne" to " a ton" in page/paper/scale.mjs, three places, and prices in trade/offer-panel.mjs, four.
-- News: page/main.mjs now shows `paper(world)` from trade/gazette.mjs. Each entry may have `head` (the place), `kind` ('advert' or 'market', also the li's class; a slip's class is office-slip), `rows` and `cols` (the market table), and `slip: true` for letters and bargains, which aren't from a newspaper and ought to look like something else.
-- I put one line in paper.css, under "News: cuttings from the paper", so that the table and the list keep their width. The look is yours.
 - page/test-news.mjs takes two pictures of it: out/words-paper-few.png and -all.png (my copies: out/words/shot-news.png, shot-news-all.png).
 - The docket must always show whole. The longest letters are 88 words.
 

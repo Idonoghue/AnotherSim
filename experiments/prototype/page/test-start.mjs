@@ -84,7 +84,15 @@ export const test = {
     await calm();
     ok('the page says so, with the command', (await words()).includes('serve.mjs" --port ' + server.port));
     const t2 = (await state()).t;
-    await d.until(t => game.world.t > t, 30000, t2); // by itself, at its own pace
+    // By itself, at its own pace. A telegram would stop it, and is put away
+    await d.until(
+      t => {
+        document.querySelector('#telegram [data-news=heard]')?.click();
+        return game.world.t > t;
+      },
+      30000,
+      t2,
+    );
     await d.key('0', { code: 'Digit0' });
     ok('the game goes on', (await state()).t > t2 && t2 >= t1, [t1, t2, (await state()).t]);
     await d.run(() => {

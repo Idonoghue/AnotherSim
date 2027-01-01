@@ -149,7 +149,7 @@ And don't put on costume to replace it. "I beg to remain your most humble" in a 
 4. Read it beside a real one with the names changed. Say what gives yours away. That is the next correction.
 5. Every sum, term, date and condition must be in the docket. Any figure in the letter must agree with it.
 
-In AnotherSim the phrases are in `experiments/prototype/trade/letters.mjs` and the answers in `trade/replies.mjs`, the facts a writer may use in `trade/facts.mjs`, the local paper in `trade/gazette.mjs`, and Garside in `trade/garside.mjs`. Give lengths of time and not end dates: an agreement runs from the day it is signed.
+In AnotherSim the phrases are in `experiments/prototype/trade/letters.mjs` and the answers in `trade/replies.mjs`, the facts a writer may use in `trade/facts.mjs`, the local paper in `trade/gazette.mjs` and `packs/base-1904/paper/`, and Garside in `trade/garside.mjs`. Give lengths of time and not end dates: an agreement runs from the day it is signed.
 
 ## Agreements
 
@@ -164,16 +164,36 @@ The terms come on a sheet of their own, in numbered clauses, one line each or tw
 
 ## Local news
 
-From 47 pieces, 1893 to 1911: the Suffolk Free Press, Haverhill Echo, Bury and Norwich Post, papers on Crich in Derbyshire, and the Mark Lane Express for markets.
+The user's word on it, and it goes before what the cuttings say: *"Newspaper copy should be more.. newspapery. It's really dry."* So The Marrable Advertiser isn't one of the careful county papers below. It is the livelier kind, a penny paper with an editor who lives there, knows everybody, and has been writing about the same road for years.
 
-- **The place comes first**, then the thing itself: *Glemsford. On Tuesday morning fire was discovered on premises belonging to...*
-- Passive, and in the past: "has been purchased", "were discharged", "is to be sold". The paper seldom says who told it. When it isn't sure: "it is reported", "it is understood", "we understand".
-- Sums, acres, numbers of hands, names of owners. Causes are hung on with "owing to" and "in consequence of".
-- An opinion is rare, short and pleased with itself: "We are pleased to hear", "a position which will not easily be filled". One piece in ten.
+**What it has**
+
+- **Stacked headlines.** What has happened, or what it means to the place: *Dark days at Holm Weir / Twenty-two hands discharged / What will the Administration do?* Up to three, and the weight goes by how much it matters. A dull month has one, and small.
+- **A lead that tells a story, with people in it.** The whistle, the gate, the packets on Saturday, somebody standing in the road. One thing seen is enough. Then the facts: how many, how long, how much.
+- **An editor with opinions.** Local pride, and grudges: roads, rates, the Administration. He praises a finished road as readily as he goes for it over a works that was let shut, and his temper moves with what was done lately. He remembers what was promised, and by when, and prints it.
+- **Rumour, marked as rumour**: "there is talk", "it is whispered", "we hear, and cannot vouch for it". And only of what is so in the record.
+- **Readers' letters**, short, each with one grievance, signed *A Ratepayer* or *Axle*. **Advertisements** with a heading, a boast and a price.
+- **Small news by place**, in one sentence each: *Cray. About twenty acres at Fen End are being drained.* **A market report**, which keeps its own grammar, with hardly a verb: "Brick easier." "Corn in demand, and dearer."
+
+**What holds all the same**
+
+- Every fact, figure, name and place is from the record and can be checked against it. In the tables they stand only in `{ }`, and no number, in figures or in words, stands outside.
+- What is invented round it may not be able to contradict the record or the picture, or make a player believe something about the game that isn't so. A cheer, a wheelbarrow, a kettle: yes. Rain, a bridge, an inn at a place that has none, what somebody with a name has said or done: no.
+- No word and no thing that wasn't there in 1905.
+- No joke for a headline. A dry line in the text is welcome, but one to a piece, and not always at the end: three pieces in a row that close with a neat remark read as if a machine had made them. A fact is a better end than a remark.
+- No wording twice within a year, so each part of each sort of news needs several, and what comes up every few months needs six or more.
+- The paper comes out on the first Monday and tells of the month before. Never "this month".
+
+**How to work.** The words are in `packs/base-1904/paper/`, and mods add to them by the same keys. `node tools/paper.mjs --seed 1 --years 20` prints every issue as text. Read twenty of them in a row, as a player would, and not one by one: what repeats, what is dull and what is wrong only shows then. `tools/paper-check.mjs` finds figures that aren't so.
+
+**For comparison, the careful kind**, from 47 pieces, 1893 to 1911 (the Suffolk Free Press, Haverhill Echo, Bury and Norwich Post, papers on Crich in Derbyshire, and the Mark Lane Express for markets). Good for how things are called, and where a sentence needs to sound like print:
+
+- The place first, then the thing: *Glemsford. On Tuesday morning fire was discovered on premises belonging to...*
+- "Has been purchased", "were discharged", "is to be sold". When it isn't sure: "it is reported", "it is understood". Causes are hung on with "owing to" and "in consequence of".
 - It remembers: "It will be remembered that..."
-- **A market report has a grammar of its own**, with hardly a verb: "Trade slow, but prices well maintained." "Wheat firm." "Barley dearer." "Small supply."
-- **A notice** is a list: what, where, price, apply to whom.
-- No headline that is a joke, no quotation, no feeling, nothing about what it means. A dull month prints little.
+- A notice is a list: what, where, price, apply to whom.
+
+**A telegram** is paid for by the word: no stops, no articles, the thing first, then the figure. *PALLISTERS MILL HOLM WEIR SHUT 105 HANDS DISCHARGED.* Only for what can't wait (`trade/press/wires.mjs`).
 
 ## A clerk's note
 

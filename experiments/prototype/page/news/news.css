@@ -1,0 +1,679 @@
+/* The newspaper, what wants an answer beside it, telegrams, and the paper folded on the desk. Everything is in ems of its
+ * sheet: --f is the size of the print, which goes with the window. The papers themselves are drawn: stocks.mjs */
+#press {
+  --f: clamp(13.4px, min(0.91vw, 1.62vh), 24px);
+  position: fixed;
+  z-index: 2;
+  inset: 0 0 var(--desk, 90px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(20em, 36em) minmax(0, 0.6fr);
+  column-gap: 2.6em;
+  align-items: start;
+  padding: 0;
+  overflow: hidden auto;
+  background: rgba(20, 10, 4, 0.42);
+  font: 400 var(--f) / 1.24 var(--type, 'Old Standard', serif);
+  color: #1c1a17;
+  outline: none;
+  scrollbar-width: none;
+}
+#press[hidden],
+#telegram[hidden] {
+  display: none;
+}
+#press > .newspaper {
+  grid-column: 2;
+}
+#press > .answers {
+  grid-column: 3;
+}
+.newspaper {
+  --most: 40;
+  --how: print;
+  --dye: soot;
+  --rule-dye: soot;
+  position: relative;
+  box-sizing: border-box;
+  width: 58em;
+  margin: 12px 0 20px;
+  padding: 1.1em 2em 0.7em;
+}
+@media (min-width: 1600px) {
+  .newspaper.modest {
+    width: 53em;
+  }
+}
+.newspaper h1 {
+  margin: 0;
+  font-size: 3.75em;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.newspaper .dateline {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.5em 0 0.8em;
+  padding: 0.22em 0.1em;
+  border: solid #1c1a17;
+  border-width: 3px 0 1px;
+}
+.newspaper .set {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 1.9em;
+  position: relative;
+}
+.newspaper .set.measured {
+  display: block;
+  visibility: hidden;
+}
+.newspaper .set.wide {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.newspaper .set.wide > .across {
+  margin-right: 0;
+}
+.newspaper .pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.9em;
+}
+.newspaper .col {
+  position: relative;
+}
+/* A rule between the columns */
+.newspaper .set > * + .col::before,
+.newspaper .pair > * + .col::before {
+  content: '';
+  position: absolute;
+  left: -0.95em;
+  top: 0.1em;
+  bottom: 0;
+  border-left: 1px solid rgba(28, 26, 23, 0.5);
+}
+.newspaper article {
+  position: relative;
+  margin: 0;
+  padding: 0 0 1.18em;
+}
+/* A short rule after every piece but the last */
+.newspaper .col > article:not(:last-child, .box, .advert)::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0.52em;
+  width: 4.6em;
+  margin-left: -2.3em;
+  border-top: 1px solid #1c1a17;
+}
+.newspaper h3 {
+  margin: 0 0 0.24em;
+  font-size: 1.2em;
+  font-weight: 700;
+  line-height: 1.08;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.newspaper h3 button {
+  all: unset;
+  cursor: pointer;
+}
+.newspaper p {
+  margin: 0;
+  text-align: justify;
+}
+.newspaper .story .bank,
+.newspaper .story .line {
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+}
+.newspaper .story .bank {
+  margin: 0.1em 0 0.35em;
+}
+.newspaper .story .line {
+  font-weight: 400;
+  font-style: italic;
+  margin-bottom: 0.35em;
+}
+.newspaper .lead h3 {
+  font-size: 1.95em;
+  line-height: 1.04;
+}
+.newspaper .lead.modest h3 {
+  font-size: 1.5em;
+}
+.newspaper .lead .bank {
+  padding: 0.3em 0;
+  border: solid #1c1a17;
+  border-width: 1px 0;
+  font-size: 1.15em;
+  text-transform: uppercase;
+}
+.newspaper .lead.modest .bank {
+  border: 0;
+}
+.newspaper .lead .text p + p {
+  text-indent: 1.2em;
+}
+.newspaper .lead.great h3 {
+  font-size: 3.3em;
+  line-height: 1;
+  margin-bottom: 0.18em;
+}
+.newspaper .lead.great .bank {
+  font-size: 1.5em;
+}
+.newspaper .lead.great .line {
+  font-size: 1.18em;
+}
+.newspaper .lead.great .text {
+  columns: 2;
+  column-gap: 1.9em;
+  font-size: 1.06em;
+}
+/* Somebody's picture as a halftone, an oval of dots on our own paper, with the words running round it */
+.newspaper .face {
+  float: left;
+  width: 5.4em;
+  height: 6.9em;
+  margin: 0.25em 0.8em 0.2em 0;
+}
+.newspaper .lead .face {
+  width: 6.6em;
+  height: 8.5em;
+}
+.newspaper .face .portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.newspaper article:has(.face) {
+  display: flow-root;
+}
+.newspaper article:has(.face) .text p {
+  text-align: left;
+}
+.newspaper .middling h3 {
+  font-size: 1.35em;
+}
+.newspaper .across > .lead::after {
+  content: '';
+  display: block;
+  margin-top: 0.7em;
+  border-top: 1px solid #1c1a17;
+}
+.newspaper .small p + p {
+  margin-top: 0.28em;
+}
+.newspaper .small b {
+  font-variant: small-caps;
+  letter-spacing: 0.03em;
+}
+.newspaper .in {
+  cursor: pointer;
+}
+.newspaper .letter .by {
+  text-align: right;
+  font-style: italic;
+}
+.newspaper .box,
+.newspaper .advert {
+  margin: 0 0 1em;
+  padding: 0.55em 0.8em 0.75em;
+  border: 2px solid #1c1a17;
+}
+.newspaper .advert {
+  border: 3px double #1c1a17;
+  text-align: center;
+}
+.newspaper .advert p {
+  text-align: center;
+  text-wrap: balance;
+}
+.newspaper .advert .price {
+  font-weight: 700;
+}
+.newspaper .box h3 {
+  font-size: 1.15em;
+  letter-spacing: 0.06em;
+}
+.newspaper .works ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.newspaper .works li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.6em;
+  margin-top: 0.42em;
+  line-height: 1.12;
+}
+.newspaper .works li button {
+  all: unset;
+  cursor: pointer;
+}
+.newspaper .works em {
+  font-style: normal;
+  text-align: right;
+}
+.newspaper .works .bar {
+  grid-column: 1 / 3;
+  height: 0.6em;
+  margin-top: 0.2em;
+  border: 1.4px solid #1c1a17;
+  background: linear-gradient(#1c1a17, #1c1a17) no-repeat 0 0 / var(--part) 100%;
+}
+.newspaper .works .more {
+  margin-top: 0.4em;
+  font-style: italic;
+  text-align: right;
+}
+.newspaper .market table {
+  width: 100%;
+  margin-top: 0.2em;
+  border-collapse: collapse;
+}
+.newspaper .market caption {
+  font-style: italic;
+  text-align: left;
+}
+.newspaper .market :is(th, td) {
+  padding: 0.1em 0;
+  border-bottom: 1px dotted rgba(28, 26, 23, 0.5);
+  font-weight: 400;
+  text-align: left;
+}
+.newspaper .market td {
+  text-align: right;
+  white-space: nowrap;
+}
+.newspaper footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.5em;
+  padding-top: 0.35em;
+  border-top: 1px solid #1c1a17;
+  font-size: 0.94em;
+}
+.newspaper footer button {
+  all: unset;
+  cursor: pointer;
+}
+.newspaper footer .leafing button {
+  margin-left: 1.5em;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.newspaper footer button[hidden] {
+  display: none;
+}
+.newspaper .check {
+  position: relative;
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.7em;
+  border: 1.3px solid #1c1a17;
+  vertical-align: -0.1em;
+}
+.newspaper .check svg {
+  position: absolute;
+  left: -0.05em;
+  top: -0.35em;
+  width: 1.2em;
+  overflow: visible;
+}
+.newspaper .check path {
+  fill: none;
+  stroke: #27357a;
+  stroke-width: 3;
+}
+/* Whatever leads somewhere says so under the hand */
+.newspaper [data-leads] {
+  cursor: pointer;
+}
+.newspaper [data-leads]:hover::before,
+.newspaper .in:hover,
+.newspaper footer button:hover {
+  background: rgba(28, 26, 23, 0.09);
+}
+.newspaper article[data-leads]:hover::before {
+  content: '';
+  position: absolute;
+  inset: -0.25em -0.45em 0.9em;
+  pointer-events: none;
+}
+.newspaper .advert[data-leads]:hover::before {
+  inset: 0;
+}
+.newspaper li[data-leads]:hover {
+  background: rgba(28, 26, 23, 0.09);
+}
+#press :is(button, .in):focus-visible,
+#news .folded:focus-visible,
+#telegram button:focus-visible {
+  outline: 2px solid #96281d;
+  outline-offset: 2px;
+}
+
+/* ---- For your answer ---- */
+.answers {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1.2em 0 3.2em;
+  font-size: max(1em, 14.5px);
+}
+.answers h2 {
+  margin: 0 0 0.35em;
+  font-size: 1.7em;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #f0e2c2;
+  text-shadow: 0 2px 3px #000;
+}
+.answers .none {
+  color: #f0e2c2;
+  font-style: italic;
+}
+.answers ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ask {
+  --how: print;
+  --dye: soot;
+  position: relative;
+  margin: 0 0 0.75em;
+}
+.ask:nth-child(3n + 1) {
+  margin-right: 1.4em;
+}
+.ask:nth-child(3n + 2) {
+  margin-left: 1.4em;
+}
+.ask:nth-child(3n) {
+  margin-left: 0.3em;
+  margin-right: 1.1em;
+}
+.ask > button {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.7em;
+  width: 100%;
+  padding: 0.62em 1.1em 0.55em;
+  cursor: pointer;
+}
+.ask:hover {
+  translate: 0 -2px;
+}
+.newspaper .whole {
+  white-space: nowrap;
+}
+.ask .face {
+  grid-row: 1;
+}
+.ask .portrait {
+  display: block;
+  width: 2.9em;
+  height: 3.6em;
+  border: 3px solid #f6eedb;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.ask .portrait svg {
+  display: block;
+}
+.ask .from {
+  align-self: center;
+  line-height: 1.15;
+}
+.ask .from b {
+  font-size: 1.16em;
+}
+.ask .from .crest {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+  margin-right: 0.35em;
+}
+.ask .from small {
+  display: block;
+  font:
+    1.15em/1.2 'Petit Formal',
+    cursive;
+  --how: pen;
+  --dye: blueblack;
+}
+.ask .what {
+  grid-column: 1 / 3;
+  margin-top: 0.25em;
+  font-size: 1.22em;
+  font-weight: 700;
+  line-height: 1.12;
+}
+.ask .foot {
+  grid-column: 1 / 3;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.25em;
+}
+.ask .foot b {
+  font-weight: 400;
+  font-style: italic;
+}
+.ask.post .from {
+  grid-column: 1 / 3;
+}
+.ask .says {
+  --size: 1em; /* of the hand: its font is that of its letters, in paper.css */
+  grid-column: 1 / 3;
+  margin: 0.1em 0 0;
+  padding: 0;
+  font-size: 1.16em;
+  line-height: 1.25;
+  --how: pen;
+  --dye: var(--dye0, blueblack);
+}
+/* Where there are more than the window has room for, each takes less */
+.answers.tight .ask {
+  margin-bottom: 0.5em;
+}
+.answers.tight .ask > button {
+  padding: 0.4em 1em 0.38em;
+}
+.answers.tight .face {
+  grid-row: 1 / 4;
+}
+.answers.tight .ask .portrait {
+  width: 2.6em;
+  height: 3.3em;
+  border-width: 2px;
+}
+.answers.tight .ask.paper :is(.from, .what, .foot) {
+  grid-column: 2;
+  margin-top: 0;
+}
+.answers.tight .ask .from small {
+  display: inline;
+  margin-left: 0.5em;
+  font-size: 1em;
+  white-space: nowrap;
+}
+.answers.tight .ask .what {
+  font-size: 1.08em;
+  line-height: 1.06;
+}
+.answers.tight .ask .says {
+  font-size: 1.04em;
+  line-height: 1.12;
+}
+.ask .says.typed {
+  --how: type;
+  --dye: ribbon;
+}
+.ask .fresh,
+.ask .again,
+.folded .fresh {
+  font-style: italic;
+  color: #96281d;
+  --dye: red;
+}
+.ask > .wire {
+  position: absolute;
+  z-index: 3;
+  right: 2.4em;
+  top: -10px;
+  width: 15px;
+  height: 37px;
+}
+.notes {
+  --how: pen;
+  --dye: blueblack;
+  --manner: clerk;
+  margin: 0.4em 2.2em 0 0;
+  padding: 0.6em 1.1em 0.8em;
+  font:
+    1.12em/1.18 'Aurore 1',
+    'Belle Aurore',
+    cursive;
+  color: #2b3048;
+}
+.notes h3 {
+  margin: 0 0 0.2em;
+  font: 700 0.95em/1.2 var(--type, serif);
+  --how: print;
+  --dye: soot;
+  color: #1c1a17;
+}
+.notes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.notes li + li {
+  margin-top: 0.35em;
+}
+.notes button {
+  all: unset;
+  cursor: pointer;
+}
+
+/* ---- A telegram ---- */
+#telegram {
+  position: fixed;
+  z-index: 4;
+  inset: 0 0 var(--desk, 90px);
+  display: grid;
+  place-items: center;
+  background: rgba(20, 10, 4, 0.34);
+  outline: none;
+}
+.telegram {
+  --how: print;
+  box-sizing: border-box;
+  width: min(33em, 90vw);
+  padding: 1.1em 1.6em 1em;
+  font: 400 clamp(15px, 0.95vw, 22px) / 1.3 var(--type, 'Old Standard', serif);
+  color: #2b2318;
+}
+.telegram header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 0.4em;
+  border-bottom: 2px solid #2b2318;
+  font-size: 1.1em;
+}
+.telegram header b {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.telegram p {
+  margin: 0.8em 0 0.5em;
+}
+.telegram p span {
+  padding: 0.2em 0.4em;
+  font:
+    700 1.2em/1.95 'Cutive Mono',
+    monospace;
+  --how: type;
+  background: #f7efdc;
+  box-shadow: 0 1px 1px rgba(60, 40, 10, 0.35);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.telegram .at {
+  margin: 0.2em 0 0;
+  font-style: italic;
+}
+.telegram footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8em;
+}
+
+/* ---- Folded on the desk ---- */
+.paper #news {
+  width: 300px;
+  overflow: visible;
+}
+.folded {
+  all: unset;
+  --how: print;
+  --dye: soot;
+  box-sizing: border-box;
+  display: block;
+  position: relative;
+  width: 300px;
+  padding: 9px 16px 10px;
+  font: 400 14.5px/1.2 var(--type, 'Old Standard', serif);
+  color: #1c1a17;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.folded:hover {
+  translate: 0 -3px;
+}
+.folded > span {
+  display: block;
+}
+.folded .name {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  white-space: nowrap;
+}
+.folded .of {
+  margin: 3px 0 5px;
+  border: solid #1c1a17;
+  border-width: 2px 0 1px;
+  font-size: 13.5px;
+  text-align: center;
+}
+.folded .top {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.folded .by {
+  margin-top: 5px;
+  font-style: italic;
+  text-align: center;
+}
+body.reading #news {
+  display: none;
+}

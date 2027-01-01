@@ -1,24 +1,27 @@
 // The terms on which work of ours is done, whoever gives the order: the player, a department or a bargain.
-//   terms(w)                 { able, by, craft, out, hold }
+//   terms(w)                 { able, by, craft, out }
 //   reckon(w, job, { cost, months })   what the head of Works tells us it will take: { cost, months, k, more, by }
-//   attends(w)(thing)        how much of their time the men give to one of many things, 1 as much as it needs: a street
-//   load(job)                how much of an office's time it takes to look after: 1, and a small repair a quarter
+//   harm(r, mode, wear)      what a road costs the region in a month, in pounds. r: { l, tonnes, folk }
+//   townHarm(r, wear)        the same of the streets of a town. r: { tonnes, folk, usual }
+//   rutsOf(wear, usual)      how much heavier a load is to pull there than in streets in their usual state
 // THE HEAD decides two things. How sound the work is (craft: 1 is as ever, and it is what a road or a house gets that
 // is
 // made under them), and how true what we are told beforehand is (out: how much of the cost they may leave out of the
 // reckoning). A poor head reckons too low far oftener than too high. Nothing of this touches the bill: what is paid is
 // what the men, the bricks and the stone come to, as for anybody else.
-// THE CLERKS decide how many jobs of ours can be looked after at once (hold). The next ones wait their turn.
-// At .5 and with as many clerks as usual these are the terms from before there were departments: craft 1, out 0, and
-// two
-// jobs to a clerk, which is more than anybody had in hand then. Without departments there is no limit either.
+// THE GANGS decide how much of it is done, and how soon (gangs.mjs). At .5 these are the terms from before there were
+// departments: craft 1, out 0.
 import { bell, clamp } from '../money.mjs';
-import { departments, handed, usual } from './index.mjs';
+import { FREIGHT, ROAD, STREET, rough } from '../index.mjs';
+import { departments, handed } from './index.mjs';
 
 const CRAFT = 0.8, // what the whole way from .5 to 1 is worth is half of this
   OUT = 1, // the part left out of a reckoning, for each part that the head is short of .5
-  EACH = 2; // jobs to a clerk
-const NOBODY = { able: 0.5, by: null, id: null, craft: 1, out: 0, hold: Infinity };
+  // what a bad road costs besides the carting that is paid for: horses, carts, and everybody else who uses it
+  HARM = 1.5,
+  WALK = 0.012, // pounds a month to each who lives at the smaller end, between mud and a sound road
+  TOWN = 0.018; // and what a hard road is worth to each of them against gravel: custom, neighbours, and works that come
+const NOBODY = { able: 0.5, by: null, id: null, craft: 1, out: 0 };
 export function terms(w) {
   if (!w.departments?.of.works || !departments().works) return NOBODY;
   const me = handed(w, 'works'),
@@ -29,18 +32,20 @@ export function terms(w) {
     id: me.head?.id ?? 'clerk',
     craft: 1 + CRAFT * off,
     out: Math.max(0, -off * OUT),
-    // never fewer than a quarter of the usual office would manage. Counting the people takes a while: only if it has to
-    // be
-    hold: Math.max(2, Math.round(EACH * (me.strength > 0.25 ? me.dept.staff : 0.25 * usual(w, 'works')))),
   };
 }
-// An able head knows which street needs it. Under a poor one the men are at work in one while another goes to pieces
-export function attends(w) {
-  if (!w.departments?.of.works || !departments().works) return () => 1;
-  const me = handed(w, 'works');
-  return thing => clamp(me.guess(thing, 1, { spread: 0.5 }), 0, 2);
-}
-export const load = job => (job.kind === 'mend' ? 0.25 : 1);
+export const harm = (r, mode, wear) => {
+  const [hand, far] = FREIGHT[mode] ?? FREIGHT.road,
+    wet = mode === 'marsh' || mode === 'track' ? 1.15 : 1; // four bad months in twelve
+  return (
+    HARM * r.tonnes * (hand + far * r.l.km) * rough({ mode, wear }) * wet +
+    WALK * r.folk * wear +
+    TOWN * r.folk * (1 - (ROAD[mode] ?? 0))
+  );
+};
+const pull = wear => rough({ mode: 'road', wear });
+export const rutsOf = (wear, usual) => Math.max(0, pull(wear) / pull(usual) - 1);
+export const townHarm = (r, wear) => HARM * r.tonnes * STREET * rutsOf(wear, r.usual ?? 0.3) + WALK * r.folk * wear;
 
 // The same question gets the same answer for a year. Asked about another plot in the same place it is the same answer
 // as well, or one could look about for the plot where they are wrong in our favour

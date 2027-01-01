@@ -222,9 +222,11 @@ export const test = {
     await d.run(() => (game.world.econ.callers[0].least = 1e6));
     await calm();
     await d.run(() => document.querySelector('#clock [data-speed="1"]').click());
-    await press('#news [data-go^=caller]');
+    await d.run(() => game.news.open());
+    await calm();
+    await press('#press [data-go^=caller]');
     ok(
-      'their letter opens from the pile, and time stands still',
+      'their letter opens from beside the paper, and time stands still',
       (await d.run(() => !!document.querySelector('.caller .epistle') && game.speed)) === 0,
     );
     ok(
@@ -312,7 +314,7 @@ export const test = {
     const said = await d.run(async () => {
       const { still } = await import('./build/hand.mjs'),
         w = game.world;
-      return ['held', 'money', 'bricks', 'builders', 'papers', 'clerks'].map(why =>
+      return ['held', 'money', 'bricks', 'builders', 'papers', 'gang'].map(why =>
         still(w, { why, site: { ready: w.t + 3 } }),
       );
     });

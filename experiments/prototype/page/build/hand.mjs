@@ -7,7 +7,7 @@ import { inHand, tally } from '../../sim/builders.mjs';
 import { nameOf } from '../../sim/money.mjs';
 import { esc, num, pounds, count, when, kitName, US } from '../words.mjs';
 const cap = s => s[0].toUpperCase() + s.slice(1),
-  WHAT = { streets: 'New streets', road: 'Road', mend: 'Repairs', grow: 'Extension' };
+  WHAT = { streets: 'New streets', road: 'Road', mend: 'Repairs', grow: 'Extension', down: 'Pulling down' };
 export const title = s =>
     WHAT[s.kind] ||
     (HOUSES.has(s.kit) && !s.name && !s.own
@@ -26,12 +26,16 @@ export const still = (w, j) =>
     money: 'No money',
     bricks: 'No bricks',
     builders: j.begins ? `No builders until ${when(w.t + j.begins)}` : 'No builders',
-    // Economic Planning isn't ready with it, or Works has more in hand than it can look after
+    // Economic Planning isn't ready with it, or every gang of ours is somewhere else
     papers: j.site.ready > w.t ? `Papers ready in ${when(j.site.ready)}` : 'Waits for its papers',
-    clerks: 'Works has too much in hand',
+    gang: j.begins ? `No gang until ${when(w.t + j.begins)}` : 'No gang free',
   })[j.why] || '';
 const men = j =>
-  j.men ? [count(j.men, 'builder'), j.hands ? count(j.hands, 'labourer') : ''].filter(Boolean).join(', ') : '';
+  j.men || j.gangs
+    ? [j.gangs ? count(j.gangs, 'gang') : count(j.men, 'builder'), j.hands ? count(j.hands, 'labourer') : '']
+        .filter(Boolean)
+        .join(', ')
+    : '';
 
 // Read again only when something has moved. Only a memory
 let was = {};

@@ -11,7 +11,7 @@
 // with its month, so the whole game is gone through once, which takes a few milliseconds. Who could be had comes from
 // the seed (find() in heads.mjs), and is asked of each half year in which a chair stood empty.
 import { date } from '../../core/time.mjs';
-import { find } from '../../sim/departments/heads.mjs';
+import { drawn, find } from '../../sim/departments/heads.mjs';
 import { departments } from '../../sim/departments/index.mjs';
 import { nameFor } from '../../sim/departments/staff-lives.mjs';
 import { unit } from '../../sim/money.mjs';
@@ -25,31 +25,47 @@ const ROUND = 6, // as in heads.mjs: for so many months the same people can be h
 export const sexOf = p => p.sex ?? (WOMEN.has(first(p.name)) ? 'woman' : 'man');
 
 export function settle(w, pool) {
+  const D = w.departments;
+  if (!D || !pool.length) return new Map();
+  // After a catastrophe people are drawn out of the houses. In which month stands in their id. Of one who has gone
+  // since
+  // the news has only the name, and once their month is known all is gone through again
+  const folk = [...Object.values(D.of).map(d => d.head), ...Object.values(D.of.staff?.notes?.drawn ?? {})],
+    months = new Set(folk.flatMap(p => (p?.id?.startsWith('d:') ? [+p.id.split(':')[2]] : []))),
+    { face, lost } = through(w, pool, new Set(months));
+  return lost.length ? through(w, pool, new Set([...months, ...lost])).face : face;
+}
+// The whole game, from the first day on. months: in which somebody was drawn. lost: others in which somebody must have
+// been drawn
+function through(w, pool, months) {
   const D = w.departments,
-    face = new Map();
-  if (!D || !pool.length) return face;
+    face = new Map(),
+    lost = [];
   const sits = {}, // chair: name
-    about = new Map(), // name: [the chair they could be had for, until which month, in which half year they were asked]
+    // name: [the chair they could be had for, until which month, in which half year they were asked, as the
+    // how-manieth]
+    about = new Map(),
     clerks = {}, // chair: { k, t }, the how-manieth is next in line, and since when
     asked = new Set(),
     // The world as it was then, as far as heads.mjs looks at it. A copy: nothing here may touch the record
     then = (t, dept) => {
       const staff = D.of.staff ?? {},
-        notes = { ...staff.notes, clerks: { [dept]: clerks[dept] } };
+        notes = { ...staff.notes, clerks: { [dept]: clerks[dept] }, drawn: {} };
       return { ...w, t, departments: { ...D, of: { ...D.of, staff: { ...staff, notes } } } };
     };
-  const take = (p, t) => {
-    if (!p || face.has(p.name)) return;
+  const choose = (p, t, also = []) => {
     const { year } = date(w, t),
       sex = sexOf(p),
       old = p.born == null ? 45 : (t - p.born) / 12,
       here = new Set(Object.values(sits)),
       held = {};
     for (const [n, f] of face) {
-      const [dept, until, r] = about.get(n) ?? [],
+      const [dept, until, r, i = 0] = about.get(n) ?? [],
         seen = here.has(n) || (until > t && !sits[dept] && (r ?? half(t)) === half(t));
-      if (seen || until > t) held[f] = (held[f] ?? 0) + (seen ? 1000 : 120);
+      // The last on a list of candidates are seen only if the Chief of Staff is a good one
+      if (seen || until > t) held[f] = (held[f] ?? 0) + (seen ? 1000 - 150 * i : 120);
     }
+    for (const f of also) held[f] = (held[f] ?? 0) + 1000;
     const far = f =>
       (f.sex === sex ? 0 : 1e6) +
       (held[f.id] ?? 0) +
@@ -63,8 +79,14 @@ export function settle(w, pool) {
       const x = far(f);
       if (x < least) [best, least] = [f, x];
     }
-    face.set(p.name, best.id);
+    return best.id;
   };
+  const ids = new Map(), // name: id
+    take = (p, t) => {
+      if (!p || face.has(p.name)) return;
+      face.set(p.name, choose(p, t));
+      ids.set(p.name, p.id ?? '');
+    };
   // The clerk who is next in line. They keep their face for as long as they are
   const clerk = (dept, t) => {
     clerks[dept] ??= { k: 0, t: 0 };
@@ -92,7 +114,7 @@ export function settle(w, pool) {
     for (let i = 0; i < MOST; i++) {
       const q = find(then(t, dept), `c:${dept}:${r}:${i}`);
       take(q, t);
-      if (q) about.set(q.name, [dept, (r + 2) * ROUND, r]);
+      if (q) about.set(q.name, [dept, (r + 2) * ROUND, r, i]);
     }
   };
   const heads = () => Object.entries(D.of).flatMap(([id, d]) => (d.head ? [[id, d.head]] : [])),
@@ -110,6 +132,25 @@ export function settle(w, pool) {
     take(p, 0);
     sits[dept] = p.name;
   }
+  // Who would be drawn for a chair in that month, whether or not anybody was. Which house they come from doesn't matter
+  const home = Object.entries(w.buildings).find(([, b]) => b.gone == null && b.people > 0),
+    whom = (dept, t) => (home ? drawn({ ...then(t, dept), buildings: Object.fromEntries([home]) }, dept) : null),
+    since = (dept, name, t) => {
+      for (let m = t; m >= Math.max(0, t - 48); m--) if (whom(dept, m)?.name === name) return m;
+    },
+    // They choose after everybody else, and nobody has to make way for them before they sit in a chair: most never do,
+    // and are forgotten
+    theirs = new Map(),
+    called = t => {
+      if (!months.delete(t)) return;
+      const also = [];
+      for (const dept in D.of) {
+        const p = whom(dept, t);
+        if (!p || face.has(p.name)) continue;
+        theirs.set(p.name, choose(p, t, also));
+        also.push(theirs.get(p.name));
+      }
+    };
   const E = w.econ.news.filter(n => n.who === 'administration' && n.dept in D.of);
   for (let t = 0, i = 0; t <= w.t; t++) {
     for (const dept in D.of) if (!sits[dept]) hear(dept, t);
@@ -117,27 +158,33 @@ export function settle(w, pool) {
       const { dept, text } = E[i],
         name = text.match(/^(\S+ \S+) (?:has done the work of .* and )?is now /)?.[1];
       if (name) {
-        const next = clerks[dept] && clerk(dept, t);
         sit(dept, name, t);
+        if (!face.has(name)) called(t);
+        if (!face.has(name) && theirs.has(name)) face.set(name, theirs.get(name));
         take(heads().find(([, h]) => h.name === name)?.[1], t);
-        if (next?.name === name) {
+        const m = face.has(name) ? null : since(dept, name, t);
+        if (m != null) lost.push(m);
+        // As seat() does it: whoever was once a clerk, here or in another office, and the next one here counts on from
+        // them. Names come again after many years, so whoever was next in line here goes before a namesake
+        const next = clerks[dept]?.p?.name,
+          [kind, , k] = (next === name ? `in:${dept}:${clerks[dept].k}` : (ids.get(name) ?? '')).split(':');
+        if (kind === 'in') {
+          if (next) about.delete(next);
           about.delete(name);
-          clerks[dept] = { k: clerks[dept].k + 1, t };
+          clerks[dept] = { k: +k + 1, t };
         }
       } else if (sits[dept] && text.startsWith(sits[dept])) {
         delete sits[dept];
         hear(dept, t);
       }
     }
+    called(t);
   }
-  // Whoever is here and wasn't in the news: put there by a tool, or out of the houses after a catastrophe
+  // Whoever is here and wasn't in the news: put there by a tool
   for (const [dept, h] of heads().sort(([, a], [, b]) => a.since - b.since)) {
     sits[dept] = h.name;
     take(h, w.t);
   }
-  for (const p of Object.values(D.of.staff?.notes?.drawn ?? {})) {
-    take(p, w.t);
-    about.set(p.name, ['', Infinity]);
-  }
-  return face;
+  for (const [name, f] of theirs) if (!face.has(name)) face.set(name, f);
+  return { face, lost };
 }

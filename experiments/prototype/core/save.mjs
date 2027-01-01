@@ -19,7 +19,7 @@ import { G } from './game.mjs';
 import { DATA } from './shapes.mjs';
 import { check } from '../record.mjs';
 
-export const FORMAT = 7;
+export const FORMAT = 8;
 export const write = (w, game = G) =>
   JSON.stringify({
     ...{ seed: w.seed, t: w.t, format: FORMAT, scenario: game.scenario },

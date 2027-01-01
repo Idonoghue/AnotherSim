@@ -35,7 +35,8 @@ To see it in the game: start it as always, press **Mods** on the start page and 
 | Something of another time: a surface, a form, a wording | an entry with `years`, `for` a job (`list jobs`), and `often` if it is to be the rule | concrete, tar-roads |
 | The world takes another turn | `timelines`, and an event with `parents` that `does` it | great-break |
 | Somebody writes to us when something is so | `events/<name>.mjs` with `from`; the writer in `owners`; the sentence and the voice in `words/en.json` | vicar, cider |
-| A line in the news | the same without `from` | |
+| A line in the newspaper | the same without `from`. With `"urgent": true` a telegram too | |
+| Another wording for the newspaper | `"paper.road-mud.head": [{ "say": "..." }]` under `say` | It is added to ours. The parts: `packs/base-1904/paper/index.mjs` |
 | An owner with a voice for business | `voices` in `words/en.json` (`list reasons`, `list facts`, `list voices`) | pottery, cider |
 | Other faces for the people in the offices | `portraits/`: the pictures, 480 x 600, and `list.json` that says who is in which. They come beside ours, and whoever is nearest in sex and age is taken (`show portraits/man-01`, `list type Portrait`) | `packs/base-1904/portraits` |
 | "Show me where / which" | `layers/<name>.mjs`, which paints buildings, plots, fields, roads, streets or towns; with figures for each town also `sheets/<name>.mjs` | carts, walks |

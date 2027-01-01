@@ -1,133 +1,133 @@
 region 72d81fc97ead seed:356a19 t:b6589f next:d2df16 places:17a3e2 plots:612f7c buildings:df1c2a parties:9195eb firms:a0ac48 roads:0cf25e streets:deb03e fields:35a571 things:e5ff01 log:ca0c62 farms:bde5d8
-opened dcfb70a895a1 seed:356a19 t:b6589f next:d2df16 places:17a3e2 plots:612f7c buildings:680692 parties:85fdea firms:51ac51 roads:96b6c5 streets:deb03e fields:35a571 things:e5ff01 log:ac2868 farms:bde5d8 econ.wage:ac3478 econ.bank:1b6453 econ.rates:84633e econ.ratesThere:84633e econ.harvest:356a19 econ.gate:e88e0f econ.world:d23915 econ.prices:38f8c4 econ.stock:bc363d econ.made:d8e8c0 econ.used:663841 econ.brought:d72761 econ.sent:705b80 econ.need:f2682d econ.short:58e7fa econ.links:512caa econ.at:a72db0 econ.rent:30e625 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:e6b837 econ.bankTold:1b6453 econ.pool:7f5b84 econ.loans:f80a93 econ.nextLoan:c1dfd9 econ.sites:97d170 econ.nextSite:356a19 econ.relief:97d170 econ.slump:9b7f62 econ.flows:bf21a9 econ.news:97d170 econ.history:97d170 econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:5ffe53 econ.unpaid:7cb6ef econ.moved:94eb13 econ.haulNow:bfc175 econ.soil:b25331 econ.deal:ef76c9 econ.custom:ef76c9 econ.crewTold:bf21a9 econ.done:356a19 econ.market:60fbb1 econ.broke:b6589f econ.lately:536122 econ.opened:66e706 econ.income:9667d1 econ.builders:758af7
-month 1 86374d3a0c4a
-month 2 9b1e5e74b923
-month 3 35960c6b3a08
-month 4 ba2438036cf6
-month 5 2855a1b10a77
-month 6 ef15f0fdaf4f
-month 7 071fe825dc5a
-month 8 7bcfc8b99f60
-month 9 9cb8b8d600d3
-month 10 6eb070c8d0ad
-month 11 389decfe8185
-month 12 116627dddca4
-year 1 people 4297 jobs 1733 homes 924 wage 4.959150553324758 cash 15140.177682024061 works 11 log 2929 seed:356a19 t:7b5200 next:737e60 places:17a3e2 plots:3e6771 buildings:4824cc parties:f17891 firms:e2215d roads:126949 streets:ba6d7c fields:01dd7b things:e5ff01 log:f9f0b8 farms:bde5d8 econ.wage:6e65bd econ.bank:8c757b econ.rates:84633e econ.ratesThere:84633e econ.harvest:5cb4cc econ.gate:e88e0f econ.world:50f8a6 econ.prices:5d3b63 econ.stock:fdd1cb econ.made:bdfeb5 econ.used:4b8bf1 econ.brought:7213c0 econ.sent:eec0a7 econ.need:52b3cf econ.short:fb1edf econ.links:5f1a98 econ.at:0fafe6 econ.rent:2d3ed8 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:e6b837 econ.bankTold:1b6453 econ.pool:fac13a econ.loans:971fcc econ.nextLoan:c1dfd9 econ.sites:9f48f4 econ.nextSite:472b07 econ.relief:97d170 econ.slump:9b7f62 econ.flows:7d78a0 econ.news:82e91c econ.history:4edaff econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:c4b624 econ.haulNow:b8a862 econ.soil:b25331 econ.deal:e4b079 econ.custom:d9fe27 econ.crewTold:bf21a9 econ.done:356a19 econ.market:86aae4 econ.broke:b6589f econ.lately:5a0ec9 econ.opened:66e706 econ.income:c37b93 econ.builders:65ec48 econ.ease:6971c5 econ.known:a394b8 econ.talk:58c8ad econ.owners:fc0c83 econ.forSale:97d170 econ.farms:8813fe
-month 13 ef9dc0487ba7
-month 14 15543f790044
-month 15 2f9f74e4a32a
-month 16 975f66357153
-month 17 66f9f9cd81d6
-month 18 6a276ac599a5
-month 19 1daa90cebe23
-month 20 74d190601133
-month 21 f46c70769ffd
-month 22 19da77328c9a
-month 23 7961e0f8f059
-month 24 0823623c56b8
-year 2 people 4276 jobs 1739 homes 951 wage 4.926284663854791 cash 15213.227914653044 works 11 log 3158 seed:356a19 t:4d134b next:b46a1d places:17a3e2 plots:9c9245 buildings:cdbcc4 parties:c62ef8 firms:61c1ca roads:28168d streets:4c1cd6 fields:34d07e things:e5ff01 log:fff83f farms:bde5d8 econ.wage:c121d1 econ.bank:a0e780 econ.rates:84633e econ.ratesThere:84633e econ.harvest:0d409c econ.gate:e88e0f econ.world:9fe008 econ.prices:641437 econ.stock:d91f2d econ.made:f9a5dd econ.used:dbbedb econ.brought:910f65 econ.sent:4d63ed econ.need:315e68 econ.short:7b9343 econ.links:58c577 econ.at:a5f565 econ.rent:f1151d econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:e6b837 econ.bankTold:1b6453 econ.pool:3cd983 econ.loans:d7ff77 econ.nextLoan:c1dfd9 econ.sites:14a022 econ.nextSite:4d134b econ.relief:97d170 econ.slump:9b7f62 econ.flows:c6ca1b econ.news:8dc248 econ.history:714f6f econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:157bcf econ.haulNow:086461 econ.soil:b25331 econ.deal:56a3d3 econ.custom:18dc1d econ.crewTold:bf21a9 econ.done:356a19 econ.market:05b2c0 econ.broke:b6589f econ.lately:9ecd32 econ.opened:66e706 econ.income:82e1b8 econ.builders:90fab4 econ.ease:8a3419 econ.known:6bd494 econ.talk:1d8bdf econ.owners:e0b160 econ.forSale:97d170 econ.farms:836e36
-month 25 beefc5b8a6c8
-month 26 f49ad29bdf7e
-month 27 de0da0de540e
-month 28 7cf6cf522b45
-month 29 7deab152f0e9
-month 30 2a5029d210d3
-month 31 61234fcd4925
-month 32 d1cfce684cd2
-month 33 7d9f138e44ec
-month 34 f68f2d559aff
-month 35 c919fc24527d
-month 36 0d0a70ff78f3
-year 3 people 4317 jobs 1813 homes 951 wage 4.916291747257091 cash 16054.151860550232 works 11 log 3405 seed:356a19 t:fc074d next:8b2eda places:17a3e2 plots:52dddd buildings:057796 parties:00b3d2 firms:d30c72 roads:ef9be1 streets:378f5f fields:89f568 things:e5ff01 log:ddc4b9 farms:bde5d8 econ.wage:a2ddcd econ.bank:066854 econ.rates:84633e econ.ratesThere:84633e econ.harvest:065428 econ.gate:e88e0f econ.world:939888 econ.prices:d90497 econ.stock:3b6d98 econ.made:b2b20f econ.used:fc3f07 econ.brought:269c18 econ.sent:a3a50b econ.need:1ad40e econ.short:207dfd econ.links:2049c6 econ.at:208da8 econ.rent:cafd8a econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:e6b837 econ.bankTold:1b6453 econ.pool:4e8f80 econ.loans:2c630d econ.nextLoan:c1dfd9 econ.sites:347668 econ.nextSite:92cfce econ.relief:97d170 econ.slump:9b7f62 econ.flows:adae51 econ.news:6241e1 econ.history:44a6fd econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:ea9e09 econ.haulNow:086461 econ.soil:b25331 econ.deal:929316 econ.custom:3c3666 econ.crewTold:bf21a9 econ.done:356a19 econ.market:6fc680 econ.broke:b6589f econ.lately:46b8e6 econ.opened:66e706 econ.income:ce311a econ.builders:395a93 econ.ease:afd1bc econ.known:66a9f1 econ.talk:862175 econ.owners:b3d153 econ.forSale:97d170 econ.farms:50f1e5
-month 37 ecf4a9f408d3
-month 38 2bad38c94d65
-month 39 2d2deab94792
-month 40 565aa27fe389
-month 41 af971aa99d2b
-month 42 338a96ed799b
-month 43 15059f0f9f01
-month 44 55ab5fb13497
-month 45 cd6c273fc95d
-month 46 e05e99a1e942
-month 47 666f61195ea9
-month 48 5f4925d40f81
-year 4 people 4420 jobs 1856 homes 957 wage 4.904651800867277 cash 16405.063554291428 works 11 log 3624 seed:356a19 t:64e095 next:674695 places:17a3e2 plots:2a6032 buildings:3e16e3 parties:c52986 firms:aec98d roads:13c523 streets:e723f1 fields:37d657 things:e5ff01 log:152768 farms:bde5d8 econ.wage:478de8 econ.bank:9db510 econ.rates:84633e econ.ratesThere:84633e econ.harvest:c6ad3c econ.gate:e88e0f econ.world:662a29 econ.prices:656cfa econ.stock:48e10d econ.made:e685b9 econ.used:f53f32 econ.brought:83bf51 econ.sent:0a07bc econ.need:997ebf econ.short:b4951a econ.links:d1200c econ.at:5c8f08 econ.rent:60b6a8 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:e6b837 econ.bankTold:1b6453 econ.pool:27756b econ.loans:20a4a9 econ.nextLoan:c1dfd9 econ.sites:2c955f econ.nextSite:a93349 econ.relief:97d170 econ.slump:9b7f62 econ.flows:181ac6 econ.news:d210ad econ.history:5dee30 econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:243e26 econ.haulNow:086461 econ.soil:b25331 econ.deal:b6f707 econ.custom:8a1329 econ.crewTold:bf21a9 econ.done:356a19 econ.market:a4ca5e econ.broke:b6589f econ.lately:38867b econ.opened:66e706 econ.income:d84f3b econ.builders:26bd2e econ.ease:710ffd econ.known:63fd66 econ.talk:3a6523 econ.owners:5f09df econ.forSale:97d170 econ.farms:7b2d6b
-month 49 d60c9059fdb4
-month 50 2347282707ab
-month 51 b5285a675f86
-month 52 feadee7c27c5
-month 53 c99ef2a9b1cf
-month 54 b5d5b304891a
-month 55 1fc31c2b2fc9
-month 56 90e47605e503
-month 57 f5ecd989c7e9
-month 58 6604015e256e
-month 59 0af5602e2f89
-month 60 6f5ed61fc928
-year 5 people 4489 jobs 1885 homes 968 wage 4.91659877868771 cash 17052.761242468947 works 11 log 3852 seed:356a19 t:e6c3dd next:ceecba places:17a3e2 plots:afb77f buildings:a81b40 parties:9f1068 firms:39d1d7 roads:ea6c28 streets:1be7a5 fields:37d657 things:e5ff01 log:75e16b farms:bde5d8 econ.wage:a929f9 econ.bank:139972 econ.rates:84633e econ.ratesThere:84633e econ.harvest:8d9bb3 econ.gate:e88e0f econ.world:cd7fe8 econ.prices:1d59d7 econ.stock:0d9002 econ.made:c94665 econ.used:f53794 econ.brought:8df22d econ.sent:a515dd econ.need:f7a17a econ.short:da5ac0 econ.links:8b46fe econ.at:b2c2f4 econ.rent:321b46 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:e6b837 econ.bankTold:1b6453 econ.pool:941396 econ.loans:7f0611 econ.nextLoan:c1dfd9 econ.sites:f2a39e econ.nextSite:b888b2 econ.relief:97d170 econ.slump:9b7f62 econ.flows:61ec44 econ.news:d33599 econ.history:71c0ae econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:9e8c0c econ.haulNow:086461 econ.soil:b25331 econ.deal:8a5588 econ.custom:942dbb econ.crewTold:bf21a9 econ.done:356a19 econ.market:20e9be econ.broke:b6589f econ.lately:e2b531 econ.opened:66e706 econ.income:adb908 econ.builders:92ce52 econ.ease:2907f4 econ.known:e01e90 econ.talk:806412 econ.owners:6322d2 econ.forSale:97d170 econ.farms:bd4c7b
-month 61 49d85a0ba92f
-month 62 a7d1800054e0
-month 63 deba1a315c7b
-month 64 9d12a772527e
-month 65 465fd5b4aa50
-month 66 3efa902b0d40
-month 67 cf1c428731e0
-month 68 65cff3bbc22c
-month 69 900ac2c68388
-month 70 41dc5e238204
-month 71 d4ded2e37549
-month 72 0343b25a60fa
-year 6 people 4550 jobs 1856 homes 975 wage 4.906129722607108 cash 17898.904682743512 works 11 log 4054 seed:356a19 t:c09763 next:ddb615 places:17a3e2 plots:1c0ede buildings:7a2dc1 parties:89187f firms:455ca2 roads:df3095 streets:6e6a83 fields:d908c5 things:e5ff01 log:080a0c farms:bde5d8 econ.wage:5a01df econ.bank:01706b econ.rates:84633e econ.ratesThere:84633e econ.harvest:17e285 econ.gate:e88e0f econ.world:78c2a6 econ.prices:d391c5 econ.stock:4b1940 econ.made:865e5e econ.used:d20cd6 econ.brought:3c6a77 econ.sent:cd59dc econ.need:76327d econ.short:b29de9 econ.links:9d8ba2 econ.at:479faa econ.rent:a694c7 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:e6b837 econ.bankTold:1b6453 econ.pool:7945b7 econ.loans:dad737 econ.nextLoan:fe5dbb econ.sites:837be9 econ.nextSite:78a8ef econ.relief:97d170 econ.slump:9b7f62 econ.flows:412572 econ.news:ffd520 econ.history:ca8f14 econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:61fb2d econ.haulNow:086461 econ.soil:b25331 econ.deal:5471aa econ.custom:d5a843 econ.crewTold:bf21a9 econ.done:356a19 econ.market:70e4da econ.broke:b6589f econ.lately:144ae0 econ.opened:66e706 econ.income:63fc58 econ.builders:2cb881 econ.ease:d58190 econ.known:9563c4 econ.talk:add563 econ.owners:2d7cf1 econ.forSale:97d170 econ.farms:6e3bde
-month 73 d82ade5997b3
-month 74 2dc4f0d25280
-month 75 f9894b9ceccb
-month 76 9b6d08a27d84
-month 77 1bbdf4c0cbd7
-month 78 23f92ce5bda4
-month 79 ee4d95badba1
-month 80 30c7f368ef57
-month 81 2039774a7cc2
-month 82 eb98812a73a1
-month 83 45f145d56ce9
-month 84 7d93c1e51618
-year 7 people 4526 jobs 1841 homes 975 wage 4.90157269118609 cash 18331.869498603013 works 11 log 4230 seed:356a19 t:be461a next:600edb places:17a3e2 plots:7c5c81 buildings:bf0a5d parties:4860a3 firms:7a4744 roads:2a9bed streets:383d8b fields:d908c5 things:e5ff01 log:fad844 farms:bde5d8 econ.wage:a98ba7 econ.bank:115619 econ.rates:84633e econ.ratesThere:84633e econ.harvest:9cbf84 econ.gate:e88e0f econ.world:9a7014 econ.prices:b53ae7 econ.stock:d872cc econ.made:fd9117 econ.used:f244b2 econ.brought:e08dfc econ.sent:f4c489 econ.need:ff86fa econ.short:af3480 econ.links:f3d4e5 econ.at:d3fb2d econ.rent:4572a7 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:e6b837 econ.bankTold:1b6453 econ.pool:c0cbc4 econ.loans:7fdc81 econ.nextLoan:fe5dbb econ.sites:0f7974 econ.nextSite:5e796e econ.relief:97d170 econ.slump:9b7f62 econ.flows:090f98 econ.news:4dfeec econ.history:b972c2 econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:b46404 econ.haulNow:086461 econ.soil:b25331 econ.deal:65c9fe econ.custom:4aa22d econ.crewTold:bf21a9 econ.done:356a19 econ.market:2e3eab econ.broke:b6589f econ.lately:88c432 econ.opened:66e706 econ.income:650c31 econ.builders:cef7c1 econ.ease:80a4ee econ.known:bc1cea econ.talk:17c52c econ.owners:fa8ef1 econ.forSale:97d170 econ.farms:6e3bde
-month 85 f7a848fc5dcc
-month 86 8433f48cce82
-month 87 7df0bdd8512f
-month 88 aaa68bb0ab9b
-month 89 d37c1aadc89c
-month 90 deadc5b1946f
-month 91 5bc1fed3f398
-month 92 115e5d3df94b
-month 93 00ef7d2d7688
-month 94 806f1a457d4d
-month 95 9b922f9ddbc4
-month 96 13ff99087203
-year 8 people 4452 jobs 1795 homes 980 wage 4.890183998147633 cash 18717.45823199258 works 13 log 4419 seed:356a19 t:6fb84a next:d672cb places:17a3e2 plots:76e363 buildings:35bb42 parties:2617cd firms:98a1a9 roads:812201 streets:a737a4 fields:d908c5 things:e5ff01 log:52e50a farms:bde5d8 econ.wage:d9c150 econ.bank:b846d4 econ.rates:84633e econ.ratesThere:84633e econ.harvest:2f478d econ.gate:e88e0f econ.world:a5ba90 econ.prices:6633d7 econ.stock:6a1aef econ.made:f747bb econ.used:ddba6e econ.brought:5132f0 econ.sent:63ba59 econ.need:a8fc87 econ.short:bd7d26 econ.links:2d22a8 econ.at:4ee185 econ.rent:c123fc econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:e6b837 econ.bankTold:1b6453 econ.pool:7fb5d5 econ.loans:353080 econ.nextLoan:0ade7c econ.sites:013500 econ.nextSite:f38cfe econ.relief:97d170 econ.slump:9b7f62 econ.flows:b11528 econ.news:6810c5 econ.history:10026c econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:403c17 econ.haulNow:086461 econ.soil:b25331 econ.deal:f7a941 econ.custom:aefc1c econ.crewTold:bf21a9 econ.done:356a19 econ.market:15c8c3 econ.broke:b6589f econ.lately:0a1152 econ.opened:66e706 econ.income:eff3f3 econ.builders:fd6f8e econ.ease:c87151 econ.known:1f0a15 econ.talk:a2351f econ.owners:4fe6e0 econ.forSale:97d170 econ.farms:0b6e47
-month 97 3f33e8a762ed
-month 98 338bfa913593
-month 99 ce9e3d4a1de5
-month 100 e5ecdb9901ba
-month 101 7f9e0899eee1
-month 102 50567cc11db2
-month 103 ae838f9106ed
-month 104 3fb2391f8014
-month 105 c59f7d32ab53
-month 106 bd761305480b
-month 107 1d3c55fa5065
-month 108 87edbe89bd46
-year 9 people 4394 jobs 1807 homes 979 wage 4.864151603459008 cash 18870.522674539952 works 13 log 4606 seed:356a19 t:17503a next:8a03b7 places:17a3e2 plots:73c0c1 buildings:284cdf parties:9871f4 firms:86a390 roads:f9b666 streets:1352f6 fields:36ece2 things:e5ff01 log:ca25f3 farms:bde5d8 econ.wage:f7f2d0 econ.bank:2974d8 econ.rates:84633e econ.ratesThere:84633e econ.harvest:b5fc9f econ.gate:e88e0f econ.world:4411c6 econ.prices:55057e econ.stock:d6a43c econ.made:70bd9a econ.used:861be5 econ.brought:ca578f econ.sent:1eb259 econ.need:099d41 econ.short:bb06f3 econ.links:74a69d econ.at:92edf5 econ.rent:ba86fb econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:e6b837 econ.bankTold:1b6453 econ.pool:a1305f econ.loans:abdd56 econ.nextLoan:0ade7c econ.sites:1ec6c5 econ.nextSite:0ca927 econ.relief:97d170 econ.slump:9b7f62 econ.flows:0079de econ.news:25a79f econ.history:edcc9d econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:6509e0 econ.haulNow:086461 econ.soil:b25331 econ.deal:16fba6 econ.custom:fc3f2b econ.crewTold:bf21a9 econ.done:356a19 econ.market:5288bc econ.broke:b6589f econ.lately:f322bc econ.opened:66e706 econ.income:95cac1 econ.builders:e0e1ca econ.ease:4a3587 econ.known:8d88ee econ.talk:c4b344 econ.owners:863b7b econ.forSale:97d170 econ.farms:d05017
-month 109 eef04c914c1d
-month 110 16bf13f63001
-month 111 79ec7ef6ae62
-month 112 0af7feee448f
-month 113 5481d6fe7df4
-month 114 7d6847f84bb1
-month 115 3c2e96aed003
-month 116 ffacd281a093
-month 117 3940364b4bd9
-month 118 0b81dc3b5909
-month 119 ba18483b1a6d
-month 120 0a3250364b3f
-year 10 people 4378 jobs 1839 homes 979 wage 4.831689783921143 cash 19253.190877987454 works 14 log 4806 seed:356a19 t:775bc5 next:0012e4 places:17a3e2 plots:3912f9 buildings:cfe446 parties:b21ded firms:5773a3 roads:dbfd84 streets:cc8423 fields:d3b3c3 things:e5ff01 log:f1ddff farms:bde5d8 econ.wage:13e7d4 econ.bank:b68c40 econ.rates:84633e econ.ratesThere:84633e econ.harvest:c63fbe econ.gate:e88e0f econ.world:fd95f2 econ.prices:712567 econ.stock:33b112 econ.made:86df3a econ.used:8b29c8 econ.brought:c1f0ef econ.sent:f17f43 econ.need:de655c econ.short:3f94b4 econ.links:7c8bdd econ.at:8d48b9 econ.rent:2f5204 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:e6b837 econ.bankTold:1b6453 econ.pool:9db917 econ.loans:f1dc48 econ.nextLoan:0ade7c econ.sites:eee5e6 econ.nextSite:c28aca econ.relief:97d170 econ.slump:9b7f62 econ.flows:9d8a0f econ.news:977ac9 econ.history:c709ab econ.main:b1b462 econ.roadsNeed:215bb4 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:592472 econ.haulNow:086461 econ.soil:b25331 econ.deal:3e8c7d econ.custom:b9e4dc econ.crewTold:bf21a9 econ.done:356a19 econ.market:2f78b1 econ.broke:b6589f econ.lately:bf9545 econ.opened:66e706 econ.income:98d90c econ.builders:522283 econ.ease:ca8206 econ.known:dea010 econ.talk:7da8d0 econ.owners:287789 econ.forSale:97d170 econ.farms:4fd8c3
-end 0a3250364b3f
+opened d0dce89d1a47 seed:356a19 t:b6589f next:d2df16 places:17a3e2 plots:612f7c buildings:680692 parties:85fdea firms:51ac51 roads:96b6c5 streets:deb03e fields:35a571 things:e5ff01 log:ac2868 farms:bde5d8 econ.wage:ac3478 econ.bank:1b6453 econ.rates:84633e econ.ratesThere:84633e econ.harvest:356a19 econ.gate:e88e0f econ.world:d23915 econ.prices:38f8c4 econ.stock:bc363d econ.made:d8e8c0 econ.used:663841 econ.brought:d72761 econ.sent:705b80 econ.need:f2682d econ.short:58e7fa econ.links:512caa econ.at:a72db0 econ.rent:30e625 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:547c0a econ.bankTold:1b6453 econ.pool:7f5b84 econ.loans:f80a93 econ.nextLoan:c1dfd9 econ.sites:97d170 econ.nextSite:356a19 econ.relief:97d170 econ.slump:9b7f62 econ.flows:bf21a9 econ.news:97d170 econ.history:97d170 econ.main:b1b462 econ.roadsNeed:557771 econ.still:5ffe53 econ.unpaid:7cb6ef econ.moved:94eb13 econ.haulNow:bfc175 econ.soil:b25331 econ.deal:ef76c9 econ.custom:ef76c9 econ.crewTold:bf21a9 econ.done:356a19 econ.market:60fbb1 econ.broke:b6589f econ.lately:536122 econ.opened:66e706 econ.income:9667d1 econ.builders:758af7 econ.gangs:f14946 econ.nextGang:77de68
+month 1 2c6d152c71d3
+month 2 80f74f071b08
+month 3 bdf69e3d951f
+month 4 686327de833d
+month 5 a0a599eda7d8
+month 6 92ae58016b55
+month 7 9499c8bf912e
+month 8 4114c6f0d05d
+month 9 f6f53dd31401
+month 10 98bb3086738a
+month 11 7fbe8d97a61c
+month 12 05ad74e6075b
+year 1 people 4297 jobs 1734 homes 924 wage 4.959117869989888 cash 15147.075537935041 works 11 log 2930 seed:356a19 t:7b5200 next:737e60 places:17a3e2 plots:3e6771 buildings:976143 parties:688726 firms:0a1b5b roads:5d8a47 streets:7d4ce5 fields:eb62ee things:e5ff01 log:5b9fc4 farms:bde5d8 econ.wage:e17db2 econ.bank:8c757b econ.rates:84633e econ.ratesThere:84633e econ.harvest:5cb4cc econ.gate:e88e0f econ.world:67c042 econ.prices:e6687f econ.stock:9ab24f econ.made:755c25 econ.used:9521d3 econ.brought:b7f415 econ.sent:73b409 econ.need:c2fed7 econ.short:2393b2 econ.links:513626 econ.at:7ab422 econ.rent:2d3ed8 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:130f7c econ.bankTold:1b6453 econ.pool:902a4e econ.loans:971fcc econ.nextLoan:c1dfd9 econ.sites:b47cea econ.nextSite:472b07 econ.relief:97d170 econ.slump:9b7f62 econ.flows:40be75 econ.news:a324aa econ.history:7d2d6b econ.main:b1b462 econ.roadsNeed:6ed180 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:fbc260 econ.haulNow:25e0db econ.soil:b25331 econ.deal:0334a7 econ.custom:81c0f5 econ.crewTold:bf21a9 econ.done:356a19 econ.market:95f7da econ.broke:b6589f econ.lately:2db9bb econ.opened:66e706 econ.income:5e491b econ.builders:65ec48 econ.gangs:719d92 econ.nextGang:77de68 econ.ease:6971c5 econ.known:a394b8 econ.talk:58c8ad econ.owners:638a8e econ.forSale:97d170 econ.farms:6e01a0
+month 13 56c8ebc6bdb1
+month 14 a069f4f63b0c
+month 15 09765a8a4f6e
+month 16 f9770d991b01
+month 17 f96f05c69ab7
+month 18 9999f78dbfdf
+month 19 efb9f27ff211
+month 20 4198ad0616e6
+month 21 d2111ba27128
+month 22 4541187ff07b
+month 23 fba6a98dc06e
+month 24 be6997d1378b
+year 2 people 4282 jobs 1744 homes 951 wage 4.9263703364584845 cash 15239.35175355767 works 11 log 3160 seed:356a19 t:4d134b next:b46a1d places:17a3e2 plots:9c9245 buildings:565ade parties:952f9c firms:6c6283 roads:01fbbc streets:8e3afa fields:6df508 things:e5ff01 log:b5c12f farms:bde5d8 econ.wage:27bc59 econ.bank:a0e780 econ.rates:84633e econ.ratesThere:84633e econ.harvest:0d409c econ.gate:e88e0f econ.world:1991af econ.prices:2cff21 econ.stock:1ddd1f econ.made:767c54 econ.used:064bc7 econ.brought:b112d0 econ.sent:585e75 econ.need:780277 econ.short:c5812f econ.links:ea491b econ.at:5c9f39 econ.rent:f1151d econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:09a90d econ.bankTold:1b6453 econ.pool:5d4c53 econ.loans:d7ff77 econ.nextLoan:c1dfd9 econ.sites:3b625c econ.nextSite:4d134b econ.relief:97d170 econ.slump:9b7f62 econ.flows:6a9e5e econ.news:e9aeb2 econ.history:02d415 econ.main:b1b462 econ.roadsNeed:25d8a9 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:51a6e6 econ.haulNow:fa5e4b econ.soil:b25331 econ.deal:d5913c econ.custom:eec220 econ.crewTold:bf21a9 econ.done:356a19 econ.market:8e8e9b econ.broke:b6589f econ.lately:218c71 econ.opened:66e706 econ.income:ec5e58 econ.builders:f3e93f econ.gangs:b6fcf6 econ.nextGang:77de68 econ.ease:8a3419 econ.known:78f223 econ.talk:d368c6 econ.owners:bf371f econ.forSale:97d170 econ.farms:5328ac
+month 25 b13d83661f8a
+month 26 7108a33b1ade
+month 27 cda504a2cd92
+month 28 3c42110bce0e
+month 29 92e13d9d561b
+month 30 16df2d5eb790
+month 31 9e790392643b
+month 32 16dc59010d07
+month 33 6b378f094b4a
+month 34 bfec958c5641
+month 35 58ad2beefe9c
+month 36 8b827ead490e
+year 3 people 4319 jobs 1814 homes 951 wage 4.916657031577675 cash 16102.509724407539 works 11 log 3407 seed:356a19 t:fc074d next:8b2eda places:17a3e2 plots:52dddd buildings:a7db34 parties:963d50 firms:d0effc roads:fecf25 streets:233634 fields:4fb00e things:e5ff01 log:cb2f63 farms:bde5d8 econ.wage:8baeb2 econ.bank:066854 econ.rates:84633e econ.ratesThere:84633e econ.harvest:065428 econ.gate:e88e0f econ.world:1c022d econ.prices:326e26 econ.stock:0d0b75 econ.made:29c2cb econ.used:d45c6c econ.brought:5611e2 econ.sent:99d771 econ.need:4a159d econ.short:e31674 econ.links:38d033 econ.at:b02708 econ.rent:1c6285 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:375044 econ.bankTold:1b6453 econ.pool:77ccef econ.loans:2c630d econ.nextLoan:c1dfd9 econ.sites:ca8d67 econ.nextSite:92cfce econ.relief:97d170 econ.slump:9b7f62 econ.flows:1d918c econ.news:2476f7 econ.history:f1597b econ.main:b1b462 econ.roadsNeed:4fa358 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:f10751 econ.haulNow:6d327e econ.soil:b25331 econ.deal:60819f econ.custom:6f5316 econ.crewTold:bf21a9 econ.done:356a19 econ.market:40715c econ.broke:b6589f econ.lately:5808b0 econ.opened:66e706 econ.income:7a2968 econ.builders:b82f0d econ.gangs:b76b8d econ.nextGang:77de68 econ.ease:afd1bc econ.known:41cce9 econ.talk:b469fa econ.owners:25cc36 econ.forSale:97d170 econ.farms:ba6e33
+month 37 5765e82d0af2
+month 38 2e07e55586d8
+month 39 78a53fe7f82f
+month 40 16dc79cfa1cd
+month 41 77c71f771d4d
+month 42 e0a0c8ef71f4
+month 43 c30ad805f61b
+month 44 456ee793f839
+month 45 c95e94f3c751
+month 46 55442871dea2
+month 47 b384811d755c
+month 48 2b68593eb398
+year 4 people 4423 jobs 1858 homes 957 wage 4.908029282427484 cash 16471.114699977006 works 11 log 3629 seed:356a19 t:64e095 next:674695 places:17a3e2 plots:2a6032 buildings:21f9f2 parties:738b70 firms:ad904d roads:4e3e44 streets:e538c2 fields:529d69 things:e5ff01 log:f37451 farms:bde5d8 econ.wage:b9ae20 econ.bank:9db510 econ.rates:84633e econ.ratesThere:84633e econ.harvest:c6ad3c econ.gate:e88e0f econ.world:f8d7ff econ.prices:a41b4e econ.stock:e63976 econ.made:9ba818 econ.used:c6f277 econ.brought:41f37a econ.sent:2ff4c4 econ.need:206acb econ.short:fe0ed0 econ.links:8494ec econ.at:33c3ea econ.rent:2ec65c econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:2fee6c econ.bankTold:1b6453 econ.pool:180f43 econ.loans:20a4a9 econ.nextLoan:c1dfd9 econ.sites:b72cf2 econ.nextSite:a93349 econ.relief:97d170 econ.slump:9b7f62 econ.flows:a9f929 econ.news:dfc561 econ.history:9c1c65 econ.main:b1b462 econ.roadsNeed:b8cfe3 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:72feac econ.haulNow:9dd130 econ.soil:b25331 econ.deal:d919e7 econ.custom:265a54 econ.crewTold:bf21a9 econ.done:356a19 econ.market:bac916 econ.broke:b6589f econ.lately:5dba89 econ.opened:66e706 econ.income:5fc8d6 econ.builders:2fb982 econ.gangs:e2dbcd econ.nextGang:77de68 econ.ease:710ffd econ.known:524d83 econ.talk:f2a3c0 econ.owners:d2ce2c econ.forSale:97d170 econ.farms:c5bdfa
+month 49 82a4d9f00a66
+month 50 5d73788ace92
+month 51 46e25efedcbc
+month 52 3fb9f9b1f0d9
+month 53 77c27b6f3ac8
+month 54 3bfa10b7edf7
+month 55 1f41013da0bf
+month 56 557d6774a679
+month 57 06c2b6eadaa1
+month 58 902443eb9880
+month 59 c5bd4b72a2c0
+month 60 eb9754124f70
+year 5 people 4503 jobs 1891 homes 968 wage 4.920852159143544 cash 17134.26884532954 works 11 log 3854 seed:356a19 t:e6c3dd next:ceecba places:17a3e2 plots:d6a3bb buildings:e12b2a parties:58c096 firms:24d269 roads:6ee0ca streets:69a29a fields:529d69 things:e5ff01 log:e38256 farms:bde5d8 econ.wage:418056 econ.bank:139972 econ.rates:84633e econ.ratesThere:84633e econ.harvest:8d9bb3 econ.gate:e88e0f econ.world:40052d econ.prices:ec9cac econ.stock:728bee econ.made:0c1152 econ.used:89f744 econ.brought:51de84 econ.sent:28f980 econ.need:20cf27 econ.short:5e81f0 econ.links:101397 econ.at:6b661e econ.rent:5249d3 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:e28c35 econ.bankTold:1b6453 econ.pool:a57577 econ.loans:7f0611 econ.nextLoan:c1dfd9 econ.sites:5ed75b econ.nextSite:b888b2 econ.relief:97d170 econ.slump:9b7f62 econ.flows:b75895 econ.news:dfd17e econ.history:611d44 econ.main:b1b462 econ.roadsNeed:d507db econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:1415f8 econ.haulNow:6d327e econ.soil:b25331 econ.deal:20f847 econ.custom:77be4b econ.crewTold:bf21a9 econ.done:356a19 econ.market:28ec8c econ.broke:b6589f econ.lately:e3b05d econ.opened:66e706 econ.income:65fc2e econ.builders:c20950 econ.gangs:6eea74 econ.nextGang:77de68 econ.ease:2907f4 econ.known:f7dc3e econ.talk:4c95bc econ.owners:2359dd econ.forSale:97d170 econ.farms:3708fb
+month 61 d1c06758bb29
+month 62 08711ad86184
+month 63 f385f4f38e45
+month 64 48850f97bd25
+month 65 2a7262902c28
+month 66 313a3d743362
+month 67 9832d6e10143
+month 68 625951ecaebf
+month 69 3343267859a3
+month 70 195375d0bf78
+month 71 483c7e6e814e
+month 72 e6343feb879f
+year 6 people 4597 jobs 1860 homes 975 wage 4.912985189654477 cash 17850.524227421556 works 11 log 4049 seed:356a19 t:c09763 next:107c7d places:17a3e2 plots:9e4c5f buildings:8bd582 parties:fbb0cb firms:186e1d roads:01eed2 streets:892f8e fields:85b5db things:e5ff01 log:e2e37a farms:bde5d8 econ.wage:41b0a4 econ.bank:01706b econ.rates:84633e econ.ratesThere:84633e econ.harvest:17e285 econ.gate:e88e0f econ.world:c3358d econ.prices:bcbda8 econ.stock:1cac6f econ.made:808c7e econ.used:c34dde econ.brought:a2bd52 econ.sent:93da26 econ.need:673be9 econ.short:f294fe econ.links:557765 econ.at:1aefa9 econ.rent:b5eb11 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:375044 econ.bankTold:1b6453 econ.pool:7fb748 econ.loans:afb893 econ.nextLoan:fe5dbb econ.sites:2b810e econ.nextSite:dbc0f0 econ.relief:97d170 econ.slump:9b7f62 econ.flows:b4ed4f econ.news:047bf0 econ.history:203aa7 econ.main:b1b462 econ.roadsNeed:4fa358 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:b9ba57 econ.haulNow:6d327e econ.soil:b25331 econ.deal:81f767 econ.custom:967318 econ.crewTold:bf21a9 econ.done:356a19 econ.market:c1279c econ.broke:b6589f econ.lately:7acaf3 econ.opened:66e706 econ.income:4d0ead econ.builders:cc77eb econ.gangs:1ebd7e econ.nextGang:77de68 econ.ease:d58190 econ.known:9b5cd9 econ.talk:23aca2 econ.owners:3b0b0a econ.forSale:97d170 econ.farms:0d8a00
+month 73 9691a6b53a40
+month 74 4c8721f18b16
+month 75 541bdae9c296
+month 76 969dc301c986
+month 77 3eb912f6bd75
+month 78 fe716bc80a2f
+month 79 925960d9e3f4
+month 80 d01d87f0b591
+month 81 2956170115a3
+month 82 fad03ad1492b
+month 83 e23c500fb1b5
+month 84 6c6f96dd3bbc
+year 7 people 4548 jobs 1839 homes 973 wage 4.907365193235332 cash 18189.727438996048 works 11 log 4209 seed:356a19 t:be461a next:281297 places:17a3e2 plots:668cdd buildings:669245 parties:9f9f02 firms:7d2466 roads:1cb34e streets:cbb539 fields:85b5db things:e5ff01 log:47d459 farms:bde5d8 econ.wage:4a7be8 econ.bank:115619 econ.rates:84633e econ.ratesThere:84633e econ.harvest:9cbf84 econ.gate:e88e0f econ.world:16f74c econ.prices:f42f9d econ.stock:64aa0f econ.made:d29145 econ.used:fefac4 econ.brought:333647 econ.sent:49d835 econ.need:d55dbd econ.short:0dcdf8 econ.links:41131b econ.at:538d4c econ.rent:3ab7ed econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:b05140 econ.bankTold:1b6453 econ.pool:c34176 econ.loans:c81433 econ.nextLoan:fe5dbb econ.sites:c35211 econ.nextSite:e114c4 econ.relief:97d170 econ.slump:9b7f62 econ.flows:3c4c02 econ.news:181146 econ.history:ebbbdf econ.main:b1b462 econ.roadsNeed:e9d319 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:91fafd econ.haulNow:6d327e econ.soil:b25331 econ.deal:4f6d1a econ.custom:d2072d econ.crewTold:bf21a9 econ.done:356a19 econ.market:ed0872 econ.broke:b6589f econ.lately:15535e econ.opened:66e706 econ.income:56a60d econ.builders:1bde92 econ.gangs:95444a econ.nextGang:77de68 econ.ease:80a4ee econ.known:bba363 econ.talk:8ad1af econ.owners:300497 econ.forSale:97d170 econ.farms:0d8a00
+month 85 862c4d442ae0
+month 86 cd3ad77db88a
+month 87 a4f48bcf6315
+month 88 a879da705b5c
+month 89 0a875154cf53
+month 90 79f979884400
+month 91 c01ca1b84ec8
+month 92 cccc2aeb313d
+month 93 97233f4cdb20
+month 94 d779e9a92152
+month 95 3f72e371364a
+month 96 0e0ef77f604b
+year 8 people 4474 jobs 1801 homes 977 wage 4.893364039239507 cash 18532.383726098342 works 13 log 4392 seed:356a19 t:6fb84a next:814c4e places:17a3e2 plots:4e0fa3 buildings:0be3ca parties:d691da firms:a2f09a roads:3b1e15 streets:48323d fields:85b5db things:e5ff01 log:69db3a farms:bde5d8 econ.wage:c83a87 econ.bank:b846d4 econ.rates:84633e econ.ratesThere:84633e econ.harvest:2f478d econ.gate:e88e0f econ.world:f4b193 econ.prices:32dc2b econ.stock:9eb472 econ.made:f7c64f econ.used:133793 econ.brought:ddda56 econ.sent:1a9e11 econ.need:055df0 econ.short:04148f econ.links:98e0d9 econ.at:2550f1 econ.rent:12dcb2 econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:dd5d5c econ.bankTold:1b6453 econ.pool:fd5861 econ.loans:8eafd1 econ.nextLoan:0ade7c econ.sites:c9d82a econ.nextSite:12f0de econ.relief:97d170 econ.slump:9b7f62 econ.flows:4f28ce econ.news:f11613 econ.history:cc404b econ.main:b1b462 econ.roadsNeed:27d394 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:69b62c econ.haulNow:6d327e econ.soil:b25331 econ.deal:6b7e03 econ.custom:96a036 econ.crewTold:bf21a9 econ.done:356a19 econ.market:ccd452 econ.broke:b6589f econ.lately:6a03c0 econ.opened:66e706 econ.income:0361dd econ.builders:cf367f econ.gangs:91cace econ.nextGang:77de68 econ.ease:c87151 econ.known:e79ebd econ.talk:150189 econ.owners:680f10 econ.forSale:97d170 econ.farms:822fd8
+month 97 cca802149028
+month 98 a54ebe847f4e
+month 99 2c8cbbb7a49a
+month 100 347808a8829c
+month 101 82da0038be14
+month 102 cc502ae849f5
+month 103 43e6bcec81eb
+month 104 79000c24765f
+month 105 58be8c4a372f
+month 106 4a0dde1a673e
+month 107 6572805d0afe
+month 108 f6c3215c89ec
+year 9 people 4402 jobs 1800 homes 975 wage 4.866754958696084 cash 18768.541210325893 works 13 log 4567 seed:356a19 t:17503a next:7a491e places:17a3e2 plots:8da0f4 buildings:df2684 parties:421a91 firms:3d0a04 roads:18c705 streets:4df999 fields:25611a things:e5ff01 log:826798 farms:bde5d8 econ.wage:306e26 econ.bank:2974d8 econ.rates:84633e econ.ratesThere:84633e econ.harvest:b5fc9f econ.gate:e88e0f econ.world:9bb575 econ.prices:1d4121 econ.stock:33e523 econ.made:877801 econ.used:598fa1 econ.brought:e9e4e2 econ.sent:977d0d econ.need:37854b econ.short:1c0132 econ.links:c1e7a9 econ.at:b98af3 econ.rent:cc80fe econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:2bb2c1 econ.bankTold:1b6453 econ.pool:435a44 econ.loans:855df7 econ.nextLoan:0ade7c econ.sites:bb1568 econ.nextSite:12f0de econ.relief:97d170 econ.slump:9b7f62 econ.flows:0ebc8a econ.news:618a09 econ.history:6ed2bb econ.main:b1b462 econ.roadsNeed:2a8b2e econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:62d03a econ.haulNow:9897ef econ.soil:b25331 econ.deal:9fc380 econ.custom:cdb58a econ.crewTold:bf21a9 econ.done:356a19 econ.market:cc7b6a econ.broke:b6589f econ.lately:c5a4f1 econ.opened:66e706 econ.income:6fb3c5 econ.builders:4f4504 econ.gangs:dd2a81 econ.nextGang:77de68 econ.ease:4a3587 econ.known:d5c053 econ.talk:b56b00 econ.owners:2a5f4d econ.forSale:97d170 econ.farms:3561f8
+month 109 3f206911c58b
+month 110 c560e8eab703
+month 111 a51a26f0e58c
+month 112 1fa5f292a924
+month 113 4462392dc51a
+month 114 6d1ac78d21d1
+month 115 5b12c2e9d653
+month 116 510a150ea9a5
+month 117 e448da7f5934
+month 118 f85b39c48bab
+month 119 ab58d1befebd
+month 120 439d8a2b966b
+year 10 people 4377 jobs 1836 homes 975 wage 4.834757477838933 cash 19235.020632127962 works 14 log 4759 seed:356a19 t:775bc5 next:600edb places:17a3e2 plots:66d08e buildings:2ceb4a parties:ded327 firms:6bd0ad roads:0d8641 streets:7c4358 fields:6d55fe things:e5ff01 log:0eb2d5 farms:bde5d8 econ.wage:501fcf econ.bank:b68c40 econ.rates:84633e econ.ratesThere:84633e econ.harvest:c63fbe econ.gate:e88e0f econ.world:0bdc7d econ.prices:837dfb econ.stock:0a5fea econ.made:42dc6a econ.used:2a2c90 econ.brought:1ba7b8 econ.sent:dde2ed econ.need:025e36 econ.short:7a3e94 econ.links:1439a1 econ.at:86d4fe econ.rent:af75fe econ.under:434985 econ.elsewhere:6d1f31 econ.crew:f71fe7 econ.marks:97d170 econ.budget:67b731 econ.bankTold:1b6453 econ.pool:8e8e56 econ.loans:f1dc48 econ.nextLoan:0ade7c econ.sites:1b2102 econ.nextSite:95e815 econ.relief:97d170 econ.slump:9b7f62 econ.flows:9d6f49 econ.news:b6653e econ.history:03c543 econ.main:b1b462 econ.roadsNeed:dd70a1 econ.still:7cb6ef econ.unpaid:7cb6ef econ.moved:924132 econ.haulNow:25e0db econ.soil:b25331 econ.deal:d5d7c2 econ.custom:28b819 econ.crewTold:bf21a9 econ.done:356a19 econ.market:2b8cd3 econ.broke:b6589f econ.lately:db8857 econ.opened:66e706 econ.income:91f302 econ.builders:bb73cf econ.gangs:1bd11c econ.nextGang:77de68 econ.ease:ca8206 econ.known:d91ad5 econ.talk:dcaaa3 econ.owners:8e3fc9 econ.forSale:97d170 econ.farms:815dbf
+end 439d8a2b966b

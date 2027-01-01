@@ -59,10 +59,10 @@ const MONTHS = {
     11: () => ['repay', { amount: 600 }, 'There is more in hand than we have a use for before the spring.', 'repay:11'],
     16: () => ['dues', { due: 0.55 }, 'The market is full every week, and nobody has gone away for want of a pitch.'],
   },
-  staff: { 7: () => ['size', { dept: 'works', want: 9 }, 'Works has three jobs in hand and the men for two.'] },
+  staff: { 7: () => ['size', { dept: 'works', want: 4 }, 'Two jobs wait for a gang, and the roads cannot spare one.'] },
 };
 const DOING = {
-  staff: 'Looking for two men for Works',
+  staff: 'Looking for a gang for Works',
   finance: 'Making up the half-year',
   works: 'The Lowmere road, two thirds done',
   planning: 'Measuring for a brickworks at Gant’s End',

@@ -773,7 +773,8 @@
   gap: 0 2em;
   margin: 0.8em 0 0;
 }
-.account .halves h3:not(:first-child) {
+.account .halves h3:not(:first-child),
+.account .jobs5 ~ h3 {
   margin-top: 0.75em !important;
 }
 .paper #side .openfile .sums td {

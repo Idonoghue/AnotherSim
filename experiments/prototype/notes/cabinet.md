@@ -85,7 +85,7 @@ The whole line is what there is now. What this takes is hatched at its right end
 ## Rules of these sheets
 
 - The three settings are always the same three words in the same order. Filled in: that one holds. Hatched, with *mixed* beside it: some of its acts one way and some another. *Reset* makes it go by its department again.
-- At most one proposal is named in the pile, the soonest to lapse. The others are the thickness of the paper under it.
+- All papers that wait lie beside the newspaper, the soonest to lapse first (`page/news/answer.mjs`). In the drawer of letters one of them is named, and the others are the thickness of the paper under it.
 - Everything is in ems of the sheet. `fit()` writes a sheet smaller that would go under the edge of the desk.
 - Classes here have to be scoped (`.cab`, `.proposal`, `.daybook`, `.who`): the trade chart has a `.left` as well, and lost its figures to ours once.
 

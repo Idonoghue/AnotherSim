@@ -51,18 +51,21 @@ export const label = (w, act, a, n = 1) => {
       road: a.mode === 'road' ? 'Gravel' : 'Hard stone',
       relay: 'Laid afresh',
       relief: 'Relief work',
+      station: 'Gang',
       buyLand: a.field ? 'Field' : w.plots[a.plot]?.building ? 'Building' : 'Plot',
     }[act] ?? told(w, act, a).do.replace(/^Build /, '');
   return cap(several(s, n).replace(/^an? /i, ''));
 };
 
 // Where a thing lies. Only what has a spot: a loan has none
-const PLACED = new Set(['relief', 'invite']);
+const PLACED = new Set(['relief', 'invite', 'station']);
 export function spot(w, act, a) {
   if (a.outline) return [{ poly: a.outline }];
   if (a.street) return [{ street: a.street, w: a.w ?? 5 }];
   if (a.road) return w.roads[a.road] ? [{ road: a.road }] : [];
   if (act === 'layOut') return a.near ? [{ near: a.near, homes: a.homes ?? 12 }] : a.place ? [{ town: a.place }] : [];
+  const job = act === 'station' && a.site && w.econ.sites.find(s => s.id === a.site);
+  if (job) return spot(w, act, { road: job.road, plot: job.plot, building: job.building, place: job.place });
   const field = w.fields[a.field],
     caller = a.caller && w.econ.callers?.find(c => c.id === a.caller),
     plot = a.plot ?? caller?.plot ?? w.buildings[a.building ?? w.firms[a.firm]?.building]?.plot,

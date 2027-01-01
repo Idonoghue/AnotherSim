@@ -26,7 +26,7 @@ function sites(w, G, craft) {
     const why = G.get(s)?.why;
     if (s.at < 0.5 && s.work > 0.5 && why !== 'held' && why !== 'papers') {
       s.stopped = (s.stopped || 0) + 1;
-      if (s.stopped === 3 && why !== 'clerks' && (why === 'money' || s.work < s.workAll))
+      if (s.stopped === 3 && why !== 'gang' && (why === 'money' || s.work < s.workAll))
         news(
           w,
           `Building has stopped at ${s.what || 'a site'} in ${w.places[s.place].name}: ${why === 'money' ? `${nameOf(w, s.payer)} has no money for it` : 'no builders to be had'}`,
@@ -35,8 +35,8 @@ function sites(w, G, craft) {
       else if (s.stopped === 3 && s.payer === 'administration')
         news(
           w,
-          why === 'clerks'
-            ? `Nobody at Works has had time yet for ${s.what || 'our work'} in ${w.places[s.place].name}. They have more in hand than they can look after`
+          why === 'gang'
+            ? `No gang has been free yet for ${s.what || 'our work'} in ${w.places[s.place].name}`
             : `No builders have come yet for ${s.what || 'our work'} in ${w.places[s.place].name}. They are busy on work agreed earlier`,
           { place: s.place, plot: s.plot },
         );
@@ -94,6 +94,14 @@ function sites(w, G, craft) {
       const l = w.roads[s.road];
       Object.assign(l, s.to);
       news(w, `The road from ${w.places[l.a].name} to ${w.places[l.b].name} is finished`, { road: l.id });
+    }
+    if (s.kind === 'down') {
+      const b = w.buildings[s.building];
+      // Somebody may have moved in since it was ordered
+      if (b && b.gone == null && !b.people) {
+        if (b.firm && w.firms[b.firm]?.building === b.id) w.firms[b.firm].building = null;
+        R.clear(w, b.id, 'the Administration had it pulled down');
+      }
     }
     if (s.kind === 'mend') {
       R.alter(w, s.building, { ruin: 0, vac: false }, 'repaired');

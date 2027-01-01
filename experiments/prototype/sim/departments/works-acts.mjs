@@ -2,6 +2,10 @@
 //   relay { road }    a worn road laid afresh, as the kind of road it is and with what is usual by now. Dearer the
 //   worse
 //                     it has got
+//   station { gang, road | place | site }    a gang of ours to a road, to the streets of a place (or its relief work,
+//   if
+//                     there is any), or to a job. It stays for a year, or until the job is done. Without a place to go
+//                     to: it goes by the head of Works again
 //   giveUp { site }   a job of ours that stands still, or that nobody has begun, is given up for good. What is standing
 //                     by then decides what is left and what it costs: see `leave` below
 // Written as plans, like everything in sim/acts.mjs.
@@ -10,6 +14,7 @@ import { acts } from '../../core/door.mjs';
 import { remember } from '../../core/looks.mjs';
 import { ours, planned, works } from '../acts.mjs';
 import { OVER } from '../builders.mjs';
+import { LEAD, digs, toPay, words } from '../gangs.mjs';
 import { costOf, houseCost, site } from '../index.mjs';
 import { clamp, news, pay, r2 } from '../money.mjs';
 import { jobOf, usually } from '../renewal.mjs';
@@ -39,7 +44,7 @@ function relay(w, { road } = {}) {
     pace = Math.max(12, h.work / 6);
   return works(
     w,
-    h.work * w.econ.wage * OVER + h.other,
+    toPay(h.work, pace) * w.econ.wage * OVER + h.other,
     { kind: 'road', payer: US, place: l.a, road, work: h.work, pace },
     `The road from ${w.places[l.a].name} to ${w.places[l.b].name} to be laid afresh`,
     [
@@ -60,6 +65,48 @@ function relay(w, { road } = {}) {
       }).id,
     }),
   );
+}
+
+// ---- A gang sent somewhere
+function station(w, { gang, road, place, site: id } = {}) {
+  const E = w.econ,
+    g = E.gangs?.find(g => g.id === gang);
+  if (!g) return no('There is no such gang');
+  const s = id && E.sites.find(s => s.id === id),
+    at = s
+      ? { kind: 'job', site: s.id, ...(s.road ? { road: s.road } : { place: s.place }) }
+      : road
+        ? { kind: 'road', road }
+        : place
+          ? { kind: E.relief.some(r => r.place === place && r.until > w.t) ? 'relief' : 'streets', place }
+          : null,
+    who = `${g.foreman} and his men`;
+  if (id && !s) return no('That job is no longer in hand');
+  if (s && !digs(s)) return no('That is for builders, and not for a gang');
+  if (s?.held) return no('The work there is stopped');
+  if (road && (!w.roads[road] || w.roads[road].mode === 'rail')) return no('There is no such road');
+  if (place && !w.places[place]) return no('There is no such place');
+  if (!at) {
+    if (g.sent == null) return no('They go by the head of Works already');
+    return {
+      ...{ cost: 0, gang: g.id },
+      why: `${who} go where the head of Works wants them`,
+      do: () => void delete g.sent,
+    };
+  }
+  if (road && E.sites.some(s => s.road === road && s.work < s.workAll))
+    return no('That road is dug up. Send them to the job');
+  const alone = g.at && E.gangs.filter(o => o !== g && JSON.stringify(o.at) === JSON.stringify(g.at)).length === 0,
+    leaves = words(w, g.at).replace(/^(Mending|Leading|Laying|Pulling down) /, ''),
+    months = s ? Math.ceil(s.work / Math.min(s.pace, LEAD)) : 12;
+  return {
+    ...{ cost: 0, gang: g.id, men: g.men, months },
+    why: `${who}: ${words(w, at).replace(/^./, c => c.toLowerCase())}, ${s ? `about ${months} month${months > 1 ? 's' : ''}` : 'for a year, or until they are wanted elsewhere'}${alone && g.at.kind !== 'job' ? `. Nobody is then at ${leaves}` : alone ? `. The job they leave waits for another gang` : ''}`,
+    do() {
+      Object.assign(g, { at, sent: w.t, since: w.t, doing: words(w, at) });
+      return { ...(road ? { road } : {}), ...(s ? { site: s.id } : {}) };
+    },
+  };
 }
 
 // { cost, stands, do } for a job of which the part `done` is done
@@ -138,6 +185,7 @@ const leave = {
       },
     };
   },
+  down: () => ({ cost: 0, stands: 'It stays standing', do() {} }),
   mend(w, s, done) {
     const b = w.buildings[s.building],
       half = done >= 0.5 && b?.state.ruin > 0;
@@ -183,4 +231,4 @@ function giveUp(w, { site: id } = {}) {
     },
   };
 }
-acts({ relay: planned('works', relay), giveUp: planned('works', giveUp) });
+acts({ relay: planned('works', relay), giveUp: planned('works', giveUp), station: planned('works', station) });

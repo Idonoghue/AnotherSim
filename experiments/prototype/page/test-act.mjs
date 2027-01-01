@@ -105,6 +105,11 @@ export const test = {
     await press(`[data-choice="${i}"]`);
     console.log(await text());
     await press('[data-press=yes]');
+    // It stands until a gang has been there
+    for (let i = 0; i < 12 && (await d.run(b => game.world.buildings[b].gone == null, b)); i++) {
+      await d.run(b => void (game.world.buildings[b].people = 0), b);
+      await months(1);
+    }
     const t2 = Date.now();
     await d.until(b => !game.view.sites.get(game.place).town.items.has(b), 20000, b);
     console.log('gone after', Date.now() - t2, 'ms');

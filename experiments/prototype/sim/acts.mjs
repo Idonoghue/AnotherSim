@@ -7,20 +7,7 @@
 // be begun with less than the whole cost in hand, and it stops if the money does.
 import * as R from '../record.mjs';
 import { fits, homesIn } from '../core/room.mjs';
-import {
-  sum,
-  r2,
-  clamp,
-  pay,
-  account,
-  news,
-  nameOf,
-  lend as lendTo,
-  repayLoan,
-  owed,
-  free,
-  copyDebts,
-} from './money.mjs';
+import { sum, r2, clamp, pay, account, news, nameOf, lend as lendTo, repayLoan, free, copyDebts } from './money.mjs';
 import { acre, isLand, isWorks, kitOf, known, lies, recipe, travels } from './goods.mjs';
 import {
   costOf,
@@ -30,7 +17,6 @@ import {
   localPoly,
   plotPrice,
   landRent,
-  letIn,
   site,
   suited,
   begin,
@@ -40,9 +26,10 @@ import {
   scale,
 } from './index.mjs';
 import { takes } from './builders.mjs';
-import { doubt, load, reckon, terms } from './departments/works-terms.mjs';
+import { doubt, reckon } from './departments/works-terms.mjs';
+import { MEN, digs, each as gangCost, forJobs, needed, setGangs, toPay } from './gangs.mjs';
 import { stalls } from './market.mjs';
-import { acres, miles, yards, feet, tons, amount as weight, percent } from '../page/units.mjs';
+import { acres, miles, feet, amount as weight, percent } from '../page/units.mjs';
 import { sterling, shillings, MONTHS } from '../page/words.mjs';
 import { hypot } from '../core/sums.mjs';
 import { acts } from '../core/door.mjs';
@@ -100,7 +87,7 @@ function taking(w, job) {
   const now = [
     w.t,
     cash(w),
-    terms(w).hold,
+    w.econ.gangs?.map(g => JSON.stringify(g.at)).join() ?? '',
     ...w.econ.sites.map(s => s.id + (s.held ? '-' : '') + (s.payer === 'outside' ? '' : account(w, s.payer).cash)),
   ].join();
   let m = reckoned.get(w);
@@ -111,9 +98,9 @@ function taking(w, job) {
 // in hand already (builders.mjs). months is until it is done, begins how many of those go by before anybody comes, and
 // only the others are paid for.
 // cost is what it will come to. What the quote says is what the head of Works takes it for, with `reckoned`: whose word
-// it is, and how much more it may come to (a part of the cost: 0 if they are to be relied on). `office`: how many jobs
-// of ours Works has in hand, and how many it can look after with the clerks it has. first, what the ground
-// costs, is paid at once and known to the penny
+// it is, and how much more it may come to (a part of the cost: 0 if they are to be relied on). gangs: for a job that is
+// dug, how many we have and how many may be at jobs. first, what the ground costs, is paid at once and known to the
+// penny
 const BUILT = /^months of work|^tons of brick|timber|stone/;
 export const works = (w, cost, job, say, needs, act, first = 0) => {
   const t = taking(w, job),
@@ -128,9 +115,7 @@ export const works = (w, cost, job, say, needs, act, first = 0) => {
   }
   const each = (cost - first) / months,
     have = cash(w),
-    most = terms(w).hold,
-    has = sum(w.econ.sites.filter(s => s.payer === US && !s.held && !(s.ready > w.t)).map(load)),
-    full = has + load(job) > most,
+    dug = digs(job),
     late = job.ready > w.t && begins <= job.ready - w.t;
   return have < first + Math.min(each, cost - first)
     ? no(`It would cost ${pounds(cost)}. We have ${pounds(have)}, which is not enough to begin upon`)
@@ -142,9 +127,9 @@ export const works = (w, cost, job, say, needs, act, first = 0) => {
         now: r2(first),
         say,
         needs,
-        why: `${say}. About ${pounds(cost)}, to be paid over ${few(months)} month${months > 1 ? 's' : ''}${begins ? `. ${late ? 'The papers will not be ready before, and it' : full ? 'Works has as much in hand as it can look after, and' : 'The builders are busy, and'} could begin in ${few(begins)} month${begins > 1 ? 's' : ''}` : ''}${have < cost ? `. We have ${pounds(have)} of it at present` : ''}${R.more ? `. ${doubt(R)}` : ''}`,
+        why: `${say}. ${cost < 0.5 ? 'It costs nothing beside the gang, and takes' : `About ${pounds(cost)}, to be paid over`} ${few(months)} month${months > 1 ? 's' : ''}${begins ? `. ${late ? 'The papers will not be ready before, and it' : dug ? 'No gang is free yet, and it' : 'The builders are busy, and'} could begin in ${few(begins)} month${begins > 1 ? 's' : ''}` : ''}${have < cost ? `. We have ${pounds(have)} of it at present` : ''}${R.more ? `. ${doubt(R)}` : ''}`,
         ...(R.by ? { reckoned: { by: R.by, more: r2(R.more) } } : {}),
-        ...(most < Infinity ? { office: { has, most } } : {}),
+        ...(dug ? { gangs: { all: w.econ.gangs?.length ?? 0, most: forJobs(w) } } : {}),
         do() {
           const made = act(),
             s = R.more && w.econ.sites.find(s => s.id === made.site);
@@ -461,9 +446,10 @@ const plans = {
       /* open ground between the houses is private landlords', and they ask half of what a plot there sells for */
       acre = spare + sum(theirs.map(f => fieldPrice(w, f))),
       h = { work: metres * 0.32 + x.plots.length * 0.8, brick: 0, other: metres * 0.45 + x.plots.length },
-      men = h.work * w.econ.wage * 1.05,
-      cost = men + h.other + acre,
       pace = Math.max(6, h.work / 8),
+      // One plot is fenced off at once, and paid for like anything that is ordered. Streets are laid by a gang
+      men = (kit ? h.work : toPay(h.work, pace)) * w.econ.wage * 1.05,
+      cost = men + h.other + acre,
       ready = readyBy(w, 2);
     // A plot is not a home: some are cut for a row of houses under one roof. The last row is counted whole, so there
     // may be room for more than was asked, and for fewer where the open ground ends
@@ -634,20 +620,27 @@ const plans = {
     if (b.firm && w.firms[b.firm]?.open) return no(`${w.firms[b.firm].name} is at work there`);
     if (w.econ.sites.some(s => s.building === building || (s.firm && s.firm === b.firm)))
       return no('Work is going on there');
-    const cost = costOf(b.kit)
-      ? houseCost(w, b.place, b.kit, b.homes || undefined) * 0.04
-      : (w.firms[b.firm]?.plant || 4000) * 0.01;
-    if (cash(w) < cost) return no(`It would cost ${pounds(cost)}, and we have ${pounds(cash(w))}`);
-    return {
-      cost: r2(cost),
-      why: `To be pulled down, at a cost of ${pounds(cost)}`,
-      do: () => {
-        pay(w, US, 'home:' + b.place, cost, 'pulling down');
-        if (b.firm && w.firms[b.firm]?.building === b.id) w.firms[b.firm].building = null;
-        R.clear(w, b.id, 'the Administration had it pulled down');
-        return { plot: b.plot };
-      },
-    };
+    // Months of work: a gang pulls a cottage down in one, and takes on hands for a works
+    const work = Math.max(
+        1,
+        (costOf(b.kit)
+          ? houseCost(w, b.place, b.kit, b.homes || undefined) * 0.04
+          : (w.firms[b.firm]?.plant || 4000) * 0.01) /
+          (w.econ.wage * 1.05),
+      ),
+      pace = Math.max(MEN, work / 3),
+      what = `${/^[aeiou]/.test(called(b.kit)) ? 'an' : 'a'} ${called(b.kit)}`;
+    return works(
+      w,
+      toPay(work, pace) * w.econ.wage * 1.05,
+      { kind: 'down', payer: US, place: b.place, building, work, pace },
+      'To be pulled down by a gang of ours',
+      [{ what: 'months of work', n: Math.round(work) }],
+      () => ({
+        plot: b.plot,
+        site: site(w, { kind: 'down', payer: US, place: b.place, building, work, brick: 0, other: 0, pace, what }).id,
+      }),
+    );
   },
   // { plot }, with whatever stands on it, or { field }. Works are bought with buyWorks
   buyLand(w, { plot, field } = {}) {
@@ -912,23 +905,29 @@ const plans = {
       },
     };
   },
-  // { roads } pounds a month on keeping roads up. Clerks, water men and teachers can't be cut by choice here, only lost
-  // by not paying them
+  // { roads } pounds a month for the gangs, with the stone they use: so many gangs as that pays for (gangs.mjs).
+  // Clerks,
+  // water men and teachers can't be cut by choice here, only lost by not paying them
   spend(w, { roads } = {}) {
     const E = w.econ;
     if (!(roads >= 0)) return no('Say how much a month');
+    const one = gangCost(w),
+      n = Math.round(roads / one),
+      need = needed(w);
     return {
       cost: 0,
-      'a month': r2(roads),
+      'a month': r2(n * one),
       'needed to hold them': E.roadsNeed,
-      why:
-        roads < E.roadsNeed * 0.8
+      gangs: n,
+      why: `${n ? `That pays for ${few(n)} gang${n > 1 ? 's' : ''} of ${few(MEN)} men` : 'That pays for no gang at all'}. ${
+        n < need
           ? 'The roads will get worse, and carting will cost more'
-          : roads > E.roadsNeed * 1.2
+          : n > need
             ? 'The roads will get better by degrees'
-            : 'The roads will stay as they are',
+            : 'The roads will stay as they are'
+      }`,
       do: () => {
-        E.budget.roads = roads;
+        setGangs(w, n);
         return {};
       },
     };
@@ -944,8 +943,9 @@ const plans = {
     if (K[mode] <= now) return no(`It is ${l.mode === 'metalled' ? 'laid with hard stone' : 'a made road'} already`);
     if (w.econ.sites.some(s => s.road === road)) return no('Work is already going on there');
     const h = making(l, mode),
-      cost = h.work * w.econ.wage * 1.05 + h.other,
-      pace = Math.max(12, h.work / 14);
+      pace = Math.max(12, h.work / 14),
+      // The gang that leads it is paid by the roads
+      cost = toPay(h.work, pace) * w.econ.wage * 1.05 + h.other;
     return works(
       w,
       cost,
@@ -1154,6 +1154,7 @@ export const build = act('build'),
 const DEPT = {
   finance: ['borrow', 'repay', 'rates', 'dues'],
   planning: ['build', 'layOut', 'buyLand', 'offerLand', 'lend', 'give', 'buyWorks', 'reopen', 'closeWorks', 'relief'],
-  works: ['spend', 'road', 'mend', 'demolish', 'stopWork', 'goOn', 'putFirst'],
+  works: ['road', 'mend', 'demolish', 'stopWork', 'goOn', 'putFirst'],
+  staff: ['spend'], // how many gangs there are, in pounds: the same as `posts`
 };
 for (const [dept, L] of Object.entries(DEPT)) acts(Object.fromEntries(L.map(k => [k, planned(dept, plans[k])])));

@@ -41,3 +41,9 @@
   background: none;
   mix-blend-mode: multiply;
 }
+.portrait.dots img {
+  object-fit: contain;
+}
+.portrait.dots svg {
+  filter: grayscale(1);
+}

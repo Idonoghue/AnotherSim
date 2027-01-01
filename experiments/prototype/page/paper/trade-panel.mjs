@@ -87,8 +87,8 @@ function streams(w, d, where) {
         const t = `${q.shut ? 'Shut' : amount(g, q.n)}${q.into ? ' for ' + low(q.into) : ''}${q.at ? ', ' + q.at : ''}${q.room && !q.brief ? `, room for ${amount(g, q.room).replace(/ tons?$/, '')} more` : ''}`;
         return (
           Math.ceil((q.name.length + (q.firm ? 6 : 0)) / 26) +
-          Math.ceil(t.length / 31) +
-          (q.of?.length && !q.brief ? Math.ceil((3 + q.of.map(low).join(', ').length) / 31) : 0)
+          Math.ceil(t.length / 29) + // thirty go on a line, unless there are many broad ones
+          (q.of?.length && !q.brief ? Math.ceil((3 + q.of.map(low).join(', ').length) / 29) : 0)
         );
       },
       tall = () => sum(K.map(q => (q.lines = count(q)) * 17 + 5));
