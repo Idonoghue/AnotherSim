@@ -4,7 +4,9 @@
 // (tools/replay.mjs).
 //   act(w, name, args, by) -> { ok, why?, ... }   does it, and writes it down: { t, act, args, by?, inside?, no? }
 //   quote(w, name, args) -> { ok, why, ... }      what would come of it, or why not. Changes nothing
-//   acts(entries)    what can be done: { name: { does(w, args), quote?(w, args), dept? } }
+//   quote(w, name, args, true)    only whether it can still be done, without the figures: for an act that takes long to
+//                    reckon out (layOut draws the streets), and is asked about every month while it waits
+//   acts(entries)    what can be done: { name: { does(w, args), quote?(w, args, glance), dept? } }
 //   can()            all there is: [{ name, dept? }]
 //   list(w)          all that was done: { since, commands }
 //   after(f)         f(w, command, result) once a command has been done. Not when it was refused
@@ -41,7 +43,7 @@ const known = name => {
   if (!ACTS[name]) throw Error(`nobody here knows how to ${name}`);
   return ACTS[name];
 };
-export const quote = (w, name, args) => known(name).quote(w, args ?? {});
+export const quote = (w, name, args, glance = false) => known(name).quote(w, args ?? {}, glance);
 export const carry = (w, name, args) => known(name).does(w, plain(args));
 const HEAR = [];
 export const after = f => void HEAR.push(f);

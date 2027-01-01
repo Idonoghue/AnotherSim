@@ -17,22 +17,32 @@ import { bell, clamp, sum } from '../money.mjs';
 const US = 'administration';
 
 // Pounds a month for income, outgo (everybody and everything we pay, without loans) and service (loans). left: what the
-// work that is under way for us will still cost
+// work that is under way for us will still cost, with the money a works of ours is to begin upon, and what has been
+// signed for and can't be begun yet (w.departments.promised).
+// Income is the average of a year, because a works of ours pays in March what it has cleared in twelve months. Outgo is
+// that of last month without interest, which is in service, and without the builders, who are in left: counted twice,
+// they would make everybody think us poorer the more we build
 export function books(w) {
   const E = w.econ,
-    H = E.history.slice(-6),
-    mine = E.loans.filter(l => l.to === US);
+    H = E.history.slice(-12),
+    mine = E.loans.filter(l => l.to === US),
+    ours = E.sites.filter(s => s.payer === US);
+  let apart = sum(ours.map(s => (s.at || 0) * E.wage * 1.05));
+  for (const k in E.flows)
+    if (k.startsWith(US + '>') && /(>interest|>brick|>timber, slate and glass)$/.test(k)) apart += E.flows[k];
   return {
     cash: w.parties[US].cash,
-    income: E.income,
-    outgo: H.length ? sum(H.map(h => h.gave)) / H.length : 0,
+    income: H.length ? sum(H.map(h => h.got)) / H.length : E.income,
+    outgo: Math.max(0, (E.lately?.gave ?? 0) - apart),
     service: sum(mine.map(l => l.each + (l.left * l.rate) / 1200)),
     owed: sum(mine.map(l => l.left)),
-    left: sum(
-      E.sites
-        .filter(s => s.payer === US)
-        .map(s => s.work * E.wage * 1.05 + (s.other || 0) + (s.brick || 0) * (E.prices[s.place]?.brick ?? 0)),
-    ),
+    left: sum([
+      ...ours.map(
+        s =>
+          s.work * E.wage * 1.05 + (s.other || 0) + (s.brick || 0) * (E.prices[s.place]?.brick ?? 0) + (s.start || 0),
+      ),
+      ...(w.departments?.promised ?? []).map(p => p.cost),
+    ]),
   };
 }
 

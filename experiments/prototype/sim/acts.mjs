@@ -361,7 +361,7 @@ const plans = {
   // draws them; until the work is done they can't be built on. Also returns { plots, streets, rebake }
   // Of a field only what is needed is taken and paid for, and the rest goes on: see world/divide.mjs. `taken` says so
   // in a line.
-  layOut(w, { place, homes = 12, near, use, kit, way, since, few: short, shown } = {}) {
+  layOut(w, { place, homes = 12, near, use, kit, way, since, few: short, shown } = {}, glance) {
     const P = w.places[place];
     if (!P) return no('There is no such place');
     if (!extend)
@@ -369,6 +369,7 @@ const plans = {
         `There is no surveyor. ${R.plotsIn(w, place).filter(p => !p.building && p.owner === US).length} plots are already laid out in ${P.name}`,
       );
     if (!(homes >= 1)) return no('Say how many homes there should be room for');
+    if (glance) return { cost: 0, why: 'There was ground for it when it was drawn' };
     // The surveyor is asked first, on a copy, so the quote is for the streets that will really be drawn. The same world
     // always gets the same drawing
     const ask = askOf({ place, homes, near, use, kit, since, few: short }),
@@ -999,9 +1000,9 @@ export function worth(w, p) {
 export const fieldPrice = (w, f) => f.ha * landRent(w) * 22; // twenty-two years' rent
 
 export const ACTS = Object.keys(plans);
-export function quote(w, act, args = {}) {
+export function quote(w, act, args = {}, glance) {
   if (!plans[act]) return { ok: false, why: `Nobody here knows how to ${act}` };
-  const { no: refused, do: go, ...q } = plans[act](w, args);
+  const { no: refused, do: go, ...q } = plans[act](w, args, glance);
   return { ok: !refused, ...q };
 }
 function carryOut(w, act, args = {}) {
@@ -1042,6 +1043,9 @@ const DEPT = {
 for (const [dept, L] of Object.entries(DEPT))
   acts(
     Object.fromEntries(
-      L.map(k => [k, { dept, quote: (w, args) => quote(w, k, args), does: (w, args) => carryOut(w, k, args) }]),
+      L.map(k => [
+        k,
+        { dept, quote: (w, args, glance) => quote(w, k, args, glance), does: (w, args) => carryOut(w, k, args) },
+      ]),
     ),
   );
