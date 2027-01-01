@@ -127,6 +127,8 @@ const project = (w, a) => {
     other = does.length && L.find(s => s.act === 'send');
   return s ? s[0].toUpperCase() + s.slice(1) + (other ? `, with ${whom(w, other.args)}` : '') : 'A project';
 };
+// In a narrow place: 'H. Hebblewhite'
+export const initialled = name => name.replace(/^(\w)\w+ (?=\w)/, '$1. ');
 export const short = (s, n) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)).replace(/[,;.]$/, '') + '…');
 export const say = (act, entry) => void (SAY[act] = entry);
 
@@ -171,6 +173,7 @@ export function goes(w, { act, args = {}, made = {}, key = '' }) {
       const it = typeof a[k] === 'string' && w[list]?.[a[k]];
       if (it && it.gone == null) return `${k}:${a[k]}`;
     }
+  if (w.econ.callers?.some(c => c.id === args.caller)) return `caller:${args.caller}`;
   const site = made.site ?? args.site;
   if (site && w.econ.sites.some(s => s.id === site)) return `site:${site}`;
   if (args.letter || args.offer?.from) return `letter:${args.letter ?? args.offer.from}`;

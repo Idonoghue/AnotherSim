@@ -54,7 +54,7 @@ export function axis({ id, lo, hi, step, v, show, theirs, attrs = '', aria = '',
       { length: N + 1 },
       (_, i) => `<i class="t${i === 0 || i === N ? ' end' : i % big ? '' : ' big'}" style="left:${at(i / N)}"></i>`,
     ).join('');
-  return `<div class="axis" style="--v:${part(v, lo, hi)}"><span class="lo">${esc(brief(show(lo)))}</span><div class="rule"><i class="base"></i>${ticks}${theirs ? `<i class="theirs" style="left:${at(part(theirs.v, lo, hi))}"><em>${esc(theirs.who)}.</em></i>` : ''}${ghosts(id)}<i class="tick halo" data-paper="tick:ring.${esc(id)}"></i><i class="tick mark" data-paper="tick:pencil.${esc(id)}"></i>${bare ? '' : `<input type="range" aria-label="${esc(aria)}" aria-valuetext="${esc(full(show(v)))}" min="${lo}" max="${hi}" step="${step}" value="${v}" ${attrs}>`}</div><span class="hi">${esc(brief(show(hi)))}</span></div>`;
+  return `<div class="axis" style="--v:${part(v, lo, hi)}"><span class="lo">${esc(brief(show(lo)))}</span><div class="rule"><i class="base"></i><i class="room"></i>${ticks}${theirs ? `<i class="theirs" style="left:${at(part(theirs.v, lo, hi))}"><em>${esc(theirs.who)}.</em></i>` : ''}${ghosts(id)}<i class="tick halo" data-paper="tick:ring.${esc(id)}"></i><i class="tick mark" data-paper="tick:pencil.${esc(id)}"></i>${bare ? '' : `<input type="range" aria-label="${esc(aria)}" aria-valuetext="${esc(full(show(v)))}" min="${lo}" max="${hi}" step="${step}" value="${v}" ${attrs}>`}</div><span class="hi">${esc(brief(show(hi)))}</span></div>`;
 }
 const ghosts = id =>
   (traces.get(id) || [])

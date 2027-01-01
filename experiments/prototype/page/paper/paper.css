@@ -4541,3 +4541,112 @@ body.paper {
 .letterdesk.over .contract .figure {
   border-bottom: 0;
 }
+
+/* ---- The sheets on which money is borrowed (page/money/loans.mjs), and the two faces of the chart of money ---- */
+/* It stands over the chart, and comes after it for the keyboard, which reads the chart first */
+.paper .book .page.l {
+  position: relative;
+}
+.paper .book .faces {
+  position: absolute;
+  top: 9px;
+  left: 54px;
+  display: flex;
+  gap: 0 22px;
+  height: 24px;
+  margin: 0;
+  font: italic 16px/24px var(--type);
+}
+.paper .book .faces .choice {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.paper .book .faces .choice:hover {
+  background: rgba(150, 110, 50, 0.16);
+}
+.paper .book .plate:has(~ .faces) {
+  height: 306px;
+  margin-top: 36px;
+}
+.paper :is(#side, .ahead) .book .loans td:last-child {
+  white-space: nowrap;
+}
+.paper .book .loans .do {
+  margin-left: 22px;
+}
+.paper .book .loans .do + .do {
+  margin-left: 30px;
+}
+.paper .book .loans :is(th, td) {
+  white-space: nowrap;
+}
+.paper :is(#side, .ahead) .book .read {
+  min-height: 24px;
+}
+.paper :is(#side, .ahead) .book .loans td {
+  font-size: 16px;
+}
+.loan canvas {
+  display: block;
+  width: 100%;
+}
+.loan .dear canvas {
+  height: 15px;
+  margin: 2px 0 7px;
+}
+.loan .dues canvas {
+  height: 38px;
+  margin: 0 0 6px;
+}
+.loan :is(.dear, .dues) p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 14px;
+  margin: 2px 0 0 !important;
+}
+.loan .dear p {
+  justify-content: flex-start;
+  font-size: 14.5px;
+}
+.loan .dear p > b {
+  margin-right: auto;
+  font-size: 17px;
+}
+.loan .dear .missed,
+.loan .bad {
+  --dye: red;
+}
+.loan .dues i {
+  float: left;
+  margin-right: 12px;
+  --dye: faint;
+}
+.loan .far {
+  margin: 3px 0 0 !important;
+  font-size: 15px;
+  --dye: faint;
+}
+.loan.over .far {
+  --dye: red;
+  font-size: 16px;
+}
+/* From where on nobody would lend it: the rest of the scale gone over in red */
+.paper .qty .axis .room {
+  display: none;
+  left: calc(var(--room, 1) * 100%);
+  right: 0;
+  top: 2px;
+  height: 10px;
+  border-left: 1.6px solid #96281d;
+  border-bottom: 2.6px solid #96281d;
+  --rule-dye: red;
+}
+.paper .qty .axis.short .room {
+  display: block;
+}
