@@ -32,6 +32,8 @@ const first = JSON.stringify(await load(1)),
     const w = start(JSON.parse(first));
     // Nothing is paid back early while loans are counted here
     office(w).of.finance.sets.repay = 'hand';
+    // Works has papers of its own, and here they are counted
+    Object.assign(office(w).of.works, { set: 'hand', sets: {} });
     begin(w);
     return w;
   },

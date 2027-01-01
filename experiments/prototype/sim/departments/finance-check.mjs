@@ -30,6 +30,7 @@ const copy = x => JSON.parse(JSON.stringify(x)),
   sit = (w, able, leans = {}) => {
     const h = w.departments.of.finance.head;
     h.able.finance = able;
+    h.stays = true;
     Object.assign(h.leans, leans);
     return w;
   },
@@ -52,8 +53,7 @@ const copy = x => JSON.parse(JSON.stringify(x)),
 
 console.log('Terms');
 {
-  // Heads learn a little every month, and here it has to be .5 to the last decimal
-  const w = sit(on(fresh(), 3), 0.5),
+  const w = on(fresh(), 3),
     bare = copy(w);
   delete bare.departments;
   const asks = [300, 2000, 5000, 9000, 40000].flatMap(amount => [60, 240, 480].map(months => ({ amount, months })));

@@ -56,6 +56,8 @@ async function run(seed, kind) {
       h = D.of[id].head;
     if (h && able) for (const k in h.able) h.able[k] = able;
     if (h) Object.assign(h.leans, leans);
+    // A kind of head is to be tried, and not whoever comes after them
+    if (h && able) h.stays = true;
   }
   let worst = Infinity,
     took = 0,

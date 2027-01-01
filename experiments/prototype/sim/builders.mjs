@@ -15,10 +15,13 @@
 //   muster(w): that first number. heads(w): whole men in each place now. allot(w, ...): who is at which job this month.
 //   ahead(w, more): when each job will begin and be done. train(w, G, C): once a month, how many there will be.
 //   inHand(w), tally(w): the same for the page: every job, and what there is to build with.
+// Of our own jobs only as many go on at once as Works can look after (hold in departments/works-terms.mjs). The rest
+// wait, first come first.
 // Nothing here looks at how the player is doing.
 import * as R from '../record.mjs';
 import { sum, clamp, account } from './money.mjs';
 import { costOf, KM, sizeOf, ways } from './index.mjs';
+import { load, terms } from './departments/works-terms.mjs';
 
 export const OVER = 1.05; // a builder's month is paid a twentieth more than the going rate
 const PART = { engine: 0.4, refit: 0.6, bore: 0.25, streets: 0.2, road: 0.15, drain: 0.1 },
@@ -97,7 +100,7 @@ const near = (w, D = ways(w)) =>
   );
 const asks = s => Math.min(s.work, s.pace); // months of work it can use this month
 // Map of job -> { t: months of work done this month, men: whole builders at it, from: { place: men }, why: what it
-// lacks, if nobody comes: 'held' 'money' 'builders' }
+// lacks, if nobody comes: 'held' 'money' 'builders' 'clerks' }
 export function allot(
   w,
   {
@@ -105,6 +108,7 @@ export function allot(
     have = heads(w),
     reach = near(w),
     purse = who => (who === 'outside' ? Infinity : account(w, who).cash),
+    hold = terms(w).hold,
   } = {},
 ) {
   const left = { ...have },
@@ -128,9 +132,10 @@ export function allot(
     g.t = does;
   };
   const home = s => (s.kind === 'road' && w.roads[s.road] ? [w.roads[s.road].a, w.roads[s.road].b] : [s.place]),
+    late = waiting(jobs, hold),
     live = jobs.filter(s => {
       G.set(s, { t: 0, men: 0, from: {} });
-      return !s.held && s.work > 0;
+      return !s.held && s.work > 0 && !late.has(s);
     });
   for (const s of live)
     if (s.from && ['road', 'streets'].includes(s.kind)) for (const p in s.from) send(s, G.get(s), p, s.from[p]);
@@ -138,8 +143,23 @@ export function allot(
   for (const s of live) for (const p of reach[s.place]) send(s, G.get(s), p);
   for (const [s, g] of G)
     if (s.held) g.why = 'held';
+    else if (late.has(s)) g.why = 'clerks';
     else if (!g.men && s.work > 0) g.why = poor(s, g) ? 'money' : 'builders';
   return G;
+}
+// Those of ours that Works has nobody to look after. A road that is dug up comes before all others
+const NONE = new Set();
+function waiting(jobs, hold) {
+  if (hold === Infinity) return NONE;
+  const ours = jobs.filter(s => s.payer === 'administration' && !s.held && s.work > 0);
+  if (ours.length <= hold) return NONE;
+  const late = new Set(),
+    dug = s => ['road', 'streets'].includes(s.kind) && Object.keys(s.from ?? {}).length > 0;
+  let n = 0;
+  for (const s of [...ours.filter(dug), ...ours.filter(s => !dug(s))])
+    if (n + load(s) > hold) late.add(s);
+    else n += load(s);
+  return late;
 }
 export const skilled = (s, g) => g.t * part(s); // of its months of work, those done by builders
 
@@ -163,11 +183,12 @@ export function ahead(w, more = []) {
     })),
     stuck = j => ['held', 'money'].includes(now.get(j.s)?.why),
     have = heads(w),
-    reach = near(w);
+    reach = near(w),
+    { hold } = terms(w);
   let live = J.filter(j => !stuck(j) && j.work > 0);
   const wait = new Set(more.length ? live.filter(j => more.includes(j.s)) : live);
   for (let m = 0; m < 600 && wait.size; m++) {
-    const G = allot(w, { jobs: live, have, reach, purse: () => Infinity });
+    const G = allot(w, { jobs: live, have, reach, hold, purse: () => Infinity });
     for (const [j, g] of G) {
       j.from = g.from;
       if (!(g.t > 0)) continue;
@@ -192,7 +213,7 @@ export function takes(w, job) {
 
 // ---- For the page ----
 // Every job, first come first: { site, ours, part: how much is done, men: builders, hands: labourers with them, begins,
-// done, each: pounds this month, why }. why: 'held' 'money' 'builders' 'bricks', or nothing if it goes on
+// done, each: pounds this month, why }. why: 'held' 'money' 'builders' 'clerks' 'bricks', or nothing if it goes on
 export function inHand(w) {
   const E = w.econ,
     G = allot(w),

@@ -9,7 +9,7 @@ import { chosen, remember, row } from '../core/looks.mjs';
 import { tillage, sideline } from './farms.mjs';
 import { fortunes, pinched, finish, yieldOf, startMoney, promised, temper } from './owners.mjs';
 import { settling } from './settling.mjs';
-import { mended, NEW_KEEPER, renewal } from './renewal.mjs';
+import { begun, delivered, mended, mends, NEW_KEEPER, renewal, wears } from './renewal.mjs';
 import { OVER, muster, allot, skilled, train } from './builders.mjs';
 import { FORMAT } from '../core/save.mjs';
 import { upTo } from './older.mjs';
@@ -58,6 +58,7 @@ import { choose } from '../core/time.mjs';
 import { decideAll, opened } from './departments/index.mjs';
 import { manned, payroll } from './departments/staff-clerks.mjs';
 import { gathers } from './departments/finance-terms.mjs';
+import { terms } from './departments/works-terms.mjs';
 import { exp, log, pow } from '../core/sums.mjs';
 export { pay, flows, account, accounts, allMoney, lend, news, nameOf, owed, free };
 export * from './goods.mjs';
@@ -156,7 +157,7 @@ export function census(w) {
   }
   return C;
 }
-const rough = l => {
+export const rough = l => {
   const w = l.wear || 0;
   return l.mode === 'rail' ? 1 + 0.1 * w : 1 + 0.4 * w + 4.4 * Math.max(0, w - 0.4) ** 2;
 }; // 1.1 for a road in fair order, 1.4 when it is rutted, 3 when it is mud
@@ -915,7 +916,8 @@ function turn(w, opts = {}) {
           r.at = n;
         },
       });
-  const G = still ? new Map() : allot(w);
+  const { craft, hold } = terms(w),
+    G = still ? new Map() : allot(w, { hold });
   for (const [s, g] of G) {
     s.at = 0;
     if (g.men && (s.road || s.kind === 'streets')) s.from = g.from;
@@ -1146,16 +1148,10 @@ function turn(w, opts = {}) {
       }
     }
   } else E.broke = 0;
-  // A road wears with the weather and with what goes over it, and road men put back a part of what is wrong each month.
-  // At the usual spending it settles at fair; with nobody mending it is mud in about five years
-  const mending = clamp(B.roads / E.roadsNeed, 0, 3) * E.crew.roads,
-    wetter = winter(w) ? 1.6 : 0.6;
   for (const l of Object.values(w.roads))
     if (l.mode !== 'rail') {
-      const back = 0.04 * mending * (l.wear || 0);
-      l.wear = clamp(
-        (l.wear || 0) + wetter * (0.009 + E.links[l.id].tonnes * 1e-5) * (GAME.surfaces[l.surface]?.wears ?? 1) - back,
-      );
+      const back = mends(w, l, { craft });
+      l.wear = clamp((l.wear || 0) + wears(w, l) - back);
       mended(w, l, back, still);
       if (!still) rutted(w, l, D);
     }
@@ -1194,7 +1190,7 @@ function turn(w, opts = {}) {
   if (!still) {
     for (const f of firms) decide(w, f, X);
     owners(w, go, X, C);
-    sites(w, G);
+    sites(w, G, craft);
     moving(w, C, D);
     train(w, G, C);
     landlords(w, C, D);
@@ -1764,10 +1760,11 @@ function owners(w, go, X, C, still) {
   if (idle > 200) P.abroad += pay(w, 'pool', 'outside', idle * 0.3, 'savings lent Outside');
 }
 
-function sites(w, G) {
+function sites(w, G, craft) {
   // building work under way: the customer pays the men and the brickworks month by month, and the job stops if they
   // can't
   const E = w.econ;
+  begun(w, craft);
   for (const s of [...E.sites]) {
     if (s.other > 0 && s.at > 0) {
       const x = pay(
@@ -1783,7 +1780,7 @@ function sites(w, G) {
     const why = G.get(s)?.why;
     if (s.at < 0.5 && s.work > 0.5 && why !== 'held') {
       s.stopped = (s.stopped || 0) + 1;
-      if (s.stopped === 3 && (why === 'money' || s.work < s.workAll))
+      if (s.stopped === 3 && why !== 'clerks' && (why === 'money' || s.work < s.workAll))
         news(
           w,
           `Building has stopped at ${s.what || 'a site'} in ${w.places[s.place].name}: ${why === 'money' ? `${nameOf(w, s.payer)} has no money for it` : 'no builders to be had'}`,
@@ -1792,7 +1789,9 @@ function sites(w, G) {
       else if (s.stopped === 3 && s.payer === 'administration')
         news(
           w,
-          `No builders have come yet for ${s.what || 'our work'} in ${w.places[s.place].name}. They are busy on work agreed earlier`,
+          why === 'clerks'
+            ? `Nobody at Works has had time yet for ${s.what || 'our work'} in ${w.places[s.place].name}. They have more in hand than they can look after`
+            : `No builders have come yet for ${s.what || 'our work'} in ${w.places[s.place].name}. They are busy on work agreed earlier`,
           { place: s.place, plot: s.plot },
         );
     } else s.stopped = 0;
@@ -1863,6 +1862,7 @@ function sites(w, G) {
       );
     }
     finish(w, s);
+    delivered(w, s);
     if (s.name === 'Reading room') E.at[s.place].room = w.t || 1;
     if (s.kind === 'streets') {
       for (const p of s.plots) delete w.plots[p].rough;

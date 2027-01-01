@@ -1,7 +1,8 @@
 // What the Administration can do. Each is act(world, args) -> { ok, why, ... }, and quote(world, 'act', args) says the
 // same without doing it.
 // Every act is written once, as a plan: either { why } (a refusal) or { cost, why, needs, do }. quote() stops there;
-// the act goes on to do it. So a quote is never different from the bill.
+// the act goes on to do it. So a quote is never different from the bill, but for building work: there it is what the
+// head of Works reckons (departments/works-terms.mjs), and the bill is what it comes to.
 // Costs are pounds. Building work is paid month by month as it is done, by the same rules as anybody else's, so it can
 // be begun with less than the whole cost in hand, and it stops if the money does.
 import * as R from '../record.mjs';
@@ -38,6 +39,7 @@ import {
   shopLet,
 } from './index.mjs';
 import { takes } from './builders.mjs';
+import { doubt, load, reckon, terms } from './departments/works-terms.mjs';
 import { stalls } from './market.mjs';
 import { acres, miles, yards, feet, tons, amount as weight, percent } from '../page/units.mjs';
 import { sterling, shillings, MONTHS } from '../page/words.mjs';
@@ -85,13 +87,28 @@ function ground(w, id) {
 }
 // Work that is paid for as it goes. job is the site as it will be: how long it takes depends on what the builders have
 // in hand already (builders.mjs). months is until it is done, begins how many of those go by before anybody comes, and
-// only the others are paid for
-const works = (w, cost, job, say, needs, act, first = 0) => {
-  const { months: all, begins } = takes(w, job),
-    months = all - begins,
-    each = (cost - first) / months,
-    have = cash(w);
-  if (all >= 600) return no('There are no builders to be had');
+// only the others are paid for.
+// cost is what it will come to. What the quote says is what the head of Works takes it for, with `reckoned`: whose word
+// it is, and how much more it may come to (a part of the cost: 0 if they are to be relied on). `office`: how many jobs
+// of ours Works has in hand, and how many it can look after with the clerks it has. first, what the ground
+// costs, is paid at once and known to the penny
+const BUILT = /^months of work|^tons of brick|timber|stone/;
+export const works = (w, cost, job, say, needs, act, first = 0) => {
+  const t = takes(w, job),
+    { begins } = t;
+  if (t.months >= 600) return no('There are no builders to be had');
+  const R = reckon(w, job, { cost: cost - first, months: t.months - begins }),
+    { months } = R,
+    all = begins + months;
+  if (R.more) {
+    cost = first + R.cost;
+    needs = needs.map(x => (BUILT.test(x.what) ? { ...x, n: Math.max(1, Math.round(x.n * R.k)) } : x));
+  }
+  const each = (cost - first) / months,
+    have = cash(w),
+    most = terms(w).hold,
+    has = sum(w.econ.sites.filter(s => s.payer === US && !s.held).map(load)),
+    full = has + load(job) > most;
   return have < first + Math.min(each, cost - first)
     ? no(`It would cost ${pounds(cost)}. We have ${pounds(have)}, which is not enough to begin upon`)
     : {
@@ -102,8 +119,16 @@ const works = (w, cost, job, say, needs, act, first = 0) => {
         now: r2(first),
         say,
         needs,
-        why: `${say}. About ${pounds(cost)}, to be paid over ${few(months)} month${months > 1 ? 's' : ''}${begins ? `. The builders are busy, and could begin in ${few(begins)} month${begins > 1 ? 's' : ''}` : ''}${have < cost ? `. We have ${pounds(have)} of it at present` : ''}`,
-        do: act,
+        why: `${say}. About ${pounds(cost)}, to be paid over ${few(months)} month${months > 1 ? 's' : ''}${begins ? `. ${full ? 'Works has as much in hand as it can look after' : 'The builders are busy'}, and could begin in ${few(begins)} month${begins > 1 ? 's' : ''}` : ''}${have < cost ? `. We have ${pounds(have)} of it at present` : ''}${R.more ? `. ${doubt(R)}` : ''}`,
+        ...(R.by ? { reckoned: { by: R.by, more: r2(R.more) } } : {}),
+        ...(most < Infinity ? { office: { has, most } } : {}),
+        do() {
+          const made = act(),
+            s = R.more && w.econ.sites.find(s => s.id === made.site);
+          // kept beside the job, so that it can be said afterwards how far it was out
+          if (s) Object.assign(s, { said: r2(R.cost - (s.start || 0) * R.k), ...(R.by ? { by: R.by } : {}) });
+          return made;
+        },
       };
 };
 const whom = (w, id) => {
@@ -846,12 +871,7 @@ const plans = {
     if (!K[mode]) return no('Nobody here can build that');
     if (K[mode] <= now) return no(`It is ${l.mode === 'metalled' ? 'laid with hard stone' : 'a made road'} already`);
     if (w.econ.sites.some(s => s.road === road)) return no('Work is already going on there');
-    const wet = l.mode === 'marsh' ? 70 : 0,
-      h = {
-        work: l.km * ((now < 1 ? 45 : 0) + wet + (mode === 'metalled' ? 55 : 0)),
-        brick: 0,
-        other: l.km * ((now < 1 ? 60 : 0) + wet + (mode === 'metalled' ? 170 : 0)),
-      },
+    const h = making(l, mode),
       cost = h.work * w.econ.wage * 1.05 + h.other,
       pace = Math.max(12, h.work / 14);
     return works(
@@ -878,27 +898,28 @@ const plans = {
       }),
     );
   },
-  // { building } Put one of ours right after it has stood empty
-  mend(w, { building } = {}) {
-    const b = w.buildings[building];
-    if (!b || b.gone != null) return no('There is nothing there');
-    if (b.owner !== US) return no(`It belongs to ${whom(w, b.owner)}. Buy it first`);
-    if (!costOf(b.kit)) return no('Nobody here can mend that');
-    if (!(b.state.ruin > 0 || b.state.vac)) return no('There is nothing wrong with it');
-    if (w.econ.sites.some(s => s.building === building)) return no('It is being mended already');
-    const k = [0.08, 0.2, 0.5][Math.round(b.state.ruin || 0)] ?? 0.5,
-      a = sizeOf(b.kit, b.homes || undefined),
-      h = { work: a.work * k, brick: a.brick * k, other: a.other * k },
-      pace = Math.max(4, h.work / 4);
+  // { building } Put one of ours right after it has stood empty. { buildings: [...] } Several at once, as a year's
+  // mending is: one order and one sum, and a job for each
+  mend(w, { building, buildings } = {}) {
+    const jobs = [...new Set(buildings ?? [building])].map(id => repair(w, id)),
+      bad = jobs.find(j => j.no);
+    if (bad) return bad;
+    if (!jobs.length) return no('Say which');
+    const all = k => sum(jobs.map(j => j[k])),
+      add = ({ b, work, brick, other, pace }) =>
+        site(w, {
+          ...{ kind: 'mend', payer: US, place: b.place, building: b.id, work, brick, other, pace },
+          what: 'an old building',
+        }).id;
     return works(
       w,
-      houseCost(w, b.place, b.kit, b.homes || undefined) * k,
-      { kind: 'mend', payer: US, place: b.place, work: h.work, pace },
-      'The house to be put in repair',
-      goods(h),
-      () => ({
-        site: site(w, { kind: 'mend', payer: US, place: b.place, building, ...h, pace, what: 'an old building' }).id,
-      }),
+      all('cost'),
+      { kind: 'mend', payer: US, place: jobs[0].b.place, work: all('work'), pace: all('pace') },
+      jobs.length > 1
+        ? `${Cap(few(jobs.length))} of our buildings to be put in repair`
+        : 'The house to be put in repair',
+      goods({ work: all('work'), brick: all('brick'), other: all('other') }),
+      () => (buildings ? { sites: jobs.map(add) } : { site: add(jobs[0]) }),
     );
   },
   // { site } Work of ours let stand. What is done stays, and nothing more is paid. The men go to whoever is next
@@ -960,7 +981,35 @@ const plans = {
     };
   },
 };
-const ours = (w, id) => {
+// What it takes to make a road of that kind out of what is there
+const RANK = { road: 1, metalled: 2 };
+export function making(l, mode) {
+  const bare = !RANK[l.mode],
+    wet = l.mode === 'marsh' ? 70 : 0,
+    hard = mode === 'metalled';
+  return {
+    work: l.km * ((bare ? 45 : 0) + wet + (hard ? 55 : 0)),
+    brick: 0,
+    other: l.km * ((bare ? 60 : 0) + wet + (hard ? 170 : 0)),
+  };
+}
+// What is wrong with a building of ours, and what putting it right takes
+export function repair(w, id) {
+  const b = w.buildings[id];
+  if (!b || b.gone != null) return no('There is nothing there');
+  if (b.owner !== US) return no(`It belongs to ${whom(w, b.owner)}. Buy it first`);
+  if (!costOf(b.kit)) return no('Nobody here can mend that');
+  if (!(b.state.ruin > 0 || b.state.vac)) return no('There is nothing wrong with it');
+  if (w.econ.sites.some(s => s.building === id)) return no('It is being mended already');
+  const k = [0.08, 0.2, 0.5][Math.round(b.state.ruin || 0)] ?? 0.5,
+    a = sizeOf(b.kit, b.homes || undefined),
+    work = a.work * k;
+  return {
+    ...{ b, work, brick: a.brick * k, other: a.other * k, pace: Math.max(4, work / 4) },
+    cost: houseCost(w, b.place, b.kit, b.homes || undefined) * k,
+  };
+}
+export const ours = (w, id) => {
   const s = w.econ.sites.find(s => s.id === id);
   return !s ? no('There is no such work in hand') : s.payer !== US ? no(`That is ${nameOf(w, s.payer)}'s work`) : s;
 };
@@ -983,18 +1032,25 @@ export function worth(w, p) {
 export const fieldPrice = (w, f) => f.ha * landRent(w) * 22; // twenty-two years' rent
 
 export const ACTS = Object.keys(plans);
-export function quote(w, act, args = {}) {
-  if (!plans[act]) return { ok: false, why: `Nobody here knows how to ${act}` };
-  const { no: refused, do: go, ...q } = plans[act](w, args);
-  return { ok: !refused, ...q };
-}
-function carryOut(w, act, args = {}) {
-  const q = plans[act](w, args);
-  if (q.no) return { ok: false, why: q.why };
-  const done = q.do() || {};
-  copyDebts(w);
-  return done.ok === false ? done : { ok: true, why: q.why, cost: q.cost, ...done };
-}
+// What the door wants, made of a plan like those above: for plans that stand elsewhere too
+export const planned = (dept, plan) => ({
+  dept,
+  quote(w, args = {}, ...more) {
+    const { no: refused, do: go, ...q } = plan(w, args, ...more);
+    return { ok: !refused, ...q };
+  },
+  does(w, args = {}) {
+    const q = plan(w, args);
+    if (q.no) return { ok: false, why: q.why };
+    const done = q.do() || {};
+    copyDebts(w);
+    return done.ok === false ? done : { ok: true, why: q.why, cost: q.cost, ...done };
+  },
+});
+const ALL = Object.fromEntries(Object.entries(plans).map(([k, plan]) => [k, planned(undefined, plan)]));
+export const quote = (w, act, args, ...more) =>
+  ALL[act] ? ALL[act].quote(w, args, ...more) : { ok: false, why: `Nobody here knows how to ${act}` };
+const carryOut = (w, act, args) => ALL[act].does(w, args);
 const act = k => (w, args) => carryOut(w, k, args);
 export const build = act('build'),
   layOut = act('layOut'),
@@ -1023,9 +1079,4 @@ const DEPT = {
   planning: ['build', 'layOut', 'buyLand', 'offerLand', 'lend', 'give', 'buyWorks', 'reopen', 'closeWorks', 'relief'],
   works: ['spend', 'road', 'mend', 'demolish', 'stopWork', 'goOn', 'putFirst'],
 };
-for (const [dept, L] of Object.entries(DEPT))
-  acts(
-    Object.fromEntries(
-      L.map(k => [k, { dept, quote: (w, args) => quote(w, k, args), does: (w, args) => carryOut(w, k, args) }]),
-    ),
-  );
+for (const [dept, L] of Object.entries(DEPT)) acts(Object.fromEntries(L.map(k => [k, planned(dept, plans[k])])));

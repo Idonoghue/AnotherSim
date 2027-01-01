@@ -17,6 +17,7 @@
 //   born     month of the game, long before 0      room   how much they can still learn of each department
 //   kin      0 to 1: finds places for those they know                 pay    in wages of an ordinary hand
 //   mood     -1 to 1, what they think of the Administration           unpaid  months without their salary
+//   stays    for a trial: they don't learn, grow old or go, so that it is the same person all the time
 // Whoever changes a head from outside (a tool, a mod) needs to set none of these.
 import { exp } from '../../core/sums.mjs';
 import { date } from '../../core/time.mjs';
@@ -247,7 +248,7 @@ export function live(w) {
     // The clerk who has been there longest doesn't wait for ever either
     if (date(w).month === 0 && age(w, clerk(w, id)) > 64) (N.clerks ??= {})[id] = { k: (c?.k ?? 0) + 1, t: w.t };
     const h = d.head;
-    if (!h) continue;
+    if (!h || h.stays) continue;
     const old = age(w, h),
       u = k => unit(w, w.t, 'fate', h.id, k),
       sat = w.t - h.since,

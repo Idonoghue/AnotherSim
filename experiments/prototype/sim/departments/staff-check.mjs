@@ -260,7 +260,7 @@ const long = (w, { lose, ruin } = {}) => {
   const w = fresh(1, 'ask'),
     o = long(w, { lose: 96 });
   ok('on asking, and nobody signs: the clerk has the chair after a year', o.empty === 12, `${o.empty} months`);
-  ok('the sizes stay as they were', clerks(w) >= 23 && !w.departments.done.length, clerks(w));
+  ok('the sizes stay as they were', clerks(w) >= 23 && !w.departments.done.some(d => d.dept === 'staff'), clerks(w));
   gone(w, 'works', () => 'for a trial');
   on(w, 4);
   const p = w.departments.proposals.find(p => p.act === 'appoint');

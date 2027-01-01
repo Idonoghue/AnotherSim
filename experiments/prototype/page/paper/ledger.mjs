@@ -3,6 +3,7 @@
 import { dice, canvas, tiles, sheet, pen, M, spill, thumb, turned, ear } from './stock.mjs';
 import { plate, scale, BLUE, RED } from './playfair.mjs';
 import { signed } from './cards.mjs';
+import { dayRules } from '../cabinet/stocks.mjs';
 import { dateAt, dated, esc, num, pounds, when, owner, shillings, sterling, US } from '../words.mjs';
 export const ROW = 24;
 const Cap = s => s[0].toUpperCase() + s.slice(1);
@@ -229,7 +230,8 @@ export function book(seed, w, h, dpr) {
       x.lineTo(u + (r() - 0.5), h - g + 2);
       x.stroke();
     };
-    if (s > 0) {
+    if (String(seed).startsWith('day')) dayRules(v, { g, mid, w, left: s < 0 });
+    else if (s > 0) {
       v(w - g - 116);
       v(w - g - 113.2);
       v(w - g - 26);
