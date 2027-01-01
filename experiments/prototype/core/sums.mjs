@@ -16,12 +16,13 @@ const F = new Float64Array(1),
   // [0, 1]: split(), m and k. [2, 3]: times(). [4, 5]: quarter()
   G = new Float64Array(6),
   { abs, floor, sqrt } = Math;
-const two = k => {
-  // 2 to the k, exactly, for k from -1022 to 1023
-  B[0] = 0;
-  B[1] = (k + 1023) << 20;
-  return F[0];
-};
+// 2 to the k, exactly, for k from -1074 to 1023. From a list: put together out of two halves it would be as exact, but
+// the processor waits whenever a whole number is read of which half has just been written
+const TWO = new Float64Array(2098);
+TWO[1074] = 1;
+for (let k = 1; k < 1024; k++) TWO[1074 + k] = TWO[1073 + k] * 2;
+for (let k = 1; k < 1075; k++) TWO[1074 - k] = TWO[1075 - k] / 2;
+const two = k => TWO[k + 1074];
 const LN2 = 6.93147180369123816e-1,
   LN2_ = 1.90821492927058770002e-10; // the rest of it
 
@@ -48,18 +49,13 @@ function power(x, more) {
 }
 // x as m * 2 ** k with m from 0.7 to 1.4
 const split = x => {
-  let k = 0;
-  if (x < 2.2250738585072014e-308) {
-    x *= 18014398509481984;
-    k = -54;
-  }
-  F[0] = x;
+  const small = x < 2.2250738585072014e-308,
+    v = small ? x * 18014398509481984 : x;
+  F[0] = v;
   const h = B[1],
-    i = ((h & 0xfffff) + 0x95f64) & 0x100000;
-  k += (h >> 20) - 1023 + (i >> 20);
-  B[1] = (h & 0xfffff) | (i ^ 0x3ff00000);
-  G[0] = F[0];
-  G[1] = k;
+    e = (h >> 20) - 1023 + ((((h & 0xfffff) + 0x95f64) & 0x100000) >> 20);
+  G[0] = v * two(-e);
+  G[1] = small ? e - 54 : e;
 };
 // log(1 + f) - f + f * f / 2, over s = f / (2 + f)
 const rest = s => {
@@ -262,6 +258,7 @@ export function hypot(x, y = 0, z = 0) {
     b = abs(y),
     c = abs(z),
     g = a > b ? (a > c ? a : c) : b > c ? b : c;
+  if (a + b + c === 0) return 0; // two places that are one
   if (!(g > 0 && g < Infinity && a + b + c === a + b + c)) return many(arguments);
   const p = a / g,
     q = b / g,

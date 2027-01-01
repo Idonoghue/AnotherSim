@@ -101,8 +101,11 @@ export function fits(kit, poly, street) {
       if (L < KW * least) continue;
       const d = unit(sub(l.at(-1), l[0])),
         n = left(d),
-        bow = Math.max(0, ...l.map(p => (p[0] - l[0][0]) * n[0] + (p[1] - l[0][1]) * n[1]));
-      for (let D = KD * most; D >= KD * least; D -= 0.5)
+        back = p => (p[0] - l[0][0]) * n[0] + (p[1] - l[0][1]) * n[1],
+        bow = Math.max(0, ...l.map(back)),
+        deep = Math.max(...poly.map(back)) + 0.11 - bow; // beyond it there is nothing of the plot
+      for (let D = KD * most; D >= KD * least; D -= 0.5) {
+        if (D > deep) continue;
         for (let W = Math.min(L, KW * most); W >= KW * least; W -= 0.5) {
           if (best && W * D <= best.W * best.D) break;
           for (let t = 0; t <= L - W + 0.01; t += Math.max(0.5, (L - W) / 8)) {
@@ -118,6 +121,7 @@ export function fits(kit, poly, street) {
             }
           }
         }
+      }
     }
   return best;
 }
@@ -145,7 +149,8 @@ export function remember(w, only) {
     when = b => (only ? made(G, w, strandOf(b.kit)).at : b.built);
   for (const b of L) {
     b.made ??= { whole: stood(w, b) };
-    delete b.style;
+    // Not deleted: an object that loses a field is slow to read ever after. No save has it
+    if (b.style !== undefined) b.style = undefined;
   }
   // Shops and inns before the works, which have names of their own
   const last = b => (b.kit === 'shop' || b.kit === 'inn' ? 0 : 1);

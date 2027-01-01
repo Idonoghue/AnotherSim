@@ -2250,7 +2250,7 @@ export function site(w, s) {
   // What it will look like is settled when it is begun: it rises as the house that will stand there
   if (S.kind === 'building') {
     S.made = { whole: chosen(w, S) };
-    delete S.style;
+    S.style = undefined; // it was only asked for
   }
   S.workAll = S.work;
   S.otherAll = S.other;
@@ -2336,8 +2336,10 @@ function landlords(w, C, D) {
           const homes = homesOn(w, q, k);
           return (seen[k] = homes ? back(w, p, k, homes, price) : 0);
         },
-        // They go by the money: of what is usual by now and pays, the best
-        k = choose(GAME, w, use, q.id, { fits: k => kits.includes(k) && worth(k) > over, worth })?.id;
+        pays = k => kits.includes(k) && worth(k) > over;
+      if (!kits.some(pays)) continue;
+      // They go by the money: of what is usual by now and pays, the best
+      const k = choose(GAME, w, use, q.id, { fits: pays, worth })?.id;
       if (!k) continue;
       const homes = homesOn(w, q, k),
         cost = houseCost(w, p, k, homes),

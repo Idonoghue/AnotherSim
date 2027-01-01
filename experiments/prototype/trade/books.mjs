@@ -194,12 +194,13 @@ export function record(w, g) {
     stray = Math.sqrt((sum(H.map(x => log(x / usual) ** 2)) + 24 * 0.055 ** 2) / (n + 24));
   return { usual, stray, line: H, n };
 }
-const PULL = 0.9;
+const PULL = 0.9,
+  pulled = []; // its powers, for they are asked for again and again
 export function ahead(w, g, z, months) {
   const { usual, stray } = record(w, g),
     a = log(usual / outside(w, g));
   return Array.from({ length: months }, (_, i) => {
-    const k = pow(PULL, i + 1);
+    const k = (pulled[i] ??= pow(PULL, i + 1));
     return exp(a * (1 - k) + z * stray * Math.sqrt(1 - k * k));
   });
 } // as times today's price
