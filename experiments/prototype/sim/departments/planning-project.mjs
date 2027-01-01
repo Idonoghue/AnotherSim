@@ -61,7 +61,8 @@ function reckon(w, steps) {
           ...{ id: '$' + i, kind: s.act === 'layOut' ? 'streets' : 'building', payer: US, plot, work, pace: work / 12 },
           ...{ place: w.plots[plot]?.place ?? s.args.place ?? w.roads[s.args.road]?.a, brick: 0, other: 0 },
         });
-      if (q.months) {
+      // The months of a loan are its years
+      if (q.months && s.act !== 'borrow') {
         t.months = Math.max(t.months, q.months + wait);
         t.begins = Math.min(t.begins, q.begins ?? 0);
       }
@@ -139,6 +140,10 @@ export function carryOn(w) {
   if (!D?.promised?.length) return;
   const left = [];
   for (const q of D.promised) {
+    if (q.firm) {
+      left.push(q); // a loan to a firm that is still building: planning-firms.mjs
+      continue;
+    }
     const p = w.plots[q.plot];
     if (!p || p.gone != null || p.building) continue;
     if (p.rough) {

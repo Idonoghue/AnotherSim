@@ -63,8 +63,8 @@ const US = 'administration',
 // ground and works, and with fewer clerks than usual it is so many months more before the papers are ready and anybody
 // can begin. Able .5 and as many clerks as usual: as it always was
 const office = w => (w.departments?.of.planning ? handed(w, 'planning') : { able: 0.5, strength: 1 }),
-  haggled = w => 1 + (0.5 - office(w).able) * 0.2,
-  papers = (w, months) => Math.max(0, Math.round(months * (1 / office(w).strength - 1)));
+  haggled = w => 1 + (0.5 - office(w).able) * 0.2;
+export const papers = (w, months) => Math.max(0, Math.round(months * (1 / office(w).strength - 1)));
 const USE = {
     cottage: 'home',
     villa: 'home',

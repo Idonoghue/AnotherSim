@@ -13,11 +13,16 @@ import { letters, reckon, talk } from '../../trade/offers.mjs';
 import { picks, roadGain } from '../../trade/mind.mjs';
 import { now } from '../../trade/books.mjs';
 import { several } from '../../trade/terms.mjs';
-import { about, few, jobs, roughly } from './planning-look.mjs';
+import { about, feel, few, jobs, pays, roughly } from './planning-look.mjs';
 
 const find = (o, side, k) => o[side].find(p => p.k === k);
 const worth = (w, to, side, p) => sum(picks(w, to, side, p).map(q => plotPrice(w, q)));
 
+// A works of ours: what it would fetch, or what it ought to bring in over ten years, if that is more
+function worthToUs(x, f) {
+  const y = feel(x, 'firm:' + f.id, pays(x, f.way, f.place, f.size, f.work), 0.13);
+  return Math.max(worksWorth(f), f.open ? 0.3 * f.plant + 7 * y * f.plant + f.cash : 0);
+}
 export function gain(x, o) {
   const { w, me } = x,
     T = reckon(w, o).table,
@@ -33,7 +38,7 @@ export function gain(x, o) {
   ])
     for (const p of o[side]) {
       if (p.k === 'plots') v += by * worth(w, o.to, side, p);
-      if (p.k === 'works') v += by * worksWorth(w.firms[p.works]);
+      if (p.k === 'works') v += by * worthToUs(x, w.firms[p.works]);
       if (p.k === 'now') much += p.amount * 0.5;
       if (p.k === 'lend' && side === 'ask') {
         // Money lent to us is worth what it would cost elsewhere, if there is a use for it
@@ -188,7 +193,7 @@ export function answers(x) {
   done();
   me.put(
     'decline',
-    { letter: l.id },
+    { letter: l.id, ...(l.kind === 'works' ? { all: true } : {}) },
     {
       why:
         g.seen <= 0

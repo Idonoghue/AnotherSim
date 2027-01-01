@@ -1106,7 +1106,8 @@ function turn(w, opts = {}) {
     const me = 'firm:' + f.id;
     if (f.open) {
       f.m.upkeep += pay(w, me, 'outside', (f.plant * 0.012) / 12, 'parts and repairs');
-      f.m.rates = pay(w, me, adm, ((f.plant * RV) / 12) * E.rates * paidUp(E), 'rates');
+      const off = f.free && t - f.since < f.free ? 0 : 1; // promised to whoever was asked to come
+      f.m.rates = pay(w, me, adm, ((f.plant * RV) / 12) * E.rates * paidUp(E) * off, 'rates');
       if (isLand(f.way) && land[f.place])
         for (const [o, ha] of Object.entries(land[f.place].of))
           if (o !== f.owner) f.m.upkeep += pay(w, me, o, (ha * landRent(w, f.way)) / 12, 'rent for land');

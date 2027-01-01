@@ -73,7 +73,8 @@ export function sound(w, me, { key, cost, brings = 0, after = 6, worth = 0, loan
     month = Math.max(1, B.outgo + B.service + pays);
   let cash = B.cash + (loan?.amount ?? 0),
     low = Infinity;
-  for (let t = 1; t <= 48; t++) {
+  // Until a year after it is running, however long that takes: what is still to pay then has to be there too
+  for (let t = 1; t <= Math.max(48, after + 12); t++) {
     cash += spare - pays + (t > after ? b : 0) - (t <= 12 ? left / 12 : 0) - (t <= after ? c / Math.max(1, after) : 0);
     low = Math.min(low, cash);
   }

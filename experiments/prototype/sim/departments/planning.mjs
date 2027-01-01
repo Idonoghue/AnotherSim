@@ -26,6 +26,8 @@ import { plain } from './heads.mjs';
 import { department } from './index.mjs';
 import { aid, ours, relief, shut } from './planning-aid.mjs';
 import { fields, homes, streets } from './planning-land.mjs';
+import { callers, come } from './planning-firms.mjs';
+import { think } from './planning-ideas.mjs';
 import { look } from './planning-look.mjs';
 import { answers } from './planning-post.mjs';
 import { carryOn } from './planning-project.mjs';
@@ -39,8 +41,13 @@ department('planning', {
   first: w => plain(w, 'planning'),
   decide(w, me) {
     if (!w.econ.history.length) return;
-    carryOn(w); // signed for, so it goes on whoever looks after it now
+    // Signed for, or begun by whoever was here before: it goes on, whoever looks after it now
+    carryOn(w);
+    come(w);
     const x = look(w, me);
+    x.saving = me.notes.plans?.some(p => p.state === 'saving');
+    callers(x);
+    think(x);
     answers(x);
     aid(x);
     ours(x);

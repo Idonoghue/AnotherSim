@@ -94,13 +94,14 @@ export function streets(x) {
     .sort((a, b) => b.short * b.heed - a.short * a.heed || (a.id < b.id ? -1 : 1))[0];
   if (!a || w.econ.sites.some(s => s.kind === 'streets' && s.place === a.id)) return;
   const no = (N.noGround ??= {})[a.id];
-  if (no && w.t - no.t < 12 * no.n) return;
+  if ((no && w.t - no.t < 12 * no.n) || w.t - (N.surveyed ?? -9) < 4) return;
   const homes = Math.round(clamp(a.short * 1.6, 8, 32) * (me.leans.daring > 0.4 ? 1.4 : 1)),
     key = 'streets:' + a.id;
   // From memory, what it comes to, before the surveyor is sent for
   if (me.ours(key) || !me.sound({ key, cost: 22 * homes, after: 8, worth: homes * HOME }).ok) return;
   const args = { place: a.id, homes, since: w.t, ...(no ? { near: elsewhere(x, a.id, no.n) } : {}) },
     q = me.quote('layOut', args);
+  N.surveyed = w.t;
   if (!q.ok || !me.sound({ key, cost: q.cost, after: 8, worth: homes * HOME }).ok) {
     N.noGround[a.id] = { t: w.t, n: (no?.n ?? 0) + 1 };
     return;

@@ -63,7 +63,7 @@ export function look(w, me) {
 }
 
 // The same region with the prices that will be usual in four years. Only for asking what a works would earn in it
-function worldLater(w) {
+export function worldLater(w) {
   const E = w.econ,
     world = Object.fromEntries(allGoods().map(g => [g, trend(w, g, w.t + AHEAD)])),
     prices = {};
