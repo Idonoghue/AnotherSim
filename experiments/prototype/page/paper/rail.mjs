@@ -179,7 +179,7 @@ export function build(game, dress) {
         q = P.drawers.find(q => q.id === id),
         on = b.classList.contains('on'),
         at = nameAt(P, q, on),
-        p = `drawer:${id}.${on ? 'open' : 'shut'}.${id === 'offers' ? waiting() : 0}`;
+        p = `drawer:${id}.${on ? 'open' : 'shut'}.${id === 'offers' ? waiting() : b.dataset.n || 0}`;
       b.style.cssText = `left:${q.a}px;width:${Math.round(q.b - q.a)}px;height:${Math.ceil(P.foot - P.front)}px;--x:${at.x.toFixed(1)}px;--y:${at.y.toFixed(1)}px;--lean:${at.lean.toFixed(3)}`;
       if (b.dataset.paper !== p) {
         b.dataset.paper = p;
@@ -405,7 +405,7 @@ export function build(game, dress) {
     attributes: true,
     childList: true,
     characterData: true,
-    attributeFilter: ['class', 'hidden'],
+    attributeFilter: ['class', 'hidden', 'data-n'],
   });
   place();
   lever.style.setProperty('--n', 0);

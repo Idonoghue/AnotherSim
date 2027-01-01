@@ -549,7 +549,7 @@ function cartouche(x, X, Y, w, h, r, paper) {
 //   to, name]], seed }, dpr) -> { canvas, box }
 const DYES = { red: [RED, '196,84,62'], blue: [BLUE, '58,120,142'] };
 // A wash of colour laid by hand inside an outline: thin, uneven, darker where it pooled at the edge
-function wash(x, P, col, r, dpr, deep = 0.4) {
+export function wash(x, P, col, r, dpr, deep = 0.4) {
   const U = P.map(p => p[0]),
     V = P.map(p => p[1]),
     bx = Math.floor(Math.min(...U) - 3),

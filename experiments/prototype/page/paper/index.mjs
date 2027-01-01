@@ -7,7 +7,7 @@
 import { tiles, canvas, soft, dice, M } from './stock.mjs';
 import { letter, marks, closing, house, overleaf, turnBack, whole } from './letters.mjs';
 import { money, plateRows, readChart, ROW } from './ledger.mjs';
-import { frame, signing } from './cards.mjs';
+import { frame, signed, signing } from './cards.mjs';
 import { chart as tradeNow, mountTrade } from './trade-panel.mjs';
 import { build, leaf } from './rail.mjs';
 import { wire, away, drop, onDesk, empty } from './stamps.mjs';
@@ -17,6 +17,8 @@ import { quantity, listen, forget } from './scale.mjs';
 import { contract, listenContract } from './contract.mjs';
 import { gather } from './gather.mjs';
 import { esc, sterling, told, when } from '../words.mjs';
+import { line as whose } from '../cabinet/who.mjs';
+import { slip as minuted } from '../cabinet/index.mjs';
 
 const root = document.documentElement;
 let world = null;
@@ -67,8 +69,11 @@ export async function start() {
 }
 
 // The desk's edge, once the page is there. main.mjs calls sky() when a view opens and tick() as the days pass
-let rail = null;
+let rail = null,
+  play = null;
+const POST = ['send', 'decline', 'leave']; // what is done with letters, and by whom it is looked after
 export const desk = game => {
+    play = game;
     rail = build(game, dress);
     steady(document.querySelector('#news'));
   },
@@ -475,7 +480,7 @@ const words = new MutationObserver(L => {
 });
 const size = (el, kind) => [
   el.offsetWidth,
-  ['letter', 'office', 'answer', 'slip', 'order', 'card', 'contract'].includes(kind)
+  ['letter', 'office', 'answer', 'slip', 'order', 'card', 'contract', 'minute', 'objection'].includes(kind)
     ? Math.ceil(el.offsetHeight / 20) * 20
     : el.offsetHeight,
   Math.min(2, Math.max(1, devicePixelRatio || 1)),
@@ -542,7 +547,7 @@ function lay(el, early) {
       const old = kind !== 'plate' && [...kept.values()].reverse().find(q => q.name === name && !q.under.isConnected);
       old
         ? put(el, old, '')
-        : /^(letter|office|answer|slip|order|book|card|cutting|memo|contract|index|envelope|trade|current|bundle)$/.test(
+        : /^(letter|office|answer|slip|order|book|card|cutting|memo|contract|index|envelope|trade|current|bundle|minute|objection)$/.test(
             kind,
           ) && el.classList.add('unlaid');
     }
@@ -745,7 +750,7 @@ export const offers = {
         const from = (l.by || name).split(', ');
         return `<li class="envelope ${house(w, l.to, l.offer.firm).hand}" data-paper="envelope:${esc(l.id)}" style="--dye:${house(w, l.to, l.offer.firm).ink}"><button type="button" data-open="${esc(l.id)}"><b>The Administration</b><span>Marrable</span><small>From ${esc(from[0])}${from[1] ? ', ' + esc(from.slice(1).join(', ')) : ''}. <b class="by">${answerBy(l)}</b></small>${isNew(l) ? '<em class="fresh">New</em>' : ''}</button></li>`;
       };
-    return `<div class="papers postdesk"><ul class="post" aria-label="Letters">${letters.length ? letters.map(env).join('') : ''}</ul><section class="office register" data-paper="office:register.fold" aria-label="Letters and bargains"><button type="button" class="corner" data-shut="" title="Close (Esc)">Close</button><p class="form">Administration of the Marrable Country</p><h2>Register of Letters and Bargains</h2><p class="sub">${letters.length ? `${letters.length} waiting for an answer` : 'No letters are waiting for an answer.'}</p><label class="row"><b>Write to</b><select data-owner aria-label="Write to"><option value="">an owner</option>${owners}</select></label>${now.length ? `<h3>Running</h3><table><tbody>${now.map(row).join('')}</tbody></table>` : '<h3>Running</h3><p>No promises outstanding.</p>'}${filing(file)}</section></div>`;
+    return `<div class="papers postdesk"><ul class="post" aria-label="To answer">${letters.map(env).join('')}${minuted(w)}</ul><section class="office register" data-paper="office:register.fold" aria-label="Letters and bargains"><button type="button" class="corner" data-shut="" title="Close (Esc)">Close</button><p class="form">Administration of the Marrable Country</p><h2>Register of Letters and Bargains</h2><p class="sub">${letters.length ? `${letters.length} waiting for an answer` : 'No letters are waiting for an answer.'}</p><label class="row"><b>Write to</b><select data-owner aria-label="Write to"><option value="">an owner</option>${owners}</select></label>${now.length ? `<h3>Running</h3><table><tbody>${now.map(row).join('')}</tbody></table>` : '<h3>Running</h3><p>No promises outstanding.</p>'}${filing(file)}${whose(play.desk, POST)}</section></div>`;
   },
   // What another clause could be, on the empty line of the contract itself. of: { give: [{ k, name, which: [{ i, name
   // }] }], ask: [...] }; at: the kind whose places, roads or goods are to be chosen from, and then those alone
@@ -786,8 +791,8 @@ export const offers = {
           )
         : '';
     return `<div class="papers letterdesk${l0 ? '' : ' unasked'}${over ? ' over' : ''}">${l0 ? `<div class="post">${letter(w, l, name, 0, p.docket)}${their ? `<div role="status">${their}</div>` : ''}</div>` : their ? `<div class="post"><div role="status">${their}</div></div>` : '<div class="post"></div>'}
-      <div class="middle">${contract(w, p.contract)}${p.open && l0 ? '<button type="button" class="draftpad" data-draft="" data-paper="draft:x"><span>View terms</span></button>' : ''}</div>
-      <div class="right"><section class="indexcard" data-paper="index:${esc(p.to)}" aria-label="${esc(name)}, from our file"><h2>${esc(name)}</h2><p class="facts">${p.meta}${p.works}</p><p class="standing">${p.open ? `Answer by ${p.until}. ` : l0 ? `${ended(l0)}. ` : ''}${p.talk.left < 3 && !over ? `${p.talk.left ? `${p.talk.left === 1 ? 'One offer' : 'Two offers'} left.` : 'No offers left.'} ` : ''}We have ${p.purse}.</p><p class="hint" role="status"></p><p class="links">${p.trace}${p.live.join('')}${p.before.length ? `<button type="button" class="link" data-before="" aria-expanded="${!!p.showBefore}">Earlier letters (${p.before.length})</button>` : ''}<button type="button" class="link rub" data-rub="">Rub out all</button><button type="button" class="link" data-inbox="">Letters (${p.inbox})</button></p>${p.showBefore ? `<ul class="before" aria-label="Earlier letters">${p.before.map(q => `<li>${q.id ? `<button type="button" class="link" data-open="${esc(q.id)}">${esc(q.when)}</button>, ${esc(q.state)}` : `<i>${esc(q.when)}</i> ${esc(told(q.says))}`}</li>`).join('')}</ul>` : ''}</section>
+      <div class="middle">${contract(w, p.contract)}${p.open && l0 ? '<button type="button" class="draftpad" data-draft="" data-paper="draft:x"><span>View terms</span></button>' : ''}${p.open && l0 ? `<section class="whoslip" data-paper="memo:who">${whose(play.desk, POST)}</section>` : ''}</div>
+      <div class="right"><section class="indexcard" data-paper="index:${esc(p.to)}" aria-label="${esc(name)}, from our file"><h2>${esc(name)}</h2><p class="facts">${p.meta}${p.works}</p><p class="standing">${p.open ? `Answer by ${p.until}. ` : l0 ? `${ended(l0)}. ` : ''}${p.talk.left < 3 && !over ? `${p.talk.left ? `${p.talk.left === 1 ? 'One offer' : 'Two offers'} left.` : 'No offers left.'} ` : ''}We have ${p.purse}.</p><p class="hint" role="status"></p><p class="links">${p.trace}${p.live.join('')}${p.before.length ? `<button type="button" class="link" data-before="" aria-expanded="${!!p.showBefore}">Earlier letters (${p.before.length})</button>` : ''}<button type="button" class="link rub" data-rub="">Rub out all</button><button type="button" class="link" data-inbox="">Letters (${p.inbox})</button></p>${over ? '' : whose(play.desk, POST)}${p.showBefore ? `<ul class="before" aria-label="Earlier letters">${p.before.map(q => `<li>${q.id ? `<button type="button" class="link" data-open="${esc(q.id)}">${esc(q.when)}</button>, ${esc(q.state)}` : `<i>${esc(q.when)}</i> ${esc(told(q.says))}`}</li>`).join('')}</ul>` : ''}</section>
       ${over ? '' : `<section class="working" data-paper="slip:${esc(l.id)}" aria-label="What it might come to"><div class="estimates"></div></section>`}</div></div>`;
   },
   // A letter lies alone, in the middle, until a counterproposal is drafted. drafting(box, on) slides the letter across
@@ -857,6 +862,6 @@ export const offers = {
     `<div class="papers letterdesk ${l ? '' : 'unasked'}"><div class="post">${l ? letter(w, l, name) : ''}</div><div class="middle">${contract(w, { ...c, close: l ? '' : 'data-shut=""' })}</div><div class="right"><section class="working kept" data-paper="slip:${esc(c.id)}" aria-label="How it has gone">${bare(html)}<p class="links"><button type="button" class="link" data-inbox="">Letters</button></p></section></div></div>`,
 };
 addEventListener('click', signing, true);
-export { money, ROW, frame, quantity };
+export { money, ROW, frame, quantity, signed };
 export { survey, SHEET } from './survey.mjs';
 export { records } from './records.mjs';
