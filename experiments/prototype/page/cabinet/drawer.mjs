@@ -11,6 +11,7 @@ import { esc, count, pounds, when } from '../words.mjs';
 import { SIGNATURE } from '../paper/cards.mjs';
 import { portrait } from '../portraits/index.mjs';
 import { filled } from './chair.mjs';
+import { colour } from './colours.mjs';
 import { crew } from './crew.mjs';
 import { papers } from './papers.mjs';
 import { books, costs, departments, office } from './read.mjs';
@@ -156,7 +157,7 @@ export function drawer(desk, { choosing }) {
       c = crew(w, id),
       [news, more] = doing(w, id),
       F = q.tab.h + q.papers;
-    return `<section class="folder${S.tight ? ' tight' : ''}" data-dept="${esc(id)}" data-paper="folder:${esc(id)}.${i}.${as}" aria-label="${esc(e.name)}" style="left:${px(q.x)};top:${px(q.y)};width:${px(q.w)};height:${px(q.h)};font-size:${px(q.f)};--lift:${px(Math.max(q.lift, 0.24 * q.f))}">
+    return `<section class="folder${S.tight ? ' tight' : ''}" data-dept="${esc(id)}" data-paper="folder:${esc(id)}.${i}.${as}" aria-label="${esc(e.name)}" style="left:${px(q.x)};top:${px(q.y)};width:${px(q.w)};height:${px(q.h)};font-size:${px(q.f)};--card:${colour(id).paper};--lift:${px(Math.max(q.lift, 0.24 * q.f))}">
       <button type="button" class="pull" data-cab="dept" data-dept="${esc(id)}" tabindex="-1" aria-hidden="true" title="Open ${esc(e.name)}" style="top:${px(q.tab.h)}"></button>
       <h3><button type="button" class="tab" data-cab="dept" data-dept="${esc(id)}" title="Open ${esc(e.name)}" style="left:${px(q.tab.x)};width:${px(q.tab.w)};height:${px(F)};line-height:${px(q.tab.h)}">${mark(id)}${esc(e.name)}</button></h3>
       ${standing(w, id, { style: `right:${px(1.1 * q.f)};top:${px(F - 2.05 * q.f)};height:${px(2.05 * q.f + 1)}` })}

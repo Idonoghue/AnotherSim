@@ -75,7 +75,8 @@ export interface Head {
   name: string;
   since: number;
   /** 0 to 1, for each department, because a good treasurer may be a poor builder. .5 is what the game was balanced with
-   *  before there were departments. The player never sees these numbers, only a working life and what comes of it. */
+   *  before there were departments. The player sees them in five steps, and of somebody who
+   *  isn't here yet only what the Chief of Staff takes them for (sim/departments/traits.mjs). */
   able: { [dept: Id]: number };
   /** -1 to 1. */
   leans: {

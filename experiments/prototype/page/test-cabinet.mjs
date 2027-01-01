@@ -4,9 +4,11 @@
 // it, the record, and the pencil on the map. By mouse and by keyboard. What the departments propose here is made up
 // (cabinet/test-trial.mjs).
 //   node tools/test.mjs cabinet
-//   PICTURES=1 node page/test-cabinet.mjs [w h dpr] [look] [real] [more=3] [names]      look: pictures of every sheet,
+//   PICTURES=1 node page/test-cabinet.mjs [w h dpr] [look] [real] [plain] [more=3] [names]      look: pictures of every
+//   sheet,
 //   or
-//   of those named, and nothing else. real: what the departments did by themselves. more: so many besides the four
+//   of those named, and nothing else. real: what the departments did by themselves. plain: without the desk. more: so
+//   many besides the four
 import { alone } from '../tools/test/kit.mjs';
 const mine = process.argv[1] === import.meta.filename ? process.argv.slice(2) : [],
   [w = 1280, h = 720, dpr = 1] = mine.filter(a => /^\d/.test(a)).map(Number),
@@ -16,7 +18,7 @@ const mine = process.argv[1] === import.meta.filename ? process.argv.slice(2) : 
   look = mine.includes('look') || ground;
 
 export const test = {
-  page: ground ? 'go=holm' : 'at=holm',
+  page: (ground ? 'go=holm' : 'at=holm') + (mine.includes('plain') ? '&paper=0' : ''),
   flat: !ground,
   w,
   h,
@@ -465,9 +467,9 @@ export const test = {
       ok(
         'and can be signed above the desk',
         await d.run(() => {
-          const foot = document.querySelector('#rail').getBoundingClientRect().top;
-          return [...document.querySelectorAll('.files5 .signline')].every(
-            e => e.getBoundingClientRect().bottom < foot + 20,
+          // The dials stand up over the desk's edge, 117 px from the foot of the smallest window
+          return [...document.querySelectorAll('.files5 .signline span')].every(
+            e => e.getBoundingClientRect().bottom < innerHeight - 117,
           );
         }),
       );
@@ -479,7 +481,10 @@ export const test = {
         await text('.personal .dossier'),
       );
       await press('.personal [data-cab=chair]');
+      await open('works');
+      await shot('empty');
       await open('');
+      await shot('none');
       await press('.folder[data-dept=works] .empty');
       ok('the drawer leads there as well', await d.run(() => !!document.querySelector('.files5')));
       await press(`.files5 [data-cab=appoint][data-who="${who[1]}"]`);

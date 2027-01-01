@@ -168,7 +168,7 @@
   display: inline;
 }
 .folder.tight .says .news {
-  margin-left: 0.5em;
+  margin-left: 0.8em;
 }
 .folder.tight :is(.lab, .crew canvas) {
   display: none;
@@ -645,8 +645,13 @@
   --dye: blueblack;
   --manner: clerk;
 }
-.openfile .dossier .signline {
-  margin-top: 0.5em;
+.paper .openfile .dossier .signline {
+  height: 3.3em;
+  margin-top: 0.4em;
+  margin-bottom: 1.45em;
+}
+.paper #side .openfile .signline span {
+  font-size: max(15px, 0.96em);
 }
 .openfile .dossier .minds {
   margin: 0.4em 0 0;
@@ -947,6 +952,106 @@
   width: var(--wide);
   padding: 0.85em 1em 0.5em 1.35em;
 }
-.files5 .dossier > .signline {
+.paper .files5 .dossier > .signline {
   margin-top: auto;
+}
+
+/* ---- The plain page, without the desk: the same, one below the other on a panel that scrolls ---- */
+body:not(.paper) :is(.cab.chest, .cab.openfile) {
+  position: static;
+  height: auto !important;
+  font-size: 15px !important;
+  pointer-events: auto;
+}
+body:not(.paper) #side :is(.chest, .openfile) > * {
+  position: static;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  font-size: inherit !important;
+}
+body:not(.paper) :is(.wood, .front, .board5, .folder .pull) {
+  display: none;
+}
+body:not(.paper) .folder {
+  margin: 0 0 8px !important;
+  padding: 7px 12px 9px;
+  background: var(--card);
+}
+body:not(.paper) .folder:is(:hover, :focus-within) {
+  transform: none;
+}
+body:not(.paper) .folder :is(.in, .tab, .upright) {
+  position: static;
+  width: auto !important;
+  height: auto !important;
+  line-height: 1.3 !important;
+  clip-path: none;
+}
+body:not(.paper) .folder p {
+  margin: 0;
+}
+body:not(.paper) .folder .news {
+  font-weight: 700;
+}
+body:not(.paper) .directive {
+  padding: 4px 12px;
+}
+body:not(.paper) :is(.tab, .tab5, .opt, .town, .set, .lead, .link, .upright, .stamp5) {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+body:not(.paper) :is(.tab, .tab5.on, .opt.on b, .town.on, .stamp5, .upright) {
+  font-weight: 700;
+}
+body:not(.paper) :is(.link, .lead) {
+  text-decoration: underline;
+}
+body:not(.paper) .choose {
+  grid-template-columns: repeat(3, auto);
+}
+body:not(.paper) .choose .set {
+  padding: 1px 7px 2px;
+}
+body:not(.paper) .choose .set.on {
+  background: #2b2318;
+  color: #f6ecd4;
+}
+body:not(.paper) .opt {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+}
+body:not(.paper) .opts .tickbox {
+  position: relative;
+  border: 1px solid #3a3022;
+}
+body:not(.paper) .directive .given .sig {
+  display: none;
+}
+body:not(.paper) .cab.openfile:not(.personal, .chairs5) {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 8px 18px;
+}
+body:not(.paper) .tabs5 {
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0 30px 0 0 !important;
+}
+body:not(.paper) .openfile h3 {
+  border-bottom: 2px solid currentColor;
+  font-size: 1em;
+}
+body:not(.paper) #side .openfile :is(td, th) {
+  padding: 2px 8px 2px 0;
+  border-bottom: 1px solid #d4c8a8;
+  text-align: left;
+}
+body:not(.paper) .files5 {
+  flex-wrap: wrap;
 }

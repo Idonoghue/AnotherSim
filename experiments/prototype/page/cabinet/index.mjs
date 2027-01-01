@@ -155,7 +155,7 @@ export class Cabinet {
         if (e.scrollHeight <= +e.dataset.room + 2) break;
       }
     // On a folder in the drawer only what nothing stands before: first the second line goes, then the end of the first
-    for (const e of root.querySelectorAll('.folder .in')) {
+    for (const e of this.desk.sheets ? root.querySelectorAll('.folder .in') : []) {
       const fits = () =>
           e.querySelector('.says').lastElementChild.getBoundingClientRect().bottom - e.getBoundingClientRect().top <=
           +e.dataset.deep,
