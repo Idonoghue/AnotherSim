@@ -27,8 +27,16 @@
 - Everything is in ems of the sheet. `fit()` writes a sheet smaller that would go under the edge of the desk.
 - Classes here have to be scoped (`.cab`, `.daybook`, `.who`): the trade chart has a `.left` as well, and lost its figures to ours once.
 
+## Which papers there are (`papers.mjs`)
+
+- **A small matter** costs something, and at most a twentieth of what is in hand (£100 at the least). Two or more of one department lie in one clip and are signed or refused together; a tick taken away leaves one out, and it goes on waiting. Never small, whatever they cost: what binds us for years, letters, and whatever is about a person (`GREAT`).
+- **What lapsed before** has `again` on it, from the frame (`w.departments.lapsed`, kept two years). It isn't *New*, and lies under everything that is.
+
+## Chairs (`chair.mjs`)
+
+All that is shown of a person comes from the quote of `appoint`: `name`, `age`, `a year`, `life`, `glad`, `sorry`. The head's ability and leanings are in the record, and no sheet may read them. If nobody knows how to `appoint` (no Chief of Staff), an empty chair is only said, and can't be pressed.
+
 ## Not there yet
 
-- Choosing and dismissing a head by hand. The acts come with the Chief of Staff.
-- An aim for one department by itself. The door takes it, the sheet has no line for it.
+- The cards of people keep their size in a large window, for their ruling is part of the paper.
 - A project can be signed or refused, not changed.
