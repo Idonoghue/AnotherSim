@@ -2,11 +2,12 @@
 // at
 // before the real ones think of anything. The game never loads this.
 //   trial(w)     gives each head a working life, and each department something to do by the month from now on
+//   others(w, n) n departments more, as mods might bring them
 //   lay(w)       lays proposals before us now: a loan, a road, a house, and a project that Finance is against
 //   small(w)     small matters of one department, one of which has lapsed before
 //   intend(w)    what Economic Planning has in mind and hasn't proposed yet
 import { acts, can, carry, quote } from '../../core/door.mjs';
-import { departments, handed, office } from '../../sim/departments/index.mjs';
+import { department, departments, handed, office } from '../../sim/departments/index.mjs';
 import * as R from '../../record.mjs';
 import { US } from '../words.mjs';
 
@@ -58,10 +59,10 @@ const MONTHS = {
     11: () => ['repay', { amount: 600 }, 'There is more in hand than we have a use for before the spring.', 'repay:11'],
     16: () => ['dues', { due: 0.55 }, 'The market is full every week, and nobody has gone away for want of a pitch.'],
   },
-  staff: { 7: () => ['size', { dept: 'works', want: 9 }, 'Works has three jobs in hand and the clerks for two.'] },
+  staff: { 7: () => ['size', { dept: 'works', want: 9 }, 'Works has three jobs in hand and the men for two.'] },
 };
 const DOING = {
-  staff: 'Looking for two clerks for Works',
+  staff: 'Looking for two men for Works',
   finance: 'Making up the half-year',
   works: 'The Lowmere road, two thirds done',
   planning: 'Measuring for a brickworks at Gant’s End',
@@ -195,3 +196,14 @@ export const intend = w =>
       ...{ why: 'The farms are short of hands who live near.', state: 'drawing', cost: 3200, marks: [] },
     },
   ]);
+
+const MORE = ['Harbour Board', 'Schools', 'Health', 'Forests', 'Railways', 'Police'];
+export function others(w, n) {
+  const first = departments().works.first;
+  for (const name of MORE.slice(0, n)) {
+    const id = name.toLowerCase().replace(/ .*/, '');
+    department(id, { name, clerks: 0.6, set: 'ask', sets: {}, first, decide: () => {} });
+    Object.assign((office(w).of[id].head ??= first(w)), { id: 'h:' + id });
+    office(w).of[id].doing = 'The quay at Holm Weir, half built';
+  }
+}

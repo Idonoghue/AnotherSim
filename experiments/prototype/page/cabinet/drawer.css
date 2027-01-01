@@ -1,0 +1,1057 @@
+/* The cabinet's own furniture: the open drawer with its folders, the Directive, a folder laid open, a personnel file.
+ * Where things stand in the drawer comes from scene.mjs, as px in the html; the rest is in ems of the sheet. Paper and
+ * wood are painted (stocks.mjs, furnish.mjs), and the words are written into them by gather.mjs, which reads --how and
+ * --dye. Backgrounds set here lie under the ink, as if they had been printed first. */
+.cab.chest {
+  position: absolute;
+  inset: 0;
+  display: block;
+  max-width: none;
+  margin: 0;
+  pointer-events: none;
+}
+#side .cab.chest > :is(section, h2) {
+  position: absolute;
+  margin: 0;
+}
+.cab.chest .wood {
+  pointer-events: none;
+}
+.heard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---- A folder ---- */
+.folder {
+  pointer-events: none;
+  transition: transform 0.17s ease-out;
+}
+.folder:is(:hover, :focus-within) {
+  transform: translateY(calc(-1 * var(--lift)));
+}
+.folder > * {
+  pointer-events: auto;
+}
+.folder .pull,
+.folder .tab {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.folder .pull {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+}
+.paper #side .cab .folder h3 {
+  margin: 0;
+  font: 700 1em/1 var(--type);
+}
+.paper .folder .tab {
+  top: 0;
+  overflow: hidden;
+  color: inherit;
+  font: 700 1.24em/1 var(--type);
+  text-align: center;
+  white-space: nowrap;
+}
+.folder .tab svg:is(#none, .crest) {
+  width: 1.1em;
+  height: 1.1em;
+  margin: 0 0.5em 0 0;
+  vertical-align: -0.2em;
+}
+.folder .in {
+  position: absolute;
+  left: 1.1em;
+  right: 1.1em;
+  display: grid;
+  grid-template-columns: 4.25em minmax(0, 1fr) 7.6em 12.5em;
+  gap: 0 0.95em;
+  padding-top: 0.42em;
+  pointer-events: none;
+}
+.folder .in :is(button, .set) {
+  pointer-events: auto;
+}
+.photo {
+  display: block;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 0.24em;
+  background: linear-gradient(#fbf5e6, #eee3c8);
+  box-shadow:
+    0 1px 2px rgba(30, 14, 2, 0.6),
+    0 3px 7px rgba(30, 14, 2, 0.32);
+}
+/* A picture is no writing: it stays as it is, and nothing of it is drawn again in ink */
+.portrait {
+  --how: none;
+}
+.paper #side .portrait svg * {
+  opacity: 1;
+}
+.photo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.folder .photo {
+  height: 5.05em;
+}
+.paper #side .folder p {
+  margin: 0;
+}
+.folder .name {
+  font:
+    1.16em/1.16 'Petit Formal',
+    cursive;
+  white-space: nowrap;
+  --how: pen;
+  --dye: blueblack;
+}
+.paper #side .folder .news {
+  margin-top: 0.16em;
+  font: 700 1.06em/1.14 var(--type);
+}
+.paper #side .folder .more {
+  margin-top: 0.12em;
+  font: 0.98em/1.16 var(--type);
+}
+.folder .lab {
+  display: block;
+  font: 0.86em/1.3 var(--type);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.folder .crew canvas {
+  display: block;
+  width: 100%;
+  height: 1.55em;
+  margin: 0.12em 0 0;
+}
+.folder .crew small {
+  display: block;
+  font: 1em/1.25 var(--type);
+}
+.folder .how {
+  text-align: right;
+}
+.folder .how .choose {
+  margin-top: 0.3em;
+}
+.paper .folder .empty {
+  font: 700 0.95em/1.2 var(--type);
+  --how: print;
+  --dye: red;
+  --rule-dye: red;
+}
+/* More of them than there is room for three lines on each: all on one line */
+.folder.tight .in {
+  grid-template-columns: 1.9em minmax(0, 1fr) 4.6em 12.5em;
+  gap: 0 0.7em;
+  padding-top: 0.24em;
+}
+.folder.tight .photo {
+  height: 1.9em;
+  padding: 0.1em;
+}
+.folder.tight .says p {
+  display: inline;
+}
+.folder.tight .says .news {
+  margin-left: 0.8em;
+}
+.folder.tight :is(.lab, .crew canvas) {
+  display: none;
+}
+.folder.tight .crew small {
+  padding-top: 0.18em;
+}
+.folder.tight .how .choose {
+  margin: 0;
+}
+/* What waits stands out of the folder, and what is below its edge is in it */
+.paper #side .upright {
+  position: absolute;
+  width: 6.9em;
+  padding: 0 0 0.1em;
+  border: 0;
+  background: none;
+  font: 700 1.08em/1.9 var(--type);
+  color: #8e2a1e;
+  text-align: center;
+  cursor: pointer;
+  clip-path: inset(-3em -3em 0);
+  transition: transform 0.14s ease-out;
+  --dye: red;
+}
+.upright:is(:hover, :focus-visible) {
+  transform: translateY(-0.28em);
+  clip-path: inset(-3em -3em 0.28em);
+}
+
+/* ---- By hand, Ask me, Run it: a printed bar of three, and the one that holds is filled in ---- */
+.choose {
+  display: inline-grid;
+  grid-template-columns: 1.1fr 1fr 1fr;
+  border: 1px solid #4a3c28;
+  background: rgba(255, 250, 234, 0.42);
+  white-space: nowrap;
+  --rule-dye: soot;
+}
+.paper .choose .set {
+  padding: 0.12em 0.46em 0.16em;
+  border: 0;
+  border-left: 1px solid #4a3c28;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.32;
+  cursor: pointer;
+}
+.paper .choose .set:first-child {
+  border-left: 0;
+}
+.paper .choose .set:hover {
+  background: rgba(150, 100, 40, 0.28);
+}
+.paper .choose .set.on {
+  background: #2b2318;
+  color: #f6ecd4;
+  font-weight: 700;
+  --dye: pale;
+}
+.paper .choose .set.part {
+  background: repeating-linear-gradient(-45deg, rgba(43, 35, 24, 0.34) 0 1.5px, transparent 1.5px 5px);
+}
+.paper .lying .choose .set:focus-visible {
+  outline: 2px solid #1d4f86;
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+
+/* ---- The front board, and its label ---- */
+.cab.chest .front {
+  pointer-events: auto;
+}
+.paper #side .front p {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 53%;
+  margin: -0.66em 0 0;
+  font: 700 1.28em/1.32 var(--type);
+  text-align: center;
+}
+
+/* ---- The Directive ---- */
+.paper #side .directive {
+  box-sizing: border-box;
+  padding: 1.7em 1.75em 1.3em;
+  pointer-events: auto;
+  color: var(--print);
+  font-family: var(--type);
+}
+.paper #side .directive p {
+  margin: 0;
+}
+.paper #side .directive .office {
+  font: 1.02em/1.2 var(--type);
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+.paper #side .cab .directive h2 {
+  margin: 0.12em 0 0;
+  padding: 0 0 0.2em;
+  border-bottom: 2px solid #2b2318;
+  font: 700 1.95em/1.16 var(--type);
+  letter-spacing: 0.11em;
+  text-align: center;
+  text-transform: uppercase;
+  --dye: black;
+  --rule-dye: soot;
+}
+.paper #side .directive .to {
+  margin: 0.5em 0 0.15em;
+  font: italic 1.06em/1.3 var(--type);
+}
+.opts {
+  display: grid;
+}
+.paper .opts .opt {
+  font: inherit;
+  display: grid;
+  grid-template-columns: 1.95em 1fr;
+  align-items: baseline;
+  padding: 0.36em 0.1em 0.38em;
+  border: 0;
+  border-bottom: 1px solid #b6a88a;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.paper .opts .opt:hover {
+  background: rgba(60, 90, 140, 0.1);
+}
+.opt b {
+  font: 1.2em/1.2 var(--type);
+}
+.opt.on b {
+  font-weight: 700;
+}
+/* The towns belong to what stands above them */
+.paper .opts .opt:has(+ .towns) {
+  border-bottom: 0;
+}
+.opt small {
+  grid-column: 2;
+  font: italic 0.97em/1.22 var(--type);
+  --dye: faint;
+}
+.cab .opts .tickbox {
+  width: 1.2em;
+  height: 1.2em;
+  align-self: start;
+  margin-top: 0.12em;
+}
+.cab .opts :is(#none, .tickbox) svg {
+  left: -0.02em;
+  top: -0.46em;
+  width: 1.7em;
+  height: 1.55em;
+}
+.towns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28em 0.34em;
+  margin-top: -0.2em;
+  padding: 0 0 0.5em 1.95em;
+  background: inherit;
+  border-bottom: 1px solid #b6a88a;
+}
+.paper .towns .town {
+  padding: 0 0.4em 0.06em;
+  border: 1px solid #4a3c28;
+  background: none;
+  color: inherit;
+  font: 1em/1.3 var(--type);
+  cursor: pointer;
+  --rule-dye: soot;
+}
+.paper .towns .town:hover {
+  background: rgba(60, 90, 140, 0.14);
+}
+.paper .towns .town.on {
+  background: #27357a;
+  color: #fff;
+  font-weight: 700;
+  --dye: pale;
+}
+.directive .given {
+  position: relative;
+  margin: 1em 0 0;
+  padding-top: 1.65em;
+}
+.directive .given .sig {
+  position: absolute;
+  right: 0.4em;
+  top: -0.5em;
+  width: 8.6em;
+  --how: pen;
+  --dye: blueblack;
+}
+.directive .given .sig :is(#none, svg) {
+  display: block;
+  width: 8.6em;
+  height: 2.25em;
+  margin: 0;
+}
+.directive .given .sig :is(#none, path) {
+  fill: none;
+  stroke: #2b3048;
+  stroke-width: 1.6;
+  vector-effect: none;
+}
+.paper #side .directive .given p {
+  padding-top: 0.2em;
+  border-top: 1px solid #2b2318;
+  font: 1em/1.3 var(--type);
+  --rule-dye: soot;
+}
+
+/* ---- A folder laid open. Its parts stand where folder.mjs has put them; what has data-room is written smaller until it
+ * fits into that much ---- */
+.cab.openfile {
+  position: absolute;
+  inset: 0;
+  display: block;
+  max-width: none;
+  margin: 0;
+  pointer-events: none;
+  font-family: var(--type);
+}
+#side .cab.openfile > * {
+  position: absolute;
+  margin: 0;
+}
+.tabs5 {
+  top: 0.55em;
+  right: 2.6em;
+  display: flex;
+  gap: 0.35em;
+}
+.paper #side .tabs5 .tab5 {
+  height: 2.3em;
+  padding: 0.16em 1.05em 0;
+  border: 0;
+  background: none;
+  color: var(--print);
+  font: 700 1.02em/1.9 var(--type);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.paper #side .tabs5 .tab5.on {
+  z-index: 2;
+  font-size: 1.14em;
+  line-height: 1.7;
+  height: 2.06em;
+}
+.tab5 svg:is(#none, .crest) {
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 0.45em;
+}
+.paper #side .tabs5 .tab5:first-child {
+  margin-right: 1.6em;
+  font-weight: 400;
+}
+.paper .tab5:hover:not(.on) .stock {
+  filter: brightness(1.14);
+}
+.leftside {
+  display: grid;
+  gap: 0.85em;
+  align-content: start;
+  pointer-events: auto;
+}
+.paper #side .openfile :is(p, h2, h3, h4) {
+  margin: 0;
+}
+
+/* Headings of a form: small capitals, and a thick rule under them */
+.paper #side .openfile :is(.account, .dossier, .record) :is(h3, h4) {
+  margin: 0;
+  padding: 0 0 0.16em;
+  border: 0;
+  border-bottom: 2px solid #2b2318;
+  font: 700 0.86em/1.3 var(--type);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  --rule-dye: soot;
+}
+.openfile table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.paper #side .openfile :is(td, th) {
+  padding: 0.16em 0.5em 0.16em 0;
+  border: 0;
+  border-bottom: 1px solid #c9bd9f;
+  font: 1em/1.22 var(--type);
+  text-align: left;
+  vertical-align: baseline;
+}
+.paper #side .openfile thead th {
+  padding-top: 0.1em;
+  font: italic 0.92em/1.2 var(--type);
+  --dye: faint;
+}
+.openfile .up {
+  color: #2c5a2c;
+  --dye: green;
+}
+.openfile .down {
+  color: #8e2a1e;
+  --dye: red;
+}
+.openfile .rest {
+  font-style: italic;
+  --dye: faint;
+}
+.paper .openfile .lead {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.paper .openfile .lead:hover:not(:disabled) {
+  background: rgba(150, 110, 50, 0.22);
+}
+.openfile .lead:disabled {
+  cursor: default;
+}
+.openfile .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.5em;
+  padding-top: 0.45em;
+}
+
+/* ---- The personnel file ---- */
+.paper #side .dossier {
+  box-sizing: border-box;
+  padding: 0.95em 1.15em 0.85em 1.5em;
+  color: var(--print);
+  font: 1em/1.3 var(--type);
+  pointer-events: auto;
+}
+.dossier .top {
+  display: grid;
+  grid-template-columns: 5em 1fr;
+  gap: 0 1em;
+  align-items: start;
+  margin-bottom: 0.5em;
+}
+.dossier .photo {
+  width: 5em;
+  height: 6.2em;
+}
+.dossier .photo.nobody {
+  background: #cfcbbd;
+}
+.paper #side .openfile .dossier .top :is(h2, h3) {
+  padding: 0;
+  border: 0;
+  font: 700 1.42em/1.1 var(--type);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.paper #side .openfile .typed {
+  margin-top: 0.3em;
+  font:
+    0.94em/1.34 'Cutive Mono',
+    monospace;
+  --how: type;
+  --dye: clerk;
+}
+.dossier .typed i {
+  display: inline-block;
+  min-width: 2.9em;
+  font: italic 1.02em/1.2 var(--type);
+  --how: print;
+  --dye: faint;
+}
+.paper #side .openfile .dossier :is(.abilities, .traits) {
+  margin: 0 0 0.55em;
+}
+.paper #side .openfile .dossier th {
+  font-weight: 700;
+}
+.paper #side .openfile .dossier .abilities th {
+  width: 38%;
+}
+.paper #side .openfile .dossier .abilities :is(.own th, .does td) {
+  border-bottom-color: transparent;
+}
+.openfile .dossier .abilities tr:not(.own, .does) th {
+  font-weight: 400 !important;
+}
+.paper #side .openfile .dossier .abilities .does td {
+  padding-top: 0;
+  font-size: 0.95em;
+}
+.openfile :is(td, th).word {
+  font-style: italic !important;
+}
+.paper #side .openfile .dossier .traits th {
+  width: 36%;
+  line-height: 1.14;
+}
+.paper #side .openfile .dossier .traits td {
+  font-size: 0.95em;
+}
+.steps5 {
+  display: inline-flex;
+  gap: 0.2em;
+  vertical-align: -0.06em;
+}
+.steps5 i {
+  box-sizing: border-box;
+  width: 1.42em;
+  height: 0.78em;
+  border: 1px solid #2b2318;
+  --rule-dye: soot;
+}
+.steps5 i.full {
+  background: #2b2318;
+}
+.paper #side .openfile .traits tr:last-child :is(td, th) {
+  border-bottom: 0;
+}
+.paper #side .openfile .worked {
+  margin: -0.1em 0 0.5em;
+  font:
+    1.1em/1.1 'Aurore 1',
+    'Belle Aurore',
+    cursive;
+  --how: pen;
+  --dye: blueblack;
+  --manner: clerk;
+}
+.paper .sill .choose {
+  grid-template-columns: auto auto;
+}
+/* An opinion, and not what is known: in pencil hatching */
+.steps5.rough i.full {
+  background: repeating-linear-gradient(-52deg, #5a564e 0 1.3px, rgba(90, 86, 78, 0.12) 1.3px 3.4px);
+}
+.paper #side .openfile .guess {
+  margin: -0.2em 0 0.55em;
+  padding: 0.16em 0.5em 0.2em;
+  background: rgba(214, 178, 84, 0.34);
+  font: 0.93em/1.25 var(--type);
+}
+/* Apart from all that counts: a life, in somebody's hand */
+.dossier .life {
+  margin: 0.7em 0 0;
+  padding: 0.55em 0 0;
+  border-top: 1px dotted #6d6a5e;
+}
+.paper #side .openfile .dossier .life :is(h3, h4) {
+  border: 0;
+  font-weight: 400;
+  --dye: faint;
+}
+.paper #side .openfile .dossier .life p {
+  font:
+    1.16em/1.18 'Aurore 1',
+    'Belle Aurore',
+    cursive;
+  --how: pen;
+  --dye: blueblack;
+  --manner: clerk;
+}
+.paper .openfile .dossier .signline {
+  height: 3.3em;
+  margin-top: 0.4em;
+  margin-bottom: 1.45em;
+}
+.paper #side .openfile .signline span {
+  font-size: max(15px, 0.96em);
+}
+.openfile .dossier .minds {
+  margin: 0.4em 0 0;
+  font: 0.95em/1.25 var(--type);
+}
+.paper #side .openfile .wish {
+  margin-top: 0.4em;
+  font:
+    1.2em/1.1 'Dawning 1',
+    Dawning,
+    cursive;
+  --how: pencil;
+  --dye: office;
+}
+.paper #side .openfile .parting {
+  margin: 0.5em 0 0;
+  padding: 0.45em 0 0;
+  border-top: 1px dotted #8d7d5f;
+}
+.parting .two {
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+}
+.middle5 {
+  pointer-events: auto;
+}
+.paper #side .personal .dossier {
+  padding: 1.5em 2em 1.2em 2.3em;
+  font-size: 1.08em;
+}
+.personal .dossier .top {
+  grid-template-columns: 7.4em 1fr;
+  gap: 0 1.3em;
+}
+.personal .dossier .photo {
+  width: 7.4em;
+  height: 9em;
+}
+.paper #side .openfile.personal .dossier .top h2 {
+  font-size: 1.8em;
+}
+
+/* ---- The record: a yellow leaf, in the clerk's hand ---- */
+.paper #side .record {
+  box-sizing: border-box;
+  padding: 0.8em 1.15em 0.8em 1.4em;
+  color: var(--print);
+  font: 1em/1.24 var(--type);
+}
+.paper #side .openfile .record p {
+  margin: 0.4em 0 0;
+}
+.record .lead {
+  font:
+    1.13em/1.14 'Aurore 1',
+    'Belle Aurore',
+    cursive !important;
+  --how: pen;
+  --dye: blueblack;
+  --manner: clerk;
+}
+.record time {
+  font: 700 0.86em/1.1 var(--type);
+  --how: print;
+  --dye: soot;
+}
+.record small {
+  display: block;
+  font: italic 0.95em/1.2 var(--type);
+  --dye: faint;
+}
+
+/* ---- Its own sheet ---- */
+.paper #side .account {
+  box-sizing: border-box;
+  padding: 1.3em 1.7em 0.9em;
+  color: var(--print);
+  font: 1em/1.3 var(--type);
+  pointer-events: auto;
+}
+.account header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.2em;
+  padding-right: 3em;
+}
+.paper #side .openfile .account h2 {
+  font: 700 1.85em/1.14 var(--type);
+}
+.account h2 svg:is(#none, .crest) {
+  width: 0.94em;
+  height: 0.94em;
+  margin-right: 0.36em;
+}
+.paper .account .stamp5 {
+  padding: 0.05em 0.6em 0.1em;
+  border: 2px solid #96281d;
+  background: rgba(255, 246, 230, 0.6);
+  color: #96281d;
+  font: 700 1.05em/1.36 var(--type);
+  cursor: pointer;
+  --dye: red;
+  --rule-dye: red;
+}
+.paper .account .stamp5:hover {
+  background: rgba(150, 40, 29, 0.14);
+}
+.account .people {
+  display: flex;
+  align-items: center;
+  gap: 0 0.7em;
+  flex-basis: 100%;
+}
+.account .people canvas {
+  width: 8.4em;
+  height: 1.55em;
+  flex: none;
+}
+.account .across {
+  margin: 0.55em 0 0;
+}
+.account .halves {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 0 2em;
+  margin: 0.8em 0 0;
+}
+.account .halves h3:not(:first-child) {
+  margin-top: 0.75em !important;
+}
+.paper #side .openfile .sums td {
+  text-align: right;
+  padding: 0.16em 0 0.16em 0.6em;
+}
+.paper #side .openfile .sums thead th:not(:first-child) {
+  text-align: right;
+  padding: 0.1em 0 0.1em 0.6em;
+}
+.paper #side .openfile .sums .total :is(td, th) {
+  font-weight: 700;
+}
+.paper #side .openfile .account .plate {
+  height: 10.2em;
+  margin: 0.35em 0 0;
+}
+.openfile .account .read {
+  position: absolute;
+  height: 0;
+}
+.openfile canvas.bar {
+  display: block;
+  width: 100%;
+  height: 0.86em;
+}
+.paper #side .openfile .wears th {
+  width: 48%;
+}
+.paper #side .openfile .wears .word {
+  width: 20%;
+  padding-right: 0;
+}
+.jobs5 canvas:not(.bar) {
+  display: block;
+  width: 9.4em;
+  height: 1.4em;
+}
+.paper #side .openfile .jobs5 td:last-child,
+.paper #side .openfile .plans5 td:last-child {
+  width: 29%;
+  padding-right: 0;
+}
+.paper #side .openfile .jobs5 td:has(.bar) {
+  width: 17%;
+}
+.jobs5 svg:is(#none, .crest) {
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.5em;
+}
+.paper #side .openfile :is(.jobs5, .plans5, .heads5) tbody th {
+  font-weight: 700;
+}
+.plans5 small,
+.heads5 small {
+  display: block;
+  font: italic 0.93em/1.2 var(--type);
+  --dye: faint;
+}
+.openfile td.wait {
+  --dye: brown;
+}
+.openfile td.sign {
+  --dye: red;
+}
+.heads5 .photo {
+  width: 2.3em;
+  height: 2.8em;
+  padding: 0.12em;
+}
+.paper #side .openfile .heads5 td:first-child {
+  width: 3.1em;
+}
+.paper #side .openfile .heads5 :is(td, th) {
+  vertical-align: middle;
+}
+
+/* ---- Its decisions, and its directive ---- */
+.dec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0 0.7em;
+  min-height: 2.02em;
+  border-bottom: 1px solid #c9bd9f;
+}
+.dec.all {
+  font-weight: 700;
+}
+.dec.scale {
+  display: block;
+  padding: 0.2em 0 0.3em;
+}
+.dec .end {
+  display: flex;
+  gap: 0.8em;
+  font-size: 0.94em;
+}
+.paper .dec .lead.more {
+  border-bottom: 1px dotted #4a3c28;
+  --rule-dye: soot;
+  justify-self: start;
+}
+.paper .dec .undo {
+  --dye: faint;
+}
+.set5 .opts {
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1.2em;
+}
+.set5 .towns {
+  grid-column: 1 / -1;
+}
+.set5 .qty {
+  margin: 0.5em 0;
+}
+
+/* ---- Who could be had for a chair: their files side by side ---- */
+.paper #side .openfile .sill {
+  left: 50%;
+  top: 0.7em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25em 1.6em;
+  width: calc(100% - 2.6em);
+  max-width: 90em;
+  box-sizing: border-box;
+  padding: 0.45em 3.9em 0.5em 3.9em;
+  translate: -50% 0;
+  pointer-events: auto;
+}
+.paper #side .openfile .sill h2 {
+  font: 700 1.36em/1.3 var(--type);
+}
+.paper #side .openfile .sill .guess {
+  flex: 1 1 60%;
+  margin: 0;
+}
+.openfile .sill h2 svg:is(#none, .crest) {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.4em;
+}
+.paper #side .openfile .sill .who {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: 1em/1.3 var(--type);
+}
+.openfile .sill .who .ours {
+  display: none;
+}
+.files5 {
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 0.7em;
+  pointer-events: none;
+}
+.paper #side .files5 .dossier {
+  display: flex;
+  flex-direction: column;
+  width: var(--wide);
+  padding: 0.85em 1em 0.5em 1.35em;
+}
+.paper .files5 .dossier > .signline {
+  margin-top: auto;
+}
+
+/* ---- The plain page, without the desk: the same, one below the other on a panel that scrolls ---- */
+body:not(.paper) :is(.cab.chest, .cab.openfile) {
+  position: static;
+  height: auto !important;
+  font-size: 15px !important;
+  pointer-events: auto;
+}
+body:not(.paper) #side :is(.chest, .openfile) > * {
+  position: static;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  font-size: inherit !important;
+}
+body:not(.paper) :is(.wood, .front, .board5, .folder .pull) {
+  display: none;
+}
+body:not(.paper) .folder {
+  margin: 0 0 8px !important;
+  padding: 7px 12px 9px;
+  background: var(--card);
+}
+body:not(.paper) .folder:is(:hover, :focus-within) {
+  transform: none;
+}
+body:not(.paper) .folder :is(.in, .tab, .upright) {
+  position: static;
+  width: auto !important;
+  height: auto !important;
+  line-height: 1.3 !important;
+  clip-path: none;
+}
+body:not(.paper) .folder p {
+  margin: 0;
+}
+body:not(.paper) .folder .news {
+  font-weight: 700;
+}
+body:not(.paper) .directive {
+  padding: 4px 12px;
+}
+body:not(.paper) :is(.tab, .tab5, .opt, .town, .set, .lead, .link, .upright, .stamp5) {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+body:not(.paper) :is(.tab, .tab5.on, .opt.on b, .town.on, .stamp5, .upright) {
+  font-weight: 700;
+}
+body:not(.paper) :is(.link, .lead) {
+  text-decoration: underline;
+}
+body:not(.paper) .choose {
+  grid-template-columns: repeat(3, auto);
+}
+body:not(.paper) .choose .set {
+  padding: 1px 7px 2px;
+}
+body:not(.paper) .choose .set.on {
+  background: #2b2318;
+  color: #f6ecd4;
+}
+body:not(.paper) .opt {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+}
+body:not(.paper) .opts .tickbox {
+  position: relative;
+  border: 1px solid #3a3022;
+}
+body:not(.paper) .directive .given .sig {
+  display: none;
+}
+body:not(.paper) .cab.openfile:not(.personal, .chairs5) {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 8px 18px;
+}
+body:not(.paper) .tabs5 {
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0 30px 0 0 !important;
+}
+body:not(.paper) .openfile h3 {
+  border-bottom: 2px solid currentColor;
+  font-size: 1em;
+}
+body:not(.paper) #side .openfile :is(td, th) {
+  padding: 2px 8px 2px 0;
+  border-bottom: 1px solid #d4c8a8;
+  text-align: left;
+}
+body:not(.paper) .files5 {
+  flex-wrap: wrap;
+}

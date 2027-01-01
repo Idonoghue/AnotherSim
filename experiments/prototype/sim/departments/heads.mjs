@@ -18,7 +18,7 @@
 //   live(w)               a month goes by for all of them: they learn, grow old, fall ill, leave
 //   age(w, head)          in years.   title(id)   'head of Works'
 // A life comes first and ability after it: so many years in such a trade, by somebody of such gifts. The player reads
-// the life (staff-lives.mjs has the words). Nobody is shown a number.
+// the life (staff-lives.mjs has the words), and what it comes to in five steps (traits.mjs).
 // A head has besides what is in contracts/departments.d.ts:
 //   born     month of the game, long before 0      room   how much they can still learn of each department
 //   kin      0 to 1: finds places for those they know                 pay    in wages of an ordinary hand

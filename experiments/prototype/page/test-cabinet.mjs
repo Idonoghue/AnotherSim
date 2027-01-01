@@ -1,17 +1,24 @@
-// The departments on the page: the cabinet sheet, one department, a proposal signed, changed and refused, a project
-// with
-// an objection, the line on every sheet of who looks after it, the day book, and the pencil on the map. By mouse and by
-// keyboard. What the departments propose here is made up (cabinet/test-trial.mjs).
+// The departments on the page: the drawer and the Directive, each folder, a personnel file, who could be had for a
+// chair, a proposal signed, changed and refused, a project with an objection, the line on every sheet of who looks
+// after
+// it, the record, and the pencil on the map. By mouse and by keyboard. What the departments propose here is made up
+// (cabinet/test-trial.mjs).
 //   node tools/test.mjs cabinet
-//   PICTURES=1 node page/test-cabinet.mjs [w h dpr] [look]      look: pictures of every sheet and nothing else
+//   PICTURES=1 node page/test-cabinet.mjs [w h dpr] [look] [real] [plain] [more=3] [names]      look: pictures of every
+//   sheet,
+//   or
+//   of those named, and nothing else. real: what the departments did by themselves. plain: without the desk. more: so
+//   many besides the four
 import { alone } from '../tools/test/kit.mjs';
 const mine = process.argv[1] === import.meta.filename ? process.argv.slice(2) : [],
   [w = 1280, h = 720, dpr = 1] = mine.filter(a => /^\d/.test(a)).map(Number),
   ground = mine.includes('ground'), // the pencil over the town itself: this one needs the graphics card
+  real = mine.includes('real'), // what the departments do by themselves in three years, and nothing made up
+  more = +(mine.find(a => /^more=/.test(a)) ?? 'more=0').slice(5), // so many departments besides the four
   look = mine.includes('look') || ground;
 
 export const test = {
-  page: ground ? 'go=holm' : 'at=holm',
+  page: (ground ? 'go=holm' : 'at=holm') + (mine.includes('plain') ? '&paper=0' : ''),
   flat: !ground,
   w,
   h,
@@ -42,28 +49,40 @@ export const test = {
       D = f => d.run(`(${f})(game.world.departments)`),
       text = q => d.run(q => document.querySelector(q)?.textContent.replace(/\s+/g, ' ').trim() ?? '', q);
     // A year and a half in which each of them does something by itself, and then four papers at once
-    await d.run(async () => {
-      const T = await import('./cabinet/test-trial.mjs'),
-        sim = await import('../sim/index.mjs'),
-        { act } = await import('../core/door.mjs'),
-        w = game.world;
-      T.trial(w);
-      for (const dept of ['staff', 'finance', 'works', 'planning']) act(w, 'leaveTo', { dept, set: 'run' });
-      for (let i = 0; i < 19; i++) sim.month(w, { due: game.due });
-      for (const dept of ['staff', 'finance', 'works', 'planning']) act(w, 'leaveTo', { dept, set: 'ask' });
-      w.departments.of.works.staff = 7;
-      w.departments.of.finance.staff = 9;
-      window.laid = T.lay(w);
-      T.intend(w);
-      const l = w.trade.letters.find(l => l.to === 'pallister');
-      Object.assign(l, { state: 'open', t: w.t - 1, until: w.t + 3, desk: undefined });
-      game.part = 0.4;
-      game.desk.changed(true);
-    });
+    await d.run(
+      async (real, more) => {
+        const T = await import('./cabinet/test-trial.mjs'),
+          sim = await import('../sim/index.mjs'),
+          { act } = await import('../core/door.mjs'),
+          w = game.world;
+        if (more) await T.others(w, more);
+        if (real) {
+          for (const dept of ['staff', 'finance', 'works', 'planning']) act(w, 'leaveTo', { dept, set: 'run' });
+          for (let i = 0; i < 30; i++) sim.month(w, { due: game.due });
+          for (const dept of ['staff', 'finance', 'works', 'planning']) act(w, 'leaveTo', { dept, set: 'ask' });
+          for (let i = 0; i < 6; i++) sim.month(w, { due: game.due });
+          return void game.desk.changed(true);
+        }
+        T.trial(w);
+        for (const dept of ['staff', 'finance', 'works', 'planning']) act(w, 'leaveTo', { dept, set: 'run' });
+        for (let i = 0; i < 19; i++) sim.month(w, { due: game.due });
+        for (const dept of ['staff', 'finance', 'works', 'planning']) act(w, 'leaveTo', { dept, set: 'ask' });
+        w.departments.of.works.staff = 7;
+        w.departments.of.finance.staff = 9;
+        window.laid = T.lay(w);
+        T.intend(w);
+        const l = w.trade.letters.find(l => l.to === 'pallister');
+        Object.assign(l, { state: 'open', t: w.t - 1, until: w.t + 3, desk: undefined });
+        game.part = 0.4;
+        game.desk.changed(true);
+      },
+      real,
+      more,
+    );
     await calm();
     const P = await D(D => D.proposals.map(p => [p.id, p.act])),
       id = act => P.find(p => p[1] === act)?.[0];
-    ok('four proposals wait', P.length === 4, JSON.stringify(await d.run(() => window.laid)));
+    if (!real) ok('four proposals wait', P.length === 4, JSON.stringify(await d.run(() => window.laid)));
     if (look) {
       const all = {
         map: () => d.run(() => game.desk.close()),
@@ -81,12 +100,34 @@ export const test = {
         },
         group: async () => {
           await open('planning');
-          await press('.left.group [data-group=Works]');
-          await press('.left.one .box[data-acts=lend][data-set=run]');
-          await press('.left.one .upto[data-act=lend]');
+          await press('.dec [data-group="Firms here"]');
+          await press('.dec.one .set[data-acts=lend][data-set=run]');
+          await press('.dec.one .upto[data-act=lend]');
         },
         one: () => open('finance'),
         plan: () => open('planning'),
+        works: () => open('works'),
+        given: async () => {
+          await open('');
+          await press('.directive [data-aim=keep]');
+          await press('.directive [data-place=gant]');
+        },
+        aim: async () => {
+          await open('works');
+          await press('.set5 [data-cab=aiming]');
+        },
+        size: async () => {
+          await open('finance');
+          await press('.people [data-cab=size]');
+        },
+        staff: () => open('staff'),
+        person: () => open('person:finance'),
+        chair: async () => {
+          await d.run(
+            async () => void (await import('../core/door.mjs')).act(game.world, 'dismiss', { dept: 'works' }),
+          );
+          await open('chair:works');
+        },
         road: () => open(id('road')),
         loan: () => open(id('borrow')),
         project: () => open(id('project')),
@@ -146,43 +187,123 @@ export const test = {
     await d.key('c');
     await calm();
     ok(
-      'C opens the cabinet, a row for each',
-      (await d.run(() => document.querySelectorAll('.dept[data-dept]').length)) === 4,
+      'C opens the drawer, a folder for each, and the Directive beside it',
+      (await d.run(() => document.querySelectorAll('.chest .folder').length)) === 4 &&
+        /Directive\s*To all departments/.test(await text('.chest .directive')),
+      await text('.chest .directive'),
     );
+    // Nothing outside the window, and nothing that is to be read stands behind the next folder or its tab
+    const clear = () =>
+      d.run(() => {
+        const foot = document.querySelector('#rail').getBoundingClientRect().top + 40,
+          box = e => e.getBoundingClientRect(),
+          out = [...document.querySelectorAll('#side [data-paper]')].filter(e => {
+            const b = box(e);
+            return b.left < 0 || b.right > innerWidth || (b.bottom > foot && !e.closest('.folder'));
+          }),
+          F = [...document.querySelectorAll('.folder')],
+          behind = F.flatMap((e, i) => {
+            const before = F[i + 1]
+              ? [...F[i + 1].querySelectorAll('.tab, .pull, .upright')]
+              : [document.querySelector('.front')];
+            return [...e.querySelectorAll('.name, .news, .more, .crew small, .choose')].filter(q =>
+              before.some(t => {
+                const [a, b] = [box(q), box(t)];
+                return a.bottom > b.top + 1 && a.right > b.left && a.left < b.right;
+              }),
+            );
+          });
+        return [...out, ...behind].map(e => `${e.className} ${e.textContent.slice(0, 30)}`);
+      });
+    ok('nothing stands outside the window or behind another folder', !(await clear()).length, (await clear()).join());
     ok(
-      'and nothing stands outside the window',
+      'each says who heads it, who works there, and what waits',
       await d.run(() =>
-        [...document.querySelectorAll('#side [data-paper]')].every(e => {
-          const b = e.getBoundingClientRect(),
-            foot = document.querySelector('#rail').getBoundingClientRect().top + 40;
-          return b.left >= 0 && b.right <= innerWidth && b.bottom <= foot;
-        }),
+        [...document.querySelectorAll('.folder')].every(
+          e =>
+            e.querySelector('.name').textContent.length > 4 &&
+            /\d/.test(e.querySelector('.crew small').textContent) &&
+            /Decisions/.test(e.querySelector('.how').textContent) &&
+            e.querySelector('.portrait'),
+        ),
       ),
     );
+    ok('two wait in one of them', /^2 to sign/.test(await text('.folder[data-dept=planning] .upright')));
+    ok('nobody at Works is called a clerk', !/clerk/i.test(await text('.folder[data-dept=works]')));
     await shot('all');
-    await press('.dept[data-dept=works] .box[data-set=run]');
-    ok('a tick leaves Works to itself', (await D(D => D.of.works.set)) === 'run');
-    await press('.dept[data-dept=works] .box[data-set=ask]');
-    await press('.aim [data-aim=debt]');
-    ok('one line says what they aim at', (await D(D => D.brief?.aim)) === 'debt');
-    await press('.aim [data-aim=keep]');
-    await press('.aim.towns [data-place=gant]');
+    await press('.folder[data-dept=works] .set[data-set=run]');
+    ok('Run it leaves Works to itself', (await D(D => D.of.works.set)) === 'run');
+    await press('.folder[data-dept=works] .set[data-set=ask]');
+    await press('.directive [data-aim=debt]');
     ok(
-      'or which town they keep alive',
-      (await D(D => D.brief?.place)) === 'gant' && /Keep Gant/.test(await text('.aim')),
+      'a directive is given, signed and dated',
+      (await D(D => D.brief?.aim)) === 'debt' &&
+        /In force since October 1905/.test(await text('.directive .given')) &&
+        (await d.run(() => !!document.querySelector('.directive .given svg'))),
+      await text('.directive .given'),
     );
-    await press('.aim [data-aim=""]');
-    ok('or nothing', (await D(D => D.brief)) == null);
-    await press('.dept[data-dept=planning] .into');
-    ok('a row opens into its department', /Economic Planning/.test(await text('.sheet h2')));
+    await press('.directive [data-aim=keep]');
+    await press('.directive [data-place=gant]');
+    ok(
+      'or which town is saved',
+      (await D(D => D.brief?.place)) === 'gant' && /Save Gant/.test(await text('.directive')),
+    );
+    await press('.directive [data-aim=""]');
+    ok('or none', (await D(D => D.brief)) == null);
+    await press('.folder[data-dept=planning] .tab');
+    ok('a folder opens', /Economic Planning/.test(await text('.account h2')));
+    ok(
+      'with its plans, and what each waits for',
+      /brickworks/.test(await text('.account .across')) && /Waits for money/.test(await text('.account .across')),
+    );
     await shot('planning');
-    await press('.left.group [data-group=Works]');
-    await press('.left.one .box[data-acts=lend][data-set=run]');
+    for (const [dept, top] of [
+      ['finance', /Each month.*Loans.*Lenders Outside/],
+      ['works', /Roads.*Marrable to.*Streets/],
+      ['staff', /Posts.*Heads/],
+    ]) {
+      await press(`.tabs5 [data-dept=${dept}]`);
+      const all = await text('.account');
+      ok(`${dept} has its own matters first`, top.test(all) && /Decisions.*All decisions.*Directive/.test(all), all);
+      ok(
+        'and all of it fits',
+        await d.run(() => {
+          const foot = document.querySelector('.board5').getBoundingClientRect().bottom;
+          return [...document.querySelectorAll('.openfile :is(.dossier, .record, .account)')].every(
+            e => e.getBoundingClientRect().bottom <= foot + 2,
+          );
+        }),
+      );
+      await shot(dept);
+    }
+    await open('works');
+    ok('and no clerks at Works', !/clerk/i.test(await text('.openfile .account')));
+    ok(
+      'its record: what, when and why',
+      /May 1904.*Hard stone.*The carts from Lowmere/.test(await text('.record')),
+      await text('.record'),
+    );
+
+    // ---- Who heads it
+    await press('.dossier [data-cab=person]');
+    ok(
+      'a personnel file: abilities, traits, and apart from them the history',
+      /Abilities.*Works.*(Bad|Poor|Fair|Good|Excellent).*Traits.*History/.test(await text('.personal .dossier')) &&
+        (await d.run(() => document.querySelectorAll('.personal .abilities .steps5').length)) === 4 &&
+        !/0\.\d|NaN|undefined/.test(await text('.personal .dossier')),
+      await text('.personal .dossier'),
+    );
+    await shot('person');
+    await open('planning');
+
+    // ---- Decisions: a group, an act by itself, a limit
+    await press('.dec [data-group="Firms here"]');
+    await press('.dec.one .set[data-acts=lend][data-set=run]');
     ok(
       'one act by itself',
       (await D(D => D.of.planning.sets.lend)) === 'run' && (await D(D => D.of.planning.sets.give)) == null,
     );
-    await press('.left.one .upto[data-act=lend]');
+    await press('.dec.one .upto[data-act=lend]');
     await d.run(() => {
       const r = document.querySelector('[data-limit=lend]');
       r.value = 800;
@@ -194,14 +315,18 @@ export const test = {
       (await D(D => D.of.planning.sets.lend))?.upTo === 800,
       JSON.stringify(await D(D => D.of.planning.sets)),
     );
-    await press('.left.one .rubout[data-acts=lend]');
-    ok('rubbed out, it goes by the rule again', (await D(D => D.of.planning.sets.lend)) == null);
-    await press('.staffing [data-cab=size][data-want]:not([data-want=""])');
-    ok('how many clerks can be fixed', await D(D => D.of.planning.fixed === true));
-    await press('.staffing [data-cab=size][data-want=""]');
+    await press('.dec.one .undo[data-acts=lend]');
+    ok('reset, it goes by its department again', (await D(D => D.of.planning.sets.lend)) == null);
+    await press('.people [data-cab=size]');
+    ok(
+      'how many clerks can be fixed',
+      (await D(D => D.of.planning.fixed === true)) &&
+        (await d.run(() => !!document.querySelector('[data-size=planning]'))),
+    );
+    await press('.set5 [data-cab=size][data-want=""]');
     ok('and left to the Chief of Staff', !(await D(D => D.of.planning.fixed)));
-    // By keyboard: into the boxes, along them, and press
-    await d.run(() => document.querySelector('.left.rule .box[aria-checked=true]').focus());
+    // By keyboard: into the bar, along it, and press
+    await d.run(() => document.querySelector('.dec.all .set[aria-checked=true]').focus());
     await d.key('ArrowRight');
     await d.key('Enter');
     await calm();
@@ -301,30 +426,34 @@ export const test = {
     );
     await d.run(() => game.news.away());
 
-    // ---- An aim for one department
+    // ---- A directive for one department
     await open('works');
-    await press('[data-cab=aiming]');
-    await press('.sheet .aim [data-aim=steady]');
+    await press('.set5 [data-cab=aiming]');
+    await press('.set5 .opts [data-aim=steady]');
+    await press('.set5 [data-cab=decisions]');
     ok(
-      'one department can have an aim of its own',
+      'one department can have a directive of its own',
       (await D(D => D.of.works.brief?.aim)) === 'steady' &&
         (await D(D => D.brief)) == null &&
-        /Hold steady/.test(await text('.ownaim')),
+        /Hold steady, for Works alone/.test(await text('.aim5')),
+      await text('.aim5'),
     );
-    await press('.ownaim .rubout');
-    ok('rubbed out, it aims as all of them', (await D(D => D.of.works.brief)) == null);
+    await press('.set5 [data-cab=aiming]');
+    await press('.set5 .opts [data-aim=""]');
+    ok('or go by the one for all', (await D(D => D.of.works.brief)) == null);
 
     // ---- An empty chair. Only where there is a Chief of Staff who knows how one is filled
     if (await d.run(async () => (await import('../core/door.mjs')).can().some(a => a.name === 'appoint'))) {
       const head = () => D(D => D.of.works.head?.id ?? null),
         had = await head();
-      await press('.filed [data-cab=dismiss]');
+      await open('works');
+      await press('.openfile [data-cab=dismiss]');
       ok('dismissing asks first', (await head()) === had && /Dismiss for £/.test(await text('.parting')));
       await press('.parting .signline');
-      await d.until(() => !!document.querySelector('.chairs'), 8000);
+      await d.until(() => !!document.querySelector('.files5'), 8000);
       await calm();
       const who = await d.run(() =>
-        [...document.querySelectorAll('.chairs [data-cab=appoint]')].map(b => b.dataset.who),
+        [...document.querySelectorAll('.files5 [data-cab=appoint]')].map(b => b.dataset.who),
       );
       ok(
         'the chair is empty, and two to four could have it',
@@ -332,22 +461,60 @@ export const test = {
         who.join(),
       );
       ok(
-        'each with a life, and no number of ability',
-        await d.run(() =>
-          [...document.querySelectorAll('.chairs .head')].every(
-            e => e.querySelectorAll('p').length > 2 && !/abl|%|0\.\d/.test(e.textContent),
-          ),
-        ),
+        'their files say that what they can do is an estimate, and whose',
+        /estimates by the Chief of Staff, a fair judge/.test(await text('.sill .guess')) &&
+          (await d.run(() =>
+            [...document.querySelectorAll('.files5 .dossier')].every(
+              e =>
+                /Abilities, estimated.*Traits/.test(e.textContent.replace(/\s+/g, ' ')) &&
+                e.querySelector('.steps5.rough'),
+            ),
+          )),
+        await text('.sill'),
+      );
+      ok(
+        'and can be signed above the desk',
+        await d.run(() => {
+          // The dials stand up over the desk's edge, 117 px from the foot of the smallest window
+          return [...document.querySelectorAll('.files5 .signline span')].every(
+            e => e.getBoundingClientRect().bottom < innerHeight - 117,
+          );
+        }),
       );
       await shot('chair');
+      await press(`.files5 [data-cab=person][data-who="${who[1]}"]`);
+      ok(
+        'the whole file of one of them, with their history',
+        /Post.*if appointed.*estimates.*History/.test(await text('.personal .dossier')),
+        await text('.personal .dossier'),
+      );
+      await press('.personal [data-cab=chair]');
+      await open('works');
+      await shot('empty');
       await open('');
-      await press('.dept[data-dept=works] .empty');
-      ok('the cabinet leads there as well', await d.run(() => !!document.querySelector('.chairs')));
-      await press(`.chairs [data-who="${who[1]}"]`);
-      await d.until(() => !!document.querySelector('.cabinet'), 8000);
+      await shot('none');
+      await press('.folder[data-dept=works] .empty');
+      ok('the drawer leads there as well', await d.run(() => !!document.querySelector('.files5')));
+      await press(`.files5 [data-cab=appoint][data-who="${who[1]}"]`);
+      await d.until(() => !!document.querySelector('.chest'), 8000);
       await calm();
       ok('signed, they sit there', (await head()) === who[1], await head());
     }
+
+    // ---- More departments than four, as mods may bring them
+    await d.run(async () => {
+      await (await import('./cabinet/test-trial.mjs')).others(game.world, 3);
+      game.desk.changed(true);
+    });
+    await open('');
+    ok(
+      'seven folders have room, a line on each',
+      (await d.run(() => document.querySelectorAll('.folder.tight').length)) === 7 && !(await clear()).length,
+      (await clear()).join(),
+    );
+    await shot('seven');
+    await open('harbour');
+    ok('and one that nobody knows has its page', /Harbour Board.*Decisions/.test(await text('.account')));
     await d.run(() => game.desk.close());
 
     // ---- Who looks after this, on the sheets there are
@@ -401,7 +568,10 @@ export const test = {
       game.desk.close();
     });
 
-    // ---- The day book
+    // ---- The record, of one and of all
+    await open('planning');
+    await press('.record [data-cab=earlier]');
+    ok('everything earlier is behind one press', /Record: Economic Planning/.test(await text('.daybook h2')));
     await open('done');
     const E = [],
       earlier = () =>

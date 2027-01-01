@@ -2,14 +2,36 @@
 
 `page/cabinet/`. What it is for: [36 Departments](../../../docs/design/36-departments.md), "Where you see it". How its parts hang together is at the head of `index.mjs`.
 
-**To look at it:** `PICTURES=1 node page/test-cabinet.mjs look` puts a picture of every sheet into `out/` (`1920 1080` before `look` for the large window; `ground` for the pencil over the town, which needs the graphics card). `node tools/test.mjs cabinet` checks it. What is proposed there is made up in `test-trial.mjs`.
+**To look at it:** `PICTURES=1 node page/test-cabinet.mjs look` puts a picture of every sheet into `out/` (`1920 1080` before `look` for the large window; names after it for some of them, `all one works`; `real` for what the departments did by themselves in three years; `more=3` for seven departments; `plain` for the page without the desk; `ground` for the pencil over the town, which needs the graphics card). `node tools/test.mjs cabinet` checks it. What is proposed there is made up in `test-trial.mjs`.
+
+## The drawer, the folders, the files
+
+| What | Its words and order | Its look |
+|---|---|---|
+| The drawer and the Directive | `drawer.mjs` | `scene.mjs` (where things are), `furnish.mjs` (wood and card) |
+| A department's page | `folder.mjs`; its own matters in `matters.mjs` | `furnish.mjs`, and `account`, `record` in `stocks.mjs` |
+| A personnel file | `person.mjs`, from `sim/departments/traits.mjs` | `dossier` in `stocks.mjs` |
+| Who could be had for a chair | `chair.mjs`, the same files side by side | |
+| What the people there are called | `crew.mjs`. Never clerks in Works | |
+| The colour of a department | `colours.mjs`, for everybody | |
+
+- **The depth is painted, and the writing is flat.** `gather.mjs` reads where each word is on its sheet, and that goes wrong as soon as CSS turns or tilts it. So `scene.mjs` does the perspective as sums, `furnish.mjs` paints it, and the html lies on it unturned. Moving a sheet is no harm, and a folder rises a little under the pointer.
+- **Nothing on a folder is behind the next one.** `room` in `scene.mjs` is what nothing covers. `fit()` in `index.mjs` takes away the second line, and then the end of the first, if they go beyond it. If there isn't room for three lines on each (five departments at 1280 x 720, or more), each has one line on a lower tab (`tight`), and beyond ten a folder rises as far as it must when it is pointed at or has the keyboard.
+- **Each paper is something else at a glance:** the Directive white with a printed frame, a file cool grey and typed, the record a yellow leaf in a clerk's hand, a department's sheet cream under a bar of its colour, what waits a white slip in red.
+- What has `data-room` is written smaller until it fits into that many pixels. At 1280 x 720 only the files of candidates need it.
+- **What stands in place of the decisions** is `panel` in `index.mjs`: one group with its acts, the department's directive, or how many people.
+- **Traits say only what the rules do.** `sim/departments/traits-check.mjs` holds some of them against the rules. A leaning that does nothing in somebody's chair says that too.
+
+## Gangs
+
+`crew.mjs` and `works()` in `matters.mjs` take a list of gangs at `gangs` of the department or in its notes, `[{ name, men, says or at, until, go }]`. Until there is one Works shows its men and the work in hand. Put both right once `contracts/departments.d.ts` has the shape.
 
 ## What it reads of a department
 
 | Where | What | Without it |
 |---|---|---|
-| `dept.doing` | The line under *In hand* | The last thing it did |
-| `head.life` | The card of the head, four lines at most | The name and since when |
+| `dept.doing` | What it is doing, on its folder | *Last done: ...* |
+| `head.life` | *History* in the file | Nothing there |
 | `notes.plans` | What is pencilled on the map, as at the head of `planning.mjs`. Any department may keep such a list | Only what waits for a signature is pencilled |
 | `proposal.expects` | *Hoped for* | Left out |
 | The quote: `say`, `months`, `cost`, `a month at first` | The line under the heading, and the bars | `why` |
@@ -22,8 +44,8 @@
 
 ## Rules of these sheets
 
-- The three settings are always the same three words in the same order, or three boxes under them. In ink: set by itself. In pencil: as its department.
-- At most one proposal is named in the pile, the soonest to lapse. The others are the thickness of the paper under it.
+- The three settings are always the same three words in the same order. Filled in: that one holds. Hatched, with *mixed* beside it: some of its acts one way and some another. *Reset* makes it go by its department again.
+- All papers that wait lie beside the newspaper, the soonest to lapse first (`page/news/answer.mjs`). In the drawer of letters one of them is named, and the others are the thickness of the paper under it.
 - Everything is in ems of the sheet. `fit()` writes a sheet smaller that would go under the edge of the desk.
 - Classes here have to be scoped (`.cab`, `.daybook`, `.who`): the trade chart has a `.left` as well, and lost its figures to ours once.
 
@@ -34,7 +56,7 @@
 
 ## Chairs (`chair.mjs`)
 
-All that is shown of a person comes from the quote of `appoint`: `name`, `age`, `a year`, `life`, `glad`, `sorry`. The head's ability and leanings are in the record, and no sheet may read them. If nobody knows how to `appoint` (no Chief of Staff), an empty chair is only said, and can't be pressed.
+Who could be had, what they ask and who would be glad of them comes from the quote of `appoint`. What they can do is what the Chief of Staff takes them for, the same opinion by which the Chief would choose: it is hatched, and the sheet says whose estimate it is. Nothing may show the true ability of somebody who doesn't sit here. If nobody knows how to `appoint` (no Chief of Staff), an empty chair is only said, and can't be pressed.
 
 ## What is done by hand, and where
 
