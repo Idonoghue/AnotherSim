@@ -76,7 +76,12 @@ export function draw(o, w) {
       rest = i.marks.filter(m => !m.road);
     for (const m of roads) pencilled.road(o, w.roads[m.road].pts);
     if (roads.length) notes.push({ at: o.at(half(w.roads[roads[0].road].pts)), text: i.name });
-    else if (!near) {
+    else if (!near && rest[0]?.field) {
+      // A field may lie a mile from its town, and has a ring of its own
+      const m = o.at(mid(rest[0]));
+      pencilled.spot(o, mid(rest[0]), 0);
+      notes.push({ at: m, text: i.name });
+    } else if (!near) {
       const P = w.places[i.place];
       if (!P) continue;
       const at = rest[0] ? mid(rest[0]) : (P.centre ?? [P.at[0] + P.W / 2, P.at[1] + P.D / 2]);
