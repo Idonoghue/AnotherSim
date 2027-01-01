@@ -45,6 +45,7 @@ import { hypot } from '../core/sums.mjs';
 import { acts } from '../core/door.mjs';
 import { G, called } from '../core/game.mjs';
 import { choose } from '../core/time.mjs';
+import { handed } from './departments/index.mjs';
 let extend = null;
 try {
   ({ extend = null } = await import('../world/extend.mjs'));
@@ -58,6 +59,12 @@ const US = 'administration',
   no = why => ({ why, no: true }),
   cash = w => w.parties[US].cash,
   num = x => typeof x === 'number' && Number.isFinite(x);
+// Economic Planning counts in what the player does with their own hand too. Whoever is at the head of it bargains for
+// ground and works, and with fewer clerks than usual it is so many months more before the papers are ready and anybody
+// can begin. Able .5 and as many clerks as usual: as it always was
+const office = w => (w.departments?.of.planning ? handed(w, 'planning') : { able: 0.5, strength: 1 }),
+  haggled = w => 1 + (0.5 - office(w).able) * 0.2,
+  papers = (w, months) => Math.max(0, Math.round(months * (1 / office(w).strength - 1)));
 const USE = {
     cottage: 'home',
     villa: 'home',
@@ -82,12 +89,26 @@ function ground(w, id) {
   if (p.rough) return no('The street there is not finished');
   return { p };
 }
+// How long a job would take is worked out once for as long as nothing has altered: a quote is asked for, and then the
+// same thing is done. Only a memory
+const reckoned = new WeakMap();
+function taking(w, job) {
+  const now = [
+    w.t,
+    cash(w),
+    ...w.econ.sites.map(s => s.id + (s.held ? '-' : '') + (s.payer === 'outside' ? '' : account(w, s.payer).cash)),
+  ].join();
+  let m = reckoned.get(w);
+  if (m?.now !== now) reckoned.set(w, (m = { now, of: {} }));
+  return (m.of[JSON.stringify(job)] ??= takes(w, job));
+}
 // Work that is paid for as it goes. job is the site as it will be: how long it takes depends on what the builders have
 // in hand already (builders.mjs). months is until it is done, begins how many of those go by before anybody comes, and
 // only the others are paid for
 const works = (w, cost, job, say, needs, act, first = 0) => {
-  const { months: all, begins } = takes(w, job),
+  const { months: all, begins } = taking(w, job),
     months = all - begins,
+    late = job.ready > w.t && begins <= job.ready - w.t,
     each = (cost - first) / months,
     have = cash(w);
   if (all >= 600) return no('There are no builders to be had');
@@ -101,7 +122,7 @@ const works = (w, cost, job, say, needs, act, first = 0) => {
         now: r2(first),
         say,
         needs,
-        why: `${say}. About ${pounds(cost)}, to be paid over ${few(months)} month${months > 1 ? 's' : ''}${begins ? `. The builders are busy, and could begin in ${few(begins)} month${begins > 1 ? 's' : ''}` : ''}${have < cost ? `. We have ${pounds(have)} of it at present` : ''}`,
+        why: `${say}. About ${pounds(cost)}, to be paid over ${few(months)} month${months > 1 ? 's' : ''}${begins ? `. ${late ? 'The papers will not be ready before, and it could begin in' : 'The builders are busy, and could begin in'} ${few(begins)} month${begins > 1 ? 's' : ''}` : ''}${have < cost ? `. We have ${pounds(have)} of it at present` : ''}`,
         do: act,
       };
 };
@@ -150,6 +171,39 @@ function survey(w, ask) {
   return drawn.get(k);
 }
 
+// The plots and streets of a plan to lay out, as the surveyor draws them, for whoever wants to show or to reckon with
+// them before anything is done: { plots: [record], each: [{ kit, homes }], streets: [record] }, or null. It takes as
+// long as the quote does, and the quote after it nothing
+export function drawnAs(w, args) {
+  const { W2, x } = survey(w, askOf(args));
+  return x?.ok
+    ? { plots: x.plots.map(id => W2.plots[id]), each: x.each, streets: x.streets.map(id => W2.streets[id]) }
+    : null;
+}
+const readyBy = (w, months) => (n => (n ? { ready: w.t + n } : {}))(papers(w, months));
+// What a works takes to set up, whatever plot it stands on. size in tonnes a month, left out: a usual one. plant: the
+// building and its machines, in pounds; start: what it has in hand to begin with; work: months of building
+export function setUp(w, way, place, size) {
+  const E = w.econ,
+    r = recipe(w, way),
+    s = suited(w, way, place),
+    q = num(size) ? size : Math.max(1, r.usual / s.work),
+    plant = r.plant * q,
+    start =
+      q * (s.work * E.wage + s.other + sum(Object.entries(s.use).map(([g, n]) => n * E.prices[place][g]))) * 2.5 +
+      plant * 0.02;
+  return {
+    r,
+    s,
+    q,
+    kit: kitOf(way, q * s.work),
+    plant,
+    start,
+    work: (plant * 0.35) / E.wage,
+    cost: plant * 1.02 + start,
+  };
+}
+
 const plans = {
   // seed: which of the many houses of its kind it is to be, so that what the page showed is what is built. Left out,
   // the record picks one
@@ -167,11 +221,12 @@ const plans = {
       const homes = homesIn(kit, f.W, f.D),
         h = sizeOf(kit, homes),
         pace = Math.max(6, h.work / 10),
+        ready = readyBy(w, 1),
         what = homes > 1 ? `a row of ${few(homes)} houses` : { cottage: 'a house', villa: 'a villa' }[kit] || A(kit);
       return works(
         w,
         houseCost(w, p.place, kit, homes),
-        { kind: 'building', payer: US, place: p.place, work: h.work, pace },
+        { kind: 'building', payer: US, place: p.place, work: h.work, pace, ...ready },
         `${Cap(what)} at ${at(w, p)}`,
         goods(h),
         () => ({
@@ -184,6 +239,7 @@ const plans = {
             use: USE[kit],
             ...row(w, plot, kit),
             ...h,
+            ...ready,
             pace,
             what,
             ...(seed != null ? { seed } : {}),
@@ -194,10 +250,7 @@ const plans = {
     if (isLand(way)) return no('Farming needs fields, not a building plot');
     if (!(isWorks(way) || lies(way)) || !known(w, way)) return no(`Nobody here knows how to run ${A(way)}`);
     if (lies(way) && !E.under[p.place]?.includes(way)) return no(`Nobody has found ${lies(way)} under ${at(w, p)}`);
-    const r = recipe(w, way),
-      s = suited(w, way, p.place),
-      q = num(size) ? size : Math.max(1, r.usual / s.work),
-      k = kitOf(way, q * s.work),
+    const { r, s, q, kit: k, plant, start, work } = setUp(w, way, p.place, size),
       none = Object.keys(s.use).filter(
         g =>
           travels(g) === 'local' &&
@@ -206,12 +259,9 @@ const plans = {
     if (!(q > 0)) return no('Say how much it is to make');
     if (!fits(k, localPoly(w, p), p.street))
       return no(`${A(way)[0].toUpperCase() + A(way).slice(1)} needs a bigger plot than that`);
-    const plant = r.plant * q,
-      h = { work: (plant * 0.35) / E.wage, brick: (plant * 0.15) / E.prices[p.place].brick, other: plant * 0.5 },
-      start =
-        q * (s.work * E.wage + s.other + sum(Object.entries(s.use).map(([g, n]) => n * E.prices[p.place][g]))) * 2.5 +
-        plant * 0.02,
+    const h = { work, brick: (plant * 0.15) / E.prices[p.place].brick, other: plant * 0.5 },
       pace = Math.max(8, h.work / 14),
+      ready = readyBy(w, 3),
       title = name || `${at(w, p)} ${called(way)}`;
     if (none.length) {
       const g = none[0],
@@ -234,7 +284,7 @@ const plans = {
       ...works(
         w,
         plant * 1.02 + start,
-        { kind: 'building', payer: US, place: p.place, work: h.work, pace },
+        { kind: 'building', payer: US, place: p.place, work: h.work, pace, ...ready },
         `${Cap(A(way))} at ${at(w, p)}, to make ${weight(r.out, q)} of ${called(r.out)} a month`,
         [
           ...goods(h).map(x =>
@@ -294,6 +344,7 @@ const plans = {
               start,
               homes: 0,
               ...h,
+              ...ready,
               pace,
               what: A(way),
               ...(seed != null ? { seed } : {}),
@@ -337,7 +388,8 @@ const plans = {
       h = { work: metres * 0.32 + x.plots.length * 0.8, brick: 0, other: metres * 0.45 + x.plots.length },
       men = h.work * w.econ.wage * 1.05,
       cost = men + h.other + acre,
-      pace = Math.max(6, h.work / 8);
+      pace = Math.max(6, h.work / 8),
+      ready = readyBy(w, 2);
     // A plot is not a home: some are cut for a row of houses under one roof. The last row is counted whole, so there
     // may be room for more than was asked, and for fewer where the open ground ends
     const n = x.plots.length,
@@ -410,7 +462,7 @@ const plans = {
       ...works(
         w,
         cost,
-        { kind: 'streets', payer: US, place, work: h.work, pace },
+        { kind: 'streets', payer: US, place, work: h.work, pace, ...ready },
         say,
         needs,
         () => {
@@ -421,7 +473,16 @@ const plans = {
             plots: y.plots,
             streets: y.streets,
             rebake: y.rebake,
-            site: site(w, { kind: 'streets', payer: US, place, plots: y.plots, ...h, pace, what: 'new streets' }).id,
+            site: site(w, {
+              kind: 'streets',
+              payer: US,
+              place,
+              plots: y.plots,
+              ...h,
+              ...ready,
+              pace,
+              what: 'new streets',
+            }).id,
           };
         },
         acre,
@@ -513,7 +574,7 @@ const plans = {
       const f = w.fields[field];
       if (!f || f.gone != null) return no('There is no such field');
       if (f.owner === US) return no('It is ours already');
-      const x = fieldPrice(w, f) * 1.1;
+      const x = fieldPrice(w, f) * 1.1 * haggled(w);
       if (cash(w) < x) return no(`${Cap(whom(w, f.owner))} would want ${pounds(x)}, and we have ${pounds(cash(w))}`);
       return {
         cost: r2(x),
@@ -532,7 +593,7 @@ const plans = {
     if (busy(w, plot)) return no('Somebody is building there');
     const b = w.buildings[p.building];
     if (b?.firm) return no(`That goes with ${w.firms[b.firm].name}. Buy the works`);
-    const x = worth(w, p) * 1.1,
+    const x = worth(w, p) * 1.1 * haggled(w),
       who = Cap(whom(w, p.owner));
     if (cash(w) < x) return no(`${who} would want ${pounds(x)}, and we have ${pounds(cash(w))}`);
     return {
@@ -620,7 +681,7 @@ const plans = {
     if (f.owner === US) return no('It is ours already');
     if (isLand(f.way)) return no('The farms are not for sale. Fields are');
     const gain = (sum(f.books.slice(-12).map(b => b.profit)) * 12) / Math.max(1, Math.min(12, f.books.length)),
-      x = f.open ? Math.max(0.3 * f.plant, 10 * gain) + f.cash : shutPrice(f),
+      x = f.open ? Math.max(0.3 * f.plant, 10 * gain) * haggled(w) + f.cash : shutPrice(f),
       who = f.owner === 'outside' ? 'Its owners Outside' : Cap(whom(w, f.owner));
     if (!f.building) return no('There is nothing left of it');
     if (!f.open && w.econ.sites.some(s => s.firm === firm)) return no('Its new owner has builders in');

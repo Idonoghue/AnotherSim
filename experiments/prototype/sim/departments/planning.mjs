@@ -20,7 +20,8 @@
 //       | { outline: [[x, y], ...], kit?, way?, homes? }                      a plot not laid out yet, region metres
 //       | { street: [[x, y], ...], w: 5.4 }                                   a street not laid out yet: middle, width
 //       | { firm: 'pallister' }                                               a works there is, to be bought or opened
-// A plan leaves the list when all of it is begun (what is built is in w.econ.sites from then on) or when it is given up.
+// A plan leaves the list when all of it is begun (what is built is in w.econ.sites from then on) or when it is given
+// up.
 import { plain } from './heads.mjs';
 import { department } from './index.mjs';
 

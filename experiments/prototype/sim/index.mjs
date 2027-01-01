@@ -201,6 +201,8 @@ const harvests = w => {
   };
   return of(w.t) - of(0);
 };
+// What a thing would fetch in month t if times were neither good nor bad: prices wander about this
+export const trend = (w, g, t = w.t) => listed(w, g) * pow(1 + (unit(w, g, 'trend') - 0.5) * 0.004, t);
 function outside(w) {
   const E = w.econ,
     t = w.t,
@@ -216,8 +218,7 @@ function outside(w) {
   S.now += ((S.left > 0 ? S.deep : 0) - S.now) * 0.15;
   const crop = clamp(1 + 0.13 * bell(w, 'harvest outside', y), 0.7, 1.3);
   for (const g of allGoods()) {
-    const drift = 1 + (unit(w, g, 'trend') - 0.5) * 0.004,
-      base = listed(w, g) * pow(drift, t) * (1 - S.now * swings(g)) * (g === 'grain' ? 1 + (1 - crop) * 0.6 : 1);
+    const base = trend(w, g, t) * (1 - S.now * swings(g)) * (g === 'grain' ? 1 + (1 - crop) * 0.6 : 1);
     E.world[g] *= exp(0.02 * bell(w, 'price', g, t) - 0.1 * log(E.world[g] / base));
   }
   const scare = S.left > 0 && S.now < S.deep * 0.8;
@@ -1751,7 +1752,7 @@ function sites(w, G) {
       s.paid += x;
     }
     const why = G.get(s)?.why;
-    if (s.at < 0.5 && s.work > 0.5 && why !== 'held') {
+    if (s.at < 0.5 && s.work > 0.5 && why !== 'held' && why !== 'papers') {
       s.stopped = (s.stopped || 0) + 1;
       if (s.stopped === 3 && (why === 'money' || s.work < s.workAll))
         news(

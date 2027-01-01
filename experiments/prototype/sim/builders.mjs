@@ -97,7 +97,7 @@ const near = (w, D = ways(w)) =>
   );
 const asks = s => Math.min(s.work, s.pace); // months of work it can use this month
 // Map of job -> { t: months of work done this month, men: whole builders at it, from: { place: men }, why: what it
-// lacks, if nobody comes: 'held' 'money' 'builders' }
+// lacks, if nobody comes: 'held' 'papers' 'money' 'builders' }. 'papers': the office isn't ready with it before s.ready
 export function allot(
   w,
   {
@@ -105,6 +105,7 @@ export function allot(
     have = heads(w),
     reach = near(w),
     purse = who => (who === 'outside' ? Infinity : account(w, who).cash),
+    t: now = w.t,
   } = {},
 ) {
   const left = { ...have },
@@ -130,7 +131,7 @@ export function allot(
   const home = s => (s.kind === 'road' && w.roads[s.road] ? [w.roads[s.road].a, w.roads[s.road].b] : [s.place]),
     live = jobs.filter(s => {
       G.set(s, { t: 0, men: 0, from: {} });
-      return !s.held && s.work > 0;
+      return !s.held && !(s.ready > now) && s.work > 0;
     });
   for (const s of live)
     if (s.from && ['road', 'streets'].includes(s.kind)) for (const p in s.from) send(s, G.get(s), p, s.from[p]);
@@ -138,6 +139,7 @@ export function allot(
   for (const s of live) for (const p of reach[s.place]) send(s, G.get(s), p);
   for (const [s, g] of G)
     if (s.held) g.why = 'held';
+    else if (s.ready > now) g.why = 'papers';
     else if (!g.men && s.work > 0) g.why = poor(s, g) ? 'money' : 'builders';
   return G;
 }
@@ -158,6 +160,7 @@ export function ahead(w, more = []) {
       payer: s.payer,
       road: s.road,
       from: s.from,
+      ready: s.ready,
       work: s.work,
       pace: s.pace,
     })),
@@ -167,7 +170,7 @@ export function ahead(w, more = []) {
   let live = J.filter(j => !stuck(j) && j.work > 0);
   const wait = new Set(more.length ? live.filter(j => more.includes(j.s)) : live);
   for (let m = 0; m < 600 && wait.size; m++) {
-    const G = allot(w, { jobs: live, have, reach, purse: () => Infinity });
+    const G = allot(w, { jobs: live, have, reach, purse: () => Infinity, t: w.t + m });
     for (const [j, g] of G) {
       j.from = g.from;
       if (!(g.t > 0)) continue;
@@ -192,7 +195,7 @@ export function takes(w, job) {
 
 // ---- For the page ----
 // Every job, first come first: { site, ours, part: how much is done, men: builders, hands: labourers with them, begins,
-// done, each: pounds this month, why }. why: 'held' 'money' 'builders' 'bricks', or nothing if it goes on
+// done, each: pounds this month, why }. why: 'held' 'papers' 'money' 'builders' 'bricks', or nothing if it goes on
 export function inHand(w) {
   const E = w.econ,
     G = allot(w),
