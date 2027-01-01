@@ -290,10 +290,9 @@ function place(w, id, def, seed) {
     put('station', def.station, { use: 'civic', turn: def.stationTurn });
     const Q = big.at(-1).poly,
       fit = fits('station', Q, [1, 0, 0, 0]).Q,
-      deep = dist(fit[1], fit[2]),
       line = railThrough(
         fit,
-        deep - (deep - GAME.kits.station.rails[0]),
+        GAME.kits.station.rails[0],
         G.RAIL.map(loc),
         ([x, y]) => !net.edges.some(e => nearest(e.pts, x, y).d < e.row / 2 + 24),
       );

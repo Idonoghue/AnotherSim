@@ -1,7 +1,15 @@
 // A KIT: a kind of building. It is a card and a drawing, and they never meet.
 //
 // The card is data. Rules, planning and prices read it and nothing else, so an economy can run without a single
-// drawing. The drawing is a file, drawings/<name>.mjs, and only the picture loads it.
+// drawing. The drawing is a file, drawings/<name>.mjs, and only the picture loads it. A kit that has no drawing yet is
+// played with all the same: it stands in the picture as a plain one of ours, for the same use and nearest in size, and
+// the list of mods says so.
+//
+// A market and a farmyard have a third part, a plan: how their ground is divided, which the rules, the land and the
+// drawing all ask for (kits/market-plan.mjs, kits/farm-plan.mjs). It draws nothing. Mods can't bring one yet.
+//
+// Nothing ties a drawing to its card but that somebody looks: tools/cards-check.mjs for ours, tools/mod.mjs for a
+// mod's.
 import type { Entry } from './goods';
 import type { Chosen, Parts } from './time';
 import type { Id, Use, State } from './world';
@@ -71,6 +79,9 @@ export interface Looks extends State {
   style?: string;
   numbers?: { [name: string]: any };
   age: number;
+  /** From its card: homes in a building of this width, and where the rails lie. */
+  homes?: number;
+  rails?: [line: number, siding: number];
   /** Walls that touch a neighbour. */
   mid?: boolean;
   first?: boolean;

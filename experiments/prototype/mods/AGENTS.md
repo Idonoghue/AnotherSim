@@ -31,7 +31,7 @@ To see it in the game: start it as always, press **Mods** on the start page and 
 |---|---|---|
 | A new thing to make and sell | `goods` and `trades` in `pack.json`, and an `owners` entry with `works`, or nobody will make it | pottery, cider |
 | Something grown | `land`, with a `field` that the record knows (`list world fields`: `kind`) | cider |
-| A building | `kits`: `{ "like": "kiln" }` takes everything from another, drawing too. With `styles` it gets other numbers: walls, colours, storeys, gardens (`list family terrace`). Styles that you give replace the borrowed ones. Otherwise a card and `drawings/<name>.mjs` | pottery, skelder-1930, cider |
+| A building | `kits`: `{ "like": "kiln" }` takes everything from another, drawing too. With `styles` it gets other numbers: walls, colours, storeys, gardens (`list family terrace`). Styles that you give replace the borrowed ones. Otherwise a card and `drawings/<name>.mjs`. With the card alone it is played with already, and stands in the picture as a plain one of ours | pottery, skelder-1930, cider |
 | Something of another time: a surface, a form, a wording | an entry with `years`, `for` a job (`list jobs`), and `often` if it is to be the rule | concrete, tar-roads |
 | The world takes another turn | `timelines`, and an event with `parents` that `does` it | great-break |
 | Somebody writes to us when something is so | `events/<name>.mjs` with `from`; the writer in `owners`; the sentence and the voice in `words/en.json` | vicar, cider |

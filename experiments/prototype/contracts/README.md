@@ -22,7 +22,7 @@ Types, and nothing that runs. Start with `index.d.ts`; each file says at its hea
 
 ## The 170 exceptions in `tools/parts-exceptions.mjs`
 
-Read one by one at the end of step 2, by what each really imports. **88 go with a contract, 82 don't.** Since then 146 are left of them: the 12 of the card have gone, the two lists of goods, and what the page asked of both.
+Read one by one at the end of step 2, by what each really imports. **88 go with a contract, 82 don't.** Since then the 12 of the card have gone, the two lists of goods, what the page asked of both, and the plans. With what came meanwhile 147 are left.
 
 | Goes with | How many | Which |
 |---|---|---|
@@ -38,10 +38,10 @@ Read one by one at the end of step 2, by what each really imports. **88 go with 
 |---|---|---|
 | Offers, clauses, Garside, answers, notices, building with its sketch | 38 | Play has to decide first. The offer sheet alone is 9 |
 | Materials, crops, signs, how a surface looks | 27 | Surfaces, materials and signs have a registry now, for the sake of time. Most of these files ask for the shader's own numbers though, and that is a matter for `picture`. Crops have none |
-| Plans that rules and drawings share | 5 | A third part of a kit between card and drawing: the market's pitches, how a farmyard lies, the station's rail |
+| Plans that rules and drawings share | 0 of 5 | Done: a third part of a kit between card and drawing (`plans` in `tools/parts.mjs`), for the market's pitches and how a farmyard lies. The station's rail stands on its card |
 | What the trade sheets reckon | 4 | The rules writing the web of goods into the world, or a quote for it |
 | Hosts | 4 | A contract for files, saves and the server. Step 6 |
-| Lists and geometry in the wrong file | 4 | Moving them to `shared` |
+| Lists and geometry in the wrong file | 2 of 4 | Moving them to `shared`. Done for the noise of the ground and the sizes of plants |
 
 So step 4 can't end with an empty list on these contracts alone.
 
