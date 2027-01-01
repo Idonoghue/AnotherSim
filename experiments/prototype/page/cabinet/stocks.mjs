@@ -1,7 +1,8 @@
 // The papers of the cabinet, for the painters of page/paper/ (draw.mjs there). Nothing here may touch the page.
-//   minute:<id>          foolscap with a margin and a printed rule under the heading: what a department proposes
+//   minute:<dept>.<id>~<n>   what a department proposes: its head, n pixels high, is printed in the department's colour
+//   minute:<id>          foolscap with a margin
 //   minute:slip<n>.<id>  the same, folded small for the pile: n of them, one on another
-//   objection:<id>       half a sheet in another colour, pinned on
+//   objection:<dept>.<id>    half a sheet in the colour of the department it comes from, pinned on
 //   directive:<id>       what we want of them: a heavy white sheet with a wide margin, and a printed rule round it
 //   dossier:<id>         a personnel file: a cool grey form, punched for its file, with a red line down the side
 //   record:<id>          what a department did: a yellow leaf out of a ruled book
@@ -9,6 +10,10 @@
 //   standing:<id>        a paper that waits to be signed, standing out of a folder in the drawer
 import { dice } from '../paper/stock.mjs';
 import { colour } from './colours.mjs';
+
+const rgb = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)),
+  // The ink that gives this colour on that paper, so that the grain still shows through it
+  over = (want, paper) => `rgb(${rgb(want).map((v, i) => Math.min(255, Math.round((255 * v) / rgb(paper)[i])))})`;
 
 const pin = (x, X, Y) => {
   x.save();
@@ -28,7 +33,32 @@ const pin = (x, X, Y) => {
   x.fill();
   x.restore();
 };
+const bandStock = (dept, id, high, w, h) => {
+  const r = dice('minute' + id),
+    c = colour(dept),
+    base = '#f0e4c4';
+  return {
+    ...{ w, h, base, seed: 'minute' + id, core: '#f8f0da', laid: 0.9, edges: { all: 'cut' } },
+    ...{ tan: 0.45, crumple: 0.24, fox: 0.16, worn: 0.12, shadow: 1, turn: -(0.25 + r() * 0.2) },
+    ...{ leaves: 2, under: ['#e6d8b4', '#dfe3da', '#eee2c2'], dog: { at: 'tr', size: 50 } },
+    print(x, a) {
+      x.save();
+      x.globalCompositeOperation = 'multiply';
+      x.fillStyle = over(c.paper, base);
+      x.fillRect(-12, -12, a + 24, +high + 12);
+      x.restore();
+      x.strokeStyle = c.dark;
+      x.lineWidth = 2.6;
+      x.beginPath();
+      x.moveTo(-6, +high);
+      x.lineTo(a + 6, +high + 0.5);
+      x.stroke();
+    },
+  };
+};
 export const minuteStock = (id, w, h) => {
+  const band = id.match(/^(.+?)\.(.+)~(\d+)$/);
+  if (band) return bandStock(...band.slice(1), w, h);
   const small = id.match(/^slip(\d)/),
     n = small ? +small[1] : 1,
     seed = 'minute' + id.replace(/^slip\d\./, ''),
@@ -69,18 +99,14 @@ export const minuteStock = (id, w, h) => {
   };
 };
 export const objectionStock = (id, w, h) => {
-  const r = dice('objection' + id);
+  const r = dice('objection' + id),
+    base = colour(id.split('.')[0]).paper;
   return {
     w,
     h,
     seed: 'objection' + id,
-    base: '#d8e0dc',
-    core: '#eef1ea',
-    laid: 1,
-    edges: { all: 'cut', b: 'torn' },
-    tan: 0.35,
-    crumple: 0.3,
-    turn: 1.1 + r() * 0.8,
+    ...{ base, core: '#eef1ea', laid: 1, edges: { all: 'cut' }, tan: 0.3, crumple: 0.3 },
+    turn: 0.5 + r() * 0.5,
     shadow: 1,
     print: (x, a) => pin(x, a * 0.5, 9),
   };

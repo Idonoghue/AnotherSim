@@ -9,7 +9,7 @@
 // What they would really come for (`least`) is in the record, and nothing here may look at it.
 import { quote } from '../../core/door.mjs';
 import { count, dateAt, esc, MONTHS, pounds, told, when } from '../words.mjs';
-import { bar, purse } from './proposal.mjs';
+import { bar, purse } from './purse.mjs';
 import { line } from './who.mjs';
 
 const TRIES = 3, // as in planning-firms.mjs

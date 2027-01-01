@@ -12,16 +12,20 @@
 //   c.press(button)                  whatever has data-cab, on these papers and on any other sheet (who.mjs)
 //   c.changed(input)                 a limit, or how many people
 //   c.fit(root), c.dressed(root)     once the html is in the page, before it gets its paper, and after
+//   c.beside                         the map beside an open proposal, and the plans on it (beside.mjs)
 //   slip(w)                          the paper that asks for attention, for the pile at the left
 // It reads the world and changes it only through the door: sign, refuse, leaveTo, brief, size, appoint, dismiss. What a
-// sheet looks like is in cabinet.css and drawer.css, its paper in stocks.mjs, its words in words.mjs.
+// sheet looks like is in cabinet.css, drawer.css and proposal.css, its paper in stocks.mjs, its words in words.mjs.
 import { act as through } from '../../core/door.mjs';
 import { find, office } from './read.mjs';
 import { when } from '../words.mjs';
 import { drawer } from './drawer.mjs';
 import { file, person } from './folder.mjs';
-import { bars, change, handed, minute, most, purse, quoted } from './proposal.mjs';
-import { asks, clip, paperOf, papers, slip as slipOf, total, tray } from './papers.mjs';
+import { change, handed, minute, most } from './proposal.mjs';
+import { asks, clip, paperOf, papers, slip as slipOf, total, ways } from './papers.mjs';
+import { bars, draw as drawBars, purse, settle } from './purse.mjs';
+import { quoted } from './steps.mjs';
+import { Beside } from './beside.mjs';
 import { chair, filled } from './chair.mjs';
 import { alive, callerOf, callers, cost, look, sheet as called } from './caller.mjs';
 import { done } from './done.mjs';
@@ -29,7 +33,7 @@ import { draw } from './draw.mjs';
 import { first, leave, line, setting } from './who.mjs';
 import { short, sums } from './words.mjs';
 
-for (const f of ['cabinet.css', 'drawer.css']) {
+for (const f of ['cabinet.css', 'drawer.css', 'proposal.css']) {
   const css = document.createElement('link');
   css.rel = 'stylesheet';
   css.href = new URL(`./${f}`, import.meta.url);
@@ -46,6 +50,7 @@ export class Cabinet {
     Object.assign(this, { desk, at: '' });
     this.book = { of: '', leaf: 0 };
     this.fresh();
+    this.beside = new Beside(this);
     // The letters lie in a panel of their own, which doesn't know these buttons
     document.addEventListener('click', e => {
       const b = e.target.closest?.('.big [data-cab]');
@@ -108,8 +113,9 @@ export class Cabinet {
       p = this.proposal,
       q = this.clip,
       o = { never, upTo, marks: this.mark };
-    if (p) return minute(desk, p, { ...o, tray: tray(w, paperOf(w, p.id), p) });
-    if (q) return clip(desk, { ...o, paper: q, off });
+    if (this.beside.visiting && (p || q)) return this.beside.slip();
+    if (p) return minute(desk, p, { ...o, ways: [...this.beside.ways, ...ways(w, paperOf(w, p.id), p)] });
+    if (q) return clip(desk, { ...o, paper: q, off, ways: [...this.beside.ways, ...ways(w, q)] });
     if (this.caller && desk.sheets) return called(desk, this.caller, { terms: this.terms, said: this.said, marks: '' });
     const sits = at.startsWith('chair:') && office(w).of[at.slice(6)];
     if (sits && !sits.head && filled()) return chair(desk, at.slice(6), this);
@@ -121,14 +127,22 @@ export class Cabinet {
     if (office(this.w).of[at]) return file(desk, at, this);
     return drawer(desk, this);
   }
-  dressed(root) {
+  // What the open paper takes, as bars
+  get bars() {
     const { w, proposal: p, caller: f } = this;
-    draw(
-      root,
-      w,
-      p ? bars(w, p, quoted(w, p)) : f ? cost(w, f, this.terms) : purse(w, { cost: total(w, this.meant) }),
-      this.at,
-    );
+    return p
+      ? bars(w, p, quoted(w, p))
+      : f
+        ? cost(w, f, this.terms)
+        : this.clip
+          ? purse(w, { cost: total(w, this.meant) })
+          : [];
+  }
+  dressed(root) {
+    const { w } = this;
+    draw(root, w);
+    drawBars(root, this.bars, this.at);
+    this.beside.show(root);
     const c = this.caller,
       box = root.querySelector('.caller');
     if (c && box) {
@@ -165,17 +179,24 @@ export class Cabinet {
       for (let n = news.textContent.length; n > 8 && !fits(); n -= 4) news.textContent = short(news.textContent, n);
     }
     const e = root.querySelector('.cab:not(.chest, .openfile)');
+    if (e && !this.desk.sheets) settle(root, this.bars);
     if (!e || !this.desk.sheets) return;
     const room = innerHeight - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--desk') || 90);
+    // It is still sliding in, and measured as if it lay there already
+    const slid = root.getBoundingClientRect().top - root.offsetTop;
     let fit = 1;
-    for (fit of [1, 0.95, 0.9, 0.85]) {
+    const foot = slid + room + (e.matches('.proposal') ? -6 : 2);
+    for (fit of [1, 0.95, 0.9, 0.85, ...(e.matches('.proposal') ? [0.8] : [])]) {
       e.style.setProperty('--fit', fit);
-      if ([...e.children].every(q => q.getBoundingClientRect().bottom <= room + 2)) break;
+      if ([...e.children].every(q => q.getBoundingClientRect().bottom <= foot)) break;
     }
     // Ruled cards and slips are ruled as large as they are written on (stocks: cards.mjs)
     const k = +(fit * (parseFloat(getComputedStyle(e).getPropertyValue('--w')) || 1)).toFixed(3);
     if (k !== 1)
       for (const q of e.querySelectorAll('[data-paper^="index:"], [data-paper^="memo:"]')) q.dataset.paper += '~' + k;
+    settle(root, this.bars);
+    // The coloured head is printed on the sheet, as high as its words need it
+    for (const q of e.querySelectorAll('[data-band]')) q.dataset.paper += '~' + q.querySelector('.band').offsetHeight;
   }
   // Written again with the keyboard where it was
   again() {
@@ -309,6 +330,9 @@ export class Cabinet {
         this.again();
       },
       change: () => this.proposal && change(this.desk, this.proposal),
+      place: () => this.beside.near(+d.n),
+      visit: () => this.beside.visit(d.place),
+      back: () => this.beside.back(),
       refuse: () => this.decide(false),
       sign: () => this.decide(true),
     })[d.cab]?.();

@@ -2,7 +2,7 @@
 
 `page/cabinet/`. What it is for: [36 Departments](../../../docs/design/36-departments.md), "Where you see it". How its parts hang together is at the head of `index.mjs`.
 
-**To look at it:** `PICTURES=1 node page/test-cabinet.mjs look` puts a picture of every sheet into `out/` (`1920 1080` before `look` for the large window; names after it for some of them, `all one works`; `real` for what the departments did by themselves in three years; `more=3` for seven departments; `plain` for the page without the desk; `ground` for the pencil over the town, which needs the graphics card). `node tools/test.mjs cabinet` checks it. What is proposed there is made up in `test-trial.mjs`.
+**To look at it:** `PICTURES=1 node page/test-cabinet.mjs look` puts a picture of every sheet into `out/` (`1920 1080` before `look` for the large window; names after it for some of them, `all one works`; `real` for what the departments did by themselves in three years; `more=3` for seven departments; `plain` for the page without the desk). `node tools/test.mjs cabinet` checks it. Going down to a place and back needs the 3D picture, and is in `page/test-ground.mjs`. What is proposed there is made up in `test-trial.mjs`.
 
 ## The drawer, the folders, the files
 
@@ -32,22 +32,62 @@
 |---|---|---|
 | `dept.doing` | What it is doing, on its folder | *Last done: ...* |
 | `head.life` | *History* in the file | Nothing there |
-| `notes.plans` | What is pencilled on the map, as at the head of `planning.mjs`. Any department may keep such a list | Only what waits for a signature is pencilled |
+| `notes.plans` | What is drawn on the map in violet, as at the head of `planning.mjs`. Any department may keep such a list | Only what waits for a signature is drawn, in red |
 | `proposal.expects` | *Hoped for* | Left out |
-| The quote: `say`, `months`, `cost`, `a month at first` | The line under the heading, and the bars | `why` |
-| The quote of a project: `steps: [{ cost }]`, `raises`, `rate` | The steps and the month of its loan | Each step is asked for its own price |
+| The quote: `say`, `months`, `cost`, `a month at first`, `reckoned.more` | The line under the heading, and the bars | `why` |
+| The quote of a project: `steps: [{ cost, why }]`, `raises`, `rate` | The steps, what stands under their names on the map, and the month of its loan | Each step is asked for its own price |
 | `args.say` of a project | Its heading | Made from its steps |
-| *Finance is against it: ...* in the reason, as Economic Planning writes it, or `against: { dept, why }` in the quote or the arguments | The objection, taken out of the reason and pinned on | No objection is shown |
-| `life`, `name`, `age` in a quote (`appoint`) | A card beside the proposal | Left out |
+| *Finance is against it. ...* in the reason, as Economic Planning writes it, or `against: { dept, why }` in the quote or the arguments. Likewise *is for it*, and `for` | What the other department says, taken out of the reason, on a sheet of its own in its colour | Nothing is shown |
+| `args.who` of `appoint` | Their personnel file beside the proposal | Left out |
 
 **A new act** is called by its own name until `words.mjs` has better words: one line in `SAY`, with the group it stands in and whether it has an amount. Groups are what keeps the list of settings short.
+
+## A proposal, and its place beside it
+
+| File | What it does |
+|---|---|
+| `proposal.mjs`, `proposal.css` | The sheet at the left: head in the department's colour (`colours.mjs`), steps, reason, bars, signature. At the foot on the right what others say, and the slips |
+| `steps.mjs` | The rows of a paper: what, cost, where, and its number. The sheet and the map both take them from here, so a number can't mean two things. Ten cottages are one row |
+| `purse.mjs` | The bars. `reckon()` is only sums, `settle()` puts the names over their parts, `draw()` draws the line |
+| `beside.mjs` | Where the camera goes and how it comes back, the visit, and what is pointed at |
+| `plans.mjs`, `marks.mjs` | What is planned, and the coloured pencil it is drawn with |
+
+- **The camera knows what papers cover** (`cover` in `page/camera.mjs`: pixels from the left and from the foot). `fly()` brings a spot to the middle of what is left free. Whoever lays a paper over the map only has to say how large it is.
+- **Putting the paper away begins the way back.** A journey elsewhere that begins after it (Change, a building that was pressed) simply takes its place, so nothing has to be called off.
+- **In 3D** a paper about the town one stands in is shown there, if all of it fits beside the sheet. Anything else comes up on the map, and afterwards one is set down on the same spot. The reason is at the head of `beside.mjs`.
+- **A press on the map while a paper lies beside it** goes nearer to a numbered place, and does nothing else. Otherwise a slip of the hand would put the paper away.
+- **Classes:** `.dept`, `.whose` and `.by` belong to the cabinet's own sheet. Here it is `.unit`, `.sender` and `.lead`.
+- **Measuring while a sheet slides in:** it stands 14 px too low then. `fit()` and `show()` take that off.
+
+## The bars
+
+The whole line is what there is now. What this takes is hatched at its right end, the loan first, with a bracket and one line under it.
+
+| Case | What is shown |
+|---|---|
+| Not enough | The line goes on in red past what there is. *This takes £5,004. We are £2,100 short* |
+| Enough, but not with what is promised | *With what is promised we are £114 short*. It can still be signed: the quote decides that |
+| More goes out each month than comes in | The line goes on in red, and this is added to it. *We are £59 a month short. This makes it £105* |
+| Nobody is sure of the cost | A lighter hatching for what may be added, and both ends of what is left |
+| A loan by itself | *This brings £2,000* |
+| A part too small to see | Three pixels at the least, with its name over it |
+
+*Wages and upkeep* is `books(w).outgo`. It was left out before, and the bar showed far more as left than there was.
+
+## Plans on the map
+
+- **Red** waits for us, **violet** is only intended. Everything else about a mark is the same, and nothing that exists is broken, hatched and edged in white.
+- Under 0.3 pixels a metre the plans of a town gather in one square for each colour, with one label. A road and a field far from its town keep their own.
+- Labels keep clear of papers that lie on the map, of the key, of the names of the towns, of each other and of the marks, in this order of importance. What lies under a paper has none. Each stays where it was if it can, so that none jumps about while the map is moved.
+- A red label leads to its paper when it is pressed, a violet one to its department. While something is being built the hand goes through them.
+- The map fades while a paper lies beside it, and while the key is pointed at or pressed.
 
 ## Rules of these sheets
 
 - The three settings are always the same three words in the same order. Filled in: that one holds. Hatched, with *mixed* beside it: some of its acts one way and some another. *Reset* makes it go by its department again.
 - All papers that wait lie beside the newspaper, the soonest to lapse first (`page/news/answer.mjs`). In the drawer of letters one of them is named, and the others are the thickness of the paper under it.
 - Everything is in ems of the sheet. `fit()` writes a sheet smaller that would go under the edge of the desk.
-- Classes here have to be scoped (`.cab`, `.daybook`, `.who`): the trade chart has a `.left` as well, and lost its figures to ours once.
+- Classes here have to be scoped (`.cab`, `.proposal`, `.daybook`, `.who`): the trade chart has a `.left` as well, and lost its figures to ours once.
 
 ## Which papers there are (`papers.mjs`)
 

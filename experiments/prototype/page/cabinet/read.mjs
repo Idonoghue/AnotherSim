@@ -9,5 +9,6 @@ export { costs } from '../../sim/departments/staff-clerks.mjs';
 export { foreseen } from '../../sim/departments/finance-sight.mjs';
 export { nameOf } from '../../trade/books.mjs';
 export { sentence } from '../../trade/terms.mjs';
+export { drawnAs } from '../../sim/acts.mjs';
 // Pounds a year
 export const payOf = (w, who) => who.pay * w.econ.wage * 12;
