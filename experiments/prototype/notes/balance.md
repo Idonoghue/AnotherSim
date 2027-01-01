@@ -47,3 +47,9 @@ Eight seeds, everything left to the heads. People, from the least to the most; w
 | Able and careful | 5,670 (4,170 to 6,650) | 4,010 (3,160 to 5,570), and hardly any debt |
 | Works of ours | 39% | 9% |
 | After 30 years: in hand | 154 months | nothing to speak of |
+
+## What a street costs
+
+Nothing that wasn't paid before. The road men see to the streets of the towns out of `budget.roads`, as they always have, and since 1 January the streets wear and are laid anew for it (`streets()` in `sim/renewal.mjs`). With and without it four seeds over thirty years give the same table, and four games over twenty years the same world to the last bit but for the streets themselves. Worn streets hinder nobody yet: carting, rents and custom ask for the roads between towns alone.
+
+A newer surface that a mod brings is paid for besides, at the price of the place: about £1,100 in 25 years for tar and concrete together.

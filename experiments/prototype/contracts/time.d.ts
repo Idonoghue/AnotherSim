@@ -176,8 +176,8 @@ export interface Surface extends Chosen {
   /** Jobs: road, hard road, main, street, lane, steps, path. `list jobs` says which streets each of them means. */
   for: string[];
   /** Tonnes a kilometre. If one of them can't be had, it isn't chosen. Its price doesn't weigh in the choice: that goes
-   *  by the years and by `often`. From step 4 whoever has it laid pays for it, the Administration for roads and
-   *  streets. Today nobody does. */
+   *  by the years and by `often`. Whoever has it laid pays for it: the Administration for roads and streets, next
+   *  month and where the work is. Without the money it isn't laid. */
   uses?: Goods;
   /** How fast it wears beside gravel. Hard stone 0.4. */
   wears?: number;

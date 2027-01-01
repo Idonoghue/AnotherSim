@@ -10,8 +10,9 @@ import { open, reopen, write } from '../core/save.mjs';
 import * as T from '../core/time.mjs';
 import { play as dress } from '../kits/index.mjs';
 import { month, ready, start } from '../sim/index.mjs';
+import { isOurs } from '../sim/renewal.mjs';
 import '../sim/clock.mjs';
-import { allMoney } from '../sim/money.mjs';
+import { allMoney, pay } from '../sim/money.mjs';
 import { post } from '../trade/offers.mjs';
 import { deeds } from './golden/deeds.mjs';
 import { parted, replay } from './replay.mjs';
@@ -35,7 +36,7 @@ const faults = w => [
 const people = w => Math.round(Object.keys(w.places).reduce((s, p) => s + R.totals(w, p).people, 0));
 const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
 
-const { base, MODS, head, ok, end } = await tools('great-break');
+const { base, MODS, head, ok, end } = await tools('great-break', 'concrete', 'tar-roads');
 const ours = { ...OURS };
 const begun = (seed = 1) => {
   const w = copy(raw);
@@ -195,5 +196,59 @@ head('Time in the running game');
     !bad,
     bad || `${left.join(', ')} people left of 4,300. That they leave for an Outside that isn't there is step 4's`,
   );
+}
+{
+  // The streets of the towns, in the base game and with two mods that bring something newer. Each change of a surface
+  // is
+  // written down, with how much of the street had been mended by the month before
+  const streets = (w, n, each) => {
+    const went = [],
+      laid = {};
+    let paid = 0;
+    on(w, n, (w, i) => {
+      each?.(w, i);
+      for (const [k, x] of Object.entries(w.econ.flows)) if (/^administration>.*(cement|tar)$/.test(k)) paid += x;
+      for (const s of Object.values(w.streets)) {
+        const was = laid[s.id];
+        if (was && was.surface !== s.surface && isOurs(w, s)) went.push({ ...was, t: w.t, to: s.surface });
+        laid[s.id] = { id: s.id, surface: s.surface, mended: s.mended };
+      }
+    });
+    return { w, went, paid };
+  };
+  const plain = begun(),
+    first = Object.fromEntries(Object.values(plain.streets).map(s => [s.id, s.surface])),
+    { w, went } = streets(plain, 120),
+    anew = Object.values(w.streets).filter(s => isOurs(w, s) && s.made);
+  ok(
+    'streets are laid anew one after another, in the base game with what they had',
+    !went.length &&
+      anew.length > 20 &&
+      anew.length < 100 &&
+      Object.values(w.streets).every(s => s.laid != null || first[s.id] === s.surface),
+    `${anew.length} stretches in ten years`,
+  );
+  const G = load([base, MODS.concrete, MODS['tar-roads']], { scenario: '1904' }),
+    undo = pour(G, ['concrete', 'tar-roads']);
+  try {
+    const q = streets(begun(), 300),
+      month0 = q.went.map(s => s.t),
+      setts = Object.values(q.w.streets).filter(s => isOurs(q.w, s) && s.surface === 'setts').length,
+      most = Math.max(...month0.map(t => month0.filter(x => x >= t && x < t + 12).length));
+    ok(
+      'with newer surfaces some go over to them, each when it is worn, and most setts of 1904 still lie there after 25 years',
+      q.went.length > 20 && q.went.every(s => s.mended > 0.95) && most < 20 && setts > 20 && !faults(q.w).length,
+      `${q.went.length} stretches, at most ${most} in a year, the first in month ${month0[0]}; ${setts} of setts are left`,
+    );
+    ok('and the Administration has paid for tar and cement', q.paid > 100, `£${Math.round(q.paid)}`);
+    const poor = streets(begun(), 180, w => {
+      // Money that came in goes out again before anybody can buy tar with it
+      const p = w.parties.administration;
+      if (p.cash > 0) pay(w, 'administration', 'outside', p.cash, 'taken away for a trial');
+    });
+    ok('without money for it nothing newer is laid', !poor.went.length, `${poor.went.length} went over`);
+  } finally {
+    undo();
+  }
 }
 end();

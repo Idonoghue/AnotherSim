@@ -52,8 +52,6 @@ To see it in the game: start it as always, press **Mods** on the start page and 
 | Not yet | From | Meanwhile |
 |---|---|---|
 | What people buy that depends on something in the world. With the years it does go: `"bought": { "1904": 0.0014, "1920": 0.0004 }` | step 4 | A curve that says how it will have gone by then, as the saddler has |
-| Streets of a town that wear and are laid again. Only roads between towns do (`world.roads`) | step 4 | Judge streets by surface and slope. A stretch with `road` has that road's wear |
-| Somebody who pays for a surface | step 4 | |
 | People who stay because it is no better Outside either | step 4 | Don't cut off everything: with `"all"` the region empties |
 
 ## The parts

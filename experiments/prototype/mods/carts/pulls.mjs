@@ -1,7 +1,6 @@
 // How hard a horse has to pull on each street of the towns: pounds of pull for each pound of cart, on the level and
-// uphill. The streets' own `wear` never changes, so what tells them apart is what they are laid with and how they
-// climb.
-// A stretch that belongs to a road between towns is as worn as that road, and the road's wear does change.
+// uphill. By what a street is laid with, how worn it is and how it climbs.
+// A stretch that belongs to a road between towns and is laid with the same is as worn as that road.
 export const HEAVY = 0.05; // a twentieth of the load: gravel in fair order, on the level
 export const WORST = 0.1; // a tenth
 
@@ -64,7 +63,8 @@ export function pulls(world, game) {
     .map(s => {
       const laid = s.surface.split(':').pop() || s.surface,
         [sound, mud] = LAID[/** @type {keyof typeof LAID} */ (laid)] || LAID.gravel,
-        wear = s.road ? world.roads[s.road].wear : s.wear,
+        road = s.road && world.roads[s.road],
+        wear = road && road.surface === s.surface ? road.wear : s.wear,
         up = climb(s.pts),
         pull = sound + (mud - sound) * wear + up;
       return {

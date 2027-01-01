@@ -111,9 +111,10 @@ export interface Street extends MayGo {
   w: number;
   walk: number;
   surface: string;
-  /** 0 sound, 1 mud. In a street of a town it never moves before step 4. If it is part of a road (`road`), the road's
-   *  own wear is the true one, and that does. */
+  /** 0 sound, 1 mud. If it is part of a road (`road`) and laid with the same, the road's own wear is the true one. */
   wear: number;
+  /** How much of it has been mended since it was laid: at 1 it is laid anew, with what is right by then. */
+  mended?: number;
   made?: import('./time').Made;
   pts: number[][];
   name?: string;

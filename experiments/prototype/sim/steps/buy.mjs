@@ -14,6 +14,7 @@ export default {
     'econ.news',
     'econ.pool',
     'econ.sites',
+    'econ.surfacing',
     'econ.used',
     'firms',
     'parties',
@@ -54,6 +55,9 @@ export default {
             s.paid += got * E.prices[s.place].brick;
           },
         });
+    // What roads and streets are to be laid with (renewal.mjs)
+    for (const q of E.surfacing ?? []) orders.push({ who: 'administration', ...q });
+    delete E.surfacing;
     for (const p of ids)
       for (const o in C[p].rent) {
         const x = C[p].rent[o] * E.rent[p] * MEND * 0.175;

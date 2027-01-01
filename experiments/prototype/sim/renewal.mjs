@@ -3,6 +3,7 @@
 // (core/time.mjs), so that the years show where something was renewed and nowhere else.
 //   a sign    after its life, when the building has changed hands, and when a works has shut or opened
 //   a road    between two towns, when as much of it has been mended as there is of it, or when it is ordered
+//   a street  in a town, by the same rule: streets(w, craft), once a month
 // And how things wear, which is where the head of Works shows (departments/works-terms.mjs):
 //   wears(w, l, o)     what a month of weather and carts does to a road
 //   mends(w, l, o)     what the road men put back in a month
@@ -15,8 +16,9 @@ import * as R from '../record.mjs';
 import { G } from '../core/game.mjs';
 import { calendar, choose, date, life, made } from '../core/time.mjs';
 import { repaint } from '../core/looks.mjs';
+import { hypot } from '../core/sums.mjs';
 import { clamp, count, news, tell, unit } from './money.mjs';
-import { terms } from './departments/works-terms.mjs';
+import { attends, terms } from './departments/works-terms.mjs';
 
 const US = 'administration',
   WET = [10, 11, 0, 1, 2],
@@ -51,8 +53,7 @@ export function renewal(w) {
 export const NEW_KEEPER = 'taken by a new keeper';
 
 // So much of what is wrong with a road has been put back this month. What it is laid with changes only when that comes
-// to
-// the whole of it, and then in the country, and in the towns where it was laid with the same
+// to the whole of it, and then in the country, and in the towns where it was laid with the same
 const JOB = { metalled: 'hard road', track: 'lane' };
 export const usually = (w, l, mode = l.mode) => choose(G, w, JOB[mode] ?? 'road', l.id);
 export function mended(w, l, part, still) {
@@ -62,7 +63,9 @@ export function mended(w, l, part, still) {
   if (still) return; // the years before the first day: whatever lies there has been laid by then
   sounds(l, terms(w).craft);
   const got = usually(w, l);
-  if (got) lay(w, l, got.id); // nothing can be had to lay it with: it goes on being mended with what there is
+  if (!got) return; // nothing can be had to lay it with: it goes on being mended with what there is
+  if (bought(w, got.id, l.a, l.km)) lay(w, l, got.id);
+  else l.mended = 1; // next month, if there is money then
 }
 function lay(w, l, surface) {
   const was = l.surface;
@@ -70,6 +73,72 @@ function lay(w, l, surface) {
   l.made = made(G, w, 'streets', surface);
   for (const s of Object.values(w.streets))
     if (s.road === l.id && s.gone == null && s.surface === was) Object.assign(s, { surface, made: l.made });
+}
+
+// ---- What a surface takes
+// Tonnes for each km of it, seven metres wide, by its entry. We buy them where the work is, next month, like any works
+// (steps/buy.mjs). Gravel and stone take none: they are in what the road men cost. Is there money for it?
+function bought(w, surface, place, km, wide = 7) {
+  const uses = Object.entries(G.surfaces[surface].uses ?? {}).map(([good, q]) => ({
+      good,
+      q: (q * km * wide) / 7,
+      place,
+    })),
+    cost = uses.reduce((s, { good, q }) => s + q * w.econ.prices[place][good], 0);
+  if (cost > w.parties[US].cash) return false;
+  if (uses.length) (w.econ.surfacing ??= []).push(...uses);
+  return true;
+}
+
+// ---- The streets of a town
+// They wear with the years and with what is carted there, and the road men see to them as they do to the roads, out of
+// what Works spends on both (econ.budget.roads). They always have, so nothing is charged for it that wasn't before. How
+// well they look after each goes by the head of Works: an able one knows which street needs it, and a poor one's men
+// are at work in one while another goes to pieces.
+// Out in the fields a lane belongs to its farm, and a yard to whoever has the plot. A stretch of a road between towns
+// goes with that road as long as it is laid with the same.
+const PART = { road: 0.5, street: 0.15, lane: 0.04 }, // of what is carted in and out of a place, so much goes by it
+  ROAD = 7.5; // years that a road lasts: jobs.mjs has the others'
+const long = s => s.pts.slice(1).reduce((a, p, i) => a + hypot(p[0] - s.pts[i][0], p[1] - s.pts[i][1]), 0) / 1000;
+export const isOurs = (w, s) =>
+  s.gone == null && !s.far && !s.bridge && !(s.road && w.roads[s.road]?.surface === s.surface);
+// What it is laid for. Whoever has setts doesn't get gravel again
+const taskOf = s =>
+  G.surfaces[s.surface]?.for.includes('main') ? 'main' : s.cls === 'road' || s.cls === 'lane' ? s.cls : 'street';
+export function streets(w, craft) {
+  const E = w.econ,
+    { month } = date(w),
+    eye = attends(w),
+    carted = {},
+    r4 = x => Math.round(x * 1e4) / 1e4;
+  for (const id in w.streets) {
+    const s = w.streets[id];
+    if (!isOurs(w, s)) continue;
+    carted[s.place] ??= [E.used, E.made].reduce((a, T) => a + Object.values(T[s.place]).reduce((x, q) => x + q, 0), 0);
+    const tonnes = s.road ? E.links[s.road].tonnes : carted[s.place] * (PART[s.cls] ?? PART.lane),
+      task = taskOf(s),
+      // A street lasts longer than a road in the open, each its own time: it goes by the same law, and slower
+      slow = ROAD / life(G, w, task, id, s.made?.at ?? 0),
+      back = slow * mends(w, s, { craft }) * eye(`street:${id}`);
+    // How much of its life was behind it on the first day. What was wrong with it then beyond the usual counts for
+    // nothing, or a street would be due for having been neglected
+    if (s.mended == null) {
+      const usual = (wears(w, s, { tonnes, month: 5 }) * 1.7) / 0.04;
+      s.mended = s.laid != null ? 0 : r4(unit(w, id, 'mended') - Math.max(0, (s.wear ?? 0.3) - usual));
+    }
+    s.wear = r4(clamp((s.wear ?? 0.3) + slow * wears(w, s, { tonnes, month }) - back));
+    s.mended = r4(s.mended + back);
+    if (s.mended < 1) continue;
+    const got = choose(G, w, task, id)?.id ?? s.surface,
+      // Of two that have always been right neither takes the other's place: ash from the boilers stays ash
+      surface = G.surfaces[got].years || G.surfaces[s.surface]?.years ? got : s.surface;
+    if (!bought(w, surface, s.place, long(s), s.w)) {
+      s.mended = 1; // next month, if there is money then
+      continue;
+    }
+    s.mended = r4(s.mended - 1);
+    Object.assign(s, { surface, made: made(G, w, 'streets', surface) });
+  }
 }
 
 // ---- How a road wears

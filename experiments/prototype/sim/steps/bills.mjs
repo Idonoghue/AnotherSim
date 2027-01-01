@@ -5,7 +5,7 @@ import { isLand } from '../goods.mjs';
 import { RV, landRent, pounds, rough } from '../index.mjs';
 import { marketDay } from '../market.mjs';
 import { clamp, nameOf, news, pay, r2, sum, tell } from '../money.mjs';
-import { mended, mends, wears } from '../renewal.mjs';
+import { mended, mends, streets, wears } from '../renewal.mjs';
 
 // Tells when a road gets bad or good again, with what it does to a load, and hands its wear to the stretches of it
 // inside the towns, which the picture is drawn from
@@ -28,7 +28,7 @@ function rutted(w, l, D) {
   const street = Math.round(10 * clamp(l.wear + 0.2)) / 10;
   for (const id in w.streets) {
     const s = w.streets[id];
-    if (s.road === l.id && Math.abs((s.wear ?? 0.5) - street) >= 0.1) s.wear = street;
+    if (s.road === l.id && s.surface === l.surface && Math.abs((s.wear ?? 0.5) - street) >= 0.1) s.wear = street;
   }
 }
 // A lender's monthly bill. What isn't paid is still owed: missed interest is added to the debt, and missed repayments
@@ -144,6 +144,7 @@ export default {
     'econ.news',
     'econ.pool',
     'econ.relief',
+    'econ.surfacing',
     'econ.toldBroke',
     'firms',
     'log',
@@ -207,6 +208,7 @@ export default {
         mended(w, l, back, still);
         if (!still) rutted(w, l, D);
       }
+    if (!still) streets(w, craft);
     for (const r of E.relief)
       if (r.at > 0) {
         const near = Object.values(w.roads).filter(l => l.mode !== 'rail' && (l.a === r.place || l.b === r.place));

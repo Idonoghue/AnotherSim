@@ -9,6 +9,7 @@ import { load } from '../world/make.mjs';
 import { start, month, allMoney, accounts, account, census, lit, plotPrice, flows } from './index.mjs';
 import * as A from './acts.mjs';
 import { bare, homesOn, localPoly } from './index.mjs';
+import { isOurs } from './renewal.mjs';
 import { farms } from './farms.mjs';
 import { temper } from './owners.mjs';
 import * as T from '../trade/books.mjs';
@@ -223,10 +224,18 @@ const run = (w, from, to, act = true, each) => {
     `${wear(a).toFixed(2)} and ${wear(m).toFixed(2)}`,
   );
   ok('and every load costs more', m.haul > a.haul * 1.3, `${Math.round((100 * m.haul) / a.haul)}% of the haulage`);
-  const bad = Object.values(m.w.streets).filter(
-    s => s.road && m.w.roads[s.road] && Math.abs(s.wear - Math.min(1, m.w.roads[s.road].wear + 0.2)) > 0.16,
+  const along = Object.values(m.w.streets).filter(s => s.gone == null && m.w.roads[s.road]),
+    with_ = along.filter(s => s.surface === m.w.roads[s.road].surface),
+    bad = with_.filter(s => Math.abs(s.wear - Math.min(1, m.w.roads[s.road].wear + 0.2)) > 0.16);
+  ok('the streets it runs along show it', with_.length > 5 && !bad.length, `${bad.length} of ${with_.length} don't`);
+  // Those laid with something else, and all that are only streets, wear by themselves (renewal.mjs)
+  const own = Object.values(m.w.streets).filter(s => isOurs(m.w, s)),
+    mean = x => own.reduce((t, s) => t + x.w.streets[s.id].wear, 0) / own.length;
+  ok(
+    'and the other streets go to pieces too, hard ones slowly',
+    mean(m) > mean(a) + 0.15 && own.every(s => s.wear >= (a.w.streets[s.id]?.wear ?? 0) - 0.02),
+    `${mean(a).toFixed(2)} and ${mean(m).toFixed(2)}`,
   );
-  ok('the streets it runs along show it', !bad.length);
   const w = fresh(),
     E = w.econ;
   for (let i = 0; i < 3; i++) month(w);

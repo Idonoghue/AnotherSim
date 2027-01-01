@@ -104,7 +104,7 @@ The user's idea, 31 December: a mod or a scenario can define **a timeline of its
 - **Renewal has begun** (`sim/renewal.mjs`): a sign is painted anew after 8 to 20 years, when the building changes hands and when a works shuts or opens, about seven a year in the region. A road between towns is laid anew when as much of it has been mended as there is of it, after six to nine years, in what is usual by then. In the base game that is what it was; with the mod tar roads all five roads have tar by 1929, one after another from 1909 on.
 - **The month runs the clock** (since 1 January) of a world that has one. An ordinary game has none. With all trade cut off for twenty years nothing fails, but hardly anybody is left: they still go to an Outside that isn't there. That is step 4's.
 - The styles end with 1904. After 1907 every new terrace has bays, and after 1918 every new cottage is of corrugated iron.
-- The streets of a town don't wear and are never laid anew, but for the stretches that are part of a road.
+- **The streets of a town** go the same way, each in its own time: a main street lasts 8 to 14 years, others 10 to 25, a lane up to 30, and hard stone two and a half times that. The road men see to them out of what Works spends on the roads, and how well each is looked after goes by its head. With the mods tar roads and concrete the first street of setts gives way in 1913, and a quarter of them still lie there in 1940. In the base game they are laid with what they had.
 - A building is mended whole. Its sign has a date of its own, roof, windows and paint have none.
 - Surfaces, materials, signs, lamps and forms have a registry in the trial pack now. Crops have none. What a shader can't do from them stands in `contracts/README.md`.
 

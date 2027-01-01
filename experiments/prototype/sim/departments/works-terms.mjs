@@ -1,6 +1,7 @@
 // The terms on which work of ours is done, whoever gives the order: the player, a department or a bargain.
 //   terms(w)                 { able, by, craft, out, hold }
 //   reckon(w, job, { cost, months })   what the head of Works tells us it will take: { cost, months, k, more, by }
+//   attends(w)(thing)        how much of their time the men give to one of many things, 1 as much as it needs: a street
 //   load(job)                how much of an office's time it takes to look after: 1, and a small repair a quarter
 // THE HEAD decides two things. How sound the work is (craft: 1 is as ever, and it is what a road or a house gets that
 // is
@@ -32,6 +33,12 @@ export function terms(w) {
     // be
     hold: Math.max(2, Math.round(EACH * (me.strength > 0.25 ? me.dept.staff : 0.25 * usual(w, 'works')))),
   };
+}
+// An able head knows which street needs it. Under a poor one the men are at work in one while another goes to pieces
+export function attends(w) {
+  if (!w.departments?.of.works || !departments().works) return () => 1;
+  const me = handed(w, 'works');
+  return thing => clamp(me.guess(thing, 1, { spread: 0.5 }), 0, 2);
 }
 export const load = job => (job.kind === 'mend' ? 0.25 : 1);
 

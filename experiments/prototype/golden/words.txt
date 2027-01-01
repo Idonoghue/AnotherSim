@@ -1908,8 +1908,8 @@ Ownership | Ours | Private | Outside | ours | 116 | private | 646 | outside | 1 
 Homes | Lived in | Empty | In bad repair | lived | 868 | empty | 57 | worn | 6 | undefined | 6 | 6f41df36ed20
 == layer work | c6874966c200
 Work | Has its hands | Short of hands | Shut | full | 11 | undefined | 6 | 38e2de3d11a3
-== layer roads | 3f3d4a23c7f6
-Roads | Good | Fair | Rutted | Very bad | Under way | fair | 59.0771 | good | 2.1748 | rutted | 0.524664 | work | 2.11266 | 3a75af4b37c8
+== layer roads | 05b6fd20695e
+Roads | Good | Fair | Rutted | Very bad | Under way | fair | 59.5707 | good | 2.1748 | rutted | 0.0310625 | work | 2.11266 | 4fe52d30bed2
 == layer building | 27768f0b6ef0
 Building | Ours | Others’ | Waiting | others | 9 | ours | 2 | still | 14 | undefined | 6 | 56b8ea4408d7
 == layer crowding | 3816c1d7498d
@@ -3233,8 +3233,8 @@ Ownership | Ours | Private | Outside | ours | 128 | private | 647 | outside | 1 
 Homes | Lived in | Empty | In bad repair | lived | 872 | empty | 81 | worn | 23 | undefined | 6 | 2602cbe5422f
 == layer work | 2b6541acdcdf
 Work | Has its hands | Short of hands | Shut | full | 12 | undefined | 6 | 9e3805f7f8da
-== layer roads | a4fbb479f194
-Roads | Good | Fair | Rutted | Very bad | Under way | fair | 61.2519 | rutted | 0.524664 | good | 0.0795381 | work | 2.11266 | c0cc3beb81c1
+== layer roads | ba227f5627e4
+Roads | Good | Fair | Rutted | Very bad | Under way | fair | 61.4212 | rutted | 0.0310625 | good | 0.40388 | work | 2.11266 | 324e60bd72f5
 == layer building | 14cd9da7c7d5
 Building | Ours | Others’ | Waiting | others | 1 | ours | 1 | undefined | 6 | a618b6ebdc99
 == layer crowding | 2301b89c89fb
@@ -4439,8 +4439,8 @@ Ownership | Ours | Private | Outside | ours | 123 | private | 652 | outside | 1 
 Homes | Lived in | Empty | In bad repair | lived | 899 | empty | 60 | worn | 50 | undefined | 6 | 2e88b2f79f10
 == layer work | d18a1d8d3226
 Work | Has its hands | Short of hands | Shut | full | 12 | undefined | 6 | 00f05330c478
-== layer roads | a024c8c2bca5
-Roads | Good | Fair | Rutted | Very bad | Under way | fair | 59.1392 | good | 2.1922 | rutted | 0.524664 | work | 2.73403 | a528d7dad115
+== layer roads | d6a91f2560bc
+Roads | Good | Fair | Rutted | Very bad | Under way | fair | 58.4957 | good | 3.32931 | rutted | 0.0310625 | work | 2.73403 | 960f52d608b5
 == layer building | a62698fc8472
 Building | Ours | Others’ | Waiting | others | 4 | ours | 2 | undefined | 6 | a0a8b019a8ca
 == layer crowding | ab8c19cb0b76
@@ -5668,8 +5668,8 @@ Ownership | Ours | Private | Outside | ours | 119 | private | 663 | outside | 1 
 Homes | Lived in | Empty | In bad repair | lived | 941 | empty | 25 | worn | 51 | undefined | 6 | 9af5c3b4a5c0
 == layer work | 91a5890a0af9
 Work | Has its hands | Short of hands | Shut | full | 12 | undefined | 6 | f051f4fc923c
-== layer roads | d11a73cd1738
-Roads | Good | Fair | Rutted | Very bad | Under way | fair | 58.5179 | good | 2.88068 | rutted | 0.524664 | 9d5703e1aad4
+== layer roads | 9a71dc6ec9b7
+Roads | Good | Fair | Rutted | Very bad | Under way | fair | 57.8678 | good | 4.02432 | rutted | 0.0310625 | a5547b647d15
 == layer building | 832d7588b923
 Building | Ours | Others’ | Waiting | others | 5 | ours | 1 | still | 1 | undefined | 6 | a7f3bd50c2af
 == layer crowding | 311aba3f6748
@@ -6896,7 +6896,8 @@ Ownership | Ours | Private | Outside | ours | 101 | private | 681 | outside | 1 
 Homes | Lived in | Empty | In bad repair | lived | 955 | empty | 25 | worn | 45 | undefined | 6 | 01bbb01b05ba
 == layer work | e06e2af450a5
 Work | Has its hands | Short of hands | Shut | full | 12 | undefined | 6 | 5277dd1c47e6
-== layer roads | d11a73cd1738 | as before
+== layer roads | b541e32ea17c
+Roads | Good | Fair | Rutted | Very bad | Under way | fair | 57.9535 | good | 3.93866 | rutted | 0.0310625 | 8840ed934010
 == layer building | ab9dfc7c3733
 Building | Ours | Others’ | Waiting | ours | 1 | others | 9 | still | 4 | undefined | 6 | db96ab8767a3
 == layer crowding | 783c5e6b69e7

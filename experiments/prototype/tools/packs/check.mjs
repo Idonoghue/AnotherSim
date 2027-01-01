@@ -14,8 +14,8 @@ const mean = L => L.reduce((a, b) => a + b, 0) / L.length;
 const num = x => (Math.abs(x) >= 100 ? Math.round(x).toLocaleString('en-GB') : x.toFixed(Math.abs(x) >= 10 ? 1 : 2));
 const inHistory = e => ['history', 'any'].includes(e.timeline ?? 'history');
 // What the economy of today knows. Who lays roads, builds houses and prints forms doesn't go by years yet
-const ECONOMY = ['goods', 'trades', 'land'];
-const UNSEEN = ['surfaces', 'materials', 'signs', 'lamps', 'forms', 'timelines', 'jobs'];
+const ECONOMY = ['goods', 'trades', 'land', 'surfaces'];
+const UNSEEN = ['materials', 'signs', 'lamps', 'forms', 'timelines', 'jobs'];
 // A step or an event, in milliseconds a month (contracts/game.d.ts)
 const MOST = 0.3;
 const INSTEAD = {
@@ -223,7 +223,7 @@ export async function check(dirs, { base, quick, folder, from, years = 10 }) {
     if (strange.length) {
       head('The economy');
       see(
-        `it was not played: the economy knows nothing of ${strange.join(' and ')} yet. Who builds, lays roads and prints forms doesn't go by the years before step 4. What is above is all that was tried`,
+        `it was not played: the economy knows nothing of ${strange.join(' and ')} yet. Who builds and prints forms doesn't go by the years yet. What is above is all that was tried`,
       );
     }
     if (mine.layers.length + mine.sheets.length + mine.acts.length) with_.push(play(mod, ids, { months, year }));
@@ -329,6 +329,16 @@ export async function check(dirs, { base, quick, folder, from, years = 10 }) {
         see(
           `shut with it and open without: ${[...new Set(shut)].map(f => `${f} (in ${shut.filter(x => x === f).length} of 3 games)`).join(', ')}`,
         );
+    }
+    for (const id of mine.surfaces.filter(id => !absent(G.surfaces[id]))) {
+      const laid = with_.map(({ w }) =>
+        [w.streets, w.roads].map(
+          T => Object.values(T).filter(s => s.gone == null && !s.road && s.surface === id).length,
+        ),
+      );
+      (laid.some(([a, b]) => a + b) ? ok : see)(
+        `${id}: after ${years} years ${laid.map(([a, b]) => `${a} streets and ${b} roads`).join('; ')} are laid with it in three games`,
+      );
     }
     for (const way of mine.trades.filter(way => !absent(G.trades[way])))
       if (!Object.values(with_[0].settled).some(s => s?.firm?.way === way))
