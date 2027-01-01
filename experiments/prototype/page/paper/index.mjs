@@ -290,7 +290,8 @@ const bend = el => ({ fit: parseFloat(el.dataset.fit) || 1, dog: !!el.querySelec
   worn = l => Math.min(3, Math.floor((world.t - l.t) / 6));
 function facts(kind, id) {
   // only what a sheet needs from the world
-  if (kind === 'plate' && id === 'hand') return { what: id, hand: outlook(world) };
+  // hand.plain: the same without its title, for a sheet that has said already what it is
+  if (kind === 'plate' && /^hand\b/.test(id)) return { what: 'hand', plain: id !== 'hand', hand: outlook(world) };
   if (kind === 'plate') return { rows: plateRows(world, id), what: id.split('.')[0] };
   if (kind === 'plan') return plan(world, id);
   if (kind === 'trade') return { m: M, ...tradeNow };

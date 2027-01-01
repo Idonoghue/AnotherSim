@@ -1925,3 +1925,5 @@ function contents(x, d, name, P, q, y0, out, r, n) {
   }
   x.restore();
 }
+// For other furniture by the same maker: the drawer of the cabinet (page/cabinet/furnish.mjs)
+export { brassPlate, cast, mahogany, quad };

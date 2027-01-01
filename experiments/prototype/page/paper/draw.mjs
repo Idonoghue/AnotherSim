@@ -20,7 +20,17 @@ import { letterStock, officeStock, slipStock, answerStock } from './letters.mjs'
 import { tradeStock, currentStock } from './trade.mjs';
 import { bundleStock } from './records.mjs';
 import { book, plateStock, orderStock } from './ledger.mjs';
-import { minuteStock, objectionStock } from '../cabinet/stocks.mjs';
+import {
+  accountStock,
+  directiveStock,
+  dossierStock,
+  minuteStock,
+  objectionStock,
+  recordStock,
+  standingStock,
+} from '../cabinet/stocks.mjs';
+import { chest, chestfront, folder, opened, tab } from '../cabinet/furnish.mjs';
+const CABINET = { chest, chestfront, folder, opened, tab }; // what its papers lie in
 // How a sheet lies: its turn and folds, which the ink has to follow
 const LIE = {
   bundle: (k, w, h) => bundleStock(k.slice(6), w, h),
@@ -39,6 +49,11 @@ const LIE = {
   order: orderStock,
   minute: (k, w, h) => minuteStock(k.slice(6), w, h),
   objection: (k, w, h) => objectionStock(k.slice(9), w, h),
+  directive: (k, w, h) => directiveStock(k.slice(9), w, h),
+  dossier: (k, w, h) => dossierStock(k.slice(7), w, h),
+  record: (k, w, h) => recordStock(k.slice(6), w, h),
+  account: (k, w, h) => accountStock(k.slice(7), w, h),
+  standing: (k, w, h) => standingStock(k.slice(8), w, h),
 };
 export function lie(kind, id, w, h, d, facts) {
   const o = kind === 'letter' ? letterStock(facts, facts.letter, id, w, h, d) : LIE[kind]?.(kind + id, w, h, d, facts);
@@ -82,6 +97,7 @@ export function draw(kind, id, w, h, d, facts) {
   if (kind === 'desk') return desk(id, w, h, d, facts);
   if (kind === 'glass') return glasses(id, w, h, d, facts);
   if (kind === 'drawer') return drawer(id, w, h, d, facts);
+  if (CABINET[kind]) return CABINET[kind](id, w, h, d);
   if (kind === 'btn') return button(id, w, h, d, facts.m);
   if (OBJECTS[kind]) return OBJECTS[kind](id, w, h, d);
   throw Error('no such paper: ' + kind);
