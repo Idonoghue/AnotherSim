@@ -68,8 +68,11 @@ function person(w, id, { field, n, t, from = 26, to = 62, here = false, middling
     able[k] = middling ? 0.5 + (k === field ? 0.04 : 0.07) * b('able', k) - (k === field ? 0 : 0.06) : g * grown(y);
     room[k] = middling ? 0.02 + 0.1 * u('room', k) : Math.max(0, g - able[k]) * clamp((68 - old) / 35, 0.1, 1);
   }
-  const mild = middling ? 0.9 : 1,
-    lean = k => clamp(b('lean', k) * 0.45, -1, 1) * mild,
+  // Those of the first day have sat together for years, and think alike in most things: one Administration is careful
+  // and
+  // the next is not
+  const like = k => 0.4 * clamp(bell(w, 'office', 'lean', k), -2, 2) + 0.26 * b('lean', k),
+    lean = k => (middling ? clamp(like(k), -0.9, 0.9) : clamp(b('lean', k) * 0.45, -1, 1)),
     leans = { daring: lean('daring'), public: lean('public'), care: lean('care') },
     kin = Math.max(0, lean('kin')),
     // ---- And how that reads
