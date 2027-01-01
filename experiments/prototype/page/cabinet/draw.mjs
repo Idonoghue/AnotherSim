@@ -68,7 +68,7 @@ export function clerks(c, at, want, dpr) {
 }
 
 // What is in hand, as long as the sheet is wide; out of its right end comes what this would take, then what is promised
-const TONE = { this: '196,84,62', promised: '120,110,92' };
+const TONE = { this: '196,84,62', perhaps: '176,140,70', promised: '120,110,92' };
 export function purse(c, b, dpr, seed) {
   const [x, w, h] = ready(c, dpr),
     r = dice('purse' + seed),

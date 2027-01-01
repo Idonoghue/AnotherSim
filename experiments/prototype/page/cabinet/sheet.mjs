@@ -3,7 +3,7 @@
 // Only html. index.mjs hears the presses, draw.mjs draws the clerks and the charts into the canvases named here.
 import { departments, office } from './read.mjs';
 import { esc, count, num, pounds, when } from '../words.mjs';
-import { called, groups, mark, short, sums, told, goes } from './words.mjs';
+import { called, groups, initialled, mark, short, sums, told, goes } from './words.mjs';
 import { limit, setting, together } from './who.mjs';
 import { papers } from './papers.mjs';
 import { filled, parting } from './chair.mjs';
@@ -69,8 +69,6 @@ const icon = (d, cls) => `<svg class="crest ${cls}" viewBox="0 0 24 24" aria-hid
     L.slice(0, 4)
       .map(q => icon(q.items.length > 1 ? CLIP : PAPER, q.again ? 'old' : 'paper'))
       .join('');
-// In a narrow column: 'H. Hebblewhite'
-const initialled = name => name.replace(/^(\w)\w+ (?=\w)/, '$1. ');
 const deed = (w, d, { month = true } = {}) => {
   const go = goes(w, d),
     s = told(w, d.act, d.args);

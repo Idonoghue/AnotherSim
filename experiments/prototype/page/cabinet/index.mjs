@@ -2,7 +2,8 @@
 // what was done in our name. docs/design/36-departments.md, "Where you see it".
 //   const c = new Cabinet(desk)      made by desk.mjs, which shows c.page() when its sheet is 'cabinet'
 //   c.open(at)                       '' all of them, 'finance' one, 'done' the day book, 'p12' a proposal, 'clip:works'
-//                                    its small matters together, 'chair:works' who could sit there
+//                                    its small matters together, 'chair:works' who could sit there, 'caller:c1' the
+//                                    letter of a firm from Outside
 //   c.next()                         the paper that asks for attention, or nothing
 //   c.waiting                        how many papers there are to sign
 //   c.press(button)                  whatever has data-cab, on these papers and on any other sheet (who.mjs)
@@ -18,6 +19,7 @@ import { cabinet, file } from './sheet.mjs';
 import { bars, change, handed, minute, most, purse, quoted } from './proposal.mjs';
 import { asks, clip, paperOf, papers, slip as slipOf, total, tray } from './papers.mjs';
 import { chair, filled } from './chair.mjs';
+import { alive, callerOf, callers, cost, look, sheet as called } from './caller.mjs';
 import { done } from './done.mjs';
 import { draw } from './draw.mjs';
 import { first, leave, line, setting } from './who.mjs';
@@ -60,7 +62,7 @@ export class Cabinet {
   }
   fresh() {
     Object.assign(this, { never: false, upTo: null, limiting: null, choosing: false, mark: '' });
-    Object.assign(this, { off: new Set(), own: false, dismissing: false, aiming: false });
+    Object.assign(this, { off: new Set(), own: false, dismissing: false, aiming: false, terms: null, said: '' });
   }
   open(at = '') {
     this.fresh();
@@ -77,6 +79,10 @@ export class Cabinet {
   get clip() {
     return this.at.startsWith('clip:') ? papers(this.w).find(q => q.id === this.at) : null;
   }
+  // The firm from Outside whose letter lies open
+  get caller() {
+    return this.at.startsWith('caller:') ? callerOf(this.w, this.at.slice(7)) : null;
+  }
   // The proposals that lie open, and those of them that a signature is for
   get before() {
     return this.clip?.items ?? [this.proposal].filter(Boolean);
@@ -91,6 +97,7 @@ export class Cabinet {
       o = { never, upTo, marks: this.mark };
     if (p) return minute(desk, p, { ...o, tray: tray(w, paperOf(w, p.id), p) });
     if (q) return clip(desk, { ...o, paper: q, off });
+    if (this.caller && desk.sheets) return called(desk, this.caller, { terms: this.terms, said: this.said, marks: '' });
     const sits = at.startsWith('chair:') && office(w).of[at.slice(6)];
     if (sits && !sits.head && filled()) return chair(desk, at.slice(6), { own });
     if (at === 'done') return done(desk, this.book);
@@ -98,23 +105,45 @@ export class Cabinet {
     return cabinet(desk, this);
   }
   dressed(root) {
-    const { w, proposal: p } = this;
-    draw(root, w, p ? bars(w, p, quoted(w, p)) : purse(w, { cost: total(w, this.meant) }), this.at);
+    const { w, proposal: p, caller: f } = this;
+    draw(
+      root,
+      w,
+      p ? bars(w, p, quoted(w, p)) : f ? cost(w, f, this.terms) : purse(w, { cost: total(w, this.meant) }),
+      this.at,
+    );
+    const c = this.caller,
+      box = root.querySelector('.caller');
+    if (c && box) {
+      look(c);
+      alive(this, box, c);
+      this.racked = true;
+    } else this.unrack();
     // Whoever has no mouse begins at the sheet that has just come out
     const e = root.querySelector('.cab, .daybook');
     if (!e || root.contains(document.activeElement)) return;
     e.tabIndex = -1;
     e.focus({ preventScroll: true });
   }
+  // The stamps go with the letter they came with
+  unrack() {
+    if (this.racked) this.desk.sheets.offers.put();
+    this.racked = false;
+  }
   // Before the paper is cut: a sheet that would go under the desk's edge is written a little smaller
   fit(root) {
     const e = root.querySelector('.cab');
     if (!e || !this.desk.sheets) return;
     const room = innerHeight - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--desk') || 90);
-    for (const k of [1, 0.95, 0.9, 0.85]) {
-      e.style.setProperty('--fit', k);
+    let fit = 1;
+    for (fit of [1, 0.95, 0.9, 0.85]) {
+      e.style.setProperty('--fit', fit);
       if ([...e.children].every(q => q.getBoundingClientRect().bottom <= room + 2)) break;
     }
+    // Ruled cards and slips are ruled as large as they are written on (stocks: cards.mjs)
+    const k = +(fit * (parseFloat(getComputedStyle(e).getPropertyValue('--w')) || 1)).toFixed(3);
+    if (k !== 1)
+      for (const q of e.querySelectorAll('[data-paper^="index:"], [data-paper^="memo:"]')) q.dataset.paper += '~' + k;
   }
   // Written again with the keyboard where it was
   again() {
@@ -128,9 +157,9 @@ export class Cabinet {
     if (big || d.game.offers?.isOpen) d.game.offers?.update(this.w);
     if (was) [...document.querySelectorAll('[data-cab]')].find(e => key(e) === was)?.focus({ preventScroll: true });
   }
-  act(name, args) {
+  act(name, args, quiet) {
     const r = through(this.w, name, args);
-    if (r?.ok === false) this.desk.notice(r.why + '.', 6000);
+    if (r?.ok === false && !quiet) this.desk.notice(r.why + '.', 6000);
     return r;
   }
   changed(i) {
@@ -200,6 +229,10 @@ export class Cabinet {
         if (this.act('dismiss', { dept: d.dept })?.ok === false) return this.again();
         this.desk.changed(true);
         this.to('chair:' + d.dept);
+      },
+      rub: () => {
+        this.terms = null;
+        this.again();
       },
       tick: () => {
         this.off.has(d.id) ? this.off.delete(d.id) : this.off.add(d.id);
@@ -294,7 +327,7 @@ export class Cabinet {
     }
   }
   async going(yes) {
-    const e = document.querySelector('#side .minute'),
+    const e = document.querySelector('#side :is(.minute, .caller)'),
       sheets = this.desk.sheets;
     if (!e || !sheets || calm()) return;
     if (!yes) {
@@ -306,7 +339,7 @@ export class Cabinet {
       await new Promise(r => setTimeout(r, 420));
     }
     await Promise.all(
-      [...document.querySelectorAll('#side :is(.proposal, .chairs) > *')].map(
+      [...document.querySelectorAll('#side :is(.proposal, .chairs, .caller) > *')].map(
         (q, i) =>
           q.animate(
             [
@@ -320,4 +353,4 @@ export class Cabinet {
     );
   }
 }
-export { line };
+export { callers, line };
