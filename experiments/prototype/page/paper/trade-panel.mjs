@@ -5,7 +5,7 @@ import { flows, without, makersOf, edges } from '../../trade/web.mjs';
 import { name, low, wayOf, many, buyer } from '../../trade/goods.mjs';
 import { outside, route, RANK, sent, ownerOf, US, nameOf } from '../../trade/books.mjs';
 import { amount, each, unit } from '../units.mjs';
-import { esc, sterling, when, pounds } from '../words.mjs';
+import { dateAt, esc, sterling, when, pounds } from '../words.mjs';
 import { layout } from './trade.mjs';
 const named = g => `<button type="button" class="good" data-good="${g}">${esc(low(g))}</button>`,
   sum = L => L.reduce((s, x) => s + x, 0),
@@ -185,6 +185,7 @@ export function mountTrade(dress) {
         right: right.map(({ kind, n, lines }) => ({ kind, n, lines })),
         prices,
         t0: H[0]?.t ?? w.t,
+        jan: (12 - dateAt(H[0]?.t ?? w.t).month) % 12, // the first January among them
         here: d.price,
         low: d.low[1],
         high: d.high[1],
@@ -289,7 +290,7 @@ export function mountTrade(dress) {
       for (let v = Q.lo; v <= Q.hi + 1e-9; v += Q.step) marks.push(v);
       const years = [];
       chart.prices.forEach((_, i) => {
-        if ((chart.t0 + i + 2) % 12 === 0) years.push([i, 1904 + (chart.t0 + i + 2) / 12]);
+        if ((i - chart.jan) % 12 === 0) years.push([i, dateAt(chart.t0 + i).year]);
       });
       const every = Math.ceil(years.length / 9);
       root.querySelector('.prices').innerHTML =

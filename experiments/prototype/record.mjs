@@ -5,6 +5,8 @@
 // Coordinates: region metres, x east, y NORTH, z up. A place's own frame is the region frame moved by place.at (never
 // turned), so local = region - at.
 import { dist } from '../buildings/parcels.mjs';
+import { date } from './core/time.mjs';
+export { date };
 export const USES = ['home', 'shop', 'inn', 'works', 'farm', 'civic', 'open'];
 
 export const empty = seed => ({
@@ -25,7 +27,6 @@ export const empty = seed => ({
   log: [],
   econ: {},
 });
-export const date = w => ({ year: 1904 + Math.floor((w.t + 2) / 12), month: (w.t + 2) % 12 }); // t = 0 is March 1904
 const mint = (w, k) => `${k}${w.next++}`,
   note = (w, type, id, why) => {
     w.log.push({ n: w.log.length, t: w.t, type, id, ...(why ? { why } : {}) });

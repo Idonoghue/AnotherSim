@@ -12,10 +12,16 @@ export const SELDOM = 0.04;
 const SOFT = { rise: 12, fall: 15 }; // years, where a window gives only one of its ends
 const HISTORY = 'history';
 
-// ---- The calendar
+// ---- The calendar. Nobody else reckons a date: a game may begin in another year, and in another month
 export const starts = w => w.starts ?? [1904, 3];
-const months = w => starts(w)[0] * 12 + starts(w)[1] - 1 + w.t; // since the year 0
+const months = (w, t = w.t) => starts(w)[0] * 12 + starts(w)[1] - 1 + t; // since the year 0
 export const calendar = w => months(w) / 12;
+// The date of any month of this game: { year, month }, and month is 0 for January
+export const date = (w, t = w.t) => {
+  const n = months(w, t),
+    year = Math.floor(n / 12);
+  return { year, month: n - 12 * year };
+};
 
 // A world that is nothing but a date, for what was built before anybody wrote down what had been chosen
 export const dated = year => ({ seed: 0, t: 0, firms: {}, starts: [year, 1] });

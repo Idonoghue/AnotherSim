@@ -29,6 +29,7 @@ import { many, low as goods } from './goods.mjs';
 import { quote } from '../sim/acts.mjs';
 import { worksWorth, temper } from '../sim/owners.mjs';
 import { sterling, MONTHS } from '../page/words.mjs';
+import { date } from '../core/time.mjs';
 const about = x =>
     '£' +
     (x >= 1000
@@ -38,8 +39,6 @@ const about = x =>
         : Math.max(1, Math.round(x))
     ).toLocaleString('en-GB'),
   price = x => sterling(x >= 20 ? Math.round(x) : Math.round(x * 100) / 100),
-  year = t => 1904 + Math.floor((t + 2) / 12),
-  month = t => MONTHS[(t + 2) % 12],
   many1 = g => (many(g) ? 'are' : 'is');
 // What he thinks of the people we hear from. Opinions, all of them, and none is about a thing the books could deny
 const MAN = {
@@ -132,6 +131,8 @@ export function opinion(w, l) {
     r = f && lastRow(f),
     us = cash(w, US),
     L = [];
+  const year = t => date(w, t).year,
+    month = t => MONTHS[date(w, t).month];
   const add = (topic, matters, say) => {
       if (matters > 0 && say) L.push({ topic, matters, say });
     },

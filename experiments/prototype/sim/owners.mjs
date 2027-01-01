@@ -11,7 +11,7 @@ import * as R from '../record.mjs';
 import { clamp, sum, r2, unit, account, pay, news, nameOf, draw, free, lend, repayLoan } from './money.mjs';
 import { acre, allWorks, isLand, kitOf, listed, offered, recipe, travels } from './goods.mjs';
 import { G, called } from '../core/game.mjs';
-import { choose } from '../core/time.mjs';
+import { choose, starts } from '../core/time.mjs';
 import { row } from '../core/looks.mjs';
 import { farms, farmName, changes, dry, poorest, turn } from './farms.mjs';
 import {
@@ -77,7 +77,7 @@ export function temper(w, id) {
     lean = TRADE[p?.kind] || {},
     t = {};
   for (const k in LEAN) t[k] = clamp(unit(w, 'temper', id, k) * 0.9 + 0.05 + (lean[k] || 0));
-  const age = (AGE[id] ?? 34 + Math.floor(30 * unit(w, 'temper', id, 'age'))) + R.date(w).year - 1904;
+  const age = (AGE[id] ?? 34 + Math.floor(30 * unit(w, 'temper', id, 'age'))) + R.date(w).year - starts(w)[0];
   if (age > 62) {
     t.restless *= 0.6;
     t.careful = clamp(t.careful + 0.1);
@@ -1377,7 +1377,7 @@ export function fortunes(w, C, D) {
       }
     }
   // After a bad harvest the tenant on the worst land in the region may give up
-  if ((t + 2) % 12 === 9 && E.harvest < 0.9) {
+  if (R.date(w).month === 9 && E.harvest < 0.9) {
     const worst = Object.values(w.firms)
       .filter(f => f.open && isLand(f.way) && w.parties[f.owner] && f.owner !== US && (f.lostAt ?? -99) < t - 48)
       .map(f => ({ f, q: poorest(w, f.place) }))

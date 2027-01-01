@@ -13,7 +13,7 @@ import { holding, putBy } from './pace.mjs';
 import { Desk } from './desk.mjs';
 import { link } from './start/link.mjs';
 import { begin } from './start/index.mjs';
-import { esc, num, pounds, when, dayOf, middle, buildingName, shillings, US } from './words.mjs';
+import { esc, num, pounds, show, when, dayOf, middle, buildingName, shillings, US } from './words.mjs';
 import { Layers } from './layers/draw/layers.mjs';
 import { wire } from './figures/index.mjs';
 const $ = s => document.querySelector(s),
@@ -609,6 +609,7 @@ function changed(fresh) {
 }
 function adopt(w) {
   game.world = w;
+  show(w);
   game.sel = null;
   dueBroken = false;
   map.mark(null);

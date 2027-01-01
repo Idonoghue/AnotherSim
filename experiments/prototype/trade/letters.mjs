@@ -22,6 +22,7 @@ import { temper } from '../sim/owners.mjs';
 import { facts, cap, few, part, rate, whole, lasting } from './facts.mjs';
 import { low as GOODNAME, many } from './goods.mjs';
 import { MONTHS } from '../page/words.mjs';
+import { date } from '../core/time.mjs';
 import { unit } from '../page/units.mjs';
 // once: a remark nobody makes twice
 const line = (topic, say, when) => ({ topic: topic.split(' '), say, when }),
@@ -3225,7 +3226,7 @@ export function minute(w, o, name, { until, otherwise = '' } = {}) {
       ...P,
       ...(runs ? [[...o.give, ...o.ask].some(p => p.k === 'lend') ? 'The rest for the same time' : `For ${term}`] : []),
       ...(otherwise ? [otherwise] : []),
-      ...(until != null ? [`Answer by ${MONTHS[(until + 2) % 12]}`] : []),
+      ...(until != null ? [`Answer by ${MONTHS[date(w, until).month]}`] : []),
     ].join('. ') + '.'
   );
 }

@@ -18,6 +18,7 @@ import { Fields } from './fields.mjs';
 import { Small } from './small.mjs';
 import { skyAt } from '../view/sky.mjs';
 import { Bench } from './bench.mjs';
+import { date } from '../core/time.mjs';
 import { way } from './doors.mjs';
 import { rng } from '../../buildings/core.mjs';
 export const STEP = 0.2,
@@ -240,7 +241,7 @@ export class Life {
       this.fresh = true;
       this.month = null;
     } else this.hour = hour;
-    const season = sky?.month ?? ((world.t + 2) % 12) + 0.5;
+    const season = sky?.month ?? date(world).month + 0.5;
     if (Math.floor(season) !== Math.floor(this.season)) {
       this.season = season;
       this.fields.plan();

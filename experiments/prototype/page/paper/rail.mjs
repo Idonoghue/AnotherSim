@@ -4,6 +4,7 @@
 // What index.html has is moved here and keeps its ids, so main.mjs goes on as before. Drawn by objects.mjs, written on
 // by the inkwell.
 import { plan, lean, nameAt, TILT, FACE } from './furniture.mjs';
+import { dateAt } from '../words.mjs';
 const $ = s => document.querySelector(s),
   el = (tag, o = {}, ...kids) => {
     const e = document.createElement(tag);
@@ -237,7 +238,7 @@ export function build(game, dress) {
         return null;
       }
     },
-    now = () => wrap(game.world.t + 2 + (game.part || 0), 12);
+    now = () => dateAt(game.world.t).month + (game.part || 0);
   const set = (e, v) => {
       const s = v + 'deg';
       if (e.style.getPropertyValue('--a') !== s) e.style.setProperty('--a', s);

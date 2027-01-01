@@ -5,6 +5,7 @@
 // texts first and then the letters.
 import { rng } from '../../buildings/core.mjs';
 import { cos, hypot, pow, sin } from '../core/sums.mjs';
+import { starts } from '../core/time.mjs';
 const S = (kind, text, owner) => ({ kind, lines: text.split(' / '), owner });
 export const SIGNS = [
   S('inn', "TOLLEY'S / ALES", 'tolley'),
@@ -87,7 +88,7 @@ export function hemmed(w, b, f) {
         q !== b &&
         q.place === b.place &&
         ['shop', 'inn', 'terrace'].includes(q.kit) &&
-        q.built <= Math.max(b.built, 1904),
+        q.built <= Math.max(b.built, starts(w)[0]),
     );
   return [
     [1, f.W + 2.5],

@@ -1,5 +1,6 @@
 // How the page says things: money, dates, names. Nothing here decides anything.
 import { G, called } from '../core/game.mjs';
+import { date } from '../core/time.mjs';
 import { oldUnits } from './units.mjs';
 export const MONTHS = [
   'January',
@@ -21,15 +22,18 @@ export const esc = s =>
     /[&<>"']/g,
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
-export const when = (t, short) => {
-  const m = (t + 2) % 12,
-    y = 1904 + Math.floor((t + 2) / 12);
-  return `${short ? MONTHS[m].slice(0, 3) : MONTHS[m]} ${y}`;
-}; // t = 0 is March 1904
+// The page shows one game at a time, and a month is that game's. main.mjs says which
+let shown = {};
+export const show = w => {
+  shown = w;
+};
+export const dateAt = t => date(shown, t);
+// { year, month } in words
+export const dated = ({ year, month }, short) => `${short ? MONTHS[month].slice(0, 3) : MONTHS[month]} ${year}`;
+export const when = (t, short) => dated(dateAt(t), short);
 // The day, part of the way (0 to 1) through a month: 'Tue 1 March 1904'. The real calendar, so 1904 is a leap year.
 export const dayOf = (t, part = 0) => {
-  const m = (t + 2) % 12,
-    y = 1904 + Math.floor((t + 2) / 12),
+  const { year: y, month: m } = dateAt(t),
     d =
       1 +
       Math.min(

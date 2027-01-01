@@ -15,6 +15,7 @@
 import { hash, nameOf } from './books.mjs';
 import { few, cap } from './facts.mjs';
 import { called } from '../core/game.mjs';
+import { date } from '../core/time.mjs';
 import { low, name as goodName, many } from './goods.mjs';
 import { sterling, shillings, told, MONTHS } from '../page/words.mjs';
 import { ACRES, tons } from '../page/units.mjs';
@@ -32,9 +33,8 @@ const US = 'administration',
     return `${n}${['', '¼', '½', '¾'][q % 4]} per cent`;
   },
   article = s => (/^[aeiou]/.test(s) ? 'an ' : 'a ') + s,
-  monthOf = t => MONTHS[(t + 2) % 12],
-  yearOf = t => 1904 + Math.floor((t + 2) / 12),
-  when = (t, now) => (yearOf(t) === yearOf(now) ? monthOf(t) : `${monthOf(t)} ${yearOf(t)}`);
+  monthOf = (w, t) => MONTHS[date(w, t).month],
+  when = (w, t) => `${monthOf(w, t)}${date(w, t).year === date(w).year ? '' : ` ${date(w, t).year}`}`;
 const NOUN = {
   'linen mill': 'mill',
   coal: 'colliery',
@@ -1009,7 +1009,7 @@ export function print(w) {
       const c = C.findLast(
         c => c.t > w.t - 60 && (e.firm ? c.firm === e.firm : c.place === e.place) && rx.test(c.text),
       );
-      return c && when(c.t, w.t);
+      return c && when(w, c.t);
     }; // what we printed about them before: the month
     let x = write({ m: e.text.match(re), w, e, f, L, at: at(w, e, f), pick, before });
     if (!x) continue;
@@ -1051,7 +1051,7 @@ const money = x => sterling(x).replace(/^(£[\d,]+) (\d+d)$/, '$1 0s $2'),
   TABLE = ['grain', 'flour', 'meat', 'butter', 'coal', 'brick'];
 function market(w, C) {
   const P = w.econ.prices?.marrable,
-    m = (w.t + 2) % 12;
+    m = date(w).month;
   if (!P || ![2, 5, 8, 11].includes(m) || w.t < 3) return null;
   const before = C.findLast(c => c.kind === 'market'),
     was = before?.at,
@@ -1084,7 +1084,7 @@ function market(w, C) {
     head: 'Marrable Market',
     text: text || 'Prices this month.',
     rows: G.map(g => [g === 'grain' ? 'Corn' : goodName(g), money(now[g]), was?.[g] ? money(was[g]) : '']),
-    cols: ['A ton', monthOf(w.t), was ? monthOf(before.t) : ''],
+    cols: ['A ton', monthOf(w, w.t), was ? monthOf(w, before.t) : ''],
     at: now,
     place: 'marrable',
   };
@@ -1092,7 +1092,7 @@ function market(w, C) {
 // In January, how many people there are, and how many a year ago
 function people(w) {
   const H = w.econ.history;
-  if ((w.t + 2) % 12 !== 0) return null;
+  if (date(w).month !== 0) return null;
   const A = H.find(h => h.t === w.t - 1),
     B = H.find(h => h.t === w.t - 13);
   if (!A || !B) return null;
