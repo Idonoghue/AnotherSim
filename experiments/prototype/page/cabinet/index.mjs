@@ -27,6 +27,7 @@ import { alive, callerOf, callers, cost, look, sheet as called } from './caller.
 import { done } from './done.mjs';
 import { draw } from './draw.mjs';
 import { first, leave, line, setting } from './who.mjs';
+import { playing } from '../portraits/index.mjs';
 import { short, sums } from './words.mjs';
 
 for (const f of ['cabinet.css', 'drawer.css']) {
@@ -43,6 +44,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export class Cabinet {
   constructor(desk) {
     Object.assign(this, { desk, at: '' });
+    playing(() => this.w);
     this.book = { of: '', leaf: 0 };
     this.fresh();
     // The letters lie in a panel of their own, which doesn't know these buttons

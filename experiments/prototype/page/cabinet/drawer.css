@@ -86,26 +86,14 @@
   box-sizing: border-box;
   overflow: hidden;
   padding: 0.24em;
-  background: linear-gradient(#fbf5e6, #eee3c8);
+  background: linear-gradient(#f9f0da, #ecdcb9);
   box-shadow:
     0 1px 2px rgba(30, 14, 2, 0.6),
     0 3px 7px rgba(30, 14, 2, 0.32);
 }
-/* A picture is no writing: it stays as it is, and nothing of it is drawn again in ink */
-.portrait {
-  --how: none;
-}
-.paper #side .portrait svg * {
-  opacity: 1;
-}
-.photo svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-}
 .folder .photo {
   height: 5.05em;
+  --near: 1.28;
 }
 .paper #side .folder p {
   margin: 0;
@@ -163,6 +151,7 @@
 .folder.tight .photo {
   height: 1.9em;
   padding: 0.1em;
+  --near: 1.6;
 }
 .folder.tight .says p {
   display: inline;
@@ -852,6 +841,7 @@
   width: 2.3em;
   height: 2.8em;
   padding: 0.12em;
+  --near: 1.5;
 }
 .paper #side .openfile .heads5 td:first-child {
   width: 3.1em;

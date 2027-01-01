@@ -130,7 +130,22 @@ export async function read(folder, { trusted = false } = {}) {
           if (!['say', 'names', 'voices', 'formats', 'facts'].includes(k))
             wrong(file, `a part "${k}"`, 'one of say, names, voices', meant(k, ['say', 'names', 'voices']), k);
       }
-    else if (inside && KINDS.includes(kind))
+    else if (kind === 'portraits' && inside) {
+      // Pictures of people, and one list of them
+      const file = 'portraits/list.json',
+        list = own.includes('list.json') && json(file, await folder.text(file));
+      if (list) manifest = { ...manifest, portraits: { ...manifest.portraits, ...list } };
+      else
+        wrong(
+          file,
+          'no list that can be read',
+          'who is in which picture: { "a1": { "sex": "woman", "age": 40, "file": "a1.webp" } }',
+        );
+      for (const [id, f] of Object.entries(list || {}))
+        for (const k of ['file', 'halftone'])
+          if (typeof f?.[k] === 'string' && !own.includes(f[k]))
+            wrong(file, `"${f[k]}"`, 'a file beside it', '', `${id}.${k}`);
+    } else if (inside && KINDS.includes(kind))
       for (const f of own) {
         const file = `${kind}/${f}`;
         if (!f.endsWith('.mjs')) {

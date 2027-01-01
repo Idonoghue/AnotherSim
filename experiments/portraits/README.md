@@ -1,8 +1,8 @@
 # Portraits
 
-Experiments with how the heads of the departments, and whoever could take their place, are to look. Nothing here is used by the game: `prototype/page/portraits/index.mjs` still draws its stand-ins. Once a style is chosen, that file is the one place to change.
+Experiments with how the heads of the departments, and whoever could take their place, are to look. **Chosen on 1 January 2027: the cabinet card, and the halftone for the newspaper.** The game has 33 of them as placeholders (`prototype/packs/base-1904/portraits/`, made by `tools/pool.mjs`) until a pool of invented people takes their place. The other styles are kept here in case, and nothing uses them.
 
-All pictures go to `experiments/prototype/out/portraits/`, which isn't in the repository. **No photograph is in the repository**, only numbers: where hair, skin and linen are, and where each photograph can be found.
+All trial pictures go to `experiments/prototype/out/portraits/`, which isn't in the repository. The only photographs in the repository are those small cards and their halftones.
 
 ## The styles
 
@@ -38,7 +38,18 @@ node experiments/portraits/tools/demos.mjs overview people older     the compari
 
 `made`, `model` and `medal` need the graphics card, so go through `prototype/gpu.mjs`. `sheet.mjs` needs the sketch of the desk (`mock.html` and `cabinet-map-1920.png`) in `prototype/out/mock-from/`.
 
-## Where the five come from
+## The pool of the game
+
+```
+node experiments/portraits/tools/harvest.mjs <out>/src/rijks        what there is, free and without a name
+node experiments/portraits/tools/makers.mjs <out>/src/rijks         who took each, and when they died
+node experiments/portraits/tools/eligible.mjs <out>/src/rijks man   those whose makers all died by 1956
+node experiments/portraits/tools/pool.mjs src/rijks work            the cards, the halftones and the list
+```
+
+Before `pool.mjs`, fetch and measure those that are named at its head. Each picture's source, date, photographer and licence stand in the pool's `list.json`.
+
+## Where the five of the experiments come from
 
 All from the Rijksmuseum, Amsterdam, which marks each with the Public Domain Mark 1.0. They are studio portraits on small cards (cartes de visite), none later than 1908. The museum knows no name for any sitter. The studio's name was cut off and a made-up one put under the print.
 
@@ -50,7 +61,7 @@ All from the Rijksmuseum, Amsterdam, which marks each with the Public Domain Mar
 | Chief of Staff | RP-F-F23169 | 1882 to 1902 | Georges Raynaud, born 1847 | https://id.rijksmuseum.nl/200330158 |
 | Candidate | RP-F-F27042 | about 1888 to 1896 | C. J. L. Vermeulen, 1861 to 1936 | https://id.rijksmuseum.nl/200654662 |
 
-**Why they are free:** in Europe a photograph is free 70 years after its maker's death. Two of the makers died in 1916 and 1936. For the two born in 1847 the museum gives no year of death, but they would have had to live to 109 for it to matter.
+Two of them, Finance and the Chief of Staff, are **not in the game**: nobody knows when Fabronius and Raynaud died, neither the museum nor the RKD in The Hague.
 
 The donors for the composites come from the same place; `out/portraits/src/rijks/sources.json` lists them with date, number and licence.
 

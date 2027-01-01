@@ -55,6 +55,7 @@ export const test = {
           sim = await import('../sim/index.mjs'),
           { act } = await import('../core/door.mjs'),
           w = game.world;
+        performance.setResourceTimingBufferSize(5000); // it is full by now, and what is fetched from here on counts
         if (more) await T.others(w, more);
         if (real) {
           for (const dept of ['staff', 'finance', 'works', 'planning']) act(w, 'leaveTo', { dept, set: 'run' });
@@ -220,6 +221,35 @@ export const test = {
             e.querySelector('.portrait'),
         ),
       ),
+    );
+    // Photographs: one for each, only of those who are shown, and the stand-in where there is none
+    const faces = () =>
+        d.run(() => {
+          const seen = [...document.querySelectorAll('#side .portrait')].filter(e => e.getClientRects().length);
+          return {
+            shown: seen.map(e => e.querySelector('img')?.src),
+            come: seen.every(e => e.classList.contains('there') && e.querySelector('img').naturalWidth === 480),
+            asked: performance
+              .getEntriesByType('resource')
+              .flatMap(q => (/portraits\/.*webp/.test(q.name) ? [q.name] : [])),
+          };
+        }),
+      F = await d
+        .until(() => [...document.querySelectorAll('.folder .portrait')].every(e => e.matches('.there')))
+        .then(faces);
+    ok('each has a photograph of their own', F.come && new Set(F.shown).size === 4, JSON.stringify(F.shown));
+    ok('and no other was fetched', F.asked.every(q => F.shown.includes(q)) && F.asked.length >= 4, F.asked.join(' '));
+    const empty = await d.run(async () => {
+      const { portrait, halftone } = await import('./portraits/index.mjs'),
+        h = game.world.departments.of.finance.head;
+      return [portrait(null), portrait(h), halftone(h), portrait(h)];
+    });
+    ok(
+      'nobody is a stand-in, and the newspaper has the same face in dots',
+      !/<img/.test(empty[0]) &&
+        empty[1].match(/src="([^"]+)\.webp/)[1] + '-dots' === empty[2].match(/src="([^"]+)\.webp/)[1] &&
+        empty[1] === empty[3],
+      empty[2].match(/<img[^>]*>/)?.[0],
     );
     ok('two wait in one of them', /^2 to sign/.test(await text('.folder[data-dept=planning] .upright')));
     ok('nobody at Works is called a clerk', !/clerk/i.test(await text('.folder[data-dept=works]')));

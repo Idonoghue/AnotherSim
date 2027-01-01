@@ -126,7 +126,9 @@ function join(L, scenario) {
       raw.push([kind, full(m.id, name), e, p]);
     };
     for (const kind of DATA)
-      for (const [name, e] of Object.entries(m[kind] || {})) put(kind, name, e, 'pack.json', [kind, name]);
+      for (const [name, e] of Object.entries(m[kind] || {}))
+        if (kind === 'portraits') put(kind, name, e, 'portraits/list.json', [name]);
+        else put(kind, name, e, 'pack.json', [kind, name]);
     for (const [at, x] of Object.entries(p.scripts || {})) {
       const [kind, name] = at.split('/');
       if (kind === 'drawings' && p.url)

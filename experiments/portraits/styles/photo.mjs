@@ -11,6 +11,13 @@ const PRINTS = {
   planning: ramp('#2c1d1c', 0, '#7d6158', 0.42, '#c6ab98', 0.75, '#ebddca', 1),
   candidate: ramp('#201a18', 0, '#6b5f58', 0.42, '#b9aa9b', 0.75, '#e9e0d0', 1),
 };
+// For everybody else: brown in different degrees, and all warm enough to lie on a green or a blue folder
+const AGED = [
+  ramp('#2e1a10', 0, '#7c5638', 0.4, '#c7a273', 0.74, '#ecdab2', 1),
+  ramp('#33201a', 0, '#84604a', 0.42, '#caab83', 0.75, '#ebdab6', 1),
+  ramp('#2b1a0e', 0, '#775637', 0.4, '#bf9e6e', 0.74, '#e8d5aa', 1),
+  ramp('#2a1d18', 0, '#75594a', 0.42, '#c2a684', 0.75, '#ebdcbd', 1),
+];
 const seedOf = (k) => [...k].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 1000;
 
 // The print itself. tint: hand colouring, 0..1
@@ -20,7 +27,7 @@ export function print(s, W, H, px, { tint = 0, tone = null, fade = 1 } = {}) {
     g = v.g('tone'),
     near = blur(g, v.k * 30),
     sharp = blur(g, 0.45),
-    R = tone ?? PRINTS[s.key] ?? PRINTS.staff,
+    R = tone ?? PRINTS[s.key] ?? AGED[seedOf(s.key) % AGED.length],
     q = seedOf(s.key),
     u = 1 / px,
     col = tint ? coloured(s, v) : null;

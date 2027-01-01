@@ -197,6 +197,14 @@ A works gets the kit of its trade, and only its style is chosen.`,
         ['sign', 'for', 'lines', 'only while this owner has a works'],
       ),
   ],
+  portraits: [
+    'faces for whoever sits in an office',
+    G =>
+      table(
+        Object.entries(G.portraits).map(([id, f]) => [id, f.sex, f.age, f.years?.from, f.years?.until, f.file]),
+        ['portrait', 'sex', 'age', 'from', 'until', 'file'],
+      ),
+  ],
   timelines: [
     'the courses the world may take, the strands, and the events that divert',
     G => {
@@ -485,6 +493,7 @@ A works gets the kit of its trade, and only its style is chosen.`,
         surfaces: ['time', 'Surface'],
         materials: ['time', 'Material'],
         signs: ['time', 'Sign'],
+        portraits: ['departments', 'Portrait'],
         lamps: ['time', 'Lamp'],
         forms: ['time', 'Form'],
         jobs: ['time', 'Task'],

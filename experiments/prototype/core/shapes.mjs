@@ -86,6 +86,15 @@ export const SHAPES = {
     'settings?': { '*': 'number' },
     ...ENTRY,
   },
+  // A face for somebody: portraits/list.json beside the pictures
+  portraits: {
+    sex: ['man', 'woman'],
+    age: 'positive',
+    file: 'text',
+    'halftone?': 'text',
+    'years?': { 'from?': 'number', 'until?': 'number' },
+    'source?': 'any',
+  },
   signs: { for: each('text'), lines: each('text'), 'owner?': 'text', ...CHOSEN },
   lamps: { for: each('jobs'), colour: each('number'), reach: 'positive', ...CHOSEN },
   forms: { for: each('jobs'), hand: 'text', 'paper?': 'colour', 'head?': 'text', ...CHOSEN },
@@ -179,6 +188,7 @@ export const DATA = [
   'surfaces',
   'materials',
   'signs',
+  'portraits',
   'lamps',
   'forms',
   'jobs',

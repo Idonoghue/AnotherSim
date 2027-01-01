@@ -5,6 +5,7 @@
 //   layers/ sheets/ acts/ steps/ events/ regions/     one file, one entry; its name is the file's
 //   (events that are only data, and everything below in `Pack`, stand in pack.json)
 //   words/en.json          sentences, names, voices
+//   portraits/list.json    faces for the people who sit in an office, with the pictures beside it
 //   anything else          yours, for your own files to import
 //
 // There is no list of files to keep and nothing to register. A pack without .mjs files has no code and needs no
@@ -26,6 +27,7 @@ import type { Good, LandUse, Owner, Trade } from './goods';
 import type { Card } from './kit';
 import type { Event } from './month';
 import type { Region, Scenario } from './place';
+import type { Portrait } from './departments';
 import type { Form, Lamp, Material, Sign, Surface, Task, Timeline } from './time';
 import type { Id } from './world';
 
@@ -48,6 +50,8 @@ export interface Pack {
   surfaces?: { [name: string]: Surface | Like };
   materials?: { [name: string]: Material | Like };
   signs?: { [name: string]: Sign };
+  /** They stand in portraits/list.json, and not in here. */
+  portraits?: { [name: string]: Portrait };
   lamps?: { [name: string]: Lamp };
   forms?: { [name: string]: Form };
   jobs?: { [name: string]: Task };

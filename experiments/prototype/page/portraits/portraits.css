@@ -1,0 +1,38 @@
+/* The picture of somebody: a stand-in, and over it the photograph once it has come. How large, and on what mount, is for
+ * whoever shows it. --near brings the face closer where there is little room: 1 is the whole picture, as in a
+ * personnel file. */
+.portrait {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  --near: 1;
+  /* A picture is no writing: it stays as it is, and nothing of it is drawn again in ink */
+  --how: none;
+}
+.portrait > :is(#none, svg, img) {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.portrait.there > :is(#none, svg) {
+  visibility: hidden;
+}
+.paper #side .portrait svg * {
+  opacity: 1;
+}
+/* What is too much is cut away round the eyes, and the rest drawn larger from there */
+.portrait img {
+  --off: calc(1 - 1 / var(--near));
+  object-fit: cover;
+  object-position: 50% 35%;
+  clip-path: inset(calc(42% * var(--off)) calc(50% * var(--off)) calc(58% * var(--off)));
+  transform-origin: 50% 42%;
+  transform: scale(var(--near));
+  pointer-events: none;
+}
+/* Ink on paper that is there already */
+.portrait.dots {
+  background: none;
+  mix-blend-mode: multiply;
+}
