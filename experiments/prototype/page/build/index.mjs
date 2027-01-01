@@ -100,12 +100,15 @@ export class Proposals {
       w = this.w;
     if (this.known !== at) {
       this.known = at;
-      const { seed, t, next, places, plots, buildings, streets, fields, things, firms, roads, parties } = w;
+      const { seed, t, starts, time, next, places, plots, buildings, streets, fields, things, firms, roads, parties } =
+        w;
       this.staff.postMessage({
         job: 'world',
         world: {
           seed,
           t,
+          starts,
+          time,
           next,
           places,
           plots,
@@ -317,7 +320,7 @@ export class Proposals {
   draw(o) {
     const { desk, w } = this;
     this.slip.hidden = true;
-    if (desk.what !== 'build' || !desk.acts) return;
+    if (desk.what !== 'build') return;
     const eye = this.eye(o);
     if (desk.tab === 'streets') {
       if (!desk.q) this.hovering(this.point(o), { homes: this.homes || 16, few: true });

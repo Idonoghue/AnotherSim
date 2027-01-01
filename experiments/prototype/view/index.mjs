@@ -1242,6 +1242,7 @@ export async function open(
         id,
         world: {
           t: world.t,
+          starts: world.starts,
           places: { [s.id]: { at: s.at } },
           plots: { [p.id]: { ...p } },
           buildings: { [id]: { ...b } },

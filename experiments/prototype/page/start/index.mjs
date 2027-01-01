@@ -76,7 +76,6 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
   };
   const whole = () => cam.toMap(5500, 4100, cam.fit());
   let w = await survey(REGIONS[0]);
-  await desk.ready;
   await keep.open(game.server.kept);
   adopt(w);
 

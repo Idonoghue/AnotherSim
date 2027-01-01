@@ -578,9 +578,9 @@ export const test = {
     }
     ok('and nothing has changed', w2 === (await world()));
     await d.key('Escape');
+    await t.replays(); // what the draughtsman drew is what the rules draw by themselves
     // Work in hand: the list says what the record says, a job can be stopped, taken up again and put before another,
-    // and
-    // pressing one goes there. The same jobs in the layer and under the pointer
+    // and pressing one goes there. The same jobs in the layer and under the pointer
     {
       await d.run(async () => {
         const A = await import('/experiments/prototype/sim/acts.mjs'),

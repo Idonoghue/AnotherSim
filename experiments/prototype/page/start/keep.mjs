@@ -1,11 +1,12 @@
 // The game saves itself: to the server, in a folder apart from the games the player named, and in this browser
 // (IndexedDB) as well, so that it is still there when the server is gone.
 // A few saves go round (rounds.mjs): one for each half year of play, the newest always as it was a moment ago.
+import { act, begin } from '../../core/door.mjs';
 import { G } from '../../core/game.mjs';
 import { open, reopen, write } from '../../core/save.mjs';
 import { play } from '../../kits/index.mjs';
 import { ready, start } from '../../sim/index.mjs';
-import { arrive } from '../../sim/newcomers.mjs';
+import '../../sim/newcomers.mjs'; // what can be done when packs come and go
 import { link } from './link.mjs';
 import { stale, slot } from './rounds.mjs';
 
@@ -21,6 +22,7 @@ export function begun(text) {
   playing(null);
   const w = JSON.parse(text);
   start(w);
+  begin(w);
   return w;
 }
 // The text of a saved game -> { world, told }, ready to go on. told: what the player should know of its mods.
@@ -33,7 +35,13 @@ export function opened(text, first) {
   const { game, told } = reopen(save, mine);
   playing(save.packs.length > 1 ? game : null);
   ready(w, save.format);
-  for (const q of told) if (q.kind === 'new') arrive(w, q.pack);
+  begin(w, save);
+  // Packs that have come or gone since it was last played are part of how it was played
+  const packs = L => L.map(({ id, version }) => ({ id, version })),
+    was = save.commands.findLast(c => c.act === 'packs')?.args.packs ?? packs(save.packs),
+    is = packs(mine.packs);
+  if (was.length && JSON.stringify(was) !== JSON.stringify(is))
+    act(w, 'packs', { packs: is, new: told.filter(q => q.kind === 'new').map(q => q.pack) });
   return { world: w, told };
 }
 

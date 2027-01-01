@@ -42,6 +42,7 @@ import { stalls } from './market.mjs';
 import { acres, miles, yards, feet, tons, amount as weight, percent } from '../page/units.mjs';
 import { sterling, shillings } from '../page/words.mjs';
 import { hypot } from '../core/sums.mjs';
+import { acts } from '../core/door.mjs';
 import { G, called } from '../core/game.mjs';
 import { choose } from '../core/time.mjs';
 let extend = null;
@@ -971,3 +972,15 @@ export const build = act('build'),
   stopWork = act('stopWork'),
   goOn = act('goOn'),
   putFirst = act('putFirst');
+// Whose matter it is. The page, a test, a department and a replay all go through the door
+const DEPT = {
+  finance: ['borrow', 'repay', 'rates', 'dues'],
+  planning: ['build', 'layOut', 'buyLand', 'offerLand', 'lend', 'give', 'buyWorks', 'reopen', 'closeWorks', 'relief'],
+  works: ['spend', 'road', 'mend', 'demolish', 'stopWork', 'goOn', 'putFirst'],
+};
+for (const [dept, L] of Object.entries(DEPT))
+  acts(
+    Object.fromEntries(
+      L.map(k => [k, { dept, quote: (w, args) => quote(w, k, args), does: (w, args) => carryOut(w, k, args) }]),
+    ),
+  );

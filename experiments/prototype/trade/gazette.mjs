@@ -14,6 +14,7 @@
 // none.
 import { hash, nameOf } from './books.mjs';
 import { few, cap } from './facts.mjs';
+import { act } from '../core/door.mjs';
 import { called } from '../core/game.mjs';
 import { date } from '../core/time.mjs';
 import { low, name as goodName, many } from './goods.mjs';
@@ -1130,7 +1131,9 @@ const done = (w, e) => (e.from || e).read != null || e.t < (w.econ.readSince ?? 
 export const unread = w => paper(w).filter(e => !e.letter && !done(w, e)),
   filed = w => paper(w).filter(e => !e.letter && done(w, e));
 export function seen(w, e) {
-  (e.from || e).read ??= w.t;
+  const q = e.from || e,
+    news = w.econ.news.indexOf(q);
+  if (q.read == null) act(w, 'read', news < 0 ? { cutting: w.econ.cuttings.indexOf(q) } : { news });
 }
 export function leads(e, w) {
   const s = w && e.kind === 'advert' && !e.building && !e.field ? sale(w, e) : {};

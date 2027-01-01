@@ -53,6 +53,7 @@ import {
 } from './goods.mjs';
 import { marketDay } from './market.mjs';
 import { G as GAME } from '../core/game.mjs';
+import { within } from '../core/door.mjs';
 import { choose } from '../core/time.mjs';
 import { exp, log, pow } from '../core/sums.mjs';
 export { pay, flows, account, accounts, allMoney, lend, news, nameOf, owed, free };
@@ -772,7 +773,8 @@ export function suited(w, way, place, work = recipe(w, way).work) {
   return { use, work, other };
 }
 
-export function month(w, opts = {}) {
+export const month = (w, opts) => within(w, () => turn(w, opts));
+function turn(w, opts = {}) {
   if (!opts.still && !readied.has(w)) ready(w);
   const E = w.econ,
     t = w.t,
