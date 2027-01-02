@@ -413,7 +413,7 @@ export class Carts {
         wait: 0,
         held: 0,
         // All that it may come to have: the step is a quarter quicker when every cart is made alike
-        ...{ at: 0, id: null, leaving: false, gone: false, aside: 0, ghost: 0, late: 0, swings: false },
+        ...{ at: 0, id: null, leaving: false, gone: false, aside: 0, ghost: 0, squeeze: 0, late: 0, swings: false },
         ...{ pass: null, passing: 0, holds: null, asked: null, nl: null, ni: 0, ns: 0 },
         full: q.round ? true : s < l.stops[0].s,
         round: !!q.round,
@@ -1048,11 +1048,18 @@ export class Carts {
           c.pass = null;
         }
       } // keep to the line round a sharp turn
+      // Nothing stands for ever. After less than half a minute it works its way out, past the junction and whoever
+      // waits
+      // there, but not into anybody. And if that doesn't help, for two who stand nose to nose can't either of them go,
+      // it
+      // squeezes by after all: better that than a street full of carts behind them
       if (c.held > 25) c.ghost = 4;
+      if (c.held > 33) c.squeeze = 4;
+      if (c.squeeze > 0) c.squeeze -= dt;
       if (c.ghost > 0) {
         c.ghost -= dt;
-        near = Math.min(Math.max(near, 3), ahead, block > -1.5 ? block : 1e9);
-      } /* past the junction and whoever waits there, but never into anybody, before it or across its way */ // nothing stands for ever: after less than half a minute it works its way out
+        near = Math.min(Math.max(near, 3), ahead, c.squeeze > 0 || block < -1.5 ? 1e9 : block);
+      }
       if (near < 11) v = Math.min(v, Math.max(0, near * 0.7));
       c.held = v < 0.1 && c.wait <= 0 ? c.held + dt : c.v > 0.5 ? Math.max(0, c.held - dt * 2) : c.held;
       c.v += clamp(v - c.v, -2.1 * dt, 0.75 * dt);
