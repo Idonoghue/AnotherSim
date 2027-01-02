@@ -388,7 +388,8 @@ export const test = {
     ok('whoever sets the clock going has done with the paper', (await speed()) === 1 && !(await state()));
     await pace(0);
 
-    // ---- A telegram stops the clock, at Fast too. Two come on one day, and meanwhile the paper and the telegrams of the
+    // ---- A telegram stops the clock, at Fast too. Two come on one day, and meanwhile the paper and the telegrams of
+    // the
     // rules are left out, or one of those would stop it as well
     await N(() => {
       const due = game.due;
