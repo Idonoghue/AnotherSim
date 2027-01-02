@@ -117,6 +117,7 @@ export const TESTS = [
 
   ['back', 'card', 8, ['page/test-back.mjs'], PAGE],
   ['days', 'card', 15, ['page/test-days.mjs'], [...PAGE, 'page/words.mjs', 'view/']],
+  ['gauge', 'card', 15, ['page/test-gauge.mjs'], ['page/gauge.mjs', 'page/main.mjs!']],
   [
     'offices-page',
     'flat',
