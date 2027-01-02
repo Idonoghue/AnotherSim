@@ -86,7 +86,8 @@ export function html(w, q, { auto, first, last, now }) {
       piece(
         w,
         a,
-        'advert',
+        // A house for sale is news. Hats and pills are there to fill the page
+        `advert${/-sale$|^(partner|clearance)$/.test(a.kind) ? '' : ' spare'}`,
         set(a.head),
         `<p>${set(a.text)}</p>${a.price ? `<p class="price">${set(a.price)}</p>` : ''}`,
       ),
@@ -207,6 +208,14 @@ export function lay(root, nth, page) {
     if (got.pages.length > 1) got = ((q = fit(H, packed)) => (q.pages.length < 2 ? q : got))();
   }
   if (got.pages.length > 1) got = flow(room);
+  // Nobody turns over for an advertisement. It is left out, as a printer does
+  if (
+    got.pages
+      .slice(1)
+      .flat(2)
+      .every(i => B[i].classList.contains('spare'))
+  )
+    got.pages.length = 1;
   const there = nth == null ? -1 : B.findIndex(e => e.querySelector(`[data-nth="${nth}"]`)),
     has = got.pages.findIndex((p, i) => p.some(c => c.includes(there)) || (!i && got.over.includes(there)));
   const n = has >= 0 ? has : Math.min(page, got.pages.length - 1);

@@ -81,8 +81,8 @@ export interface Job {
 
 /** The newspaper: packs/base-1904/gazettes.mjs. Its words are in words/en.json, under `say`. */
 export interface Newspaper {
-  /** Months from one issue to the next, counted from January: 1 is every month, 3 a quarter. It tells of all of them, and
-   *  what waits for an answer waits at least until the next. Telegrams come in any month. */
+  /** Months from one issue to the next, counted from January: 1 is every month, 3 a quarter. It tells of all of them,
+   *  and what waits for an answer waits at least until the next. Telegrams come in any month. */
   every: number;
 }
 /** Something to be told when it happens, in the news or in a letter. It may also do something to time: slow it, cut

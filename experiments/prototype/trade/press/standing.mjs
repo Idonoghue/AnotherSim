@@ -518,7 +518,7 @@ export function RUMOURS(c) {
       (buyers[l.offer.give?.find(g => g.k === 'works')?.works] ??= []).push(l);
   for (const [id, X] of Object.entries(buyers)) {
     const f = c.w.firms[id];
-    if (f?.owner !== US || !X.some(l => l.t >= c.prev) || c.recent('buy-talk', id, 9)) continue;
+    if (f?.owner !== US || !f.open || !X.some(l => l.t >= c.prev) || c.recent('buy-talk', id, 9)) continue;
     L.push({
       ...{ kind: 'buy-talk', w: 18, ...c.works(f), who: c.list([...new Set(X.map(l => c.who(l.to).who))]) },
       ...{ at: f.place, go: { firm: id } },

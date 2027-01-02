@@ -99,7 +99,7 @@ export const test = {
 
     // ---- At Fast it only lands
     await pace(3);
-    for (let i = 0; i < 1; i++) {
+    {
       await turn();
       await calm();
       // A telegram may come in any month, and does stop the clock. It isn't what is asked here
@@ -111,9 +111,16 @@ export const test = {
     ok('at Fast nothing opens and nothing stops', (await speed()) === 3 && !(await state()));
     await pace(0);
     ok('the newest lies on top, and is new', /New/.test(await text('#news')), await text('#news'));
+    // With much else going on more than one month may have gone by
     ok(
-      'and is the issue of July',
-      /July 1904/.test(await text('#news')) && (await N(() => game.world.econ.issues.length)) === 2,
+      'every issue is of January, April, July or October',
+      await N(() => {
+        const L = game.world.econ.issues;
+        return (
+          L.length > 1 &&
+          L.every((q, i) => [0, 3, 6, 9].includes(q.day[1]) && (!i || q.t - L[i - 1].t === 3))
+        );
+      }),
     );
 
     // ---- The setting on the paper

@@ -26,6 +26,7 @@ import { lasting } from './facts.mjs';
 import { act } from '../core/door.mjs';
 import { called } from '../core/game.mjs';
 import { every, out } from '../core/press.mjs';
+import { pow } from '../core/sums.mjs';
 import { date, throwOf } from '../core/time.mjs';
 import { inHand } from '../sim/builders.mjs';
 import { isLand, recipe, rough } from '../sim/index.mjs';
@@ -910,7 +911,7 @@ export function press(w, look) {
   // What happened long ago is a little less so, and what was told of lately is not such news again
   for (const m of got) {
     m.w = weighed(m, P.mood);
-    if (m.ago && m.w < 60) m.w *= 0.95 ** m.ago;
+    if (m.ago && m.w < 60) m.w *= pow(0.95, m.ago);
   }
   for (const m of got) if (m.w < 60 && m.w > 14 && c.before(null, [m.kind], 8)) m.w *= 0.78;
 
@@ -1070,7 +1071,7 @@ const THANKS = /^(road-good|rates-down|reading|market|new-homes|new-works)$/,
   suits = (c, k) => (c.cross ? !THANKS.test(k) : c.pleased ? THANKS.test(k) : false);
 // ---- To the editor: in about every other month, so that two come together in an issue of a quarter
 function post(w, c, P, say, look) {
-  if (throwOf(w.seed, 'letter', w.t) < 0.42 ** c.months) return {};
+  if (throwOf(w.seed, 'letter', w.t) < pow(0.42, c.months)) return {};
   const out = [],
     most = c.months > 2 ? (c.angry ? 3 : 2) : 1;
   const told = (P.letters ??= {}),
