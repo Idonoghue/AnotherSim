@@ -26,6 +26,7 @@
 import * as R from '../../record.mjs';
 import { acts } from '../../core/door.mjs';
 import { G, called } from '../../core/game.mjs';
+import { beside } from '../../core/press.mjs';
 import { holds } from '../../core/room.mjs';
 import { papers, setUp } from '../acts.mjs';
 import { heads } from '../builders.mjs';
@@ -278,7 +279,18 @@ function answered(w, q) {
     least = Math.max(0, short) + other;
   if (short > 0.2 * plant) return null;
   const c = {
-      ...{ id, t: w.t, until: w.t + LASTS, way, place, plot, hands: n, size, plant: Math.round(plant), tries: 0 },
+      ...{
+        id,
+        t: w.t,
+        until: w.t + beside(LASTS),
+        way,
+        place,
+        plot,
+        hands: n,
+        size,
+        plant: Math.round(plant),
+        tries: 0,
+      },
       name: nobodys(w, u('name')),
       least: Math.round(least),
       ...(q.talk ? { talk: true } : {}),

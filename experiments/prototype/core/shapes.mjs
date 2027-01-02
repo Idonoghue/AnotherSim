@@ -100,6 +100,7 @@ export const SHAPES = {
   lamps: { for: each('jobs'), colour: each('number'), reach: 'positive', ...CHOSEN },
   forms: { for: each('jobs'), hand: 'text', 'paper?': 'colour', 'head?': 'text', ...CHOSEN },
   jobs: { strand: 'text', from: 'text', lasts: 'pair', 'part?': 'flag', 'match?': 'flag' },
+  gazettes: { every: 'positive' },
   timelines: {
     'name?': 'text',
     'alone?': 'flag',
@@ -226,6 +227,7 @@ export const DATA = [
   'forms',
   'jobs',
   'timelines',
+  'gazettes',
   'events',
   'regions',
   'scenarios',

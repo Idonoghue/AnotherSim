@@ -1,4 +1,4 @@
-// Does the newspaper say anything that isn't so?   node tools/paper-check.mjs [seed] [years]
+// Does the newspaper say anything that isn't so?   node tools/paper-check.mjs [seed] [years] [--ill]
 // 1. The tables (packs/base-1904/paper/): no figure, number or name stands in a wording itself, only in { };
 //    nothing that wasn't there in 1905; enough wordings for what comes up often.
 // 2. A region is played, and every piece of every issue is held against the record as it is on that day: each number
@@ -7,15 +7,19 @@
 //    does it. The same game has to print the same paper, no wording comes back within a few months, every story leads
 //    to
 //    something that is there, and the game goes on to the last bit as it would without a paper.
+// --ill      the region is ruined by whoever governs it (ruin() in paper.mjs): what an angry paper says has to be so
+// too
 // --unsaid   also lists the wordings that can't ever be said, because a fact they need is never given
 import '../fake.mjs';
 import { G } from '../core/game.mjs';
+import { every, out } from '../core/press.mjs';
 import { holes } from '../core/words.mjs';
 import { shillings, sterling, MONTHS } from '../page/words.mjs';
 import { month } from '../sim/index.mjs';
 import { issues, leads, press, spell, wires } from '../trade/gazette.mjs';
+import { fortune, moved, tempers } from '../trade/press/mood.mjs';
 import { post } from '../trade/offers.mjs';
-import { region } from './paper.mjs';
+import { region, ruin } from './paper.mjs';
 
 const argv = process.argv.slice(2).filter(a => !a.startsWith('--')),
   seed = +(argv[0] ?? 1),
@@ -70,7 +74,8 @@ ok(
 );
 
 // ---- 2. Played
-const w = await region(seed),
+const ILL = process.argv.includes('--ill'),
+  w = await region(seed, ILL ? 'hand' : 'run'),
   plain = structuredClone(w),
   region_ = [...Object.values(w.places), ...Object.values(w.parties)]
     .map(p => p.name)
@@ -85,9 +90,8 @@ const COMMON = new Set(
   `I Sir Administration Administration's Offices Outside Works Finance Economic Planning Chief Staff Monday Tuesday Wednesday
   Thursday Friday Saturday Sunday Saturdays Mondays Fridays January February March April May June July August September
   October November December Messrs Mr Savings Bank Editor Advertiser Gentlemen Due Course Colliery Guardians Sunday's
-  Administrations Saturday's HEARTH Apply Books Keys Of Terms Sight Kept Ask Plans Trestles Bring Dry Plain Made Good No`.split(
-    /\s+/,
-  ),
+  Administrations Saturday's HEARTH Apply Books Keys Of Terms Sight Kept Ask Plans Trestles Bring Dry Plain Made Good No
+  Christmas New Zealand Canada Agent Sunday Estimates`.split(/\s+/),
 );
 const words = F =>
     Object.values(F)
@@ -114,13 +118,14 @@ const at = (w, name) => Object.keys(w.places).find(p => w.places[p].name === nam
 // Looked up once more. Each gives what is wrong, or nothing
 const LOOK = {
   shut: (m, w) => {
-    const f = w.firms[m.go.firm];
+    const f = w.firms[m.go.firm],
+      since = w.t - 1 - every();
     return (
       // An office closes one when the month is over
-      (f.closed < w.t - 1 && 'it did not shut last month') ||
+      (f.closed < since && 'it did not shut since the last issue') ||
       (f.open && 'it is open') ||
       (w.places[f.place].name !== m.place && 'it is elsewhere') ||
-      (!w.econ.news.some(e => e.firm === f.id && e.t >= w.t - 1 && e.text.includes(` ${n(m.hands)} people worked`)) &&
+      (!w.econ.news.some(e => e.firm === f.id && e.t >= since && e.text.includes(` ${n(m.hands)} people worked`)) &&
         'not so many worked there')
     );
   },
@@ -140,8 +145,9 @@ const LOOK = {
   relief: (m, w) => {
     const p = at(w, m.place),
       r = w.econ.relief.find(r => r.place === p && Math.round(r.hands) === n(m.n));
+    // It may be over by the time that it is printed
     return (
-      (!r && 'nobody is paid for that') ||
+      (!r && !m.ago && 'nobody is paid for that') ||
       (m.idle &&
         w.departments.done.some(d => d.act === 'relief' && d.t === w.t && !d.signed && d.args.place === p) &&
         n(m.idle) > w.econ.at[p].idle - n(m.n) + 3 &&
@@ -168,7 +174,13 @@ const LOOK = {
   'folk-down': (m, w) => LOOK['folk-up'](m, w),
   'idle-still': (m, w) =>
     !close(n(m.n), w.econ.history.at(-1).places[at(w, m.place)].idle, 3) && 'not so many are idle',
-  idle: (m, w) => m.count && !close(n(m.count), w.econ.at[at(w, m.place)].idle, 3) && 'not so many are idle',
+  leaving: (m, w) =>
+    m.there !== shillings(Math.round(w.econ.ratesThere * 100) / 100) && `elsewhere they pay ${w.econ.ratesThere}`,
+  // As it was in the month of which it is told
+  idle: (m, w) =>
+    m.count &&
+    !close(n(m.count), w.econ.history.at(-1 - (m.ago ?? 0)).places[at(w, m.place)].idle, 3) &&
+    'not so many are idle',
   debt: (m, w) =>
     !close(n(m.owed.slice(1)), sum(w.econ.loans.filter(l => l.to === US).map(l => l.left)), 400) &&
     'we owe another sum',
@@ -177,7 +189,30 @@ const LOOK = {
     'nothing is being built there',
   late: m => !(promised[m.promised] ?? []).some(x => x.t < m.t_) && `we never printed ${m.promised}`,
   'head-new': (m, w) =>
-    !Object.values(w.departments.of).some(d => d.head?.name === m.name) && 'somebody else sits there',
+    !m.ago && !Object.values(w.departments.of).some(d => d.head?.name === m.name) && 'somebody else sits there',
+  // The leading articles: each thing that they hold against the Administration, or put down to its credit
+  grievances: (m, w) => {
+    const h = w.econ.history.at(-1),
+      all = k => sum(Object.values(h.places).map(p => p[k])),
+      then = w.econ.history.at(-13);
+    return (
+      (m.idle && !close(n(m.idle), all('idle'), 3) && `${all('idle')} are idle`) ||
+      (m.empty && !close(n(m.empty), all('empty')) && `${all('empty')} houses are empty`) ||
+      (m.fewer && !close(n(m.fewer), then.people - h.people) && `${then.people - h.people} have gone`) ||
+      (m.rate && m.rate !== shillings(w.econ.rates) && 'another rate') ||
+      (m.hoard && !close(n(m.hoard.slice(1)), h.cash, 26) && `${h.cash} in hand`) ||
+      (m.shut && Object.values(w.firms).filter(f => !f.open && f.closed != null).length < n(m.shut) && 'not so many')
+    );
+  },
+  blessings: (m, w) => {
+    const H = w.econ.history,
+      h = H.at(-1);
+    return (
+      (m.homes && !close(n(m.homes), h.homes - (H.at(-25) ?? H.at(-13)).homes) && 'not so many houses') ||
+      (m.more && !close(n(m.more), h.people - H.at(-13).people) && 'not so many people') ||
+      (m.low && w.econ.rates >= w.econ.ratesThere && 'it is no lower here')
+    );
+  },
   'head-dead': (m, w) => Object.values(w.departments.of).some(d => d.head?.name === m.name) && 'they still sit there',
   folk: (m, w) =>
     ['finance', 'works', 'planning'].some(d => w.departments.of[d].head?.name !== m[d]) && 'somebody else sits there',
@@ -230,7 +265,7 @@ const look = (s, m, c) => {
     kind !== 'letter' &&
     kind !== 'advert' &&
     !go &&
-    !['slump', 'pickup', 'quiet', 'folk', 'wages', 'debt', 'sent', 'dear', 'cheap', 'year', 'harvest'].includes(kind) &&
+    !/^(slump|pickup|quiet|folk|wages|debt|sent|dear|cheap|year|harvest|grievances|blessings)$/.test(kind) &&
     !/^(head|money|rates|loan|bonds|crew)|unpaid|court|caughtup|pumps|schools|collectors|roadmen|shared|nothing|homes-done|shops/.test(
       kind,
     )
@@ -249,7 +284,9 @@ const due = Object.assign(x => post(x), {
   paper(w) {
     const again = structuredClone(w),
       q = press(w, look);
-    if (w.t % 9 === 0) {
+    if (!!q !== out(w)) wrong.other.push(`${w.t}: ${q ? 'an issue' : 'none'} in this month`);
+    if (!q) return;
+    if (issues(w).length % 4 === 0) {
       press(again);
       if (JSON.stringify(again.econ.issues) !== JSON.stringify(w.econ.issues))
         wrong.other.push(`${w.t}: the same month gives another paper`);
@@ -285,7 +322,9 @@ const due = Object.assign(x => post(x), {
     }
   },
 });
-for (let t = 0; t < 12 * YEARS; t++) {
+// One month more, so that it ends with an issue
+for (let t = 0; t <= 12 * YEARS; t++) {
+  if (ILL) for (const x of [w, plain]) ruin(x);
   month(w, { due });
   month(plain, { due: Object.assign(x => post(x), {}) });
 }
@@ -300,12 +339,14 @@ ok('every story leads to what it is about', wrong.lead);
 ok('no sentence comes back within seven months', wrong.again);
 ok('the same month gives the same paper', wrong.other);
 const without = w => {
-  const { issues, press, wires, printed, ...E } = w.econ;
+  const { issues, press, wires, printed, wired, ...E } = w.econ;
   return JSON.stringify({ ...w, econ: E });
 };
 ok('the game goes on as if there were no paper', without(w) === without(plain) ? [] : ['the world is another one']);
 const big = issues(w)
-  .filter(q => [q.lead, ...q.pieces].reduce((a, s) => a + s.text.join(' ').split(' ').length, 0) > 420)
+  .filter(
+    q => [q.lead, ...q.pieces].reduce((a, s) => a + s.text.join(' ').split(' ').length, 0) > 420 * Math.sqrt(every()),
+  )
   .map(q => `${q.t}`);
 ok('and no issue is a book', big);
 
@@ -341,13 +382,85 @@ ok('and no issue is a book', big);
   );
 }
 
+// ---- 4. How often it comes out is one number, and nothing is lost whatever it is
+{
+  const was = G.gazettes;
+  for (const [n, months] of [
+    [1, 12],
+    [6, 2],
+  ]) {
+    G.gazettes = { advertiser: { every: n } };
+    const x = structuredClone(await region(seed)),
+      from = issues(x).length;
+    for (let t = 0; t <= 24; t++) month(x, { due: post });
+    const L = issues(x).slice(from);
+    ok(
+      `every ${n} months there is an issue, and none between`,
+      L.slice(1).every((q, i) => q.t - L[i].t === n) && L.length >= 2 * months ? [] : [L.map(q => q.t).join()],
+    );
+  }
+  G.gazettes = was;
+}
+
+// ---- 5. The editor's temper follows how people fare: the same region, made better and worse in the books alone
+{
+  const turn = (by, months) => {
+      const x = structuredClone(w);
+      for (const h of x.econ.history.slice(-26)) by(h, x);
+      by(null, x);
+      const steps = [];
+      for (let i = 0; i < months; i++) {
+        moved(x, x.econ.press, []);
+        steps.push(x.econ.press.mood);
+      }
+      return { x, steps, is: tempers(x.econ.press) };
+    },
+    ill = turn((h, x) => {
+      if (!h) {
+        x.econ.rates = x.econ.ratesThere + 0.15;
+        for (const l of Object.values(x.roads)) l.wear = 0.8;
+        return;
+      }
+      h.rates = x.econ.ratesThere + 0.15;
+      for (const p of Object.values(h.places)) Object.assign(p, { idle: p.people * 0.1, empty: p.homes * 0.2 });
+    }, 40),
+    well = turn((h, x) => {
+      if (!h) {
+        x.econ.rates = x.econ.ratesThere - 0.06;
+        for (const l of Object.values(x.roads)) l.wear = 0.05;
+        return;
+      }
+      h.rates = x.econ.ratesThere - 0.06;
+      for (const p of Object.values(h.places)) Object.assign(p, { idle: 0, empty: p.homes * 0.03, full: 0 });
+    }, 40);
+  ok('a region that fares ill makes him angry', ill.is.angry && ill.is.cross ? [] : [JSON.stringify(ill.steps.at(-1))]);
+  ok(
+    'one that fares well pleases him',
+    well.is.pleased ? [] : [JSON.stringify([well.steps.at(-1), fortune(well.x, well.x.econ.press)])],
+  );
+  ok(
+    'and his temper turns by degrees, over many months',
+    [ill, well].every(q => q.steps.every((m, i) => !i || Math.abs(m - q.steps[i - 1]) < 0.16)) ? [] : ['it jumped'],
+  );
+  // Both tell of the same month, and not in the same words
+  const print = q => (press(q.x), issues(q.x).at(-1)),
+    [a, b] = [ill, well].map(print),
+    heads = q => [q.lead, ...q.pieces].map(s => s.head);
+  ok(
+    'the two papers of one month are not the same paper',
+    a && b && heads(a).filter(h => heads(b).includes(h)).length < 2 ? [] : [heads(a ?? b).join(' | ')],
+  );
+}
+
 if (process.argv.includes('--unsaid'))
   for (const [k, s, cond] of lines) {
     const [, kind] = k.split('.'),
       has = met.get(kind);
     if (!has || ['letter', 'signed', 'advert', 'did', 'market'].includes(kind)) continue;
     const no = [...holes(s).needs.map(x => x), ...(cond ?? '').split(/\s+/).filter(x => x && x[0] !== '!')].filter(
-      x => !has.has(x) && !['cross', 'pleased', 'again', 'What', 'Post', 'who0', 'where', 'list'].includes(x),
+      x =>
+        !has.has(x) &&
+        !['cross', 'pleased', 'angry', 'glad', 'again', 'What', 'Post', 'who0', 'where', 'list'].includes(x),
     );
     if (no.length) console.log(`  never yet: ${k} needs ${no.join(', ')}: ${s.slice(0, 90)}`);
   }

@@ -2,6 +2,7 @@
 // buildings has goods and trades too). Everything else in this folder is still a trial, wrapped round the code of
 // today.
 import { G, enter } from '../../core/game.mjs';
+import gazettes from './gazettes.mjs';
 import goods from './goods.mjs';
 import jobs from './jobs.mjs';
 import kits from './kits.mjs';
@@ -24,6 +25,7 @@ for (const [kind, entries] of Object.entries({
   jobs,
   timelines,
   scenarios,
+  gazettes,
 }))
   enter(kind, entries);
 enter('regions', { marrable });

@@ -64,7 +64,10 @@ export const STEPS = {
   events: { writes: ['events', 'econ.news', 'time'], run: (w, M) => happened(w, M.watch) },
   ...{ renew, accounts, departments },
   // The newspaper, once everybody has decided: what trade/ knows how to do with the month, if it came along
-  paper: { writes: ['econ.issues', 'econ.press', 'econ.printed', 'econ.wires'], run: (w, M) => M.due?.paper?.(w) },
+  paper: {
+    writes: ['econ.issues', 'econ.press', 'econ.printed', 'econ.wired', 'econ.wires'],
+    run: (w, M) => M.due?.paper?.(w),
+  },
 };
 // The years before the first day have no others than these
 const STILL = [

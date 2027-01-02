@@ -88,6 +88,7 @@ const RULES = [
     (m, c, e) => ({
       ...{ kind: 'son', w: 30, ...c.who(e.who), kin: m[2], what: m[4], hands: c.n(c.number(m[5])) },
       good: m[6] && c.newspapers(m[6]),
+      has: m[6] && (c.many(m[6]) || /s$/.test(m[6]) ? 'have' : 'has'),
     }),
   ],
   [
@@ -205,7 +206,7 @@ const RULES = [
   [
     /^(.+) has sold an eighth of its machines Outside\. The rates have gone from (\d+)p to (\d+)p/,
     (m, c, e, f) => ({
-      ...{ kind: 'leaving', w: 34, ...c.works(f), here: c.rate(m[3] / 100), there: c.rate(m[2] / 100), mood: -0.15 },
+      ...{ kind: 'leaving', w: 34, ...c.works(f), here: c.rate(m[3] / 100), there: c.elsewhere(), mood: -0.15 },
     }),
   ],
   [/^The seam at (.+) is getting thin/, (m, c, e, f) => ({ kind: 'seam', w: 26, ...c.works(f) })],
@@ -372,7 +373,7 @@ const RULES = [
     /^The road from (.+) to (.+) is (mud|badly rutted)\. A load costs ([\d.]+) times/,
     (m, c, e) => ({
       ...{ kind: m[3] === 'mud' ? 'road-mud' : 'road-ruts', w: m[3] === 'mud' ? 42 : 25, ...c.road(e.road) },
-      ...{ times: m[4], was: c.beforeRoad(e.road, ['road-mud', 'road-ruts', 'worst-road']) },
+      ...{ times: c.times(m[4]), was: c.beforeRoad(e.road, ['road-mud', 'road-ruts', 'worst-road']) },
       mood: m[3] === 'mud' ? -0.12 : -0.05,
     }),
   ],
@@ -402,7 +403,10 @@ const RULES = [
             }
           : { kind: 'civic-done', w: 22, what: m[2] },
   ],
-  [/^(\d+) new plots are ready to build on in (.+)/, (m, c) => ({ kind: 'plots', w: 9 + m[1] / 4, n: c.n(+m[1]) })],
+  [
+    /^(\d+) new plots are ready to build on in (.+)/,
+    (m, c) => ({ kind: 'plots', w: 9 + m[1] / 4, n: c.n(+m[1]), many: m[1] > 1 }),
+  ],
   [
     /^(.+) came to (£[\d,]+)\. (.+) had reckoned (£[\d,]+)/,
     (m, c) => ({

@@ -14,7 +14,7 @@ const MANY = 15; // hands. A works with fewer can wait for the paper, unless it 
 export const MAJOR = {
   shut: (m, c) => (c.number(m.hands) >= MANY || (m.ours && c.number(m.hands) > 7)) && 'shut',
   // While something can still be done for it
-  asking: (m, c) => c.number(m.hands) >= 2 * MANY && 'asking',
+  asking: (m, c) => c.number(m.hands) >= MANY && 'asking',
   'head-dead': () => 'head-dead',
   'head-gone': () => 'head-gone',
   unpaid: () => 'unpaid',

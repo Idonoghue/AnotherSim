@@ -162,9 +162,11 @@ export default {
     'Children have taken possession in the meantime.',
   ],
   'plots.note': [
-    '{n} new plots are ready to build on.',
-    'The new streets are made up, with {n} plots along them.',
-    'Room for the builder: {n} plots, all pegged out.',
+    ['many', '{n} new plots are ready to build on.'],
+    ['many', 'The new streets are made up, with {n} plots along them.'],
+    ['many', 'Room for the builder: {n} plots, all pegged out.'],
+    ['!many', 'There is a new plot to be built on.'],
+    ['!many', 'One more plot is pegged out.'],
   ],
   'homes-own.head': ['{firm} house their hands', 'A roof with the wage', 'Houses for the hands', 'Built by the firm'],
   'homes-own.tell': [
@@ -384,7 +386,7 @@ export default {
     'They have finished the road from {a} to {b}. We walked it on Sunday, with half of {a}, and met half of {b} coming the other way.',
   ],
   'road-done.more': [
-    ['loads', 'About {loads} tons went that way last month, road or no road. It will go the easier now.'],
+    ['loads', 'About {loads} tons went that way in the month, road or no road. It will go the easier now.'],
     'The price of a load goes by the state of the road, and every shop will feel the difference.',
     ['lateby', 'We were told that we should have it by {promised}. Well, we have it.'],
     [
@@ -445,7 +447,7 @@ export default {
   ],
   'road-ruts.more': [
     'A few loads of stone now would save a great many later. It is no secret. Every farmer knows it.',
-    ['loads', '{loads} tons went over it last month, and every one of them made it worse.'],
+    ['loads', '{loads} tons went over it in the month, and every one of them made it worse.'],
   ],
   'road-ruts.view': [
     ['cross', 'The Offices will say that it is on a list. We have heard a good deal about that list.'],

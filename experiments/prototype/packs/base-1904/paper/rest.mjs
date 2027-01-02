@@ -84,7 +84,7 @@ export default {
     'signed.schools': ['A Mother'],
     'letter.any': [
       'Sir, May I ask through your columns that people who borrow an umbrella from the porch of the church bring it back to the porch of the church?|Dry, Until Lately',
-      'Sir, Boys have been ringing my bell and running away. I know whose boys. I shall give the names next month if it goes on.|Brass Plate',
+      'Sir, Boys have been ringing my bell and running away. I know whose boys. I shall give the names in your next if it goes on.|Brass Plate',
       'Sir, My copy of your paper came folded inside out. I had read it from end to end before I noticed, and thought it better than usual.|Constant Reader',
       'Sir, I have grown a marrow which I believe to be the largest in the district. It may be seen at any reasonable hour. Will those who have been feeling it please stop?|Marrow',
       'Sir, Is it not time that something was done about dogs?|Bitten',
@@ -193,7 +193,7 @@ export default {
       'NO REASONABLE OFFER REFUSED|{tons} of {good} lying at {works}, {place}. The yard is wanted',
     ],
     'advert.subscribe': [
-      'THE ADVERTISER|Every month, for a penny. Kept and read in the best kitchens',
+      'THE ADVERTISER|One penny, and kept until the next. Read in the best kitchens',
       'YOUR NAME HERE|Would be seen by everybody who can read, and heard of by everybody else. Terms at this office',
     ],
     'advert.cures': [

@@ -14,8 +14,9 @@
 // {fact}   a fact from the record, ready to be written down. A line that needs one that isn't there is passed over, and
 //          what stands in [ ] is left out then
 // if       only when it is so: words with a space between, ! for not. Beside the facts there are always
-//          cross and pleased, for how the editor looks at the Administration just now, and again, if the paper has told
-//          of the same thing before
+//          angry, cross, pleased and glad, for how the editor looks at the Administration just now (an angry editor is
+//          cross as well, and a glad one pleased), and again, if the paper has told of the same thing before. What is
+//          written for his temper comes before what always does, as soon as it has rested (temper.mjs)
 //
 // RULES FOR WHOEVER WRITES HERE (.claude/skills/period-letters, "Local news"): no figure, number, name or place in the
 // wording itself, only in { }. What is invented round it must not be able to contradict the record, or make the player
@@ -25,7 +26,10 @@ import TOWNS from './towns.mjs';
 import STATE from './state.mjs';
 import WORKS from './works.mjs';
 import REST from './rest.mjs';
+import TEMPER from './temper.mjs';
 
 const as = L => [L].flat(1).map(x => (typeof x === 'string' ? { say: x } : { if: x[0], say: x[1] })),
   under = (name, T) => Object.fromEntries(Object.entries(T).map(([k, L]) => [name + k, as(L)]));
-export default { ...under('paper.', { ...WORKS, ...TOWNS, ...STATE, ...REST.paper }), ...under('wire.', REST.wire) };
+const PAPER = { ...WORKS, ...TOWNS, ...STATE, ...REST.paper };
+for (const k in TEMPER) PAPER[k] = [...[PAPER[k] ?? []].flat(), ...TEMPER[k]];
+export default { ...under('paper.', PAPER), ...under('wire.', REST.wire) };

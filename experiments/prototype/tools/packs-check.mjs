@@ -145,7 +145,7 @@ const G = load([base, cider, walks, thirties], { scenario: '1904' });
   const TYPE = { goods: 'Good', land: 'LandUse', trades: 'Trade', kits: 'Card', owners: 'Owner', regions: 'Region' };
   Object.assign(TYPE, { scenarios: 'Scenario', layers: 'Layer', sheets: 'Sheet', steps: 'Step', events: 'Event' });
   Object.assign(TYPE, { surfaces: 'Surface', materials: 'Material', signs: 'Sign', lamps: 'Lamp', forms: 'Form' });
-  Object.assign(TYPE, { jobs: 'Task', timelines: 'Timeline', portraits: 'Portrait' });
+  Object.assign(TYPE, { jobs: 'Task', timelines: 'Timeline', portraits: 'Portrait', gazettes: 'Newspaper' });
   const off = [];
   for (const [kind, type] of Object.entries(TYPE)) {
     const [, body] = text.match(new RegExp(`export interface ${type}\\b[^{]*\\{\\n([\\s\\S]*?)\\n\\}`));

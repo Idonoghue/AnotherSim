@@ -12,7 +12,7 @@
 /** @type {Record<string, any>} */
 export const G = {
   ...{ goods: {}, land: {}, trades: {} },
-  ...{ kits: {}, signs: {}, surfaces: {}, jobs: {}, timelines: {}, owners: {}, portraits: {} },
+  ...{ kits: {}, signs: {}, surfaces: {}, jobs: {}, timelines: {}, owners: {}, portraits: {}, gazettes: {} },
   ...{ regions: {}, scenarios: {} },
   // Which packs these are and how the game began; whose entry each is; what one pack has changed about another's; whose
   // drawing a kit has, and which of them have it only because their own isn't here; and entries that had another name

@@ -48,7 +48,6 @@ export const EXCEPTIONS = [
       'page/inspect.mjs > trade/goods.mjs',
       'page/layers/building.mjs > sim/farms.mjs',
       'page/layers/trade.mjs > sim/index.mjs',
-      'page/news/several.mjs > trade/facts.mjs',
       'page/paper/trade-panel.mjs > trade/web.mjs',
       'page/paper/trade-panel.mjs > trade/goods.mjs',
       'page/paper/trade-panel.mjs > trade/books.mjs',

@@ -251,7 +251,7 @@ export const test = {
     await calm();
     await shot('notices');
     f = await file();
-    ok('and every newspaper, the last first', /January 1905.*December 1904.*November 1904/i.test(f), f.slice(0, 420));
+    ok('and every newspaper, the last first', /January 1905.*October 1904.*July 1904/i.test(f), f.slice(0, 420));
     await d.run(() => document.querySelector('#offers [data-file=letters]').click());
     await calm();
     await d.run(() => document.querySelector('#offers table.filed [data-open=l1]').click());

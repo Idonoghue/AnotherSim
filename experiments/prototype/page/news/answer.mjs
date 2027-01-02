@@ -1,10 +1,9 @@
 // What wants an answer, beside the newspaper: the proposals of the departments on the card of their folder, with who
 // makes them, the small ones together in their clip; letters; firms from Outside that wait to hear. Each with its date
 // and its sum, the soonest to lapse first. Pressing one opens the sheet that there is for it.
-//   asked(w, t)        [{ go, until, again, sum, kind, ... }], in that order. t: the issue beside which they lie. What
-//   has
-//                      come since waits for the next one, unless it would lapse before
-//   column(w, t)       the html, or '' if there is nothing.   brief(w)   { n, until } for the paper that lies folded
+//   asked(w)           [{ go, until, again, sum, kind, ... }], in that order: all that waits today, also what has come
+//                      since the paper did
+//   column(w, notes)   the html.   brief(w)   { n, until } for the paper that lies folded
 import { portrait } from '../portraits/index.mjs';
 import { papers } from '../cabinet/papers.mjs';
 import { mark, told } from '../cabinet/words.mjs';
@@ -32,11 +31,9 @@ const Few = n => 'No One Two Three Four Five Six Seven Eight Nine Ten'.split(' '
     return q.length < 105 ? q : q.slice(0, q.lastIndexOf(' ', 100)).replace(/[,;]$/, '') + ' …';
   };
 
-export function asked(w, t) {
-  const now = x => x.t <= t || x.until <= w.t + 1,
-    L = [];
+export function asked(w) {
+  const L = [];
   for (const q of papers(w)) {
-    if (!now({ t: Math.max(...q.items.map(p => p.t)), until: q.until })) continue;
     const [p] = q.items,
       s = told(w, p.act, p.args),
       cost = q.items.reduce((a, p) => a + (p.cost ?? 0), 0);
@@ -58,7 +55,7 @@ export function asked(w, t) {
     });
   }
   for (const l of w.trade?.letters ?? [])
-    if (l.state === 'open' && now(l)) {
+    if (l.state === 'open') {
       const sum = l.docket?.match(/£[\d,]+(?: \d+s)?(?: a (?:month|year|ton))?/)?.[0] ?? '',
         reply = l.desk?.reply?.terms;
       L.push({
@@ -73,23 +70,15 @@ export function asked(w, t) {
       });
     }
   for (const c of callers(w))
-    if (now(c))
-      L.push({
-        ...{
-          kind: 'letter',
-          go: `caller:${c.id}`,
-          until: c.until,
-          cost: 0,
-          head: 'Letter',
-          from: `${c.name}, Outside`,
-        },
-        ...{
-          sum: c.asks?.bonus ? pounds(c.asks.bonus) : '',
-          says: c.text,
-          fresh: !seenCaller(c.id),
-          hand: house(w, 'caller-' + c.id),
-        },
-      });
+    L.push({
+      ...{ kind: 'letter', go: `caller:${c.id}`, until: c.until, cost: 0, head: 'Letter', from: `${c.name}, Outside` },
+      ...{
+        sum: c.asks?.bonus ? pounds(c.asks.bonus) : '',
+        says: c.text,
+        fresh: !seenCaller(c.id),
+        hand: house(w, 'caller-' + c.id),
+      },
+    });
   return L.sort((a, b) => !!a.again - !!b.again || a.until - b.until || b.cost - a.cost);
 }
 const flag = q => (q.fresh ? ' <em class="fresh">New</em>' : q.again ? ' <em class="again">Again</em>' : ''),
@@ -100,12 +89,12 @@ function card(w, q, i) {
   const head = office(w).of[q.dept]?.head;
   return `<li class="ask paper" data-paper="ask:${esc(q.dept)}.${i}">${q.clip ? '<i class="wire" data-paper="clip:small" aria-hidden="true"></i>' : ''}<button type="button" data-go="${esc(q.go)}"><div class="chart face">${portrait(head, 'small')}</div><span class="from">${mark(q.dept)}<b>${esc(departments()[q.dept]?.name ?? q.dept)}</b>${flag(q)}<small>${head ? esc(head.name) : 'Nobody in the chair'}</small></span><span class="what">${esc(q.say)}</span>${foot(q)}</button></li>`;
 }
-export function column(w, t, notes) {
-  const L = asked(w, t);
+export function column(w, notes) {
+  const L = asked(w);
   return `<section class="answers" aria-label="For your answer"><h2>For your answer</h2>${L.length ? `<ol>${L.map((q, i) => card(w, q, i)).join('')}</ol>` : '<p class="none">Nothing waits.</p>'}${notes}</section>`;
 }
 export function brief(w) {
-  const L = asked(w, w.t);
+  const L = asked(w);
   return {
     n: L.length,
     until: L.length ? Math.min(...L.map(q => q.until)) : null,

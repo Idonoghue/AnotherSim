@@ -1,14 +1,17 @@
-// The Marrable Advertiser. When a month is over and everybody has decided, an issue is made from what the month has
-// left in the record, and laid by in econ.issues, with the telegrams of that day in econ.wires. The page shows them
-// (page/news/); nothing it does can change a word. notes/news.md says how it is put together.
-//   press(w, look)   makes the issue of the month that is over, as the last thing in it (post.paper in offers.mjs).
+// The Marrable Advertiser. When a month is over and everybody has decided, the telegrams of that day are written into
+// econ.wires, and the editor's opinion of the Administration moves. In the months in which the paper comes out
+// (core/press.mjs, one number in the pack) an issue is made from what all the months since the last one have left in
+// the record, and laid by in econ.issues. The page shows them (page/news/); nothing it does can change a word.
+// notes/news.md says how it is put together.
+//   press(w, look)   does all this, as the last thing in the month (post.paper in offers.mjs). -> the issue, or null.
 //                    look: for a test, told of every piece with the facts it was written from
 //   issues(w)        every issue there is, the oldest first. What is in one:
 //        t, n, day   the month, its number, and [year, month, day] of the first Monday.  size  'great' to 'modest'
 //        lead, pieces   { kind, size, head, bank?, line?, text: [...], person?: { id, name }, and what it is about }
-//        small       [{ place?, items: [{ text, and what it is about }] }]
+//                       dated: where and in which month, if the issue covers several
+//        small       [{ place?, items: [{ text, dated?, and what it is about }] }]
 //        works       { rows: [{ what, part, by? | why?, late? }], more }
-//        offices, market, letter?, adverts?, read?      notes?  what only we should know
+//        offices, market, letters?, adverts?, read?     notes?  what only we should know.  (Until 2027 one letter?)
 //   wires(w)         the telegrams: { t, kind, text, from, clock, read? }
 //   title(w)         its name.  leads(e, w)   where a piece leads, as 'building:b63', or ''
 //   unread(w)        the issues nobody has opened.  seen(w, e)   an issue, a telegram or an old cutting has been read
@@ -22,12 +25,15 @@ import { nameOf } from './books.mjs';
 import { lasting } from './facts.mjs';
 import { act } from '../core/door.mjs';
 import { called } from '../core/game.mjs';
+import { every, out } from '../core/press.mjs';
+import { pow } from '../core/sums.mjs';
 import { date, throwOf } from '../core/time.mjs';
 import { inHand } from '../sim/builders.mjs';
 import { isLand, recipe, rough } from '../sim/index.mjs';
 import { low, name as goodName, many } from './goods.mjs';
 import { sterling, shillings, told, MONTHS } from '../page/words.mjs';
 import { ACRES, miles, percent } from '../page/units.mjs';
+import { fortune, moved, tempers, weighed } from './press/mood.mjs';
 import { read } from './press/rules.mjs';
 import { teller } from './press/say.mjs';
 import { ADVERTS, FEATURES, LETTERS, RUMOURS } from './press/standing.mjs';
@@ -35,8 +41,12 @@ import { urgent } from './press/wires.mjs';
 
 const US = 'administration',
   FIRST = 393, // The paper is older than the game
-  ROOM = 400, // words on the page, without the boxes
+  ROOM = 400, // words on the page, without the boxes, in an issue of one month. One of several has more: room()
   sum = L => L.reduce((a, b) => a + b, 0);
+// How much more there is to print after so many months: not as much as all of them would have filled one by one
+const room = months => Math.min(2, Math.sqrt(months));
+// What its readers wrote. Older issues have room for one
+export const letters = q => q.letters ?? (q.letter ? [q.letter] : []);
 export const title = w => `The ${w.places[w.econ.main]?.name ?? 'Marrable'} Advertiser`;
 export const issues = w => w.econ.issues ?? [];
 export const wires = w => w.econ.wires ?? [];
@@ -127,12 +137,16 @@ const about = e => ({
 });
 
 // ---- What the paper knows of the world: whatever rules.mjs and standing.mjs ask, and nothing that they don't
-function known(w, P, L) {
+// prev: the month of the last issue. ago: how many months before the last one that is over the event lies that is being
+// read just now. What is said of it is said as it was then
+function known(w, P, L, prev) {
   const E = w.econ,
     H = E.history,
     at = date(w),
     D = w.departments,
-    c = {};
+    c = { ago: 0 },
+    then_ = () => H.at(-1 - c.ago),
+    book = f => f.books?.findLast(b => b.t < w.t - c.ago) ?? f.books?.at(-1);
   const name = p => w.places[p]?.name,
     when = t => `${MONTHS[date(w, t).month]}${date(w, t).year === at.year ? '' : ` ${date(w, t).year}`}`,
     // What was printed before: the month of the last piece of one of these kinds
@@ -144,9 +158,19 @@ function known(w, P, L) {
       }
       return null;
     };
-  const jobs = inHand(w);
+  // Asked for only when there is something to say of it: in two months of three there is no issue
+  let hand, fares;
+  Object.defineProperties(c, {
+    jobs: { get: () => (hand ??= inHand(w)) },
+    fares: { get: () => (fares ??= fortune(w, P).parts) },
+  });
   return Object.assign(c, {
-    ...{ w, t: w.t, L, jobs, main: name(E.main), year: at.year, month: at.month, plural: id => plural(w, id) },
+    // A month that lies between the last issue and this one, this one's own among them
+    has: m => Array.from({ length: Math.max(1, w.t - prev) }, (_, i) => date(w, w.t - i).month).includes(m),
+    ...{ every: every(), prev, months: Math.max(1, w.t - prev) },
+    // How the editor looks at it all, and how people fare
+    ...{ mood: P.mood, ...tempers(P), late: () => owned(P, 'late') },
+    ...{ w, t: w.t, L, main: name(E.main), year: at.year, month: at.month, plural: id => plural(w, id) },
     ...{ n: spell, number: unspell, figure: n => n.toLocaleString('en-GB'), percent: quarter, rate: shillings, a: a_ },
     ...{ list, lasting, acres, rough, called, name, when },
     h: H.at(-1),
@@ -158,6 +182,7 @@ function known(w, P, L) {
     // of: a part of it, for what it was
     price: (g, p, of = 1) => ((x = E.prices[p ?? E.main]?.[g]) => (x > 0 ? sterling(+(x * of).toPrecision(3)) : ''))(),
     sum: x => sterling(Math.round(x * 20) / 20),
+    times: x => String(+(+x).toFixed(1)),
     is: s => (unspell(s) > 1 && !/^a /.test(s) ? 'are' : 'is'),
     many: g =>
       many(g) ||
@@ -197,15 +222,17 @@ function known(w, P, L) {
               ? person(w, f.owner === 'outside' ? f.id : f.owner)
               : `Messrs ${f.name}`,
     }),
-    count: f => f.books?.at(-1)?.hands ?? 0,
+    count: f => book(f)?.hands ?? 0,
     hands(f) {
-      const n = typeof f === 'number' ? f : (f.books?.at(-1)?.hands ?? 0);
+      const n = typeof f === 'number' ? f : (book(f)?.hands ?? 0);
       return n ? { hands: spell(n), one: n === 1, small: n < 8, many: n > 19 } : {};
     },
     only: f => !Object.values(w.firms).some(q => q.open && q.place === f.place && !isLand(q.way)),
     // As the month was worked. found: for how many something has been found since
-    idle: (p, found = 0) => ((n = Math.round(E.at[p]?.idle || 0) - found) => (n > 14 ? spell(c.fives(n)) : ''))(),
-    shutFor: f => (f.closed != null && w.t - f.closed > 1 ? span(w.t - f.closed) : ''),
+    idle: (p, found = 0) =>
+      ((n = Math.round((c.ago ? then_().places[p]?.idle : E.at[p]?.idle) || 0) - found) =>
+        n > 14 ? spell(c.fives(n)) : '')(),
+    shutFor: f => (f.closed != null && w.t - f.closed > 1 ? span(w.t - c.ago - f.closed) : ''),
     lost(f) {
       const X = L.filter(x => x.firm === f.id)
         .map(x => x.text.match(/^(.*) lost (£[\d,]+) lent/))
@@ -231,7 +258,7 @@ function known(w, P, L) {
       const l = w.roads[id];
       if (!l) return {};
       const [a, b] = [l.a, l.b].map(name),
-        tons = E.links[id]?.tonnes ?? 0;
+        tons = (c.ago ? then_().links?.[id] : E.links[id]?.tonnes) ?? 0;
       return {
         ...{ a, b, road: `the road from ${a} to ${b}`, end: l.b === E.main ? a : b, hard: l.mode === 'metalled' },
         ...{ km: miles(l.km), loads: tons > 15 && spell(Math.round(tons / 10) * 10) },
@@ -239,7 +266,9 @@ function known(w, P, L) {
     },
     beforeRoad: (id, kinds) => ((q = last(kinds, s => s.road === id)) => q && when(q.t))(),
     before: (f, kinds, months) => ((q = last(kinds, s => !f || s.firm === f.id, months)) => q && when(q.t))(),
-    told: (kind, months) => ((q = last([kind], () => true, months)) => q && { ...q.s.facts, go: about(q.s) })(),
+    // In the last issue at least
+    told: (kind, months) =>
+      ((q = last([kind], () => true, Math.max(months, w.t - prev))) => q && { ...q.s.facts, go: about(q.s) })(),
     // Buildings
     homes: e => w.buildings[e.building]?.homes ?? 0,
     ours: plot => w.plots[plot]?.owner === US,
@@ -267,6 +296,9 @@ function known(w, P, L) {
       ({ money: 'money', bricks: 'bricks', builders: 'builders', gang: 'a gang to do it', papers: 'its papers' })[
         j.why
       ],
+    // Is it still not done?
+    undone: go =>
+      c.jobs.some(j => j.ours && ['road', 'plot', 'building'].some(k => go[k] && lies(w, j.site)[k] === go[k])),
     // What we printed of when it would be done, and how that has come out. By the line that says it is finished
     kept(e) {
       const q = Object.values(P.promised ?? {}).find(q => (e.road ? q.road === e.road : q.plot === e.plot));
@@ -288,7 +320,7 @@ function known(w, P, L) {
     }),
     stand(p) {
       const q = c.h.places[p],
-        homes = jobs.filter(
+        homes = c.jobs.filter(
           j => j.site.place === p && j.site.kind === 'building' && j.men > 0 && w.plots[j.site.plot]?.use === 'home',
         ),
         vacant = Object.keys(c.h.places).find(k => k !== p && c.h.places[k].open > 9);
@@ -299,14 +331,23 @@ function known(w, P, L) {
             ? ''
             : `${person(w, homes[0].site.payer === 'landlords' ? 'landlords' : homes[0].site.payer.replace(/^firm:/, ''))} ${plural(w, homes[0].site.payer) ? 'are' : 'is'} building ${homes[0].site.what}`,
         },
-        nobuild: !jobs.some(
+        nobuild: !c.jobs.some(
           j => j.site.place === p && (j.site.kind === 'streets' || w.plots[j.site.plot]?.use === 'home'),
         ),
       };
     },
-    relief: p => ((q = E.relief?.findLast(r => r.place === p)) => q && q.until > w.t && lasting(q.until - w.t))(),
+    relief: p =>
+      ((q = E.relief?.findLast(r => r.place === p), t = w.t - c.ago) => q && q.until > t && lasting(q.until - t))(),
+    // and whether they are at it still
+    paid: p => !!E.relief?.some(r => r.place === p && r.until > w.t),
+    // What they ask in the pound in other towns, as the news has it: to a penny of the hundred
+    elsewhere: () => shillings(Math.round(E.ratesThere * 100) / 100),
     // What the rate was before it was what it is
     rateWas: () => H.findLast(h => Math.abs(h.rates - E.rates) > 0.001)?.rates,
+    // Up and down between two issues comes to one of them
+    rateOver: () => (E.rates > (H.find(h => h.t >= prev - 1)?.rates ?? E.rates) ? 'rates-up' : 'rates-down'),
+    // What lies in the chest, when it is far more than the year will ask for
+    hoard: () => ((h = H.at(-1)) => h.cash > Math.max(9000, 9 * h.gave) && c.round(h.cash))(),
     owed: () => sum(E.loans.filter(l => l.to === US).map(l => l.left)),
     service: () => round(sum(E.loans.filter(l => l.to === US).map(l => l.each + (l.left * l.rate) / 1200))),
     // Who makes it here, or cannot do without it
@@ -331,7 +372,7 @@ function lies(w, s) {
 }
 
 // ---- The matters of the month
-function matters(w, c, P) {
+function matters(w, c) {
   const got = [],
     notes = [],
     sums = {};
@@ -342,15 +383,21 @@ function matters(w, c, P) {
       ...m,
       at: p,
       go: m.go ?? (PURSE.test(m.kind) ? { money: 'x' } : about(e ?? {})),
+      ...(e.t == null ? {} : { ago: old_(e), ...(c.months > 1 ? { month_: monthOf(w, e.t) } : {}) }),
     });
   };
+  // An office decides when the month is over, and what it did counts with that month
+  const old_ = e => Math.max(0, Math.min(w.t - 1 - e.t, w.econ.history.length - 1));
   for (const e of c.L) {
+    c.ago = old_(e);
     const m = read(c, e);
+    c.ago = 0;
     if (m === null) continue;
     // What somebody else's pack has told, and what this paper doesn't know: as it is written
     if (m === undefined) put({ kind: 'said', w: 12, said: `${told(e.text).replace(/\.$/, '')}.`, event: e.event }, e);
     else if (m.kind === 'note')
       notes.push({
+        ...(c.months > 1 ? { month: monthOf(w, e.t) } : {}),
         text: `${old(e.text)}.`,
         ...about(e),
         ...(e.letter || e.bargain ? { letter: e.letter ?? e.bargain } : {}),
@@ -359,9 +406,96 @@ function matters(w, c, P) {
     // In a line that doesn't say where there is nothing to gather
     else if (!m.sum) put(m, e);
   }
-  for (const [kind, X] of Object.entries(sums))
-    put(together(w, kind, X), { ...X[0][1], ...(X.length > 1 ? gather(X.map(x => x[1])) : {}) });
-  return { got, notes };
+  for (const [kind, X] of Object.entries(sums)) {
+    const one = X.every(x => x[1].t === X[0][1].t);
+    put(together(w, kind, X), {
+      ...X[0][1],
+      ...(X.length > 1 ? gather(X.map(x => x[1])) : {}),
+      ...(one ? {} : { t: undefined }),
+    });
+  }
+  return { got: inTurn(c, got), notes: lastOf(notes) };
+}
+const monthOf = (w, t) => MONTHS[date(w, Math.min(t, w.t - 1)).month];
+// The same note month after month is one note, the last
+const lastOf = L => {
+  const by = new Map();
+  for (const e of L) {
+    const k = e.text.replace(/[\d£,.]+/g, '#');
+    by.delete(k);
+    by.set(k, e);
+  }
+  return [...by.values()];
+};
+// What follows on one another. Of each such row only the last is told, for it is how things stand; the month in which
+// it
+// began, if that was after the last issue, is known to it as {was}. Without this a paper of three months would say that
+// a mill is on short time, and two columns on that it isn't
+const ROWS = [
+    ['asking', 'off', 'shut', 'foreman-failed', 'turned', 'reopened'],
+    ['short', 'sixdays'],
+    ['cut', 'fullpay', 'ordinary'],
+    ['shift-on', 'shift-off'],
+    ['starts-growing', 'growing', 'grown'],
+    ['machines-ordered', 'machines'],
+    ['boring', 'rock', 'coal-found'],
+    ['road-ruts', 'road-mud', 'road-right', 'road-done'],
+    ['leaving'],
+    ['slack'],
+    ['idle'],
+    ['sharing'],
+    ['flitting'],
+    ['neglect'],
+    ['drained', 'drained-done'],
+    ['market-full', 'market-thin'],
+    ['dues'],
+    ['rates-up', 'rates-down'],
+    ['money-dear', 'money-cheap'],
+    ['slump', 'pickup'],
+    ['schools-shut', 'schools-open'],
+    ['unpaid'],
+    ['court', 'caughtup'],
+  ],
+  // Whom it is about: a works, a road, a town. Two works that shut are two stories
+  whom = m => m.go?.firm ?? m.go?.road ?? `${m.at ?? ''}${m.farm ?? ''}`;
+function inTurn(c, got) {
+  if (c.months < 2) return got;
+  const row = m => {
+      // Of the offices' own people each sort goes and comes back for itself
+      const crew = { collectors: 'collectors', pumps: 'pumps', 'roadmen-gone': 'roads' }[m.kind];
+      if (crew || m.kind === 'crew-back') return `crew ${crew ?? ['collectors', 'pumps', 'roads'].find(k => m[k])}`;
+      const i = ROWS.findIndex(L => L.includes(m.kind));
+      return i < 0 ? '' : `${i} ${whom(m)}`;
+    },
+    at = new Map(),
+    gone = new Set();
+  for (const m of got) {
+    const k = row(m);
+    if (!k) continue;
+    const was = at.get(k);
+    at.set(k, m);
+    if (!was) continue;
+    // A finished road is finished, whatever else was said of it
+    if (was.kind === 'road-done' || (was.kind === 'shut' && m.kind === 'foreman-failed')) {
+      at.set(k, was);
+      gone.add(m);
+      continue;
+    }
+    gone.add(was);
+    // Of a works that is shut it says that we have told of it before, and this we haven't
+    if (was.kind !== m.kind && m.kind !== 'shut' && !m.was) m.was = was.month_;
+    // So much since the last issue, and not since the last time
+    if (/^(rates|money)-/.test(m.kind) && was.was0) {
+      m.was0 = was.was0;
+      if (m.was0 === (m.now ?? '')) gone.add(m);
+      else if (/^rates/.test(m.kind)) m.kind = c.rateOver();
+    }
+    if (m.kind === 'off' && was.kind === 'off') {
+      const n = c.number(m.hands) + c.number(was.hands);
+      Object.assign(m, c.hands(n), { w: 16 + 0.8 * n });
+    }
+  }
+  return got.filter(m => !gone.has(m));
 }
 const old = s =>
   told(s)
@@ -428,9 +562,9 @@ function publicWorks(w, c, P, got) {
   const ours = c.jobs.filter(j => j.ours),
     since = P.site ?? 0,
     promised = (P.promised ??= {}),
-    D = (w.departments?.done ?? []).filter(d => d.t >= w.t - 1);
+    D = (w.departments?.done ?? []).filter(d => d.t >= c.prev);
   for (const id in promised)
-    if (!ours.some(j => j.site.id === id) && w.t - (promised[id].seen ?? w.t) > 2) delete promised[id];
+    if (!ours.some(j => j.site.id === id) && w.t - (promised[id].seen ?? w.t) > 1 + c.months) delete promised[id];
   for (const { site: s, done, why } of ours) {
     const by = done && done < 120 ? w.t + done : null,
       was = promised[s.id],
@@ -457,6 +591,7 @@ function publicWorks(w, c, P, got) {
               d.args.say?.includes(w.places[s.place].name)),
         );
       got.push({
+        ...(c.months > 1 && s.since != null ? { month_: monthOf(w, s.since) } : {}),
         ...{
           kind: 'begun',
           ...base,
@@ -563,7 +698,8 @@ const heard = (P, t) => {
 // ---- What the offices have done. Whatever the paper tells elsewhere isn't told again
 function offices(w, c, P, say, printed) {
   const loans = w.econ.loans.filter(l => l.to === US && num(l) >= (P.loan ?? 0) && !l.bond),
-    done = (w.departments?.done ?? []).filter(d => (d.signed ? d.t === w.t - 1 : d.t === w.t)),
+    // What the player signed came after the last issue was made, and what an office did by itself before it
+    done = (w.departments?.done ?? []).filter(d => (d.signed ? d.t >= c.prev && d.t < w.t : d.t > c.prev)),
     X = [];
   P.loan = w.econ.nextLoan ?? 0;
   const place = p => w.places[p]?.name,
@@ -626,7 +762,7 @@ function offices(w, c, P, say, printed) {
   let why = false;
   const out = [];
   for (const q of X.filter(q => !told(q)).sort((a, b) => b.w - a.w)) {
-    if (out.length > 2 || out.some(o => o.kind === q.kind)) continue;
+    if (out.length >= 3 * room(c.months) || out.some(o => o.kind === q.kind)) continue;
     const text = say('paper.did.' + q.kind, q.facts, { least: 7 });
     if (!text) continue;
     const r = !why && reason(q.d, P),
@@ -691,6 +827,15 @@ const tidy = text => {
   return s && cap(s);
 };
 const long = s => [s.head, s.bank, s.line, ...(s.text ?? [])].join(' ').split(/\s+/).length;
+// How the Administration is called, once in a piece. An editor in a temper has a way of saying it, and so has one who
+// is
+// pleased. What somebody in the Offices says of it himself, in quotation marks, is left as he said it
+function called_(w, say, s, key) {
+  const i = s.search(/\b[Tt]he Administration\b/);
+  if (i < 0 || /“/.test(s.slice(0, i)) || throwOf(w.seed, 'called', key, w.t) > 0.75) return s;
+  const name = say('paper.called', {}, { least: 0, must: true });
+  return name ? s.slice(0, i) + (s[i] === 'T' ? cap(name) : name) + s.slice(i + 18) : s;
+}
 // What is so of every matter: with capitals, and whether the paper has told of it before
 const dressed = m => ({ ...m, What: m.what && cap(m.what), Post: m.post && cap(m.post), who0: m.who });
 function story(w, say, m, size) {
@@ -709,8 +854,11 @@ function story(w, say, m, size) {
   if (bank) s.bank = tidy(bank);
   if (line) s.line = tidy(line);
   const more = (size !== 'small' || m.w > 19) && T('more'),
-    // An editor who has an opinion on everything is soon not listened to
-    view = (size === 'great' || (m.w > 21 && throwOf(w.seed, 'view', m.kind, w.t) < 0.62)) && T('view');
+    // An editor who has an opinion on everything is soon not listened to. One who is beside himself doesn't think of it
+    hot = Math.abs(w.econ.press.mood) > 0.5,
+    view =
+      (size === 'great' || (m.w > (hot ? 14 : 21) && throwOf(w.seed, 'view', m.kind, w.t) < (hot ? 0.85 : 0.62))) &&
+      T('view');
   s.text =
     size === 'great' || size === 'large'
       ? [tell, `${more || ''} ${view || ''}`]
@@ -718,6 +866,10 @@ function story(w, say, m, size) {
           `${tell} ${(size === 'small' && !m.why && throwOf(w.seed, 'end', m.kind, w.t) < 0.4 && view) || more || view || ''}`,
         ];
   s.text = s.text.map(tidy).filter(Boolean);
+  const at = s.text.findIndex(x => /\b[Tt]he Administration\b/.test(x));
+  if (at >= 0) s.text[at] = called_(w, say, s.text[at], m.kind);
+  // What is of no place is of the town where the paper and the Offices are
+  if (m.month_) s.dated = `${m.place ?? w.places[w.econ.main]?.name}, ${m.month_}`;
   // A piece about somebody has their picture
   if (/^head-/.test(m.kind)) s.person = { id: w.econ.press.people[m.name] ?? m.name, name: m.name };
   return Object.assign(s, m.go);
@@ -726,24 +878,43 @@ function story(w, say, m, size) {
 export function press(w, look) {
   const E = w.econ,
     I = (E.issues ??= []),
-    P = (E.press ??= { mood: 0, site: E.nextSite ?? 0, loan: E.nextLoan ?? 0, roads: E.budget?.roads }),
-    // A game from before there were issues: nothing that lies further back than last month is news
-    lately = E.news.findIndex(e => e.t >= w.t - 1),
-    from = E.printed ?? (lately < 0 ? E.news.length : lately),
-    L = E.news.slice(from),
-    c = known(w, P, L),
-    F = { cross: P.mood < -0.22, pleased: P.mood > 0.22 },
-    say = teller(w, P, F);
-  E.printed = E.news.length;
+    P = (E.press ??= { mood: 0, site: E.nextSite ?? 0, loan: E.nextLoan ?? 0, roads: E.budget?.roads });
+  // A game from before there were issues: nothing that lies further back than last month is news
+  E.printed ??= (i => (i < 0 ? E.news.length : i))(E.news.findIndex(e => e.t >= w.t - 1));
+  const fresh = E.news.slice(E.wired ?? E.printed);
+  E.wired = E.news.length;
   if (E.history.length < 1) return null;
+
+  // Every month: what it does to the editor's temper, and who has sent word. In the order in which it matters
+  {
+    const c = known(w, P, fresh, w.t - 1),
+      { got } = matters(w, c);
+    moved(w, P, got);
+    got.sort((a, b) => b.w - a.w);
+    const sent = urgent(w, c, got, P, teller(w, P, tempers(P)));
+    if (sent.length) (E.wires ??= []).push(...sent);
+  }
+  if (!out(w)) return null;
+
+  // And when the paper comes out, the issue
+  const prev = I.at(-1)?.t ?? Math.max(w.t - every(), 0),
+    L = E.news.slice(E.printed),
+    c = known(w, P, L, prev),
+    say = teller(w, P, tempers(P)),
+    more = room(c.months);
+  E.printed = E.news.length;
   // Whoever sits in the offices, by name: their picture goes by their id, also once they are gone
   P.people ??= {};
   for (const d of Object.values(w.departments?.of ?? {})) if (d.head) P.people[d.head.name] = d.head.id;
-  const { got, notes } = matters(w, c, P),
+  const { got, notes } = matters(w, c),
     table = publicWorks(w, c, P, got),
     told = (P.told ??= {});
   got.push(...RUMOURS(c).map(m => ({ go: m.at ? { place: m.at } : {}, ...m, rumour: true })));
-  // What was told of lately is not such news again
+  // What happened long ago is a little less so, and what was told of lately is not such news again
+  for (const m of got) {
+    m.w = weighed(m, P.mood);
+    if (m.ago && m.w < 60) m.w *= pow(0.95, m.ago);
+  }
   for (const m of got) if (m.w < 60 && m.w > 14 && c.before(null, [m.kind], 8)) m.w *= 0.78;
 
   // The weightiest first. If it is nothing much, something that is so all the time is written about in its place
@@ -756,30 +927,41 @@ export function press(w, look) {
     if (m) got.push(feature(kind, m));
   }
   order();
-  if ((got[0]?.w ?? 0) < 26) {
-    const X = Object.entries(FEATURES)
+  const dull = (got[0]?.w ?? 0) < 26,
+    pieces = () => new Set(got.filter(m => m.w >= 14).map(m => m.kind)).size,
+    X = Object.entries(FEATURES)
       .filter(([k]) => !['year', 'harvest'].includes(k))
       .map(([k, f]) => [k, f(c)])
-      .filter(([k, m]) => m && w.t - (told[`${k}.${m.of}`] ?? -99) > 18 && w.t - (told[k] ?? -99) > (m.rest ?? 6))
+      .filter(
+        ([k, m]) => m && w.t - (told[`${k}.${m.of}`] ?? -99) > (m.same ?? 18) && w.t - (told[k] ?? -99) > (m.rest ?? 6),
+      )
+      .map(([k, m]) => [k, { ...m, w: weighed({ ...m, kind: k }, P.mood) }])
       .map(([k, m]) => [k, m, m.w + 7 * throwOf(w.seed, 'feature', k, w.t) + Math.min(6, (w.t - (told[k] ?? -36)) / 9)])
-      .sort((a, b) => b[2] - a[2]);
-    if (X.length) {
-      const [k, m] = X[0];
-      got.unshift({ ...feature(k, m), w: Math.max(m.w, (got[0]?.w ?? 0) + 0.1) });
+      .sort((a, b) => b[2] - a[2]),
+    take = (x, w_) => {
+      const [k, m] = x;
+      got.push({ ...feature(k, m), w: w_ });
       told[`${k}.${m.of}`] = told[k] = w.t;
-    }
-  }
+      X.splice(X.indexOf(x), 1);
+    };
+  // The leading article comes when it is due, whatever the months have brought
+  for (const x of X.filter(x => x[1].always)) take(x, x[1].w);
+  order();
+  if (dull && X.length) take(X[0], Math.max(X[0][1].w, (got[0]?.w ?? 0) + 0.1));
+  // A quarter may bring little too, and then there is room for more than one of them
+  while (c.months > 2 && pieces() < 3 && X.length) take(X[0], Math.max(14, X[0][1].w));
+  order();
 
   const day = monday(w),
-    issue = { t: w.t, n: FIRST + w.t, day, size: '', lead: null, pieces: [], small: [] },
+    issue = { t: w.t, n: (I.at(-1)?.n ?? FIRST) + 1, day, size: '', lead: null, pieces: [], small: [] },
     size = m => (m.w >= 60 ? 'great' : m.w >= 26 ? 'large' : 'modest'),
     kinds = new Set(),
     rest = [];
   let words = 0;
   for (const m of got) {
     const n = issue.pieces.length,
-      room = issue.lead ? (issue.lead.size === 'great' ? 3 : 4) : 1,
-      fits = !kinds.has(m.kind) && (!issue.lead || (m.w >= 14 && n < room && words < ROOM * 0.62));
+      most = issue.lead ? Math.round((issue.lead.size === 'great' ? 3 : 4) * more) : 1,
+      fits = !kinds.has(m.kind) && (!issue.lead || (m.w >= 14 && n < most && words < ROOM * more * 0.62));
     const s =
       fits &&
       story(
@@ -800,8 +982,7 @@ export function press(w, look) {
     if (m.kind === 'buy-talk') (P.talk ??= {})[`buy-talk.${m.go.firm}`] = w.t;
     words += long(s);
     // Facts that a letter about it may want later on
-    if (['road-done', 'rates-up', 'rates-down', 'late', 'reading-open', 'schools-shut'].includes(m.kind))
-      s.facts = plain(m);
+    if (TOLD.has(m.kind)) s.facts = plain(m);
     if (issue.lead) issue.pieces.push(s);
     else issue.lead = s;
   }
@@ -813,8 +994,6 @@ export function press(w, look) {
   issue.size = issue.lead.size;
 
   issue.small = small(w, say, rest, words, look, c);
-  P.mood = Math.max(-1, Math.min(1, P.mood * 0.94 + sum(got.map(m => m.mood ?? 0))));
-  if (Math.abs(P.mood) < 0.005) P.mood = 0;
   if (table) issue.works = table;
   const done = offices(w, c, P, say, [issue.lead, ...issue.pieces, ...issue.small.flatMap(s => s.items)]);
   say.keep();
@@ -827,11 +1006,10 @@ export function press(w, look) {
   Object.assign(issue, post(w, c, P, say, look), adverts(w, c, P, say, got, look));
   if (notes.length) issue.notes = notes;
   I.push(issue);
-  // Somebody has sent word already. In the order in which it matters
-  const sent = urgent(w, c, got, P, teller(w, P, F));
-  if (sent.length) (E.wires ??= []).push(...sent);
   return issue;
 }
+const TOLD = new Set('road-done rates-up rates-down late reading-open schools-shut opened homes-done'.split(' '));
+const owned = (P, how) => Object.values(P.promised ?? {}).filter(q => q.owned === how).length;
 const plain = m =>
   Object.fromEntries(
     Object.entries(m).filter(([k, v]) => typeof v === 'string' && !['kind', 'works', 'noun'].includes(k)),
@@ -845,19 +1023,29 @@ function monday(w) {
 
 // The small news, place by place. What lasts longest in the mind comes first, and what can't be said afresh is left out
 // Months between two lines about the same sort of thing, where it would be in every issue
-const OFTEN = { neglect: 5, 'drained-done': 4, barn: 4, grown: 2, 'starts-growing': 3 };
+const OFTEN = {
+  'money-talk': 11,
+  'clerks-talk': 11,
+  neglect: 5,
+  'drained-done': 4,
+  barn: 4,
+  grown: 2,
+  'starts-growing': 3,
+};
 function small(w, say, L, words, look, c) {
   const at = new Map(),
     often = (w.econ.press.often ??= {});
   let n = 0;
   for (const m of L) {
-    if (n > 6 || (m.w < 4 && n > 2) || words > ROOM) break;
+    // What weighs something is never left out, though it be said in words that were used not long ago
+    const must = c.months > 1 && m.w >= 10;
+    if (!must && (n > 6 * room(c.months) || (m.w < 4 && n > 2 * c.months) || words > ROOM * room(c.months))) continue;
     // Under the name of its place a line needn't name it
     const F = {
         ...dressed(m),
         ...(m.sum ? { where: m.single ? ' ' : m.where, list: m.single ? m.short : m.list } : { where: m.where ?? ' ' }),
       },
-      text = m.kind === 'said' ? m.said : say(`paper.${m.kind}.note`, F, { least: m.w > 12 ? 8 : 12 });
+      text = m.kind === 'said' ? m.said : say(`paper.${m.kind}.note`, F, { least: m.w > 12 ? 8 : 12, must });
     if (!text || (OFTEN[m.kind] && w.t - (often[m.kind] ?? -99) < OFTEN[m.kind])) {
       say.drop();
       continue;
@@ -868,14 +1056,26 @@ function small(w, say, L, words, look, c) {
     words += text.split(/\s+/).length;
     look?.({ kind: m.kind, text: [tidy(text)], ...m.go }, m, c);
     const p = m.at && w.places[m.at] ? w.places[m.at].name : '';
-    (at.get(p) ?? at.set(p, []).get(p)).push({ text: tidy(text), kind: m.kind, ...m.go });
+    (at.get(p) ?? at.set(p, []).get(p)).push({
+      ...{ text: tidy(text), kind: m.kind, ...m.go },
+      ...(m.month_ ? { dated: m.month_, ago: m.ago } : {}),
+    });
+  }
+  // In each place as it came. What is not of one month stands at the end
+  for (const L of at.values()) {
+    L.sort((a, b) => (b.ago ?? -1) - (a.ago ?? -1));
+    for (const e of L) delete e.ago;
   }
   return [...at].sort((a, b) => !a[0] - !b[0]).map(([place, items]) => ({ ...(place ? { place } : {}), items }));
 }
 
-// ---- To the editor, in about every other issue
+const THANKS = /^(road-good|rates-down|reading|market|new-homes|new-works)$/,
+  suits = (c, k) => (c.cross ? !THANKS.test(k) : c.pleased ? THANKS.test(k) : false);
+// ---- To the editor: in about every other month, so that two come together in an issue of a quarter
 function post(w, c, P, say, look) {
-  if (throwOf(w.seed, 'letter', w.t) > 0.58) return {};
+  if (throwOf(w.seed, 'letter', w.t) < pow(0.42, c.months)) return {};
+  const out = [],
+    most = c.months > 2 ? (c.angry ? 3 : 2) : 1;
   const told = (P.letters ??= {}),
     X = Object.entries(LETTERS)
       .filter(([k]) => w.t - (told[k] ?? -99) > (k === 'any' ? 2 : 9))
@@ -884,10 +1084,13 @@ function post(w, c, P, say, look) {
       .sort(
         (a, b) =>
           (a[0] === 'any') - (b[0] === 'any') ||
+          // The postbag is full of what people are full of
+          suits(c, b[0]) - suits(c, a[0]) ||
           (told[a[0]] ?? -99) - (told[b[0]] ?? -99) ||
           throwOf(w.seed, a[0], w.t) - throwOf(w.seed, b[0], w.t),
       );
   for (const [k, { go, ...F }] of X) {
+    if (out.length >= most) break;
     // Some are signed already
     const [text, own] = say('paper.letter.' + k, F, { least: 40 }).split('|'),
       by = text && (own || say('paper.signed.' + k, F, { least: 12, must: true }));
@@ -899,9 +1102,9 @@ function post(w, c, P, say, look) {
     told[k] = w.t;
     const letter = { text: tidy(text), by, ...go };
     look?.({ kind: 'letter', text: [letter.text], ...go }, F, c);
-    return { letter };
+    out.push(letter);
   }
-  return {};
+  return out.length ? { letters: out } : {};
 }
 
 // ---- Advertisements. Those that are news always, and one or two besides
@@ -917,20 +1120,26 @@ function adverts(w, c, P, say, got, look) {
     look?.({ kind: 'advert', text: [head, body, price ?? ''], ...go }, { ...F, ...up }, c);
     out.push({ kind, head, text: tidy(body), ...(price ? { price: tidy(price) } : {}), ...go });
   };
-  for (const m of got.filter(m => m.advert).slice(0, 2)) set(m.kind, m, m.go, { least: 3 });
-  const L = ADVERTS(c).sort(
-    (a, b) => throwOf(w.seed, 'ad', a.kind, a.facts.firm, w.t) - throwOf(w.seed, 'ad', b.kind, b.facts.firm, w.t),
-  );
-  if (!out.length || throwOf(w.seed, 'second', w.t) < 0.3)
-    for (const q of L.slice(0, 4)) {
-      const n = out.length;
-      if (w.t - ((P.ads ??= {})[q.kind] ?? -99) > 6) set(q.kind, q.facts, q.go);
-      if (out.length > n) {
-        P.ads[q.kind] = w.t;
-        break;
-      }
-    }
-  if (out.length < 2 && throwOf(w.seed, 'cure', w.t) < 0.4)
+  // Nobody pays twice for what is sold
+  for (const m of got.filter(m => m.advert && (!m.ago || (m.kind.endsWith('-sale') && m.place))).slice(0, 2))
+    set(m.kind, m, m.go, { least: 3 });
+  // now: what is offered because times are as they are. One of those goes before the brick and the beer
+  const L = ADVERTS(c)
+      .filter(q => w.t - ((P.ads ??= {})[q.kind] ?? -99) > (q.now ? 5 : 6))
+      .sort(
+        (a, b) => throwOf(w.seed, 'ad', a.kind, a.facts.firm, w.t) - throwOf(w.seed, 'ad', b.kind, b.facts.firm, w.t),
+      ),
+    now = L.findIndex(q => q.now),
+    most = (out.length && throwOf(w.seed, 'second', w.t) >= 0.3 ? 0 : 1) + (c.months > 2 ? 1 : 0);
+  if (now > 0) L.unshift(...L.splice(now, 1));
+  for (let n = out.length + most, i = 0; out.length < n && i < L.length; i++) {
+    const q = L[i],
+      had = out.length;
+    if (out.some(o => o.kind === q.kind)) continue;
+    set(q.kind, q.facts, q.go);
+    if (out.length > had) P.ads[q.kind] = w.t;
+  }
+  if (out.length < most + 1 && throwOf(w.seed, 'cure', w.t) < 0.4)
     set(throwOf(w.seed, 'own', w.t) < 0.2 ? 'subscribe' : 'cures', {}, {});
   return out.length ? { adverts: out } : {};
 }
