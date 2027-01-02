@@ -44,8 +44,8 @@ export class Beside {
   }
   // What the open paper is about, in rows with numbers, or none
   get rows() {
-    const { proposal: p, clip: q, w } = this.cabinet;
-    return p ? rows(w, p) : q ? places(w, q.items) : [];
+    const { proposal: p, clip: q, alter, w } = this.cabinet;
+    return p ? rows(w, p, alter) : q ? places(w, q.items) : [];
   }
   get placed() {
     return this.rows.filter(r => r.n);
@@ -81,20 +81,32 @@ export class Beside {
       size = `${innerWidth} ${innerHeight}`,
       at = [id, ...cover, size].join();
     if (at === this.was) return;
-    // The same paper again, a line longer: nobody wants to be moved for that
-    const same =
-      id === this.paper &&
-      size === this.size &&
-      Math.abs(cover[0] - (this.cover?.[0] ?? 0)) + Math.abs(cover[1] - (this.cover?.[1] ?? 0)) < 60;
+    // The same paper again, a line longer, or without the objection that was there: nobody wants to be moved for that,
+    // unless something now lies over a place that was to be seen
+    const same = id === this.paper && size === this.size && !this.again;
     this.was = at;
     this.size = size;
-    if (same && !this.again) return;
+    if (same && !(this.sees(this.cover) && !this.sees(cover))) return;
     this.cover = cover;
     if (id !== this.paper) this.closer = 0;
     this.paper = id;
     this.again = false;
     this.from ??= { ...this.cam.spot(), three: this.cam.mode === '3d' ? game.place : null };
     this.go();
+  }
+  // Is every place that the paper is about in sight, with so much of the window covered?
+  sees([l, foot]) {
+    const { cam } = this,
+      { view } = this.desk.game,
+      [W, H] = cam.size();
+    return this.placed.every(r =>
+      r.marks.every(m =>
+        points(this.desk.w, m).every(p => {
+          const [x, y] = cam.mode === '3d' ? view.project([p[0], p[1]]) : cam.toScreen(p[0], p[1]);
+          return x > l && x < W && y > 0 && y < H - foot;
+        }),
+      ),
+    );
   }
   // How a paper is shown: on the ground if they stand there already, or on the map
   go() {
@@ -230,17 +242,18 @@ export class Beside {
   }
   drawing(o) {
     if (this.desk.what !== 'cabinet' || !this.placed.length) return null;
-    // Pointed at on the map, its line on the sheet lights up
-    const on = o.hover?.plan?.match(/^n(\d+)$/);
-    if (on || this.onMap) this.light(on ? +on[1] : 0);
-    this.onMap = !!on;
+    // Pointed at on the map, its line on the sheet lights up. Only when the hand comes to it: one that rests there
+    // doesn't take the light from the line that the keyboard is on
+    const on = +(o.hover?.plan?.match(/^n(\d+)$/)?.[1] ?? 0);
+    if (on !== (this.onMap ?? 0)) this.light(on);
+    this.onMap = on;
     const [l, foot] = this.visiting ? [0, 70] : this.cam.cover;
     const numbers = !!this.cabinet.clip || this.cabinet.proposal?.act === 'project'; // where the sheet has a list
     return {
       rows: this.placed,
       numbers,
       lit: this.lit,
-      off: this.cabinet.off,
+      off: this.cabinet.clip ? this.cabinet.off : new Set(this.placed.filter(r => r.out).map(r => r.id)),
       room: [l + 8, 8, o.W - 8, o.H - foot - 8],
     };
   }

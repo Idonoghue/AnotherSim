@@ -19,7 +19,8 @@ export function done(desk, { of = '', leaf = 0 }) {
     const at = dateAt(d.t),
       fresh = at.year !== year,
       why = short(oldMoney(d.why), WIDE * LONG - 20),
-      lines = 1 + Math.min(LONG, Math.ceil((why.length + (d.signed ? 14 : 0)) / WIDE)) + (fresh ? 1 : 0);
+      lines =
+        1 + Math.min(LONG, Math.ceil((why.length + (d.changed ? 26 : d.signed ? 14 : 0)) / WIDE)) + (fresh ? 1 : 0);
     if (lines > room) {
       pages.push([]);
       room = ROOM;
@@ -35,7 +36,7 @@ export function done(desk, { of = '', leaf = 0 }) {
       const s = told(w, d.act, d.args),
         did = s.did.replace(/, with .*$/, ''), // who pays a part of it stands in the reason
         go = goes(w, d);
-      return `${y ? `<h3>${at.year}</h3>` : ''}<button type="button" class="entry" ${go ? `data-go="${esc(go)}"` : 'disabled'}><time>${MONTHS[at.month].slice(0, 3)}</time>${mark(d.dept)}<b>${esc(short(`${did}${s.at ? `, ${s.at}` : ''}`, HEAD))}</b><span class="sum">${d.cost > 0.5 ? pounds(d.cost) : ''}</span><small>${esc(why)}${d.signed ? ' <em>Signed by us.</em>' : ''}</small></button>`;
+      return `${y ? `<h3>${at.year}</h3>` : ''}<button type="button" class="entry" ${go ? `data-go="${esc(go)}"` : 'disabled'}><time>${MONTHS[at.month].slice(0, 3)}</time>${mark(d.dept)}<b>${esc(short(`${did}${s.at ? `, ${s.at}` : ''}`, HEAD))}</b><span class="sum">${d.cost > 0.5 ? pounds(d.cost) : ''}</span><small>${esc(why)}${d.signed ? ` <em>${d.changed ? 'Changed by us, and signed.' : 'Signed by us.'}</em>` : ''}</small></button>`;
     },
     page = L => (L?.length ? L.map(entry).join('') : ''),
     turn = (to, t) =>

@@ -6,6 +6,8 @@
 //     step   { act, args }: how the money is best raised, as the first step of the project. It may be `bond` where no
 //            loan is large enough, and its amount a little more than was asked, for the printing and the brokers
 //     why    from judge.mjs, or 'lenders'. says: the same as a sentence, for the player and for whoever asked
+//   objects(w, me, project)   the same of a project that the player has changed, with the loan that is in it now. If
+//     they have taken the loan out of it, whether it can be paid for without
 //   uses(w)                what money could be borrowed for here: { amount, pays (in the hundred a year), place }
 // Besides: on what terms we borrow (finance-terms.mjs), bonds and loans settled anew (finance-acts.mjs), the forecast
 // (finance-sight.mjs).
@@ -22,6 +24,7 @@ import { date } from '../../core/time.mjs';
 import { say } from '../acts.mjs';
 import { back, houseCost } from '../index.mjs';
 import { clamp, sum } from '../money.mjs';
+import { RAISES } from './change.mjs';
 import { meet } from './finance-acts.mjs';
 import { foresee, keepBooks, laidOut, ratesIn } from './finance-sight.mjs';
 import { aside, interest, TERMS } from './finance-terms.mjs';
@@ -69,9 +72,10 @@ const SAYS = {
 export function wouldRaise(w, { amount, months = 240, ...project }) {
   const me = handed(w, 'finance'),
     R = raise(w, me, { amount, months });
-  if (R.no) return { ok: false, why: 'lenders', says: R.no };
-  const { act, args, q } = R,
-    terms = { step: { act, args }, rate: q.rate, months: q.months ?? months },
+  return R.no ? { ok: false, why: 'lenders', says: R.no } : signs(w, me, project, R, months);
+}
+function signs(w, me, project, { act, args, q }, months) {
+  const terms = { step: { act, args }, rate: q.rate, months: q.months ?? months },
     fresh = w.econ.marks.filter(m => m > w.t - 12).length;
   if (fresh && me.leans.daring < 0.5)
     return {
@@ -87,6 +91,24 @@ export function wouldRaise(w, { amount, months = 240, ...project }) {
     }),
     B = books(w);
   return { ...v, ...terms, says: SAYS[v.why]({ ...v, month: B.outgo + B.service }) };
+}
+
+function objects(w, me, { args, was, cost, brings = 0, after, worth, key }) {
+  const raises = ({ steps = [] }) => steps.find(s => RAISES.has(s.act)),
+    step = raises(args),
+    // Where nobody can say what it is worth, whether it pays isn't for Finance to say either, only whether we can bear
+    // it
+    project = { key, cost, brings, after, worth: worth ?? Infinity };
+  // What others do with money that we have they aren't asked about
+  if (!step && !raises(was)) return null;
+  if (step) {
+    const q = me.quote(step.act, step.args),
+      F = q.ok && signs(w, me, project, { ...step, q }, step.args.months);
+    return !F || F.ok ? null : F.says;
+  }
+  const v = me.sound(project),
+    B = books(w);
+  return v.ok ? null : SAYS[v.why]({ ...v, month: B.outgo + B.service });
 }
 
 // Homes of ours pay their rent, less repairs, and the rates on it. Where houses are full and few stand empty, more of
@@ -408,6 +430,7 @@ export default {
   set: 'ask',
   // What falls due is paid without anybody's asking: the month sees to that. This is paying back before it is due
   sets: { repay: { set: 'run', upTo: 500 } },
+  objects,
   decide(w, me) {
     const B = books(w);
     keepBooks(w, me, B);

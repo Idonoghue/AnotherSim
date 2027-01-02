@@ -46,9 +46,9 @@ To see it in the game: start it as always, press **Mods** on the start page and 
 | It can be had, but costs more to bring in | no such thing yet. Meanwhile a step that takes the cartage from whoever sends or uses it | no-railway |
 | Something that does something each month | `steps/<name>.mjs`, with its place in the month: `after: 'make'`, `before: 'hire'` (`list steps`) | saddler, no-railway |
 | Something of ours that goes otherwise, always or in some months | a step with `instead: 'hire'`. It is handed ours as `theirs`, and calls it when ours is right | `contracts/month.d.ts` |
-| A department that looks after something | `departments/<name>.mjs`: its name, its clerks, whose `acts` it takes over, and what it decides each month with `me.put(...)` | relief-office |
+| A department that looks after something | `departments/<name>.mjs`: its name, its clerks, whose `acts` it takes over, and what it decides each month with `me.put(...)`. If it proposes projects: `weigh` says what one will bring in, also after the player has changed it, and `objects` whether it is against one of somebody else's | relief-office |
 | One of our departments thinks otherwise | a department with `instead: 'finance'`, handed ours as `theirs` | dear-money |
-| Something new that can be done, and what it costs | `acts/<name>.mjs`. Departments and steps do it, and the player when a department proposes it. It has no button of its own | relief-office |
+| Something new that can be done, and what it costs | `acts/<name>.mjs`. Departments and steps do it, and the player when a department proposes it. It has no button of its own. `vary` names an amount that the player may change before signing | relief-office |
 
 **Can't be done yet**, so say so instead of working round it: a button or a sheet of your own design, new clauses in agreements, new reasons for business letters, new habits of owners, people walking about, sounds, anything in every frame.
 

@@ -3,7 +3,10 @@
 // before the real ones think of anything. The game never loads this.
 //   trial(w)     gives each head a working life, and each department something to do by the month from now on
 //   others(w, n) n departments more, as mods might bring them
-//   lay(w)       lays proposals before us now: a loan, a road, a house, and a project that Finance is against
+//   lay(w)       lays proposals before us now: a loan, a road, a house, and a project that Finance is against. What it
+//   is
+//                hoped to bring, and what Finance says, are what the rules say of it, with somebody at Finance who
+//                minds the size of the loan, and no more than that
 //   small(w)     small matters of one department, one of which has lapsed before
 //   intend(w)    what Economic Planning has in mind and hasn't proposed yet
 import { acts, can, carry, quote } from '../../core/door.mjs';
@@ -108,7 +111,8 @@ export function trial(w) {
 export function lay(w) {
   const put = (dept, act, args, about) => handed(w, dept).put(act, args, about),
     big = R.plotsIn(w, 'holm').find(p => quote(w, 'build', { plot: p.id, way: 'brewery', size: 110 }).ok)?.id;
-  return [
+  office(w).of.finance.head.leans.daring = -0.15;
+  const laid = [
     put(
       'works',
       'road',
@@ -141,8 +145,7 @@ export function lay(w) {
       },
       {
         key: 'place:holm',
-        why: 'Barley goes out of this country by the cart and comes back as beer. Sixty hands walk in to Holm Weir every day, and would live there if there were houses. Finance is against it: with this, loans would take more than a third of what comes in, and for thirty years.',
-        expects: 'Work for forty, and £70 a month when it is running.',
+        why: 'Barley goes out of this country by the cart and comes back as beer. Sixty hands walk in to Holm Weir every day, and would live there if there were houses.',
         months: 5,
       },
     ),
@@ -153,6 +156,13 @@ export function lay(w) {
       { why: 'The schoolmaster at Stennet has given notice, because he has nowhere to live.', months: 5 },
     ),
   ];
+  const p = office(w).proposals.find(p => p.act === 'project'),
+    q = p && quote(w, 'sign', { id: p.id, change: { set: { 0: { amount: 6000 } } } });
+  if (q?.ok) {
+    p.expects = q.expects;
+    for (const a of q.against) p.why += ` ${departments()[a.dept].name} is against it. ${a.why}.`;
+  }
+  return laid;
 }
 export function small(w) {
   const put = (act, args, about) => handed(w, 'planning').put(act, args, { months: 2, ...about }),

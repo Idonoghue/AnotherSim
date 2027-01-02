@@ -21,6 +21,7 @@ import { digs, each, needed, stations, toPay, towns } from '../gangs.mjs';
 import { costOf } from '../index.mjs';
 import { clamp, sum } from '../money.mjs';
 import { foresee, jobOf, usually, wears } from '../renewal.mjs';
+import { RAISES } from './change.mjs';
 import { wouldRaise } from './finance.mjs';
 import { books } from './judge.mjs';
 import { laying } from './works-acts.mjs';
@@ -467,6 +468,37 @@ function large(w, me, V, L, why, shares = [0]) {
     },
   ).ok;
 }
+// The same with a road left out, or with another loan: what it is worth, and what it is called then. An ordinary road
+// is
+// worth what they say of it in the reason, and brings no money in
+function weigh(w, me, { act, args, why, was }) {
+  if (act !== 'project' || !args.steps.some(s => s.act === 'road' || s.act === 'relay')) return null;
+  const V = look(w, me),
+    L = args.steps.filter(s => !RAISES.has(s.act)),
+    roads = S => S.filter(s => s.args.road).map(s => V.roads.find(r => r.l.id === s.args.road)?.name),
+    made = choices(w, me, V),
+    worn = wornOut(w, me, V),
+    worth = L.map(({ act, args }) => {
+      if (act === 'road') return made.find(c => c.l.id === args.road && c.mode === args.mode)?.worth;
+      const r = act === 'relay' && worn.find(r => r.l.id === args.road);
+      return r ? saves(w, r, V) : undefined;
+    }),
+    loan = args.steps.find(s => RAISES.has(s.act))?.args,
+    all = L.every(s => s.act === 'relay' || s.act === 'road');
+  return {
+    brings: 0,
+    ...(worth.every(v => v != null) ? { worth: sum(worth) } : {}),
+    ...(all && L.length > 1
+      ? { say: `${Cap(few(L.length))} roads to be ${L.every(s => s.act === 'relay') ? 'laid afresh' : 'made up'}` }
+      : {}),
+    why: why.replace(`${Cap(list(roads(was.steps)))}.`, `${Cap(list(roads(L)))}.`),
+    ...(loan
+      ? {
+          expects: `${pounds(loan.amount)} of it borrowed, and paid off in ${few(Math.round(loan.months / 12))} years.`,
+        }
+      : {}),
+  };
+}
 const OBJECT = {
   lenders: 'Nobody will lend us so much',
   dear: 'We should run out of money before it was done',
@@ -587,6 +619,7 @@ export default {
   terms: TERMS,
   set: 'ask',
   sets: { station: 'run', mend: 'run' },
+  weigh,
   decide(w, me) {
     const V = look(w, me);
     purse(w, me, V);

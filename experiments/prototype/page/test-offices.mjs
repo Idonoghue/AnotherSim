@@ -48,6 +48,12 @@ export const test = {
 
     await open('');
     ok('a fifth folder lies in the drawer', /Relief Office/.test(await text('#side')), await text('#side'));
+    ok(
+      'its two lines stand apart, though they share one',
+      await d.run(() =>
+        [...document.querySelectorAll('.folder .says')].every(e => !/[.a-z](£|[A-Z])/.test(e.textContent)),
+      ),
+    );
     await t.photo('offices-drawer');
     await open(ID);
     const page = await text('#side');

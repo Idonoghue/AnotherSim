@@ -162,7 +162,7 @@ export function drawer(desk, { choosing }) {
       <h3><button type="button" class="tab" data-cab="dept" data-dept="${esc(id)}" title="Open ${esc(e.name)}" style="left:${px(q.tab.x)};width:${px(q.tab.w)};height:${px(F)};line-height:${px(q.tab.h)}">${mark(id)}${esc(e.name)}</button></h3>
       ${standing(w, id, { style: `right:${px(1.1 * q.f)};top:${px(F - 2.05 * q.f)};height:${px(2.05 * q.f + 1)}` })}
       <div class="in" data-deep="${Math.round(q.room + q.lift - 0.1 * q.f)}" style="top:${px(F)}">${portrait(d.head, 'photo')}
-        <div class="says"><p class="name">${d.head ? esc(d.head.name) : filled() ? `<button type="button" class="link empty" data-cab="chair" data-dept="${esc(id)}">Choose a head</button>` : 'No head'}</p><p class="news">${esc(news)}</p>${more ? `<p class="more">${esc(more)}</p>` : ''}</div>
+        <div class="says"><p class="name">${d.head ? esc(d.head.name) : filled() ? `<button type="button" class="link empty" data-cab="chair" data-dept="${esc(id)}">Choose a head</button>` : 'No head'}</p> <p class="news">${esc(news)}</p> ${more ? `<p class="more">${esc(more)}</p>` : ''}</div>
         <div class="crew"><i class="lab">${c.label}</i><canvas data-clerks="${esc(id)}" role="img" aria-label="${esc(c.heard)}"></canvas><small>${esc(S.tight ? c.heard.replace(/,.*/, '') : c.says)}</small></div>
         <div class="how"><i class="lab">Decisions</i>${choice({ set: d.set }, `data-dept="${esc(id)}"`, `${e.name}: decisions`)}</div>
       </div></section>`;

@@ -21,10 +21,11 @@ import { find, office } from './read.mjs';
 import { when } from '../words.mjs';
 import { drawer } from './drawer.mjs';
 import { file, person } from './folder.mjs';
-import { change, handed, minute, most } from './proposal.mjs';
+import { moving, toggled, varied } from './alter.mjs';
+import { change, handed, minute, most, takes } from './proposal.mjs';
 import { asks, clip, paperOf, papers, slip as slipOf, total, ways } from './papers.mjs';
-import { bars, draw as drawBars, purse, settle } from './purse.mjs';
-import { quoted } from './steps.mjs';
+import { draw as drawBars, purse, settle } from './purse.mjs';
+import { quoted, rows } from './steps.mjs';
 import { Beside } from './beside.mjs';
 import { chair, filled } from './chair.mjs';
 import { alive, callerOf, callers, cost, look, sheet as called } from './caller.mjs';
@@ -60,6 +61,10 @@ export class Cabinet {
     });
     // A limit, or a number of clerks: the figure moves with the hand, and counts once it is let go
     document.addEventListener('change', e => this.changed(e.target));
+    document.addEventListener('input', e => {
+      const id = e.target.dataset?.vary;
+      if (id && this.proposal) moving(e.target, this.row(id));
+    });
     // What lies here is measured for the window it was opened in
     let soon = 0;
     addEventListener('resize', () => {
@@ -83,6 +88,8 @@ export class Cabinet {
   fresh() {
     Object.assign(this, { never: false, upTo: null, limiting: null, choosing: false, mark: '' });
     Object.assign(this, { off: new Set(), own: false, dismissing: false, panel: '', from: 0, terms: null, said: '' });
+    // What we want otherwise in the project that lies open, and the amount that is being moved (alter.mjs)
+    Object.assign(this, { alter: null, varying: '' });
   }
   open(at = '') {
     this.fresh();
@@ -116,7 +123,13 @@ export class Cabinet {
       q = this.clip,
       o = { never, upTo, marks: this.mark };
     if (this.beside.visiting && (p || q)) return this.beside.slip();
-    if (p) return minute(desk, p, { ...o, ways: [...this.beside.ways, ...ways(w, paperOf(w, p.id), p)] });
+    if (p)
+      return minute(desk, p, {
+        ...o,
+        change: this.alter,
+        varying: this.varying,
+        ways: [...this.beside.ways, ...ways(w, paperOf(w, p.id), p)],
+      });
     if (q) return clip(desk, { ...o, paper: q, off, ways: [...this.beside.ways, ...ways(w, q)] });
     if (this.caller && desk.sheets) return called(desk, this.caller, { terms: this.terms, said: this.said, marks: '' });
     const sits = at.startsWith('chair:') && office(w).of[at.slice(6)];
@@ -133,7 +146,7 @@ export class Cabinet {
   get bars() {
     const { w, proposal: p, caller: f } = this;
     return p
-      ? bars(w, p, quoted(w, p))
+      ? takes(w, p, this.alter)
       : f
         ? cost(w, f, this.terms)
         : this.clip
@@ -223,8 +236,12 @@ export class Cabinet {
       this.act('leaveTo', { dept: setting(this.w, d.limit).dept, act: d.limit, set: { set: 'run', upTo: +i.value } });
     else if (d.size) this.act('size', { dept: d.size, want: +i.value });
     else if (d.upto !== undefined) this.upTo = +i.value;
+    else if (d.vary) this.alter = varied(this.proposal, this.row(d.vary), +i.value, this.alter);
     else return;
     this.again();
+  }
+  row(id) {
+    return rows(this.w, this.proposal, this.alter).find(r => r.id === id);
   }
   press(b) {
     const d = b.dataset,
@@ -346,6 +363,21 @@ export class Cabinet {
         this.again();
       },
       change: () => this.proposal && change(this.desk, this.proposal),
+      // A step of a project left out or put back, its amount, and all of it as they have it
+      leave: () => {
+        this.alter = toggled(rows(this.w, this.proposal, this.alter), this.row(d.row), this.alter);
+        this.varying = '';
+        this.again();
+      },
+      vary: () => {
+        this.varying = this.varying === d.row ? '' : d.row;
+        this.again();
+      },
+      asbefore: () => {
+        this.desk.sheets?.offers?.forget('vary.');
+        Object.assign(this, { alter: null, varying: '' });
+        this.again();
+      },
       place: () => this.beside.near(+d.n),
       visit: () => this.beside.visit(d.place),
       back: () => this.beside.back(),
@@ -366,12 +398,14 @@ export class Cabinet {
       { desk, w } = this;
     if (!L.length || this.busy) return;
     // Signed, a project is left to them with all its steps. Refused, they only don't bring such a project again
-    const acts = !this.never ? [] : [...new Set(L.flatMap(p => (yes ? handed(p) : p.act)))],
+    const change = (yes && this.alter) || undefined,
+      as = p => (change ? { ...p, args: quoted(w, p, change).args } : p),
+      acts = !this.never ? [] : [...new Set(L.flatMap(p => (yes ? handed(as(p)) : p.act)))],
       amount = this.upTo,
       said = [];
     let done = 0;
     for (const p of L) {
-      const r = through(w, yes ? 'sign' : 'refuse', { id: p.id });
+      const r = through(w, yes ? 'sign' : 'refuse', { id: p.id, ...(change ? { change } : {}) });
       if (r?.ok === false) said.push(r.why);
       else {
         done++;

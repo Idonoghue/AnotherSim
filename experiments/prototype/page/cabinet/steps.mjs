@@ -1,8 +1,11 @@
 // What a paper is about, step by step: what is done, what it costs, and where it lies. The sheet lists these rows and
 // the map draws them, so that a number means the same on both.
-//   quoted(w, p)       the quote of a proposal, asked for once for each state of the world
-//   rows(w, p)         [{ id, act, do, at, cost, terms, offer, n, place, marks, label, note }] the steps of a proposal;
-//                      several alike are one row. n: its number, if it has a place. marks: as at the head of
+//   quoted(w, p, change)   the quote of a proposal, asked for once for each state of the world. change: what we want
+//                      otherwise in it (alter.mjs)
+//   rows(w, p, change) [{ id, act, do, at, cost, terms, offer, n, place, marks, label, note }] the steps of a proposal;
+//                      several alike are one row. Of a project also from: which steps it is, out: it is left out, with:
+//                      because that one is, gone: the marks of those that are, knob and sum: its amount, and as it
+//                      stands in `do`. n: its number, if it has a place. marks: as at the head of
 //                      sim/departments/planning.mjs, with the ground itself: { poly } { road } { street, w }
 //                      { near, homes } { town }, and what it is of (plot, field). Streets that the surveyor has drawn
 //                      are { area, streets, plots }: the ground they take, and what is on it
@@ -12,7 +15,8 @@
 import { quote as ask } from '../../core/door.mjs';
 import { drawnAs, office } from './read.mjs';
 import { num, told as oldMoney } from '../words.mjs';
-import { eachMonth } from './purse.mjs';
+import { knob } from './alter.mjs';
+import { eachMonth, RAISES } from './purse.mjs';
 import { told } from './words.mjs';
 
 // A quote for streets sends for the surveyor, which takes a while
@@ -23,7 +27,9 @@ const today = w => {
   return asked;
 };
 const once = (m, k, f) => (m.has(k) || m.set(k, f()), m.get(k));
-export const quoted = (w, p) => once(today(w).quotes, p.id, () => ask(w, 'sign', { id: p.id }));
+const as = (p, change) => p.id + (change ? JSON.stringify(change) : '');
+export const quoted = (w, p, change) =>
+  once(today(w).quotes, as(p, change), () => ask(w, 'sign', { id: p.id, ...(change ? { change } : {}) }));
 // What a step would cost by itself, where it can be done by itself
 const alone = (w, s) => {
   if (s.act === 'layOut' || /^\$/.test(s.args.plot ?? '')) return null;
@@ -111,44 +117,58 @@ function noteOf(w, { act, args }, say = '') {
   return m ? cap(oldMoney(m)) : '';
 }
 
-export const rows = (w, p) => once(today(w).rows, p.id, () => rowsOf(w, p));
-function rowsOf(w, p) {
-  const q = quoted(w, p),
-    steps = p.act === 'project' ? (p.args.steps ?? []) : [{ act: p.act, args: p.args }],
-    month = eachMonth(steps, q.rate),
+export const rows = (w, p, change) => once(today(w).rows, as(p, change), () => rowsOf(w, p, change));
+function rowsOf(w, p, change) {
+  const q = quoted(w, p, change),
+    whole = p.act === 'project',
+    steps = whole ? (p.args.steps ?? []) : [{ act: p.act, args: p.args }],
+    list = q.list ?? steps.map((s, i) => ({ ...s, from: [i] })),
+    month = eachMonth(q.args?.steps ?? steps, q.rate),
     drawn = [],
     L = new Map();
-  steps.forEach(({ act, args }, i) => {
+  let k = 0; // the quote has only the steps that are left
+  for (const { act, args, from, out, with: because } of list) {
     const ref = /^\$(\d+)\.(\d+)$/.exec(args.plot ?? ''),
+      [i] = from,
       // What the surveyor has drawn for the quote a moment ago
-      plan = act === 'layOut' && q.ok ? (drawn[i] = drawnAs(w, args)) : null,
+      plan = act === 'layOut' ? (drawn[i] = drawnAs(w, args)) : null,
       t = told(w, act, args),
       place = ref ? steps[ref[1]]?.args.place : placeOf(w, args),
       poly = ref && drawn[ref[1]]?.plots[ref[2]]?.poly,
       marks = plan?.plots.length ? [area(plan)] : poly ? [{ poly }] : spot(w, act, args),
-      own = q.steps?.[i] ?? (steps.length > 1 ? alone(w, { act, args }) : q),
-      cost = own?.cost ?? 0,
+      own = (out ? null : q.steps?.[k++]) ?? (steps.length > 1 ? alone(w, { act, args }) : q),
+      cost = out ? 0 : (own?.cost ?? 0),
       key = act === 'build' ? t.do + place : String(i),
       was = L.get(key);
     if (was) {
-      was.many++;
+      if (!out) was.many++;
+      was.all++;
       was.cost += cost;
-      was.marks.push(...marks);
-      return;
+      was.from = [...new Set([...was.from, ...from])];
+      was[out ? 'gone' : 'marks'].push(...marks);
+      continue;
     }
     L.set(key, {
-      ...{ id: `${p.id}.${i}`, act, args, place, at: t.at, cost, marks, many: 1, told: t.do },
-      ...{ terms: act === 'borrow' && month ? month : 0, offer: args.offer },
+      ...{ id: `${p.id}.${i ?? 'new.' + args.kit}`, act, args, place, at: t.at, cost, told: t.do },
+      ...{ marks: out ? [] : marks, gone: out ? marks : [], many: out ? 0 : 1, all: 1, from, with: because },
+      ...{ was: steps[i]?.args, terms: !out && RAISES.includes(act) && month ? month : 0, offer: args.offer },
       note: noteOf(w, { act, args }, own?.say ?? own?.why),
     });
-  });
+  }
   let n = 0;
-  return [...L.values()].map(r => ({
-    ...r,
-    do: several(r.told, r.many),
-    label: label(w, r.act, r.args, r.many),
-    n: r.marks.length ? ++n : 0,
-  }));
+  return [...L.values()].map(r => {
+    const out = !r.many,
+      o = { ...r, out, do: several(r.told, r.many || r.all), label: label(w, r.act, r.args, r.many || r.all) },
+      K = whole && !out ? knob(w, r, q.cost || p.cost || 0) : null,
+      said = K?.count ? (o.do.match(/(an?|[\d,]+) \S+$/)?.[0] ?? null) : K?.show(K.v);
+    return {
+      ...o,
+      ...(out ? { marks: r.gone, gone: [], with: r.with } : { with: undefined }),
+      // The amount stands in the words already, or after them
+      ...(K && said ? { knob: K, sum: said, ...(o.do.includes(said) ? {} : { do: `${o.do}, ${said}` }) } : {}),
+      n: r.marks.length || r.gone.length ? ++n : 0,
+    };
+  });
 }
 export function places(w, L) {
   let n = 0;

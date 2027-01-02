@@ -6,18 +6,18 @@
 //     '$1.0' for a plot is the first plot that step 1 lays out (counted from 0). What is to stand on it can't be begun
 //     before its street is finished. It waits in w.departments.promised until then, and counts as spent.
 //     say: what the whole is called: 'A boot works at Marrable, for forty hands'
+//     change: { out, set }, what is to be otherwise than in `steps`: change.mjs. The quote has, besides, args: the
+//     project as it is then, list: every step with what became of it, and same: only the loan is another
 //   its quote: { cost, now, months, begins, raises (borrowed), rate, steps: [{ act, why, cost }], needs }
 //   carryOn(w)     once a month: what has waited for its street is begun
 import { acts, carry, quote } from '../../core/door.mjs';
 import { drawnAs } from '../acts.mjs';
 import { news, r2 } from '../money.mjs';
+import { RAISES, REF, changed } from './change.mjs';
 import { US, pounds } from './planning-look.mjs';
 import { doubt } from './works-terms.mjs';
 
 const no = why => ({ ok: false, why }),
-  REF = /^\$(\d+)\.(\d+)$/,
-  // How money is raised: sim/acts.mjs, and bonds in finance-acts.mjs
-  RAISES = new Set(['borrow', 'bond']),
   MOST = 40;
 
 // Every step is asked about as if those before it were done: their money gone or come, their plots there, and the
@@ -82,9 +82,15 @@ function reckon(w, steps) {
   return { ok: true, ...t, out };
 }
 
-function plan(w, { steps, say } = {}) {
-  if (!Array.isArray(steps) || !steps.length || steps.length > MOST) return no('Say what is to be done');
+function plan(w, { steps, say, change } = {}) {
+  if (!Array.isArray(steps) || !steps.length) return no('Say what is to be done');
+  if (steps.length > MOST) return no('That is more than one project can hold');
   if (steps.some(s => !s?.act || s.act === 'project')) return no('One project cannot hold another');
+  if (change) {
+    const c = changed(w, steps, change),
+      args = { steps: c.steps, ...(c.same && say ? { say } : {}) };
+    return { ...(c.no ? no(c.no) : { ...plan(w, args), args, same: c.same }), ...(c.list ? { list: c.list } : {}) };
+  }
   const t = reckon(w, steps);
   if (!t.ok) return t;
   const more = t.cost ? t.doubt / t.cost : 0,

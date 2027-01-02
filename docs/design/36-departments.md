@@ -100,7 +100,7 @@ On *ask me* the same people are proposed to you. At random means out of the game
 | Chief of Staff | The posts, who is wanted, and who heads what |
 
 4. **A personnel file** (user): abilities in five steps, traits with what they do, good in green and bad in red, and apart from both the history, which is only a life.
-5. **Proposals are the sheets there are**, filled in by the department.
+5. **Proposals are the sheets there are**, filled in by the department. A project shows what its head hopes that it will bring in, as a hope and not as money. Before it is signed a step can be left out, and the loan and other amounts changed. Then the department says what it thinks of it, and Finance judges it again.
 6. **A limit says so where it is met**, and what would move it: *Two more clerks could look after £2,000 more.*
 7. **What Economic Planning intends is pencilled on the map** before anything is paid for.
 

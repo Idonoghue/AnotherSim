@@ -112,8 +112,39 @@ body:not(.paper) .proposal .band,
   padding: 0.16em 0;
   border-bottom: 1px dotted #8d7d5f;
 }
-.cab .steps li:has(small) {
+.cab .steps li:has(small, .vary) {
   flex-wrap: wrap;
+}
+/* ---- What can be had otherwise (alter.mjs) ---- */
+.cab .steps .tickline {
+  align-self: center;
+  padding: 0.1em 0.3em 0.1em 0;
+}
+.cab .steps .tickbox.none {
+  visibility: hidden;
+}
+.cab .steps .because {
+  font-size: 0.94em;
+  --dye: faint;
+}
+.cab .steps .out > :is(.what, .no, b) {
+  --dye: grey;
+}
+body:not(.paper) .steps .out .what {
+  text-decoration: line-through;
+}
+/* Only the printed line: the name and the figure stand in the row over it */
+.cab .steps .vary {
+  flex-basis: 100%;
+  box-sizing: border-box;
+  margin: -0.2em 0 0;
+  padding: 0 1em 0 1.9em;
+}
+.cab .steps .vary .line {
+  display: none;
+}
+.cab .steps .vary .qty {
+  margin: 0;
 }
 .cab .steps li small {
   flex-basis: 100%;
@@ -233,6 +264,25 @@ body:not(.paper) .proposal .band,
   font: 700 1.05em/1.2 var(--type);
 }
 
+/* With what somebody hopes for under it, dotted, and the same dots before the line that says it */
+.cab .purse.hoping canvas {
+  height: 3.2em;
+}
+.paper #side .cab .purse .later,
+.cab .purse .later {
+  font-weight: 400;
+  --dye: soot;
+  color: var(--print, #33291d);
+}
+.cab .purse .later .hope {
+  display: inline-block;
+  width: 1.7em;
+  height: 0.55em;
+  margin: 0 0.5em 0 0;
+  border: 1.6px dotted #2f7092;
+  --rule-dye: blue;
+}
+
 /* ---- The foot ---- */
 .paper #side .proposal .minute .foot {
   display: grid;
@@ -329,6 +379,10 @@ body:not(.paper) .proposal .band,
   }
   .paper .proposal .minute .foot .signline {
     height: 38px;
+  }
+  /* While an amount is moved there is no room for it, and nobody asks for it then */
+  .cab.proposal .minute:has(.vary) .never:not(:has([aria-checked='true'])) {
+    display: none;
   }
   .paper #side .cab.proposal > .minute {
     top: 0.5em;
