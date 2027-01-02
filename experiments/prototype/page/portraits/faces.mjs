@@ -11,8 +11,7 @@
 // with its month, so the whole game is gone through once, which takes a few milliseconds. Who could be had comes from
 // the seed (find() in heads.mjs), and is asked of each half year in which a chair stood empty.
 import { date } from '../../core/time.mjs';
-import { drawn, find } from '../../sim/departments/heads.mjs';
-import { departments } from '../../sim/departments/index.mjs';
+import { drawn, find, plain } from '../../sim/departments/heads.mjs';
 import { nameFor } from '../../sim/departments/staff-lives.mjs';
 import { unit } from '../../sim/money.mjs';
 
@@ -31,7 +30,7 @@ export function settle(w, pool) {
   // since
   // the news has only the name, and once their month is known all is gone through again
   const folk = [...Object.values(D.of).map(d => d.head), ...Object.values(D.of.staff?.notes?.drawn ?? {})],
-    months = new Set(folk.flatMap(p => (p?.id?.startsWith('d:') ? [+p.id.split(':')[2]] : []))),
+    months = new Set(folk.flatMap(p => (p?.id?.startsWith('d:') ? [+p.id.split(':').at(-1)] : []))),
     { face, lost } = through(w, pool, new Set(months));
   return lost.length ? through(w, pool, new Set([...months, ...lost])).face : face;
 }
@@ -126,12 +125,20 @@ function through(w, pool, months) {
       for (const k of was) hear(k, t);
     };
 
-  for (const dept in D.of) {
-    const p = departments()[dept]?.first?.({ ...w, t: 0 });
-    if (!p) continue;
-    take(p, 0);
-    sits[dept] = p.name;
-  }
+  // Ours are there from the first day, and a mod's from the month in which the news tells of it
+  const begins = dept =>
+      w.econ.news.find(n => n.dept === dept && n.text.startsWith('The Administration has set up'))?.t ?? 0,
+    from = Object.fromEntries(Object.keys(D.of).map(k => [k, begins(k)])),
+    begin = t => {
+      for (const dept in D.of) {
+        if (from[dept] !== t) continue;
+        // A mod may have brought somebody of its own. As long as they sit there they are known
+        const h = D.of[dept].head,
+          p = h && !w.econ.news.some(n => n.dept === dept && / is now /.test(n.text)) ? h : plain({ ...w, t }, dept);
+        take(p, t);
+        sits[dept] = p.name;
+      }
+    };
   // Who would be drawn for a chair in that month, whether or not anybody was. Which house they come from doesn't matter
   const home = Object.entries(w.buildings).find(([, b]) => b.gone == null && b.people > 0),
     whom = (dept, t) => (home ? drawn({ ...then(t, dept), buildings: Object.fromEntries([home]) }, dept) : null),
@@ -153,7 +160,8 @@ function through(w, pool, months) {
     };
   const E = w.econ.news.filter(n => n.who === 'administration' && n.dept in D.of);
   for (let t = 0, i = 0; t <= w.t; t++) {
-    for (const dept in D.of) if (!sits[dept]) hear(dept, t);
+    begin(t);
+    for (const dept in D.of) if (!sits[dept] && from[dept] <= t) hear(dept, t);
     for (; i < E.length && E[i].t <= t; i++) {
       const { dept, text } = E[i],
         name = text.match(/^(\S+ \S+) (?:has done the work of .* and )?is now /)?.[1];
@@ -167,11 +175,11 @@ function through(w, pool, months) {
         // As seat() does it: whoever was once a clerk, here or in another office, and the next one here counts on from
         // them. Names come again after many years, so whoever was next in line here goes before a namesake
         const next = clerks[dept]?.p?.name,
-          [kind, , k] = (next === name ? `in:${dept}:${clerks[dept].k}` : (ids.get(name) ?? '')).split(':');
-        if (kind === 'in') {
+          id = next === name ? `in:${dept}:${clerks[dept].k}` : (ids.get(name) ?? '');
+        if (id.startsWith('in:')) {
           if (next) about.delete(next);
           about.delete(name);
-          clerks[dept] = { k: +k + 1, t };
+          clerks[dept] = { k: +id.split(':').at(-1) + 1, t };
         }
       } else if (sits[dept] && text.startsWith(sits[dept])) {
         delete sits[dept];

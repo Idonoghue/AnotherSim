@@ -52,7 +52,6 @@ export const EXCEPTIONS = [
       'page/paper/trade-panel.mjs > trade/goods.mjs',
       'page/paper/trade-panel.mjs > trade/books.mjs',
       'page/portraits/faces.mjs > sim/departments/heads.mjs',
-      'page/portraits/faces.mjs > sim/departments/index.mjs',
       'page/portraits/faces.mjs > sim/departments/staff-lives.mjs',
       'page/portraits/faces.mjs > sim/money.mjs',
       'page/start/facts.mjs > trade/goods.mjs',
