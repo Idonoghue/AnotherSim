@@ -5,7 +5,6 @@
 // contract, and then does everything twice: as the game of today does it, and out of the pack. Same numbers, same
 // triangles, same words. After that it plays with the mods, and breaks them.
 // The running game uses none of this. What it does is told by tools/golden.mjs.
-import './packs/present.mjs'; // first: it cuts a few doors into the code of today
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -34,10 +33,9 @@ const R = await import('../record.mjs');
 const S = await import('../sim/index.mjs');
 const M = await import('../sim/money.mjs');
 const A = await import('../sim/acts.mjs');
-const { AGE } = await import('../sim/owners.mjs');
 const { due, post } = await import('../trade/offers.mjs');
 const { write, CAST } = await import('../trade/letters.mjs');
-const { load: region, OWNERS } = await import('../world/make.mjs');
+const { load: region } = await import('../world/make.mjs');
 const { raise } = await import('../raise.mjs');
 const { fits, homesIn } = await import('../core/room.mjs');
 const { KIT } = await import('./packs/as-it-was.mjs');
@@ -548,11 +546,7 @@ head('The region and how it begins');
   alike(
     'owners with a works',
     own.filter(([, o]) => o.works).map(([id, o]) => [id, o.name, o.works.trade, o.works.place, o.works.size]),
-    OWNERS.map(([id, name, way, at, , size]) => [id, name, way, at, size]),
-  );
-  ok(
-    'their ages, and the old works that need more hands',
-    own.every(([id, o]) => AGE[id] === o.age && (o.works?.work ?? undefined) === S.OLD[o.works?.trade]),
+    Object.values(raw.firms).map(f => [f.id, f.name, f.way, f.place, f.size]),
   );
   const us = raw.parties.administration;
   const E = S.start(copy(raw)).econ;

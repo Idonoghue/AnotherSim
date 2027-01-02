@@ -1,6 +1,5 @@
 // A game played with mods, as a file for page/test-lent.mjs:   node tools/packs/lent-save.mjs <file>
 // Marrable has a cider press, houses of the great break and a street of concrete, each built as if the time had come.
-import './present.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 const { load } = await import('../../core/packs.mjs');

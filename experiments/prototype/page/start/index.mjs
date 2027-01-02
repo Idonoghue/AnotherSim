@@ -1,5 +1,6 @@
 // Getting into a game. The start page lies on the same table as the map: the region's own sheet on the left, the games
-// on the right. ?go=marrable (or ?at=) leaves it out and begins in that place, for tests.
+// on the right. ?go=marrable (or ?at=) leaves it out and begins in that place, for tests, and ?profile= says in which
+// region (regions.mjs).
 import { mark } from '../../view/index.mjs';
 import { esc, when, num } from '../words.mjs';
 import { link } from './link.mjs';
@@ -71,7 +72,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     game.first = Object.fromEntries(Object.values(w.plots).map(p => [p.id, String(p.poly[0])]));
     game.baked = new Map(Object.values(w.buildings).map(b => [b.id, mark(b)]));
     game.fresh = () => {
-      const w = begun(text);
+      const w = begun(text, r.id);
       modded();
       newborn.add(w);
       return w;
@@ -87,7 +88,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     return world;
   };
   const whole = () => cam.toMap(5500, 4100, cam.fit());
-  let w = await survey(REGIONS[0]);
+  let w = await survey(REGIONS.find(r => r.id === q.get('profile')) ?? REGIONS[0]);
   await keep.open(game.server.kept);
   adopt(w);
 

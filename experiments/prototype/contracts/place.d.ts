@@ -36,6 +36,10 @@ export interface Town {
   mix?: { terrace: number; villa: number };
   /** Metres from the middle in which shops line the main streets. Left out: by its size. */
   shops?: number;
+  /** Kits for which ground is kept beside a road, for a works that may come. */
+  spare?: Id[];
+  /** Which of the surveyors drew its streets. */
+  hand?: 'falk' | 'amsel';
 }
 export interface Ground {
   height(x: number, y: number): number;
@@ -47,10 +51,14 @@ export interface Ground {
   woods(x: number, y: number): number;
 }
 
+/** What isn't said is as it usually is: the region finds its own level before the first day, in ninety quiet months in
+ *  which shops, prices and people settle. */
 export interface Scenario {
   name: string;
-  /** One or two sentences for the start page. */
+  /** What it is like, in one plain sentence: the start page shows it under the name. */
   about?: string;
+  /** For trying something out. The start page keeps it apart from those that are for playing. */
+  test?: true;
   region: Id;
   starts: [year: number, month: number];
   /** The last year. Left out: it goes on. */
@@ -60,10 +68,36 @@ export interface Scenario {
   bank: number;
   /** A world that stands still at a year, or is behind: time.d.ts. */
   time?: TimeAtStart;
-  /** What the player begins with. */
-  us: { cash: number; debt: number };
-  /** Who is here on the first day, besides whoever a mod brings. */
+  /** What the player begins with. missed: how many times of late somebody who works for us, or a lender, went without
+   *  what they were owed. People remember it for five years. */
+  us: { cash: number; debt: number; missed?: number };
+  /** Who is here on the first day, besides whoever a mod brings. Whoever has a works in the region already gets what
+   *  is said of them here; others are settled there. */
   owners?: { [id: Id]: Owner };
+  /** What is asked for every pound of rent, here and in the towns by the railway. Left out: here what covers last
+   *  year's bills, and there the same. */
+  rates?: { here?: number; there?: number };
+  /** The roads between places, by their names (marrable-holm), and what holds for all the others. wear: 0 to 1, rutted
+   *  from .55 and mud from .8. */
+  roads?: { [road: string]: { mode?: Road['mode']; wear?: number } };
+  /** How worn the towns' own streets are, 0 to 1. */
+  streets?: { wear: number };
+  /** What has happened in the last months before the first day. It has had its effect on work, people, shops and money
+   *  by then. */
+  lately?: Past[];
+  /** The heads of departments, where they differ from the usual: what they think of us, how able they are. */
+  heads?: { [department: Id]: { mood?: number; able?: { [department: Id]: number } } };
+  /** What the editor of the newspaper thinks of the Administration, -1 to 1. */
+  press?: number;
   /** Changes that hold in this scenario only: other prices, a trade that is over. As in pack.d.ts. */
   changes?: Changes;
+}
+export interface Past {
+  /** Months before the first day. */
+  ago: number;
+  /** Works that closed then. */
+  shut?: Id[];
+  /** Buyers Outside began to order less: how much prices fell, 0 to 1, and for how many months still after the first
+   *  day. */
+  slump?: { deep: number; left: number };
 }

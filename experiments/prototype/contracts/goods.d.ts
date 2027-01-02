@@ -85,5 +85,7 @@ export interface Owner {
     size?: number;
     /** Months of work a tonne, for an old works that needs more hands than the trade does today. */
     work?: number;
+    /** The year in which it went up, for one that is settled on the first day. Left out: 1874. */
+    built?: number;
   };
 }

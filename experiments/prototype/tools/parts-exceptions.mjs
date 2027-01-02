@@ -149,12 +149,9 @@ export const EXCEPTIONS = [
       'world/make.mjs > world/region.mjs',
       'world/raster.mjs > world/region.mjs',
       'world/scape.mjs > world/region.mjs',
+      'world/sites.mjs > world/region.mjs',
       'world/things.mjs > world/region.mjs',
     ],
-  },
-  {
-    why: 'Laying out a place knows which firms there are and where they stand. Goes when the start of a region says so.',
-    of: ['world/make.mjs > fake.mjs', 'world/make.mjs > world/sites.mjs'],
   },
   {
     why: "The rules lay streets through the land's code. Goes when planning is a command.",

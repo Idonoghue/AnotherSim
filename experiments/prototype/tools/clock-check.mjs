@@ -1,7 +1,6 @@
 // Time in the running game: the real month with freezes, timelines and trade cut off, played through the door, saved
 // and
 // opened in the middle of it, and played again from the list.   node tools/clock-check.mjs
-import './packs/present.mjs';
 import * as R from '../record.mjs';
 import { G as OURS } from '../core/game.mjs';
 import { act, begin, list, quote } from '../core/door.mjs';

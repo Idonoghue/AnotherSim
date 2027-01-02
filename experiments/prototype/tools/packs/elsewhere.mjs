@@ -19,43 +19,7 @@ const J = JSON.stringify;
 const places = Object.keys(R.places);
 const roads = R.roads.map(([a, b]) => `${a}-${b}`);
 const at = id => R.places[id].at;
-// As the lists of today have them: a town's quarters in the proportions of Marrable's
-const KIT = {
-  coal: 'pit',
-  brickworks: 'kiln',
-  brewery: 'brewery',
-  'linen mill': 'mill',
-  'woollen mill': 'mill',
-  'cotton mill': 'mill',
-};
 const works = Object.entries(S.owners || {}).filter(([, o]) => o.works);
-const kitOf = trade => KIT[trade] ?? 'foundry';
-const given = Object.fromEntries(
-  places.map(id => {
-    const p = R.places[id],
-      n = p.homes;
-    return [
-      id,
-      {
-        name: p.name,
-        homes: n,
-        shops: p.shops ?? Math.round(45 + 0.3 * n),
-        ...(p.town
-          ? {
-              town:
-                p.town === true
-                  ? { market: Math.round(n * 0.42), rows: Math.round(n * 0.41), villas: Math.round(n * 0.17) }
-                  : p.town,
-            }
-          : { mix: p.mix ?? { terrace: 0.4, villa: 0.05 } }),
-        works: works.filter(([, o]) => o.works.place === id).map(([k, o]) => [k, kitOf(o.works.trade)]),
-        free: [works.some(([, o]) => o.works.place === id && kitOf(o.works.trade) === 'mill') ? 'kiln' : 'foundry'],
-        ...(p.station ? { station: true } : {}),
-        hand: 'amsel',
-      },
-    ];
-  }),
-);
 const main = places.find(id => R.places[id].town) ?? places[0];
 const [year, month] = S.starts;
 
@@ -118,28 +82,13 @@ const CUTS = {
     set('REACH_', J({ [main]: 1.25 })),
     swap("place: 'marrable'", `place: '${main}'`),
   ],
-  'world/sites.mjs': [set('GIVEN', J(given))],
   'world/land.mjs': [swap('G.CENTRES.marrable', `G.CENTRES.${main}`), swap("'marrable'", `'${main}'`)],
-  'world/make.mjs': [
-    set(
-      'OWNERS',
-      J(works.map(([k, o]) => [k, o.name, o.works.trade, o.works.place, kitOf(o.works.trade), o.works.size])),
-    ),
-    swap("['marrable', 'holm', 'stennet', 'gant', 'cray', 'lowmere']", J(places)),
-    t => t.replace(/for \(const \[a, b, mode\] of \[[\s\S]*?\n {2}\]\)/, `for (const [a, b, mode] of ${J(R.roads)})`),
-    swap('{ cash: 14500, debt: 30000 }', J(S.us)),
-    swap("id === 'marrable'", `id === '${main}'`),
-    swap("? 'tolley' : 'landlords'", "? 'landlords' : 'landlords'"), // half the inns of 1904 are a brewer's
-  ],
   'sim/index.mjs': [
-    swap('    wage: 5,\n    bank: 4,', `    wage: ${S.wage},\n    bank: ${S.bank},`),
     // what an ordinary month's pay is worth elsewhere goes with the wage. It stands there in pounds of 1904
     swap('elsewhere: 4.28', `elsewhere: ${4.28 * (S.wage / 5)}`),
-    t => t + '\nexport { OLD };\n',
   ],
   'sim/steps/outside.mjs': [swap('E.elsewhere = 4.28', `E.elsewhere = ${4.28 * (S.wage / 5)}`)],
   'sim/steps/settle.mjs': [swap('Math.max(3.2, E.wage)', `Math.max(${3.2 * (S.wage / 5)}, E.wage)`)],
-  'sim/owners.mjs': [t => t + '\nexport { AGE };\n'],
   // what works Outside pay their hands, when it is reckoned what a tonne costs besides
   'sim/goods.mjs': [swap('export const PAY = 5.4;', `export const PAY = ${S.wage};`)],
 };
@@ -170,7 +119,7 @@ if (!ROUTES) {
     'out',
     `elsewhere-${pack.id}-${createHash('sha1')
       // what the works make and how much doesn't move a stone
-      .update(J([R, works.map(([k, o]) => [k, o.works.place, kitOf(o.works.trade)]), S.starts]))
+      .update(J([R, works.map(([k, o]) => [k, o.works.place, o.works.trade]), S.starts]))
       .digest('hex')
       .slice(0, 8)}.json`,
   );
@@ -190,6 +139,16 @@ if (!ROUTES) {
 }
 
 // ---- The region, and then the years
+const { read } = await import('./read.mjs');
+const { load } = await import('../../core/packs.mjs');
+const { use } = await import('../../core/game.mjs');
+const base = await read(path.join(PROTO, 'packs', 'base-1904'), { trusted: true });
+// In this process there is no Marrable: its land has become the other's
+for (const p of Object.values(base.scripts['regions/marrable'].places)) p.at = [0, 0];
+const G = load([base, await read(dir)], { scenario: `${pack.id}:${name}` });
+if (!G.packs.some(p => p.id === pack.id)) throw Error(G.told.map(q => q.text).join('\n'));
+// The rules play with these packs, and with the numbers of the years that this game runs through
+use(G);
 const { make, PLACES } = await import('../../world/make.mjs');
 const Rec = await import('../../record.mjs');
 const kept = process.env.KEPT;
@@ -197,30 +156,20 @@ let raw = fs.existsSync(kept) && JSON.parse(fs.readFileSync(kept, 'utf8')).world
 let lost = [];
 const t0 = performance.now();
 if (!raw) {
-  raw = make(1);
+  raw = make(1, `${pack.id}:${S.region}`);
   lost = Object.entries(PLACES).flatMap(([p, d]) => (d.lost || []).map(k => `${k} in ${R.places[p].name}`));
   fs.mkdirSync(path.dirname(kept), { recursive: true });
   fs.writeFileSync(kept, J({ ways: ROUTES, world: raw, lost }));
 } else lost = JSON.parse(fs.readFileSync(kept, 'utf8')).lost;
 const took = (performance.now() - t0) / 1000;
 
-const { read } = await import('./read.mjs');
-const { load } = await import('../../core/packs.mjs');
-const { start, month: next, recipe, OLD } = await import('../../sim/index.mjs');
-const { use } = await import('../../core/game.mjs');
+const { start, month: next, recipe } = await import('../../sim/index.mjs');
 const { allMoney } = await import('../../sim/money.mjs');
-const base = await read(path.join(PROTO, 'packs', 'base-1904'), { trusted: true });
-base.scripts['regions/marrable'].roads = []; // in this process there is no Marrable for them to lead to
-const G = load([base, await read(dir)], { scenario: `${pack.id}:${name}` });
-if (!G.packs.some(p => p.id === pack.id)) throw Error(G.told.map(q => q.text).join('\n'));
-// The rules play with these packs, and with the numbers of the years that this game runs through
-use(G);
 raw.starts = [year, month];
-for (const k in OLD) delete OLD[k];
 for (const f of Object.values(raw.firms)) {
   const { trade, size } = G.scenarios[`${pack.id}:${name}`].owners[f.id].works;
   const { usual, work } = recipe(raw, trade); // it goes on, even if nobody would begin one now
-  Object.assign(f, { way: trade, size: size ?? usual / work });
+  f.size = size ?? usual / work;
 }
 const w = start(JSON.parse(J(raw)));
 const first = Rec.totals(w).people;

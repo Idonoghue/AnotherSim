@@ -23,8 +23,9 @@ const playing = game => {
   for (const f of leave.reverse()) f();
   leave = [play(game), voices(game)];
 };
-// The text of a region as it is on its first day -> its world
-export function begun(text) {
+// The text of a region as it was made, and the scenario that is played in it -> its world on the first day
+export function begun(text, scenario) {
+  packs.begin(scenario);
   playing(packs.game);
   const w = JSON.parse(text);
   return firstDay(w);
@@ -36,6 +37,7 @@ export function opened(text, first) {
     w = save.world;
   if (Object.entries(first).some(([id, at]) => String(w.plots[id]?.poly[0]) !== at))
     throw Error('it belongs to an older map');
+  packs.begin(save.scenario ?? '1904'); // what it began as: for the numbers that hold in that one only
   const off = packs.all.filter(q => !q.on).map(q => q.id),
     { game, told } = reopen(save, packs.game, off);
   playing(game);

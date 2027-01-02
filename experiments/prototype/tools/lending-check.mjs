@@ -1,6 +1,5 @@
 // A game with a mod, saved, and opened without it, with it again, with a newer one, and with one it never had. Real
 // games: a year and a half with the mod, and two years more in what the save lends.   node tools/lending-check.mjs
-import './packs/present.mjs';
 import * as R from '../record.mjs';
 import { G as OURS } from '../core/game.mjs';
 import { load } from '../core/packs.mjs';
