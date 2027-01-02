@@ -26,6 +26,8 @@ export interface World {
   starts?: [year: number, month: number];
   /** Which region it is, if it isn't the first of them, the Marrable Country of 1904. */
   region?: Id;
+  /** What it began as, if that wasn't the first scenario there is. */
+  scenario?: Id;
   next: number;
   places: Table<Place>;
   roads: Table<Road>;

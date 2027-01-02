@@ -17,7 +17,7 @@ node tools/mod.mjs picture mods/yours shed  a picture of a kit or a surface; of 
 
 Run them from `experiments/prototype`.
 
-To see it in the game: start it as always, press **Mods** on the start page and switch yours on. What is wrong with it stands under its name. A game remembers which mods it was played with, and goes on without one that is missing. Not on the page yet: another region or another beginning.
+To see it in the game: start it as always, press **Mods** on the start page and switch yours on. What is wrong with it stands under its name. A game remembers which mods it was played with, and goes on without one that is missing. A beginning of your own in the Marrable Country stands in the list of regions on the start page. Not there yet: a region of your own.
 
 ## How to go about it
 
@@ -42,6 +42,7 @@ To see it in the game: start it as always, press **Mods** on the start page and 
 | Other faces for the people in the offices | `portraits/`: the pictures, 480 x 600, and `list.json` that says who is in which. They come beside ours, and whoever is nearest in sex and age is taken (`show portraits/man-01`, `list type Portrait`) | `packs/base-1904/portraits` |
 | "Show me where / which" | `layers/<name>.mjs`, which paints buildings, plots, fields, roads, streets or towns; with figures for each town also `sheets/<name>.mjs` | carts, walks |
 | Another price, another year, something forbidden | `changes`: `{ "goods/coal": { "price": 2 } }` | skelder-1930 |
+| Another beginning in the same country: other money, debts, owners and works, worn roads, what has just gone wrong | `scenarios` with `"region": "marrable"`. What you don't say is as usual, and `lately` has had its effect by the first day | `show scenarios/1904-hard`, `list type Scenario` |
 | Another time or place | `scenarios` and `regions` | skelder-1930 |
 | Something can't be had from Outside any more, nor sold there | an event that `does` it: `{ "short": ["coal"], "months": 12 }`, or `"all"` | no-railway, great-break |
 | It can be had, but costs more to bring in | no such thing yet. Meanwhile a step that takes the cartage from whoever sends or uses it | no-railway |

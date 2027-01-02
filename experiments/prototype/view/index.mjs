@@ -93,7 +93,7 @@ export async function open(
   canvas,
   world,
   {
-    url = place => `/bake/${place}`,
+    url = place => `/bake/${place}${world.region ? `?region=${encodeURIComponent(world.region)}` : ''}`,
     tell = () => {},
     baked = null,
     keep = 1,

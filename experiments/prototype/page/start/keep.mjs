@@ -30,14 +30,18 @@ export function begun(text, scenario) {
   const w = JSON.parse(text);
   return firstDay(w);
 }
-// The text of a saved game -> { world, told }, ready to go on. told: what the player should know of its mods.
-// first: where each plot of this region begins. An Error says why it can't be opened
-export function opened(text, first) {
+// The text of a saved game -> { world, told, scenario }, ready to go on. told: what the player should know of its mods.
+// made(world) -> { text, first }: its region as it was made, and where each plot of it began (worlds.mjs). scenario:
+// { id, text }, what it began as. An Error says why it can't be opened
+export async function opened(text, made) {
   const save = open(text),
-    w = save.world;
+    w = save.world,
+    id = save.scenario ?? '1904',
+    { text: region, first } = await made(w);
   if (Object.entries(first).some(([id, at]) => String(w.plots[id]?.poly[0]) !== at))
     throw Error('it belongs to an older map');
-  packs.begin(save.scenario ?? '1904'); // what it began as: for the numbers that hold in that one only
+  packs.begin(id); // for the numbers that hold in that one only
+  if (id !== '1904') w.scenario = id;
   const off = packs.all.filter(q => !q.on).map(q => q.id),
     { game, told } = reopen(save, packs.game, off);
   playing(game);
@@ -49,7 +53,7 @@ export function opened(text, first) {
     is = these(packs.game.packs);
   if (was.length && JSON.stringify(was) !== JSON.stringify(is))
     act(w, 'packs', { packs: is, new: told.filter(q => q.kind === 'new').map(q => q.pack) });
-  return { world: w, told };
+  return { world: w, told, scenario: { id, text: region } };
 }
 
 // What the page shows of the mods it is played with, as it has its own: layers, and tabs of a town's sheet

@@ -1850,7 +1850,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && new URL(import.meta.url).searchP
   const fetchKept = () => (file ||= fetchFar()),
     fetchFar = async () => {
       try {
-        const r = await fetch('/far');
+        const r = await fetch('/far' + (last?.region ? `?region=${encodeURIComponent(last.region)}` : ''));
         return r.ok ? await r.arrayBuffer() : null;
       } catch {
         return null;
@@ -2014,7 +2014,7 @@ class Country {
       else if (this.coming) (this.coming.later ||= []).push(d.meshes);
       else this.stand(d.meshes);
     };
-    const { places, fields, streets, roads, buildings, plots, t, starts, log } = this.world,
+    const { region, places, fields, streets, roads, buildings, plots, t, starts, log } = this.world,
       known = line.knows;
     if (job.ids) line.knows = [w, this.world, t, log.length];
     const same = job.ids && known && known.every((v, i) => v === line.knows[i]);
@@ -2025,7 +2025,7 @@ class Country {
             many: job.many,
             meanwhile: job.meanwhile,
             ids: job.ids.filter(id => buildings[id] && buildings[id].gone == null),
-            world: same ? null : { t, starts, places, plots, buildings },
+            world: same ? null : { region, t, starts, places, plots, buildings },
           }
         : {
             roadsOnly: job.roadsOnly,

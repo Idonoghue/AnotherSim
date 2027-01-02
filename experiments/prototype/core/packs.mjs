@@ -369,6 +369,23 @@ function join(L, scenario) {
             help: meant(q, Object.keys(r.places || {})),
           });
 
+  // What a scenario says of roads and of works has to be there. Of those of the region whatever its first scenario has
+  for (const [id, s] of Object.entries(G.scenarios)) {
+    const r = G.regions[s.region],
+      first = Object.values(G.scenarios).find(q => q.region === s.region),
+      roads = ['all', ...(r?.roads ?? []).map(([a, b]) => `${a}-${b}`)],
+      owners = Object.keys({ ...first?.owners, ...s.owners }),
+      check = (at, name, known, want) =>
+        known.includes(name) ||
+        fault(packs[from[`scenarios/${id}`]], ...where[`scenarios/${id}`], {
+          ...{ at, found: JSON.stringify(name), want, help: meant(name, known) },
+        });
+    if (!r) continue;
+    for (const k in s.roads ?? {}) check(`roads.${k}`, k, roads, 'a road of its region, or "all"');
+    for (const [i, q] of (s.lately ?? []).entries())
+      for (const k of q.shut ?? []) check(`lately[${i}].shut`, k, owners, 'one of its owners');
+  }
+
   // 6. Words: a later pack's over an earlier one's
   /** @type {any} */
   const words = { say: {}, names: {}, voices: {}, formats: {}, facts: [] };

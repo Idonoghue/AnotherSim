@@ -5,6 +5,7 @@
 //   open(text) -> save                    an Error says in words for the player why it can't be opened
 //   reopen(save, game) -> { game, told }  the game to go on with: what the player has switched on, and what the save
 //                                         lends of a mod that isn't there. told: { kind, pack, text } for the player
+// scenario: what it began as. The world itself knows, if that wasn't the first there is (sim/beginning.mjs).
 // format is a number that goes up whenever the world changes its shape. What an older world lacks is made good step by
 // step in sim/older.mjs. Before the 1st of January 2027 a save was the bare world, without a number.
 //
@@ -23,7 +24,7 @@ import { check } from '../record.mjs';
 export const FORMAT = 8;
 export const write = (w, game = G) =>
   JSON.stringify({
-    ...{ seed: w.seed, t: w.t, format: FORMAT, scenario: game.scenario },
+    ...{ seed: w.seed, t: w.t, format: FORMAT, scenario: w.scenario ?? Object.keys(game.scenarios)[0] },
     ...{ packs: game.packs.map(({ id, name, version }) => ({ id, name, version })), lent: lend(w, game) },
     ...list(w),
     world: w,

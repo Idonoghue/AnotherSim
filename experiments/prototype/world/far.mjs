@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { code } from './bake.mjs';
+import { nameOf } from './told.mjs';
 import { distantBuildings, packKept, headOf } from '../view/distant.mjs';
 const OUT = path.join(import.meta.dirname, '..', 'out'),
   FROM = [
@@ -16,7 +17,7 @@ const OUT = path.join(import.meta.dirname, '..', 'out'),
     '../../buildings/land.mjs',
     '../../buildings/gpu-worker.mjs',
   ].map(f => path.join(import.meta.dirname, f));
-export const farFile = seed => path.join(OUT, `far-${seed}.bin`),
+export const farFile = name => path.join(OUT, `far-${name}.bin`),
   farKey = w =>
     crypto
       .createHash('sha1')
@@ -34,7 +35,7 @@ export const farKeyIn = file => {
   }
 };
 export async function farModels(w, { fresh = false } = {}) {
-  const file = farFile(w.seed),
+  const file = farFile(nameOf.world(w)),
     key = farKey(w);
   if (!fresh && farKeyIn(file) === key) return file;
   const { t, starts, places, plots, buildings } = w,

@@ -1,7 +1,7 @@
 // Draws up a place for the live renderer: everything view/ needs, in one file. README.md says what is in it.
 //   node world/bake.mjs all [seed]      every place, only what has changed since last time (add fresh to do them all
 //   again)
-//   node world/bake.mjs holm [seed]     one place
+//   node world/bake.mjs holm [seed] [region]     one place
 // bake(world, place, { say, fresh, month, name }) -> the file. It works for a game under way as well as for a new
 // region: only what stands now is drawn.
 import fs from 'node:fs';
@@ -13,13 +13,17 @@ import { packGround } from '../../buildings/ground-gl.mjs';
 import { packMesh } from '../../buildings/gpu-worker.mjs';
 import { Scene } from '../../buildings/core.mjs';
 import { date, mark } from '../record.mjs';
+import { nameOf } from './told.mjs';
 const OUT = path.join(import.meta.dirname, '..', 'out'),
   HERE = path.join(import.meta.dirname, '..', '..');
-export const fileFor = (seed, place) => path.join(OUT, `bake-${seed}-${place}.bin`);
+// name: the seed, and for another region than the first its name as well (told.mjs)
+export const fileFor = (name, place) => path.join(OUT, `bake-${name}-${place}.bin`);
 
 // Every file of code a bake depends on: found by following the imports, so nothing has to be listed by hand. But for
 // what comes with the kits and is never drawn: another price is no reason to draw the towns again
-const UNSEEN = ['goods', 'land', 'trades'].map(f => path.join(HERE, 'prototype', 'packs', 'base-1904', f + '.mjs'));
+const UNSEEN = ['goods', 'land', 'trades', 'scenarios', 'regions/marrable', 'regions/marrable-large'].map(f =>
+  path.join(HERE, 'prototype', 'packs', 'base-1904', f + '.mjs'),
+);
 const codeKeys = new Map();
 export function code(from = [path.join(import.meta.dirname, 'scape.mjs'), import.meta.filename]) {
   const name = from.join();
@@ -100,7 +104,7 @@ const low = s => {
 };
 
 export async function bake(w, id, { say = () => {}, fresh = false, month = MONTH, name, stats = {} } = {}) {
-  const file = name ? path.join(OUT, name) : fileFor(w.seed, id),
+  const file = name ? path.join(OUT, name) : fileFor(nameOf.world(w), id),
     note = file + '.json',
     key = keyOf(w, id, month);
   fs.mkdirSync(OUT, { recursive: true });
@@ -209,15 +213,18 @@ if (process.argv[1] && import.meta.filename === process.argv[1]) {
   const [what = 'all', ...more] = process.argv.slice(2),
     fresh = more.includes('fresh'),
     seed = +(more.find(a => /^\d+$/.test(a)) || 1),
+    region = more.find(a => a !== 'fresh' && !/^\d+$/.test(a)),
     { load } = await import('./make.mjs'),
-    w = await load(seed);
+    w = await load(seed, false, false, region);
   if (what === 'all') {
     // a process for each place, so its memory is handed back before the next
     let bad = 0;
     for (const id of Object.keys(w.places))
-      bad += spawnSync(process.execPath, [import.meta.filename, id, String(seed), ...(fresh ? ['fresh'] : [])], {
-        stdio: 'inherit',
-      }).status
+      bad += spawnSync(
+        process.execPath,
+        [import.meta.filename, id, String(seed), ...(region ? [region] : []), ...(fresh ? ['fresh'] : [])],
+        { stdio: 'inherit' },
+      ).status
         ? 1
         : 0;
     process.exit(bad ? 1 : 0);

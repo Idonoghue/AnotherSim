@@ -78,6 +78,8 @@ export const stride = g => {
 export class Carts {
   constructor(life) {
     this.life = life;
+    // In the whole place. ?carts=2000 tries out more: the crowded test country asks for some 2000
+    this.most = +new URLSearchParams(globalThis.location?.search ?? '').get('carts') || MOST;
     this.list = [];
     this.lines = new Map();
     this.queue = [];
@@ -203,7 +205,7 @@ export class Carts {
       else q.n = q.rate * q.time * hour;
       sum += q.n;
     }
-    const k = Math.min(1, MOST / Math.max(1, sum));
+    const k = Math.min(1, this.most / Math.max(1, sum));
     for (const q of want.values()) {
       q.n = q.many ? q.n : Math.floor(q.n * k + 0.35 + 0.5 * mix(hashOf(q.key), 5));
       if (q.n && !this.lines.has(q.id)) {

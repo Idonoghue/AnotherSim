@@ -12,7 +12,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { G } from '../core/game.mjs';
 import { stamp } from '../world/stamp.mjs';
+import { FIRST, nameOf } from '../world/told.mjs';
 import { life, rounds } from './start/stay.mjs';
 import { shelf } from './start/shelf.mjs';
 
@@ -35,6 +37,7 @@ const HERE = import.meta.dirname,
   OUT = path.join(PROTO, 'out'),
   TRIAL = process.argv.find(a => a.startsWith('--trial')),
   SAVES = TRIAL ? path.join(OUT, 'saves-trial' + TRIAL.slice(7).replace(/[^\w]+/g, '-')) : path.join(PROTO, 'saves');
+const PREPARE = path.join(HERE, 'prepare.mjs');
 const flag = (name, or) => {
   const i = process.argv.indexOf('--' + name);
   return i > 0 ? process.argv[i + 1] : or;
@@ -75,18 +78,11 @@ const OPEN = [path.join(ROOT, 'experiments'), path.join(ROOT, 'docs', 'design', 
 // --------------------------------------------------------------------------------------------------
 // Each job runs in a process of its own, so the page is served meanwhile; two at a time where there are processors and
 // memory for it, for one can't use more than one. The page asks /state and shows `say`.
-const state = { world: 'waiting', places: {}, say: '', failed: null };
 const jobs = new Set();
 process.on('exit', () => {
   for (const p of jobs) p.kill();
 }); // a drawing nobody waits for any more
-const run = (
-  args,
-  label,
-  tell = t => {
-    state.say = t;
-  },
-) =>
+const run = (args, label, tell) =>
   new Promise((yes, no) => {
     const p = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     let err = '';
@@ -124,8 +120,6 @@ const run = (
         : yes(),
     );
   });
-const files = { world: path.join(OUT, `world-${SEED}.json`), code: path.join(OUT, `world-${SEED}.code`) };
-// The region is made again when the code that makes it has changed.
 const read = f => {
   try {
     return fs.readFileSync(f, 'utf8');
@@ -133,74 +127,93 @@ const read = f => {
     return null;
   }
 };
-let worldText = null,
-  world = null,
-  making = null;
-const places = () => Object.keys(world.places);
-const first = ['marrable', 'holm', 'stennet', 'gant', 'cray', 'lowmere'];
-
-const makeWorld = () =>
-  (making ||= (async () => {
-    if (!fs.existsSync(files.world) || (!KEEP && read(files.code) !== stamp())) {
-      state.world = 'making';
-      state.say = 'Surveying the region: roads, plots and the first buildings';
-      console.log(state.say);
-      await run([path.join(HERE, 'prepare.mjs'), 'world', String(SEED)], 'Making the region');
-    }
-    worldText = fs.readFileSync(files.world, 'utf8');
-    world = JSON.parse(worldText);
-    baker = { ...(await import('../world/bake.mjs')), ...(await import('../world/far.mjs')) };
-    state.world = 'ready';
-    for (const id of places()) state.places[id] = 'waiting';
-    drawUp();
-  })().catch(e => {
-    state.world = 'failed';
-    state.failed = e.message;
-    console.error(e.message);
-  }));
-
-// Baked places. A place somebody is waiting for goes first.
-const wanted = [],
-  busy = [];
-// busy: [place, what it is doing], the one begun first in front. A drawing takes up to 400 MB
-const MANY = os.availableParallelism() >= 6 && os.totalmem() > 7e9 ? 2 : 1;
+// busy: [region, place, what it is doing], the one begun first in front. A drawing takes up to 400 MB
+const busy = [],
+  MANY = os.availableParallelism() >= 6 && os.totalmem() > 7e9 ? 2 : 1;
+// What there is of each region: its world, and its places as they are drawn up. The first is made at once, and any
+// other when somebody asks for it. Whoever was asked for last is served first.
 // world/bake.mjs says which file a place is in, and whether it is still right for this region and these kits
 let baker = null;
-const known = id => {
-  try {
-    const f = baker.fileFor(SEED, id);
-    return fs.existsSync(f) && (KEEP || JSON.parse(fs.readFileSync(f + '.json', 'utf8')).key === baker.keyOf(world, id))
-      ? f
-      : null;
-  } catch {
-    return null;
+const regions = new Map(),
+  asked = [];
+class Region {
+  constructor(id) {
+    this.id = id;
+    this.name = nameOf(SEED, id);
+    this.state = { world: 'waiting', places: {}, say: '', failed: null };
+    this.wanted = []; // places somebody is waiting for
+    this.text = this.world = this.far = null;
   }
-};
-function drawUp() {
-  if (state.world !== 'ready') return;
-  for (const id in state.places) if (state.places[id] === 'waiting' && known(id)) state.places[id] = 'ready';
-  while (busy.length < MANY) {
-    const left = [...wanted, ...first.filter(p => p in state.places)].find(id => state.places[id] === 'waiting');
-    if (!left) break;
-    const name = world.places[left].name,
-      job = [left, `Drawing up ${name}`],
+  // The region is made again when the code that makes it has changed
+  async make() {
+    const { state, name, id } = this,
+      file = path.join(OUT, `world-${name}.json`);
+    try {
+      if (!fs.existsSync(file) || (!KEEP && read(path.join(OUT, `world-${name}.code`)) !== stamp(id))) {
+        state.world = 'making';
+        state.say = 'Surveying the region: roads, plots and the first buildings';
+        console.log(state.say);
+        await run([PREPARE, 'world', String(SEED), id], 'Making the region', t => {
+          state.say = t;
+        });
+      }
+      this.text = fs.readFileSync(file, 'utf8');
+      this.world = JSON.parse(this.text);
+      baker ??= { ...(await import('../world/bake.mjs')), ...(await import('../world/far.mjs')) };
+      state.world = 'ready';
+      for (const place in this.world.places) state.places[place] = 'waiting';
+      drawUp();
+    } catch (e) {
+      state.world = 'failed';
+      state.failed = e.message;
+      console.error(e.message);
+    }
+  }
+  known(place) {
+    try {
+      const f = this.file(place);
+      return (
+        fs.existsSync(f) &&
+        (KEEP || JSON.parse(fs.readFileSync(f + '.json', 'utf8')).key === baker.keyOf(this.world, place))
+      );
+    } catch {
+      return false;
+    }
+  }
+  file(place) {
+    return baker.fileFor(this.name, place);
+  }
+  want(place) {
+    this.wanted.unshift(place);
+    drawUp();
+  }
+  next() {
+    const { places } = this.state;
+    for (const id in places) if (places[id] === 'waiting' && this.known(id)) places[id] = 'ready';
+    return [...this.wanted, ...Object.keys(places)].find(id => places[id] === 'waiting');
+  }
+  draw(place) {
+    const { state } = this,
+      { name } = this.world.places[place],
+      job = [this, place, `Drawing up ${name}`],
       t = Date.now(),
       tell = s => {
-        job[1] = s;
-        state.say = (busy.find(j => j[0] === wanted[0]) || busy[0] || job)[1];
+        job[2] = s;
+        const mine = busy.filter(j => j[0] === this);
+        state.say = (mine.find(j => j[1] === this.wanted[0]) || mine[0] || job)[2];
       };
-    state.places[left] = 'making';
+    state.places[place] = 'making';
     busy.push(job);
-    tell(job[1]);
-    console.log(job[1]);
-    run([path.join(HERE, 'prepare.mjs'), 'place', String(SEED), left], job[1], tell)
+    tell(job[2]);
+    console.log(job[2]);
+    run([PREPARE, 'place', String(SEED), this.id, place], job[2], tell)
       .then(
         () => {
-          state.places[left] = fs.existsSync(baker.fileFor(SEED, left)) ? 'ready' : 'failed: nothing was written';
+          state.places[place] = fs.existsSync(this.file(place)) ? 'ready' : 'failed: nothing was written';
           console.log(`  ${name} is ready (${((Date.now() - t) / 1000).toFixed(0)} s)`);
         },
         e => {
-          state.places[left] = 'failed: ' + e.message;
+          state.places[place] = 'failed: ' + e.message;
           console.error('  ' + e.message);
         },
       )
@@ -209,34 +222,53 @@ function drawUp() {
         drawUp();
       });
   }
-  if (!busy.length) farModels();
-}
-// The light models of all that is seen from afar, when nothing else is left to draw. The page does without them, only
-// its worker is busy for ten seconds more at every start.
-let far = null;
-function farModels() {
-  if (far) return;
-  far = 'looking';
-  const f = baker.farFile(SEED);
-  try {
-    if (fs.existsSync(f) && (KEEP || baker.farKeyIn(f) === baker.farKey(world))) {
-      far = 'ready';
+  // The light models of all that is seen from afar, when nothing else is left to draw. The page does without them, only
+  // its worker is busy for ten seconds more at every start.
+  farModels() {
+    if (this.far) return;
+    this.far = 'looking';
+    const f = baker.farFile(this.name);
+    try {
+      if (fs.existsSync(f) && (KEEP || baker.farKeyIn(f) === baker.farKey(this.world))) {
+        this.far = 'ready';
+        return;
+      }
+    } catch {}
+    if (KEEP) {
+      this.far = 'none';
       return;
     }
-  } catch {}
-  if (KEEP) {
-    far = 'none';
-    return;
+    run([PREPARE, 'far', String(SEED), this.id], 'Drawing up what is seen from afar', () => {}).then(
+      () => {
+        this.far = 'ready';
+      },
+      e => {
+        this.far = 'none';
+        console.error('  ' + e.message);
+      },
+    );
   }
-  run([path.join(HERE, 'prepare.mjs'), 'far', String(SEED)], 'Drawing up what is seen from afar', () => {}).then(
-    () => {
-      far = 'ready';
-    },
-    e => {
-      far = 'none';
-      console.error('  ' + e.message);
-    },
-  );
+}
+// The region an address asks for, and the first if it names none. null: there is no such region
+function regionOf(u) {
+  const id = u.searchParams.get('region') ?? FIRST;
+  if (!G.regions[id]) return null;
+  let r = regions.get(id);
+  if (!r) {
+    regions.set(id, (r = new Region(id)));
+    asked.unshift(r);
+    r.make();
+  } else if (asked[0] !== r) asked.unshift(...asked.splice(asked.indexOf(r), 1));
+  return r;
+}
+function drawUp() {
+  const ready = asked.filter(r => r.state.world === 'ready');
+  while (busy.length < MANY) {
+    const r = ready.find(r => r.next());
+    if (!r) break;
+    r.draw(r.next());
+  }
+  if (!busy.length) for (const r of ready) r.farModels();
 }
 
 // ---- Answers
@@ -278,6 +310,10 @@ async function answer(q, r) {
     r.writeHead(302, { location: '/experiments/prototype/page/index.html' + (q.url.match(/\?.*/)?.[0] || '') });
     return r.end();
   }
+  // What follows is asked of a region: ?region=<id>, or the first. Another than that is made when it is first asked for
+  const at = ['/state', '/world', '/far'].includes(p) || /^\/(want|bake)\//.test(p) ? regionOf(u) : null;
+  if (!at && /^\/(state|world|far|want\/.*|bake\/.*)$/.test(p)) return say(r, 404, 'There is no such region');
+  const state = at?.state;
   if (p === '/state')
     return say(
       r,
@@ -286,9 +322,9 @@ async function answer(q, r) {
       TYPES['.json'],
     );
   if (p === '/world')
-    return worldText
-      ? say(r, 200, worldText, TYPES['.json'])
-      : say(r, 503, state.failed || 'The region is still being made');
+    return at.text
+      ? say(r, 200, at.text, TYPES['.json'])
+      : say(r, state.failed ? 500 : 503, state.failed || state.say || 'The region is still being made');
   if (p === '/stop' && q.method === 'POST') {
     say(r, 200, '{}', TYPES['.json']);
     own.ended('--stop');
@@ -337,21 +373,16 @@ async function answer(q, r) {
   } // from the root, or it would not be asked about /
   if (p.startsWith('/want/')) {
     const id = p.slice(6);
-    if (!world && /^[a-z]{1,20}$/.test(id)) wanted.unshift(id);
-    if (state.places[id] === 'waiting') {
-      wanted.unshift(id);
-      drawUp();
-    }
+    if (!at.world && /^[a-z]{1,20}$/.test(id)) at.wanted.unshift(id);
+    if (state.places[id] === 'waiting') at.want(id);
     return say(r, 200, state.places[id] || 'no such place');
   } // draw this one next
   if (p.startsWith('/bake/')) {
     const id = p.slice(6);
     if (!(id in state.places)) return say(r, 404, `there is no place called ${id}`);
     if (state.places[id] === 'waiting') {
-      if (!known(id)) {
-        wanted.unshift(id);
-        drawUp();
-      } else state.places[id] = 'ready';
+      if (!at.known(id)) at.want(id);
+      else state.places[id] = 'ready';
     }
     if (state.places[id] !== 'ready')
       return say(
@@ -359,7 +390,7 @@ async function answer(q, r) {
         state.places[id].startsWith('failed') ? 500 : 503,
         state.places[id].startsWith('failed') ? state.places[id].slice(8) : state.say,
       );
-    const f = baker.fileFor(SEED, id);
+    const f = at.file(id);
     r.writeHead(200, {
       'content-type': 'application/octet-stream',
       'content-length': fs.statSync(f).size,
@@ -371,7 +402,7 @@ async function answer(q, r) {
       .pipe(r);
   }
   if (p === '/far') {
-    const f = far === 'ready' && baker.farFile(SEED);
+    const f = at.far === 'ready' && baker.farFile(at.name);
     if (!f || !fs.existsSync(f)) return say(r, 404, 'not made');
     r.writeHead(200, {
       'content-type': 'application/octet-stream',
@@ -479,6 +510,6 @@ srv.on('listening', () => {
   own.listening(port);
   if (!process.argv.includes('--staying'))
     console.log(`AnotherSim is at http://127.0.0.1:${port}/   (Ctrl+C stops it)`);
-  makeWorld();
+  regionOf(new URL('http://x/'));
 });
 srv.listen(port, '127.0.0.1');

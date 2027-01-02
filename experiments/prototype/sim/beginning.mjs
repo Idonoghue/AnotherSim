@@ -22,6 +22,9 @@ const roadsIn = (w, S) =>
     .map(l => [l, { ...S.roads?.all, ...S.roads?.[l.id] }, Object.values(w.streets).filter(s => s.road === l.id)]);
 
 export function laid(w, S) {
+  // What it began as stays with it, and in its saved games. Left out for the first there is, as it always was
+  const id = Object.keys(G.scenarios).find(k => G.scenarios[k] === S);
+  if (id !== Object.keys(G.scenarios)[0]) w.scenario = id;
   Object.assign(w.parties.administration, { cash: S.us.cash, debt: S.us.debt });
   const missing = [];
   for (const [id, o] of Object.entries(S.owners ?? {})) {

@@ -1,11 +1,11 @@
 // Getting into a game. The start page lies on the same table as the map. With a saved game the first thing is to go on
 // with it; a new one begins with what is taken over (taking.mjs). ?go=marrable (or ?at=) leaves it out and begins in
 // that place, for tests, and ?profile= says in which region (regions.mjs).
-import { mark } from '../../view/index.mjs';
 import { esc, when } from '../words.mjs';
 import { link } from './link.mjs';
 import { begun, keep, opened, packs, post, shown, trouble } from './keep.mjs';
 import { REGIONS } from './regions.mjs';
+import { bring, has, land, stand } from './worlds.mjs';
 import { facts } from './facts.mjs';
 import { both, cards, fit, layout } from './layout.mjs';
 import { taking, whole as file } from './taking.mjs';
@@ -74,53 +74,55 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     game.mods = shown();
     game.layers.add(game.mods.layers);
   };
-  // The region that one begins in, as the server made it. It may have to make it first: then it answers 503 with how
-  // far it is, or only after a while. Each is asked for once. tell(says): what shows that meanwhile
-  const made = new Map(); // by where it is read: { text, first, baked }
-  async function survey(r, tell = () => {}) {
-    while (!made.has(r.from)) {
-      const a = await fetch(r.from),
-        text = await a.text();
-      if (a.ok) {
-        const w = JSON.parse(text);
-        made.set(r.from, {
-          text,
-          first: Object.fromEntries(Object.values(w.plots).map(p => [p.id, String(p.poly[0])])),
-          baked: new Map(Object.values(w.buildings).map(b => [b.id, mark(b)])),
-        });
-      } else if (a.status !== 503) throw Error(text);
-      else {
-        tell(text);
-        await nap(700);
-      }
-    }
-  }
-  // and the page made ready for it, as it is on its first day. What is begun says which numbers hold (packs.begin), so
-  // it is begun again each time it is chosen
-  function settleIn({ id, from }) {
-    const { text, first, baked } = made.get(from);
-    game.first = first;
-    game.baked = baked;
+  // text: the world of a region as it was made. A new game from the desk begins in the same region again
+  const begins = ({ id }, text) => {
+    region = REGIONS.find(r => r.id === id);
     game.fresh = () => {
       const w = begun(text, id);
       modded();
       newborn.add(w);
       return w;
     };
-    const w = game.fresh();
-    region = REGIONS.find(r => r.id === id);
-    return w;
+  };
+  // Its world has been fetched (bring): the page made ready for it, as it is on its first day. What is begun says which
+  // numbers hold (packs.begin), so it is begun again each time it is chosen
+  function settleIn(r) {
+    const was = region;
+    begins(r, stand(game, r.region, leave3d));
+    try {
+      return game.fresh();
+    } catch (e) {
+      region = was;
+      throw e;
+    }
   }
   // told: what the game says once it is open
-  game.open = text => {
-    const { world, told } = opened(text, game.first);
-    modded();
-    if (told.length) setTimeout(() => desk.notice(told.map(q => `${q.text}.`).join(' '), 12000), 700);
-    return world;
+  game.open = async text => {
+    try {
+      const { world, told, scenario } = await opened(text, async w => {
+        const text = await land(game, w.region, say => desk.notice(say, 0), leave3d);
+        return { text, first: game.first };
+      });
+      const r = REGIONS.find(r => r.id === scenario.id);
+      if (r) begins(r, scenario.text);
+      modded();
+      if (told.length) setTimeout(() => desk.notice(told.map(q => `${q.text}.`).join(' '), 12000), 700);
+      return world;
+    } catch (e) {
+      await land(game, game.world?.region); // what is being played goes on
+      throw e;
+    }
   };
   const whole = () => cam.toMap(5500, 4100, cam.fit());
+  // Another region: back to the map, for what was drawn is gone
+  function leave3d() {
+    if (cam.mode !== '3d') return;
+    whole();
+    document.body.classList.remove('three');
+    wayfind();
+  }
   const wanted = REGIONS.find(r => r.id === q.get('profile')) ?? REGIONS[0];
-  await survey(wanted, says => cover(says, 0.3));
+  await bring(wanted.region, says => cover(says, 0.3));
   await nap(30);
   let w = settleIn(wanted);
   await keep.open(game.server.kept);
@@ -284,9 +286,9 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     if (!making) return lay();
     const mine = making,
       // One that comes at once is shown at once, without a word about it
-      slow = setTimeout(() => making === mine && page === 'region' && lay(), made.has(r.from) ? 0 : 250);
+      slow = setTimeout(() => making === mine && page === 'region' && lay(), has(r.region) ? 0 : 250);
     try {
-      await survey(r, says => {
+      await bring(r.region, says => {
         if (making !== mine || mine.says === says) return;
         mine.says = says;
         if (page === 'region') lay();
@@ -386,7 +388,11 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
         } else if (d.close !== undefined) {
           // The region as it is with them
           // (and one that came with a mod may be gone with it)
-          if (turned) again(REGIONS.find(r => r.id === region.id) ?? REGIONS[0]);
+          if (turned) {
+            const r = REGIONS.find(r => r.id === region.id) ?? REGIONS[0];
+            await bring(r.region);
+            again(r);
+          }
           turned = false;
           sure = null;
           page = from;
@@ -416,7 +422,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
           if (!making) leave(w, { fresh: true });
         } else if (d.open) {
           const s = L[d.open],
-            v = game.open(await keep.text(s));
+            v = await game.open(await keep.text(s));
           game.saveName = s.self ? null : s.name;
           adopt(v);
           leave(v, { going: s.self && !L.some(o => o.run === s.run && o.at > s.at) ? s.run : null });

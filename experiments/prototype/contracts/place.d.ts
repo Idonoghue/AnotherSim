@@ -29,8 +29,9 @@ export interface Town {
   name: string;
   at: number[];
   homes: number;
-  /** A market, rows for working people and villas, each a quarter of its own. */
-  town?: true | { market: number; rows: number; villas: number };
+  /** A market, rows for working people and villas, each a quarter of its own, by their homes. A large town has several
+   *  quarters of a kind: [480, 440]. */
+  town?: true | { market: number; rows: number | number[]; villas: number | number[] };
   station?: boolean;
   /** Shares of rows and villas; the rest is cottages. Left out: a village's. */
   mix?: { terrace: number; villa: number };
