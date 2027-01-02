@@ -2,6 +2,7 @@
 // buildings has goods and trades too). Everything else in this folder is still a trial, wrapped round the code of
 // today.
 import { G, enter } from '../../core/game.mjs';
+import gazettes from './gazettes.mjs';
 import goods from './goods.mjs';
 import jobs from './jobs.mjs';
 import kits from './kits.mjs';
@@ -12,7 +13,7 @@ import timelines from './timelines.mjs';
 import trades from './trades.mjs';
 import paper from './paper/index.mjs';
 
-for (const [kind, entries] of Object.entries({ goods, land, trades, kits, signs, surfaces, jobs, timelines }))
+for (const [kind, entries] of Object.entries({ goods, land, trades, kits, signs, surfaces, jobs, timelines, gazettes }))
   enter(kind, entries);
 // Of all its words only the newspaper's are played with already: trade/press/say.mjs asks for them by their keys
 enter('words', { say: paper });

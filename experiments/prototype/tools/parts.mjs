@@ -80,7 +80,7 @@ const PARTS = {
   pack: [
     'kits/',
     // what the game plays with already
-    ...['index', 'goods', 'land', 'trades', 'kits', 'signs', 'surfaces', 'jobs', 'timelines'].map(
+    ...['index', 'goods', 'land', 'trades', 'kits', 'signs', 'surfaces', 'jobs', 'timelines', 'gazettes'].map(
       f => `packs/base-1904/${f}.mjs`,
     ),
     'packs/base-1904/paper/',

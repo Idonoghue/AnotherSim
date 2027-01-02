@@ -57,6 +57,7 @@ import { roadBy } from './clauses.mjs';
 import { answer } from './replies.mjs';
 import { press } from './gazette.mjs';
 import { acts } from '../core/door.mjs';
+import { beside } from '../core/press.mjs';
 export { when, parts, options, optionFor, sentence, habits, sure, plain, able, trade, roadName } from './terms.mjs';
 export { reckon } from './mind.mjs';
 export { owners } from './books.mjs';
@@ -618,7 +619,7 @@ function hear(w) {
     .filter((l, i) => !i || (i === 1 && ['short', 'fall'].includes(l.kind)))
     .map(l => {
       const id = `l${T.next++}`,
-        { say, ...L } = { id, t: w.t, until: w.t + 3, state: 'open', ...l, offer: { ...l.offer, from: id } },
+        { say, ...L } = { id, t: w.t, until: w.t + beside(3), state: 'open', ...l, offer: { ...l.offer, from: id } },
         { text, open, close, by, used } = write(w, { ...L, say }, several(w, l.to));
       return {
         ...L,

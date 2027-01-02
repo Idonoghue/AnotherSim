@@ -25,7 +25,7 @@
 //   node tools/mod.mjs check mods/cider     finds them all, and more
 import type { Good, LandUse, Owner, Trade } from './goods';
 import type { Card } from './kit';
-import type { Event } from './month';
+import type { Event, Newspaper } from './month';
 import type { Region, Scenario } from './place';
 import type { Portrait } from './departments';
 import type { Form, Lamp, Material, Sign, Surface, Task, Timeline } from './time';
@@ -56,6 +56,8 @@ export interface Pack {
   forms?: { [name: string]: Form };
   jobs?: { [name: string]: Task };
   timelines?: { [name: string]: Timeline };
+  /** How often the newspaper comes out: changes, "gazettes/advertiser": { "every": 1 }. */
+  gazettes?: { [name: string]: Newspaper };
   /** Events whose years and chance decide alone. Those with a `when` are files. */
   events?: { [name: string]: Event };
   regions?: { [name: string]: Region };

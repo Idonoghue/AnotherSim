@@ -32,6 +32,7 @@
 // there. all() puts them together, and everybody else asks departments() and never the registry.
 import { act, acts, after, can, carry, knows, quote } from '../../core/door.mjs';
 import { G } from '../../core/game.mjs';
+import { beside } from '../../core/press.mjs';
 import { art, at, stands } from '../../core/time.mjs';
 import { needed, setGangs } from '../gangs.mjs';
 import { doorOf, mine, sorry } from '../mods.mjs';
@@ -44,7 +45,7 @@ const ALL = {},
   ORDER = ['staff', 'finance', 'works', 'planning'],
   OURS = 12, // months
   KEEP = 60, // of the list of what was done
-  LAPSE = 3,
+  LAPSE = 3, // or as long as it takes for it to lie beside a newspaper once: whoever plays looks at it then
   LATELY = 24; // months for which it is known that a thing was laid before us and lapsed
 export const AIMS = ['grow', 'steady', 'debt', 'keep'];
 let entered = 0;
@@ -380,7 +381,7 @@ function put(w, id, name, args, { why, expects, cost, key = keyOf(name, args), m
     D.proposals.push({
       id: 'p' + D.next++,
       t: w.t,
-      until: w.t + months,
+      until: w.t + beside(months),
       ...about,
       ...(again != null ? { again } : {}),
     });
