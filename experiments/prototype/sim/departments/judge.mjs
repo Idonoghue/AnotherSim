@@ -3,6 +3,10 @@
 // for themselves (docs/design/36-departments.md, "What they aim at").
 //   books(w)                          how we stand: true figures, and no opinion. { cash, income, outgo, service, owed,
 //                                     left }
+//   monthly(w)                        what comes in and what goes out in a month, by what it is for, without loans and
+//                                     building: { in: [[what, pounds]], out: [...], closed }. closed: the month behind
+//                                     us. On the first day there is none, and no money has moved. Then it is reckoned
+//                                     from what is fixed already, as the steps of the month will move it
 //   purse(w, me)                      the same as a daring head looks at it: without what should be put by for bonds
 //   guess(w, me, what, truth, o)      what the head takes a true figure for. The same head gives the same answer to the
 //                                     same question for a year. rosy: 1 for what it brings, -1 for what it costs
@@ -13,7 +17,10 @@
 // their money. Neither stops anybody from staking nearly everything: a loan that pays for itself is no risk to a bold
 // head, and a region that is never in danger is a dull one.
 import { exp } from '../../core/sums.mjs';
-import { bell, clamp, sum } from '../money.mjs';
+import { RV, census, lit, shopLet } from '../index.mjs';
+import { each } from '../gangs.mjs';
+import { bell, clamp, flows, sum } from '../money.mjs';
+import { payroll } from './staff-clerks.mjs';
 
 const US = 'administration',
   FROM = US + '>';
@@ -51,6 +58,36 @@ export function books(w) {
       ) +
       sum((w.departments?.promised ?? []).map(p => p.cost)) +
       sum(mine.map(l => (l.due ? (l.left * (w.t - l.since)) / Math.max(1, l.due - l.since) : 0))),
+  };
+}
+export function monthly(w) {
+  const E = w.econ,
+    F = flows(w, US).filter(f => !ONCE.test(f.what)),
+    by = L => {
+      const m = {};
+      for (const f of L) m[f.what] = (m[f.what] ?? 0) + f.amount;
+      return Object.entries(m);
+    };
+  if (F.length) return { closed: true, in: by(F.filter(f => f.to === US)), out: by(F.filter(f => f.from === US)) };
+  const C = census(w),
+    B = E.budget,
+    people = sum(Object.values(C).map(c => c.people)),
+    // Homes that are lived in, and shops that are open, pay on their rent; works on what they are worth
+    rents = Object.keys(C).map(p => C[p].lived * E.rent[p] + C[p].fronts.filter(lit).length * shopLet(w, p)),
+    plant = Object.values(w.firms).map(f => (f.open ? (f.plant * RV) / 12 : 0));
+  return {
+    closed: false,
+    in: [
+      ['rates', E.rates * (sum(rents) + sum(plant))], // steps/live.mjs, shops.mjs, bills.mjs
+      ['school grant', people * 0.012 * clamp(B.schools / 0.021)], // steps/bills.mjs
+      ['market dues', sum(Object.values(E.market?.at ?? {}).map(q => (q.taken ?? 0) * E.market.due))], // market.mjs
+    ],
+    out: [
+      ['offices', payroll(w) ?? B.staff],
+      ['gangs, stone', E.gangs ? E.gangs.length * each(w) : B.roads],
+      ['schools', B.schools * people],
+      ['water', B.water],
+    ],
   };
 }
 // The same to somebody daring, who doesn't put by for the day on which bonds fall due: new ones will be taken up by
