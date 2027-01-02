@@ -52,9 +52,11 @@ function noteOf(w, { act, args }, say = '') {
   return m ? cap(oldMoney(m)) : '';
 }
 
-// Where every plot lies along a street there is, no street is drawn, and none is spoken of on the map
-const name = (w, r) =>
-  r.act === 'layOut' && r.marks[0]?.streets?.length === 0 ? 'Ground' : label(w, r.act, r.args, r.many || r.all);
+// What the surveyor has drawn is called what it is: where every plot lies along a street there is, no street is new
+const name = (w, r) => {
+  const n = r.act === 'layOut' ? r.marks[0]?.streets?.length : undefined;
+  return n === undefined ? label(w, r.act, r.args, r.many || r.all) : (['Ground', 'New street'][n] ?? 'New streets');
+};
 export const rows = (w, p, change) => once(today(w).rows, as(p, change), () => rowsOf(w, p, change));
 function rowsOf(w, p, change) {
   const q = quoted(w, p, change),
