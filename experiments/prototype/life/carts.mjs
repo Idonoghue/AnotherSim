@@ -350,6 +350,8 @@ export class Carts {
     c.x = o.x - Math.sin(o.a) * c.u;
     c.y = o.y + Math.cos(o.a) * c.u;
     c.a = o.a;
+    c.ca = Math.cos(o.a);
+    c.sa = Math.sin(o.a);
     c.at = o.i;
   }
   // Bring the number on each circuit to what the month wants. now: at once, for nobody has seen anything yet.
@@ -405,9 +407,14 @@ export class Carts {
         x: o.x,
         y: o.y,
         a: o.a,
+        ca: Math.cos(o.a),
+        sa: Math.sin(o.a),
         next,
         wait: 0,
         held: 0,
+        // All that it may come to have: the step is a quarter quicker when every cart is made alike
+        ...{ at: 0, id: null, leaving: false, gone: false, aside: 0, ghost: 0, late: 0, swings: false },
+        ...{ pass: null, passing: 0, holds: null, asked: null, nl: null, ni: 0, ns: 0 },
         full: q.round ? true : s < l.stops[0].s,
         round: !!q.round,
         freight: FREIGHT[q.load || (farm ? 'grain' : q.good)] || 'goods',
@@ -713,12 +720,15 @@ export class Carts {
     }
     return 0;
   }
-  bends(c) {
-    const l = c.line,
-      i = c.at || 0,
-      n = Math.min(l.n - 1, i + Math.ceil(12 / l.step));
-    for (let k = i; k <= n; k++) if (l.K[k] < 3) return true;
-    return false;
+  // Where on a line there is a sharp bend within twelve metres ahead. Worked out once for each
+  bends(l) {
+    const B = new Uint8Array(l.n),
+      far = Math.ceil(12 / l.step);
+    for (let i = 0, next = -1; i < l.n; i++) {
+      if (next < i) for (next = i; next < l.n && !(l.K[next] < 3); next++);
+      B[i] = next <= Math.min(l.n - 1, i + far) ? 1 : 0;
+    }
+    return B;
   }
   // Before it leaves the kerb: is anybody beside it, or about to go by? pressed: it has waited long enough for those
   // who
@@ -766,8 +776,8 @@ export class Carts {
       c.phWas = c.ph;
       const l = c.line,
         stop = l.stops[c.next],
-        ca = Math.cos(c.a),
-        sa = Math.sin(c.a),
+        ca = (c.ca ??= Math.cos(c.a)),
+        sa = (c.sa ??= Math.sin(c.a)),
         e0 = l.E[c.at || 0],
         w = e0?.w ?? 7,
         park =
@@ -819,8 +829,9 @@ export class Carts {
         } else v = Math.min(v, 0.25 + left * 0.35);
       }
       // Whoever is near.
-      c.swings = c.wait <= 0 && l.swings.some(s => c.s + c.nose > s && c.s < s + 14);
-      const bend = this.bends(c);
+      c.swings = false;
+      if (c.wait <= 0) for (const s of l.swings) if (c.s + c.nose > s && c.s < s + 14) c.swings = true;
+      const bend = (l.bends ||= this.bends(l))[c.at || 0];
       let block = 1e9; // what stands across its way, for one that works its way out
       const gx = Math.floor(c.x / 24),
         gy = Math.floor(c.y / 24);
@@ -871,7 +882,7 @@ export class Carts {
               // have
               // the other before it. So both go by the same: how much further one is for the other than the other for
               // it
-              const gone = d + dx * Math.cos(q.a) + dy * Math.sin(q.a),
+              const gone = d + dx * q.ca + dy * q.sa,
                 first = q.wait > 0 || (Math.abs(gone) > 0.2 ? gone > 0 : q.rank < c.rank);
               if (first && Math.abs(d) <= 0.3 && Math.abs(side) < 1.5 && q.wait <= 0 && q !== c.pass) near = 0;
               if (
@@ -1060,8 +1071,10 @@ export class Carts {
       l.at(c.s, o);
       c.at = o.i;
       c.a = o.a;
-      c.x = o.x - Math.sin(o.a) * c.u;
-      c.y = o.y + Math.cos(o.a) * c.u;
+      c.ca = Math.cos(o.a);
+      c.sa = Math.sin(o.a);
+      c.x = o.x - c.sa * c.u;
+      c.y = o.y + c.ca * c.u;
       if (c.leaving && !life.sees(c.x, c.y, 14)) c.gone = true;
     }
     if (L.some(c => c.gone)) this.list = L.filter(c => !c.gone);
