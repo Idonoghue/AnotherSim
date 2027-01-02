@@ -242,10 +242,11 @@ export class Beside {
   }
   drawing(o) {
     if (this.desk.what !== 'cabinet' || !this.placed.length) return null;
-    // Pointed at on the map, its line on the sheet lights up
-    const on = o.hover?.plan?.match(/^n(\d+)$/);
-    if (on || this.onMap) this.light(on ? +on[1] : 0);
-    this.onMap = !!on;
+    // Pointed at on the map, its line on the sheet lights up. Only when the hand comes to it: one that rests there
+    // doesn't take the light from the line that the keyboard is on
+    const on = +(o.hover?.plan?.match(/^n(\d+)$/)?.[1] ?? 0);
+    if (on !== (this.onMap ?? 0)) this.light(on);
+    this.onMap = on;
     const [l, foot] = this.visiting ? [0, 70] : this.cam.cover;
     const numbers = !!this.cabinet.clip || this.cabinet.proposal?.act === 'project'; // where the sheet has a list
     return {

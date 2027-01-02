@@ -484,7 +484,12 @@ export const test = {
     await d.until(() => !!document.querySelector('.steps li.lit'), 8000);
     ok('and on the map, in the list', (await d.run(() => document.querySelector('.steps li.lit').dataset.n)) === '1');
     await d.run(n => document.querySelector(n).focus(), nth(2));
-    ok('by keyboard as well', (await d.run(() => game.desk.cabinet.beside.lit)) === 2);
+    await d.run(() => game.desk.stir());
+    await calm();
+    ok(
+      'by keyboard as well, though the hand still rests on the map',
+      (await d.run(() => new Promise(r => requestAnimationFrame(() => r(game.desk.cabinet.beside.lit))))) === 2,
+    );
     await d.key('Enter');
     await calm();
     const closer = await spot();
