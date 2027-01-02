@@ -30,9 +30,15 @@ function returns(f) {
     })),
     // One scale for all of them, and never so fine that one in fifty looks like a calamity
     most = Math.max(0.12, ...P.map(p => p.rate), f.idle.rate),
-    E = fold(f.employers, 9, L => ({
-      ...{ name: `${L.length} smaller employers`, at: '', hands: sum(L.map(e => e.hands)) },
-    })),
+    // Every works by its name as long as there is room for it: one that a mod has brought, or that has shut, is looked
+    // for. Of the rest it is said how many of them are shut
+    E = fold(f.employers, 13, L => {
+      const shut = L.filter(e => e.shut).length;
+      return {
+        ...{ name: `${L.length} others${shut ? `, ${shut} of them shut` : ''}`, at: '' },
+        hands: sum(L.map(e => e.hands)),
+      };
+    }),
     top = Math.max(1, ...E.map(e => e.hands));
   return `<section class="st-return" data-paper="return:region" aria-label="Places and employers">
     <div><h3>Places</h3><table class="st-places"><thead><tr><td></td><th scope="col">People</th><th scope="col">Out of work</th><td></td></tr></thead><tbody>${P.map(p => place(p, most)).join('')}</tbody><tfoot>${place({ name: 'The whole region', people: f.people, rate: f.idle.rate, says: f.idle.says }, most)}</tfoot></table></div>
