@@ -344,7 +344,7 @@ export class Desk {
     return this.plans.tip(id);
   }
   jobTip(h) {
-    return tip(this.w, h) || intended.at(this.w, h);
+    return tip(this.w, h) || (this.cabinet.beside.shown ? intended.at(this.w, h) : '');
   }
   draw(o) {
     this.cabinet.beside.draw(o);

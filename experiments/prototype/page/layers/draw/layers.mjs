@@ -36,7 +36,13 @@ export class Layers {
     document.head.append(css);
     document.body.append(this.box);
     this.box.addEventListener('click', e => {
-      const b = e.target.closest('[data-layer]');
+      const b = e.target.closest('[data-layer]'),
+        s = e.target.closest('[data-switch]'),
+        q = s && this.game.switches[s.dataset.switch];
+      if (q) {
+        q.set(!q.on());
+        this.box.querySelector(`[data-switch="${s.dataset.switch}"]`)?.focus();
+      }
       if (b) this.set(b.dataset.layer === this.on ? null : b.dataset.layer);
     });
     addEventListener('keydown', e => {
@@ -170,11 +176,18 @@ export class Layers {
   // ---- The buttons, and under them what the washes mean ----
   panel() {
     const q = this.get((this.lit || { id: this.on }).id);
-    this.box.innerHTML = `<div class="row">${this.all.map(l => `<button type="button" data-layer="${esc(l.id)}" aria-pressed="${l.id === this.on}" title="${esc(l.name)} (L)">${esc(l.name)}</button>`).join('')}</div>${q ? `<dl>${q.legend.map(t => `<dt><canvas></canvas>${esc(t.name)}</dt><dd data-tone="${esc(t.tone)}"></dd>`).join('')}${q.unit ? `<dt class="unit"></dt><dd class="unit">${esc(q.unit)}</dd>` : ''}</dl>` : ''}`;
+    this.box.innerHTML = `<div class="row">${this.all.map(l => `<button type="button" data-layer="${esc(l.id)}" aria-pressed="${l.id === this.on}" title="${esc(l.name)} (L)">${esc(l.name)}</button>`).join('')}</div>${this.switches()}${q ? `<dl>${q.legend.map(t => `<dt><canvas></canvas>${esc(t.name)}</dt><dd data-tone="${esc(t.tone)}"></dd>`).join('')}${q.unit ? `<dt class="unit"></dt><dd class="unit">${esc(q.unit)}</dd>` : ''}</dl>` : ''}`;
     this.box.hidden = !this.all.length;
     const road = q && this.now?.shapes?.some(s => s.kind === 'road');
     [...this.box.querySelectorAll('dt canvas')].forEach((c, i) => swatch(c, read(q.legend[i].wash), road));
     this.figures();
+  }
+  // What lies on the map besides, whichever layer is on. game.switches: [{ name, on(), set(on) }]
+  switches() {
+    const S = this.game.switches ?? [];
+    return S.length
+      ? `<div class="row switch">${S.map((s, i) => `<button type="button" role="switch" data-switch="${i}" aria-checked="${s.on()}"><i aria-hidden="true"></i>${esc(s.name)}</button>`).join('')}</div>`
+      : '';
   }
   get here() {
     return this.game.cam.mode === '3d' ? this.game.place : null;

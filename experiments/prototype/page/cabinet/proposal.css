@@ -72,8 +72,10 @@ body:not(.paper) .proposal .band,
   width: 100%;
   height: 100%;
 }
+/* The dates go on two lines before the name of the office does */
 .paper #side .proposal .sender {
-  flex: 1;
+  flex: 1 0 auto;
+  max-width: 78%;
 }
 .paper #side .proposal .unit {
   font: 700 1.85em/1.06 var(--type);
@@ -90,6 +92,7 @@ body:not(.paper) .proposal .band,
   display: grid;
   justify-items: end;
   font: 0.98em/1.28 var(--type);
+  text-align: right;
 }
 .proposal .dates :is(span, i) {
   font-style: italic;
@@ -264,23 +267,48 @@ body:not(.paper) .steps .out .what {
   font: 700 1.05em/1.2 var(--type);
 }
 
-/* With what somebody hopes for under it, dotted, and the same dots before the line that says it */
-.cab .purse.hoping canvas {
-  height: 3.2em;
+/* ---- The month (month.mjs) ---- */
+.cab .monthly {
+  margin: 0.75em 0 0;
 }
-.paper #side .cab .purse .later,
-.cab .purse .later {
-  font-weight: 400;
-  --dye: soot;
-  color: var(--print, #33291d);
+.cab .monthly figcaption {
+  font: 0.94em/1.2 var(--type);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  --dye: faint;
 }
-.cab .purse .later .hope {
-  display: inline-block;
-  width: 1.7em;
-  height: 0.55em;
-  margin: 0 0.5em 0 0;
-  border: 1.6px dotted #2f7092;
-  --rule-dye: blue;
+.cab .monthly .line5 {
+  display: grid;
+  grid-template-columns: 10.4em 11em 1fr 6.3em;
+  align-items: center;
+  gap: 0 0.7em;
+  height: 1.85em;
+}
+.cab .monthly .reason {
+  font-size: 0.94em;
+  font-style: italic;
+}
+.cab .monthly canvas {
+  display: block;
+  width: 100%;
+  height: 1.75em;
+}
+.cab .monthly .rest5 {
+  text-align: right;
+  white-space: nowrap;
+  font-size: 1.2em;
+}
+.cab .monthly .short5 .rest5 {
+  --dye: red;
+  color: var(--redink, #96281d);
+}
+.paper #side .cab .monthly .differs,
+.cab .monthly .differs {
+  margin: 0.2em 0 0;
+  text-align: right;
+}
+.cab .monthly .differs b {
+  font-size: 1.2em;
 }
 
 /* ---- The foot ---- */
@@ -516,6 +544,38 @@ body:not(.paper) .steps .out .what {
 body:has(:is(#side, .big):not([hidden], .ahead)) #plankey {
   display: none;
 }
+#plankey b {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+/* A box to tick, as on the sheets */
+#plankey i,
+#layers .switch i {
+  flex: none;
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid #33291d;
+}
+#plankey[aria-checked='true'] i::after,
+#layers .switch [aria-checked='true'] i::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  width: 15px;
+  height: 7px;
+  border: solid #33291d;
+  border-width: 0 0 2.4px 2.4px;
+  transform: rotate(-48deg);
+  transform-origin: 30% 70%;
+}
+#plankey:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
 #plankey span {
   display: flex;
   align-items: center;
@@ -533,11 +593,6 @@ body:has(:is(#side, .big):not([hidden], .ahead)) #plankey {
 }
 #plankey [data-of='violet'] path {
   stroke: #5b2a8c;
-}
-#plankey[aria-pressed='true'] {
-  box-shadow:
-    inset 0 0 0 2px #33291d,
-    0 1px 2px rgba(30, 22, 10, 0.35);
 }
 #plankey:focus-visible {
   outline: 2px solid #27578f;

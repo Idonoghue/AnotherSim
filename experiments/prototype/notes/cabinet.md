@@ -2,7 +2,7 @@
 
 `page/cabinet/`. What it is for: [36 Departments](../../../docs/design/36-departments.md), "Where you see it". How its parts hang together is at the head of `index.mjs`.
 
-**To look at it:** `PICTURES=1 node page/test-cabinet.mjs look` puts a picture of every sheet into `out/` (`1920 1080` before `look` for the large window; names after it for some of them, `all one works`; `real` for what the departments did by themselves in three years; `more=3` for seven departments; `plain` for the page without the desk). `node tools/test.mjs cabinet` checks it. Going down to a place and back needs the 3D picture, and is in `page/test-ground.mjs`. What is proposed there is made up in `test-trial.mjs`.
+**To look at it:** `PICTURES=1 node page/test-cabinet.mjs look` puts a picture of every sheet into `out/` (`1920 1080` before `look` for the large window; names after it for some of them, `all one works`; `real` for what the departments did by themselves in three years; `more=3` for seven departments; `plain` for the page without the desk). `node tools/test.mjs cabinet` checks it. `page/test-places.mjs` opens one of every kind (`PICTURES=1 node page/test-places.mjs 1280 720 road`: a picture of it). Going down to a place and back needs the 3D picture, and is in `page/test-ground.mjs`. What is proposed there is made up in `test-trial.mjs`.
 
 ## The drawer, the folders, the files
 
@@ -42,20 +42,24 @@
 | *Finance is against it. ...* in the reason, as Economic Planning writes it, or `against: { dept, why }` in the quote or the arguments. Likewise *is for it*, and `for` | What the other department says, taken out of the reason, on a sheet of its own in its colour | Nothing is shown |
 | `args.who` of `appoint` | Their personnel file beside the proposal | Left out |
 
-**A new act** is called by its own name until `words.mjs` has better words: one line in `SAY`, with the group it stands in and whether it has an amount. Groups are what keeps the list of settings short.
+**A new act** is called by its own name until `words.mjs` has better words: one line in `SAY`, with the group it stands in and whether it has an amount. Groups are what keeps the list of settings short. **It also needs its place:** an example in `test-kinds.mjs`, and `spot()` in `spots.mjs` has to find where it lies, or it stands in `NOWHERE`. Whatever has a `plot`, `building`, `buildings`, `firm`, `field`, `road`, `site`, `caller`, `letter`, `offer`, `bargain` or `place` in its arguments is found already. `node tools/test.mjs spots places` goes through every act there is, and through all that the departments propose in six years.
 
 ## A proposal, and its place beside it
 
 | File | What it does |
 |---|---|
 | `proposal.mjs`, `proposal.css` | The sheet at the left: head in the department's colour (`colours.mjs`), steps, reason, bars, signature. At the foot on the right what others say, and the slips |
+| `spots.mjs` | Where every act lies, what it is called there, and what has no place |
 | `steps.mjs` | The rows of a paper: what, cost, where, and its number. The sheet and the map both take them from here, so a number can't mean two things. Ten cottages are one row |
-| `purse.mjs` | The bars. `reckon()` is only sums, `settle()` puts the names over their parts, `draw()` draws the line |
+| `purse.mjs` | The bar of our money. `reckon()` is only sums, `settle()` puts the names over their parts, `draw()` draws the line |
+| `month.mjs` | What is left each month: now, while it only costs, and once it brings something in |
 | `beside.mjs` | Where the camera goes and how it comes back, the visit, and what is pointed at |
 | `plans.mjs`, `marks.mjs` | What is planned, and the coloured pencil it is drawn with |
 
 - **A project can be had otherwise before it is signed** (`alter.mjs`): a tick before each step, and the amounts in the steps, each with the printed line of our forms under it while it is moved. What is changed is only the argument `change` of `sign`, `{ out: [2], set: { 0: { amount: 3500 } } }`. Sheet, map and bars are made from the quote for it, and nothing is worked out here. Steps are counted as they were proposed. Houses in new streets stand for those of their kind before, since other homes mean other plots.
 - **The camera knows what papers cover** (`cover` in `page/camera.mjs`: pixels from the left and from the foot). `fly()` brings a spot to the middle of what is left free. Whoever lays a paper over the map only has to say how large it is.
+- **How near it goes** (`go()` and `frame()` in `beside.mjs`): a road or a town fills the free part but for an edge; a works or a house that stands there is looked at from so near that one knows it again; round a new plot its town stays in sight. A step that is a letter isn't waited for if the project has a place of its own: Broome's share in a road is no reason to show the country as far as Broome.
+- **What stands there and stays** has a line round it and isn't hatched, and its label is its name, with what is to be done with it under that. Hatched is ground for something new, and what is to go.
 - **Putting the paper away begins the way back.** A journey elsewhere that begins after it (Change, a building that was pressed) simply takes its place, so nothing has to be called off.
 - **In 3D** a paper about the town one stands in is shown there, if all of it fits beside the sheet. Anything else comes up on the map, and afterwards one is set down on the same spot. The reason is at the head of `beside.mjs`.
 - **A press on the map while a paper lies beside it** goes nearer to a numbered place, and does nothing else. Otherwise a slip of the hand would put the paper away.
@@ -65,19 +69,19 @@
 
 ## The bars
 
-The whole line is what there is now. What this takes is hatched at its right end, the loan first, with a bracket and one line under it.
+**Our money.** The whole line is what there is now. What this takes is hatched at its right end, the loan first, with a bracket and one line under it.
 
 | Case | What is shown |
 |---|---|
 | Not enough | The line goes on in red past what there is. *This takes £5,004. We are £2,100 short* |
 | Enough, but not with what is promised | *With what is promised we are £114 short*. It can still be signed: the quote decides that |
-| More goes out each month than comes in | The line goes on in red, and this is added to it. *We are £59 a month short. This makes it £105* |
 | Nobody is sure of the cost | A lighter hatching for what may be added, and both ends of what is left |
 | A loan by itself | *This brings £2,000* |
-| It is hoped to bring something in | Dotted, under the line from where what comes in now ends, and a second sentence: *C. Elphick hopes for £161 from November 1906, which leaves £62*. It is a guess and not money, so it is never on the line itself. What brings nothing in has neither |
 | A part too small to see | Three pixels at the least, with its name over it |
 
-*Wages and upkeep* is `books(w).outgo`. It was left out before, and the bar showed far more as left than there was.
+**Left over each month** is a line for each time, one under the other on one scale: *Now*, *Until November 1906* while it only costs, *From November 1906* once it brings something in. Each has why it is so, a bar to the right of the middle if something is left or to the left in red if we are short, and the sum. Under them how much more or less that is than now, and whose estimate. What only costs has *Now* and *With this*. Nothing is shown where no month changes. Sums are rounded before they are added, so that whoever adds them up gets what stands there.
+
+It took the place of a second bar for income with the hope dotted under it, which nobody understood: it showed what comes in, and asked the reader to take the rest away. The other version that was tried, the whole of income and costs as a bar for each time, needed a legend.
 
 ## Plans on the map
 
@@ -85,7 +89,9 @@ The whole line is what there is now. What this takes is hatched at its right end
 - Under 0.3 pixels a metre the plans of a town gather in one square for each colour, with one label. A road and a field far from its town keep their own.
 - Labels keep clear of papers that lie on the map, of the key, of the names of the towns, of each other and of the marks, in this order of importance. What lies under a paper has none. Each stays where it was if it can, so that none jumps about while the map is moved.
 - A red label leads to its paper when it is pressed, a violet one to its department. While something is being built the hand goes through them.
-- The map fades while a paper lies beside it, and while the key is pointed at or pressed.
+- **Streets are part of a plan.** A new one is drawn as a road with coloured edges, after the homes along it, and a dashed line leads from new ground to the nearest main road (`way()` in `spots.mjs`, along the streets there are). The record has the streets in `notes.plans` (`{ street, w }`); the way is worked out here, so older games have it as well.
+- **On and off:** the key in the corner and the line under the layers are the same switch (`set()` in `beside.mjs`), kept by the browser at `anothersim.plans`. Off is off in 3D too, and for the words at the pointer. What an open paper is about is drawn all the same. Others can add a switch there: `game.switches`, `{ name, on(), set(on) }`.
+- The map fades while a paper lies beside it.
 
 ## Rules of these sheets
 

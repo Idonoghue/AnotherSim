@@ -726,7 +726,7 @@ game.long = [];
 const timed = (k, f) => {
   const t = performance.now(),
     r = f();
-  spent[k] = Math.round(performance.now() - t);
+  spent[k] = performance.now() - t;
   return r;
 };
 function frame(now) {
@@ -735,7 +735,8 @@ function frame(now) {
   last = now;
   if (!game.world) return;
   if (dt > 50) {
-    game.long.push({ gap: Math.round(dt), ...spent, note: game.view?.stats.did });
+    const was = Object.entries(spent).map(([k, v]) => [k, Math.round(v)]);
+    game.long.push({ gap: Math.round(dt), ...Object.fromEntries(was), note: game.view?.stats.did });
     if (game.long.length > 40) game.long.shift();
   }
   spent = {};
@@ -754,7 +755,8 @@ function frame(now) {
     if (cam.mode === '3d') {
       if (game.view) {
         game.view.run(game.speed);
-        timed('picture', () => game.view.frame(now));
+        const draw = () => game.view.frame(now);
+        timed('picture', gauge?.on ? () => gauge.card(draw) : draw);
       }
     } else if (mapDirty) {
       mapDirty = false;
@@ -779,7 +781,15 @@ function frame(now) {
   } catch (e) {
     if (game.problems.at(-1) !== e.stack) problem(e.stack);
   }
+  if (gauge?.on) gauge.frame(dt, spent);
 }
+// Frame times, for whoever builds the game
+let gauge = null;
+const measure = async () => {
+  gauge ??= new (await import('./gauge.mjs')).Gauge(game);
+  gauge.toggle();
+};
+if (address.has('dev')) measure();
 
 // ---- Hands ----
 const jumpTo = s => {
@@ -871,6 +881,8 @@ addEventListener('keydown', e => {
     KeyP: () => desk.cabinet.next(),
     KeyN: () => cam.north(),
     Home: () => go('marrable'),
+    Backquote: measure,
+    IntlBackslash: measure,
   }[e.code];
   if (K && !e.repeat) {
     e.preventDefault();

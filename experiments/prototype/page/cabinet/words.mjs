@@ -3,6 +3,9 @@
 //   groups(id)            [{ name, acts: ['borrow', ...] }] what a department may do, as its sheet lists it
 //   called(act)           'Borrow'
 //   told(w, act, args)    { do: 'Borrow £2,000', did: 'Borrowed £2,000', at: 'Marrable' or '' }
+//   placeOf(w, args)      the town it is in or belongs to, by its id. offered(w, args): what passes between an owner
+//   and
+//                         us, whether it is still an offer, a letter, or a bargain that runs: { to, firm, give, ask }
 //   goes(w, deed)         'road:cray-gant', what a line of the list leads to, as jumpTo() in main.mjs takes it, or ''
 //   sums(act)             has it an amount, so that a limit in pounds means something?
 //   mark(id)              the department's mark, as svg for the inkwell
@@ -16,14 +19,24 @@ import { num, pounds, count, kitName, firmName, buildingName, shillings, sterlin
 import { title } from '../build/hand.mjs';
 import { many } from './crew.mjs';
 
-const firm = (w, a) => (w.firms[a.firm] ? firmName(w.firms[a.firm]) : 'a works'),
-  placeOf = (w, a) =>
+export const offered = (w, a) => {
+  const l = a.letter && w.trade?.letters.find(l => l.id === a.letter);
+  return a.offer ?? l?.offer ?? l ?? (a.bargain && w.trade?.bargains?.find(b => b.id === a.bargain));
+};
+export const placeOf = (w, a) => {
+  const o = offered(w, a);
+  return (
     a.place ??
     w.plots[a.plot]?.place ??
-    w.buildings[a.building]?.place ??
+    w.buildings[a.building ?? a.buildings?.[0]]?.place ??
     w.fields[a.field]?.place ??
-    w.firms[a.firm]?.place ??
-    w.econ.sites.find(s => s.id === a.site)?.place,
+    w.firms[a.firm ?? o?.firm ?? o?.to]?.place ??
+    w.econ.sites.find(s => s.id === a.site)?.place ??
+    w.econ.callers?.find(c => c.id === a.caller)?.place ??
+    Object.values(w.fields).find(f => o && f.owner === o.to)?.place
+  );
+};
+const firm = (w, a) => (w.firms[a.firm] ? firmName(w.firms[a.firm]) : 'a works'),
   ends = (w, a) => {
     const r = w.roads[a.road];
     return r ? `${w.places[r.a].name} to ${w.places[r.b].name}` : '';
@@ -33,9 +46,7 @@ const firm = (w, a) => (w.firms[a.firm] ? firmName(w.firms[a.firm]) : 'a works')
     return s ? title(s).toLowerCase() : 'a job finished since';
   },
   whom = (w, a) => {
-    const l = w.trade?.letters.find(l => l.id === a.letter),
-      b = w.trade?.bargains?.find(b => b.id === a.bargain),
-      id = a.offer?.to ?? l?.to ?? b?.to;
+    const id = offered(w, a)?.to;
     return id ? nameOf(w, id) : 'an owner';
   },
   A = s => (/^[aeiou]/i.test(s) ? 'an ' : 'a ') + s.toLowerCase();
@@ -53,7 +64,7 @@ const SAY = {
     'Streets',
     'Lay out',
     'Laid out',
-    (w, a) => `streets for ${num(a.homes ?? 12)} homes`,
+    (w, a) => (a.use === 'works' ? 'ground for a works' : `streets for ${num(a.homes ?? 12)} homes`),
     '£',
   ],
   buyLand: ['Land', 'Buy land', 'Buy', 'Bought', (w, a) => ground(w, a), '£'],
@@ -126,8 +137,14 @@ const DIG = {
     salt: 'salt works',
   },
   works = way => DIG[way] ?? way,
-  house = (w, a) =>
-    A(w.buildings[a.building] ? buildingName(w, w.buildings[a.building]) : 'house').replace(/^an? the /, 'the '),
+  house = (w, { building, buildings = [] }) => {
+    const L = building ? [building] : buildings,
+      b = w.buildings[L[0]];
+    // 'Mend 2 houses', or what they are if they aren't all homes
+    if (L.length > 1)
+      return `${num(L.length)} ${L.every(id => w.buildings[id]?.use === 'home') ? 'houses' : 'buildings'}`;
+    return A(b ? buildingName(w, b) : 'house').replace(/^an? the /, 'the ');
+  },
   ground = (w, a) => (a.field ? 'a field' : w.plots[a.plot]?.building ? 'a building' : 'a plot');
 // A project is called after what will stand there, and not after the loan or the letter that belongs to it:
 // 'A brewery and streets for 24 homes', 'Hard stone, Marrable to Stennet, with Broome'
@@ -160,7 +177,7 @@ export function told(w, act, args = {}) {
   const q = SAY[act],
     p =
       act === 'project'
-        ? (args.place ?? placeOf(w, args.steps?.find(s => s.act !== 'borrow')?.args ?? {}))
+        ? (args.place ?? placeOf(w, args.steps?.find(s => !['borrow', 'bond', 'send'].includes(s.act))?.args ?? {}))
         : placeOf(w, args),
     at = ['road', 'relay'].includes(act) || args.say ? '' : (w.places[p]?.name ?? ''); // it is in the words already
   let rest = '';

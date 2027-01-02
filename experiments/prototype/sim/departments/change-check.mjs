@@ -206,10 +206,18 @@ ok('or come up', !!seen.comes, seen.comes);
   const say = w.departments.done.at(-1).args.say;
   on(w);
   const plan = w.departments.of.planning.notes.plans.find(q => q.say === say);
+  const marks = (plan?.marks ?? []).filter(m => m.plot),
+    laid = (plan?.marks ?? []).filter(m => m.street);
   ok(
     'what waits for its street is known under its new name, and marked on the map',
-    plan?.state === 'waiting' && plan.marks.length === w.departments.promised.filter(q => q.say === say).length,
+    plan?.state === 'waiting' && marks.length === w.departments.promised.filter(q => q.say === say).length,
     say,
+  );
+  const begun = Object.values(w.streets).filter(s => s.laid >= w.t - 1 && s.place === plan.place);
+  ok(
+    'and so are the streets that were laid out for it',
+    laid.length === begun.length && laid.every(m => m.street.length > 1 && m.w > 3),
+    `${laid.length} of ${begun.length}`,
   );
 }
 

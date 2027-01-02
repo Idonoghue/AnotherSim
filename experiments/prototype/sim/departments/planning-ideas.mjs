@@ -518,13 +518,18 @@ function smaller(x, p, { v }) {
 // d: how it was signed, if the player had a say in it. It may have become another thing by then
 function begun(x, p, d) {
   const { w, N, me } = x;
-  if (d?.changed)
+  if (d?.changed) {
+    const L = (w.departments.promised ?? []).filter(q => q.say === d.args.say),
+      // The streets that were laid out for it belong to it as well
+      laid = [...new Set(L.map(q => w.plots[q.plot]?.on))].map(id => w.streets[id]).filter(s => s?.laid >= d.t);
     Object.assign(p, {
       say: d.args.say ?? p.say,
-      marks: (w.departments.promised ?? [])
-        .filter(q => q.say === d.args.say)
-        .map(({ plot, args: { kit, way } }) => ({ plot, ...(kit ? { kit } : {}), ...(way ? { way } : {}) })),
+      marks: [
+        ...laid.map(s => ({ street: s.pts, w: s.w })),
+        ...L.map(({ plot, args: { kit, way } }) => ({ plot, ...(kit ? { kit } : {}), ...(way ? { way } : {}) })),
+      ],
     });
+  }
   N.rest = w.t + Math.round(9 - 7 * me.leans.daring);
   if (w.departments.promised?.some(q => q.say === p.say)) p.state = 'waiting';
   else drop(x, p);
