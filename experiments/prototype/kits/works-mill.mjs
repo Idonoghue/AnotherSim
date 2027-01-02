@@ -43,17 +43,10 @@ import {
 } from './works-parts.mjs';
 import { cos, sin } from '../core/sums.mjs';
 export const MILL = {
-  stone: { w: 1, built: [1822, 1864], wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM },
-  fireproof: { w: 1.2, built: [1846, 1888], wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
-  italian: {
-    w: 1,
-    built: [1872, 1914],
-    wall: 'brick',
-    hex: [0xa0583e, 0x94503a, 0xa8674a],
-    slate: SLATE,
-    trim: [0xd0c4a4, 0xc4b490],
-  },
-  sheds: { w: 0.8, built: [1860, 1912], wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
+  stone: { wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM },
+  fireproof: { wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
+  italian: { wall: 'brick', hex: [0xa0583e, 0x94503a, 0xa8674a], slate: SLATE, trim: [0xd0c4a4, 0xc4b490] },
+  sheds: { wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
 };
 export function mill(s, r, W, D, st) {
   const c = start(s, r, W, D, st, MILL, 1.2),

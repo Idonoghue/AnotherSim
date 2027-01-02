@@ -64,6 +64,7 @@ export const SHAPES = {
     'homes?': 'any',
     'cost?': { work: 'number', brick: 'number', other: 'number', 'homes?': 'positive' },
     'kinds?': { '*': 'positive' },
+    'rails?': 'pair',
     'styles?': { '*': { ...CHOSEN, 'like?': 'text', 'numbers?': 'any', 'front?': 'number', 'deep?': 'number' } },
     'settles?': 'number',
     ...ENTRY,

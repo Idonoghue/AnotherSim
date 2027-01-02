@@ -1,33 +1,14 @@
 // How the game chose until the core did it in one way (core/time.mjs): kept word for word, so that in-time.mjs can hold
 // the one against the other. Nothing else may use it.
 import { SIGNS } from '../../kits/signs.mjs';
-import { KINDS } from '../../kits/homes-shop.mjs';
 import { G } from '../../core/game.mjs';
 import { rng } from '../../../buildings/core.mjs';
-export { pickStyle } from '../../../buildings/walkup.mjs'; // the works' way. The old pages still draw by it
 
-// A house's style: any that was built around that year, or else the nearest
-export function pick(r, T, st, W) {
-  const roll = r();
-  if (T[st.style]) return st.style;
-  const y = st.built,
-    fit = n => !T[n].min || W >= T[n].min;
-  let N = Object.keys(T).filter(n => fit(n) && (y == null || (y >= T[n].built[0] - 3 && y <= T[n].built[1] + 3)));
-  if (!N.length) {
-    const far = n => Math.max(T[n].built[0] - y, y - T[n].built[1]);
-    N = Object.keys(T)
-      .filter(fit)
-      .sort((a, b) => far(a) - far(b))
-      .slice(0, 1);
-  }
-  let t = roll * N.reduce((a, n) => a + (T[n].odds ?? 1), 0);
-  for (const n of N) if ((t -= T[n].odds ?? 1) <= 0) return n;
-  return N.at(-1);
-}
 // The sign on a shop, an inn or a works: its number, or -1
 const tradeOf = seed => {
     const r = rng(seed * 101 + 'shop'.length * 7);
     r();
+    const KINDS = G.kits.shop.kinds;
     let t = r() * Object.values(KINDS).reduce((a, q) => a + q, 0);
     for (const k in KINDS) if ((t -= KINDS[k]) <= 0) return k;
     return 'general';

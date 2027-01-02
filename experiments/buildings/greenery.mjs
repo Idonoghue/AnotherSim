@@ -6,6 +6,7 @@
 // them picks one of SIZES.
 import { Scene, rng } from './core.mjs';
 import { srgb } from './shade.mjs';
+import { HEDGE, KINDS } from './sizes.mjs';
 import { leafSeed, KIN, SORTS, SOLID } from './leaf.mjs';
 import { atan2, cos, exp, hypot, log, pow, sin } from '../prototype/core/sums.mjs';
 const T = 6.2832,
@@ -946,8 +947,6 @@ const TREES = {
     kin: 'oak',
     sort: 'late',
     twig: 0x5f574a,
-    R: 7.1,
-    H: 12.6,
     base: 0.24,
     bark: 0.52,
     hex: [0x4d5b2a, 0x46562a, 0x586430],
@@ -990,8 +989,6 @@ const TREES = {
     kin: 'elm',
     sort: 'leaf',
     twig: 0x595048,
-    R: 5.6,
-    H: 18.5,
     base: 0.2,
     bark: 0.43,
     hex: [0x44552a, 0x3f5128, 0x4c5c2c],
@@ -1036,8 +1033,6 @@ const TREES = {
     kin: 'beech',
     sort: 'late',
     twig: 0x66605a,
-    R: 6.2,
-    H: 15.5,
     base: 0.2,
     bark: 0.46,
     hex: [0x4c6330, 0x55692f, 0x476030],
@@ -1085,8 +1080,6 @@ const TREES = {
     kin: 'ash',
     sort: 'early',
     twig: 0x6e6a5e,
-    R: 5.3,
-    H: 15.5,
     base: 0.34,
     bark: 0.36,
     hex: [0x586a34, 0x506230, 0x5e6e38],
@@ -1132,8 +1125,6 @@ const TREES = {
     kin: 'willow',
     sort: 'leaf',
     twig: 0x6c6244,
-    R: 4.7,
-    H: 9.4,
     base: 0.2,
     bark: 0.46,
     hex: [0x69753f, 0x616e3a, 0x707a46],
@@ -1220,8 +1211,6 @@ const TREES = {
     kin: 'alder',
     sort: 'late',
     twig: 0x52464c,
-    R: 3.1,
-    H: 9.6,
     base: 0.16,
     bark: 0.26,
     hex: [0x415029, 0x4a572c],
@@ -1264,8 +1253,6 @@ const TREES = {
     kin: 'thorn',
     sort: 'leaf',
     twig: 0x565048,
-    R: 2.7,
-    H: 4.7,
     base: 0.2,
     bark: 0.17,
     hex: [0x55662f, 0x4c5e2c, 0x5e6c34],
@@ -1309,8 +1296,6 @@ const TREES = {
     kin: 'fruit',
     sort: 'leaf',
     twig: 0x5e5349,
-    R: 2.5,
-    H: 4.4,
     base: 0.3,
     bark: 0.16,
     hex: [0x5a6c34, 0x627438],
@@ -1324,8 +1309,6 @@ const TREES = {
   },
   yew: {
     wood: { hex: 0x5c4032, ridge: 0.5, fork: 0.12, limbs: 4, open: 0.8, crook: 0.1, lean: 0.05, arch: 0, small: 2 },
-    R: 3.7,
-    H: 7.6,
     base: 0.06,
     bark: 0.5,
     hex: [0x2a3a22, 0x314227],
@@ -1370,8 +1353,6 @@ const TREES = {
     kin: 'lime',
     sort: 'early',
     twig: 0x5c5248,
-    R: 6.8,
-    H: 15.5,
     base: 0.17,
     bark: 0.62,
     hex: [0x49602c, 0x43582a, 0x52692f],
@@ -1407,8 +1388,6 @@ const TREES = {
     kin: 'lime',
     sort: 'early',
     twig: 0x5a4a42,
-    R: 5.4,
-    H: 17,
     base: 0.18,
     bark: 0.5,
     hex: [0x586b32, 0x50642f, 0x60733a],
@@ -1452,8 +1431,6 @@ const TREES = {
     kin: 'elm',
     sort: 'leaf',
     twig: 0x6e6658,
-    R: 1.9,
-    H: 20,
     base: 0.06,
     bark: 0.34,
     hex: [0x55662f, 0x4d5e2c],
@@ -1499,8 +1476,6 @@ const TREES = {
     kin: 'lime',
     sort: 'early',
     twig: 0x5f4c46,
-    R: 1.75,
-    H: 5.3,
     base: 0.42,
     bark: 0.24,
     hex: [0x566a31, 0x4e622d],
@@ -1524,8 +1499,6 @@ const TREES = {
       arch: 0.15,
       small: 2,
     },
-    R: 4,
-    H: 15,
     base: 0.55,
     bark: 0.34,
     hex: [0x39472a, 0x424f30],
@@ -1787,8 +1760,6 @@ const BUSHES = {
     kin: 'bramble',
     sort: 'cane',
     twig: 0x5a463e,
-    R: 1.75,
-    H: 1.25,
     n: 11,
     e: 0.19,
     hex: [0x48592c, 0x40522a, 0x55632f, 0x5e5a30],
@@ -1799,8 +1770,6 @@ const BUSHES = {
     kin: 'thorn',
     sort: 'leaf',
     twig: 0x565048,
-    R: 1.35,
-    H: 2.3,
     n: 10,
     e: 0.2,
     hex: [0x53652e, 0x4a5c2c, 0x5e6c34],
@@ -1810,8 +1779,6 @@ const BUSHES = {
   },
   // Dark, upright and bristling, yellow where the sun gets to it.
   gorse: {
-    R: 1.2,
-    H: 1.4,
     n: 13,
     e: 0.15,
     hex: [0x3f4d28, 0x48552a, 0x3a4826],
@@ -1825,8 +1792,6 @@ const BUSHES = {
     kin: 'garden',
     sort: 'leaf',
     twig: 0x686052,
-    R: 1.5,
-    H: 2.7,
     n: 7.5,
     e: 0.24,
     hex: [0x50622f, 0x586b33, 0x495b2b],
@@ -1834,6 +1799,7 @@ const BUSHES = {
     wide: 0.46,
   },
 };
+for (const T of [TREES, BUSHES]) for (const k in T) Object.assign(T[k], { R: KINDS[k].r, H: KINDS[k].h });
 function bush(k, variant, w) {
   const o = BUSHES[k],
     r = rng(variant * 37 + k.length * 11 + 3),
@@ -1885,7 +1851,6 @@ function bracken(variant, w) {
 // other. From 0, clipped and thick, to 5, let go for twenty years.
 // The top runs up and down, it has thin places, and in some a sapling was left standing. A bare one is stems and twigs
 // and can be seen through.
-export const HEDGE = 4.8;
 function hedge(v, w) {
   const r = rng(v * 97 + 13),
     s = new Scene(),
@@ -2049,35 +2014,7 @@ const hedgeLump = () => {
   return s;
 };
 
-// Everything there is, by name. r: how far it reaches from its stem; h: how tall; how many different ones.
-export const KINDS = {
-  oak: { n: 5 },
-  elm: { n: 5 },
-  beech: { n: 4 },
-  ash: { n: 4 },
-  willow: { n: 4 },
-  alder: { n: 3 },
-  thorn: { n: 4 },
-  fruit: { n: 4 },
-  yew: { n: 1 },
-  pine: { n: 2 },
-  spruce: { n: 2, r: 3.1, h: 15.5 },
-  bramble: { n: 4 },
-  hawthorn: { n: 3 },
-  gorse: { n: 3 },
-  elder: { n: 2 },
-  bracken: { n: 2, r: 1.9, h: 0.9 },
-  chestnut: { n: 1 },
-  lime: { n: 3 },
-  pollard: { n: 3 },
-  poplar: { n: 3 },
-  hedge: { n: 6, r: 2.9, h: 2 },
-};
-for (const k in KINDS) {
-  const o = TREES[k] || BUSHES[k];
-  KINDS[k].tree = !!TREES[k] || k === 'spruce';
-  if (o) Object.assign(KINDS[k], { r: o.R, h: o.H });
-}
+// Everything there is, by name: sizes.mjs
 // a plant's name is its kind and which one of them
 export const NAMES = Object.entries(KINDS).flatMap(([k, o]) => Array.from({ length: o.n }, (_, i) => k + i));
 // The lump: one egg round the whole crown, or a cone.
@@ -2173,3 +2110,5 @@ export const crownOf = (k, variant, pick) => {
   skeleton(rng(q + 5), B, H, o.bark, o.wood);
   return hull(rng(q + 15 + pick * 101), B, { ...CROWNS, ...o.crown }, o.R / 7.1);
 };
+
+export { HEDGE, KINDS };

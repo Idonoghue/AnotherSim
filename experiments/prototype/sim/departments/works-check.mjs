@@ -5,7 +5,6 @@
 import '../../fake.mjs';
 import * as R from '../../record.mjs';
 import { act, acts, begin, can, carry, list, quote } from '../../core/door.mjs';
-import '../../kits/index.mjs';
 import { load } from '../../world/make.mjs';
 import { allMoney, month, start, ways } from '../index.mjs';
 import { making } from '../acts.mjs';

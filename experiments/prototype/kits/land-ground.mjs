@@ -5,6 +5,7 @@
 import { STREET, STREETS, RANK, FIELD, code, pave as lay, srgb } from '../../buildings/shade.mjs';
 import { CLIMATES } from '../../buildings/biome.mjs';
 import { cos, hypot, sin } from '../core/sums.mjs';
+import LAID from '../packs/base-1904/surfaces.mjs';
 const Y = (type, hex, what, x) => ({ type, c: srgb(hex), age: 0.35, yard: true, what, ...x }),
   S = (name, what) => ({ ...STREET[name], street: true, what });
 export const SURFACES = {
@@ -67,18 +68,6 @@ const WAYS = {
   steps: { wear: 0.3 },
   path: { wear: 0.3 },
 };
-// What a road, a street and each kind of way in a town is laid with. The rest are for yards and for whoever asks for
-// them by name
-const FOR = {
-  gravel: ['road', 'street'],
-  setts: ['hard road', 'main'],
-  dirt: ['lane'],
-  flags: ['steps'],
-  earth: ['path'],
-};
-export const LAID = Object.fromEntries(
-  Object.keys(STREET).map(k => [k, { for: FOR[k] ?? [], ...(k === 'setts' ? { wears: 0.4 } : {}) }]),
-);
 // Where nobody says what a street is laid with: a sheet to look at. In the record every street and road says it
 export const usual = e => WAYS[e.cls] && { surface: STREETS.find(k => LAID[k].for.includes(e.cls)), ...WAYS[e.cls] };
 export { code };

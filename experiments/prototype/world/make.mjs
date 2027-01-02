@@ -9,7 +9,6 @@ import * as G from './region.mjs';
 import { fits, homesIn } from '../core/room.mjs';
 import { remember } from '../core/looks.mjs';
 import { FIRMS } from '../fake.mjs';
-import { railY } from '../kits/homes-station.mjs';
 import { rng } from '../../buildings/core.mjs';
 import { nearest, simplify, resample } from '../../planning/geo.mjs';
 import { dist, inPoly, mean, sub, add, unit, left, mixp, toSeg } from '../../buildings/parcels.mjs';
@@ -293,7 +292,7 @@ function place(w, id, def, seed) {
       fit = fits('station', Q, [1, 0, 0, 0]).Q,
       line = railThrough(
         fit,
-        dist(fit[1], fit[2]) - railY(dist(fit[1], fit[2]))[0],
+        GAME.kits.station.rails[0],
         G.RAIL.map(loc),
         ([x, y]) => !net.edges.some(e => nearest(e.pts, x, y).d < e.row / 2 + 24),
       );

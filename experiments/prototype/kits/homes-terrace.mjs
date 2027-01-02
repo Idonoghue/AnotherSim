@@ -9,8 +9,6 @@ const { HEX } = P;
 // for all, each its own, or some painted over. back: what stands behind.
 export const TERRACES = {
   plain: {
-    odds: 3,
-    built: [1848, 1903],
     wall: 'brick',
     hex: HEX.brick,
     roof: HEX.slate,
@@ -30,8 +28,6 @@ export const TERRACES = {
     care: 0.45,
   },
   company: {
-    odds: 2.2,
-    built: [1850, 1900],
     wall: 'brick',
     hex: [0x7d4a3c, 0x744438, 0x86503f, 0x6e4a3e],
     roof: HEX.slate,
@@ -51,8 +47,6 @@ export const TERRACES = {
     care: 0.3,
   },
   bay: {
-    odds: 2.2,
-    built: [1880, 1904],
     wall: 'brick',
     hex: [...HEX.brick, 0xa05a44, ...HEX.buff],
     roof: HEX.slate,
@@ -73,8 +67,6 @@ export const TERRACES = {
     care: 0.75,
   },
   timber: {
-    odds: 1.6,
-    built: [1840, 1896],
     wall: 'clap',
     hex: HEX.paint,
     roof: [...HEX.slate, ...HEX.shingle],
@@ -94,8 +86,6 @@ export const TERRACES = {
     care: 0.5,
   },
   stone: {
-    odds: 1.4,
-    built: [1815, 1885],
     wall: 'stone',
     hex: HEX.stone,
     roof: [...HEX.flag, ...HEX.slate],
@@ -118,8 +108,6 @@ export const TERRACES = {
     care: 0.45,
   },
   stucco: {
-    odds: 1.2,
-    built: [1822, 1876],
     wall: 'plain',
     hex: HEX.render,
     roof: HEX.slate,
@@ -141,8 +129,6 @@ export const TERRACES = {
     care: 0.7,
   },
   gabled: {
-    odds: 1.2,
-    built: [1864, 1904],
     wall: 'brick',
     hex: [...HEX.brick, ...HEX.buff],
     roof: [...HEX.tile, ...HEX.slate],
@@ -162,8 +148,6 @@ export const TERRACES = {
     care: 0.75,
   },
   veranda: {
-    odds: 0.8,
-    built: [1868, 1904],
     wall: 'clap',
     hex: [...HEX.paint, 0x8c5a48],
     roof: [0x6a6e6c, 0x7a5244, ...HEX.shingle],
@@ -197,7 +181,6 @@ const WHEN = {
   barrel: [0.5, 6],
   hens: [1, 6],
 };
-export const inRow = W => Math.max(2, Math.round(W / 4.9)); // the same count raise.mjs and the record use
 export function terrace(s, r, W, D, st) {
   const name = P.pick(r, TERRACES, st),
     S = TERRACES[name];
@@ -214,7 +197,7 @@ export function terrace(s, r, W, D, st) {
       when: S.wall === 'clap' ? { ...WHEN, side: [0.3, 3.5], rough: [0.05, 0.4] } : WHEN,
       span: { hedge: 9, tree: 12 },
     }),
-    n = inRow(W),
+    n = st.homes, // by its card: the same count as in the record
     w = W / n,
     G = r.fork(),
     E = r.fork(),

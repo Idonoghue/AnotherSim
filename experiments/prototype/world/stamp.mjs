@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { G } from '../core/game.mjs';
-import '../kits/index.mjs';
+import '../packs/base-1904/index.mjs';
 const PROTO = path.join(import.meta.dirname, '..'),
   FROM = [
     'world/make.mjs',

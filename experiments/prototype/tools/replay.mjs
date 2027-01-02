@@ -33,8 +33,8 @@ const PROTO = path.join(import.meta.dirname, '..'),
 async function played(ids, folder) {
   if (!ids.length) return OURS;
   mend(); // a mod writes Math.exp and means the game's. The page's server sees to that in the page
-  const packs = [await read(path.join(PROTO, 'packs', 'base-1904'), { trusted: true })];
-  for (const id of ids) packs.push(await read(path.join(folder, id)));
+  const packs = [await read(path.join(PROTO, 'packs', 'base-1904'), { trusted: true, bare: true })];
+  for (const id of ids) packs.push(await read(path.join(folder, id), { bare: true }));
   const game = loadPacks(packs, { scenario: '1904' }),
     gone = ids.filter(id => !game.packs.some(p => p.id === id));
   if (gone.length)

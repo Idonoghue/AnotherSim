@@ -1,61 +1,278 @@
-// The card of every kit: all that rules, land and the core know of it. Size, stretch and what it is for stand beside
-// its
-// drawing (ADD in kits/homes.mjs and works.mjs), and so do its styles; what it costs stands here.
-import { ADD as homes } from '../../kits/homes.mjs';
-import { ADD as works } from '../../kits/works.mjs';
-import { KINDS } from '../../kits/homes-shop.mjs';
-import { LAST } from '../../kits/years.mjs';
-
-const IS = { school: ['school'], church: ['church'], station: ['station'], market: ['market'], common: ['pump'] };
-// Months of work, tonnes of brick, pounds of timber, slate and glass from Outside. A works' follows from its trade
-const COST = {
-  cottage: { work: 24, brick: 30, other: 25 },
-  villa: { work: 70, brick: 85, other: 110 },
-  terrace: { work: 84, brick: 105, other: 85, homes: 4 },
-  shop: { work: 34, brick: 40, other: 40 },
-  inn: { work: 60, brick: 75, other: 80 },
-  church: { work: 300, brick: 400, other: 300 },
-  school: { work: 220, brick: 280, other: 200 },
-};
-// A style's years stand in its table as `built: [from, to]`. Two tables mean two things by it, as those who wrote them
-// chose: a house may come three years sooner or later and all are equally likely meanwhile; a works' style comes and
-// goes, a quarter as likely at both ends. As windows (Years in contracts/time.d.ts) they are these.
-const years = (id, [a, b], nth) => {
-  // Once all of them are over, the first in the list of those that ended last comes back. Hence the thousandths
-  if (homes[id]) {
-    const end = b + 3 + (9 - nth) / 1000;
-    return { from: a - 3, usual: a - 3, fading: end, until: end };
-  }
-  const soft = Math.max(4, (b - a) * 0.2);
-  return { from: a, usual: a + soft, fading: b - soft, until: b, seldom: 0.25 };
-};
+// The card of every kit: all that rules, land, planning and the core know of it. Plain data, and the only place where
+// it
+// stands: a drawing (kits/homes.mjs, kits/works.mjs) knows its looks and nothing of this, and kits/index.mjs puts the
+// two together for the picture. tools/cards-check.mjs builds every kit and holds it against its card.
+//   size      metres along the street and back from it       stretch   how far it goes with its plot. Left out: a
+//   quarter
+//   cost      months of work, tonnes of brick, pounds of timber, slate and glass from Outside. A works' follows from
+//   its
+//             trade
+//   rails     metres from the back of its plot to the middle of the running line, and of the siding
+//   settles   after so many years nothing more gathers on the plot (kits/years.mjs)
+// YEARS OF A STYLE. They mean two things, as those who drew them chose. A house may come three years sooner or later
+// than
+// its style was built, and all are equally likely meanwhile; once all of them are over, the first in the list of those
+// that ended last comes back, hence the thousandths. A works' style comes and goes, a quarter as likely at both ends.
 
 /** @type {import('../../contracts').Table<import('../../contracts').Card>} */
-export default Object.fromEntries(
-  Object.entries({ ...homes, ...works }).map(([id, k]) => [
-    id,
-    {
-      size: [k.W, k.D],
-      ...(k.stretch ? { stretch: k.stretch } : {}),
-      ...(k.whole ? { whole: true } : {}),
-      for: /** @type {any} */ (k.uses[0]),
-      ...(IS[id] ? { is: IS[id] } : {}),
-      ...(k.homes ? { homes: id === 'terrace' ? { each: 4.9 } : 1 } : {}),
-      ...(COST[id] ? { cost: COST[id] } : {}),
-      ...(id === 'shop' ? { kinds: KINDS } : {}),
-      styles: Object.fromEntries(
-        Object.entries(k.styles).map(([n, q], i) => [
-          n,
-          {
-            years: years(id, q.built, i),
-            often: q.odds ?? q.w ?? 1,
-            ...(q.min ? { front: q.min } : {}),
-            // in a house's table `deep` is how deep the house is, and not what it needs
-            ...(q.deep && !homes[id] ? { deep: q.deep } : {}),
-          },
-        ]),
-      ),
-      ...(LAST[id] != null ? { settles: LAST[id] } : {}),
+export default {
+  cottage: {
+    size: [12, 26],
+    stretch: [0.6, 1.4],
+    for: 'home',
+    homes: 1,
+    cost: { work: 24, brick: 30, other: 25 },
+    styles: {
+      weatherboard: { years: { from: 1837, usual: 1837, fading: 1918.009, until: 1918.009 }, often: 3 },
+      tarred: { years: { from: 1817, usual: 1817, fading: 1908.008, until: 1908.008 }, often: 1.5 },
+      shingle: { years: { from: 1812, usual: 1812, fading: 1883.007, until: 1883.007 }, often: 1 },
+      brick: { years: { from: 1832, usual: 1832, fading: 1915.006, until: 1915.006 }, often: 3 },
+      stone: { years: { from: 1777, usual: 1777, fading: 1893.005, until: 1893.005 }, often: 1.6 },
+      limewash: { years: { from: 1777, usual: 1777, fading: 1898.004, until: 1898.004 }, often: 2 },
+      estate: { years: { from: 1849, usual: 1849, fading: 1911.003, until: 1911.003 }, often: 1, front: 9.5 },
+      colliery: { years: { from: 1859, usual: 1859, fading: 1918.002, until: 1918.002 }, often: 1 },
+      iron: { years: { from: 1875, usual: 1875, fading: 1919.001, until: 1919.001 }, often: 0.4 },
     },
-  ]),
-);
+    settles: 40,
+  },
+  villa: {
+    size: [18, 30],
+    stretch: [0.75, 1.25],
+    for: 'home',
+    homes: 1,
+    cost: { work: 70, brick: 85, other: 110 },
+    styles: {
+      square: { years: { from: 1839, usual: 1839, fading: 1903.009, until: 1903.009 }, often: 2.4 },
+      italian: { years: { from: 1842, usual: 1842, fading: 1887.008, until: 1887.008 }, often: 1.5 },
+      gothic: { years: { from: 1843, usual: 1843, fading: 1889.007, until: 1889.007 }, often: 1.4 },
+      stone: { years: { from: 1817, usual: 1817, fading: 1899.006, until: 1899.006 }, often: 1.3 },
+      timber: { years: { from: 1845, usual: 1845, fading: 1907.005, until: 1907.005 }, often: 1.6 },
+      queen: { years: { from: 1873, usual: 1873, fading: 1907.004, until: 1907.004 }, often: 1.5, front: 14.5 },
+      halftimber: { years: { from: 1881, usual: 1881, fading: 1907.003, until: 1907.003 }, often: 0.9 },
+    },
+    settles: 44,
+  },
+  terrace: {
+    size: [24, 25],
+    stretch: [0.75, 1.25],
+    for: 'home',
+    homes: { each: 4.9 },
+    cost: { work: 84, brick: 105, other: 85, homes: 4 },
+    styles: {
+      plain: { years: { from: 1845, usual: 1845, fading: 1906.009, until: 1906.009 }, often: 3 },
+      company: { years: { from: 1847, usual: 1847, fading: 1903.008, until: 1903.008 }, often: 2.2 },
+      bay: { years: { from: 1877, usual: 1877, fading: 1907.007, until: 1907.007 }, often: 2.2 },
+      timber: { years: { from: 1837, usual: 1837, fading: 1899.006, until: 1899.006 }, often: 1.6 },
+      stone: { years: { from: 1812, usual: 1812, fading: 1888.005, until: 1888.005 }, often: 1.4 },
+      stucco: { years: { from: 1819, usual: 1819, fading: 1879.004, until: 1879.004 }, often: 1.2 },
+      gabled: { years: { from: 1861, usual: 1861, fading: 1907.003, until: 1907.003 }, often: 1.2 },
+      veranda: { years: { from: 1865, usual: 1865, fading: 1907.002, until: 1907.002 }, often: 0.8 },
+    },
+    settles: 16,
+  },
+  shop: {
+    size: [10, 24],
+    stretch: [0.75, 1.25],
+    for: 'shop',
+    homes: 1,
+    cost: { work: 34, brick: 40, other: 40 },
+    kinds: {
+      grocer: 2.4,
+      butcher: 1.4,
+      baker: 1.2,
+      draper: 1.3,
+      ironmonger: 1.2,
+      chemist: 0.8,
+      boots: 0.9,
+      saddler: 0.7,
+      general: 2,
+    },
+    styles: {
+      parade: { years: { from: 1852, usual: 1852, fading: 1907.009, until: 1907.009 }, often: 3 },
+      stucco: { years: { from: 1797, usual: 1797, fading: 1871.008, until: 1871.008 }, often: 1.8 },
+      stone: { years: { from: 1787, usual: 1787, fading: 1893.007, until: 1893.007 }, often: 1.2 },
+      gable: { years: { from: 1863, usual: 1863, fading: 1907.006, until: 1907.006 }, often: 1.4 },
+      timber: { years: { from: 1835, usual: 1835, fading: 1905.005, until: 1905.005 }, often: 2 },
+      square: { years: { from: 1859, usual: 1859, fading: 1907.004, until: 1907.004 }, often: 1.1 },
+      house: { years: { from: 1787, usual: 1787, fading: 1888.003, until: 1888.003 }, often: 1.4 },
+      emporium: { years: { from: 1881, usual: 1881, fading: 1907.002, until: 1907.002 }, often: 0.6, front: 9 },
+    },
+    settles: 13,
+  },
+  inn: {
+    size: [18, 28],
+    stretch: [0.75, 1.25],
+    for: 'inn',
+    homes: 1,
+    cost: { work: 60, brick: 75, other: 80 },
+    styles: {
+      coaching: { years: { from: 1737, usual: 1737, fading: 1865.009, until: 1865.009 }, often: 2 },
+      brick: { years: { from: 1767, usual: 1767, fading: 1893.008, until: 1893.008 }, often: 2 },
+      alehouse: { years: { from: 1697, usual: 1697, fading: 1873.007, until: 1873.007 }, often: 1.8 },
+      hotel: { years: { from: 1855, usual: 1855, fading: 1907.006, until: 1907.006 }, often: 1.3 },
+      timber: { years: { from: 1835, usual: 1835, fading: 1905.005, until: 1905.005 }, often: 1.6 },
+      gabled: { years: { from: 1877, usual: 1877, fading: 1907.004, until: 1907.004 }, often: 1.2 },
+    },
+    settles: 18,
+  },
+  church: {
+    size: [32, 46],
+    stretch: [0.75, 1.25],
+    for: 'civic',
+    is: ['church'],
+    cost: { work: 300, brick: 400, other: 300 },
+    styles: {
+      old: { years: { from: 1177, usual: 1177, fading: 1793.009, until: 1793.009 }, often: 2.4 },
+      gothic: { years: { from: 1829, usual: 1829, fading: 1907.008, until: 1907.008 }, often: 2.2 },
+      brick: { years: { from: 1855, usual: 1855, fading: 1907.007, until: 1907.007 }, often: 1.3 },
+      chapel: { years: { from: 1797, usual: 1797, fading: 1907.006, until: 1907.006 }, often: 1.5 },
+      timber: { years: { from: 1787, usual: 1787, fading: 1903.005, until: 1903.005 }, often: 1.6 },
+    },
+    settles: 46,
+  },
+  school: {
+    size: [36, 40],
+    stretch: [0.75, 1.25],
+    for: 'civic',
+    is: ['school'],
+    cost: { work: 220, brick: 280, other: 200 },
+    styles: {
+      board: { years: { from: 1865, usual: 1865, fading: 1907.009, until: 1907.009 }, often: 2.4 },
+      village: { years: { from: 1835, usual: 1835, fading: 1895.008, until: 1895.008 }, often: 2 },
+      brickold: { years: { from: 1842, usual: 1842, fading: 1888.007, until: 1888.007 }, often: 1.3 },
+      timber: { years: { from: 1843, usual: 1843, fading: 1905.006, until: 1905.006 }, often: 1.4 },
+    },
+    settles: 26,
+  },
+  station: {
+    size: [60, 24],
+    stretch: [0.75, 1.25],
+    for: 'civic',
+    is: ['station'],
+    rails: [5.9, 2.3],
+    styles: {
+      brick: { years: { from: 1847, usual: 1847, fading: 1907.009, until: 1907.009 }, often: 2.4 },
+      stone: { years: { from: 1843, usual: 1843, fading: 1893.008, until: 1893.008 }, often: 1.4 },
+      timber: { years: { from: 1849, usual: 1849, fading: 1907.007, until: 1907.007 }, often: 1.8 },
+    },
+    settles: 20,
+  },
+  mill: {
+    size: [80, 55],
+    stretch: [0.7, 1.3],
+    for: 'works',
+    styles: {
+      stone: { years: { from: 1822, usual: 1830.4, fading: 1855.6, until: 1864, seldom: 0.25 }, often: 1 },
+      fireproof: { years: { from: 1846, usual: 1854.4, fading: 1879.6, until: 1888, seldom: 0.25 }, often: 1.2 },
+      italian: { years: { from: 1872, usual: 1880.4, fading: 1905.6, until: 1914, seldom: 0.25 }, often: 1 },
+      sheds: { years: { from: 1860, usual: 1870.4, fading: 1901.6, until: 1912, seldom: 0.25 }, often: 0.8 },
+    },
+    settles: 30,
+  },
+  pit: {
+    size: [110, 80],
+    stretch: [0.75, 1.25],
+    for: 'works',
+    styles: {
+      timber: { years: { from: 1834, usual: 1844, fading: 1874, until: 1884, seldom: 0.25 }, often: 1 },
+      tower: { years: { from: 1852, usual: 1857.6, fading: 1874.4, until: 1880, seldom: 0.25 }, often: 0.7 },
+      iron: { years: { from: 1876, usual: 1883.6, fading: 1906.4, until: 1914, seldom: 0.25 }, often: 1.2 },
+    },
+    settles: 80,
+  },
+  kiln: {
+    size: [60, 50],
+    for: 'works',
+    styles: {
+      bottle: { years: { from: 1826, usual: 1838, fading: 1874, until: 1886, seldom: 0.25 }, often: 1 },
+      hoffmann: { years: { from: 1866, usual: 1875.6, fading: 1904.4, until: 1914, seldom: 0.25 }, often: 1 },
+      downdraught: { years: { from: 1872, usual: 1880.4, fading: 1905.6, until: 1914, seldom: 0.25 }, often: 1 },
+    },
+    settles: 30,
+  },
+  foundry: {
+    size: [50, 40],
+    for: 'works',
+    styles: {
+      stone: { years: { from: 1826, usual: 1836, fading: 1866, until: 1876, seldom: 0.25 }, often: 1 },
+      brick: { years: { from: 1858, usual: 1868.4, fading: 1899.6, until: 1910, seldom: 0.25 }, often: 1.3 },
+      iron: { years: { from: 1884, usual: 1890, fading: 1908, until: 1914, seldom: 0.25 }, often: 0.8 },
+    },
+    settles: 24,
+  },
+  brewery: {
+    size: [38, 34],
+    for: 'works',
+    styles: {
+      tower: { years: { from: 1866, usual: 1875.6, fading: 1904.4, until: 1914, seldom: 0.25 }, often: 1.2 },
+      malt: { years: { from: 1830, usual: 1840.8, fading: 1873.2, until: 1884, seldom: 0.25 }, often: 1 },
+      country: { years: { from: 1810, usual: 1822.4, fading: 1859.6, until: 1872, seldom: 0.25 }, often: 0.8 },
+    },
+    settles: 24,
+  },
+  market: {
+    size: [45, 45],
+    whole: true,
+    for: 'civic',
+    is: ['market'],
+    styles: {
+      iron: { years: { from: 1862, usual: 1872.4, fading: 1903.6, until: 1914, seldom: 0.25 }, often: 1 },
+      arcade: { years: { from: 1790, usual: 1806.4, fading: 1855.6, until: 1872, seldom: 0.25 }, often: 1 },
+      timber: { years: { from: 1780, usual: 1800, fading: 1860, until: 1880, seldom: 0.25 }, often: 0.9 },
+    },
+    settles: 0,
+  },
+  farmyard: {
+    size: [60, 54],
+    stretch: [0.9, 1.12],
+    whole: true,
+    for: 'farm',
+    styles: {
+      'cot-stone': { years: { from: 1700, usual: 1736, fading: 1844, until: 1880, seldom: 0.25 }, often: 1 },
+      'cot-brick': { years: { from: 1740, usual: 1771.2, fading: 1864.8, until: 1896, seldom: 0.25 }, often: 1 },
+      'cot-timber': { years: { from: 1680, usual: 1717.6, fading: 1830.4, until: 1868, seldom: 0.25 }, often: 0.8 },
+      'cot-cob': { years: { from: 1680, usual: 1714, fading: 1816, until: 1850, seldom: 0.25 }, often: 0.6 },
+      'long-stone': { years: { from: 1700, usual: 1736, fading: 1844, until: 1880, seldom: 0.25 }, often: 1 },
+      'long-timber': { years: { from: 1680, usual: 1717.6, fading: 1830.4, until: 1868, seldom: 0.25 }, often: 0.8 },
+      'long-cob': { years: { from: 1680, usual: 1714, fading: 1816, until: 1850, seldom: 0.25 }, often: 0.6 },
+      'ell-stone': { years: { from: 1700, usual: 1736, fading: 1844, until: 1880, seldom: 0.25 }, often: 1 },
+      'ell-brick': { years: { from: 1740, usual: 1771.2, fading: 1864.8, until: 1896, seldom: 0.25 }, often: 1 },
+      'ell-timber': { years: { from: 1680, usual: 1717.6, fading: 1830.4, until: 1868, seldom: 0.25 }, often: 0.8 },
+      'court-stone': { years: { from: 1700, usual: 1736, fading: 1844, until: 1880, seldom: 0.25 }, often: 1 },
+      'court-brick': { years: { from: 1740, usual: 1771.2, fading: 1864.8, until: 1896, seldom: 0.25 }, often: 1 },
+      'court-timber': { years: { from: 1680, usual: 1717.6, fading: 1830.4, until: 1868, seldom: 0.25 }, often: 0.8 },
+      'court-cob': { years: { from: 1680, usual: 1714, fading: 1816, until: 1850, seldom: 0.25 }, often: 0.6 },
+      'model-brick': { years: { from: 1852, usual: 1859.6, fading: 1882.4, until: 1890, seldom: 0.25 }, often: 1 },
+      'dairy-brick': { years: { from: 1740, usual: 1771.2, fading: 1864.8, until: 1896, seldom: 0.25 }, often: 1 },
+      'dairy-stone': { years: { from: 1700, usual: 1736, fading: 1844, until: 1880, seldom: 0.25 }, often: 1 },
+      'fold-stone': { years: { from: 1700, usual: 1736, fading: 1844, until: 1880, seldom: 0.25 }, often: 1 },
+      'pond-stone': { years: { from: 1700, usual: 1736, fading: 1844, until: 1880, seldom: 0.25 }, often: 1 },
+      'pond-timber': { years: { from: 1680, usual: 1717.6, fading: 1830.4, until: 1868, seldom: 0.25 }, often: 0.8 },
+      'pond-cob': { years: { from: 1680, usual: 1714, fading: 1816, until: 1850, seldom: 0.25 }, often: 0.6 },
+      'corner-stone': { years: { from: 1700, usual: 1736, fading: 1844, until: 1880, seldom: 0.25 }, often: 1 },
+      'corner-brick': { years: { from: 1740, usual: 1771.2, fading: 1864.8, until: 1896, seldom: 0.25 }, often: 1 },
+    },
+    settles: 30,
+  },
+  common: {
+    size: [8, 10],
+    stretch: [0.8, 1.25],
+    for: 'home',
+    is: ['pump'],
+    styles: {
+      stone: { years: { from: 1830, usual: 1844, fading: 1886, until: 1900, seldom: 0.25 }, often: 1 },
+      brick: { years: { from: 1840, usual: 1853, fading: 1892, until: 1905, seldom: 0.25 }, often: 1 },
+    },
+  },
+  barn: {
+    size: [24, 20],
+    for: 'farm',
+    styles: {
+      timber: { years: { from: 1700, usual: 1736, fading: 1844, until: 1880, seldom: 0.25 }, often: 1.2 },
+      stone: { years: { from: 1740, usual: 1768, fading: 1852, until: 1880, seldom: 0.25 }, often: 1 },
+      brick: { years: { from: 1790, usual: 1812, fading: 1878, until: 1900, seldom: 0.25 }, often: 1 },
+      dutch: { years: { from: 1882, usual: 1888.4, fading: 1907.6, until: 1914, seldom: 0.25 }, often: 0.8 },
+    },
+    settles: 12,
+  },
+};

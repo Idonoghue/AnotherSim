@@ -30,7 +30,6 @@ import '../fake.mjs';
 import { act, begin } from '../core/door.mjs';
 import { G } from '../core/game.mjs';
 import { FORMAT } from '../core/save.mjs';
-import { play } from '../kits/index.mjs';
 import { books } from '../sim/departments/judge.mjs';
 import { departments, office } from '../sim/departments/index.mjs';
 import '../sim/departments/all.mjs';
@@ -188,7 +187,7 @@ async function run(seed, kind, opened) {
     ...{ seen, said },
   };
 }
-void [G, play]; // the base pack is entered by loading them
+void G; // the base pack is entered by loading it
 
 // ---- One process for each game, so many at a time
 if (process.send && argv.includes('--one')) {

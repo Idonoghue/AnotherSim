@@ -47,9 +47,9 @@ import {
 } from './works-parts.mjs';
 import { cos, hypot, pow, sin } from '../core/sums.mjs';
 export const PIT = {
-  timber: { w: 1, built: [1834, 1884], wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM },
-  tower: { w: 0.7, built: [1852, 1880], wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
-  iron: { w: 1.2, built: [1876, 1914], wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
+  timber: { wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM },
+  tower: { wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
+  iron: { wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
 };
 // Winding frame. dir: which way along x the winding house stands. The two wheels show their full discs to the street.
 function headgear(c, x, y, H, dir, L, o) {

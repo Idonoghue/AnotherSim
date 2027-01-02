@@ -34,7 +34,8 @@ export function start(s, r, W, D, st, table, tough = 1) {
   st.tags = 0;
   st.buff = 0;
   st.trash = 0; // no spray paint, plastic bags or sofas in 1904: neglect() below does its own
-  const c = begin(s, r, W, D, st, table),
+  // A sheet to look at may leave out when it was built
+  const c = begin(s, r, W, D, st.built == null ? { ...st, built: 1904 } : st, table),
     empty = st.empty > 0 || c.vac || c.gone || hurt > 0;
   st.ruin = 0;
   c.work = empty || st.idle ? 0 : clamp(st.work ?? 1);

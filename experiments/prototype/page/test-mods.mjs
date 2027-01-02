@@ -1,7 +1,8 @@
 // A mod switched on in the list on the start page, and played.   node tools/test.mjs mods
 // The cider press stands in Marrable, drawn by its own kit, and sells. The game is saved, opened without the mod, where
 // it says so and looks plain, and with it again. At the end the whole of it is played again in Node. Then two mods with
-// faults: one that can't be read, and one that fails in the middle of the month.
+// faults: one that can't be read, and one that fails in the middle of the month; and the press
+// without its drawing.
 import fs from 'node:fs';
 import path from 'node:path';
 import { alone } from '../tools/test/kit.mjs';
@@ -175,6 +176,12 @@ export const test = {
       fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
       fs.writeFileSync(path.join(dir, f), text);
     }
+    // And the cider once more, by its cards alone: nobody has drawn its press yet
+    const CIDER = path.join(import.meta.dirname, '..', 'mods', 'cider');
+    fs.cpSync(CIDER, path.join(dir, 'cider'), {
+      recursive: true,
+      filter: f => !/drawings/.test(path.relative(CIDER, f)),
+    });
     await server.kill();
     await server.start(['--mods', dir]);
     await t.open('', { there: false });
@@ -187,6 +194,13 @@ export const test = {
     ok('a fault in a mod is told in words, under its name', /Typo.*prise.*Stops/.test(wrong), wrong);
     for (let i = 0; i < 2; i++) await press('#start [data-mod=stops]');
     await on('stops', true);
+    await on('cider', true); // from before
+    const card = await words();
+    ok(
+      'a building without a drawing is told of in one line',
+      (card.match(/Cider has no drawing for press\. It stands in the picture as a plain \w+/g) ?? []).length === 1,
+      card.match(/Cider has no drawing[^.]*\.[^.]{0,60}/)?.[0],
+    );
     await press('#start [data-close]');
     await press('#start [data-begin]');
     await d.until(() => game.ready && game.offers, 30000);
@@ -202,6 +216,14 @@ export const test = {
       stopped.t === 2 && /^Stops has stopped: no ladder at/.test(stopped.said) && !stopped.ink.length,
       stopped,
     );
+    b = await go();
+    await t.months(4);
+    const sells = (await of()).cider;
+    ok('and it stands in the picture, and works, all the same', b.tris > 1000 && b.tris !== drawn && sells > 1, {
+      ...b,
+      sells,
+    });
+    await d.shot('mods-3-plain');
   },
 };
 await alone(import.meta, test);

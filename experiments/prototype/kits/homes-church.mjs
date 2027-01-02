@@ -21,8 +21,6 @@ const { HEX, clamp, flat, ledge, faces } = P;
 // top: what stands over the tower or the front. win: window heads. aisle: chance of low aisles beside the nave.
 export const CHURCHES = {
   old: {
-    odds: 2.4,
-    built: [1180, 1790],
     wall: 'stone',
     hex: HEX.stone,
     roof: [...HEX.flag, ...HEX.slate, HEX.tile[2]],
@@ -40,8 +38,6 @@ export const CHURCHES = {
     graves: 1.3,
   },
   gothic: {
-    odds: 2.2,
-    built: [1832, 1904],
     wall: 'stone',
     hex: HEX.stone,
     roof: HEX.slate,
@@ -60,8 +56,6 @@ export const CHURCHES = {
     graves: 1,
   },
   brick: {
-    odds: 1.3,
-    built: [1858, 1904],
     wall: 'brick',
     hex: HEX.brick,
     roof: [...HEX.slate, HEX.tile[1]],
@@ -81,8 +75,6 @@ export const CHURCHES = {
     graves: 0.5,
   },
   chapel: {
-    odds: 1.5,
-    built: [1800, 1904],
     wall: 'brick',
     hex: [...HEX.brick, ...HEX.buff],
     roof: HEX.slate,
@@ -98,8 +90,6 @@ export const CHURCHES = {
     graves: 0.25,
   },
   timber: {
-    odds: 1.6,
-    built: [1790, 1900],
     wall: 'clap',
     hex: [0xe6e2d6, 0xe2ddd0, 0xe6e2d6, 0xd8cca8],
     roof: [...HEX.shingle, ...HEX.slate],

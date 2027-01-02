@@ -8,7 +8,7 @@ import { gzipSync } from 'node:zlib';
 import { read as readFolder } from '../../core/read.mjs';
 
 const slash = f => f.replaceAll('\\', '/');
-export async function read(dir, { trusted = false } = {}) {
+export async function read(dir, { trusted = false, bare = false } = {}) {
   const full = path.resolve(dir),
     // and what of it isn't rules: pictures, models, sounds
     files = !fs.existsSync(full)
@@ -34,7 +34,7 @@ export async function read(dir, { trusted = false } = {}) {
       text: f => fs.readFileSync(path.join(full, f), 'utf8'),
       module: f => import(pathToFileURL(path.join(full, f)).href),
     },
-    { trusted },
+    { trusted, bare },
   );
   return { ...pack, files };
 }

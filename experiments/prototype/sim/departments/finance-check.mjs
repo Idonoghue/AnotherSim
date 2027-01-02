@@ -3,7 +3,6 @@
 // anew; the forecast beside what came; projects that want a loan; and ten years of a daring head and a thrifty one.
 import '../../fake.mjs';
 import { act, acts, begin, quote } from '../../core/door.mjs';
-import '../../kits/index.mjs';
 import { load } from '../../world/make.mjs';
 import { flows, month, start } from '../index.mjs';
 import { owed, pay, sum } from '../money.mjs';

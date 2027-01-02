@@ -13,16 +13,15 @@ import { show } from '../../page/words.mjs';
 import { raise } from '../../raise.mjs';
 import { remember } from '../../core/looks.mjs';
 import { ADDED } from '../../kits/index.mjs';
-import { ADD as HOMES } from '../../kits/homes.mjs';
 import { signNo, SIGNS } from '../../kits/signs.mjs';
 import { usual, SURFACES } from '../../kits/land-ground.mjs';
 import { STREET, srgb } from '../../../buildings/shade.mjs';
-import { pick, pickStyle, signOf, SURFACE } from './as-it-was.mjs';
+import { signOf, SURFACE } from './as-it-was.mjs';
 import { door, quote } from '../../sim/handed.mjs';
 import { play } from './economy.mjs';
 import { run, holes } from './years.mjs';
 import { tryKit } from './kits.mjs';
-import { pour } from './pour.mjs';
+import { dress } from './dress.mjs';
 
 const copy = x => JSON.parse(JSON.stringify(x));
 const short = id => id.split(':').at(-1);
@@ -38,45 +37,6 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
 
   // ---- The base pack alone
   head('One way of choosing, and the base pack in it');
-  {
-    const off = {};
-    let n = 0,
-      early = 0;
-    for (const [id, k] of Object.entries(ADDED)) {
-      if (!B.kits[id]) continue;
-      const first = Math.min(...Object.values(k.styles).map(s => s.built[0]));
-      for (let y = first; y <= 1960; y += 3)
-        for (const [a, b] of [
-          [1, 1],
-          [0.7, 0.7],
-          [1.2, 1.2],
-        ])
-          for (let i = 0; i < 25; i++) {
-            const t = (i + 0.37) / 25,
-              [W, D] = [k.W * a, k.D * b],
-              today =
-                id in HOMES
-                  ? pick(() => t, k.styles, { built: y }, W)
-                  : pickStyle(() => t, k.styles, { built: y }, W, D),
-              mine = T.pick(B, day(y), B.kits[id].styles, 'x', {
-                strand: 'building',
-                throw: t,
-                fits: s => W >= (B.kits[id].styles[s].front ?? 0) && D >= (B.kits[id].styles[s].deep ?? 0),
-              });
-            n++;
-            if (mine?.id !== today) (off[id] ??= []).push(`${y} ${t} ${today} not ${mine?.id}`);
-          }
-    }
-    for (const b of Object.values(raw.buildings))
-      if (ADDED[b.kit] && b.built < Math.min(...Object.values(ADDED[b.kit].styles).map(s => s.built[0]))) early++;
-    ok(
-      `the look of ${Object.keys(ADDED).length} kits, ${n.toLocaleString('en-GB')} times from their first year to 1960`,
-      !Object.keys(off).length,
-      Object.entries(off)
-        .map(([k, L]) => `${k} ${L.length}: ${L[0]}`)
-        .join('; ') || (early ? `${early} buildings of the first day are older than any look of theirs` : ''),
-    );
-  }
   {
     // Written down when it goes up, and drawn from what is written. On the first day, before anything is renewed
     const w = raw;
@@ -520,7 +480,7 @@ export function inTime({ head, ok, alike, base, MODS, raw, w, triangles }) {
     const kit = pack({ kits: { shed: { size: [12, 12] } } });
     kit.scripts['drawings/shed'] = (s, r, W, D, st) => (st.year > 1920 ? 5 : 4);
     const K = load([base, kit]),
-      undo = pour(K, ['bad']),
+      undo = dress(K),
       t = tryKit(K, 'bad:shed');
     undo();
     ok(

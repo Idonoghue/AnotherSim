@@ -57,6 +57,7 @@ export const TESTS = [
   ...['1', '2'].map(s => [`newspaper-${s}`, 'sums', 20, ['tools/paper-check.mjs', s], []]),
   ['join', 'sums', 5, ['life/check-join.mjs'], []],
   ['flat', 'sums', 12, ['kits/flat-check.mjs'], []],
+  ['cards', 'sums', 30, ['tools/cards-check.mjs'], []],
   ['packs', 'sums', 28, ['tools/packs-check.mjs'], [], /costs no more/],
   ['lending', 'sums', 15, ['tools/lending-check.mjs'], ['mods/']],
   ['clock', 'sums', 25, ['tools/clock-check.mjs'], ['mods/great-break/']],

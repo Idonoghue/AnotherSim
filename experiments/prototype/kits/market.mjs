@@ -35,9 +35,9 @@ import { atan2, cos, hypot, sin } from '../core/sums.mjs';
 export { marketPlan, planOf, takenOf, hallOf, TRADES } from './market-plan.mjs';
 
 export const MARKET = {
-  iron: { w: 1, built: [1862, 1914], wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
-  arcade: { w: 1, built: [1790, 1872], wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM },
-  timber: { w: 0.9, built: [1780, 1880], wall: 'stone', hex: STONE, slate: TILE, trim: TRIM },
+  iron: { wall: 'brick', hex: BRICK, slate: SLATE, trim: TRIM },
+  arcade: { wall: 'stone', hex: STONE, slate: SLATE, trim: TRIM },
+  timber: { wall: 'stone', hex: STONE, slate: TILE, trim: TRIM },
 };
 // Which way the box round the plot is turned: with the hall, so that its walls run true.
 export const turned = (outline, streets) => hallOf(outline, streets)?.a ?? facing(outline, streets);

@@ -9,8 +9,6 @@ const { HEX, clamp, flat, ledge, faces } = P;
 // door.
 export const SCHOOLS = {
   board: {
-    odds: 2.4,
-    built: [1868, 1904],
     wall: 'brick',
     hex: [...HEX.brick, 0xa05a44],
     roof: [...HEX.slate, HEX.tile[1]],
@@ -26,8 +24,6 @@ export const SCHOOLS = {
     care: 0.75,
   },
   village: {
-    odds: 2,
-    built: [1838, 1892],
     wall: 'stone',
     hex: HEX.stone,
     roof: [...HEX.slate, ...HEX.flag],
@@ -43,8 +39,6 @@ export const SCHOOLS = {
     care: 0.65,
   },
   brickold: {
-    odds: 1.3,
-    built: [1845, 1885],
     wall: 'brick',
     hex: [...HEX.brick, ...HEX.buff],
     roof: [...HEX.tile, ...HEX.slate],
@@ -60,8 +54,6 @@ export const SCHOOLS = {
     care: 0.65,
   },
   timber: {
-    odds: 1.4,
-    built: [1846, 1902],
     wall: 'clap',
     hex: [0xe2ddd0, 0xd8cca8, 0x9a4a38, 0xa3ad94, 0xe2ddd0],
     roof: [...HEX.shingle, ...HEX.slate],

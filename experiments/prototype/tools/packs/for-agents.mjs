@@ -6,6 +6,7 @@ import { ADDED } from '../../kits/index.mjs';
 import { load } from '../../core/packs.mjs';
 import * as T from '../../core/time.mjs';
 import { door } from '../../sim/handed.mjs';
+import { dress } from './dress.mjs';
 import { pour } from './pour.mjs';
 import { model, tryKit } from './kits.mjs';
 import { letters, asMod } from './letters.mjs';
@@ -41,7 +42,7 @@ export function forAgents({ head, ok, base, MODS, w }) {
     );
     const G = load([base, pack({ kits })]),
       off = G.told.filter(q => q.kind !== 'note').map(q => q.text),
-      undo = pour(G, ['new']);
+      undo = dress(G);
     for (const k of Object.keys(kits))
       for (const s of ['a name', 'another'])
         try {
@@ -78,7 +79,7 @@ export function forAgents({ head, ok, base, MODS, w }) {
           },
         }),
       ]),
-      back = pour(C, ['cider', 'new']),
+      back = dress(C),
       q = tryKit(C, 'new:barrels');
     back();
     ok("another mod's drawing with other numbers", !q.wrong.length && /dark/.test(q.says), q.wrong[0] ?? q.says);

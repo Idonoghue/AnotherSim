@@ -9,7 +9,7 @@
 // Trees inside a plot with a building on it belong to the kits. A tall tree never stands where it would cover a place's
 // street or house from the usual side.
 import * as G from './region.mjs';
-import { KINDS, HEDGE } from '../../buildings/greenery.mjs';
+import { KINDS, HEDGE } from '../../buildings/sizes.mjs';
 import { atan2, cos, hypot, pow, sin } from '../core/sums.mjs';
 const T = Math.PI * 2,
   h = G.hash,
