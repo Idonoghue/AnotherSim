@@ -1,52 +1,52 @@
-== marrable, work | d58f3b6ede73
-work | Work | work | idle | Unemployed | 9% | 63 people | open | Places unfilled | 0 | wage | Month’s pay | £5 | Unemployed | 9% | red | 0.05 | Hands employed | shops | 66 shops | 345 | 345 | 66 | trade | open | marrable | marrable-farms | Marrable farms | 122 | 122 | 1 | work | marrable-farms | marrable | firm:marrable-farms | rest | Public, building | 50 | 50 | ockenden | Ockenden foundry | 42 | 42 | 1 | work | ockenden | marrable | firm:ockenden | tolley | Tolley brewery | 35 | 35 | 1 | work | tolley | marrable | firm:tolley | carters | Carters | 10 | 10 | relief | Relief work | Mends the roads. £4 5s each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== marrable, work | 61781b5c7bad
+work | Work | work | idle | Unemployed | 9% | 63 people | open | Places unfilled | 0 | wage | Month’s pay | £5 | Unemployed | 9% | red | 0.05 | Hands employed | shops | 66 shops | 345 | 345 | 66 | trade | open | marrable | marrable-farms | Marrable farms | 122 | 122 | 1 | work | marrable-farms | marrable | firm:marrable-farms | rest | Public and building work | 50 | 50 | ockenden | Ockenden foundry | 42 | 42 | 1 | work | ockenden | marrable | firm:ockenden | tolley | Tolley brewery | 35 | 35 | 1 | work | tolley | marrable | firm:tolley | carters | Carters | 10 | 10 | relief | Relief work | Mends the roads. £4 5s each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == marrable, homes | 49d2b71b1a53
 homes | Homes | homes | empty | Empty homes | 50 | of 426 | 50 | homes | empty | marrable | crowded | Crowded | 42 | 42 | crowding | crowded | marrable | worn | In bad repair | 0 | 0 | homes | worn | marrable | rent | Rent and rates | 14% | of pay | plots | Our free plots | 46 | 46 | ownership | ours | marrable | Empty | 50 | blue | Crowded | 42 | red | 10 | homes | Build homes | A cottage is about £218. Choose a plot.
 == marrable, trade | 688a1e610bdc
 trade | Trade | trade | took | Spent in shops | £4,199 | a month | open | Shops open | 66 | 66 | trade | open | marrable | shut | Shops shut | 0 | 0 | trade | shut | marrable | stalls | Stalls let | 77 | of 77 | 77 | trade | stalls | marrable | sent | Goods sent out | £1,366 | Spent in shops | £4,199 | blue | 100 | Sent out, a month | grain | Corn | £715 | 715.203 | castings | Castings | £419 | 418.624 | beer | Beer | £232 | 231.89 | offer | Offer to the shopkeepers | A blank contract. Free until both sign. | dues | Market dues | Now 10s a stall, a month, to us.
 == marrable, services | f28d408c5d41
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 2 | of 2 | 2 | schools | open | marrable | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-gant | To Gant's End | Fair | 0.66536 | 1 | 1 | roads | marrable-gant | road:marrable-gant | marrable-stennet | To Stennet | Fair | 0.685359 | 1 | 1 | roads | marrable-stennet | road:marrable-stennet | marrable-holm | To Holm Weir | Fair | 0.719632 | 1 | 1 | roads | marrable-holm | road:marrable-holm | marrable-cray | To Cray | Fair | 0.73848 | 1 | 1 | roads | marrable-cray | road:marrable-cray | marrable-lowmere | To Lowmere | Fair | 0.769806 | 1 | 1 | roads | marrable-lowmere | road:marrable-lowmere | roads | Spend on roads | All towns: £94 a month. £94 holds them steady.
-== holm, work | dbd11e54c6fa
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £5 | Unemployed | 0% | red | 0.05 | Hands employed | pallister | Pallister linen mill | 294 | 294 | 1 | work | pallister | holm | firm:pallister | shops | 13 shops | 157 | 157 | 13 | trade | open | holm | holm-farms | Holm farms | 47 | 47 | 1 | work | holm-farms | holm | firm:holm-farms | rest | Public, building | 14 | 14 | carters | Carters | 6 | 6 | relief | Relief work | Mends the roads. £4 5s each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== holm, work | 9522fa925a37
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £5 | Unemployed | 0% | red | 0.05 | Hands employed | pallister | Pallister linen mill | 294 | 294 | 1 | work | pallister | holm | firm:pallister | shops | 13 shops | 157 | 157 | 13 | trade | open | holm | holm-farms | Holm farms | 47 | 47 | 1 | work | holm-farms | holm | firm:holm-farms | rest | Public and building work | 14 | 14 | carters | Carters | 6 | 6 | relief | Relief work | Mends the roads. £4 5s each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == holm, homes | 26a66a978369
 homes | Homes | homes | empty | Empty homes | 0 | of 223 | 0 | homes | empty | holm | crowded | Crowded | 12 | 12 | crowding | crowded | holm | worn | In bad repair | 0 | 0 | homes | worn | holm | rent | Rent and rates | 12% | of pay | plots | Our free plots | 21 | 21 | ownership | ours | holm | Empty | 0 | blue | Crowded | 12 | red | 10 | homes | Build homes | A cottage is about £227. Choose a plot.
 == holm, trade | c1cb94e24eec
 trade | Trade | trade | took | Spent in shops | £1,983 | a month | open | Shops open | 13 | 13 | trade | open | holm | shut | Shops shut | 0 | 0 | trade | shut | holm | sent | Goods sent out | £3,590 | Spent in shops | £1,983 | blue | 100 | Sent out, a month | cloth | Cloth | £3,335 | 3334.81 | grain | Corn | £255 | 255.433 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == holm, services | 60512020c67a
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | holm | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-holm | To Marrable | Fair | 0.719632 | 1 | 1 | roads | marrable-holm | road:marrable-holm | holm-stennet | To Stennet | Fair | 0.751819 | 1 | 1 | roads | holm-stennet | road:holm-stennet | roads | Spend on roads | All towns: £94 a month. £94 holds them steady.
-== stennet, work | db0dd746a16f
-work | Work | work | idle | Unemployed | 3% | 4 people | open | Places unfilled | 0 | wage | Month’s pay | £5 | Unemployed | 3% | red | 0.05 | Hands employed | broome | Broome colliery | 68 | 68 | 1 | work | broome | stennet | firm:broome | shops | 5 shops | 40 | 40 | 5 | trade | open | stennet | carters | Carters | 23 | 23 | stennet-farms | Stennet farms | 8 | 8 | 1 | work | stennet-farms | stennet | firm:stennet-farms | rest | Public, building | 5 | 5 | relief | Relief work | Mends the roads. £4 5s each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== stennet, work | 7cf1bc08dc6a
+work | Work | work | idle | Unemployed | 3% | 4 people | open | Places unfilled | 0 | wage | Month’s pay | £5 | Unemployed | 3% | red | 0.05 | Hands employed | broome | Broome colliery | 68 | 68 | 1 | work | broome | stennet | firm:broome | shops | 5 shops | 40 | 40 | 5 | trade | open | stennet | carters | Carters | 23 | 23 | stennet-farms | Stennet farms | 8 | 8 | 1 | work | stennet-farms | stennet | firm:stennet-farms | rest | Public and building work | 5 | 5 | relief | Relief work | Mends the roads. £4 5s each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == stennet, homes | 8080b2573e80
 homes | Homes | homes | empty | Empty homes | 0 | of 67 | 0 | homes | empty | stennet | crowded | Crowded | 4 | 4 | crowding | crowded | stennet | worn | In bad repair | 0 | 0 | homes | worn | stennet | rent | Rent and rates | 12% | of pay | plots | Our free plots | 10 | 10 | ownership | ours | stennet | Empty | 0 | blue | Crowded | 4 | red | 10 | homes | Build homes | A cottage is about £226. Choose a plot.
 == stennet, trade | 0250c846357f
 trade | Trade | trade | took | Spent in shops | £526 | a month | open | Shops open | 5 | 5 | trade | open | stennet | shut | Shops shut | 0 | 0 | trade | shut | stennet | sent | Goods sent out | £605 | Spent in shops | £526 | blue | 100 | Sent out, a month | coal | Coal | £578 | 578.185 | grain | Corn | £27 | 27.0762 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == stennet, services | ab30c02995fc
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | stennet | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-stennet | To Marrable | Fair | 0.685359 | 1 | 1 | roads | marrable-stennet | road:marrable-stennet | holm-stennet | To Holm Weir | Fair | 0.751819 | 1 | 1 | roads | holm-stennet | road:holm-stennet | roads | Spend on roads | All towns: £94 a month. £94 holds them steady.
-== gant, work | 16863516356e
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £5 | Unemployed | 0% | red | 0.05 | Hands employed | gant-farms | Gant's End farms | 73 | 73 | 1 | work | gant-farms | gant | firm:gant-farms | shops | 17 shops | 63 | 63 | 17 | trade | open | gant | carters | Carters | 20 | 20 | rest | Public, building | 7 | 7 | relief | Relief work | Mends the roads. £4 5s each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== gant, work | c7e2966657a5
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £5 | Unemployed | 0% | red | 0.05 | Hands employed | gant-farms | Gant's End farms | 73 | 73 | 1 | work | gant-farms | gant | firm:gant-farms | shops | 17 shops | 63 | 63 | 17 | trade | open | gant | carters | Carters | 20 | 20 | rest | Public and building work | 7 | 7 | relief | Relief work | Mends the roads. £4 5s each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == gant, homes | 88443269b29d
 homes | Homes | homes | empty | Empty homes | 0 | of 84 | 0 | homes | empty | gant | crowded | Crowded | 14 | 14 | crowding | crowded | gant | worn | In bad repair | 0 | 0 | homes | worn | gant | rent | Rent and rates | 10% | of pay | plots | Our free plots | 11 | 11 | ownership | ours | gant | Empty | 0 | blue | Crowded | 14 | red | 10 | homes | Build homes | A cottage is about £207. Choose a plot.
 == gant, trade | a688a4805cc9
 trade | Trade | trade | took | Spent in shops | £826 | a month | open | Shops open | 17 | 17 | trade | open | gant | shut | Shops shut | 0 | 0 | trade | shut | gant | sent | Goods sent out | £626 | Spent in shops | £826 | blue | 100 | Sent out, a month | grain | Corn | £626 | 626.46 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == gant, services | 6ff03d592269
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | gant | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-gant | To Marrable | Fair | 0.66536 | 1 | 1 | roads | marrable-gant | road:marrable-gant | lowmere-gant | To Lowmere | Fair | 0.748867 | 1 | 1 | roads | lowmere-gant | road:lowmere-gant | roads | Spend on roads | All towns: £94 a month. £94 holds them steady.
-== cray, work | a9bfee1f4999
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £5 | Unemployed | 0% | red | 0.05 | Hands employed | cray-farms | Cray farms | 102 | 102 | 1 | work | cray-farms | cray | firm:cray-farms | shops | 12 shops | 59 | 59 | 12 | trade | open | cray | carters | Carters | 9 | 9 | rest | Public, building | 6 | 6 | relief | Relief work | Mends the roads. £4 5s each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== cray, work | e9f90bb1c95a
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £5 | Unemployed | 0% | red | 0.05 | Hands employed | cray-farms | Cray farms | 102 | 102 | 1 | work | cray-farms | cray | firm:cray-farms | shops | 12 shops | 59 | 59 | 12 | trade | open | cray | carters | Carters | 9 | 9 | rest | Public and building work | 6 | 6 | relief | Relief work | Mends the roads. £4 5s each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == cray, homes | 899ad1249b2e
 homes | Homes | homes | empty | Empty homes | 0 | of 74 | 0 | homes | empty | cray | crowded | Crowded | 18 | 18 | crowding | crowded | cray | worn | In bad repair | 0 | 0 | homes | worn | cray | rent | Rent and rates | 9% | of pay | plots | Our free plots | 10 | 10 | ownership | ours | cray | Empty | 0 | blue | Crowded | 18 | red | 10 | homes | Build homes | A cottage is about £228. Choose a plot.
 == cray, trade | 6bbd44dcf846
 trade | Trade | trade | took | Spent in shops | £777 | a month | open | Shops open | 12 | 12 | trade | open | cray | shut | Shops shut | 0 | 0 | trade | shut | cray | sent | Goods sent out | £754 | Spent in shops | £777 | blue | 100 | Sent out, a month | grain | Corn | £754 | 753.951 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == cray, services | 75bd6c846f26
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | cray | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-cray | To Marrable | Fair | 0.73848 | 1 | 1 | roads | marrable-cray | road:marrable-cray | roads | Spend on roads | All towns: £94 a month. £94 holds them steady.
-== lowmere, work | 8bbc73e314ac
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £5 | Unemployed | 0% | red | 0.05 | Hands employed | lowmere-farms | Lowmere farms | 82 | 82 | 1 | work | lowmere-farms | lowmere | firm:lowmere-farms | shops | 2 shops | 41 | 41 | 2 | trade | open | lowmere | carters | Carters | 5 | 5 | lorrimer | Lorrimer brickworks | 3 | 3 | 1 | work | lorrimer | lowmere | firm:lorrimer | rest | Public, building | 2 | 2 | relief | Relief work | Mends the roads. £4 5s each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== lowmere, work | 3cd187b6720d
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £5 | Unemployed | 0% | red | 0.05 | Hands employed | lowmere-farms | Lowmere farms | 82 | 82 | 1 | work | lowmere-farms | lowmere | firm:lowmere-farms | shops | 2 shops | 41 | 41 | 2 | trade | open | lowmere | carters | Carters | 5 | 5 | lorrimer | Lorrimer brickworks | 3 | 3 | 1 | work | lorrimer | lowmere | firm:lorrimer | rest | Public and building work | 2 | 2 | relief | Relief work | Mends the roads. £4 5s each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == lowmere, homes | 282658dd874e
 homes | Homes | homes | empty | Empty homes | 0 | of 50 | 0 | homes | empty | lowmere | crowded | Crowded | 5 | 5 | crowding | crowded | lowmere | worn | In bad repair | 0 | 0 | homes | worn | lowmere | rent | Rent and rates | 9% | of pay | plots | Our free plots | 9 | 9 | ownership | ours | lowmere | Empty | 0 | blue | Crowded | 5 | red | 10 | homes | Build homes | A cottage is about £214. Choose a plot.
 == lowmere, trade | eaba973e847c
 trade | Trade | trade | took | Spent in shops | £531 | a month | open | Shops open | 2 | 2 | trade | open | lowmere | shut | Shops shut | 0 | 0 | trade | shut | lowmere | sent | Goods sent out | £673 | Spent in shops | £531 | blue | 100 | Sent out, a month | grain | Corn | £640 | 639.945 | brick | Brick | £33 | 33.1494 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == lowmere, services | 6f1b54bc09c8
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | lowmere | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | lowmere-gant | To Gant's End | Fair | 0.748867 | 1 | 1 | roads | lowmere-gant | road:lowmere-gant | marrable-lowmere | To Marrable | Fair | 0.769806 | 1 | 1 | roads | marrable-lowmere | road:marrable-lowmere | roads | Spend on roads | All towns: £94 a month. £94 holds them steady.
-== sheet of marrable | 771a64769bef
+== sheet of marrable | 6fafaf2aebab
 Marrable
 1,733 people
 Work
@@ -60,7 +60,7 @@ Month’s pay £5
 Hands employed
 66 shops 345
 Marrable farms 122
-Public, building 50
+Public and building work 50
 Ockenden foundry 42
 Tolley brewery 35
 Carters 10
@@ -68,7 +68,7 @@ Relief work
 Mends the roads. £4 5s each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of holm | 066f7c6b2d61
+== sheet of holm | ab872ed62585
 Holm Weir
 1,125 people
 Work
@@ -83,13 +83,13 @@ Hands employed
 Pallister linen mill 294
 13 shops 157
 Holm farms 47
-Public, building 14
+Public and building work 14
 Carters 6
 Relief work
 Mends the roads. £4 5s each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of stennet | 4cddf728ab16
+== sheet of stennet | ee0232ad54f2
 Stennet
 352 people
 Work
@@ -105,12 +105,12 @@ Broome colliery 68
 5 shops 40
 Carters 23
 Stennet farms 8
-Public, building 5
+Public and building work 5
 Relief work
 Mends the roads. £4 5s each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of gant | 53f5977b2c8b
+== sheet of gant | 764c729a8c93
 Gant's End
 434 people
 Work
@@ -125,12 +125,12 @@ Hands employed
 Gant's End farms 73
 17 shops 63
 Carters 20
-Public, building 7
+Public and building work 7
 Relief work
 Mends the roads. £4 5s each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of cray | ffc9f26b054b
+== sheet of cray | b0896790952c
 Cray
 407 people
 Work
@@ -145,12 +145,12 @@ Hands employed
 Cray farms 102
 12 shops 59
 Carters 9
-Public, building 6
+Public and building work 6
 Relief work
 Mends the roads. £4 5s each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of lowmere | 7746cc57cf95
+== sheet of lowmere | 280bd2a34a94
 Lowmere
 248 people
 Work
@@ -166,7 +166,7 @@ Lowmere farms 82
 2 shops 41
 Carters 5
 Lorrimer brickworks 3
-Public, building 2
+Public and building work 2
 Relief work
 Mends the roads. £4 5s each, a month.
 Build a works
@@ -1122,55 +1122,55 @@ Sep 1905 Repairs Marrable [0% done] 0% done No builders until August 1905
 Sooner
 Stop
 == told by the bargains | da39a3ee5e6b | as before
-== marrable, work | 6b375f0c47e4
-work | Work | work | idle | Unemployed | 10% | 73 people | open | Places unfilled | 0 | wage | Month’s pay | £4 19s 2d | 0 | 0.126398 | 1 | 0.0703526 | 2 | 0.0551785 | 3 | 0.0608727 | 4 | 0.0719405 | 5 | 0.0402375 | 6 | 0.0333 | 7 | 0.0654414 | 8 | 0.121136 | 9 | 0.110449 | 10 | 0.0954627 | 11 | 0.103673 | Unemployed | 10% | red | 0.05 | Hands employed | shops | 64 shops | 334 | 334 | 64 | trade | open | marrable | marrable-farms | Marrable farms | 122 | 122 | 1 | work | marrable-farms | marrable | firm:marrable-farms | ockenden | Ockenden foundry | 42 | 42 | 1 | work | ockenden | marrable | firm:ockenden | rest | Public, building | 40 | 40 | tolley | Tolley brewery | 35 | 35 | 1 | work | tolley | marrable | firm:tolley | carters | Carters | 11 | 11 | relief | Relief work | Mends the roads. £4 4s 4d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== marrable, work | 63b1693e900d
+work | Work | work | idle | Unemployed | 10% | 73 people | open | Places unfilled | 0 | wage | Month’s pay | £4 19s 2d | 0 | 0.126398 | 1 | 0.0703526 | 2 | 0.0551785 | 3 | 0.0608727 | 4 | 0.0719405 | 5 | 0.0402375 | 6 | 0.0333 | 7 | 0.0654414 | 8 | 0.121136 | 9 | 0.110449 | 10 | 0.0954627 | 11 | 0.103673 | Unemployed | 10% | red | 0.05 | Hands employed | shops | 64 shops | 334 | 334 | 64 | trade | open | marrable | marrable-farms | Marrable farms | 122 | 122 | 1 | work | marrable-farms | marrable | firm:marrable-farms | ockenden | Ockenden foundry | 42 | 42 | 1 | work | ockenden | marrable | firm:ockenden | rest | Public and building work | 40 | 40 | tolley | Tolley brewery | 35 | 35 | 1 | work | tolley | marrable | firm:tolley | carters | Carters | 11 | 11 | relief | Relief work | Mends the roads. £4 4s 4d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == marrable, homes | abb4436099f1
 homes | Homes | homes | empty | Empty homes | 58 | of 427 | 58 | homes | empty | marrable | crowded | Crowded | 35 | 35 | crowding | crowded | marrable | worn | In bad repair | 6 | 6 | homes | worn | marrable | rent | Rent and rates | 15% | of pay | plots | Our free plots | 44 | 44 | ownership | ours | marrable | 0 | 51 | 41 | 1 | 51 | 41 | 2 | 52 | 41 | 3 | 52 | 41 | 4 | 53 | 41 | 5 | 53 | 41 | 6 | 54 | 41 | 7 | 55 | 41 | 8 | 55 | 37 | 9 | 56 | 36 | 10 | 57 | 36 | 11 | 58 | 35 | Empty | 58 | blue | Crowded | 35 | red | 10 | homes | Build homes | A cottage is about £225. Choose a plot.
 == marrable, trade | 83516f0f665d
 trade | Trade | trade | took | Spent in shops | £4,621 | a month | open | Shops open | 64 | 64 | trade | open | marrable | shut | Shops shut | 2 | 2 | trade | shut | marrable | stalls | Stalls let | 77 | of 77 | 77 | trade | stalls | marrable | sent | Goods sent out | £1,163 | 0 | 4726 | 1 | 4683 | 2 | 4691 | 3 | 4703 | 4 | 4711 | 5 | 4752 | 6 | 4795 | 7 | 4799 | 8 | 4769 | 9 | 4720 | 10 | 4671 | 11 | 4621 | Spent in shops | £4,621 | blue | 100 | Sent out, a month | grain | Corn | £504 | 503.721 | castings | Castings | £434 | 434.336 | beer | Beer | £224 | 224.499 | offer | Offer to the shopkeepers | A blank contract. Free until both sign. | dues | Market dues | Now 10s a stall, a month, to us.
 == marrable, services | 3f827558a086
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 2 | of 2 | 2 | schools | open | marrable | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.7 | 1 | 0.69 | 2 | 0.68 | 3 | 0.68 | 4 | 0.69 | 5 | 0.7 | 6 | 0.72 | 7 | 0.73 | 8 | 0.72 | 9 | 0.71 | 10 | 0.69 | 11 | 0.682256 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-stennet | To Stennet | Fair | 0.657517 | 1 | 1 | roads | marrable-stennet | road:marrable-stennet | marrable-cray | To Cray | Fair | 0.680096 | 1 | 1 | roads | marrable-cray | road:marrable-cray | marrable-holm | To Holm Weir | Fair | 0.681177 | 1 | 1 | roads | marrable-holm | road:marrable-holm | marrable-gant | To Gant's End | Fair | 0.685299 | 1 | 1 | roads | marrable-gant | road:marrable-gant | marrable-lowmere | To Lowmere | Fair | 0.710471 | 1 | 1 | roads | marrable-lowmere | road:marrable-lowmere | roads | Spend on roads | All towns: £93 a month. £93 holds them steady.
-== holm, work | a10383e251b1
-work | Work | work | idle | Unemployed | 6% | 27 people | open | Places unfilled | 0 | wage | Month’s pay | £4 19s 2d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0.0571429 | 11 | 0.0569567 | Unemployed | 6% | red | 0.05 | Hands employed | pallister | Pallister linen mill | 215 | 215 | 1 | work | pallister | holm | firm:pallister | shops | 13 shops | 151 | 151 | 13 | trade | open | holm | holm-farms | Holm farms | 47 | 47 | 1 | work | holm-farms | holm | firm:holm-farms | rest | Public, building | 24 | 24 | carters | Carters | 6 | 6 | relief | Relief work | Mends the roads. £4 4s 4d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== holm, work | fa940a2affb5
+work | Work | work | idle | Unemployed | 6% | 27 people | open | Places unfilled | 0 | wage | Month’s pay | £4 19s 2d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0.0571429 | 11 | 0.0569567 | Unemployed | 6% | red | 0.05 | Hands employed | pallister | Pallister linen mill | 215 | 215 | 1 | work | pallister | holm | firm:pallister | shops | 13 shops | 151 | 151 | 13 | trade | open | holm | holm-farms | Holm farms | 47 | 47 | 1 | work | holm-farms | holm | firm:holm-farms | rest | Public and building work | 24 | 24 | carters | Carters | 6 | 6 | relief | Relief work | Mends the roads. £4 4s 4d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == holm, homes | de6665817908
 homes | Homes | homes | empty | Empty homes | 0 | of 223 | 0 | homes | empty | holm | crowded | Crowded | 11 | 11 | crowding | crowded | holm | worn | In bad repair | 0 | 0 | homes | worn | holm | rent | Rent and rates | 14% | of pay | plots | Our free plots | 19 | 19 | ownership | ours | holm | 0 | 0 | 12 | 1 | 0 | 12 | 2 | 0 | 12 | 3 | 0 | 12 | 4 | 0 | 12 | 5 | 0 | 12 | 6 | 0 | 12 | 7 | 0 | 12 | 8 | 0 | 12 | 9 | 0 | 12 | 10 | 1 | 12 | 11 | 0 | 11 | Empty | 0 | blue | Crowded | 11 | red | 10 | homes | Build homes | A cottage is about £234. Choose a plot.
 == holm, trade | 3a9f59981586
 trade | Trade | trade | took | Spent in shops | £1,866 | a month | open | Shops open | 13 | 13 | trade | open | holm | shut | Shops shut | 0 | 0 | trade | shut | holm | sent | Goods sent out | £2,382 | 0 | 1986 | 1 | 1983 | 2 | 1984 | 3 | 1986 | 4 | 1987 | 5 | 1991 | 6 | 1994 | 7 | 1993 | 8 | 1958 | 9 | 1947 | 10 | 1904 | 11 | 1866 | Spent in shops | £1,866 | blue | 100 | Sent out, a month | cloth | Cloth | £2,187 | 2187.47 | grain | Corn | £195 | 194.933 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == holm, services | bec862db1404
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | holm | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.72 | 1 | 0.71 | 2 | 0.71 | 3 | 0.7 | 4 | 0.69 | 5 | 0.69 | 6 | 0.69 | 7 | 0.7 | 8 | 0.71 | 9 | 0.71 | 10 | 0.7 | 11 | 0.686918 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-holm | To Marrable | Fair | 0.681177 | 1 | 1 | roads | marrable-holm | road:marrable-holm | holm-stennet | To Stennet | Fair | 0.69266 | 1 | 1 | roads | holm-stennet | road:holm-stennet | roads | Spend on roads | All towns: £93 a month. £93 holds them steady.
-== stennet, work | f76a81033534
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 19s 2d | 0 | 0.0270563 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0.0135281 | 9 | 0 | 10 | 0 | 11 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | broome | Broome colliery | 79 | 79 | 1 | work | broome | stennet | firm:broome | shops | 5 shops | 39 | 39 | 5 | trade | open | stennet | carters | Carters | 23 | 23 | rest | Public, building | 10 | 10 | stennet-farms | Stennet farms | 8 | 8 | 1 | work | stennet-farms | stennet | firm:stennet-farms | relief | Relief work | Mends the roads. £4 4s 4d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== stennet, work | a59d63bc211a
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 19s 2d | 0 | 0.0270563 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0.0135281 | 9 | 0 | 10 | 0 | 11 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | broome | Broome colliery | 79 | 79 | 1 | work | broome | stennet | firm:broome | shops | 5 shops | 39 | 39 | 5 | trade | open | stennet | carters | Carters | 23 | 23 | rest | Public and building work | 10 | 10 | stennet-farms | Stennet farms | 8 | 8 | 1 | work | stennet-farms | stennet | firm:stennet-farms | relief | Relief work | Mends the roads. £4 4s 4d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == stennet, homes | 0c21c112e865
 homes | Homes | homes | empty | Empty homes | 0 | of 67 | 0 | homes | empty | stennet | crowded | Crowded | 4 | 4 | crowding | crowded | stennet | worn | In bad repair | 0 | 0 | homes | worn | stennet | rent | Rent and rates | 13% | of pay | plots | Our free plots | 8 | 8 | ownership | ours | stennet | 0 | 0 | 4 | 1 | 0 | 4 | 2 | 0 | 4 | 3 | 0 | 4 | 4 | 0 | 4 | 5 | 0 | 4 | 6 | 0 | 4 | 7 | 0 | 4 | 8 | 0 | 4 | 9 | 0 | 4 | 10 | 0 | 4 | 11 | 0 | 4 | Empty | 0 | blue | Crowded | 4 | red | 10 | homes | Build homes | A cottage is about £233. Choose a plot.
 == stennet, trade | b50fc7dc08e8
 trade | Trade | trade | took | Spent in shops | £514 | a month | open | Shops open | 5 | 5 | trade | open | stennet | shut | Shops shut | 0 | 0 | trade | shut | stennet | sent | Goods sent out | £1,027 | 0 | 528 | 1 | 532 | 2 | 536 | 3 | 539 | 4 | 541 | 5 | 543 | 6 | 544 | 7 | 547 | 8 | 522 | 9 | 519 | 10 | 517 | 11 | 514 | Spent in shops | £514 | blue | 100 | Sent out, a month | coal | Coal | £1,005 | 1004.84 | grain | Corn | £23 | 22.5892 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == stennet, services | 2d3b43490cd1
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | stennet | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.7 | 1 | 0.7 | 2 | 0.69 | 3 | 0.68 | 4 | 0.69 | 5 | 0.71 | 6 | 0.71 | 7 | 0.71 | 8 | 0.7 | 9 | 0.7 | 10 | 0.69 | 11 | 0.676723 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-stennet | To Marrable | Fair | 0.657517 | 1 | 1 | roads | marrable-stennet | road:marrable-stennet | holm-stennet | To Holm Weir | Fair | 0.69266 | 1 | 1 | roads | holm-stennet | road:holm-stennet | roads | Spend on roads | All towns: £93 a month. £93 holds them steady.
-== gant, work | f6ae6fda8411
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 19s 2d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | gant-farms | Gant's End farms | 73 | 73 | 1 | work | gant-farms | gant | firm:gant-farms | shops | 16 shops | 59 | 59 | 16 | trade | open | gant | carters | Carters | 32 | 32 | rest | Public, building | 9 | 9 | relief | Relief work | Mends the roads. £4 4s 4d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== gant, work | 59b81376ce3d
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 19s 2d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | gant-farms | Gant's End farms | 73 | 73 | 1 | work | gant-farms | gant | firm:gant-farms | shops | 16 shops | 59 | 59 | 16 | trade | open | gant | carters | Carters | 32 | 32 | rest | Public and building work | 9 | 9 | relief | Relief work | Mends the roads. £4 4s 4d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == gant, homes | 4c1eec4b44ac
 homes | Homes | homes | empty | Empty homes | 0 | of 84 | 0 | homes | empty | gant | crowded | Crowded | 14 | 14 | crowding | crowded | gant | worn | In bad repair | 0 | 0 | homes | worn | gant | rent | Rent and rates | 11% | of pay | plots | Our free plots | 10 | 10 | ownership | ours | gant | 0 | 0 | 14 | 1 | 0 | 14 | 2 | 0 | 14 | 3 | 0 | 14 | 4 | 0 | 14 | 5 | 0 | 14 | 6 | 0 | 14 | 7 | 0 | 14 | 8 | 0 | 14 | 9 | 0 | 14 | 10 | 0 | 14 | 11 | 0 | 14 | Empty | 0 | blue | Crowded | 14 | red | 10 | homes | Build homes | A cottage is about £208. Choose a plot.
 == gant, trade | f2fbfaeb7656
 trade | Trade | trade | took | Spent in shops | £793 | a month | open | Shops open | 16 | 16 | trade | open | gant | shut | Shops shut | 1 | 1 | trade | shut | gant | sent | Goods sent out | £479 | 0 | 846 | 1 | 813 | 2 | 797 | 3 | 791 | 4 | 791 | 5 | 796 | 6 | 803 | 7 | 809 | 8 | 809 | 9 | 805 | 10 | 799 | 11 | 793 | Spent in shops | £793 | blue | 100 | Sent out, a month | grain | Corn | £479 | 479.062 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == gant, services | adc75fcedae1
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | gant | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.68 | 1 | 0.68 | 2 | 0.67 | 3 | 0.66 | 4 | 0.68 | 5 | 0.69 | 6 | 0.71 | 7 | 0.71 | 8 | 0.7 | 9 | 0.68 | 10 | 0.66 | 11 | 0.659242 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | lowmere-gant | To Lowmere | Fair | 0.625523 | 1 | 1 | roads | lowmere-gant | road:lowmere-gant | marrable-gant | To Marrable | Fair | 0.685299 | 1 | 1 | roads | marrable-gant | road:marrable-gant | roads | Spend on roads | All towns: £93 a month. £93 holds them steady.
-== cray, work | 0c95212af81f
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 19s 2d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | cray-farms | Cray farms | 100 | 100 | 1 | work | cray-farms | cray | firm:cray-farms | shops | 12 shops | 57 | 57 | 12 | trade | open | cray | rest | Public, building | 13 | 13 | carters | Carters | 8 | 8 | relief | Relief work | Mends the roads. £4 4s 4d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== cray, work | a4152f24fe74
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 19s 2d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | cray-farms | Cray farms | 100 | 100 | 1 | work | cray-farms | cray | firm:cray-farms | shops | 12 shops | 57 | 57 | 12 | trade | open | cray | rest | Public and building work | 13 | 13 | carters | Carters | 8 | 8 | relief | Relief work | Mends the roads. £4 4s 4d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == cray, homes | cbf83c7d7b5e
 homes | Homes | homes | empty | Empty homes | 0 | of 74 | 0 | homes | empty | cray | crowded | Crowded | 17 | 17 | crowding | crowded | cray | worn | In bad repair | 0 | 0 | homes | worn | cray | rent | Rent and rates | 11% | of pay | plots | Our free plots | 8 | 8 | ownership | ours | cray | 0 | 0 | 18 | 1 | 0 | 18 | 2 | 0 | 18 | 3 | 0 | 18 | 4 | 0 | 18 | 5 | 0 | 18 | 6 | 0 | 18 | 7 | 0 | 18 | 8 | 1 | 18 | 9 | 0 | 17 | 10 | 0 | 17 | 11 | 0 | 17 | Empty | 0 | blue | Crowded | 17 | red | 10 | homes | Build homes | A cottage is about £235. Choose a plot.
 == cray, trade | 0eeba5f1ae68
 trade | Trade | trade | took | Spent in shops | £738 | a month | open | Shops open | 12 | 12 | trade | open | cray | shut | Shops shut | 0 | 0 | trade | shut | cray | sent | Goods sent out | £544 | 0 | 791 | 1 | 781 | 2 | 778 | 3 | 780 | 4 | 784 | 5 | 789 | 6 | 795 | 7 | 797 | 8 | 785 | 9 | 773 | 10 | 754 | 11 | 738 | Spent in shops | £738 | blue | 100 | Sent out, a month | grain | Corn | £544 | 544.302 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == cray, services | dc354d034414
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | cray | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.72 | 1 | 0.71 | 2 | 0.71 | 3 | 0.7 | 4 | 0.7 | 5 | 0.7 | 6 | 0.7 | 7 | 0.71 | 8 | 0.7 | 9 | 0.68 | 10 | 0.67 | 11 | 0.680096 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-cray | To Marrable | Fair | 0.680096 | 1 | 1 | roads | marrable-cray | road:marrable-cray | roads | Spend on roads | All towns: £93 a month. £93 holds them steady.
-== lowmere, work | eb8bb9a818f2
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 19s 2d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | lowmere-farms | Lowmere farms | 80 | 80 | 1 | work | lowmere-farms | lowmere | firm:lowmere-farms | shops | 2 shops | 38 | 38 | 2 | trade | open | lowmere | rest | Public, building | 14 | 14 | carters | Carters | 7 | 7 | lorrimer | Lorrimer brickworks | 4 | 4 | 1 | work | lorrimer | lowmere | firm:lorrimer | relief | Relief work | Mends the roads. £4 4s 4d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== lowmere, work | 98cfda3f7dba
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 19s 2d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | lowmere-farms | Lowmere farms | 80 | 80 | 1 | work | lowmere-farms | lowmere | firm:lowmere-farms | shops | 2 shops | 38 | 38 | 2 | trade | open | lowmere | rest | Public and building work | 14 | 14 | carters | Carters | 7 | 7 | lorrimer | Lorrimer brickworks | 4 | 4 | 1 | work | lorrimer | lowmere | firm:lorrimer | relief | Relief work | Mends the roads. £4 4s 4d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == lowmere, homes | c468952bb0f8
 homes | Homes | homes | empty | Empty homes | 0 | of 50 | 0 | homes | empty | lowmere | crowded | Crowded | 5 | 5 | crowding | crowded | lowmere | worn | In bad repair | 0 | 0 | homes | worn | lowmere | rent | Rent and rates | 11% | of pay | plots | Our free plots | 8 | 8 | ownership | ours | lowmere | 0 | 0 | 5 | 1 | 0 | 5 | 2 | 0 | 5 | 3 | 0 | 5 | 4 | 0 | 5 | 5 | 0 | 5 | 6 | 0 | 5 | 7 | 0 | 5 | 8 | 0 | 5 | 9 | 0 | 5 | 10 | 0 | 5 | 11 | 0 | 5 | Empty | 0 | blue | Crowded | 5 | red | 10 | homes | Build homes | A cottage is about £222. Choose a plot.
 == lowmere, trade | 04a991bb9951
 trade | Trade | trade | took | Spent in shops | £486 | a month | open | Shops open | 2 | 2 | trade | open | lowmere | shut | Shops shut | 0 | 0 | trade | shut | lowmere | sent | Goods sent out | £543 | 0 | 547 | 1 | 531 | 2 | 522 | 3 | 519 | 4 | 521 | 5 | 526 | 6 | 532 | 7 | 537 | 8 | 522 | 9 | 508 | 10 | 496 | 11 | 486 | Spent in shops | £486 | blue | 100 | Sent out, a month | grain | Corn | £448 | 447.882 | brick | Brick | £70 | 69.9912 | butter | Butter | £26 | 25.6153 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == lowmere, services | 594d008a41cb
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | lowmere | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.74 | 1 | 0.74 | 2 | 0.73 | 3 | 0.73 | 4 | 0.72 | 5 | 0.72 | 6 | 0.72 | 7 | 0.72 | 8 | 0.72 | 9 | 0.7 | 10 | 0.68 | 11 | 0.668612 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | lowmere-gant | To Gant's End | Fair | 0.625523 | 1 | 1 | roads | lowmere-gant | road:lowmere-gant | marrable-lowmere | To Marrable | Fair | 0.710471 | 1 | 1 | roads | marrable-lowmere | road:marrable-lowmere | roads | Spend on roads | All towns: £93 a month. £93 holds them steady.
-== sheet of marrable | 9d98402532c4
+== sheet of marrable | 502a4a8a64ec
 Marrable
 1,679 people, −47 since April 1904
 Work
@@ -1185,14 +1185,14 @@ Hands employed
 64 shops 334
 Marrable farms 122
 Ockenden foundry 42
-Public, building 40
+Public and building work 40
 Tolley brewery 35
 Carters 11
 Relief work
 Mends the roads. £4 4s 4d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of holm | 4d1c4677eea3
+== sheet of holm | ff030fe0ec08
 Holm Weir
 1,119 people, −6 since April 1904
 Work
@@ -1207,13 +1207,13 @@ Hands employed
 Pallister linen mill 215
 13 shops 151
 Holm farms 47
-Public, building 24
+Public and building work 24
 Carters 6
 Relief work
 Mends the roads. £4 4s 4d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of stennet | 2bea8b1881fc
+== sheet of stennet | 9a5805c128db
 Stennet
 352 people, no change since April 1904
 Work
@@ -1228,13 +1228,13 @@ Hands employed
 Broome colliery 79
 5 shops 39
 Carters 23
-Public, building 10
+Public and building work 10
 Stennet farms 8
 Relief work
 Mends the roads. £4 4s 4d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of gant | afe2b761d7ca
+== sheet of gant | f8f8cf4195b1
 Gant's End
 434 people, no change since April 1904
 Work
@@ -1249,12 +1249,12 @@ Hands employed
 Gant's End farms 73
 16 shops 59
 Carters 32
-Public, building 9
+Public and building work 9
 Relief work
 Mends the roads. £4 4s 4d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of cray | a0664fc81d52
+== sheet of cray | 6def144fa84f
 Cray
 401 people, −6 since April 1904
 Work
@@ -1268,13 +1268,13 @@ Month’s pay £4 19s 2d
 Hands employed
 Cray farms 100
 12 shops 57
-Public, building 13
+Public and building work 13
 Carters 8
 Relief work
 Mends the roads. £4 4s 4d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of lowmere | 18b6664eccbc
+== sheet of lowmere | c74e34d96d61
 Lowmere
 248 people, no change since April 1904
 Work
@@ -1288,7 +1288,7 @@ Month’s pay £4 19s 2d
 Hands employed
 Lowmere farms 80
 2 shops 38
-Public, building 14
+Public and building work 14
 Carters 7
 Lorrimer brickworks 4
 Relief work
@@ -2405,55 +2405,55 @@ Henry Tolley For Messrs Tolley
 For the Administration
 == signed l12 | 1d08ae389de9
 I am very glad that we have been able to come to terms, and I have signed. | | Tolley has signed | 3 | We make over Our own to them. They pay us £220 now.
-== marrable, work | db3774edd596
-work | Work | work | idle | Unemployed | 10% | 69 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 6d | 0 | 0.126398 | 1 | 0.0703526 | 2 | 0.0551785 | 3 | 0.0608727 | 4 | 0.0719405 | 5 | 0.0402375 | 6 | 0.0333 | 7 | 0.0654414 | 8 | 0.121136 | 9 | 0.110449 | 10 | 0.0954627 | 11 | 0.10309 | 12 | 0.102102 | 13 | 0.123667 | 14 | 0.156923 | 15 | 0.143951 | 16 | 0.103959 | 17 | 0.0782541 | 18 | 0.111925 | 19 | 0.110742 | 20 | 0.128779 | 21 | 0.110026 | 22 | 0.100313 | 23 | 0.102492 | Unemployed | 10% | red | 0.05 | Hands employed | shops | 58 shops | 300 | 300 | 58 | trade | open | marrable | marrable-farms | Marrable farms | 121 | 121 | 1 | work | marrable-farms | marrable | firm:marrable-farms | ockenden | Ockenden foundry | 42 | 42 | 1 | work | ockenden | marrable | firm:ockenden | tolley | Tolley brewery | 41 | 41 | 1 | work | tolley | marrable | firm:tolley | rest | Public, building | 27 | 27 | carters | Carters | 8 | 8 | our-own | Our own bakery | 0 | 0 | 1 | work | our-own | marrable | firm:our-own | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== marrable, work | 93b67bbb74fb
+work | Work | work | idle | Unemployed | 10% | 69 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 6d | 0 | 0.126398 | 1 | 0.0703526 | 2 | 0.0551785 | 3 | 0.0608727 | 4 | 0.0719405 | 5 | 0.0402375 | 6 | 0.0333 | 7 | 0.0654414 | 8 | 0.121136 | 9 | 0.110449 | 10 | 0.0954627 | 11 | 0.10309 | 12 | 0.102102 | 13 | 0.123667 | 14 | 0.156923 | 15 | 0.143951 | 16 | 0.103959 | 17 | 0.0782541 | 18 | 0.111925 | 19 | 0.110742 | 20 | 0.128779 | 21 | 0.110026 | 22 | 0.100313 | 23 | 0.102492 | Unemployed | 10% | red | 0.05 | Hands employed | shops | 58 shops | 300 | 300 | 58 | trade | open | marrable | marrable-farms | Marrable farms | 121 | 121 | 1 | work | marrable-farms | marrable | firm:marrable-farms | ockenden | Ockenden foundry | 42 | 42 | 1 | work | ockenden | marrable | firm:ockenden | tolley | Tolley brewery | 41 | 41 | 1 | work | tolley | marrable | firm:tolley | rest | Public and building work | 27 | 27 | carters | Carters | 8 | 8 | our-own | Our own bakery | 0 | 0 | 1 | work | our-own | marrable | firm:our-own | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == marrable, homes | db0fce6e0cdf
 homes | Homes | homes | empty | Empty homes | 74 | of 433 | 74 | homes | empty | marrable | crowded | Crowded | 30 | 30 | crowding | crowded | marrable | worn | In bad repair | 23 | 23 | homes | worn | marrable | rent | Rent and rates | 14% | of pay | plots | Our free plots | 42 | 42 | ownership | ours | marrable | 0 | 51 | 41 | 1 | 51 | 41 | 2 | 52 | 41 | 3 | 52 | 41 | 4 | 53 | 41 | 5 | 53 | 41 | 6 | 54 | 41 | 7 | 55 | 41 | 8 | 55 | 37 | 9 | 56 | 36 | 10 | 57 | 36 | 11 | 58 | 35 | 12 | 65 | 35 | 13 | 68 | 35 | 14 | 69 | 31 | 15 | 70 | 31 | 16 | 71 | 31 | 17 | 71 | 31 | 18 | 72 | 31 | 19 | 73 | 30 | 20 | 72 | 30 | 21 | 73 | 30 | 22 | 73 | 30 | 23 | 74 | 30 | Empty | 74 | blue | Crowded | 30 | red | 10 | homes | Build homes | A cottage is about £221. Choose a plot.
 == marrable, trade | bf1bb0c0e20a
 trade | Trade | trade | took | Spent in shops | £4,280 | a month | open | Shops open | 58 | 58 | trade | open | marrable | shut | Shops shut | 9 | 9 | trade | shut | marrable | stalls | Stalls let | 77 | of 77 | 77 | trade | stalls | marrable | sent | Goods sent out | £1,491 | 0 | 4726 | 1 | 4683 | 2 | 4691 | 3 | 4703 | 4 | 4711 | 5 | 4752 | 6 | 4795 | 7 | 4799 | 8 | 4769 | 9 | 4720 | 10 | 4671 | 11 | 4621 | 12 | 4559 | 13 | 4487 | 14 | 4400 | 15 | 4332 | 16 | 4312 | 17 | 4312 | 18 | 4274 | 19 | 4240 | 20 | 4224 | 21 | 4239 | 22 | 4254 | 23 | 4280 | Spent in shops | £4,280 | blue | 100 | Sent out, a month | grain | Corn | £747 | 747.184 | castings | Castings | £408 | 407.703 | beer | Beer | £329 | 328.501 | animals | Animals | £8 | 7.77906 | offer | Offer to the shopkeepers | A blank contract. Free until both sign. | dues | Market dues | Now 10s a stall, a month, to us.
 == marrable, services | a828c62ef7dd
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 2 | of 2 | 2 | schools | open | marrable | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.7 | 1 | 0.69 | 2 | 0.68 | 3 | 0.68 | 4 | 0.69 | 5 | 0.7 | 6 | 0.72 | 7 | 0.73 | 8 | 0.72 | 9 | 0.71 | 10 | 0.69 | 11 | 0.68 | 12 | 0.67 | 13 | 0.67 | 14 | 0.67 | 15 | 0.67 | 16 | 0.67 | 17 | 0.68 | 18 | 0.68 | 19 | 0.67 | 20 | 0.65 | 21 | 0.65 | 22 | 0.64 | 23 | 0.648781 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-stennet | To Stennet | Fair | 0.629753 | 1 | 1 | roads | marrable-stennet | road:marrable-stennet | marrable-holm | To Holm Weir | Fair | 0.646408 | 1 | 1 | roads | marrable-holm | road:marrable-holm | marrable-cray | To Cray | Fair | 0.649905 | 1 | 1 | roads | marrable-cray | road:marrable-cray | marrable-lowmere | To Lowmere | Fair | 0.65789 | 1 | 1 | roads | marrable-lowmere | road:marrable-lowmere | marrable-gant | To Gant's End | Fair | 0.659684 | 1 | 1 | roads | marrable-gant | road:marrable-gant | roads | Spend on roads | All towns: £92 a month. £92 holds them steady.
-== holm, work | bbb1d2691d5b
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 6d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0.0571429 | 11 | 0.0574493 | 12 | 0.059577 | 13 | 0.0361718 | 14 | 0.0042555 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | pallister | Pallister linen mill | 290 | 290 | 1 | work | pallister | holm | firm:pallister | shops | 13 shops | 147 | 147 | 13 | trade | open | holm | holm-farms | Holm farms | 47 | 47 | 1 | work | holm-farms | holm | firm:holm-farms | rest | Public, building | 14 | 14 | carters | Carters | 7 | 7 | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== holm, work | 875b68e2dfcd
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 6d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0.0571429 | 11 | 0.0574493 | 12 | 0.059577 | 13 | 0.0361718 | 14 | 0.0042555 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | pallister | Pallister linen mill | 290 | 290 | 1 | work | pallister | holm | firm:pallister | shops | 13 shops | 147 | 147 | 13 | trade | open | holm | holm-farms | Holm farms | 47 | 47 | 1 | work | holm-farms | holm | firm:holm-farms | rest | Public and building work | 14 | 14 | carters | Carters | 7 | 7 | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == holm, homes | ce730766a0e5
 homes | Homes | homes | empty | Empty homes | 4 | of 231 | 4 | homes | empty | holm | crowded | Crowded | 10 | 10 | crowding | crowded | holm | worn | In bad repair | 0 | 0 | homes | worn | holm | rent | Rent and rates | 14% | of pay | plots | Our free plots | 25 | 25 | ownership | ours | holm | 0 | 0 | 12 | 1 | 0 | 12 | 2 | 0 | 12 | 3 | 0 | 12 | 4 | 0 | 12 | 5 | 0 | 12 | 6 | 0 | 12 | 7 | 0 | 12 | 8 | 0 | 12 | 9 | 0 | 12 | 10 | 1 | 12 | 11 | 0 | 11 | 12 | 0 | 11 | 13 | 0 | 11 | 14 | 4 | 11 | 15 | 4 | 11 | 16 | 8 | 11 | 17 | 4 | 10 | 18 | 4 | 10 | 19 | 4 | 10 | 20 | 4 | 10 | 21 | 4 | 10 | 22 | 4 | 10 | 23 | 4 | 10 | Empty | 4 | blue | Crowded | 10 | red | 10 | homes | Build homes | A cottage is about £231. Choose a plot.
 == holm, trade | 936675a5f1b5
 trade | Trade | trade | took | Spent in shops | £1,882 | a month | open | Shops open | 13 | 13 | trade | open | holm | shut | Shops shut | 0 | 0 | trade | shut | holm | sent | Goods sent out | £3,686 | 0 | 1986 | 1 | 1983 | 2 | 1984 | 3 | 1986 | 4 | 1987 | 5 | 1991 | 6 | 1994 | 7 | 1993 | 8 | 1958 | 9 | 1947 | 10 | 1904 | 11 | 1866 | 12 | 1860 | 13 | 1849 | 14 | 1857 | 15 | 1868 | 16 | 1878 | 17 | 1887 | 18 | 1879 | 19 | 1876 | 20 | 1857 | 21 | 1865 | 22 | 1874 | 23 | 1882 | Spent in shops | £1,882 | blue | 100 | Sent out, a month | cloth | Cloth | £3,396 | 3395.54 | grain | Corn | £291 | 290.817 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == holm, services | 1815f59ef580
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | holm | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.72 | 1 | 0.71 | 2 | 0.71 | 3 | 0.7 | 4 | 0.69 | 5 | 0.69 | 6 | 0.69 | 7 | 0.7 | 8 | 0.71 | 9 | 0.71 | 10 | 0.7 | 11 | 0.69 | 12 | 0.67 | 13 | 0.66 | 14 | 0.66 | 15 | 0.65 | 16 | 0.65 | 17 | 0.66 | 18 | 0.67 | 19 | 0.68 | 20 | 0.68 | 21 | 0.66 | 22 | 0.64 | 23 | 0.643719 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | holm-stennet | To Stennet | Fair | 0.64103 | 1 | 1 | roads | holm-stennet | road:holm-stennet | marrable-holm | To Marrable | Fair | 0.646408 | 1 | 1 | roads | marrable-holm | road:marrable-holm | roads | Spend on roads | All towns: £92 a month. £92 holds them steady.
-== stennet, work | a7e72b684d81
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 6d | 0 | 0.0270563 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0.0135281 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0.0541126 | 16 | 0.0473485 | 17 | 0.0338203 | 18 | 0.0202922 | 19 | 0.0135281 | 20 | 0.0405844 | 21 | 0 | 22 | 0 | 23 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | broome | Broome colliery | 80 | 80 | 1 | work | broome | stennet | firm:broome | shops | 5 shops | 38 | 38 | 5 | trade | open | stennet | carters | Carters | 25 | 25 | stennet-farms | Stennet farms | 8 | 8 | 1 | work | stennet-farms | stennet | firm:stennet-farms | rest | Public, building | 4 | 4 | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== stennet, work | 1e7276fd6f39
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 6d | 0 | 0.0270563 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0.0135281 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0.0541126 | 16 | 0.0473485 | 17 | 0.0338203 | 18 | 0.0202922 | 19 | 0.0135281 | 20 | 0.0405844 | 21 | 0 | 22 | 0 | 23 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | broome | Broome colliery | 80 | 80 | 1 | work | broome | stennet | firm:broome | shops | 5 shops | 38 | 38 | 5 | trade | open | stennet | carters | Carters | 25 | 25 | stennet-farms | Stennet farms | 8 | 8 | 1 | work | stennet-farms | stennet | firm:stennet-farms | rest | Public and building work | 4 | 4 | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == stennet, homes | 5e6a93766523
 homes | Homes | homes | empty | Empty homes | 1 | of 72 | 1 | homes | empty | stennet | crowded | Crowded | 3 | 3 | crowding | crowded | stennet | worn | In bad repair | 0 | 0 | homes | worn | stennet | rent | Rent and rates | 14% | of pay | plots | Our free plots | 9 | 9 | ownership | ours | stennet | 0 | 0 | 4 | 1 | 0 | 4 | 2 | 0 | 4 | 3 | 0 | 4 | 4 | 0 | 4 | 5 | 0 | 4 | 6 | 0 | 4 | 7 | 0 | 4 | 8 | 0 | 4 | 9 | 0 | 4 | 10 | 0 | 4 | 11 | 0 | 4 | 12 | 0 | 4 | 13 | 0 | 4 | 14 | 0 | 4 | 15 | 0 | 4 | 16 | 4 | 4 | 17 | 4 | 4 | 18 | 4 | 4 | 19 | 4 | 4 | 20 | 5 | 4 | 21 | 5 | 4 | 22 | 5 | 4 | 23 | 1 | 3 | Empty | 1 | blue | Crowded | 3 | red | 10 | homes | Build homes | A cottage is about £230. Choose a plot.
 == stennet, trade | b93cb9bc1b17
 trade | Trade | trade | took | Spent in shops | £503 | a month | open | Shops open | 5 | 5 | trade | open | stennet | shut | Shops shut | 0 | 0 | trade | shut | stennet | sent | Goods sent out | £963 | 0 | 528 | 1 | 532 | 2 | 536 | 3 | 539 | 4 | 541 | 5 | 543 | 6 | 544 | 7 | 547 | 8 | 522 | 9 | 519 | 10 | 517 | 11 | 514 | 12 | 531 | 13 | 531 | 14 | 531 | 15 | 524 | 16 | 519 | 17 | 517 | 18 | 516 | 19 | 517 | 20 | 495 | 21 | 499 | 22 | 501 | 23 | 503 | Spent in shops | £503 | blue | 100 | Sent out, a month | coal | Coal | £926 | 925.976 | grain | Corn | £37 | 36.6208 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == stennet, services | 265d441baea7
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | stennet | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.7 | 1 | 0.7 | 2 | 0.69 | 3 | 0.68 | 4 | 0.69 | 5 | 0.71 | 6 | 0.71 | 7 | 0.71 | 8 | 0.7 | 9 | 0.7 | 10 | 0.69 | 11 | 0.68 | 12 | 0.66 | 13 | 0.67 | 14 | 0.68 | 15 | 0.68 | 16 | 0.67 | 17 | 0.66 | 18 | 0.66 | 19 | 0.67 | 20 | 0.67 | 21 | 0.65 | 22 | 0.63 | 23 | 0.635916 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-stennet | To Marrable | Fair | 0.629753 | 1 | 1 | roads | marrable-stennet | road:marrable-stennet | holm-stennet | To Holm Weir | Fair | 0.64103 | 1 | 1 | roads | holm-stennet | road:holm-stennet | roads | Spend on roads | All towns: £92 a month. £92 holds them steady.
-== gant, work | 451067ac3200
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 6d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | gant-farms | Gant's End farms | 73 | 73 | 1 | work | gant-farms | gant | firm:gant-farms | shops | 16 shops | 59 | 59 | 16 | trade | open | gant | carters | Carters | 33 | 33 | rest | Public, building | 12 | 12 | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== gant, work | c9278c861316
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 6d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | gant-farms | Gant's End farms | 73 | 73 | 1 | work | gant-farms | gant | firm:gant-farms | shops | 16 shops | 59 | 59 | 16 | trade | open | gant | carters | Carters | 33 | 33 | rest | Public and building work | 12 | 12 | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == gant, homes | 6328ab3e0b42
 homes | Homes | homes | empty | Empty homes | 0 | of 84 | 0 | homes | empty | gant | crowded | Crowded | 14 | 14 | crowding | crowded | gant | worn | In bad repair | 0 | 0 | homes | worn | gant | rent | Rent and rates | 12% | of pay | plots | Our free plots | 10 | 10 | ownership | ours | gant | 0 | 0 | 14 | 1 | 0 | 14 | 2 | 0 | 14 | 3 | 0 | 14 | 4 | 0 | 14 | 5 | 0 | 14 | 6 | 0 | 14 | 7 | 0 | 14 | 8 | 0 | 14 | 9 | 0 | 14 | 10 | 0 | 14 | 11 | 0 | 14 | 12 | 0 | 14 | 13 | 0 | 14 | 14 | 0 | 14 | 15 | 0 | 14 | 16 | 0 | 14 | 17 | 0 | 14 | 18 | 0 | 14 | 19 | 0 | 14 | 20 | 0 | 14 | 21 | 0 | 14 | 22 | 0 | 14 | 23 | 0 | 14 | Empty | 0 | blue | Crowded | 14 | red | 10 | homes | Build homes | A cottage is about £208. Choose a plot.
 == gant, trade | cf59ae1b7ccc
 trade | Trade | trade | took | Spent in shops | £817 | a month | open | Shops open | 16 | 16 | trade | open | gant | shut | Shops shut | 1 | 1 | trade | shut | gant | sent | Goods sent out | £651 | 0 | 846 | 1 | 813 | 2 | 797 | 3 | 791 | 4 | 791 | 5 | 796 | 6 | 803 | 7 | 809 | 8 | 809 | 9 | 805 | 10 | 799 | 11 | 793 | 12 | 787 | 13 | 780 | 14 | 773 | 15 | 768 | 16 | 764 | 17 | 761 | 18 | 756 | 19 | 780 | 20 | 787 | 21 | 793 | 22 | 804 | 23 | 817 | Spent in shops | £817 | blue | 100 | Sent out, a month | grain | Corn | £650 | 649.858 | butter | Butter | £1 | 0.804296 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == gant, services | d23f71b831b6
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | gant | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.68 | 1 | 0.68 | 2 | 0.67 | 3 | 0.66 | 4 | 0.68 | 5 | 0.69 | 6 | 0.71 | 7 | 0.71 | 8 | 0.7 | 9 | 0.68 | 10 | 0.66 | 11 | 0.66 | 12 | 0.66 | 13 | 0.65 | 14 | 0.64 | 15 | 0.64 | 16 | 0.63 | 17 | 0.62 | 18 | 0.78 | 19 | 0.77 | 20 | 0.76 | 21 | 0.76 | 22 | 0.76 | 23 | 0.741166 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-gant | To Marrable | Fair | 0.659684 | 1 | 1 | roads | marrable-gant | road:marrable-gant | lowmere-gant | To Lowmere | Good | 0.846613 | 1 | 1 | roads | lowmere-gant | road:lowmere-gant | roads | Spend on roads | All towns: £92 a month. £92 holds them steady.
-== cray, work | daf56f617c99
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 6d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0.00602773 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | cray-farms | Cray farms | 100 | 100 | 1 | work | cray-farms | cray | firm:cray-farms | shops | 11 shops | 50 | 50 | 11 | trade | open | cray | carters | Carters | 12 | 12 | rest | Public, building | 6 | 6 | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== cray, work | b3b734b475e4
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 6d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0.00602773 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | cray-farms | Cray farms | 100 | 100 | 1 | work | cray-farms | cray | firm:cray-farms | shops | 11 shops | 50 | 50 | 11 | trade | open | cray | carters | Carters | 12 | 12 | rest | Public and building work | 6 | 6 | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == cray, homes | 8e64036fb821
 homes | Homes | homes | empty | Empty homes | 0 | of 78 | 0 | homes | empty | cray | crowded | Crowded | 15 | 15 | crowding | crowded | cray | worn | In bad repair | 0 | 0 | homes | worn | cray | rent | Rent and rates | 12% | of pay | plots | Our free plots | 14 | 14 | ownership | ours | cray | 0 | 0 | 18 | 1 | 0 | 18 | 2 | 0 | 18 | 3 | 0 | 18 | 4 | 0 | 18 | 5 | 0 | 18 | 6 | 0 | 18 | 7 | 0 | 18 | 8 | 1 | 18 | 9 | 0 | 17 | 10 | 0 | 17 | 11 | 0 | 17 | 12 | 0 | 17 | 13 | 0 | 17 | 14 | 4 | 17 | 15 | 5 | 17 | 16 | 5 | 17 | 17 | 5 | 17 | 18 | 1 | 16 | 19 | 1 | 16 | 20 | 1 | 16 | 21 | 1 | 16 | 22 | 0 | 15 | 23 | 0 | 15 | Empty | 0 | blue | Crowded | 15 | red | 10 | homes | Build homes | A cottage is about £231. Choose a plot.
 == cray, trade | c20b4ad3b477
 trade | Trade | trade | took | Spent in shops | £701 | a month | open | Shops open | 11 | 11 | trade | open | cray | shut | Shops shut | 1 | 1 | trade | shut | cray | sent | Goods sent out | £796 | 0 | 791 | 1 | 781 | 2 | 778 | 3 | 780 | 4 | 784 | 5 | 789 | 6 | 795 | 7 | 797 | 8 | 785 | 9 | 773 | 10 | 754 | 11 | 738 | 12 | 721 | 13 | 707 | 14 | 694 | 15 | 684 | 16 | 676 | 17 | 669 | 18 | 664 | 19 | 659 | 20 | 665 | 21 | 675 | 22 | 687 | 23 | 701 | Spent in shops | £701 | blue | 100 | Sent out, a month | grain | Corn | £796 | 795.8 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == cray, services | de2137f2a0bc
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | cray | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.72 | 1 | 0.71 | 2 | 0.71 | 3 | 0.7 | 4 | 0.7 | 5 | 0.7 | 6 | 0.7 | 7 | 0.71 | 8 | 0.7 | 9 | 0.68 | 10 | 0.67 | 11 | 0.68 | 12 | 0.66 | 13 | 0.66 | 14 | 0.65 | 15 | 0.68 | 16 | 0.7 | 17 | 0.7 | 18 | 0.69 | 19 | 0.68 | 20 | 0.67 | 21 | 0.65 | 22 | 0.63 | 23 | 0.649905 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-cray | To Marrable | Fair | 0.649905 | 1 | 1 | roads | marrable-cray | road:marrable-cray | roads | Spend on roads | All towns: £92 a month. £92 holds them steady.
-== lowmere, work | d555ba3a6771
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 6d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | lowmere-farms | Lowmere farms | 80 | 80 | 1 | work | lowmere-farms | lowmere | firm:lowmere-farms | shops | 2 shops | 38 | 38 | 2 | trade | open | lowmere | rest | Public, building | 5 | 5 | lorrimer | Lorrimer brickworks | 4 | 4 | 1 | work | lorrimer | lowmere | firm:lorrimer | carters | Carters | 3 | 3 | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== lowmere, work | e173694eff06
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 6d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | lowmere-farms | Lowmere farms | 80 | 80 | 1 | work | lowmere-farms | lowmere | firm:lowmere-farms | shops | 2 shops | 38 | 38 | 2 | trade | open | lowmere | rest | Public and building work | 5 | 5 | lorrimer | Lorrimer brickworks | 4 | 4 | 1 | work | lorrimer | lowmere | firm:lorrimer | carters | Carters | 3 | 3 | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == lowmere, homes | b1057b67e4c6
 homes | Homes | homes | empty | Empty homes | 5 | of 55 | 5 | homes | empty | lowmere | crowded | Crowded | 5 | 5 | crowding | crowded | lowmere | worn | In bad repair | 0 | 0 | homes | worn | lowmere | rent | Rent and rates | 12% | of pay | plots | Our free plots | 8 | 8 | ownership | ours | lowmere | 0 | 0 | 5 | 1 | 0 | 5 | 2 | 0 | 5 | 3 | 0 | 5 | 4 | 0 | 5 | 5 | 0 | 5 | 6 | 0 | 5 | 7 | 0 | 5 | 8 | 0 | 5 | 9 | 0 | 5 | 10 | 0 | 5 | 11 | 0 | 5 | 12 | 0 | 5 | 13 | 0 | 5 | 14 | 0 | 5 | 15 | 0 | 5 | 16 | 0 | 5 | 17 | 0 | 5 | 18 | 0 | 5 | 19 | 0 | 5 | 20 | 0 | 5 | 21 | 0 | 5 | 22 | 0 | 5 | 23 | 5 | 5 | Empty | 5 | blue | Crowded | 5 | red | 10 | homes | Build homes | A cottage is about £214. Choose a plot.
 == lowmere, trade | a6fc6be9b4e9
 trade | Trade | trade | took | Spent in shops | £551 | a month | open | Shops open | 2 | 2 | trade | open | lowmere | shut | Shops shut | 0 | 0 | trade | shut | lowmere | sent | Goods sent out | £723 | 0 | 547 | 1 | 531 | 2 | 522 | 3 | 519 | 4 | 521 | 5 | 526 | 6 | 532 | 7 | 537 | 8 | 522 | 9 | 508 | 10 | 496 | 11 | 486 | 12 | 485 | 13 | 477 | 14 | 470 | 15 | 466 | 16 | 463 | 17 | 462 | 18 | 460 | 19 | 481 | 20 | 510 | 21 | 521 | 22 | 537 | 23 | 551 | Spent in shops | £551 | blue | 100 | Sent out, a month | grain | Corn | £661 | 660.849 | brick | Brick | £40 | 39.5158 | butter | Butter | £22 | 22.3016 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == lowmere, services | 6a4dba49702b
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | lowmere | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.74 | 1 | 0.74 | 2 | 0.73 | 3 | 0.73 | 4 | 0.72 | 5 | 0.72 | 6 | 0.72 | 7 | 0.72 | 8 | 0.72 | 9 | 0.7 | 10 | 0.68 | 11 | 0.67 | 12 | 0.65 | 13 | 0.65 | 14 | 0.64 | 15 | 0.64 | 16 | 0.63 | 17 | 0.62 | 18 | 0.8 | 19 | 0.8 | 20 | 0.77 | 21 | 0.77 | 22 | 0.77 | 23 | 0.750884 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-lowmere | To Marrable | Fair | 0.65789 | 1 | 1 | roads | marrable-lowmere | road:marrable-lowmere | lowmere-gant | To Gant's End | Good | 0.846613 | 1 | 1 | roads | lowmere-gant | road:lowmere-gant | roads | Spend on roads | All towns: £92 a month. £92 holds them steady.
-== sheet of marrable | 4353e1f22529
+== sheet of marrable | 2c7a2cc24439
 Marrable
 1,603 people, −76 in a year
 Work
@@ -2469,14 +2469,14 @@ Hands employed
 Marrable farms 121
 Ockenden foundry 42
 Tolley brewery 41
-Public, building 27
+Public and building work 27
 Carters 8
 Our own bakery 0
 Relief work
 Mends the roads. £4 3s 9d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of holm | aa818e219cfa
+== sheet of holm | b8a0f5c96ac2
 Holm Weir
 1,110 people, −9 in a year
 Work
@@ -2491,13 +2491,13 @@ Hands employed
 Pallister linen mill 290
 13 shops 147
 Holm farms 47
-Public, building 14
+Public and building work 14
 Carters 7
 Relief work
 Mends the roads. £4 3s 9d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of stennet | 8921d662a908
+== sheet of stennet | bb482d6afcf5
 Stennet
 352 people, no change in a year
 Work
@@ -2513,12 +2513,12 @@ Broome colliery 80
 5 shops 38
 Carters 25
 Stennet farms 8
-Public, building 4
+Public and building work 4
 Relief work
 Mends the roads. £4 3s 9d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of gant | ab7f8ff8734d
+== sheet of gant | 26db300943c8
 Gant's End
 434 people, no change in a year
 Work
@@ -2533,12 +2533,12 @@ Hands employed
 Gant's End farms 73
 16 shops 59
 Carters 33
-Public, building 12
+Public and building work 12
 Relief work
 Mends the roads. £4 3s 9d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of cray | 0fdafa93c640
+== sheet of cray | c16cb2a7cdf8
 Cray
 395 people, −6 in a year
 Work
@@ -2553,12 +2553,12 @@ Hands employed
 Cray farms 100
 11 shops 50
 Carters 12
-Public, building 6
+Public and building work 6
 Relief work
 Mends the roads. £4 3s 9d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of lowmere | 8093bab7db2e
+== sheet of lowmere | 7b8b8250c365
 Lowmere
 248 people, no change in a year
 Work
@@ -2572,7 +2572,7 @@ Month’s pay £4 18s 6d
 Hands employed
 Lowmere farms 80
 2 shops 38
-Public, building 5
+Public and building work 5
 Lorrimer brickworks 4
 Carters 3
 Relief work
@@ -3544,55 +3544,55 @@ Nov 1907 Villa Marrable [10% done] 10% done, 7 builders, £67 a month
 Sooner
 Stop
 == told by the bargains | da39a3ee5e6b | as before
-== marrable, work | dbf99cfa4be2
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 7d | 0 | 0.126398 | 1 | 0.0703526 | 2 | 0.0551785 | 3 | 0.0608727 | 4 | 0.0719405 | 5 | 0.0402375 | 6 | 0.0333 | 7 | 0.0654414 | 8 | 0.121136 | 9 | 0.110449 | 10 | 0.0954627 | 11 | 0.10309 | 12 | 0.102102 | 13 | 0.123667 | 14 | 0.156923 | 15 | 0.143951 | 16 | 0.103959 | 17 | 0.0782541 | 18 | 0.111925 | 19 | 0.110742 | 20 | 0.128779 | 21 | 0.110026 | 22 | 0.100313 | 23 | 0.102041 | 24 | 0.101001 | 25 | 0.0998897 | 26 | 0.119571 | 27 | 0.119872 | 28 | 0.106857 | 29 | 0.0981992 | 30 | 0.0438955 | 31 | 0.0272455 | 32 | 0.00302728 | 33 | 0 | 34 | 0 | 35 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | shops | 64 shops | 328 | 328 | 64 | trade | open | marrable | marrable-farms | Marrable farms | 121 | 121 | 1 | work | marrable-farms | marrable | firm:marrable-farms | rest | Public, building | 60 | 60 | ockenden | Ockenden foundry | 42 | 42 | 1 | work | ockenden | marrable | firm:ockenden | tolley | Tolley brewery | 41 | 41 | 1 | work | tolley | marrable | firm:tolley | carters | Carters | 13 | 13 | our-own | Our own bakery | 1 | 1 | 1 | work | our-own | marrable | firm:our-own | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== marrable, work | c8e47bbc90f7
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 7d | 0 | 0.126398 | 1 | 0.0703526 | 2 | 0.0551785 | 3 | 0.0608727 | 4 | 0.0719405 | 5 | 0.0402375 | 6 | 0.0333 | 7 | 0.0654414 | 8 | 0.121136 | 9 | 0.110449 | 10 | 0.0954627 | 11 | 0.10309 | 12 | 0.102102 | 13 | 0.123667 | 14 | 0.156923 | 15 | 0.143951 | 16 | 0.103959 | 17 | 0.0782541 | 18 | 0.111925 | 19 | 0.110742 | 20 | 0.128779 | 21 | 0.110026 | 22 | 0.100313 | 23 | 0.102041 | 24 | 0.101001 | 25 | 0.0998897 | 26 | 0.119571 | 27 | 0.119872 | 28 | 0.106857 | 29 | 0.0981992 | 30 | 0.0438955 | 31 | 0.0272455 | 32 | 0.00302728 | 33 | 0 | 34 | 0 | 35 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | shops | 64 shops | 328 | 328 | 64 | trade | open | marrable | marrable-farms | Marrable farms | 121 | 121 | 1 | work | marrable-farms | marrable | firm:marrable-farms | rest | Public and building work | 60 | 60 | ockenden | Ockenden foundry | 42 | 42 | 1 | work | ockenden | marrable | firm:ockenden | tolley | Tolley brewery | 41 | 41 | 1 | work | tolley | marrable | firm:tolley | carters | Carters | 13 | 13 | our-own | Our own bakery | 1 | 1 | 1 | work | our-own | marrable | firm:our-own | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == marrable, homes | 1fbf8a17ddc3
 homes | Homes | homes | empty | Empty homes | 70 | of 433 | 70 | homes | empty | marrable | crowded | Crowded | 25 | 25 | crowding | crowded | marrable | worn | In bad repair | 44 | 44 | homes | worn | marrable | rent | Rent and rates | 12% | of pay | plots | Our free plots | 41 | 41 | ownership | ours | marrable | 0 | 51 | 41 | 1 | 51 | 41 | 2 | 52 | 41 | 3 | 52 | 41 | 4 | 53 | 41 | 5 | 53 | 41 | 6 | 54 | 41 | 7 | 55 | 41 | 8 | 55 | 37 | 9 | 56 | 36 | 10 | 57 | 36 | 11 | 58 | 35 | 12 | 65 | 35 | 13 | 68 | 35 | 14 | 69 | 31 | 15 | 70 | 31 | 16 | 71 | 31 | 17 | 71 | 31 | 18 | 72 | 31 | 19 | 73 | 30 | 20 | 72 | 30 | 21 | 73 | 30 | 22 | 73 | 30 | 23 | 74 | 30 | 24 | 74 | 30 | 25 | 75 | 30 | 26 | 75 | 30 | 27 | 76 | 29 | 28 | 77 | 29 | 29 | 78 | 29 | 30 | 78 | 29 | 31 | 77 | 28 | 32 | 76 | 27 | 33 | 76 | 27 | 34 | 73 | 26 | 35 | 70 | 25 | Empty | 70 | blue | Crowded | 25 | red | 10 | homes | Build homes | A cottage is about £213. Choose a plot.
 == marrable, trade | cf758848b4f7
 trade | Trade | trade | took | Spent in shops | £4,779 | a month | open | Shops open | 64 | 64 | trade | open | marrable | shut | Shops shut | 3 | 3 | trade | shut | marrable | stalls | Stalls let | 77 | of 77 | 77 | trade | stalls | marrable | sent | Goods sent out | £1,763 | 0 | 4726 | 1 | 4683 | 2 | 4691 | 3 | 4703 | 4 | 4711 | 5 | 4752 | 6 | 4795 | 7 | 4799 | 8 | 4769 | 9 | 4720 | 10 | 4671 | 11 | 4621 | 12 | 4559 | 13 | 4487 | 14 | 4400 | 15 | 4332 | 16 | 4312 | 17 | 4312 | 18 | 4274 | 19 | 4240 | 20 | 4224 | 21 | 4239 | 22 | 4254 | 23 | 4280 | 24 | 4410 | 25 | 4379 | 26 | 4362 | 27 | 4356 | 28 | 4366 | 29 | 4383 | 30 | 4443 | 31 | 4494 | 32 | 4582 | 33 | 4655 | 34 | 4712 | 35 | 4779 | Spent in shops | £4,779 | blue | 100 | Sent out, a month | grain | Corn | £1,090 | 1089.71 | castings | Castings | £376 | 376.28 | beer | Beer | £290 | 289.698 | animals | Animals | £7 | 7.46471 | offer | Offer to the shopkeepers | A blank contract. Free until both sign. | dues | Market dues | Now 10s a stall, a month, to us.
 == marrable, services | 10a9efbf3278
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 2 | of 2 | 2 | schools | open | marrable | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.7 | 1 | 0.69 | 2 | 0.68 | 3 | 0.68 | 4 | 0.69 | 5 | 0.7 | 6 | 0.72 | 7 | 0.73 | 8 | 0.72 | 9 | 0.71 | 10 | 0.69 | 11 | 0.68 | 12 | 0.67 | 13 | 0.67 | 14 | 0.67 | 15 | 0.67 | 16 | 0.67 | 17 | 0.68 | 18 | 0.68 | 19 | 0.67 | 20 | 0.65 | 21 | 0.65 | 22 | 0.64 | 23 | 0.65 | 24 | 0.65 | 25 | 0.65 | 26 | 0.66 | 27 | 0.66 | 28 | 0.67 | 29 | 0.69 | 30 | 0.69 | 31 | 0.7 | 32 | 0.68 | 33 | 0.67 | 34 | 0.67 | 35 | 0.661525 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-stennet | To Stennet | Fair | 0.633416 | 1 | 1 | roads | marrable-stennet | road:marrable-stennet | marrable-cray | To Cray | Fair | 0.651673 | 1 | 1 | roads | marrable-cray | road:marrable-cray | marrable-gant | To Gant's End | Fair | 0.665013 | 1 | 1 | roads | marrable-gant | road:marrable-gant | marrable-holm | To Holm Weir | Fair | 0.671048 | 1 | 1 | roads | marrable-holm | road:marrable-holm | marrable-lowmere | To Lowmere | Fair | 0.689466 | 1 | 1 | roads | marrable-lowmere | road:marrable-lowmere | roads | Spend on roads | All towns: £92 a month. £92 holds them steady.
-== holm, work | 4abab262b1fc
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 7d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0.0571429 | 11 | 0.0574493 | 12 | 0.059577 | 13 | 0.0361718 | 14 | 0.0042555 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | pallister | Pallister linen mill | 287 | 287 | 1 | work | pallister | holm | firm:pallister | shops | 13 shops | 152 | 152 | 13 | trade | open | holm | holm-farms | Holm farms | 47 | 47 | 1 | work | holm-farms | holm | firm:holm-farms | rest | Public, building | 17 | 17 | carters | Carters | 8 | 8 | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== holm, work | 5df4e057737e
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 7d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0.0571429 | 11 | 0.0574493 | 12 | 0.059577 | 13 | 0.0361718 | 14 | 0.0042555 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | pallister | Pallister linen mill | 287 | 287 | 1 | work | pallister | holm | firm:pallister | shops | 13 shops | 152 | 152 | 13 | trade | open | holm | holm-farms | Holm farms | 47 | 47 | 1 | work | holm-farms | holm | firm:holm-farms | rest | Public and building work | 17 | 17 | carters | Carters | 8 | 8 | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == holm, homes | d2bfad5d7af0
 homes | Homes | homes | empty | Empty homes | 2 | of 231 | 2 | homes | empty | holm | crowded | Crowded | 7 | 7 | crowding | crowded | holm | worn | In bad repair | 6 | 6 | homes | worn | holm | rent | Rent and rates | 14% | of pay | plots | Our free plots | 25 | 25 | ownership | ours | holm | 0 | 0 | 12 | 1 | 0 | 12 | 2 | 0 | 12 | 3 | 0 | 12 | 4 | 0 | 12 | 5 | 0 | 12 | 6 | 0 | 12 | 7 | 0 | 12 | 8 | 0 | 12 | 9 | 0 | 12 | 10 | 1 | 12 | 11 | 0 | 11 | 12 | 0 | 11 | 13 | 0 | 11 | 14 | 4 | 11 | 15 | 4 | 11 | 16 | 8 | 11 | 17 | 4 | 10 | 18 | 4 | 10 | 19 | 4 | 10 | 20 | 4 | 10 | 21 | 4 | 10 | 22 | 4 | 10 | 23 | 4 | 10 | 24 | 5 | 9 | 25 | 5 | 9 | 26 | 1 | 8 | 27 | 1 | 8 | 28 | 1 | 8 | 29 | 1 | 8 | 30 | 1 | 8 | 31 | 0 | 7 | 32 | 1 | 7 | 33 | 1 | 7 | 34 | 1 | 7 | 35 | 2 | 7 | Empty | 2 | blue | Crowded | 7 | red | 10 | homes | Build homes | A cottage is about £223. Choose a plot.
 == holm, trade | 64b40d9df95a
 trade | Trade | trade | took | Spent in shops | £1,927 | a month | open | Shops open | 13 | 13 | trade | open | holm | shut | Shops shut | 0 | 0 | trade | shut | holm | sent | Goods sent out | £3,632 | 0 | 1986 | 1 | 1983 | 2 | 1984 | 3 | 1986 | 4 | 1987 | 5 | 1991 | 6 | 1994 | 7 | 1993 | 8 | 1958 | 9 | 1947 | 10 | 1904 | 11 | 1866 | 12 | 1860 | 13 | 1849 | 14 | 1857 | 15 | 1868 | 16 | 1878 | 17 | 1887 | 18 | 1879 | 19 | 1876 | 20 | 1857 | 21 | 1865 | 22 | 1874 | 23 | 1882 | 24 | 1930 | 25 | 1928 | 26 | 1932 | 27 | 1937 | 28 | 1944 | 29 | 1950 | 30 | 1957 | 31 | 1960 | 32 | 1940 | 33 | 1938 | 34 | 1933 | 35 | 1927 | Spent in shops | £1,927 | blue | 100 | Sent out, a month | cloth | Cloth | £3,323 | 3323.1 | grain | Corn | £309 | 308.868 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == holm, services | e885aa1440e8
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | holm | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.72 | 1 | 0.71 | 2 | 0.71 | 3 | 0.7 | 4 | 0.69 | 5 | 0.69 | 6 | 0.69 | 7 | 0.7 | 8 | 0.71 | 9 | 0.71 | 10 | 0.7 | 11 | 0.69 | 12 | 0.67 | 13 | 0.66 | 14 | 0.66 | 15 | 0.65 | 16 | 0.65 | 17 | 0.66 | 18 | 0.67 | 19 | 0.68 | 20 | 0.68 | 21 | 0.66 | 22 | 0.64 | 23 | 0.64 | 24 | 0.64 | 25 | 0.66 | 26 | 0.67 | 27 | 0.66 | 28 | 0.67 | 29 | 0.68 | 30 | 0.69 | 31 | 0.7 | 32 | 0.68 | 33 | 0.68 | 34 | 0.68 | 35 | 0.662787 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | holm-stennet | To Stennet | Fair | 0.654525 | 1 | 1 | roads | holm-stennet | road:holm-stennet | marrable-holm | To Marrable | Fair | 0.671048 | 1 | 1 | roads | marrable-holm | road:marrable-holm | roads | Spend on roads | All towns: £92 a month. £92 holds them steady.
-== stennet, work | a5020230bb6f
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 9 | wage | Month’s pay | £4 18s 7d | 0 | 0.0270563 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0.0135281 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0.0541126 | 16 | 0.0473485 | 17 | 0.0338203 | 18 | 0.0202922 | 19 | 0.0135281 | 20 | 0.0405844 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0.00676407 | 27 | 0.0541126 | 28 | 0.0608766 | 29 | 0.0676407 | 30 | 0.0338203 | 31 | 0.0541126 | 32 | 0.0608766 | 33 | 0 | 34 | 0 | 35 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | broome | Broome colliery | 83 | 83 | 1 | work | broome | stennet | firm:broome | shops | 5 shops | 38 | 38 | 5 | trade | open | stennet | carters | Carters | 16 | 16 | rest | Public, building | 11 | 11 | stennet-farms | Stennet farms | 8 | 8 | 1 | work | stennet-farms | stennet | firm:stennet-farms | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== stennet, work | 8f77f7cfc73e
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 9 | wage | Month’s pay | £4 18s 7d | 0 | 0.0270563 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0.0135281 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0.0541126 | 16 | 0.0473485 | 17 | 0.0338203 | 18 | 0.0202922 | 19 | 0.0135281 | 20 | 0.0405844 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0.00676407 | 27 | 0.0541126 | 28 | 0.0608766 | 29 | 0.0676407 | 30 | 0.0338203 | 31 | 0.0541126 | 32 | 0.0608766 | 33 | 0 | 34 | 0 | 35 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | broome | Broome colliery | 83 | 83 | 1 | work | broome | stennet | firm:broome | shops | 5 shops | 38 | 38 | 5 | trade | open | stennet | carters | Carters | 16 | 16 | rest | Public and building work | 11 | 11 | stennet-farms | Stennet farms | 8 | 8 | 1 | work | stennet-farms | stennet | firm:stennet-farms | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == stennet, homes | c88208d9ad85
 homes | Homes | homes | empty | Empty homes | 1 | of 72 | 1 | homes | empty | stennet | crowded | Crowded | 3 | 3 | crowding | crowded | stennet | worn | In bad repair | 0 | 0 | homes | worn | stennet | rent | Rent and rates | 13% | of pay | plots | Our free plots | 9 | 9 | ownership | ours | stennet | 0 | 0 | 4 | 1 | 0 | 4 | 2 | 0 | 4 | 3 | 0 | 4 | 4 | 0 | 4 | 5 | 0 | 4 | 6 | 0 | 4 | 7 | 0 | 4 | 8 | 0 | 4 | 9 | 0 | 4 | 10 | 0 | 4 | 11 | 0 | 4 | 12 | 0 | 4 | 13 | 0 | 4 | 14 | 0 | 4 | 15 | 0 | 4 | 16 | 4 | 4 | 17 | 4 | 4 | 18 | 4 | 4 | 19 | 4 | 4 | 20 | 5 | 4 | 21 | 5 | 4 | 22 | 5 | 4 | 23 | 1 | 3 | 24 | 1 | 3 | 25 | 1 | 3 | 26 | 1 | 3 | 27 | 1 | 3 | 28 | 1 | 3 | 29 | 1 | 3 | 30 | 1 | 3 | 31 | 1 | 3 | 32 | 1 | 3 | 33 | 1 | 3 | 34 | 1 | 3 | 35 | 1 | 3 | Empty | 1 | blue | Crowded | 3 | red | 10 | homes | Build homes | A cottage is about £221. Choose a plot.
 == stennet, trade | 6aedbe21ecae
 trade | Trade | trade | took | Spent in shops | £502 | a month | open | Shops open | 5 | 5 | trade | open | stennet | shut | Shops shut | 0 | 0 | trade | shut | stennet | sent | Goods sent out | £927 | 0 | 528 | 1 | 532 | 2 | 536 | 3 | 539 | 4 | 541 | 5 | 543 | 6 | 544 | 7 | 547 | 8 | 522 | 9 | 519 | 10 | 517 | 11 | 514 | 12 | 531 | 13 | 531 | 14 | 531 | 15 | 524 | 16 | 519 | 17 | 517 | 18 | 516 | 19 | 517 | 20 | 495 | 21 | 499 | 22 | 501 | 23 | 503 | 24 | 526 | 25 | 528 | 26 | 529 | 27 | 524 | 28 | 519 | 29 | 514 | 30 | 516 | 31 | 512 | 32 | 490 | 33 | 495 | 34 | 498 | 35 | 502 | Spent in shops | £502 | blue | 100 | Sent out, a month | coal | Coal | £885 | 885.479 | grain | Corn | £41 | 41.4991 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == stennet, services | 4f31e534b547
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | stennet | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.7 | 1 | 0.7 | 2 | 0.69 | 3 | 0.68 | 4 | 0.69 | 5 | 0.71 | 6 | 0.71 | 7 | 0.71 | 8 | 0.7 | 9 | 0.7 | 10 | 0.69 | 11 | 0.68 | 12 | 0.66 | 13 | 0.67 | 14 | 0.68 | 15 | 0.68 | 16 | 0.67 | 17 | 0.66 | 18 | 0.66 | 19 | 0.67 | 20 | 0.67 | 21 | 0.65 | 22 | 0.63 | 23 | 0.64 | 24 | 0.64 | 25 | 0.67 | 26 | 0.68 | 27 | 0.67 | 28 | 0.67 | 29 | 0.68 | 30 | 0.71 | 31 | 0.72 | 32 | 0.7 | 33 | 0.68 | 34 | 0.66 | 35 | 0.644952 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-stennet | To Marrable | Fair | 0.633416 | 1 | 1 | roads | marrable-stennet | road:marrable-stennet | holm-stennet | To Holm Weir | Fair | 0.654525 | 1 | 1 | roads | holm-stennet | road:holm-stennet | roads | Spend on roads | All towns: £92 a month. £92 holds them steady.
-== gant, work | a2869e391f8f
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 7d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | gant-farms | Gant's End farms | 73 | 73 | 1 | work | gant-farms | gant | firm:gant-farms | shops | 17 shops | 66 | 66 | 17 | trade | open | gant | carters | Carters | 36 | 36 | rest | Public, building | 10 | 10 | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== gant, work | 571d381b3b05
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 7d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | gant-farms | Gant's End farms | 73 | 73 | 1 | work | gant-farms | gant | firm:gant-farms | shops | 17 shops | 66 | 66 | 17 | trade | open | gant | carters | Carters | 36 | 36 | rest | Public and building work | 10 | 10 | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == gant, homes | 699c0516aca8
 homes | Homes | homes | empty | Empty homes | 0 | of 90 | 0 | homes | empty | gant | crowded | Crowded | 12 | 12 | crowding | crowded | gant | worn | In bad repair | 0 | 0 | homes | worn | gant | rent | Rent and rates | 12% | of pay | plots | Our free plots | 8 | 8 | ownership | ours | gant | 0 | 0 | 14 | 1 | 0 | 14 | 2 | 0 | 14 | 3 | 0 | 14 | 4 | 0 | 14 | 5 | 0 | 14 | 6 | 0 | 14 | 7 | 0 | 14 | 8 | 0 | 14 | 9 | 0 | 14 | 10 | 0 | 14 | 11 | 0 | 14 | 12 | 0 | 14 | 13 | 0 | 14 | 14 | 0 | 14 | 15 | 0 | 14 | 16 | 0 | 14 | 17 | 0 | 14 | 18 | 0 | 14 | 19 | 0 | 14 | 20 | 0 | 14 | 21 | 0 | 14 | 22 | 0 | 14 | 23 | 0 | 14 | 24 | 0 | 14 | 25 | 0 | 14 | 26 | 0 | 14 | 27 | 5 | 14 | 28 | 5 | 14 | 29 | 0 | 13 | 30 | 0 | 13 | 31 | 1 | 13 | 32 | 0 | 12 | 33 | 0 | 12 | 34 | 0 | 12 | 35 | 0 | 12 | Empty | 0 | blue | Crowded | 12 | red | 10 | homes | Build homes | A cottage is about £204. Choose a plot.
 == gant, trade | 813538a620b2
 trade | Trade | trade | took | Spent in shops | £926 | a month | open | Shops open | 17 | 17 | trade | open | gant | shut | Shops shut | 0 | 0 | trade | shut | gant | sent | Goods sent out | £689 | 0 | 846 | 1 | 813 | 2 | 797 | 3 | 791 | 4 | 791 | 5 | 796 | 6 | 803 | 7 | 809 | 8 | 809 | 9 | 805 | 10 | 799 | 11 | 793 | 12 | 787 | 13 | 780 | 14 | 773 | 15 | 768 | 16 | 764 | 17 | 761 | 18 | 756 | 19 | 780 | 20 | 787 | 21 | 793 | 22 | 804 | 23 | 817 | 24 | 857 | 25 | 847 | 26 | 846 | 27 | 850 | 28 | 858 | 29 | 866 | 30 | 874 | 31 | 880 | 32 | 897 | 33 | 903 | 34 | 913 | 35 | 926 | Spent in shops | £926 | blue | 100 | Sent out, a month | grain | Corn | £689 | 689.082 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == gant, services | 70f3c4dcfc9b
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | gant | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.68 | 1 | 0.68 | 2 | 0.67 | 3 | 0.66 | 4 | 0.68 | 5 | 0.69 | 6 | 0.71 | 7 | 0.71 | 8 | 0.7 | 9 | 0.68 | 10 | 0.66 | 11 | 0.66 | 12 | 0.66 | 13 | 0.65 | 14 | 0.64 | 15 | 0.64 | 16 | 0.63 | 17 | 0.62 | 18 | 0.78 | 19 | 0.77 | 20 | 0.76 | 21 | 0.76 | 22 | 0.76 | 23 | 0.74 | 24 | 0.72 | 25 | 0.71 | 26 | 0.73 | 27 | 0.74 | 28 | 0.73 | 29 | 0.73 | 30 | 0.72 | 31 | 0.73 | 32 | 0.73 | 33 | 0.71 | 34 | 0.69 | 35 | 0.674444 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-gant | To Marrable | Fair | 0.665013 | 1 | 1 | roads | marrable-gant | road:marrable-gant | lowmere-gant | To Lowmere | Fair | 0.686648 | 1 | 1 | roads | lowmere-gant | road:lowmere-gant | roads | Spend on roads | All towns: £92 a month. £92 holds them steady.
-== cray, work | 603d0a2f5e57
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 22 | wage | Month’s pay | £4 18s 7d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0.00602773 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | cray-farms | Cray farms | 100 | 100 | 1 | work | cray-farms | cray | firm:cray-farms | shops | 12 shops | 58 | 58 | 12 | trade | open | cray | carters | Carters | 3 | 3 | rest | Public, building | 3 | 3 | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== cray, work | 1824e24c45bf
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 22 | wage | Month’s pay | £4 18s 7d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0.00602773 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | cray-farms | Cray farms | 100 | 100 | 1 | work | cray-farms | cray | firm:cray-farms | shops | 12 shops | 58 | 58 | 12 | trade | open | cray | carters | Carters | 3 | 3 | rest | Public and building work | 3 | 3 | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == cray, homes | b21a9f1ca6ad
 homes | Homes | homes | empty | Empty homes | 0 | of 78 | 0 | homes | empty | cray | crowded | Crowded | 14 | 14 | crowding | crowded | cray | worn | In bad repair | 0 | 0 | homes | worn | cray | rent | Rent and rates | 11% | of pay | plots | Our free plots | 14 | 14 | ownership | ours | cray | 0 | 0 | 18 | 1 | 0 | 18 | 2 | 0 | 18 | 3 | 0 | 18 | 4 | 0 | 18 | 5 | 0 | 18 | 6 | 0 | 18 | 7 | 0 | 18 | 8 | 1 | 18 | 9 | 0 | 17 | 10 | 0 | 17 | 11 | 0 | 17 | 12 | 0 | 17 | 13 | 0 | 17 | 14 | 4 | 17 | 15 | 5 | 17 | 16 | 5 | 17 | 17 | 5 | 17 | 18 | 1 | 16 | 19 | 1 | 16 | 20 | 1 | 16 | 21 | 1 | 16 | 22 | 0 | 15 | 23 | 0 | 15 | 24 | 0 | 15 | 25 | 0 | 15 | 26 | 1 | 15 | 27 | 1 | 15 | 28 | 0 | 14 | 29 | 0 | 14 | 30 | 0 | 14 | 31 | 0 | 14 | 32 | 1 | 14 | 33 | 1 | 14 | 34 | 0 | 14 | 35 | 0 | 14 | Empty | 0 | blue | Crowded | 14 | red | 10 | homes | Build homes | A cottage is about £223. Choose a plot.
 == cray, trade | ed4c95e7eb88
 trade | Trade | trade | took | Spent in shops | £810 | a month | open | Shops open | 12 | 12 | trade | open | cray | shut | Shops shut | 0 | 0 | trade | shut | cray | sent | Goods sent out | £836 | 0 | 791 | 1 | 781 | 2 | 778 | 3 | 780 | 4 | 784 | 5 | 789 | 6 | 795 | 7 | 797 | 8 | 785 | 9 | 773 | 10 | 754 | 11 | 738 | 12 | 721 | 13 | 707 | 14 | 694 | 15 | 684 | 16 | 676 | 17 | 669 | 18 | 664 | 19 | 659 | 20 | 665 | 21 | 675 | 22 | 687 | 23 | 701 | 24 | 737 | 25 | 736 | 26 | 742 | 27 | 750 | 28 | 759 | 29 | 767 | 30 | 775 | 31 | 781 | 32 | 792 | 33 | 798 | 34 | 804 | 35 | 810 | Spent in shops | £810 | blue | 100 | Sent out, a month | grain | Corn | £836 | 835.892 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == cray, services | 91870eee013d
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | cray | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.72 | 1 | 0.71 | 2 | 0.71 | 3 | 0.7 | 4 | 0.7 | 5 | 0.7 | 6 | 0.7 | 7 | 0.71 | 8 | 0.7 | 9 | 0.68 | 10 | 0.67 | 11 | 0.68 | 12 | 0.66 | 13 | 0.66 | 14 | 0.65 | 15 | 0.68 | 16 | 0.7 | 17 | 0.7 | 18 | 0.69 | 19 | 0.68 | 20 | 0.67 | 21 | 0.65 | 22 | 0.63 | 23 | 0.65 | 24 | 0.67 | 25 | 0.66 | 26 | 0.65 | 27 | 0.65 | 28 | 0.64 | 29 | 0.67 | 30 | 0.69 | 31 | 0.69 | 32 | 0.67 | 33 | 0.65 | 34 | 0.63 | 35 | 0.651673 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-cray | To Marrable | Fair | 0.651673 | 1 | 1 | roads | marrable-cray | road:marrable-cray | roads | Spend on roads | All towns: £92 a month. £92 holds them steady.
-== lowmere, work | bcfa43557fbc
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 33 | wage | Month’s pay | £4 18s 7d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | lowmere-farms | Lowmere farms | 80 | 80 | 1 | work | lowmere-farms | lowmere | firm:lowmere-farms | shops | 2 shops | 28 | 28 | 2 | trade | open | lowmere | rest | Public, building | 9 | 9 | lorrimer | Lorrimer brickworks | 5 | 5 | 1 | work | lorrimer | lowmere | firm:lorrimer | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== lowmere, work | 58fdb65c2a13
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 33 | wage | Month’s pay | £4 18s 7d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | lowmere-farms | Lowmere farms | 80 | 80 | 1 | work | lowmere-farms | lowmere | firm:lowmere-farms | shops | 2 shops | 28 | 28 | 2 | trade | open | lowmere | rest | Public and building work | 9 | 9 | lorrimer | Lorrimer brickworks | 5 | 5 | 1 | work | lorrimer | lowmere | firm:lorrimer | relief | Relief work | Mends the roads. £4 3s 9d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == lowmere, homes | 4f5dea3898c0
 homes | Homes | homes | empty | Empty homes | 0 | of 55 | 0 | homes | empty | lowmere | crowded | Crowded | 4 | 4 | crowding | crowded | lowmere | worn | In bad repair | 0 | 0 | homes | worn | lowmere | rent | Rent and rates | 10% | of pay | plots | Our free plots | 6 | 6 | ownership | ours | lowmere | 0 | 0 | 5 | 1 | 0 | 5 | 2 | 0 | 5 | 3 | 0 | 5 | 4 | 0 | 5 | 5 | 0 | 5 | 6 | 0 | 5 | 7 | 0 | 5 | 8 | 0 | 5 | 9 | 0 | 5 | 10 | 0 | 5 | 11 | 0 | 5 | 12 | 0 | 5 | 13 | 0 | 5 | 14 | 0 | 5 | 15 | 0 | 5 | 16 | 0 | 5 | 17 | 0 | 5 | 18 | 0 | 5 | 19 | 0 | 5 | 20 | 0 | 5 | 21 | 0 | 5 | 22 | 0 | 5 | 23 | 5 | 5 | 24 | 0 | 4 | 25 | 0 | 4 | 26 | 0 | 4 | 27 | 0 | 4 | 28 | 0 | 4 | 29 | 0 | 4 | 30 | 0 | 4 | 31 | 0 | 4 | 32 | 0 | 4 | 33 | 0 | 4 | 34 | 0 | 4 | 35 | 0 | 4 | Empty | 0 | blue | Crowded | 4 | red | 10 | homes | Build homes | A cottage is about £206. Choose a plot.
 == lowmere, trade | c26d4c7fe365
 trade | Trade | trade | took | Spent in shops | £734 | a month | open | Shops open | 2 | 2 | trade | open | lowmere | shut | Shops shut | 0 | 0 | trade | shut | lowmere | sent | Goods sent out | £807 | 0 | 547 | 1 | 531 | 2 | 522 | 3 | 519 | 4 | 521 | 5 | 526 | 6 | 532 | 7 | 537 | 8 | 522 | 9 | 508 | 10 | 496 | 11 | 486 | 12 | 485 | 13 | 477 | 14 | 470 | 15 | 466 | 16 | 463 | 17 | 462 | 18 | 460 | 19 | 481 | 20 | 510 | 21 | 521 | 22 | 537 | 23 | 551 | 24 | 562 | 25 | 556 | 26 | 557 | 27 | 563 | 28 | 572 | 29 | 582 | 30 | 592 | 31 | 573 | 32 | 635 | 33 | 657 | 34 | 684 | 35 | 734 | Spent in shops | £734 | blue | 100 | Sent out, a month | grain | Corn | £725 | 724.899 | brick | Brick | £61 | 61.3867 | butter | Butter | £21 | 20.5409 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == lowmere, services | 2e17d0084360
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | lowmere | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.74 | 1 | 0.74 | 2 | 0.73 | 3 | 0.73 | 4 | 0.72 | 5 | 0.72 | 6 | 0.72 | 7 | 0.72 | 8 | 0.72 | 9 | 0.7 | 10 | 0.68 | 11 | 0.67 | 12 | 0.65 | 13 | 0.65 | 14 | 0.64 | 15 | 0.64 | 16 | 0.63 | 17 | 0.62 | 18 | 0.8 | 19 | 0.8 | 20 | 0.77 | 21 | 0.77 | 22 | 0.77 | 23 | 0.75 | 24 | 0.74 | 25 | 0.73 | 26 | 0.72 | 27 | 0.74 | 28 | 0.76 | 29 | 0.75 | 30 | 0.75 | 31 | 0.74 | 32 | 0.72 | 33 | 0.69 | 34 | 0.69 | 35 | 0.688078 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | lowmere-gant | To Gant's End | Fair | 0.686648 | 1 | 1 | roads | lowmere-gant | road:lowmere-gant | marrable-lowmere | To Marrable | Fair | 0.689466 | 1 | 1 | roads | marrable-lowmere | road:marrable-lowmere | roads | Spend on roads | All towns: £92 a month. £92 holds them steady.
-== sheet of marrable | f2b8414f3165
+== sheet of marrable | 05e7340d0dc3
 Marrable
 1,592 people, −11 in a year
 Work
@@ -3606,7 +3606,7 @@ Month’s pay £4 18s 7d
 Hands employed
 64 shops 328
 Marrable farms 121
-Public, building 60
+Public and building work 60
 Ockenden foundry 42
 Tolley brewery 41
 Carters 13
@@ -3615,7 +3615,7 @@ Relief work
 Mends the roads. £4 3s 9d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of holm | fe8610bb9bb6
+== sheet of holm | dee97d7739f1
 Holm Weir
 1,093 people, −17 in a year
 Work
@@ -3630,13 +3630,13 @@ Hands employed
 Pallister linen mill 287
 13 shops 152
 Holm farms 47
-Public, building 17
+Public and building work 17
 Carters 8
 Relief work
 Mends the roads. £4 3s 9d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of stennet | 466acdb8eb90
+== sheet of stennet | 6cd7b1a01e26
 Stennet
 352 people, no change in a year
 Work
@@ -3651,13 +3651,13 @@ Hands employed
 Broome colliery 83
 5 shops 38
 Carters 16
-Public, building 11
+Public and building work 11
 Stennet farms 8
 Relief work
 Mends the roads. £4 3s 9d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of gant | 62fd6c0db2fe
+== sheet of gant | cf942b83fc9d
 Gant's End
 448 people, +14 in a year
 Work
@@ -3672,12 +3672,12 @@ Hands employed
 Gant's End farms 73
 17 shops 66
 Carters 36
-Public, building 10
+Public and building work 10
 Relief work
 Mends the roads. £4 3s 9d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of cray | a15a35c039c4
+== sheet of cray | 372930e5dbe3
 Cray
 401 people, +6 in a year
 Work
@@ -3692,12 +3692,12 @@ Hands employed
 Cray farms 100
 12 shops 58
 Carters 3
-Public, building 3
+Public and building work 3
 Relief work
 Mends the roads. £4 3s 9d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of lowmere | 265975f334ec
+== sheet of lowmere | d24d4d96fd73
 Lowmere
 310 people, +62 in a year
 Work
@@ -3711,7 +3711,7 @@ Month’s pay £4 18s 7d
 Hands employed
 Lowmere farms 80
 2 shops 28
-Public, building 9
+Public and building work 9
 Lorrimer brickworks 5
 Relief work
 Mends the roads. £4 3s 9d each, a month.
@@ -4840,55 +4840,55 @@ Oct 1908 School Holm Weir [28% done] 28% done, 22 builders, £208 a month
 Sooner
 Stop
 == told by the bargains | da39a3ee5e6b | as before
-== marrable, work | b7f5a8508a79
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 9d | 0 | 0.126398 | 1 | 0.0703526 | 2 | 0.0551785 | 3 | 0.0608727 | 4 | 0.0719405 | 5 | 0.0402375 | 6 | 0.0333 | 7 | 0.0654414 | 8 | 0.121136 | 9 | 0.110449 | 10 | 0.0954627 | 11 | 0.10309 | 12 | 0.102102 | 13 | 0.123667 | 14 | 0.156923 | 15 | 0.143951 | 16 | 0.103959 | 17 | 0.0782541 | 18 | 0.111925 | 19 | 0.110742 | 20 | 0.128779 | 21 | 0.110026 | 22 | 0.100313 | 23 | 0.102041 | 24 | 0.101001 | 25 | 0.0998897 | 26 | 0.119571 | 27 | 0.119872 | 28 | 0.106857 | 29 | 0.0981992 | 30 | 0.0438955 | 31 | 0.0272455 | 32 | 0.00302728 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0.00583925 | 40 | 0.023357 | 41 | 0.0379551 | 42 | 0.0407747 | 43 | 0.0160186 | 44 | 0 | 45 | 0.00726343 | 46 | 0 | 47 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | shops | 67 shops | 366 | 366 | 67 | trade | open | marrable | marrable-farms | Marrable farms | 121 | 121 | 1 | work | marrable-farms | marrable | firm:marrable-farms | rest | Public, building | 42 | 42 | tolley | Tolley brewery | 37 | 37 | 1 | work | tolley | marrable | firm:tolley | ockenden | Ockenden foundry | 27 | 27 | 1 | work | ockenden | marrable | firm:ockenden | carters | Carters | 10 | 10 | our-own | Our own bakery | 1 | 1 | 1 | work | our-own | marrable | firm:our-own | relief | Relief work | Mends the roads. £4 3s 11d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== marrable, work | 01cc37892d26
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 9d | 0 | 0.126398 | 1 | 0.0703526 | 2 | 0.0551785 | 3 | 0.0608727 | 4 | 0.0719405 | 5 | 0.0402375 | 6 | 0.0333 | 7 | 0.0654414 | 8 | 0.121136 | 9 | 0.110449 | 10 | 0.0954627 | 11 | 0.10309 | 12 | 0.102102 | 13 | 0.123667 | 14 | 0.156923 | 15 | 0.143951 | 16 | 0.103959 | 17 | 0.0782541 | 18 | 0.111925 | 19 | 0.110742 | 20 | 0.128779 | 21 | 0.110026 | 22 | 0.100313 | 23 | 0.102041 | 24 | 0.101001 | 25 | 0.0998897 | 26 | 0.119571 | 27 | 0.119872 | 28 | 0.106857 | 29 | 0.0981992 | 30 | 0.0438955 | 31 | 0.0272455 | 32 | 0.00302728 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0.00583925 | 40 | 0.023357 | 41 | 0.0379551 | 42 | 0.0407747 | 43 | 0.0160186 | 44 | 0 | 45 | 0.00726343 | 46 | 0 | 47 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | shops | 67 shops | 366 | 366 | 67 | trade | open | marrable | marrable-farms | Marrable farms | 121 | 121 | 1 | work | marrable-farms | marrable | firm:marrable-farms | rest | Public and building work | 42 | 42 | tolley | Tolley brewery | 37 | 37 | 1 | work | tolley | marrable | firm:tolley | ockenden | Ockenden foundry | 27 | 27 | 1 | work | ockenden | marrable | firm:ockenden | carters | Carters | 10 | 10 | our-own | Our own bakery | 1 | 1 | 1 | work | our-own | marrable | firm:our-own | relief | Relief work | Mends the roads. £4 3s 11d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == marrable, homes | 89cf8ee4ed48
 homes | Homes | homes | empty | Empty homes | 32 | of 434 | 32 | homes | empty | marrable | crowded | Crowded | 3 | 3 | crowding | crowded | marrable | worn | In bad repair | 51 | 51 | homes | worn | marrable | rent | Rent and rates | 11% | of pay | plots | Our free plots | 40 | 40 | ownership | ours | marrable | 0 | 51 | 41 | 1 | 51 | 41 | 2 | 52 | 41 | 3 | 52 | 41 | 4 | 53 | 41 | 5 | 53 | 41 | 6 | 54 | 41 | 7 | 55 | 41 | 8 | 55 | 37 | 9 | 56 | 36 | 10 | 57 | 36 | 11 | 58 | 35 | 12 | 65 | 35 | 13 | 68 | 35 | 14 | 69 | 31 | 15 | 70 | 31 | 16 | 71 | 31 | 17 | 71 | 31 | 18 | 72 | 31 | 19 | 73 | 30 | 20 | 72 | 30 | 21 | 73 | 30 | 22 | 73 | 30 | 23 | 74 | 30 | 24 | 74 | 30 | 25 | 75 | 30 | 26 | 75 | 30 | 27 | 76 | 29 | 28 | 77 | 29 | 29 | 78 | 29 | 30 | 78 | 29 | 31 | 77 | 28 | 32 | 76 | 27 | 33 | 76 | 27 | 34 | 73 | 26 | 35 | 70 | 25 | 36 | 65 | 23 | 37 | 60 | 21 | 38 | 56 | 20 | 39 | 54 | 18 | 40 | 52 | 16 | 41 | 44 | 14 | 42 | 43 | 13 | 43 | 42 | 11 | 44 | 39 | 9 | 45 | 37 | 7 | 46 | 35 | 5 | 47 | 32 | 3 | Empty | 32 | blue | Crowded | 3 | red | 10 | homes | Build homes | A cottage is about £219. Choose a plot.
 == marrable, trade | 17195bf06e13
 trade | Trade | trade | took | Spent in shops | £5,169 | a month | open | Shops open | 67 | 67 | trade | open | marrable | shut | Shops shut | 0 | 0 | trade | shut | marrable | stalls | Stalls let | 77 | of 77 | 77 | trade | stalls | marrable | sent | Goods sent out | £1,509 | 0 | 4726 | 1 | 4683 | 2 | 4691 | 3 | 4703 | 4 | 4711 | 5 | 4752 | 6 | 4795 | 7 | 4799 | 8 | 4769 | 9 | 4720 | 10 | 4671 | 11 | 4621 | 12 | 4559 | 13 | 4487 | 14 | 4400 | 15 | 4332 | 16 | 4312 | 17 | 4312 | 18 | 4274 | 19 | 4240 | 20 | 4224 | 21 | 4239 | 22 | 4254 | 23 | 4280 | 24 | 4410 | 25 | 4379 | 26 | 4362 | 27 | 4356 | 28 | 4366 | 29 | 4383 | 30 | 4443 | 31 | 4494 | 32 | 4582 | 33 | 4655 | 34 | 4712 | 35 | 4779 | 36 | 5046 | 37 | 5003 | 38 | 5022 | 39 | 5046 | 40 | 5056 | 41 | 5055 | 42 | 5053 | 43 | 5080 | 44 | 5105 | 45 | 5125 | 46 | 5144 | 47 | 5169 | Spent in shops | £5,169 | blue | 100 | Sent out, a month | grain | Corn | £962 | 962.296 | beer | Beer | £292 | 292.159 | castings | Castings | £248 | 247.68 | animals | Animals | £7 | 6.88019 | offer | Offer to the shopkeepers | A blank contract. Free until both sign. | dues | Market dues | Now £1 5s a stall, a month, to us.
 == marrable, services | cffa20d43cf3
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 2 | of 2 | 2 | schools | open | marrable | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.7 | 1 | 0.69 | 2 | 0.68 | 3 | 0.68 | 4 | 0.69 | 5 | 0.7 | 6 | 0.72 | 7 | 0.73 | 8 | 0.72 | 9 | 0.71 | 10 | 0.69 | 11 | 0.68 | 12 | 0.67 | 13 | 0.67 | 14 | 0.67 | 15 | 0.67 | 16 | 0.67 | 17 | 0.68 | 18 | 0.68 | 19 | 0.67 | 20 | 0.65 | 21 | 0.65 | 22 | 0.64 | 23 | 0.65 | 24 | 0.65 | 25 | 0.65 | 26 | 0.66 | 27 | 0.66 | 28 | 0.67 | 29 | 0.69 | 30 | 0.69 | 31 | 0.7 | 32 | 0.68 | 33 | 0.67 | 34 | 0.67 | 35 | 0.66 | 36 | 0.66 | 37 | 0.67 | 38 | 0.66 | 39 | 0.65 | 40 | 0.65 | 41 | 0.65 | 42 | 0.65 | 43 | 0.64 | 44 | 0.63 | 45 | 0.63 | 46 | 0.62 | 47 | 0.618192 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-gant | To Gant's End | Fair | 0.526327 | 1 | 1 | roads | marrable-gant | road:marrable-gant | marrable-lowmere | To Lowmere | Fair | 0.631817 | 1 | 1 | roads | marrable-lowmere | road:marrable-lowmere | marrable-holm | To Holm Weir | Fair | 0.634625 | 1 | 1 | roads | marrable-holm | road:marrable-holm | marrable-stennet | To Stennet | Fair | 0.646263 | 1 | 1 | roads | marrable-stennet | road:marrable-stennet | marrable-cray | To Cray | Fair | 0.652847 | 1 | 1 | roads | marrable-cray | road:marrable-cray | roads | Spend on roads | All towns: £93 a month. £93 holds them steady.
-== holm, work | cd32c986326f
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 9d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0.0571429 | 11 | 0.0574493 | 12 | 0.059577 | 13 | 0.0361718 | 14 | 0.0042555 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0 | 40 | 0 | 41 | 0 | 42 | 0 | 43 | 0 | 44 | 0 | 45 | 0 | 46 | 0 | 47 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | pallister | Pallister linen mill | 287 | 287 | 1 | work | pallister | holm | firm:pallister | shops | 13 shops | 152 | 152 | 13 | trade | open | holm | holm-farms | Holm farms | 47 | 47 | 1 | work | holm-farms | holm | firm:holm-farms | rest | Public, building | 34 | 34 | carters | Carters | 8 | 8 | relief | Relief work | Mends the roads. £4 3s 11d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== holm, work | 182f7a79b626
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 9d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0.0571429 | 11 | 0.0574493 | 12 | 0.059577 | 13 | 0.0361718 | 14 | 0.0042555 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0 | 40 | 0 | 41 | 0 | 42 | 0 | 43 | 0 | 44 | 0 | 45 | 0 | 46 | 0 | 47 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | pallister | Pallister linen mill | 287 | 287 | 1 | work | pallister | holm | firm:pallister | shops | 13 shops | 152 | 152 | 13 | trade | open | holm | holm-farms | Holm farms | 47 | 47 | 1 | work | holm-farms | holm | firm:holm-farms | rest | Public and building work | 34 | 34 | carters | Carters | 8 | 8 | relief | Relief work | Mends the roads. £4 3s 11d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == holm, homes | e1146197e722
 homes | Homes | homes | empty | Empty homes | 0 | of 231 | 0 | homes | empty | holm | crowded | Crowded | 6 | 6 | crowding | crowded | holm | worn | In bad repair | 4 | 4 | homes | worn | holm | rent | Rent and rates | 12% | of pay | plots | Our free plots | 25 | 25 | ownership | ours | holm | 0 | 0 | 12 | 1 | 0 | 12 | 2 | 0 | 12 | 3 | 0 | 12 | 4 | 0 | 12 | 5 | 0 | 12 | 6 | 0 | 12 | 7 | 0 | 12 | 8 | 0 | 12 | 9 | 0 | 12 | 10 | 1 | 12 | 11 | 0 | 11 | 12 | 0 | 11 | 13 | 0 | 11 | 14 | 4 | 11 | 15 | 4 | 11 | 16 | 8 | 11 | 17 | 4 | 10 | 18 | 4 | 10 | 19 | 4 | 10 | 20 | 4 | 10 | 21 | 4 | 10 | 22 | 4 | 10 | 23 | 4 | 10 | 24 | 5 | 9 | 25 | 5 | 9 | 26 | 1 | 8 | 27 | 1 | 8 | 28 | 1 | 8 | 29 | 1 | 8 | 30 | 1 | 8 | 31 | 0 | 7 | 32 | 1 | 7 | 33 | 1 | 7 | 34 | 1 | 7 | 35 | 2 | 7 | 36 | 0 | 6 | 37 | 0 | 6 | 38 | 0 | 6 | 39 | 0 | 6 | 40 | 0 | 6 | 41 | 0 | 6 | 42 | 0 | 6 | 43 | 0 | 6 | 44 | 0 | 6 | 45 | 0 | 6 | 46 | 0 | 6 | 47 | 0 | 6 | Empty | 0 | blue | Crowded | 6 | red | 10 | homes | Build homes | A cottage is about £229. Choose a plot.
 == holm, trade | ef46d67de59f
 trade | Trade | trade | took | Spent in shops | £1,965 | a month | open | Shops open | 13 | 13 | trade | open | holm | shut | Shops shut | 0 | 0 | trade | shut | holm | sent | Goods sent out | £3,624 | 0 | 1986 | 1 | 1983 | 2 | 1984 | 3 | 1986 | 4 | 1987 | 5 | 1991 | 6 | 1994 | 7 | 1993 | 8 | 1958 | 9 | 1947 | 10 | 1904 | 11 | 1866 | 12 | 1860 | 13 | 1849 | 14 | 1857 | 15 | 1868 | 16 | 1878 | 17 | 1887 | 18 | 1879 | 19 | 1876 | 20 | 1857 | 21 | 1865 | 22 | 1874 | 23 | 1882 | 24 | 1930 | 25 | 1928 | 26 | 1932 | 27 | 1937 | 28 | 1944 | 29 | 1950 | 30 | 1957 | 31 | 1960 | 32 | 1940 | 33 | 1938 | 34 | 1933 | 35 | 1927 | 36 | 2010 | 37 | 1982 | 38 | 1978 | 39 | 1976 | 40 | 1975 | 41 | 1977 | 42 | 1979 | 43 | 1982 | 44 | 1962 | 45 | 1962 | 46 | 1963 | 47 | 1965 | Spent in shops | £1,965 | blue | 100 | Sent out, a month | cloth | Cloth | £3,274 | 3273.51 | grain | Corn | £350 | 350.316 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == holm, services | 1220c07da9d4
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | holm | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.72 | 1 | 0.71 | 2 | 0.71 | 3 | 0.7 | 4 | 0.69 | 5 | 0.69 | 6 | 0.69 | 7 | 0.7 | 8 | 0.71 | 9 | 0.71 | 10 | 0.7 | 11 | 0.69 | 12 | 0.67 | 13 | 0.66 | 14 | 0.66 | 15 | 0.65 | 16 | 0.65 | 17 | 0.66 | 18 | 0.67 | 19 | 0.68 | 20 | 0.68 | 21 | 0.66 | 22 | 0.64 | 23 | 0.64 | 24 | 0.64 | 25 | 0.66 | 26 | 0.67 | 27 | 0.66 | 28 | 0.67 | 29 | 0.68 | 30 | 0.69 | 31 | 0.7 | 32 | 0.68 | 33 | 0.68 | 34 | 0.68 | 35 | 0.66 | 36 | 0.65 | 37 | 0.64 | 38 | 0.65 | 39 | 0.66 | 40 | 0.67 | 41 | 0.68 | 42 | 0.68 | 43 | 0.67 | 44 | 0.65 | 45 | 0.64 | 46 | 0.62 | 47 | 0.618783 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | holm-stennet | To Stennet | Fair | 0.602942 | 1 | 1 | roads | holm-stennet | road:holm-stennet | marrable-holm | To Marrable | Fair | 0.634625 | 1 | 1 | roads | marrable-holm | road:marrable-holm | roads | Spend on roads | All towns: £93 a month. £93 holds them steady.
-== stennet, work | f4aa0c546146
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 9d | 0 | 0.0270563 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0.0135281 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0.0541126 | 16 | 0.0473485 | 17 | 0.0338203 | 18 | 0.0202922 | 19 | 0.0135281 | 20 | 0.0405844 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0.00676407 | 27 | 0.0541126 | 28 | 0.0608766 | 29 | 0.0676407 | 30 | 0.0338203 | 31 | 0.0541126 | 32 | 0.0608766 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0.0239894 | 40 | 0.0719683 | 41 | 0.0719683 | 42 | 0.0839631 | 43 | 0.0839631 | 44 | 0.0899604 | 45 | 0 | 46 | 0.0179921 | 47 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | broome | Broome colliery | 84 | 84 | 1 | work | broome | stennet | firm:broome | shops | 5 shops | 42 | 42 | 5 | trade | open | stennet | carters | Carters | 26 | 26 | rest | Public, building | 13 | 13 | stennet-farms | Stennet farms | 8 | 8 | 1 | work | stennet-farms | stennet | firm:stennet-farms | relief | Relief work | Mends the roads. £4 3s 11d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== stennet, work | b56cbb168492
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 9d | 0 | 0.0270563 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0.0135281 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0.0541126 | 16 | 0.0473485 | 17 | 0.0338203 | 18 | 0.0202922 | 19 | 0.0135281 | 20 | 0.0405844 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0.00676407 | 27 | 0.0541126 | 28 | 0.0608766 | 29 | 0.0676407 | 30 | 0.0338203 | 31 | 0.0541126 | 32 | 0.0608766 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0.0239894 | 40 | 0.0719683 | 41 | 0.0719683 | 42 | 0.0839631 | 43 | 0.0839631 | 44 | 0.0899604 | 45 | 0 | 46 | 0.0179921 | 47 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | broome | Broome colliery | 84 | 84 | 1 | work | broome | stennet | firm:broome | shops | 5 shops | 42 | 42 | 5 | trade | open | stennet | carters | Carters | 26 | 26 | rest | Public and building work | 13 | 13 | stennet-farms | Stennet farms | 8 | 8 | 1 | work | stennet-farms | stennet | firm:stennet-farms | relief | Relief work | Mends the roads. £4 3s 11d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == stennet, homes | b15d87efa970
 homes | Homes | homes | empty | Empty homes | 0 | of 72 | 0 | homes | empty | stennet | crowded | Crowded | 3 | 3 | crowding | crowded | stennet | worn | In bad repair | 0 | 0 | homes | worn | stennet | rent | Rent and rates | 12% | of pay | plots | Our free plots | 14 | 14 | ownership | ours | stennet | 0 | 0 | 4 | 1 | 0 | 4 | 2 | 0 | 4 | 3 | 0 | 4 | 4 | 0 | 4 | 5 | 0 | 4 | 6 | 0 | 4 | 7 | 0 | 4 | 8 | 0 | 4 | 9 | 0 | 4 | 10 | 0 | 4 | 11 | 0 | 4 | 12 | 0 | 4 | 13 | 0 | 4 | 14 | 0 | 4 | 15 | 0 | 4 | 16 | 4 | 4 | 17 | 4 | 4 | 18 | 4 | 4 | 19 | 4 | 4 | 20 | 5 | 4 | 21 | 5 | 4 | 22 | 5 | 4 | 23 | 1 | 3 | 24 | 1 | 3 | 25 | 1 | 3 | 26 | 1 | 3 | 27 | 1 | 3 | 28 | 1 | 3 | 29 | 1 | 3 | 30 | 1 | 3 | 31 | 1 | 3 | 32 | 1 | 3 | 33 | 1 | 3 | 34 | 1 | 3 | 35 | 1 | 3 | 36 | 0 | 3 | 37 | 0 | 3 | 38 | 0 | 3 | 39 | 0 | 3 | 40 | 0 | 3 | 41 | 0 | 3 | 42 | 0 | 3 | 43 | 0 | 3 | 44 | 0 | 3 | 45 | 0 | 3 | 46 | 0 | 3 | 47 | 0 | 3 | Empty | 0 | blue | Crowded | 3 | red | 10 | homes | Build homes | A cottage is about £227. Choose a plot.
 == stennet, trade | 8706565c3e82
 trade | Trade | trade | took | Spent in shops | £571 | a month | open | Shops open | 5 | 5 | trade | open | stennet | shut | Shops shut | 0 | 0 | trade | shut | stennet | sent | Goods sent out | £899 | 0 | 528 | 1 | 532 | 2 | 536 | 3 | 539 | 4 | 541 | 5 | 543 | 6 | 544 | 7 | 547 | 8 | 522 | 9 | 519 | 10 | 517 | 11 | 514 | 12 | 531 | 13 | 531 | 14 | 531 | 15 | 524 | 16 | 519 | 17 | 517 | 18 | 516 | 19 | 517 | 20 | 495 | 21 | 499 | 22 | 501 | 23 | 503 | 24 | 526 | 25 | 528 | 26 | 529 | 27 | 524 | 28 | 519 | 29 | 514 | 30 | 516 | 31 | 512 | 32 | 490 | 33 | 495 | 34 | 498 | 35 | 502 | 36 | 536 | 37 | 543 | 38 | 560 | 39 | 573 | 40 | 574 | 41 | 575 | 42 | 573 | 43 | 572 | 44 | 547 | 45 | 559 | 46 | 564 | 47 | 571 | Spent in shops | £571 | blue | 100 | Sent out, a month | coal | Coal | £856 | 855.694 | grain | Corn | £43 | 43.2769 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == stennet, services | 96f97b794562
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | stennet | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.7 | 1 | 0.7 | 2 | 0.69 | 3 | 0.68 | 4 | 0.69 | 5 | 0.71 | 6 | 0.71 | 7 | 0.71 | 8 | 0.7 | 9 | 0.7 | 10 | 0.69 | 11 | 0.68 | 12 | 0.66 | 13 | 0.67 | 14 | 0.68 | 15 | 0.68 | 16 | 0.67 | 17 | 0.66 | 18 | 0.66 | 19 | 0.67 | 20 | 0.67 | 21 | 0.65 | 22 | 0.63 | 23 | 0.64 | 24 | 0.64 | 25 | 0.67 | 26 | 0.68 | 27 | 0.67 | 28 | 0.67 | 29 | 0.68 | 30 | 0.71 | 31 | 0.72 | 32 | 0.7 | 33 | 0.68 | 34 | 0.66 | 35 | 0.64 | 36 | 0.65 | 37 | 0.66 | 38 | 0.67 | 39 | 0.68 | 40 | 0.68 | 41 | 0.67 | 42 | 0.66 | 43 | 0.66 | 44 | 0.64 | 45 | 0.64 | 46 | 0.64 | 47 | 0.622588 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | holm-stennet | To Holm Weir | Fair | 0.602942 | 1 | 1 | roads | holm-stennet | road:holm-stennet | marrable-stennet | To Marrable | Fair | 0.646263 | 1 | 1 | roads | marrable-stennet | road:marrable-stennet | roads | Spend on roads | All towns: £93 a month. £93 holds them steady.
-== gant, work | 2be239a5d13b
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 9d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0 | 40 | 0.0362319 | 41 | 0.0207039 | 42 | 0.0362319 | 43 | 0 | 44 | 0 | 45 | 0 | 46 | 0 | 47 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | gant-farms | Gant's End farms | 73 | 73 | 1 | work | gant-farms | gant | firm:gant-farms | shops | 17 shops | 73 | 73 | 17 | trade | open | gant | carters | Carters | 39 | 39 | rest | Public, building | 10 | 10 | relief | Relief work | Mends the roads. £4 3s 11d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== gant, work | a94b861cfa8b
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 9d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0 | 40 | 0.0362319 | 41 | 0.0207039 | 42 | 0.0362319 | 43 | 0 | 44 | 0 | 45 | 0 | 46 | 0 | 47 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | gant-farms | Gant's End farms | 73 | 73 | 1 | work | gant-farms | gant | firm:gant-farms | shops | 17 shops | 73 | 73 | 17 | trade | open | gant | carters | Carters | 39 | 39 | rest | Public and building work | 10 | 10 | relief | Relief work | Mends the roads. £4 3s 11d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == gant, homes | c57e07448f40
 homes | Homes | homes | empty | Empty homes | 0 | of 90 | 0 | homes | empty | gant | crowded | Crowded | 12 | 12 | crowding | crowded | gant | worn | In bad repair | 0 | 0 | homes | worn | gant | rent | Rent and rates | 9% | of pay | plots | Our free plots | 7 | 7 | ownership | ours | gant | 0 | 0 | 14 | 1 | 0 | 14 | 2 | 0 | 14 | 3 | 0 | 14 | 4 | 0 | 14 | 5 | 0 | 14 | 6 | 0 | 14 | 7 | 0 | 14 | 8 | 0 | 14 | 9 | 0 | 14 | 10 | 0 | 14 | 11 | 0 | 14 | 12 | 0 | 14 | 13 | 0 | 14 | 14 | 0 | 14 | 15 | 0 | 14 | 16 | 0 | 14 | 17 | 0 | 14 | 18 | 0 | 14 | 19 | 0 | 14 | 20 | 0 | 14 | 21 | 0 | 14 | 22 | 0 | 14 | 23 | 0 | 14 | 24 | 0 | 14 | 25 | 0 | 14 | 26 | 0 | 14 | 27 | 5 | 14 | 28 | 5 | 14 | 29 | 0 | 13 | 30 | 0 | 13 | 31 | 1 | 13 | 32 | 0 | 12 | 33 | 0 | 12 | 34 | 0 | 12 | 35 | 0 | 12 | 36 | 0 | 12 | 37 | 0 | 12 | 38 | 0 | 12 | 39 | 0 | 12 | 40 | 0 | 12 | 41 | 0 | 12 | 42 | 0 | 12 | 43 | 0 | 12 | 44 | 0 | 12 | 45 | 0 | 12 | 46 | 0 | 12 | 47 | 0 | 12 | Empty | 0 | blue | Crowded | 12 | red | 10 | homes | Build homes | A cottage is about £205. Choose a plot.
 == gant, trade | 169c1bede37a
 trade | Trade | trade | took | Spent in shops | £1,026 | a month | open | Shops open | 17 | 17 | trade | open | gant | shut | Shops shut | 0 | 0 | trade | shut | gant | sent | Goods sent out | £798 | 0 | 846 | 1 | 813 | 2 | 797 | 3 | 791 | 4 | 791 | 5 | 796 | 6 | 803 | 7 | 809 | 8 | 809 | 9 | 805 | 10 | 799 | 11 | 793 | 12 | 787 | 13 | 780 | 14 | 773 | 15 | 768 | 16 | 764 | 17 | 761 | 18 | 756 | 19 | 780 | 20 | 787 | 21 | 793 | 22 | 804 | 23 | 817 | 24 | 857 | 25 | 847 | 26 | 846 | 27 | 850 | 28 | 858 | 29 | 866 | 30 | 874 | 31 | 880 | 32 | 897 | 33 | 903 | 34 | 913 | 35 | 926 | 36 | 1009 | 37 | 978 | 38 | 967 | 39 | 964 | 40 | 958 | 41 | 960 | 42 | 963 | 43 | 976 | 44 | 992 | 45 | 1004 | 46 | 1015 | 47 | 1026 | Spent in shops | £1,026 | blue | 100 | Sent out, a month | grain | Corn | £798 | 797.995 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == gant, services | d8dc5c7dee96
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | gant | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.68 | 1 | 0.68 | 2 | 0.67 | 3 | 0.66 | 4 | 0.68 | 5 | 0.69 | 6 | 0.71 | 7 | 0.71 | 8 | 0.7 | 9 | 0.68 | 10 | 0.66 | 11 | 0.66 | 12 | 0.66 | 13 | 0.65 | 14 | 0.64 | 15 | 0.64 | 16 | 0.63 | 17 | 0.62 | 18 | 0.78 | 19 | 0.77 | 20 | 0.76 | 21 | 0.76 | 22 | 0.76 | 23 | 0.74 | 24 | 0.72 | 25 | 0.71 | 26 | 0.73 | 27 | 0.74 | 28 | 0.73 | 29 | 0.73 | 30 | 0.72 | 31 | 0.73 | 32 | 0.73 | 33 | 0.71 | 34 | 0.69 | 35 | 0.67 | 36 | 0.65 | 37 | 0.65 | 38 | 0.64 | 39 | 0.63 | 40 | 0.62 | 41 | 0.62 | 42 | 0.63 | 43 | 0.64 | 44 | 0.62 | 45 | 0.6 | 46 | 0.58 | 47 | 0.5659 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-gant | To Marrable | Fair | 0.526327 | 1 | 1 | roads | marrable-gant | road:marrable-gant | lowmere-gant | To Lowmere | Fair | 0.617112 | 1 | 1 | roads | lowmere-gant | road:lowmere-gant | roads | Spend on roads | All towns: £93 a month. £93 holds them steady.
-== cray, work | eccfe2c957f8
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 9d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0.00602773 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0 | 40 | 0.0158378 | 41 | 0.0158378 | 42 | 0.0263964 | 43 | 0.0211171 | 44 | 0.00527927 | 45 | 0 | 46 | 0 | 47 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | cray-farms | Cray farms | 100 | 100 | 1 | work | cray-farms | cray | firm:cray-farms | shops | 12 shops | 68 | 68 | 12 | trade | open | cray | carters | Carters | 14 | 14 | rest | Public, building | 11 | 11 | relief | Relief work | Mends the roads. £4 3s 11d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== cray, work | dc8732ac50ba
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 9d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0.00602773 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0 | 40 | 0.0158378 | 41 | 0.0158378 | 42 | 0.0263964 | 43 | 0.0211171 | 44 | 0.00527927 | 45 | 0 | 46 | 0 | 47 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | cray-farms | Cray farms | 100 | 100 | 1 | work | cray-farms | cray | firm:cray-farms | shops | 12 shops | 68 | 68 | 12 | trade | open | cray | carters | Carters | 14 | 14 | rest | Public and building work | 11 | 11 | relief | Relief work | Mends the roads. £4 3s 11d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == cray, homes | 6e3dbeddf80c
 homes | Homes | homes | empty | Empty homes | 1 | of 81 | 1 | homes | empty | cray | crowded | Crowded | 12 | 12 | crowding | crowded | cray | worn | In bad repair | 0 | 0 | homes | worn | cray | rent | Rent and rates | 10% | of pay | plots | Our free plots | 10 | 10 | ownership | ours | cray | 0 | 0 | 18 | 1 | 0 | 18 | 2 | 0 | 18 | 3 | 0 | 18 | 4 | 0 | 18 | 5 | 0 | 18 | 6 | 0 | 18 | 7 | 0 | 18 | 8 | 1 | 18 | 9 | 0 | 17 | 10 | 0 | 17 | 11 | 0 | 17 | 12 | 0 | 17 | 13 | 0 | 17 | 14 | 4 | 17 | 15 | 5 | 17 | 16 | 5 | 17 | 17 | 5 | 17 | 18 | 1 | 16 | 19 | 1 | 16 | 20 | 1 | 16 | 21 | 1 | 16 | 22 | 0 | 15 | 23 | 0 | 15 | 24 | 0 | 15 | 25 | 0 | 15 | 26 | 1 | 15 | 27 | 1 | 15 | 28 | 0 | 14 | 29 | 0 | 14 | 30 | 0 | 14 | 31 | 0 | 14 | 32 | 1 | 14 | 33 | 1 | 14 | 34 | 0 | 14 | 35 | 0 | 14 | 36 | 0 | 14 | 37 | 0 | 14 | 38 | 0 | 14 | 39 | 0 | 14 | 40 | 0 | 14 | 41 | 0 | 14 | 42 | 1 | 14 | 43 | 1 | 14 | 44 | 1 | 14 | 45 | 1 | 13 | 46 | 2 | 13 | 47 | 1 | 12 | Empty | 1 | blue | Crowded | 12 | red | 10 | homes | Build homes | A cottage is about £229. Choose a plot.
 == cray, trade | 9c4dc88dc415
 trade | Trade | trade | took | Spent in shops | £966 | a month | open | Shops open | 12 | 12 | trade | open | cray | shut | Shops shut | 0 | 0 | trade | shut | cray | sent | Goods sent out | £959 | 0 | 791 | 1 | 781 | 2 | 778 | 3 | 780 | 4 | 784 | 5 | 789 | 6 | 795 | 7 | 797 | 8 | 785 | 9 | 773 | 10 | 754 | 11 | 738 | 12 | 721 | 13 | 707 | 14 | 694 | 15 | 684 | 16 | 676 | 17 | 669 | 18 | 664 | 19 | 659 | 20 | 665 | 21 | 675 | 22 | 687 | 23 | 701 | 24 | 737 | 25 | 736 | 26 | 742 | 27 | 750 | 28 | 759 | 29 | 767 | 30 | 775 | 31 | 781 | 32 | 792 | 33 | 798 | 34 | 804 | 35 | 810 | 36 | 877 | 37 | 859 | 38 | 860 | 39 | 871 | 40 | 882 | 41 | 892 | 42 | 902 | 43 | 914 | 44 | 930 | 45 | 944 | 46 | 954 | 47 | 966 | Spent in shops | £966 | blue | 100 | Sent out, a month | grain | Corn | £956 | 956.131 | animals | Animals | £3 | 2.87508 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == cray, services | 60a870cdde9c
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | cray | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.72 | 1 | 0.71 | 2 | 0.71 | 3 | 0.7 | 4 | 0.7 | 5 | 0.7 | 6 | 0.7 | 7 | 0.71 | 8 | 0.7 | 9 | 0.68 | 10 | 0.67 | 11 | 0.68 | 12 | 0.66 | 13 | 0.66 | 14 | 0.65 | 15 | 0.68 | 16 | 0.7 | 17 | 0.7 | 18 | 0.69 | 19 | 0.68 | 20 | 0.67 | 21 | 0.65 | 22 | 0.63 | 23 | 0.65 | 24 | 0.67 | 25 | 0.66 | 26 | 0.65 | 27 | 0.65 | 28 | 0.64 | 29 | 0.67 | 30 | 0.69 | 31 | 0.69 | 32 | 0.67 | 33 | 0.65 | 34 | 0.63 | 35 | 0.65 | 36 | 0.67 | 37 | 0.69 | 38 | 0.69 | 39 | 0.68 | 40 | 0.67 | 41 | 0.67 | 42 | 0.66 | 43 | 0.65 | 44 | 0.64 | 45 | 0.62 | 46 | 0.64 | 47 | 0.652847 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-cray | To Marrable | Fair | 0.652847 | 1 | 1 | roads | marrable-cray | road:marrable-cray | roads | Spend on roads | All towns: £93 a month. £93 holds them steady.
-== lowmere, work | daf3e6aedf33
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 13 | wage | Month’s pay | £4 18s 9d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0 | 40 | 0 | 41 | 0 | 42 | 0 | 43 | 0 | 44 | 0 | 45 | 0 | 46 | 0 | 47 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | lowmere-farms | Lowmere farms | 80 | 80 | 1 | work | lowmere-farms | lowmere | firm:lowmere-farms | shops | 2 shops | 61 | 61 | 2 | trade | open | lowmere | rest | Public, building | 10 | 10 | lorrimer | Lorrimer brickworks | 5 | 5 | 1 | work | lorrimer | lowmere | firm:lorrimer | relief | Relief work | Mends the roads. £4 3s 11d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== lowmere, work | 18a5717a7898
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 13 | wage | Month’s pay | £4 18s 9d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0 | 40 | 0 | 41 | 0 | 42 | 0 | 43 | 0 | 44 | 0 | 45 | 0 | 46 | 0 | 47 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | lowmere-farms | Lowmere farms | 80 | 80 | 1 | work | lowmere-farms | lowmere | firm:lowmere-farms | shops | 2 shops | 61 | 61 | 2 | trade | open | lowmere | rest | Public and building work | 10 | 10 | lorrimer | Lorrimer brickworks | 5 | 5 | 1 | work | lorrimer | lowmere | firm:lorrimer | relief | Relief work | Mends the roads. £4 3s 11d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == lowmere, homes | d1f4fcdd418e
 homes | Homes | homes | empty | Empty homes | 0 | of 58 | 0 | homes | empty | lowmere | crowded | Crowded | 3 | 3 | crowding | crowded | lowmere | worn | In bad repair | 0 | 0 | homes | worn | lowmere | rent | Rent and rates | 9% | of pay | plots | Our free plots | 3 | 3 | ownership | ours | lowmere | 0 | 0 | 5 | 1 | 0 | 5 | 2 | 0 | 5 | 3 | 0 | 5 | 4 | 0 | 5 | 5 | 0 | 5 | 6 | 0 | 5 | 7 | 0 | 5 | 8 | 0 | 5 | 9 | 0 | 5 | 10 | 0 | 5 | 11 | 0 | 5 | 12 | 0 | 5 | 13 | 0 | 5 | 14 | 0 | 5 | 15 | 0 | 5 | 16 | 0 | 5 | 17 | 0 | 5 | 18 | 0 | 5 | 19 | 0 | 5 | 20 | 0 | 5 | 21 | 0 | 5 | 22 | 0 | 5 | 23 | 5 | 5 | 24 | 0 | 4 | 25 | 0 | 4 | 26 | 0 | 4 | 27 | 0 | 4 | 28 | 0 | 4 | 29 | 0 | 4 | 30 | 0 | 4 | 31 | 0 | 4 | 32 | 0 | 4 | 33 | 0 | 4 | 34 | 0 | 4 | 35 | 0 | 4 | 36 | 0 | 4 | 37 | 0 | 4 | 38 | 0 | 4 | 39 | 1 | 4 | 40 | 1 | 4 | 41 | 1 | 3 | 42 | 1 | 3 | 43 | 1 | 3 | 44 | 1 | 3 | 45 | 1 | 3 | 46 | 0 | 3 | 47 | 0 | 3 | Empty | 0 | blue | Crowded | 3 | red | 10 | homes | Build homes | A cottage is about £212. Choose a plot.
 == lowmere, trade | 9391e864f9aa
 trade | Trade | trade | took | Spent in shops | £922 | a month | open | Shops open | 2 | 2 | trade | open | lowmere | shut | Shops shut | 0 | 0 | trade | shut | lowmere | sent | Goods sent out | £935 | 0 | 547 | 1 | 531 | 2 | 522 | 3 | 519 | 4 | 521 | 5 | 526 | 6 | 532 | 7 | 537 | 8 | 522 | 9 | 508 | 10 | 496 | 11 | 486 | 12 | 485 | 13 | 477 | 14 | 470 | 15 | 466 | 16 | 463 | 17 | 462 | 18 | 460 | 19 | 481 | 20 | 510 | 21 | 521 | 22 | 537 | 23 | 551 | 24 | 562 | 25 | 556 | 26 | 557 | 27 | 563 | 28 | 572 | 29 | 582 | 30 | 592 | 31 | 573 | 32 | 635 | 33 | 657 | 34 | 684 | 35 | 734 | 36 | 813 | 37 | 807 | 38 | 809 | 39 | 812 | 40 | 817 | 41 | 822 | 42 | 828 | 43 | 837 | 44 | 887 | 45 | 898 | 46 | 909 | 47 | 922 | Spent in shops | £922 | blue | 100 | Sent out, a month | grain | Corn | £848 | 848.283 | brick | Brick | £69 | 68.8102 | butter | Butter | £18 | 18.0046 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == lowmere, services | df153d03c9f9
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | lowmere | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.74 | 1 | 0.74 | 2 | 0.73 | 3 | 0.73 | 4 | 0.72 | 5 | 0.72 | 6 | 0.72 | 7 | 0.72 | 8 | 0.72 | 9 | 0.7 | 10 | 0.68 | 11 | 0.67 | 12 | 0.65 | 13 | 0.65 | 14 | 0.64 | 15 | 0.64 | 16 | 0.63 | 17 | 0.62 | 18 | 0.8 | 19 | 0.8 | 20 | 0.77 | 21 | 0.77 | 22 | 0.77 | 23 | 0.75 | 24 | 0.74 | 25 | 0.73 | 26 | 0.72 | 27 | 0.74 | 28 | 0.76 | 29 | 0.75 | 30 | 0.75 | 31 | 0.74 | 32 | 0.72 | 33 | 0.69 | 34 | 0.69 | 35 | 0.69 | 36 | 0.67 | 37 | 0.67 | 38 | 0.66 | 39 | 0.65 | 40 | 0.65 | 41 | 0.64 | 42 | 0.66 | 43 | 0.68 | 44 | 0.68 | 45 | 0.67 | 46 | 0.65 | 47 | 0.624571 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | lowmere-gant | To Gant's End | Fair | 0.617112 | 1 | 1 | roads | lowmere-gant | road:lowmere-gant | marrable-lowmere | To Marrable | Fair | 0.631817 | 1 | 1 | roads | marrable-lowmere | road:marrable-lowmere | roads | Spend on roads | All towns: £93 a month. £93 holds them steady.
-== sheet of marrable | e0b2c31a6394
+== sheet of marrable | 6fce56ef17fc
 Marrable
 1,644 people, +52 in a year
 Work
@@ -4902,7 +4902,7 @@ Month’s pay £4 18s 9d
 Hands employed
 67 shops 366
 Marrable farms 121
-Public, building 42
+Public and building work 42
 Tolley brewery 37
 Ockenden foundry 27
 Carters 10
@@ -4911,7 +4911,7 @@ Relief work
 Mends the roads. £4 3s 11d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of holm | f29956ab3b7a
+== sheet of holm | 8a2700d44e5b
 Holm Weir
 1,110 people, +17 in a year
 Work
@@ -4926,13 +4926,13 @@ Hands employed
 Pallister linen mill 287
 13 shops 152
 Holm farms 47
-Public, building 34
+Public and building work 34
 Carters 8
 Relief work
 Mends the roads. £4 3s 11d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of stennet | 4c3c8afcb38b
+== sheet of stennet | 9c79115ed231
 Stennet
 397 people, +45 in a year
 Work
@@ -4947,13 +4947,13 @@ Hands employed
 Broome colliery 84
 5 shops 42
 Carters 26
-Public, building 13
+Public and building work 13
 Stennet farms 8
 Relief work
 Mends the roads. £4 3s 11d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of gant | da71b1e26031
+== sheet of gant | 01861b80e992
 Gant's End
 468 people, +20 in a year
 Work
@@ -4968,12 +4968,12 @@ Hands employed
 Gant's End farms 73
 17 shops 73
 Carters 39
-Public, building 10
+Public and building work 10
 Relief work
 Mends the roads. £4 3s 11d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of cray | 9bcd144d2317
+== sheet of cray | 702c169a381b
 Cray
 451 people, +50 in a year
 Work
@@ -4988,12 +4988,12 @@ Hands employed
 Cray farms 100
 12 shops 68
 Carters 14
-Public, building 11
+Public and building work 11
 Relief work
 Mends the roads. £4 3s 11d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of lowmere | ca04eb8a38e6
+== sheet of lowmere | 232a5b16b4d5
 Lowmere
 348 people, +38 in a year
 Work
@@ -5007,7 +5007,7 @@ Month’s pay £4 18s 9d
 Hands employed
 Lowmere farms 80
 2 shops 61
-Public, building 10
+Public and building work 10
 Lorrimer brickworks 5
 Relief work
 Mends the roads. £4 3s 11d each, a month.
@@ -6030,55 +6030,55 @@ The foundry has lost money in eleven months of the last twelve.
 == contract with l25 | 1b3c1acce05b | as before
 == signed l25 | f12e9b7b04ed
 Very well, I accept it. | | Ockenden has signed | 3 | We bear half of their loss in any bad month. They keep all 27 hands on and give us a quarter of the profit, until March 1911.
-== marrable, work | 901f9ee2d6d3
-work | Work | work | idle | Unemployed | 7% | 50 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 11d | 0 | 0.126398 | 1 | 0.0703526 | 2 | 0.0551785 | 3 | 0.0608727 | 4 | 0.0719405 | 5 | 0.0402375 | 6 | 0.0333 | 7 | 0.0654414 | 8 | 0.121136 | 9 | 0.110449 | 10 | 0.0954627 | 11 | 0.10309 | 12 | 0.102102 | 13 | 0.123667 | 14 | 0.156923 | 15 | 0.143951 | 16 | 0.103959 | 17 | 0.0782541 | 18 | 0.111925 | 19 | 0.110742 | 20 | 0.128779 | 21 | 0.110026 | 22 | 0.100313 | 23 | 0.102041 | 24 | 0.101001 | 25 | 0.0998897 | 26 | 0.119571 | 27 | 0.119872 | 28 | 0.106857 | 29 | 0.0981992 | 30 | 0.0438955 | 31 | 0.0272455 | 32 | 0.00302728 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0.00583925 | 40 | 0.023357 | 41 | 0.0379551 | 42 | 0.0407747 | 43 | 0.0160186 | 44 | 0 | 45 | 0.00726343 | 46 | 0 | 47 | 0 | 48 | 0 | 49 | 0 | 50 | 0.0100462 | 51 | 0.0729739 | 52 | 0.0744048 | 53 | 0.0701122 | 54 | 0.0701122 | 55 | 0.0758356 | 56 | 0.0803697 | 57 | 0.0861104 | 58 | 0.0588421 | 59 | 0.071871 | Unemployed | 7% | red | 0.05 | Hands employed | shops | 69 shops | 361 | 361 | 69 | trade | open | marrable | marrable-farms | Marrable farms | 121 | 121 | 1 | work | marrable-farms | marrable | firm:marrable-farms | rest | Public, building | 38 | 38 | tolley | Tolley brewery | 37 | 37 | 1 | work | tolley | marrable | firm:tolley | ockenden | Ockenden foundry | 27 | 27 | 1 | work | ockenden | marrable | firm:ockenden | carters | Carters | 4 | 4 | our-own | Our own bakery | 1 | 1 | 1 | work | our-own | marrable | firm:our-own | relief | Relief work | Mends the roads. £4 4s 1d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== marrable, work | 07c34d8823ad
+work | Work | work | idle | Unemployed | 7% | 50 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 11d | 0 | 0.126398 | 1 | 0.0703526 | 2 | 0.0551785 | 3 | 0.0608727 | 4 | 0.0719405 | 5 | 0.0402375 | 6 | 0.0333 | 7 | 0.0654414 | 8 | 0.121136 | 9 | 0.110449 | 10 | 0.0954627 | 11 | 0.10309 | 12 | 0.102102 | 13 | 0.123667 | 14 | 0.156923 | 15 | 0.143951 | 16 | 0.103959 | 17 | 0.0782541 | 18 | 0.111925 | 19 | 0.110742 | 20 | 0.128779 | 21 | 0.110026 | 22 | 0.100313 | 23 | 0.102041 | 24 | 0.101001 | 25 | 0.0998897 | 26 | 0.119571 | 27 | 0.119872 | 28 | 0.106857 | 29 | 0.0981992 | 30 | 0.0438955 | 31 | 0.0272455 | 32 | 0.00302728 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0.00583925 | 40 | 0.023357 | 41 | 0.0379551 | 42 | 0.0407747 | 43 | 0.0160186 | 44 | 0 | 45 | 0.00726343 | 46 | 0 | 47 | 0 | 48 | 0 | 49 | 0 | 50 | 0.0100462 | 51 | 0.0729739 | 52 | 0.0744048 | 53 | 0.0701122 | 54 | 0.0701122 | 55 | 0.0758356 | 56 | 0.0803697 | 57 | 0.0861104 | 58 | 0.0588421 | 59 | 0.071871 | Unemployed | 7% | red | 0.05 | Hands employed | shops | 69 shops | 361 | 361 | 69 | trade | open | marrable | marrable-farms | Marrable farms | 121 | 121 | 1 | work | marrable-farms | marrable | firm:marrable-farms | rest | Public and building work | 38 | 38 | tolley | Tolley brewery | 37 | 37 | 1 | work | tolley | marrable | firm:tolley | ockenden | Ockenden foundry | 27 | 27 | 1 | work | ockenden | marrable | firm:ockenden | carters | Carters | 4 | 4 | our-own | Our own bakery | 1 | 1 | 1 | work | our-own | marrable | firm:our-own | relief | Relief work | Mends the roads. £4 4s 1d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == marrable, homes | 762d44af35be
 homes | Homes | homes | empty | Empty homes | 27 | of 436 | 27 | homes | empty | marrable | crowded | Crowded | 0 | 0 | crowding | crowded | marrable | worn | In bad repair | 47 | 47 | homes | worn | marrable | rent | Rent and rates | 11% | of pay | plots | Our free plots | 34 | 34 | ownership | ours | marrable | 0 | 51 | 41 | 1 | 51 | 41 | 2 | 52 | 41 | 3 | 52 | 41 | 4 | 53 | 41 | 5 | 53 | 41 | 6 | 54 | 41 | 7 | 55 | 41 | 8 | 55 | 37 | 9 | 56 | 36 | 10 | 57 | 36 | 11 | 58 | 35 | 12 | 65 | 35 | 13 | 68 | 35 | 14 | 69 | 31 | 15 | 70 | 31 | 16 | 71 | 31 | 17 | 71 | 31 | 18 | 72 | 31 | 19 | 73 | 30 | 20 | 72 | 30 | 21 | 73 | 30 | 22 | 73 | 30 | 23 | 74 | 30 | 24 | 74 | 30 | 25 | 75 | 30 | 26 | 75 | 30 | 27 | 76 | 29 | 28 | 77 | 29 | 29 | 78 | 29 | 30 | 78 | 29 | 31 | 77 | 28 | 32 | 76 | 27 | 33 | 76 | 27 | 34 | 73 | 26 | 35 | 70 | 25 | 36 | 65 | 23 | 37 | 60 | 21 | 38 | 56 | 20 | 39 | 54 | 18 | 40 | 52 | 16 | 41 | 44 | 14 | 42 | 43 | 13 | 43 | 42 | 11 | 44 | 39 | 9 | 45 | 37 | 7 | 46 | 35 | 5 | 47 | 32 | 3 | 48 | 28 | 1 | 49 | 26 | 0 | 50 | 25 | 0 | 51 | 25 | 0 | 52 | 25 | 0 | 53 | 25 | 0 | 54 | 26 | 0 | 55 | 26 | 0 | 56 | 26 | 0 | 57 | 26 | 0 | 58 | 27 | 0 | 59 | 27 | 0 | Empty | 27 | blue | Crowded | 0 | red | 10 | homes | Build homes | A cottage is about £220. Choose a plot.
 == marrable, trade | c76af941f3ab
 trade | Trade | trade | took | Spent in shops | £5,021 | a month | open | Shops open | 69 | 69 | trade | open | marrable | shut | Shops shut | 0 | 0 | trade | shut | marrable | stalls | Stalls let | 77 | of 77 | 77 | trade | stalls | marrable | sent | Goods sent out | £1,390 | 0 | 4726 | 1 | 4683 | 2 | 4691 | 3 | 4703 | 4 | 4711 | 5 | 4752 | 6 | 4795 | 7 | 4799 | 8 | 4769 | 9 | 4720 | 10 | 4671 | 11 | 4621 | 12 | 4559 | 13 | 4487 | 14 | 4400 | 15 | 4332 | 16 | 4312 | 17 | 4312 | 18 | 4274 | 19 | 4240 | 20 | 4224 | 21 | 4239 | 22 | 4254 | 23 | 4280 | 24 | 4410 | 25 | 4379 | 26 | 4362 | 27 | 4356 | 28 | 4366 | 29 | 4383 | 30 | 4443 | 31 | 4494 | 32 | 4582 | 33 | 4655 | 34 | 4712 | 35 | 4779 | 36 | 5046 | 37 | 5003 | 38 | 5022 | 39 | 5046 | 40 | 5056 | 41 | 5055 | 42 | 5053 | 43 | 5080 | 44 | 5105 | 45 | 5125 | 46 | 5144 | 47 | 5169 | 48 | 5469 | 49 | 5358 | 50 | 5327 | 51 | 5264 | 52 | 5230 | 53 | 5215 | 54 | 5207 | 55 | 5156 | 56 | 5098 | 57 | 5057 | 58 | 5045 | 59 | 5021 | Spent in shops | £5,021 | blue | 100 | Sent out, a month | grain | Corn | £801 | 800.505 | beer | Beer | £324 | 324 | castings | Castings | £258 | 258.324 | animals | Animals | £7 | 6.75253 | offer | Offer to the shopkeepers | A blank contract. Free until both sign. | dues | Market dues | Now £1 5s a stall, a month, to us.
 == marrable, services | da53bcac0807
 services | Services | roads | roads | Roads | Rutted | schools | Schools open | 2 | of 2 | 2 | schools | open | marrable | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.7 | 1 | 0.69 | 2 | 0.68 | 3 | 0.68 | 4 | 0.69 | 5 | 0.7 | 6 | 0.72 | 7 | 0.73 | 8 | 0.72 | 9 | 0.71 | 10 | 0.69 | 11 | 0.68 | 12 | 0.67 | 13 | 0.67 | 14 | 0.67 | 15 | 0.67 | 16 | 0.67 | 17 | 0.68 | 18 | 0.68 | 19 | 0.67 | 20 | 0.65 | 21 | 0.65 | 22 | 0.64 | 23 | 0.65 | 24 | 0.65 | 25 | 0.65 | 26 | 0.66 | 27 | 0.66 | 28 | 0.67 | 29 | 0.69 | 30 | 0.69 | 31 | 0.7 | 32 | 0.68 | 33 | 0.67 | 34 | 0.67 | 35 | 0.66 | 36 | 0.66 | 37 | 0.67 | 38 | 0.66 | 39 | 0.65 | 40 | 0.65 | 41 | 0.65 | 42 | 0.65 | 43 | 0.64 | 44 | 0.63 | 45 | 0.63 | 46 | 0.62 | 47 | 0.62 | 48 | 0.6 | 49 | 0.59 | 50 | 0.59 | 51 | 0.58 | 52 | 0.57 | 53 | 0.57 | 54 | 0.56 | 55 | 0.55 | 56 | 0.53 | 57 | 0.51 | 58 | 0.49 | 59 | 0.47522 | Roads | Rutted | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-gant | To Gant's End | Rutted | 0.386818 | 1 | 1 | roads | marrable-gant | road:marrable-gant | marrable-lowmere | To Lowmere | Rutted | 0.482715 | 1 | 1 | roads | marrable-lowmere | road:marrable-lowmere | marrable-stennet | To Stennet | Rutted | 0.489182 | 1 | 1 | roads | marrable-stennet | road:marrable-stennet | marrable-holm | To Holm Weir | Rutted | 0.493157 | 1 | 1 | roads | marrable-holm | road:marrable-holm | marrable-cray | To Cray | Fair | 0.520931 | 1 | 1 | roads | marrable-cray | road:marrable-cray | roads | Spend on roads | All towns: £0 a month. £93 holds them steady.
-== holm, work | 69fc9ad52f8e
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 11d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0.0571429 | 11 | 0.0574493 | 12 | 0.059577 | 13 | 0.0361718 | 14 | 0.0042555 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0 | 40 | 0 | 41 | 0 | 42 | 0 | 43 | 0 | 44 | 0 | 45 | 0 | 46 | 0 | 47 | 0 | 48 | 0 | 49 | 0 | 50 | 0 | 51 | 0 | 52 | 0 | 53 | 0 | 54 | 0 | 55 | 0 | 56 | 0 | 57 | 0 | 58 | 0 | 59 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | pallister | Pallister linen mill | 287 | 287 | 1 | work | pallister | holm | firm:pallister | shops | 13 shops | 158 | 158 | 13 | trade | open | holm | holm-farms | Holm farms | 43 | 43 | 1 | work | holm-farms | holm | firm:holm-farms | rest | Public, building | 20 | 20 | carters | Carters | 5 | 5 | relief | Relief work | Mends the roads. £4 4s 1d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== holm, work | 3d3e79742d08
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 11d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0.0571429 | 11 | 0.0574493 | 12 | 0.059577 | 13 | 0.0361718 | 14 | 0.0042555 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0 | 40 | 0 | 41 | 0 | 42 | 0 | 43 | 0 | 44 | 0 | 45 | 0 | 46 | 0 | 47 | 0 | 48 | 0 | 49 | 0 | 50 | 0 | 51 | 0 | 52 | 0 | 53 | 0 | 54 | 0 | 55 | 0 | 56 | 0 | 57 | 0 | 58 | 0 | 59 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | pallister | Pallister linen mill | 287 | 287 | 1 | work | pallister | holm | firm:pallister | shops | 13 shops | 158 | 158 | 13 | trade | open | holm | holm-farms | Holm farms | 43 | 43 | 1 | work | holm-farms | holm | firm:holm-farms | rest | Public and building work | 20 | 20 | carters | Carters | 5 | 5 | relief | Relief work | Mends the roads. £4 4s 1d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == holm, homes | 3d68519bf5bd
 homes | Homes | homes | empty | Empty homes | 0 | of 231 | 0 | homes | empty | holm | crowded | Crowded | 6 | 6 | crowding | crowded | holm | worn | In bad repair | 8 | 8 | homes | worn | holm | rent | Rent and rates | 12% | of pay | plots | Our free plots | 25 | 25 | ownership | ours | holm | 0 | 0 | 12 | 1 | 0 | 12 | 2 | 0 | 12 | 3 | 0 | 12 | 4 | 0 | 12 | 5 | 0 | 12 | 6 | 0 | 12 | 7 | 0 | 12 | 8 | 0 | 12 | 9 | 0 | 12 | 10 | 1 | 12 | 11 | 0 | 11 | 12 | 0 | 11 | 13 | 0 | 11 | 14 | 4 | 11 | 15 | 4 | 11 | 16 | 8 | 11 | 17 | 4 | 10 | 18 | 4 | 10 | 19 | 4 | 10 | 20 | 4 | 10 | 21 | 4 | 10 | 22 | 4 | 10 | 23 | 4 | 10 | 24 | 5 | 9 | 25 | 5 | 9 | 26 | 1 | 8 | 27 | 1 | 8 | 28 | 1 | 8 | 29 | 1 | 8 | 30 | 1 | 8 | 31 | 0 | 7 | 32 | 1 | 7 | 33 | 1 | 7 | 34 | 1 | 7 | 35 | 2 | 7 | 36 | 0 | 6 | 37 | 0 | 6 | 38 | 0 | 6 | 39 | 0 | 6 | 40 | 0 | 6 | 41 | 0 | 6 | 42 | 0 | 6 | 43 | 0 | 6 | 44 | 0 | 6 | 45 | 0 | 6 | 46 | 0 | 6 | 47 | 0 | 6 | 48 | 0 | 6 | 49 | 0 | 6 | 50 | 0 | 6 | 51 | 0 | 6 | 52 | 0 | 6 | 53 | 0 | 6 | 54 | 0 | 6 | 55 | 0 | 6 | 56 | 0 | 6 | 57 | 0 | 6 | 58 | 0 | 6 | 59 | 0 | 6 | Empty | 0 | blue | Crowded | 6 | red | 10 | homes | Build homes | A cottage is about £230. Choose a plot.
 == holm, trade | 764d734f0014
 trade | Trade | trade | took | Spent in shops | £2,071 | a month | open | Shops open | 13 | 13 | trade | open | holm | shut | Shops shut | 0 | 0 | trade | shut | holm | sent | Goods sent out | £3,523 | 0 | 1986 | 1 | 1983 | 2 | 1984 | 3 | 1986 | 4 | 1987 | 5 | 1991 | 6 | 1994 | 7 | 1993 | 8 | 1958 | 9 | 1947 | 10 | 1904 | 11 | 1866 | 12 | 1860 | 13 | 1849 | 14 | 1857 | 15 | 1868 | 16 | 1878 | 17 | 1887 | 18 | 1879 | 19 | 1876 | 20 | 1857 | 21 | 1865 | 22 | 1874 | 23 | 1882 | 24 | 1930 | 25 | 1928 | 26 | 1932 | 27 | 1937 | 28 | 1944 | 29 | 1950 | 30 | 1957 | 31 | 1960 | 32 | 1940 | 33 | 1938 | 34 | 1933 | 35 | 1927 | 36 | 2010 | 37 | 1982 | 38 | 1978 | 39 | 1976 | 40 | 1975 | 41 | 1977 | 42 | 1979 | 43 | 1982 | 44 | 1962 | 45 | 1962 | 46 | 1963 | 47 | 1965 | 48 | 2027 | 49 | 2018 | 50 | 2022 | 51 | 2025 | 52 | 2032 | 53 | 2039 | 54 | 2051 | 55 | 2058 | 56 | 2051 | 57 | 2063 | 58 | 2070 | 59 | 2071 | Spent in shops | £2,071 | blue | 100 | Sent out, a month | cloth | Cloth | £3,242 | 3242.03 | grain | Corn | £267 | 266.58 | animals | Animals | £14 | 13.947 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == holm, services | b1b040e7a44c
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | holm | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.72 | 1 | 0.71 | 2 | 0.71 | 3 | 0.7 | 4 | 0.69 | 5 | 0.69 | 6 | 0.69 | 7 | 0.7 | 8 | 0.71 | 9 | 0.71 | 10 | 0.7 | 11 | 0.69 | 12 | 0.67 | 13 | 0.66 | 14 | 0.66 | 15 | 0.65 | 16 | 0.65 | 17 | 0.66 | 18 | 0.67 | 19 | 0.68 | 20 | 0.68 | 21 | 0.66 | 22 | 0.64 | 23 | 0.64 | 24 | 0.64 | 25 | 0.66 | 26 | 0.67 | 27 | 0.66 | 28 | 0.67 | 29 | 0.68 | 30 | 0.69 | 31 | 0.7 | 32 | 0.68 | 33 | 0.68 | 34 | 0.68 | 35 | 0.66 | 36 | 0.65 | 37 | 0.64 | 38 | 0.65 | 39 | 0.66 | 40 | 0.67 | 41 | 0.68 | 42 | 0.68 | 43 | 0.67 | 44 | 0.65 | 45 | 0.64 | 46 | 0.62 | 47 | 0.62 | 48 | 0.62 | 49 | 0.61 | 50 | 0.61 | 51 | 0.6 | 52 | 0.6 | 53 | 0.59 | 54 | 0.58 | 55 | 0.58 | 56 | 0.56 | 57 | 0.54 | 58 | 0.52 | 59 | 0.50689 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-holm | To Marrable | Rutted | 0.493157 | 1 | 1 | roads | marrable-holm | road:marrable-holm | holm-stennet | To Stennet | Fair | 0.520623 | 1 | 1 | roads | holm-stennet | road:holm-stennet | roads | Spend on roads | All towns: £0 a month. £93 holds them steady.
-== stennet, work | 14ee7418aee0
-work | Work | work | idle | Unemployed | 3% | 5 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 11d | 0 | 0.0270563 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0.0135281 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0.0541126 | 16 | 0.0473485 | 17 | 0.0338203 | 18 | 0.0202922 | 19 | 0.0135281 | 20 | 0.0405844 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0.00676407 | 27 | 0.0541126 | 28 | 0.0608766 | 29 | 0.0676407 | 30 | 0.0338203 | 31 | 0.0541126 | 32 | 0.0608766 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0.0239894 | 40 | 0.0719683 | 41 | 0.0719683 | 42 | 0.0839631 | 43 | 0.0839631 | 44 | 0.0899604 | 45 | 0 | 46 | 0.0179921 | 47 | 0 | 48 | 0 | 49 | 0 | 50 | 0 | 51 | 0.0599736 | 52 | 0.065971 | 53 | 0.065971 | 54 | 0.065971 | 55 | 0.101955 | 56 | 0.101955 | 57 | 0.00599736 | 58 | 0.0599736 | 59 | 0.0314094 | Unemployed | 3% | red | 0.05 | Hands employed | broome | Broome colliery | 84 | 84 | 1 | work | broome | stennet | firm:broome | shops | 5 shops | 42 | 42 | 5 | trade | open | stennet | carters | Carters | 19 | 19 | rest | Public, building | 9 | 9 | stennet-farms | Stennet farms | 8 | 8 | 1 | work | stennet-farms | stennet | firm:stennet-farms | relief | Relief work | Mends the roads. £4 4s 1d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== stennet, work | afbdf264ccc1
+work | Work | work | idle | Unemployed | 3% | 5 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 11d | 0 | 0.0270563 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0.0135281 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0.0541126 | 16 | 0.0473485 | 17 | 0.0338203 | 18 | 0.0202922 | 19 | 0.0135281 | 20 | 0.0405844 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0.00676407 | 27 | 0.0541126 | 28 | 0.0608766 | 29 | 0.0676407 | 30 | 0.0338203 | 31 | 0.0541126 | 32 | 0.0608766 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0.0239894 | 40 | 0.0719683 | 41 | 0.0719683 | 42 | 0.0839631 | 43 | 0.0839631 | 44 | 0.0899604 | 45 | 0 | 46 | 0.0179921 | 47 | 0 | 48 | 0 | 49 | 0 | 50 | 0 | 51 | 0.0599736 | 52 | 0.065971 | 53 | 0.065971 | 54 | 0.065971 | 55 | 0.101955 | 56 | 0.101955 | 57 | 0.00599736 | 58 | 0.0599736 | 59 | 0.0314094 | Unemployed | 3% | red | 0.05 | Hands employed | broome | Broome colliery | 84 | 84 | 1 | work | broome | stennet | firm:broome | shops | 5 shops | 42 | 42 | 5 | trade | open | stennet | carters | Carters | 19 | 19 | rest | Public and building work | 9 | 9 | stennet-farms | Stennet farms | 8 | 8 | 1 | work | stennet-farms | stennet | firm:stennet-farms | relief | Relief work | Mends the roads. £4 4s 1d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == stennet, homes | e7c349019bc3
 homes | Homes | homes | empty | Empty homes | 0 | of 72 | 0 | homes | empty | stennet | crowded | Crowded | 3 | 3 | crowding | crowded | stennet | worn | In bad repair | 0 | 0 | homes | worn | stennet | rent | Rent and rates | 13% | of pay | plots | Our free plots | 14 | 14 | ownership | ours | stennet | 0 | 0 | 4 | 1 | 0 | 4 | 2 | 0 | 4 | 3 | 0 | 4 | 4 | 0 | 4 | 5 | 0 | 4 | 6 | 0 | 4 | 7 | 0 | 4 | 8 | 0 | 4 | 9 | 0 | 4 | 10 | 0 | 4 | 11 | 0 | 4 | 12 | 0 | 4 | 13 | 0 | 4 | 14 | 0 | 4 | 15 | 0 | 4 | 16 | 4 | 4 | 17 | 4 | 4 | 18 | 4 | 4 | 19 | 4 | 4 | 20 | 5 | 4 | 21 | 5 | 4 | 22 | 5 | 4 | 23 | 1 | 3 | 24 | 1 | 3 | 25 | 1 | 3 | 26 | 1 | 3 | 27 | 1 | 3 | 28 | 1 | 3 | 29 | 1 | 3 | 30 | 1 | 3 | 31 | 1 | 3 | 32 | 1 | 3 | 33 | 1 | 3 | 34 | 1 | 3 | 35 | 1 | 3 | 36 | 0 | 3 | 37 | 0 | 3 | 38 | 0 | 3 | 39 | 0 | 3 | 40 | 0 | 3 | 41 | 0 | 3 | 42 | 0 | 3 | 43 | 0 | 3 | 44 | 0 | 3 | 45 | 0 | 3 | 46 | 0 | 3 | 47 | 0 | 3 | 48 | 0 | 3 | 49 | 0 | 3 | 50 | 0 | 3 | 51 | 0 | 3 | 52 | 0 | 3 | 53 | 0 | 3 | 54 | 0 | 3 | 55 | 0 | 3 | 56 | 0 | 3 | 57 | 0 | 3 | 58 | 0 | 3 | 59 | 0 | 3 | Empty | 0 | blue | Crowded | 3 | red | 10 | homes | Build homes | A cottage is about £228. Choose a plot.
 == stennet, trade | bb193820a9be
 trade | Trade | trade | took | Spent in shops | £556 | a month | open | Shops open | 5 | 5 | trade | open | stennet | shut | Shops shut | 0 | 0 | trade | shut | stennet | sent | Goods sent out | £857 | 0 | 528 | 1 | 532 | 2 | 536 | 3 | 539 | 4 | 541 | 5 | 543 | 6 | 544 | 7 | 547 | 8 | 522 | 9 | 519 | 10 | 517 | 11 | 514 | 12 | 531 | 13 | 531 | 14 | 531 | 15 | 524 | 16 | 519 | 17 | 517 | 18 | 516 | 19 | 517 | 20 | 495 | 21 | 499 | 22 | 501 | 23 | 503 | 24 | 526 | 25 | 528 | 26 | 529 | 27 | 524 | 28 | 519 | 29 | 514 | 30 | 516 | 31 | 512 | 32 | 490 | 33 | 495 | 34 | 498 | 35 | 502 | 36 | 536 | 37 | 543 | 38 | 560 | 39 | 573 | 40 | 574 | 41 | 575 | 42 | 573 | 43 | 572 | 44 | 547 | 45 | 559 | 46 | 564 | 47 | 571 | 48 | 607 | 49 | 608 | 50 | 613 | 51 | 607 | 52 | 601 | 53 | 597 | 54 | 592 | 55 | 582 | 56 | 550 | 57 | 558 | 58 | 555 | 59 | 556 | Spent in shops | £556 | blue | 100 | Sent out, a month | coal | Coal | £821 | 821.237 | grain | Corn | £35 | 35.401 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == stennet, services | ab220ff54318
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | stennet | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.7 | 1 | 0.7 | 2 | 0.69 | 3 | 0.68 | 4 | 0.69 | 5 | 0.71 | 6 | 0.71 | 7 | 0.71 | 8 | 0.7 | 9 | 0.7 | 10 | 0.69 | 11 | 0.68 | 12 | 0.66 | 13 | 0.67 | 14 | 0.68 | 15 | 0.68 | 16 | 0.67 | 17 | 0.66 | 18 | 0.66 | 19 | 0.67 | 20 | 0.67 | 21 | 0.65 | 22 | 0.63 | 23 | 0.64 | 24 | 0.64 | 25 | 0.67 | 26 | 0.68 | 27 | 0.67 | 28 | 0.67 | 29 | 0.68 | 30 | 0.71 | 31 | 0.72 | 32 | 0.7 | 33 | 0.68 | 34 | 0.66 | 35 | 0.64 | 36 | 0.65 | 37 | 0.66 | 38 | 0.67 | 39 | 0.68 | 40 | 0.68 | 41 | 0.67 | 42 | 0.66 | 43 | 0.66 | 44 | 0.64 | 45 | 0.64 | 46 | 0.64 | 47 | 0.62 | 48 | 0.63 | 49 | 0.62 | 50 | 0.61 | 51 | 0.61 | 52 | 0.6 | 53 | 0.59 | 54 | 0.59 | 55 | 0.58 | 56 | 0.56 | 57 | 0.54 | 58 | 0.52 | 59 | 0.506365 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-stennet | To Marrable | Rutted | 0.489182 | 1 | 1 | roads | marrable-stennet | road:marrable-stennet | holm-stennet | To Holm Weir | Fair | 0.520623 | 1 | 1 | roads | holm-stennet | road:holm-stennet | roads | Spend on roads | All towns: £0 a month. £93 holds them steady.
-== gant, work | ced4a0e71dc1
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 11d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0 | 40 | 0.0362319 | 41 | 0.0207039 | 42 | 0.0362319 | 43 | 0 | 44 | 0 | 45 | 0 | 46 | 0 | 47 | 0 | 48 | 0 | 49 | 0 | 50 | 0 | 51 | 0.0245966 | 52 | 0.0442739 | 53 | 0.0393546 | 54 | 0.0393546 | 55 | 0.0245966 | 56 | 0.0393546 | 57 | 0.0196773 | 58 | 0 | 59 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | shops | 18 shops | 77 | 77 | 18 | trade | open | gant | gant-farms | Gant's End farms | 73 | 73 | 1 | work | gant-farms | gant | firm:gant-farms | carters | Carters | 35 | 35 | rest | Public, building | 13 | 13 | gant-s-end-ropewalk | Gant's End ropewalk | Building | 0 | 1 | ownership | p1019 | firm:gant-s-end-ropewalk | relief | Relief work | Mends the roads. £4 4s 1d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== gant, work | 8222f09b6e4e
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 11d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0 | 40 | 0.0362319 | 41 | 0.0207039 | 42 | 0.0362319 | 43 | 0 | 44 | 0 | 45 | 0 | 46 | 0 | 47 | 0 | 48 | 0 | 49 | 0 | 50 | 0 | 51 | 0.0245966 | 52 | 0.0442739 | 53 | 0.0393546 | 54 | 0.0393546 | 55 | 0.0245966 | 56 | 0.0393546 | 57 | 0.0196773 | 58 | 0 | 59 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | shops | 18 shops | 77 | 77 | 18 | trade | open | gant | gant-farms | Gant's End farms | 73 | 73 | 1 | work | gant-farms | gant | firm:gant-farms | carters | Carters | 35 | 35 | rest | Public and building work | 13 | 13 | gant-s-end-ropewalk | Gant's End ropewalk | Building | 0 | 1 | ownership | p1019 | firm:gant-s-end-ropewalk | relief | Relief work | Mends the roads. £4 4s 1d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == gant, homes | 882b1705a3da
 homes | Homes | homes | empty | Empty homes | 0 | of 91 | 0 | homes | empty | gant | crowded | Crowded | 12 | 12 | crowding | crowded | gant | worn | In bad repair | 0 | 0 | homes | worn | gant | rent | Rent and rates | 10% | of pay | plots | Our free plots | 6 | 6 | ownership | ours | gant | 0 | 0 | 14 | 1 | 0 | 14 | 2 | 0 | 14 | 3 | 0 | 14 | 4 | 0 | 14 | 5 | 0 | 14 | 6 | 0 | 14 | 7 | 0 | 14 | 8 | 0 | 14 | 9 | 0 | 14 | 10 | 0 | 14 | 11 | 0 | 14 | 12 | 0 | 14 | 13 | 0 | 14 | 14 | 0 | 14 | 15 | 0 | 14 | 16 | 0 | 14 | 17 | 0 | 14 | 18 | 0 | 14 | 19 | 0 | 14 | 20 | 0 | 14 | 21 | 0 | 14 | 22 | 0 | 14 | 23 | 0 | 14 | 24 | 0 | 14 | 25 | 0 | 14 | 26 | 0 | 14 | 27 | 5 | 14 | 28 | 5 | 14 | 29 | 0 | 13 | 30 | 0 | 13 | 31 | 1 | 13 | 32 | 0 | 12 | 33 | 0 | 12 | 34 | 0 | 12 | 35 | 0 | 12 | 36 | 0 | 12 | 37 | 0 | 12 | 38 | 0 | 12 | 39 | 0 | 12 | 40 | 0 | 12 | 41 | 0 | 12 | 42 | 0 | 12 | 43 | 0 | 12 | 44 | 0 | 12 | 45 | 0 | 12 | 46 | 0 | 12 | 47 | 0 | 12 | 48 | 0 | 12 | 49 | 0 | 12 | 50 | 0 | 12 | 51 | 1 | 12 | 52 | 0 | 12 | 53 | 0 | 12 | 54 | 0 | 12 | 55 | 0 | 12 | 56 | 0 | 12 | 57 | 0 | 12 | 58 | 0 | 12 | 59 | 0 | 12 | Empty | 0 | blue | Crowded | 12 | red | 10 | homes | Build homes | A cottage is about £204. Choose a plot.
 == gant, trade | 10a210862c3f
 trade | Trade | trade | took | Spent in shops | £1,038 | a month | open | Shops open | 18 | 18 | trade | open | gant | shut | Shops shut | 0 | 0 | trade | shut | gant | sent | Goods sent out | £700 | 0 | 846 | 1 | 813 | 2 | 797 | 3 | 791 | 4 | 791 | 5 | 796 | 6 | 803 | 7 | 809 | 8 | 809 | 9 | 805 | 10 | 799 | 11 | 793 | 12 | 787 | 13 | 780 | 14 | 773 | 15 | 768 | 16 | 764 | 17 | 761 | 18 | 756 | 19 | 780 | 20 | 787 | 21 | 793 | 22 | 804 | 23 | 817 | 24 | 857 | 25 | 847 | 26 | 846 | 27 | 850 | 28 | 858 | 29 | 866 | 30 | 874 | 31 | 880 | 32 | 897 | 33 | 903 | 34 | 913 | 35 | 926 | 36 | 1009 | 37 | 978 | 38 | 967 | 39 | 964 | 40 | 958 | 41 | 960 | 42 | 963 | 43 | 976 | 44 | 992 | 45 | 1004 | 46 | 1015 | 47 | 1026 | 48 | 1115 | 49 | 1072 | 50 | 1054 | 51 | 1042 | 52 | 1036 | 53 | 1036 | 54 | 1040 | 55 | 992 | 56 | 1012 | 57 | 1017 | 58 | 1031 | 59 | 1038 | Spent in shops | £1,038 | blue | 100 | Sent out, a month | grain | Corn | £700 | 700.11 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == gant, services | 6e10417ff891
 services | Services | roads | roads | Roads | Rutted | schools | Schools open | 1 | of 1 | 1 | schools | open | gant | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.68 | 1 | 0.68 | 2 | 0.67 | 3 | 0.66 | 4 | 0.68 | 5 | 0.69 | 6 | 0.71 | 7 | 0.71 | 8 | 0.7 | 9 | 0.68 | 10 | 0.66 | 11 | 0.66 | 12 | 0.66 | 13 | 0.65 | 14 | 0.64 | 15 | 0.64 | 16 | 0.63 | 17 | 0.62 | 18 | 0.78 | 19 | 0.77 | 20 | 0.76 | 21 | 0.76 | 22 | 0.76 | 23 | 0.74 | 24 | 0.72 | 25 | 0.71 | 26 | 0.73 | 27 | 0.74 | 28 | 0.73 | 29 | 0.73 | 30 | 0.72 | 31 | 0.73 | 32 | 0.73 | 33 | 0.71 | 34 | 0.69 | 35 | 0.67 | 36 | 0.65 | 37 | 0.65 | 38 | 0.64 | 39 | 0.63 | 40 | 0.62 | 41 | 0.62 | 42 | 0.63 | 43 | 0.64 | 44 | 0.62 | 45 | 0.6 | 46 | 0.58 | 47 | 0.57 | 48 | 0.55 | 49 | 0.54 | 50 | 0.53 | 51 | 0.52 | 52 | 0.52 | 53 | 0.51 | 54 | 0.5 | 55 | 0.49 | 56 | 0.48 | 57 | 0.46 | 58 | 0.44 | 59 | 0.418187 | Roads | Rutted | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-gant | To Marrable | Rutted | 0.386818 | 1 | 1 | roads | marrable-gant | road:marrable-gant | lowmere-gant | To Lowmere | Rutted | 0.458781 | 1 | 1 | roads | lowmere-gant | road:lowmere-gant | roads | Spend on roads | All towns: £0 a month. £93 holds them steady.
-== cray, work | 978e3582af11
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 11d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0.00602773 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0 | 40 | 0.0158378 | 41 | 0.0158378 | 42 | 0.0263964 | 43 | 0.0211171 | 44 | 0.00527927 | 45 | 0 | 46 | 0 | 47 | 0 | 48 | 0 | 49 | 0 | 50 | 0 | 51 | 0 | 52 | 0 | 53 | 0 | 54 | 0 | 55 | 0 | 56 | 0 | 57 | 0 | 58 | 0 | 59 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | cray-farms | Cray farms | 100 | 100 | 1 | work | cray-farms | cray | firm:cray-farms | shops | 12 shops | 72 | 72 | 12 | trade | open | cray | carters | Carters | 10 | 10 | rest | Public, building | 10 | 10 | relief | Relief work | Mends the roads. £4 4s 1d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== cray, work | 6a3703152e91
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 11d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0.00602773 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0 | 40 | 0.0158378 | 41 | 0.0158378 | 42 | 0.0263964 | 43 | 0.0211171 | 44 | 0.00527927 | 45 | 0 | 46 | 0 | 47 | 0 | 48 | 0 | 49 | 0 | 50 | 0 | 51 | 0 | 52 | 0 | 53 | 0 | 54 | 0 | 55 | 0 | 56 | 0 | 57 | 0 | 58 | 0 | 59 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | cray-farms | Cray farms | 100 | 100 | 1 | work | cray-farms | cray | firm:cray-farms | shops | 12 shops | 72 | 72 | 12 | trade | open | cray | carters | Carters | 10 | 10 | rest | Public and building work | 10 | 10 | relief | Relief work | Mends the roads. £4 4s 1d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == cray, homes | 8180d636e8be
 homes | Homes | homes | empty | Empty homes | 0 | of 83 | 0 | homes | empty | cray | crowded | Crowded | 9 | 9 | crowding | crowded | cray | worn | In bad repair | 0 | 0 | homes | worn | cray | rent | Rent and rates | 11% | of pay | plots | Our free plots | 7 | 7 | ownership | ours | cray | 0 | 0 | 18 | 1 | 0 | 18 | 2 | 0 | 18 | 3 | 0 | 18 | 4 | 0 | 18 | 5 | 0 | 18 | 6 | 0 | 18 | 7 | 0 | 18 | 8 | 1 | 18 | 9 | 0 | 17 | 10 | 0 | 17 | 11 | 0 | 17 | 12 | 0 | 17 | 13 | 0 | 17 | 14 | 4 | 17 | 15 | 5 | 17 | 16 | 5 | 17 | 17 | 5 | 17 | 18 | 1 | 16 | 19 | 1 | 16 | 20 | 1 | 16 | 21 | 1 | 16 | 22 | 0 | 15 | 23 | 0 | 15 | 24 | 0 | 15 | 25 | 0 | 15 | 26 | 1 | 15 | 27 | 1 | 15 | 28 | 0 | 14 | 29 | 0 | 14 | 30 | 0 | 14 | 31 | 0 | 14 | 32 | 1 | 14 | 33 | 1 | 14 | 34 | 0 | 14 | 35 | 0 | 14 | 36 | 0 | 14 | 37 | 0 | 14 | 38 | 0 | 14 | 39 | 0 | 14 | 40 | 0 | 14 | 41 | 0 | 14 | 42 | 1 | 14 | 43 | 1 | 14 | 44 | 1 | 14 | 45 | 1 | 13 | 46 | 2 | 13 | 47 | 1 | 12 | 48 | 1 | 12 | 49 | 0 | 11 | 50 | 1 | 11 | 51 | 0 | 10 | 52 | 0 | 10 | 53 | 0 | 10 | 54 | 1 | 10 | 55 | 0 | 9 | 56 | 0 | 9 | 57 | 0 | 9 | 58 | 0 | 9 | 59 | 0 | 9 | Empty | 0 | blue | Crowded | 9 | red | 10 | homes | Build homes | A cottage is about £230. Choose a plot.
 == cray, trade | 84591aa7120a
 trade | Trade | trade | took | Spent in shops | £1,002 | a month | open | Shops open | 12 | 12 | trade | open | cray | shut | Shops shut | 0 | 0 | trade | shut | cray | sent | Goods sent out | £823 | 0 | 791 | 1 | 781 | 2 | 778 | 3 | 780 | 4 | 784 | 5 | 789 | 6 | 795 | 7 | 797 | 8 | 785 | 9 | 773 | 10 | 754 | 11 | 738 | 12 | 721 | 13 | 707 | 14 | 694 | 15 | 684 | 16 | 676 | 17 | 669 | 18 | 664 | 19 | 659 | 20 | 665 | 21 | 675 | 22 | 687 | 23 | 701 | 24 | 737 | 25 | 736 | 26 | 742 | 27 | 750 | 28 | 759 | 29 | 767 | 30 | 775 | 31 | 781 | 32 | 792 | 33 | 798 | 34 | 804 | 35 | 810 | 36 | 877 | 37 | 859 | 38 | 860 | 39 | 871 | 40 | 882 | 41 | 892 | 42 | 902 | 43 | 914 | 44 | 930 | 45 | 944 | 46 | 954 | 47 | 966 | 48 | 1060 | 49 | 1013 | 50 | 993 | 51 | 984 | 52 | 984 | 53 | 990 | 54 | 997 | 55 | 1003 | 56 | 1004 | 57 | 1006 | 58 | 1005 | 59 | 1002 | Spent in shops | £1,002 | blue | 100 | Sent out, a month | grain | Corn | £820 | 819.808 | animals | Animals | £3 | 2.82454 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == cray, services | 76de465aa5e5
 services | Services | roads | roads | Roads | Fair | schools | Schools open | 1 | of 1 | 1 | schools | open | cray | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.72 | 1 | 0.71 | 2 | 0.71 | 3 | 0.7 | 4 | 0.7 | 5 | 0.7 | 6 | 0.7 | 7 | 0.71 | 8 | 0.7 | 9 | 0.68 | 10 | 0.67 | 11 | 0.68 | 12 | 0.66 | 13 | 0.66 | 14 | 0.65 | 15 | 0.68 | 16 | 0.7 | 17 | 0.7 | 18 | 0.69 | 19 | 0.68 | 20 | 0.67 | 21 | 0.65 | 22 | 0.63 | 23 | 0.65 | 24 | 0.67 | 25 | 0.66 | 26 | 0.65 | 27 | 0.65 | 28 | 0.64 | 29 | 0.67 | 30 | 0.69 | 31 | 0.69 | 32 | 0.67 | 33 | 0.65 | 34 | 0.63 | 35 | 0.65 | 36 | 0.67 | 37 | 0.69 | 38 | 0.69 | 39 | 0.68 | 40 | 0.67 | 41 | 0.67 | 42 | 0.66 | 43 | 0.65 | 44 | 0.64 | 45 | 0.62 | 46 | 0.64 | 47 | 0.65 | 48 | 0.64 | 49 | 0.63 | 50 | 0.62 | 51 | 0.62 | 52 | 0.61 | 53 | 0.6 | 54 | 0.6 | 55 | 0.59 | 56 | 0.57 | 57 | 0.56 | 58 | 0.54 | 59 | 0.520931 | Roads | Fair | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | marrable-cray | To Marrable | Fair | 0.520931 | 1 | 1 | roads | marrable-cray | road:marrable-cray | roads | Spend on roads | All towns: £0 a month. £93 holds them steady.
-== lowmere, work | 042c24b4bb45
-work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 11d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0 | 40 | 0 | 41 | 0 | 42 | 0 | 43 | 0 | 44 | 0 | 45 | 0 | 46 | 0 | 47 | 0 | 48 | 0 | 49 | 0 | 50 | 0 | 51 | 0 | 52 | 0 | 53 | 0 | 54 | 0 | 55 | 0 | 56 | 0 | 57 | 0 | 58 | 0 | 59 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | lowmere-farms | Lowmere farms | 80 | 80 | 1 | work | lowmere-farms | lowmere | firm:lowmere-farms | shops | 2 shops | 68 | 68 | 2 | trade | open | lowmere | rest | Public, building | 10 | 10 | lorrimer | Lorrimer brickworks | 5 | 5 | 1 | work | lorrimer | lowmere | firm:lorrimer | carters | Carters | 3 | 3 | relief | Relief work | Mends the roads. £4 4s 1d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
+== lowmere, work | 68c727059427
+work | Work | work | idle | Unemployed | 0% | 0 people | open | Places unfilled | 0 | wage | Month’s pay | £4 18s 11d | 0 | 0 | 1 | 0 | 2 | 0 | 3 | 0 | 4 | 0 | 5 | 0 | 6 | 0 | 7 | 0 | 8 | 0 | 9 | 0 | 10 | 0 | 11 | 0 | 12 | 0 | 13 | 0 | 14 | 0 | 15 | 0 | 16 | 0 | 17 | 0 | 18 | 0 | 19 | 0 | 20 | 0 | 21 | 0 | 22 | 0 | 23 | 0 | 24 | 0 | 25 | 0 | 26 | 0 | 27 | 0 | 28 | 0 | 29 | 0 | 30 | 0 | 31 | 0 | 32 | 0 | 33 | 0 | 34 | 0 | 35 | 0 | 36 | 0 | 37 | 0 | 38 | 0 | 39 | 0 | 40 | 0 | 41 | 0 | 42 | 0 | 43 | 0 | 44 | 0 | 45 | 0 | 46 | 0 | 47 | 0 | 48 | 0 | 49 | 0 | 50 | 0 | 51 | 0 | 52 | 0 | 53 | 0 | 54 | 0 | 55 | 0 | 56 | 0 | 57 | 0 | 58 | 0 | 59 | 0 | Unemployed | 0% | red | 0.05 | Hands employed | lowmere-farms | Lowmere farms | 80 | 80 | 1 | work | lowmere-farms | lowmere | firm:lowmere-farms | shops | 2 shops | 68 | 68 | 2 | trade | open | lowmere | rest | Public and building work | 10 | 10 | lorrimer | Lorrimer brickworks | 5 | 5 | 1 | work | lorrimer | lowmere | firm:lorrimer | carters | Carters | 3 | 3 | relief | Relief work | Mends the roads. £4 4s 1d each, a month. | works | Build a works | New jobs. Priced once a plot is chosen.
 == lowmere, homes | cc47f7ad1526
 homes | Homes | homes | empty | Empty homes | 0 | of 61 | 0 | homes | empty | lowmere | crowded | Crowded | 0 | 0 | crowding | crowded | lowmere | worn | In bad repair | 0 | 0 | homes | worn | lowmere | rent | Rent and rates | 9% | of pay | plots | Our free plots | 0 | 0 | ownership | ours | lowmere | 0 | 0 | 5 | 1 | 0 | 5 | 2 | 0 | 5 | 3 | 0 | 5 | 4 | 0 | 5 | 5 | 0 | 5 | 6 | 0 | 5 | 7 | 0 | 5 | 8 | 0 | 5 | 9 | 0 | 5 | 10 | 0 | 5 | 11 | 0 | 5 | 12 | 0 | 5 | 13 | 0 | 5 | 14 | 0 | 5 | 15 | 0 | 5 | 16 | 0 | 5 | 17 | 0 | 5 | 18 | 0 | 5 | 19 | 0 | 5 | 20 | 0 | 5 | 21 | 0 | 5 | 22 | 0 | 5 | 23 | 5 | 5 | 24 | 0 | 4 | 25 | 0 | 4 | 26 | 0 | 4 | 27 | 0 | 4 | 28 | 0 | 4 | 29 | 0 | 4 | 30 | 0 | 4 | 31 | 0 | 4 | 32 | 0 | 4 | 33 | 0 | 4 | 34 | 0 | 4 | 35 | 0 | 4 | 36 | 0 | 4 | 37 | 0 | 4 | 38 | 0 | 4 | 39 | 1 | 4 | 40 | 1 | 4 | 41 | 1 | 3 | 42 | 1 | 3 | 43 | 1 | 3 | 44 | 1 | 3 | 45 | 1 | 3 | 46 | 0 | 3 | 47 | 0 | 3 | 48 | 0 | 3 | 49 | 1 | 3 | 50 | 0 | 2 | 51 | 0 | 2 | 52 | 0 | 2 | 53 | 1 | 2 | 54 | 1 | 2 | 55 | 1 | 2 | 56 | 0 | 1 | 57 | 1 | 1 | 58 | 1 | 1 | 59 | 0 | 0 | Empty | 0 | blue | Crowded | 0 | red | 10 | streets | Lay out streets | New plots. Priced once a spot is chosen.
 == lowmere, trade | c950bf12482c
 trade | Trade | trade | took | Spent in shops | £966 | a month | open | Shops open | 2 | 2 | trade | open | lowmere | shut | Shops shut | 0 | 0 | trade | shut | lowmere | sent | Goods sent out | £790 | 0 | 547 | 1 | 531 | 2 | 522 | 3 | 519 | 4 | 521 | 5 | 526 | 6 | 532 | 7 | 537 | 8 | 522 | 9 | 508 | 10 | 496 | 11 | 486 | 12 | 485 | 13 | 477 | 14 | 470 | 15 | 466 | 16 | 463 | 17 | 462 | 18 | 460 | 19 | 481 | 20 | 510 | 21 | 521 | 22 | 537 | 23 | 551 | 24 | 562 | 25 | 556 | 26 | 557 | 27 | 563 | 28 | 572 | 29 | 582 | 30 | 592 | 31 | 573 | 32 | 635 | 33 | 657 | 34 | 684 | 35 | 734 | 36 | 813 | 37 | 807 | 38 | 809 | 39 | 812 | 40 | 817 | 41 | 822 | 42 | 828 | 43 | 837 | 44 | 887 | 45 | 898 | 46 | 909 | 47 | 922 | 48 | 986 | 49 | 950 | 50 | 934 | 51 | 924 | 52 | 921 | 53 | 924 | 54 | 930 | 55 | 930 | 56 | 969 | 57 | 968 | 58 | 968 | 59 | 966 | Spent in shops | £966 | blue | 100 | Sent out, a month | grain | Corn | £697 | 697.468 | brick | Brick | £77 | 77.0836 | butter | Butter | £16 | 15.7752 | offer | Offer to the shopkeepers | A blank contract. Free until both sign.
 == lowmere, services | 4e330c42fc71
 services | Services | roads | roads | Roads | Rutted | schools | Schools open | 1 | of 1 | 1 | schools | open | lowmere | teachers | Teachers at work, all towns | 100% | water | Water men at work, all towns | 100% | menders | Road men at work, all towns | 100% | 0 | 0.74 | 1 | 0.74 | 2 | 0.73 | 3 | 0.73 | 4 | 0.72 | 5 | 0.72 | 6 | 0.72 | 7 | 0.72 | 8 | 0.72 | 9 | 0.7 | 10 | 0.68 | 11 | 0.67 | 12 | 0.65 | 13 | 0.65 | 14 | 0.64 | 15 | 0.64 | 16 | 0.63 | 17 | 0.62 | 18 | 0.8 | 19 | 0.8 | 20 | 0.77 | 21 | 0.77 | 22 | 0.77 | 23 | 0.75 | 24 | 0.74 | 25 | 0.73 | 26 | 0.72 | 27 | 0.74 | 28 | 0.76 | 29 | 0.75 | 30 | 0.75 | 31 | 0.74 | 32 | 0.72 | 33 | 0.69 | 34 | 0.69 | 35 | 0.69 | 36 | 0.67 | 37 | 0.67 | 38 | 0.66 | 39 | 0.65 | 40 | 0.65 | 41 | 0.64 | 42 | 0.66 | 43 | 0.68 | 44 | 0.68 | 45 | 0.67 | 46 | 0.65 | 47 | 0.62 | 48 | 0.61 | 49 | 0.6 | 50 | 0.6 | 51 | 0.59 | 52 | 0.58 | 53 | 0.58 | 54 | 0.57 | 55 | 0.57 | 56 | 0.54 | 57 | 0.52 | 58 | 0.49 | 59 | 0.470921 | Roads | Rutted | blue | 0.8 | 1 | Good | 0.5 | 0.8 | Fair | 0.25 | 0.5 | Rutted | 0 | 0.25 | Very bad | Roads from here | lowmere-gant | To Gant's End | Rutted | 0.458781 | 1 | 1 | roads | lowmere-gant | road:lowmere-gant | marrable-lowmere | To Marrable | Rutted | 0.482715 | 1 | 1 | roads | marrable-lowmere | road:marrable-lowmere | roads | Spend on roads | All towns: £0 a month. £93 holds them steady.
-== sheet of marrable | e336df41277a
+== sheet of marrable | 3d7f6bc41d8e
 Marrable
 1,654 people, +10 in a year
 Work
@@ -6092,7 +6092,7 @@ Month’s pay £4 18s 11d
 Hands employed
 69 shops 361
 Marrable farms 121
-Public, building 38
+Public and building work 38
 Tolley brewery 37
 Ockenden foundry 27
 Carters 4
@@ -6101,7 +6101,7 @@ Relief work
 Mends the roads. £4 4s 1d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of holm | be09c177a652
+== sheet of holm | fa437d88bf8b
 Holm Weir
 1,116 people, +6 in a year
 Work
@@ -6116,13 +6116,13 @@ Hands employed
 Pallister linen mill 287
 13 shops 158
 Holm farms 43
-Public, building 20
+Public and building work 20
 Carters 5
 Relief work
 Mends the roads. £4 4s 1d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of stennet | 3671f715f38a
+== sheet of stennet | b98c1abca983
 Stennet
 397 people, no change in a year
 Work
@@ -6137,13 +6137,13 @@ Hands employed
 Broome colliery 84
 5 shops 42
 Carters 19
-Public, building 9
+Public and building work 9
 Stennet farms 8
 Relief work
 Mends the roads. £4 4s 1d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of gant | 06c1b2fdb9a6
+== sheet of gant | 666651ec6696
 Gant's End
 488 people, +20 in a year
 Work
@@ -6158,13 +6158,13 @@ Hands employed
 18 shops 77
 Gant's End farms 73
 Carters 35
-Public, building 13
+Public and building work 13
 Gant's End ropewalk Building
 Relief work
 Mends the roads. £4 4s 1d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of cray | cc4a61153257
+== sheet of cray | 9a42e783ce95
 Cray
 451 people, no change in a year
 Work
@@ -6179,12 +6179,12 @@ Hands employed
 Cray farms 100
 12 shops 72
 Carters 10
-Public, building 10
+Public and building work 10
 Relief work
 Mends the roads. £4 4s 1d each, a month.
 Build a works
 New jobs. Priced once a plot is chosen.
-== sheet of lowmere | 30a038889e46
+== sheet of lowmere | e85e45d91aea
 Lowmere
 354 people, +6 in a year
 Work
@@ -6198,7 +6198,7 @@ Month’s pay £4 18s 11d
 Hands employed
 Lowmere farms 80
 2 shops 68
-Public, building 10
+Public and building work 10
 Lorrimer brickworks 5
 Carters 3
 Relief work

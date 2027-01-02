@@ -155,4 +155,4 @@ acts done {"rates":2,"spend":2,"dues":2,"borrow":2,"build":6,"putFirst":1,"stopW
 letters {"taken":8,"lapsed":4,"declined":3,"open":1} bargains {"kept":6,"ended":1,"we broke":1,"running":4}
 money out of nothing none
 end ee2c4b514a8d
-words 9d764ec41900 1081 sheets
+words 8500b26a965c 1081 sheets

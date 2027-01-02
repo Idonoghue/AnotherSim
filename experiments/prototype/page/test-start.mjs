@@ -289,21 +289,25 @@ export const test = {
     const asked = {},
       b64 = s => Buffer.from(s).toString('base64'),
       REGIONS = [
-        { id: '1904', name: 'The Marrable Country', say: 'As it is.', from: '/world' },
-        { id: '1904-hard', name: 'Hard times', say: 'More is owed here.', from: '/world?slow' },
-        { id: 'none', name: 'Not to be had', say: 'This one fails.', from: '/world?none' },
-        { id: 'try', name: 'For a trial', say: 'Not for play.', from: '/world?try', test: true },
+        { id: '1904', name: 'The Marrable Country', say: 'As it is.', region: 'marrable' },
+        { id: '1904-hard', name: 'Hard times', say: 'More is owed here.', region: 'slow' },
+        { id: 'none', name: 'Not to be had', say: 'This one fails.', region: 'none' },
+        { id: 'try', name: 'For a trial', say: 'Not for play.', region: 'try', test: true },
       ],
       world = await (await fetch(t.url + 'world')).text();
     d.on('Fetch.requestPaused', ({ requestId, request }) => {
-      const k = new URL(request.url).search.slice(1),
+      const k = new URL(request.url).searchParams.get('region'),
         give = (responseCode, text, type = 'text/plain') =>
           d.ask('Fetch.fulfillRequest', {
             ...{ requestId, responseCode, body: b64(text) },
             responseHeaders: [{ name: 'content-type', value: type }],
           });
       if (/regions\.mjs/.test(request.url))
-        give(200, `export const REGIONS = ${JSON.stringify(REGIONS)}, list = () => {}`, 'text/javascript');
+        give(
+          200,
+          `export const REGIONS = ${JSON.stringify(REGIONS)}, list = () => {}, ask = r => (r ? '?region=' + r : '');`,
+          'text/javascript',
+        );
       else if (k === 'none') give(500, 'There is no ground for it');
       else if ((asked[k] = (asked[k] ?? 0) + 1) < 3) give(503, 'Laying out the roads');
       else give(200, world, 'application/json');
@@ -334,16 +338,16 @@ export const test = {
       'while a region is being made it says so, and can’t be begun yet',
       await d.run(() => document.querySelector('#start [data-begin]').disabled),
     );
-    await d.until(() => /£52,000/.test(document.querySelector('.st-begin').textContent), 30000);
+    await d.until(() => /£40,000/.test(document.querySelector('.st-begin').textContent), 30000);
     await calm();
-    ok('then it is shown', /£3,200/.test(await words()) && /Hard times/.test(await words()));
+    ok('then it is shown', /£7,000/.test(await words()) && /Hard times/.test(await words()));
     await press('#start [data-region="2"]');
     await d.until(() => /There is no ground for it/.test(document.body.innerText), 10000);
     ok(
       'one that can’t be made says why, and the one before stays',
       await d.run(
         () =>
-          game.world.parties.administration.cash === 3200 && !document.querySelector('#start [data-begin]').disabled,
+          game.world.parties.administration.cash === 7000 && !document.querySelector('#start [data-begin]').disabled,
       ),
     );
     await calm();
@@ -351,7 +355,7 @@ export const test = {
     await d.until(() => game.ready, 20000);
     ok(
       'and the one that was chosen begins',
-      await d.run(() => game.world.t === 0 && game.world.parties.administration.cash === 3200),
+      await d.run(() => game.world.t === 0 && game.world.parties.administration.cash === 7000),
     );
     await d.ask('Fetch.disable');
     console.log(
