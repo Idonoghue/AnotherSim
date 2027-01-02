@@ -116,10 +116,7 @@ export const test = {
       'every issue is of January, April, July or October',
       await N(() => {
         const L = game.world.econ.issues;
-        return (
-          L.length > 1 &&
-          L.every((q, i) => [0, 3, 6, 9].includes(q.day[1]) && (!i || q.t - L[i - 1].t === 3))
-        );
+        return L.length > 1 && L.every((q, i) => [0, 3, 6, 9].includes(q.day[1]) && (!i || q.t - L[i - 1].t === 3));
       }),
     );
 

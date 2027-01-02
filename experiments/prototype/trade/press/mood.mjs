@@ -71,7 +71,12 @@ export const weighed = (m, mood) =>
 export function moved(w, P, got) {
   const { all } = fortune(w, P),
     push = PUSH * sum(got.map(m => m.mood ?? 0));
-  P.fares = P.fares == null ? all : P.fares + 0.2 * (all - P.fares);
+  // He has lived here for years when the game begins, and a country that is going down has him in a temper already
+  if (P.fares == null) {
+    P.fares = all;
+    P.mood ||= 0.7 * all;
+  }
+  P.fares += 0.2 * (all - P.fares);
   P.mood = clamp(P.mood + STEP * (all - P.mood) + push);
 }
 export const tempers = ({ mood = 0, fares = 0 }) => ({

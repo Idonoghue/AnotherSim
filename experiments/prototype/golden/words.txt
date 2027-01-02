@@ -753,8 +753,8 @@ THE SAVINGS BANK | Lends upon good security, and to good characters. At 4 per ce
 COUGHS | Ought not to be neglected. Horehound drops, in tins. Of all grocers
 == in the newspaper | 81dc9d718156
 Full from end to end | Every pitch in Marrable market is taken, and there are sixty who would come if somebody would move over. You can buy a goose there, and a bootlace, and an opinion.
-== in the newspaper | 1311ec9f7b4b
-Up go the rates | 9s in the pound, from 7s 5d | The Offices are sorry. They always are | There will be some plain speaking when the next demand notes go out. The rate is 9s in the pound. It was 7s 5d. It may be that it could not be helped. Then let the figures be printed, and we will print them. A rate is fair when it can be seen: in a road, in a pump that works, in a school with a teacher in it. We shall go round and look.
+== in the newspaper | e99c210fa0ab
+Up go the rates | 9s in the pound, from 7s 5d | Hold on to your purse | There will be some plain speaking when the next demand notes go out. The rate is 9s in the pound. It was 7s 5d. It may be that it could not be helped. Then let the figures be printed, and we will print them. We have paid, and looked about us for what we paid for. Now we are to pay more and look harder.
 == told by the bargains | 8bf3664330f8
 Ockenden asks for help with losses
 == letter l1 from Ockenden | 82b1aa7943cd
@@ -2112,8 +2112,8 @@ COAL | Best house coal, well screened. Broome Colliery, Stennet. £1 13s the ton
 MONEY TO LEND | In sums large and small. The Savings Bank. No fee for asking. At 4½ per cent
 == in the newspaper | d3b220d92c09
 Quiet, please | Marrable has somewhere to sit in the evening. The reading room is open, by the kindness of Mr Averill, and whoever has an hour and clean hands may go in. It cost less than a mile of bad road, and will be more used.
-== in the newspaper | 95e259dfc4fb
-A shop for Marrable | A shop has been finished at Marrable, for the Administration. Every child in the place had been through it by the evening, and some of the grandmothers.
+== in the newspaper | d07d8b46e77a
+A shop for Marrable | A shop has been finished at Marrable, for this Administration. Every child in the place had been through it by the evening, and some of the grandmothers.
 == in the newspaper | bb9bc0dd870e
 Is all well at the foundry? | It is whispered in Marrable that Messrs Ockenden are losing money. We do not say it. We say that it is whispered, and by people who are not fools.
 == in the newspaper | fdad07efbe93
@@ -3343,8 +3343,8 @@ We agree to the terms. | | Stennet shopkeepers have signed | 3 | We pay them £1
 Marrable | Last orders have been called for good at an inn.
 == in the newspaper | 865cb4de85c0
 Marrable | Messrs Our own are moving machinery away from the bakery, and give the rates as the cause.
-== in the newspaper | 6167a0e04644
-Marrable | Houses are being let go. Their owners say that it does not pay to mend them.
+== in the newspaper | f82c1b2a3a58
+Marrable | More landlords have put away the ladder. They say that the place is not worth a slate.
 == in the newspaper | 81723e501359
 Lowmere | Messrs Lorrimer's brickworks has passed from the Administration to Mr Averill.
 == in the newspaper | b77b5f9e0788
@@ -4508,8 +4508,8 @@ Stop
 Marrable | New machinery is to go into Messrs Tolley's brewery, for £1,026. It is made to do without four of the hands.
 == in the newspaper | 32d737eaf23b
 Marrable | Less is being made at Messrs Ockenden's foundry. At these prices there is nothing to be got by it.
-== in the newspaper | eb276512bcdd
-Marrable | Another wet corner: owners find the rents too low to mend for.
+== in the newspaper | 6167a0e04644
+Marrable | Houses are being let go. Their owners say that it does not pay to mend them.
 == in the newspaper | cc8d5f2f8392
 Marrable | A villa: ordered by the Administration, and wanted by November.
 == in the newspaper | bd10da98c104
@@ -4704,8 +4704,8 @@ Marrable | The drainers are at Walnut Farm, where about thirty-five acres have s
 Cray | A house to let is being built by Messrs Ockenden.
 == in the newspaper | 4ea338645c84
 Lowmere | About fifty acres of wet land at Lower Farm are being drained.
-== in the newspaper | a6e3c00d9382
-Stennet | Repairs are being put off. The landlords plead low rents.
+== in the newspaper | 995e9d97b58f
+Stennet | Another wet corner: owners find the rents too low to mend for.
 == in the newspaper | ce388aad621c
 WHY NOT A BICYCLE? | For the lady, for the gentleman, and for the boy who has been good. Lessons in the yard behind the shop
 == in the newspaper | 45367915ddb3
@@ -5850,8 +5850,8 @@ Stop
 Feb 1909 School Holm Weir [57% done] 57% done, 10 builders, £104 a month
 Sooner
 Stop
-== in the newspaper | f505ddd52ff0
-Holm Weir | Less and less is laid out on old houses.
+== in the newspaper | a4c72a0e81a4
+Holm Weir | Repairs are being put off. The landlords plead low rents.
 == in the newspaper | 8f8be14d4a6f
 Holm Weir | The Offices now say February 1909 for the school at Holm Weir. They had said October.
 == in the newspaper | d0a69829f373
