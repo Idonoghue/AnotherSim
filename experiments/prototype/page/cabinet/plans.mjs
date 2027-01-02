@@ -208,6 +208,7 @@ export function draw(o, w, paper) {
         },
         t = { id: 'n' + r.n, lines: [line], sub: r.note, ...how },
         id = 'n' + r.n;
+      if (r.gone?.length && near) marked(o, w, r.gone, { ...how, off: true });
       if (near || r.marks.some(m => m.road)) {
         L.push({ ...t, ...onMarks(id, r.marks, how) });
       } else L.push({ ...t, from: from(id, o.at(anchor(r.marks)), how) });

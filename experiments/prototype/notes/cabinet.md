@@ -36,6 +36,8 @@
 | `proposal.expects` | *Hoped for* | Left out |
 | The quote: `say`, `months`, `cost`, `a month at first`, `reckoned.more` | The line under the heading, and the bars | `why` |
 | The quote of a project: `steps: [{ cost, why }]`, `raises`, `rate` | The steps, what stands under their names on the map, and the month of its loan | Each step is asked for its own price |
+| The quote of `sign`: `brings`, `after`, `expects` | What its head hopes for, as they see it, and from when on | Nothing is hoped for |
+| The quote of a changed project: `args`, `list`, `reason`, `against` | All of the sheet | |
 | `args.say` of a project | Its heading | Made from its steps |
 | *Finance is against it. ...* in the reason, as Economic Planning writes it, or `against: { dept, why }` in the quote or the arguments. Likewise *is for it*, and `for` | What the other department says, taken out of the reason, on a sheet of its own in its colour | Nothing is shown |
 | `args.who` of `appoint` | Their personnel file beside the proposal | Left out |
@@ -52,10 +54,12 @@
 | `beside.mjs` | Where the camera goes and how it comes back, the visit, and what is pointed at |
 | `plans.mjs`, `marks.mjs` | What is planned, and the coloured pencil it is drawn with |
 
+- **A project can be had otherwise before it is signed** (`alter.mjs`): a tick before each step, and the amounts in the steps, each with the printed line of our forms under it while it is moved. What is changed is only the argument `change` of `sign`, `{ out: [2], set: { 0: { amount: 3500 } } }`. Sheet, map and bars are made from the quote for it, and nothing is worked out here. Steps are counted as they were proposed. Houses in new streets stand for those of their kind before, since other homes mean other plots.
 - **The camera knows what papers cover** (`cover` in `page/camera.mjs`: pixels from the left and from the foot). `fly()` brings a spot to the middle of what is left free. Whoever lays a paper over the map only has to say how large it is.
 - **Putting the paper away begins the way back.** A journey elsewhere that begins after it (Change, a building that was pressed) simply takes its place, so nothing has to be called off.
 - **In 3D** a paper about the town one stands in is shown there, if all of it fits beside the sheet. Anything else comes up on the map, and afterwards one is set down on the same spot. The reason is at the head of `beside.mjs`.
 - **A press on the map while a paper lies beside it** goes nearer to a numbered place, and does nothing else. Otherwise a slip of the hand would put the paper away.
+- **The same paper a line longer, or without its objection,** doesn't move the map, unless something would lie over a place that was to be seen.
 - **Classes:** `.dept`, `.whose` and `.by` belong to the cabinet's own sheet. Here it is `.unit`, `.sender` and `.lead`.
 - **Measuring while a sheet slides in:** it stands 14 px too low then. `fit()` and `show()` take that off.
 
@@ -70,6 +74,7 @@ The whole line is what there is now. What this takes is hatched at its right end
 | More goes out each month than comes in | The line goes on in red, and this is added to it. *We are £59 a month short. This makes it £105* |
 | Nobody is sure of the cost | A lighter hatching for what may be added, and both ends of what is left |
 | A loan by itself | *This brings £2,000* |
+| It is hoped to bring something in | Dotted, under the line from where what comes in now ends, and a second sentence: *C. Elphick hopes for £161 from November 1906, which leaves £62*. It is a guess and not money, so it is never on the line itself. What brings nothing in has neither |
 | A part too small to see | Three pixels at the least, with its name over it |
 
 *Wages and upkeep* is `books(w).outgo`. It was left out before, and the bar showed far more as left than there was.
@@ -117,4 +122,5 @@ Who could be had, what they ask and who would be glad of them comes from the quo
 
 ## Not there yet
 
-- A project can be signed or refused, not changed.
+- A clip of small matters doesn't say what they are hoped to bring in together.
+- Of an act of a mod only the first amount in its `vary` can be changed.

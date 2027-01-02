@@ -1,21 +1,25 @@
 // What a thing takes, as bars. The whole line is what there is now, and every part of it is named above it. What this
 // would take is hatched in the blue, with a bracket under it and one line that says it: 'This takes £8,040, and leaves
 // £9,546'.
-//   reckon(B, take)        B: how we stand, as books(w) has it. take: { cost, month, lent, more }. Pure sums, no page
-//                          lent: a loan that comes with it. more: how much more it may come to, as a part of the cost
+//   reckon(B, take)        B: how we stand, as books(w) has it. take: { cost, month, lent, more, hope }. Pure sums, no
+//                          page. lent: a loan that comes with it. more: how much more it may come to, as a part of the
+//                          cost. hope: { v, who, when }, what somebody thinks that it will bring in a month, and from
+//                          when on. It is a guess and not money, so it stands under the line, dotted, where what comes
+//                          in now ends
 //   purse(w, take)         the same for the world as it is
-//   bars(w, p, q)          for a proposal and its quote
+//   bars(w, p, q, who)     for a proposal and its quote. who: whose the hope is, by name
 //   bar(b, i)              one of them as html. draw() finds it again by i
 //   settle(root)           puts every name over its part, clear of the others. Before the paper is written on
 //   draw(root, B, seed)    the lines themselves, once the sheet is in the page
 // A bar: { name, all: the sum at its head, whole: what there is, end: where the line stops, parts: [{ name, v, at, tone
 // }],
-// take: [from, to], perhaps: [from, to], say, bad }. Everything in pounds, from the left.
+// take: [from, to], perhaps: [from, to], say, bad, hope: [from, to], later }. Everything in pounds, from the left.
+// later: what the line comes to with the hope. take and say are left out where nothing is taken.
 import { dice, pen } from '../paper/stock.mjs';
 import { cut } from '../paper/print.mjs';
 import { wash, INK, RED } from '../paper/playfair.mjs';
 import { books } from './read.mjs';
-import { esc, pounds } from '../words.mjs';
+import { esc, pounds, when } from '../words.mjs';
 
 const some = v => v > 0.5,
   // Nobody is sure of it, so it isn't said to the pound
@@ -66,7 +70,18 @@ function money(B, cost, lent, more) {
     }`,
   };
 }
-function income(B, month) {
+function income(B, month, hope) {
+  const b = taken(B, month);
+  if (!hope) return b;
+  const left = B.income - B.outgo - B.service - month + hope.v;
+  return {
+    ...{ ...b, hope: [B.income, B.income + hope.v], reach: Math.max(b.end, B.income + hope.v) },
+    later: `${hope.who} hopes for ${pounds(hope.v)} from ${hope.when}, which leaves ${
+      left < -0.5 ? `us ${pounds(-left)} short` : pounds(Math.max(0, left))
+    }`,
+  };
+}
+function taken(B, month) {
   const gone = B.outgo + B.service,
     free = B.income - gone,
     parts = row([
@@ -75,6 +90,13 @@ function income(B, month) {
       { name: 'Free', v: free, tone: 'free' },
     ]),
     o = { name: 'Income a month', all: B.income, whole: B.income, end: B.income, parts };
+  if (!some(month))
+    return free < -0.5
+      ? {
+          ...{ ...o, end: gone, over: B.income },
+          parts: [...parts, { name: 'Short', v: -free, at: B.income, tone: 'short' }],
+        }
+      : o;
   if (free < -0.5)
     return {
       // More goes out than comes in already. The line runs on past what there is
@@ -94,21 +116,22 @@ function income(B, month) {
     say: `This takes ${pounds(month)}, and leaves ${pounds(Math.max(0, free - month))}`,
   };
 }
-export const reckon = (B, { cost = 0, month = 0, lent = 0, more = 0 }) => [
+export const reckon = (B, { cost = 0, month = 0, lent = 0, more = 0, hope = null }) => [
   ...(some(cost) || some(lent) ? [money(B, cost, lent, more)] : []),
   // In the first month there is no account yet, and nothing to measure by
-  ...(some(month) && B.income > 0 ? [income(B, month)] : []),
+  ...((some(month) || some(hope?.v)) && B.income > 0 ? [income(B, month, some(hope?.v) ? hope : null)] : []),
 ];
 export const purse = (w, take) => reckon(books(w), take);
 
+export const RAISES = ['borrow', 'bond'];
 // What a loan among the steps takes each month at first
 export const eachMonth = (steps, rate) => {
-  const a = steps.find(s => s.act === 'borrow' || s.act === 'bond')?.args;
+  const a = steps.find(s => RAISES.includes(s.act))?.args;
   return a && rate ? a.amount / (a.months ?? 240) + (a.amount * rate) / 1200 : 0;
 };
-const RAISES = ['borrow', 'bond'];
-export function bars(w, p, q) {
-  const steps = p.act === 'project' ? (p.args.steps ?? []) : [{ act: p.act, args: p.args }],
+export function bars(w, p, q, who) {
+  const args = q.args ?? p.args,
+    steps = p.act === 'project' ? (args.steps ?? []) : [{ act: p.act, args }],
     // A salary costs nothing today, and something every month
     wages = !q.cost && q['a month'] != null,
     a = steps.find(s => RAISES.includes(s.act))?.args;
@@ -117,15 +140,18 @@ export function bars(w, p, q) {
     month: wages
       ? q['a month']
       : (q['a month at first'] ?? q['interest a month'] ?? (a ? eachMonth(steps, q.rate) : 0)),
-    cost: wages || RAISES.includes(p.act) ? 0 : q.cost || p.cost || 0,
+    cost: wages || RAISES.includes(p.act) ? 0 : q.cost || (q.args ? 0 : p.cost) || 0,
     more: q.reckoned?.more ?? 0,
+    hope: q.brings ? { v: q.brings, who, when: when(w.t + q.after) } : null,
   });
 }
 
 export const bar = (b, i) =>
-  `<figure class="purse${b.bad ? ' lacks' : ''}" data-purse="${i}"><figcaption><span>${esc(b.name)}</span> <b>${pounds(b.all)}</b></figcaption><p class="parts">${b.parts
+  `<figure class="purse${b.bad ? ' lacks' : ''}${b.hope ? ' hoping' : ''}" data-purse="${i}"><figcaption><span>${esc(b.name)}</span> <b>${pounds(b.all)}</b></figcaption><p class="parts">${b.parts
     .map(p => `<span data-tone="${p.tone}">${esc(p.name)} <b>${pounds(p.v)}</b></span>`)
-    .join(' ')}</p><canvas aria-hidden="true"></canvas><p class="take">${esc(b.say)}</p></figure>`;
+    .join(
+      ' ',
+    )}</p><canvas aria-hidden="true"></canvas>${b.say ? `<p class="take">${esc(b.say)}</p>` : ''}${b.later ? `<p class="take later"><i class="hope" aria-hidden="true"></i>${esc(b.later)}</p>` : ''}</figure>`;
 
 // ---- Where each name stands
 // L: [{ w: how wide, from, to: its part of the line }]. Each over its own part if there is room, else pushed along, in
@@ -138,7 +164,7 @@ export function abreast(L, W, gap) {
 }
 // A part too small to be seen is drawn as large as this, in pixels. Its name says how much it is
 const LEAST = 3;
-const scale = (b, W) => v => Math.max(0, Math.min(1, v / (b.end || 1))) * (W - 2) + 1;
+const scale = (b, W) => v => Math.max(0, Math.min(1, v / (b.reach ?? (b.end || 1)))) * (W - 2) + 1;
 export function settle(root, B) {
   for (const f of root.querySelectorAll('.purse')) {
     const b = B[f.dataset.purse];
@@ -155,12 +181,14 @@ export function settle(root, B) {
       );
     f.classList.toggle('loose', !at);
     if (at) S.forEach((s, i) => (s.style.left = at[i].toFixed(1) + 'px'));
-    const t = f.querySelector('.take'),
-      w = t.offsetWidth,
-      mid = (X(b.take[0]) + X(b.take[1])) / 2;
-    t.style.marginLeft = Math.max(0, Math.min(W - w, mid - w / 2)).toFixed(1) + 'px';
-    // Too long for one line, it stands under the end that it is about
-    t.style.textAlign = w > W - 4 && mid > W / 2 ? 'right' : '';
+    for (const t of f.querySelectorAll('.take')) {
+      const about = t.matches('.later') ? b.hope : b.take,
+        w = t.offsetWidth,
+        mid = (X(about[0]) + X(about[1])) / 2;
+      t.style.marginLeft = Math.max(0, Math.min(W - w, mid - w / 2)).toFixed(1) + 'px';
+      // Too long for one line, it stands under the end that it is about
+      t.style.textAlign = w > W - 4 && mid > W / 2 ? 'right' : '';
+    }
   }
 }
 
@@ -192,9 +220,11 @@ function line(c, b, names, dpr, seed) {
   const x = pen(c),
     r = dice('purse' + seed),
     X = scale(b, W),
-    k = H / 46, // drawn for a height of 46: a little room for the leaders, the bar, the bracket
+    // Drawn for a height of 46: a little room for the leaders, the bar, the bracket. And 14 more for what is hoped for
+    k = H / (b.hope ? 60 : 46),
     T = 6 * k,
     F = 34 * k,
+    G = b.hope ? F + 14 * k : F, // from where on the bracket has room
     box = (a, e) => [
       [a, T],
       [e, T],
@@ -218,8 +248,10 @@ function line(c, b, names, dpr, seed) {
     const [a, e] = span([p.at, p.at + p.v]);
     if (TONE[p.tone]) wash(x, box(a, e), TONE[p.tone], r, dpr, p.tone === 'loan' ? 0.34 : 0.62);
   }
-  const [ta, te] = span(b.take);
-  if (b.brings) strokes(x, [ta, te], [T, F], `rgba(${BLUE},.55)`, 9 * k, 1);
+  const [ta, te] = span(b.take ?? [b.whole, b.whole]);
+  if (!b.take) {
+    // It takes nothing, and only brings
+  } else if (b.brings) strokes(x, [ta, te], [T, F], `rgba(${BLUE},.55)`, 9 * k, 1);
   else {
     if (b.perhaps) strokes(x, span(b.perhaps), [T, F], `rgba(${BLUE},.95)`, 9 * k, 1.1);
     // Hatched in the blue: white between the strokes, so that it reads at any size
@@ -254,28 +286,47 @@ function line(c, b, names, dpr, seed) {
   if (b.over) for (const v of [T, F]) rule([X(b.over), v], [X(b.end), v], 1, RED);
   rule([X(b.end), T], [X(b.end), F], 1, b.end > b.whole ? RED : INK);
   // Where what there is stops
-  if (b.end > b.whole + 0.5) rule([X(b.whole), T - 4 * k], [X(b.whole), F + 3 * k], 2.2, RED);
-  if (!b.brings) rule([ta, T], [ta, F]);
+  const over = b.end > b.whole + 0.5;
+  if (over || b.hope) rule([X(b.whole), T - 4 * k], [X(b.whole), G + (b.hope ? 0 : 3 * k)], 2.2, over ? RED : INK);
+  // And what somebody hopes will be added to it one day: no wash, no line, only dots
+  if (b.hope) {
+    const [a, e] = [X(b.hope[0]), Math.max(X(b.hope[0]) + 4, X(b.hope[1]))];
+    x.fillStyle = 'rgba(85,156,192,.2)';
+    x.fillRect(a, F + 3 * k, e - a, 10 * k);
+    x.strokeStyle = `rgb(${BLUE})`;
+    x.lineWidth = 1.7;
+    x.setLineDash([0.1, 3.6]);
+    x.beginPath();
+    x.moveTo(a, F + 3 * k);
+    x.lineTo(e, F + 3 * k);
+    x.lineTo(e, F + 13 * k);
+    x.lineTo(a, F + 13 * k);
+    x.stroke();
+    x.setLineDash([]);
+  }
+  if (b.take && !b.brings) rule([ta, T], [ta, F]);
   // The bracket, never narrower than can be seen
   const mid = (ta + te) / 2,
     half = Math.max(4, (te - ta) / 2),
     a = Math.max(1, Math.min(mid - half, W - 1 - 2 * half)),
     e = a + 2 * half,
     col = b.bad ? RED : INK;
-  for (const [p, q] of [
-    [
-      [a, F + 4 * k],
-      [a, H - 2],
-    ],
-    [
-      [a, H - 2],
-      [e, H - 2],
-    ],
-    [
-      [e, H - 2],
-      [e, F + 4 * k],
-    ],
-  ])
+  for (const [p, q] of !b.take
+    ? []
+    : [
+        [
+          [a, G + 4 * k],
+          [a, H - 2],
+        ],
+        [
+          [a, H - 2],
+          [e, H - 2],
+        ],
+        [
+          [e, H - 2],
+          [e, G + 4 * k],
+        ],
+      ])
     rule(p, q, 1.3, col);
   // A name that had to move away from its part is led back to it
   names?.forEach((n, i) => {

@@ -394,6 +394,75 @@ export const test = {
     );
     await shot('project');
 
+    // ---- Changed before it is signed
+    const Q = f => d.run(`(${f})(game.desk.cabinet)`),
+      change = () => Q(c => c.alter),
+      names = () => d.run(() => [...document.querySelectorAll('.steps li.out')].map(e => e.dataset.n).join()),
+      move = async v => {
+        await d.run(v => {
+          const r = document.querySelector('.steps input[data-vary]');
+          r.value = v;
+          for (const k of ['input', 'change']) r.dispatchEvent(new Event(k, { bubbles: true }));
+        }, v);
+        await calm();
+      };
+    ok(
+      'whose hope it is, and from when, stands under what comes in',
+      /H\. Hebblewhite hopes for £\d+ from \w+ 190\d, which leaves/.test(await text('.purse .later')),
+      await text('.purse .later'),
+    );
+    await press('.steps li:nth-child(1) [data-cab=vary]');
+    await move(5500);
+    ok(
+      'another sum for the loan: sheet and bars follow',
+      /Borrow £5,500/.test(await text('.steps li')) &&
+        /Loan £5,500/.test(await text('.purse .parts')) &&
+        (await change()).set[0].amount === 5500,
+    );
+    ok(
+      'and the sheet with its scale stands above the desk',
+      await d.run(
+        () =>
+          document.querySelector('#side .minute').getBoundingClientRect().bottom <=
+          document.querySelector('#rail').getBoundingClientRect().top + 40,
+      ),
+    );
+    ok('so much is still too much for Finance', /Finance/.test(await text('.objection')));
+    await move(3500);
+    ok('with a smaller loan the objection falls away', !(await text('.objection')));
+    await shot('falls');
+    await press('.steps li:nth-child(3) [data-cab=leave]');
+    ok(
+      'a step left out is struck through, on the map as well, and the whole has another name',
+      (await names()) === '2' &&
+        (await Q(c => c.beside.placed.find(r => r.out)?.n)) === 2 &&
+        !/streets/.test(await text('.minute h2')),
+      await text('.minute h2'),
+    );
+    await shot('changed');
+    await press('.steps li:nth-child(1) [data-cab=leave]');
+    ok(
+      'it can be done without the loan',
+      !/Loan £/.test(await text('.purse .parts')) && (await names()) === ',2' && (await change()).out.join() === '0,2',
+    );
+    // By keyboard: the tick keeps the keyboard, and Enter puts the step back
+    await d.run(() => document.querySelector('.steps li:nth-child(3) [data-cab=leave]').focus());
+    await d.key('Enter');
+    await calm();
+    ok(
+      'by keyboard as well, and it stays there',
+      (await names()) === '' && (await d.run(() => document.activeElement?.dataset.cab)) === 'leave',
+    );
+    for (const n of [2, 3]) await press(`.steps li:nth-child(${n}) [data-cab=leave]`);
+    ok(
+      'with nothing left it says why it cannot be signed',
+      /Nothing is left/.test(await text('.minute .bad')) &&
+        (await d.run(() => document.querySelector('.minute [data-cab=sign]').disabled)),
+      await text('.minute .bad'),
+    );
+    await press('[data-cab=asbefore]');
+    ok('and it can be had as it was proposed', (await change()) === null && /£6,000/.test(await text('.steps li')));
+
     // ---- Its place beside it
     await d.run(() => game.desk.close());
     await d.run(() => game.cam.toMap(6000, 4200, 0.2));
@@ -465,12 +534,25 @@ export const test = {
         month: one({ month: 46 }),
         over: one({ month: 100 }),
         gone: one({ month: 46 }, { outgo: 442 }),
+        hope: one({ month: 100, hope: { v: 161, who: 'H. Hebblewhite', when: 'May 1907' } }),
+        little: one({ month: 46, hope: { v: 30, who: 'H. Hebblewhite', when: 'May 1907' } }, { outgo: 442 }),
+        only: one({ hope: { v: 6, who: 'H. Hebblewhite', when: 'May 1907' } }),
         fits: fits(abreast(names, 530, 13), names),
       };
     });
     const says = Object.fromEntries(Object.entries(sums).map(([k, b]) => [k, b.say]));
     ok('the whole line is what there is, and the loan', sums.loan.whole === 17782 && sums.loan.parts.length === 3);
     ok('what it takes comes out of its end', sums.loan.take.join() === '9742,17782');
+    ok(
+      'what is hoped for stands beyond what comes in, and both are said',
+      sums.hope.hope.join() === '540,701' &&
+        sums.hope.say === 'This takes £100. We are £27 a month short' &&
+        sums.hope.later === 'H. Hebblewhite hopes for £161 from May 1907, which leaves £134',
+      sums.hope.later,
+    );
+    ok('a hope may be too little', /which leaves us £75 short$/.test(sums.little.later), sums.little.later);
+    ok('what takes nothing has the hope alone', !sums.only.say && /leaves £79$/.test(sums.only.later), sums.only.later);
+    ok('what brings nothing in says nothing of it', !sums.month.later && !sums.month.hope);
     for (const [k, s] of Object.entries({
       loan: 'This takes £8,040, and leaves £9,546',
       none: 'This takes £8,040, and leaves £3,546',
@@ -522,6 +604,24 @@ export const test = {
       'refused, it is gone',
       !(await D(D => D.proposals.some(p => p.act === 'road'))) && (await D(D => 'road:marrable-gant' in D.ours)),
     );
+
+    await open(id('project'));
+    await press('.steps li:nth-child(1) [data-cab=leave]');
+    await press('.steps li:nth-child(3) [data-cab=leave]');
+    const owed = await loans();
+    await press('.minute .signline');
+    await d.until(() => document.querySelector('#side').hidden, 8000);
+    await calm();
+    ok(
+      'a changed project is signed as it is now, and the record says so',
+      (await loans()) === owed &&
+        (await D(D => D.done.at(-1).changed === true && D.done.at(-1).args.steps.length === 1)) &&
+        (await open('done:planning'), /Changed by us, and signed/.test(await text('.daybook'))),
+    );
+    await d.run(() => {
+      game.desk.close();
+      game.desk.notice(''); // what it comes to lies over the next sheet for some seconds
+    });
 
     // ---- Small matters of one department, in one clip
     await d.run(async () => {

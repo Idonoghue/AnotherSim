@@ -8,15 +8,19 @@
 // Which papers there are, and in what order, is in papers.mjs; the steps, and where each lies, in steps.mjs; the bars
 // in
 // purse.mjs; the map beside it in beside.mjs.
+// A project can be had otherwise before it is signed: what is pressed for that, and what becomes of it, is in
+// alter.mjs.
+// Then reason, expects, against and args in the quote are those of what it is now.
 // A project's quote has steps: [{ cost }] and, with a loan, raises and rate. Who in the cabinet is against it, and why:
 // against: { dept, why } or a list of them, in the quote or among the arguments of the act. Whoever speaks for it is
 // named under `for`, in the same way. Beside a proposal to appoint somebody lies their file (person.mjs).
 import { act as through } from '../../core/door.mjs';
 import { portrait } from '../portraits/index.mjs';
-import { departments, find, sentence } from './read.mjs';
+import { amount, scale, tick } from './alter.mjs';
+import { apart, departments, find, sentence } from './read.mjs';
 import { dateAt, esc, MONTHS, pounds, told as oldMoney, when } from '../words.mjs';
 import { colour } from './colours.mjs';
-import { sums, told } from './words.mjs';
+import { initialled, sums, told } from './words.mjs';
 import { minds } from './chair.mjs';
 import { dossier } from './person.mjs';
 import { bar, bars } from './purse.mjs';
@@ -35,24 +39,28 @@ const terms = (w, q, p) =>
     ? dot(oldMoney(sentence(w, p.args.offer)))
     : `${dot(oldMoney(q.say ?? q.why ?? ''))}${q.say && q.months ? ` Done ${when(w.t + q.months)}.` : ''}`;
 // Who is against it, and who for: as the quote or the act has it, or as the reason itself says, 'Finance is against it:
-// ...'
-function others(p, q) {
-  const L = [
-    ...[q.against ?? p.args.against ?? []].flat().map(a => ({ ...a, stand: 'Against' })),
-    ...[q.for ?? p.args.for ?? []].flat().map(a => ({ ...a, stand: 'For' })),
-  ];
-  let { why } = p;
-  for (const [dept, e] of Object.entries(departments()))
-    why = why.replace(new RegExp(` ?${e.name} is (against|for) it[:.] (.*?)(?:\\.(?=\\s|$)|$)`), (_, stand, s) => {
-      L.push({ dept, why: s[0].toUpperCase() + s.slice(1), stand: stand === 'for' ? 'For' : 'Against' });
-      return '';
-    });
-  return { why, others: L };
+// ...'. Of a project that is changed only the quote knows
+function others(p, q, change) {
+  const a = apart(p.why, Object.fromEntries(Object.entries(departments()).map(([id, e]) => [id, e.name]))),
+    was = change ? {} : p.args,
+    L = [
+      ...[q.against ?? was.against ?? []].flat().map(a => ({ ...a, stand: 'Against' })),
+      ...[q.for ?? was.for ?? []].flat().map(a => ({ ...a, stand: 'For' })),
+      ...(change ? [] : a.said.map(a => ({ ...a, stand: a.stand === 'for' ? 'For' : 'Against' }))),
+    ];
+  return { why: q.reason ?? a.why, others: L };
 }
+// Whose guess it is that it will bring something in
+export const hoper = (w, p) => initialled(headOf(w, p.dept)?.name ?? senior(p.dept)),
+  takes = (w, p, change) => {
+    const q = quoted(w, p, change);
+    return change && !q.ok ? [] : bars(w, p, q, hoper(w, p));
+  };
 
 // Without a head the longest-serving clerk acts, or foreman
+const senior = dept => `The senior ${departments()[dept]?.gangs ? 'foreman' : 'clerk'}`;
 const sender = (w, dept) =>
-  `<span class="mount">${portrait(headOf(w, dept))}</span><div class="sender"><p class="unit">${esc(departments()[dept]?.name ?? dept)}</p><p class="lead">${esc(headOf(w, dept)?.name ?? `The senior ${departments()[dept]?.gangs ? 'foreman' : 'clerk'}`)}</p></div>`;
+  `<span class="mount">${portrait(headOf(w, dept))}</span><div class="sender"><p class="unit">${esc(departments()[dept]?.name ?? dept)}</p><p class="lead">${esc(headOf(w, dept)?.name ?? senior(dept))}</p></div>`;
 export const head = (w, dept, { t, until, again }) =>
   `<header class="band" style="--band:${colour(dept).paper};--edge:${colour(dept).dark}">${sender(w, dept)}<p class="dates"><span>${when(t)}</span><b>${by({ until })}</b>${again != null ? `<i>Not answered in ${when(again)}</i>` : ''}</p></header>`;
 const slip = (text, attrs) =>
@@ -62,28 +70,43 @@ export const slips = L => (L.length ? `<p class="slips">${L.map(q => slip(...q))
 // A number on the sheet is the number on the map
 export const number = n => (n ? `<b class="no">${n}</b>` : '');
 
-export function minute(desk, p, { never, upTo, marks = '', ways = [] }) {
+// What a step is called that another can't do without
+const NEEDED = { layOut: 'streets', buyLand: 'land', buyWorks: 'works', road: 'road' };
+export function minute(desk, p, { never, upTo, marks = '', ways = [], change, varying }) {
   const w = desk.w,
     name = departments()[p.dept]?.name ?? p.dept,
-    q = quoted(w, p),
-    s = told(w, p.act, p.args),
-    L = p.act === 'project' ? rows(w, p) : [],
+    q = quoted(w, p, change),
+    args = q.args ?? p.args,
+    s = told(w, p.act, args),
+    whole = p.act === 'project',
+    L = whole ? rows(w, p, change) : [],
     who = p.act === 'appoint' && find(w, p.args.who),
-    { why, others: O } = others(p, q);
+    { why, others: O } = others(p, q, change),
+    expects = q.expects ?? (change ? '' : p.expects);
+  // A step is pressed to be seen on the map, and its amount to be changed
+  const shows = (r, t) =>
+    !t
+      ? ''
+      : r.n
+        ? `<button type="button" class="step" data-cab="place" data-n="${r.n}" title="Show on the map">${esc(t)}</button>`
+        : `<span class="step">${esc(t)}</span>`;
   const line = r => {
-    const text = `${esc(r.do)}${r.at && r.at !== s.at ? `, ${esc(r.at)}` : ''}`;
-    return `<li${r.n ? ` data-n="${r.n}"` : ''}>${number(r.n)}${r.n ? `<button type="button" class="step" data-cab="place" data-n="${r.n}" title="Show on the map">${text}</button>` : `<span class="step">${text}</span>`}<b>${r.cost > 0.5 ? pounds(r.cost) : r.terms ? `${pounds(r.terms)} a month` : ''}</b>${r.offer ? `<small>${esc(oldMoney(dot(sentence(w, r.offer))))}</small>` : ''}</li>`;
+    const text = `${r.do}${r.at && r.at !== s.at && !s.do.includes(r.at) ? `, ${r.at}` : ''}`,
+      [a, b] = r.knob ? [text.slice(0, text.indexOf(r.sum)), text.slice(text.indexOf(r.sum) + r.sum.length)] : [text],
+      open = varying === r.id,
+      by = r.with != null && p.args.steps[r.with];
+    return `<li class="${r.out ? 'out' : ''}"${r.n ? ` data-n="${r.n}"` : ''}>${L.length > 1 ? tick(r, text) : ''}${number(r.n)}<span class="what"${r.out ? ' data-strike="us"' : ''}>${shows(r, a.trimEnd())}${r.knob ? ' ' + amount(r, open) + (b ? `<span>${esc(b)}</span>` : '') : ''}</span>${by ? `<i class="because">Goes with the ${NEEDED[by.act] ?? 'other'}</i>` : ''}<b>${r.cost > 0.5 ? pounds(r.cost) : r.terms ? `${pounds(r.terms)} a month` : ''}</b>${r.offer ? `<small>${esc(oldMoney(dot(sentence(w, r.offer))))}</small>` : ''}${open && r.knob ? scale(desk, r) : ''}</li>`;
   };
   return `<div class="cab proposal"><section class="minute" data-band data-paper="minute:${esc(p.dept)}.${esc(p.id)}" aria-label="${esc(name)} proposes">
     <button type="button" class="corner" data-do="shut" title="Close (Esc)">Close</button>
     ${head(w, p.dept, { t: p.t, until: p.until, again: p.again })}
     <h2>${esc(s.do)}${s.at ? `, ${esc(s.at)}` : ''}</h2>
     ${L.length ? `<ol class="steps">${L.map(line).join('')}</ol>` : `<p class="terms">${esc(q.ok && !q.life ? terms(w, q, p) : '')}</p>${minds(w, q)}`}
-    <div class="says ${hand(headOf(w, p.dept)?.id ?? 'clerk')}"><p>${esc(oldMoney(dot(why)))}</p>${p.expects ? `<p><i>Hoped for</i> ${esc(oldMoney(dot(p.expects)))}</p>` : ''}</div>
-    ${bars(w, p, q).map(bar).join('')}
+    <div class="says ${hand(headOf(w, p.dept)?.id ?? 'clerk')}"><p>${esc(oldMoney(dot(why)))}</p>${expects ? `<p><i>Hoped for</i> ${esc(oldMoney(dot(expects)))}</p>` : ''}</div>
+    ${takes(w, p, change).map(bar).join('')}
     ${q.ok ? '' : `<p class="bad" role="status">${esc(dot(q.why))}</p>`}
-    <div class="foot"><div class="dos"><button type="button" class="do" data-cab="refuse" data-id="${esc(p.id)}">Refuse</button>${changes(p) ? `<button type="button" class="do" data-cab="change" data-id="${esc(p.id)}">${p.act === 'appoint' ? 'Others' : 'Change'}</button>` : ''}</div>${sign(desk, q.cost > 0.5 ? `Sign for ${pounds(q.cost)}` : p.act === 'borrow' ? `Sign for ${pounds(p.args.amount)}` : 'Sign', q.ok)}</div>
-    <div class="never"><button type="button" role="checkbox" aria-checked="${never}" class="tickline" data-cab="never"><i class="tickbox">${never ? '<svg viewBox="0 0 22 20"><path d="M2.5 10.5L7.5 16.5 19.5 2.5"/></svg>' : ''}</i>Don’t ask me about this again</button>${never ? heed(desk, [p], name, upTo) : ''}</div>
+    <div class="foot"><div class="dos"><button type="button" class="do" data-cab="refuse" data-id="${esc(p.id)}">Refuse</button>${changes(p) ? `<button type="button" class="do" data-cab="change" data-id="${esc(p.id)}">${p.act === 'appoint' ? 'Others' : 'Change'}</button>` : ''}${change ? '<button type="button" class="do" data-cab="asbefore">As proposed</button>' : ''}</div>${sign(desk, q.cost > 0.5 ? `Sign for ${pounds(q.cost)}` : p.act === 'borrow' ? `Sign for ${pounds(p.args.amount)}` : 'Sign', q.ok)}</div>
+    <div class="never"><button type="button" role="checkbox" aria-checked="${never}" class="tickline" data-cab="never"><i class="tickbox">${never ? '<svg viewBox="0 0 22 20"><path d="M2.5 10.5L7.5 16.5 19.5 2.5"/></svg>' : ''}</i>Don’t ask me about this again</button>${never ? heed(desk, [{ ...p, args }], name, upTo) : ''}</div>
     ${marks}</section>
     <aside class="beside">${O.map(a => `<section class="objection" data-paper="objection:${esc(a.dept)}.${esc(p.id)}" aria-label="${esc(departments()[a.dept]?.name ?? a.dept)}, ${a.stand.toLowerCase()}"><header>${sender(w, a.dept)}<b class="stand ${a.stand.toLowerCase()}">${a.stand}</b></header><p class="says ${hand(headOf(w, a.dept)?.id ?? 'clerk')}">${esc(oldMoney(dot(a.why)))}</p></section>`).join('')}${
       who

@@ -167,6 +167,7 @@
 .folder.tight .says p {
   display: inline;
 }
+.paper #side .folder.tight .says .news,
 .folder.tight .says .news {
   margin-left: 0.8em;
 }
