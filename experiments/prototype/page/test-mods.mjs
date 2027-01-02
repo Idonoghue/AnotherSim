@@ -192,10 +192,9 @@ export const test = {
     await on('typo', true);
     const wrong = await words();
     ok('a fault in a mod is told in words, under its name', /Typo.*prise.*Stops/.test(wrong), wrong);
-    for (const mod of ['stops', 'cider']) {
-      for (let i = 0; i < 2; i++) await press(`#start [data-mod=${mod}]`);
-      await on(mod, true);
-    }
+    for (let i = 0; i < 2; i++) await press('#start [data-mod=stops]');
+    await on('stops', true);
+    await on('cider', true); // from before
     const card = await words();
     ok(
       'a building without a drawing is told of in one line',

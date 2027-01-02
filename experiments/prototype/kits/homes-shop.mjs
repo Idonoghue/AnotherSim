@@ -199,8 +199,6 @@ const TRADES = {
     out: ['crates', 'tins', 'barrels', 'sacks'],
   },
 };
-// Which trade it is stands in its look: kindOf() in core/looks.mjs says it by the trade of whoever works in it, or by
-// its card and the building's dice. A sheet to look at may leave it out
 // The shop opens with a counter and a painted board. Blinds, hanging signs, a wall round the yard, a store and the
 // clutter come as trade allows.
 const WHEN = {
@@ -217,10 +215,9 @@ export function shop(s, r, W, D, st) {
   const name = P.pick(r, SHOPS, st),
     S = SHOPS[name];
   P.settle(st, S.tough, S.care);
-  const rolled = Object.keys(TRADES)[Math.floor(r() * Object.keys(TRADES).length)], // thrown in any case, so that all
-    // that comes after falls as it always has
-    follows = st.made?.front?.look,
-    trade = TRADES[follows] ? follows : rolled,
+  r(); // thrown in any case, so that all that comes after falls as it always has
+  // What it sells is told by kindOf() in core/looks.mjs: the trade of whoever works in it, or else by its card and seed
+  const trade = TRADES[st.kind] ? st.kind : 'general',
     T = TRADES[trade],
     shut = st.empty > 0 || st.ruin > 0;
   if (s.info) {

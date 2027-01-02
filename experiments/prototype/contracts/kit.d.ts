@@ -79,8 +79,9 @@ export interface Looks extends State {
   style?: string;
   numbers?: { [name: string]: any };
   age: number;
-  /** From its card: homes in a building of this width, and where the rails lie. */
+  /** From its card: homes in a building of this width, what this one sells, and where the rails lie. */
   homes?: number;
+  kind?: string;
   rails?: [line: number, siding: number];
   /** Walls that touch a neighbour. */
   mid?: boolean;

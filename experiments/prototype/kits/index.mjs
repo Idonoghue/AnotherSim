@@ -4,7 +4,7 @@
 import { KITS, TABLES, make as draw } from '../../buildings/kits.mjs';
 import { G, use } from '../core/game.mjs';
 import { dated } from '../core/time.mjs';
-import { styleFor } from '../core/looks.mjs';
+import { kindOf, styleFor } from '../core/looks.mjs';
 import { homesIn } from '../core/room.mjs';
 import { ADD as homes } from './homes.mjs';
 import { ADD as works } from './works.mjs';
@@ -27,7 +27,7 @@ for (const [from, set] of Object.entries({ homes, works }))
 export { KITS, TABLES };
 
 // Draws a kit. Whoever has no building behind it, a sheet to look at, needn't say in which style. How many homes a row
-// of that length has, and where the rails lie, says its card
+// of that length has, where the rails lie and what a shop sells, says its card
 export const make = (s, kit, seed, state = {}, W, D) =>
   draw(
     s,
@@ -38,6 +38,7 @@ export const make = (s, kit, seed, state = {}, W, D) =>
       : {
           homes: homesIn(kit, W ?? KITS[kit][1]),
           ...(G.kits[kit]?.rails ? { rails: G.kits[kit].rails } : {}),
+          ...(G.kits[kit]?.kinds ? { kind: kindOf({ kit, seed, made: state.made }) } : {}),
           ...state,
           style:
             state.style ||

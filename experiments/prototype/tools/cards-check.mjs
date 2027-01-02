@@ -10,6 +10,7 @@ import { BOARD } from '../../buildings/facing.mjs';
 import { RANK, STREET, srgb } from '../../buildings/shade.mjs';
 import { G } from '../core/game.mjs';
 import { load } from '../core/packs.mjs';
+import { kindOf } from '../core/looks.mjs';
 import { homesIn } from '../core/room.mjs';
 import { HEX } from '../kits/homes-parts.mjs';
 import { ADDED, make } from '../kits/index.mjs';
@@ -165,13 +166,20 @@ console.log('Every kit as its card has it');
         const { info } = build(kit, Object.keys(c.styles)[0], W0, D0, { made: { whole: {}, front: { look } } }).s;
         if (info.trade !== look) wrong.shops.push(`${kit}: a ${look} is drawn as a ${info.trade}`);
       }
+    // Where nobody has a works of their own it is what its card and its seed say, and the rules go by the same
+    if (c.kinds)
+      for (let seed = 1; seed < 40; seed++) {
+        const { info } = build(kit, Object.keys(c.styles)[0], W0, D0, { seed }).s,
+          kind = kindOf({ kit, seed });
+        if (info.trade !== kind) wrong.shops.push(`seed ${seed}: a ${kind} is drawn as a ${info.trade}`);
+      }
   }
   const few = L => `${L.length}. ${L.slice(0, 4).join('; ')}`;
   ok(`${n} buildings, and each can be drawn`, !wrong.throws.length, wrong.throws.length ? few(wrong.throws) : '');
   ok('none stands over the edge of its plot', !wrong.over.length, wrong.over.length ? few(wrong.over) : '');
   ok('and none is lost on it', !wrong.short.length, wrong.short.length ? few(wrong.short) : '');
   ok('a door for each home', !wrong.homes.length, wrong.homes.length ? few(wrong.homes) : '');
-  ok('every shop on the card can be drawn', !wrong.shops.length, wrong.shops.join('; '));
+  ok('every shop on the card can be drawn', !wrong.shops.length, wrong.shops.slice(0, 4).join('; '));
   ok(
     'each has settled when its card says so',
     !wrong.settles.length,
