@@ -94,6 +94,55 @@
   bottom: 0;
   border-left: 1px solid rgba(28, 26, 23, 0.5);
 }
+/* Beside the picture: two columns, as long as it takes, with the picture free at the right */
+#press.beside {
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 0.7em;
+  padding-left: 14px;
+  background: none;
+  pointer-events: none;
+}
+#press.beside > * {
+  pointer-events: auto;
+}
+#press.beside > .newspaper {
+  grid-column: 1;
+  width: 39.5em;
+  margin-bottom: 14px;
+}
+#press.beside > .newspaper .corner {
+  display: none;
+}
+#press.beside .newspaper h1 {
+  font-size: 3.1em;
+}
+.newspaper .set.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.newspaper .set.two > .across {
+  grid-column: 1 / 3;
+}
+.newspaper .set.two > .across + .col::before {
+  display: none;
+}
+#press.beside > .notes {
+  grid-column: 1;
+  margin: 0 0 20px;
+}
+#press.beside > .ways {
+  position: sticky;
+  top: 14px;
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  gap: 0.6em;
+  margin: 0;
+}
+.paper #press .ways .slip {
+  padding: 0.5em 1em 0.42em;
+  font: 700 max(1em, 14.5px) / 1.25 var(--type);
+}
 .newspaper article {
   position: relative;
   margin: 0;
@@ -356,6 +405,20 @@
 }
 .newspaper li[data-leads]:hover {
   background: rgba(28, 26, 23, 0.09);
+}
+/* The one that the picture beside it shows, in blue pencil */
+.beside :is(.newspaper, .notes) :is(.in, li).followed {
+  background: rgba(39, 53, 122, 0.15);
+}
+.beside .newspaper article.followed::before {
+  content: '';
+  position: absolute;
+  inset: -0.25em -0.45em 0.9em;
+  background: rgba(39, 53, 122, 0.13);
+  pointer-events: none;
+}
+.beside .newspaper .advert.followed::before {
+  inset: 0;
 }
 #press :is(button, .in):focus-visible,
 #news .folded:focus-visible,

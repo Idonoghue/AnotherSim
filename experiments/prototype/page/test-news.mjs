@@ -31,6 +31,7 @@ export const test = {
       text = q => d.run(q => document.querySelector(q)?.innerText.replace(/\s+/g, ' ') ?? '', q),
       shut = async () => {
         while (await state()) {
+          await N(() => game.sel && game.desk.select(null));
           await key('Escape');
           await calm();
         }
@@ -146,27 +147,153 @@ export const test = {
     );
     await shut();
 
-    // ---- Where a story leads, and back
+    // ---- What is told of a place leads there, and the paper lies beside it
     await months(8);
-    // The last issue in which something is told of a house, a works, a road
-    const lead = await N(() => {
-      for (const q of [...game.world.econ.issues].reverse()) {
-        game.news.open(q.t);
-        const b = [...document.querySelectorAll('#press .newspaper [data-go]')].find(b =>
-          /^(building|firm|plot|road|field)/.test(b.dataset.go),
-        );
-        if (b) return b.dataset.go;
+    const PLACES = '^(building|firm|plot|road|field|place|site|several)',
+      // The last issue in which something is told of two places at least
+      opened = () =>
+        d.run(re => {
+          for (const q of [...game.world.econ.issues].reverse()) {
+            game.news.open(q.t);
+            const B = [...document.querySelectorAll('#press .newspaper [data-go]')].filter(b =>
+              new RegExp(re).test(b.dataset.go),
+            );
+            if (new Set(B.map(b => b.dataset.go)).size > 1) return B.length;
+          }
+          return 0;
+        }, PLACES),
+      // but: not what leads there
+      press = but =>
+        d.run(
+          (but, re) => {
+            const b = [...document.querySelectorAll('#press .newspaper [data-go]')].find(
+              b => new RegExp(re).test(b.dataset.go) && b.dataset.go !== but,
+            );
+            b.scrollIntoView({ block: 'nearest' });
+            const top = b.getBoundingClientRect().top;
+            b.click();
+            return { go: b.dataset.go, nth: b.dataset.nth, top };
+          },
+          but ?? '',
+          PLACES,
+        ),
+      // Where the paper lies, and where the middle of what was marked is in the window
+      lie = () =>
+        N(async () => {
+          const { place } = await import('./news/way.mjs'),
+            { points } = await import('./cabinet/plans.mjs'),
+            p = document.querySelector('#press .newspaper').getBoundingClientRect(),
+            e = document.querySelector('#press .followed [data-go], #press .followed[data-go]'),
+            P = e && place(game.world, e.dataset.go, e.dataset.plots?.split(',')),
+            Q = (P?.marks ?? []).flatMap(m => points(game.world, m)).map(q => game.cam.toScreen(q[0], q[1])),
+            mid = i => (Math.min(...Q.map(q => q[i])) + Math.max(...Q.map(q => q[i]))) / 2,
+            side = document.querySelector('#side');
+          return {
+            ...{ left: p.left, right: p.right, top: p.top, scroll: document.querySelector('#press').scrollTop },
+            ...{ nth: e?.dataset.nth, at: e?.getBoundingClientRect().top, x: mid(0), y: mid(1) },
+            ...{ details: !side.hidden, edge: side.hidden ? innerWidth : side.getBoundingClientRect().left },
+          };
+        }),
+      still = () => d.until(() => !game.cam.glide, 30000);
+    for (const [W, H] of [
+      [1280, 720],
+      [1920, 1080],
+    ]) {
+      const wide = W > 1500;
+      await d.ask('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+      await calm();
+      const n = await opened();
+      await calm();
+      const first = await press();
+      await still();
+      await calm();
+      const a = await lie();
+      ok(
+        `at ${W} a story leads to its place, and the paper stays open at the side`,
+        n > 1 && (await state()) === 'beside' && a.left >= 0 && a.right < W * 0.45 && a.nth === first.nth,
+        JSON.stringify({ n, first, a }),
+      );
+      ok(
+        'the place lies in the part left free',
+        a.x > a.right && a.x < a.edge && a.y > 0 && a.y < H,
+        JSON.stringify(a),
+      );
+      ok(
+        wide ? 'its details lie at the right, for there is room' : 'its details wait, for there is no room',
+        a.details === wide || /^several/.test(first.go),
+      );
+      ok('and time stands while one looks', (await speed()) === 0);
+      const before = await lie(),
+        next = await press(first.go);
+      await still();
+      await calm();
+      const b = await lie();
+      ok(
+        'the next one leads on from there, and the paper does not stir',
+        next.go !== first.go &&
+          (await state()) === 'beside' &&
+          b.nth === next.nth &&
+          b.left === before.left &&
+          b.right === before.right &&
+          Math.abs(b.at - next.top) < 2 &&
+          b.x > b.right &&
+          b.x < b.edge,
+        JSON.stringify({ next, b }),
+      );
+      if (wide) await d.shot('news-beside');
+      if (!wide) {
+        await d.run(() => {
+          const p = Object.values(game.world.plots).find(p => p.building && p.gone == null);
+          game.desk.select({ building: p.building });
+        });
+        await calm();
+        ok('pressed on the map, something shows its details beside the paper', (await lie()).details);
       }
-      return '';
+      await key('Escape');
+      await calm();
+      const e = await lie();
+      ok('Esc puts the details away first', (await state()) === 'beside' && !e.details);
+      await N(() => document.querySelector('#press [data-news=whole]').click());
+      await calm();
+      ok(
+        'one press and it is the full page again, with that story on it',
+        (await state()) === 'open' &&
+          (await d.run(n => !!document.querySelector(`#press [data-nth="${n}"]`), next.nth)) &&
+          (await N(() => game.cam.want.cover.join())) === '0,0',
+      );
+      await press();
+      await calm();
+      await key('j', { code: 'KeyJ' });
+      await calm();
+      ok('J does the same', (await state()) === 'open');
+      await press();
+      await calm();
+      if (await N(() => !!game.sel)) await key('Escape');
+      await key('Escape');
+      await calm();
+      ok(
+        'and Esc puts it away from the side',
+        !(await state()) && (await N(() => !game.about && game.cam.want.cover.join() === '0,0')),
+      );
+    }
+    await d.ask('Emulation.setDeviceMetricsOverride', {
+      width: 1280,
+      height: 720,
+      deviceScaleFactor: 1,
+      mobile: false,
     });
     await calm();
-    await d.run(go => document.querySelector(`#press .newspaper [data-go="${go}"]`).click(), lead);
-    ok('a story leads to what it is about', lead && (await N(() => !!game.sel)) && (await state()) === 'aside', lead);
-    ok('and time stands while one looks', (await speed()) === 0);
+
+    // ---- A sheet of its own comes to lie on it there as well, and it is at the side again afterwards
+    await opened();
     await calm();
-    await N(() => document.querySelector('#side [data-do=shut]').click());
-    await d.until(() => game.news.state === 'open', 30000);
-    ok('its sheet put away, the paper is there again', true);
+    await press();
+    await still();
+    await N(() => game.desk.open('money'));
+    await d.until(() => game.news.state === 'aside', 30000);
+    await key('Escape');
+    await d.until(() => game.news.state === 'beside', 30000);
+    ok('the cash book put away, the paper is at the side again', true);
     await shut();
 
     // ---- What wants an answer

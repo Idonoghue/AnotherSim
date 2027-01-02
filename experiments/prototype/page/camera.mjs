@@ -330,7 +330,9 @@ export class Camera {
     // Begins as the sheet lies, and as large if the two are not far apart; update() eases to what is wanted
     const was = this.mode === 'map',
       e = was && this.entry,
-      near = was && Math.hypot(o.x - this.flat[0], o.y - this.flat[1]) * this.ppm < 40,
+      // Led there, it lies in the middle of what papers leave free
+      [ax, ay] = was && !e ? this.aside : [0, 0],
+      near = was && Math.hypot(o.x - this.flat[0] - ax, o.y - this.flat[1] - ay) * this.ppm < 40,
       like = near && Math.abs(Math.log((o.ppm || 1) / this.ppm)) < 0.6;
     this.view = view;
     this.mode = '3d';
@@ -346,6 +348,9 @@ export class Camera {
     if (e && near && view.project) {
       const q = view.project(e.p);
       view.slide(e.at[0] - q[0], e.at[1] - q[1]);
+    } else {
+      const [l, foot] = (this.cover = this.want.cover);
+      if (l || foot) view.slide(l / 2, -foot / 2);
     }
     this.push = [0, 0];
     this.glide = null;

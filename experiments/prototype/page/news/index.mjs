@@ -6,17 +6,22 @@
 //                                 opened from it has been put away
 //   n.open(t)   n.away()          the issue of month t (the newest); put away. n.at: the issue that lies open, or null
 //   n.follow(button)              a story, or something that wants an answer, was pressed
+//   n.cover                       what the paper lies on while it is at the side, for the camera; else null
 //   n.paced(speed)                somebody has set the clock: whoever starts it has done with the paper
 //   n.key(event) -> true          a key that was meant for it.   n.reset()   another game
 // At Slow and Play the paper opens by itself on the first Monday and the clock stands until it is put away; then it
 // goes
 // on as it went. At Fast it only comes to lie on the desk. A telegram stops the clock at any speed.
-// While a sheet is open that was opened from the paper, the paper is only aside: it comes back when that sheet goes.
+// What is told of a place leads there, and the paper moves to the side meanwhile ('beside'), in two columns and all of
+// it on one long sheet: the next story leads on from there. J makes it whole again, Esc puts it away.
+// While a sheet of its own is open that was opened from the paper, such as a letter, the paper is only aside: it comes
+// back as it was when that sheet goes.
 // Nothing here changes the world but by the door: an issue or a telegram is read.
 import { issues, leads, seen, title, wires } from '../../trade/gazette.mjs';
 import { dayOf, esc, when } from '../words.mjs';
 import { brief, column } from './answer.mjs';
-import { front, html, lay } from './sheet.mjs';
+import { front, html, lay, strip } from './sheet.mjs';
+import { place, travel } from './way.mjs';
 
 const KEY = 'anothersim.paper.opens';
 const css = document.createElement('link');
@@ -24,6 +29,9 @@ css.rel = 'stylesheet';
 css.href = new URL('./news.css', import.meta.url);
 document.head.append(css);
 
+// Pixels that the sheet of details needs at the right, and that must be left of the picture for it to open by itself
+const DETAILS = 368,
+  PICTURE = 480;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Whether it opens by itself is a wish of whoever sits here, and no part of a game
 const wish = {
@@ -41,7 +49,7 @@ const wish = {
   },
 };
 
-export function news(game, { pace, dress, jump, look }) {
+export function news(game, { pace, dress, jump }) {
   const box = document.createElement('section'),
     wire = document.createElement('section'),
     folded = document.querySelector('#news');
@@ -52,18 +60,31 @@ export function news(game, { pace, dress, jump, look }) {
   document.body.append(box, wire);
   let at = null, // the month of the issue that is out
     page = 0,
-    state = '', // '' away, 'open', 'aside' while a sheet lies over it, 'led' after a telegram has led somewhere
+    pages = 1,
+    // '' away, 'open', 'beside' what it has led to, 'aside' while a sheet lies over it, 'led' after a telegram has led
+    // somewhere
+    state = '',
+    back = 'open', // what it is again after 'aside'
+    trail = null, // the story that was followed last: how many-eth of those that lead somewhere
+    edge = 0, // how far the paper reaches from the left while it is beside
     due = null, // the month of an issue that is to open on its day
     since = 0, // when it was put aside
     sel = null,
     fits = '',
     told = null, // the telegram that lies there
-    from = null; // who had the keyboard before
+    from = null, // who had the keyboard before
+    down = 0; // how far the long sheet was drawn up when something came to lie on it
   const w = () => game.world,
     newest = () => issues(w()).at(-1),
+    lies = () => state === 'open' || state === 'beside',
+    cover = () => (edge ? [edge, 0] : null),
     find = t => issues(w()).find(q => q.t === t),
     // Is anything else on the desk?
     other = () => !!(game.desk.what || game.desk.q || game.offers?.isOpen || game.goods?.isOpen),
+    // In its place beside the picture it can lie next to anything at the right, but not under a sheet that takes the
+    // desk
+    over = () =>
+      !!(game.offers?.isOpen || game.goods?.isOpen) || ['money', 'games', 'cabinet'].includes(game.desk.what),
     busy = () => other() || !!document.activeElement?.closest?.('input, select, textarea') || !!game.cam.grab;
 
   // ---- The paper
@@ -73,6 +94,7 @@ export function news(game, { pace, dress, jump, look }) {
     const all = issues(w()),
       i = all.indexOf(q),
       last = i === all.length - 1,
+      side = state === 'beside',
       notes = q.notes?.length
         ? `<section class="notes" data-paper="memo:notes.${q.t}" aria-label="From our own books"><h3>From our own books</h3><ul>${q.notes
             .map(e => {
@@ -81,26 +103,58 @@ export function news(game, { pace, dress, jump, look }) {
             })
             .join('')}</ul></section>`
         : '',
+      top = box.scrollTop,
       had = box.contains(document.activeElement) && document.activeElement.dataset,
-      key = had && (had.news ? `[data-news="${had.news}"]` : had.go ? `[data-go="${CSS.escape(had.go)}"]` : '');
+      key =
+        had &&
+        (had.news
+          ? `[data-news="${had.news}"]`
+          : had.nth
+            ? `[data-nth="${had.nth}"]`
+            : had.go
+              ? `[data-go="${CSS.escape(had.go)}"]`
+              : '');
     box.setAttribute('aria-label', `${title(w())}, ${when(q.t)}`);
+    box.classList.toggle('beside', side);
     box.innerHTML =
       html(w(), q, { auto: wish.get(), first: i === 0, last, now: w().t }) +
-      (last ? column(w(), q.t, notes) : notes ? `<section class="answers old">${notes}</section>` : '');
-    lay(box, page);
-    const beside = box.querySelector('.answers');
-    if (beside && beside.offsetHeight > box.clientHeight + 24) beside.classList.add('tight');
+      (side
+        ? `${notes}<p class="ways"><button type="button" class="slip" data-paper="btn:coupon.Full page" data-news="whole" title="The full page (J)">Full page</button><button type="button" class="slip" data-paper="btn:coupon.Close" data-news="away" title="Close (Esc)">Close</button></p>`
+        : last
+          ? column(w(), q.t, notes)
+          : notes
+            ? `<section class="answers old">${notes}</section>`
+            : '');
+    // Told apart by their number, for a works may have a story and a line in the same issue
+    box.querySelectorAll(':is(.newspaper, .notes) [data-go]').forEach((e, i) => (e.dataset.nth = i));
+    if (side) strip(box);
+    else {
+      [page, pages] = lay(box, fresh === 'there' ? trail : null, page);
+      const beside = box.querySelector('.answers');
+      if (beside && beside.offsetHeight > box.clientHeight + 24) beside.classList.add('tight');
+    }
+    mark();
     fits = innerWidth + 'x' + innerHeight;
     dress(box, w());
-    if (fresh) box.scrollTop = 0;
+    box.scrollTop = fresh ? 0 : top;
     if (key) box.querySelector(key)?.focus({ preventScroll: true });
   }
-  function show() {
-    state = 'open';
+  // The one that was followed last
+  const followed = () => (trail == null ? null : box.querySelector(`[data-nth="${trail}"]`)),
+    whole = e => e.closest('[data-leads], .in, li') ?? e;
+  function mark() {
+    for (const e of box.querySelectorAll('.followed')) e.classList.remove('followed');
+    const e = followed();
+    if (e) whole(e).classList.add('followed');
+  }
+  function show(as = 'open', fresh = true) {
+    state = as;
     box.hidden = false;
     document.body.classList.add('reading');
-    write(true);
+    write(fresh);
     sel = game.sel;
+    const p = box.querySelector('.newspaper');
+    edge = as === 'beside' ? p.offsetLeft + p.offsetWidth : 0;
   }
   function open(t = newest()?.t) {
     const q = find(t);
@@ -108,7 +162,9 @@ export function news(game, { pace, dress, jump, look }) {
     due = null;
     if (!from) from = document.activeElement;
     if (state !== 'open' || at !== t) page = 0;
+    if (at !== t) trail = null;
     at = t;
+    uncover();
     game.desk.close();
     pace.sheet(true, 'paper');
     show();
@@ -129,11 +185,19 @@ export function news(game, { pace, dress, jump, look }) {
     box.innerHTML = '';
     document.body.classList.remove('reading');
   };
+  // Nothing lies on the picture any more, and it stays where it is
+  function uncover() {
+    if (!edge) return;
+    edge = 0;
+    game.cam.want.cover = [0, 0];
+  }
   function away() {
     if (!state) return false;
     hide();
+    if (state === 'beside' && !game.sel) game.desk.select(null); // what was marked
+    uncover();
     state = '';
-    at = null;
+    at = trail = null;
     pace.sheet(false, 'paper');
     (from?.isConnected && from !== document.body ? from : folded.querySelector('button'))?.focus?.({
       preventScroll: true,
@@ -143,7 +207,9 @@ export function news(game, { pace, dress, jump, look }) {
     return true;
   }
   function aside(to = 'aside') {
+    down = box.scrollTop;
     hide();
+    back = state === 'beside' ? state : 'open';
     state = to;
     since = performance.now();
     sel = game.sel;
@@ -201,7 +267,7 @@ export function news(game, { pace, dress, jump, look }) {
     const q = newest(),
       fast = game.speed > 2;
     due = !fast && game.speed && q?.t === w().t && q.read == null && wish.get() ? q.t : null;
-    if (state === 'open' && q) write();
+    if (lies() && q) write();
     fold(true);
     if (waiting().length) ring();
   }
@@ -214,24 +280,27 @@ export function news(game, { pace, dress, jump, look }) {
       else if (+dayOf(due, game.part).split(' ')[1] >= q.day[2] && !busy()) open(due);
     }
     if (state === 'open' && (other() || game.sel !== sel)) aside();
+    else if (state === 'beside' && over()) aside();
     else if (
       (state === 'aside' || state === 'led') &&
       performance.now() - since > 250 &&
-      !other() &&
-      !game.sel &&
-      !game.about
+      (back === 'beside' ? !over() : !other() && !game.sel && !game.about)
     ) {
-      if (state === 'aside') show();
-      else {
+      if (state === 'led') {
         state = '';
         pace.sheet(false, 'wire');
-      }
+      } else if (back === 'beside') {
+        // Whatever lay there may have moved the picture, and has moved it back
+        show('beside', false);
+        game.cam.want.cover = cover();
+        box.scrollTop = down;
+      } else show();
     }
   }
   function update() {
     if (!w()) return;
     if (state && at != null && !find(at)) away(); // another game
-    if (state === 'open') write();
+    if (lies()) write();
     fold();
   }
 
@@ -239,6 +308,7 @@ export function news(game, { pace, dress, jump, look }) {
   const DO = {
     open: () => open(),
     away,
+    whole: () => unfold(),
     auto: () => {
       wish.set(!wish.get());
       write();
@@ -246,7 +316,7 @@ export function news(game, { pace, dress, jump, look }) {
     earlier: () => step(-1),
     later: () => step(1),
     turn: () => {
-      page = page ? 0 : 1;
+      page = (page + 1) % pages;
       write(true);
     },
     heard,
@@ -268,19 +338,54 @@ export function news(game, { pace, dress, jump, look }) {
       q = L[L.findIndex(q => q.t === at) + n];
     if (!q) return;
     at = q.t;
+    trail = null;
     page = 0;
     seen(w(), q);
     write(true);
     fold();
   };
+  // A place: the paper goes to the side, and the picture there. Anything else has a sheet of its own
   function follow(b) {
-    const go = b.dataset.go;
-    if (go === 'several') {
-      const at = look(b.dataset.plots.split(','));
-      if (!at) return;
-    } else jump(go);
-    aside();
+    const P = place(w(), b.dataset.go, b.dataset.plots?.split(','));
+    if (!P) {
+      jump(b.dataset.go);
+      return aside();
+    }
+    const was = b.getBoundingClientRect().top;
+    trail = b.dataset.nth ?? null;
+    if (state === 'beside') mark();
+    else {
+      // The story that was pressed stays at the height at which it was
+      game.desk.close();
+      show('beside');
+      const e = followed();
+      if (e) {
+        const r = e.getBoundingClientRect(),
+          room = box.getBoundingClientRect(),
+          to = Math.min(was, room.bottom - Math.min(whole(e).offsetHeight, room.height * 0.7) - 20);
+        box.scrollTop += r.top - Math.max(room.top + 20, to);
+        e.focus({ preventScroll: true });
+      }
+    }
+    const room = P.sel && innerWidth - edge - DETAILS >= PICTURE;
+    game.desk.select(room ? P.sel : null);
+    if (!room) {
+      // Only marked. Its sheet opens when it is pressed
+      game.about = P.about ?? null;
+      game.map.road = P.road ?? null;
+      game.cam.dirty = true;
+    }
+    sel = game.sel;
+    travel(game, P, edge, room ? DETAILS : 0);
   }
+  // Full size again, at the story that was followed
+  const unfold = () => {
+    if (game.sel || game.about || game.map.road) game.desk.select(null);
+    game.desk.close();
+    uncover();
+    show('open', 'there');
+    box.focus({ preventScroll: true });
+  };
   document.addEventListener('click', e => {
     const b = e.target.closest?.('[data-news]');
     if (b) return DO[b.dataset.news]?.(b);
@@ -290,12 +395,17 @@ export function news(game, { pace, dress, jump, look }) {
     // A story is a button all over; beside the papers a press puts them away
     const s = e.target.closest('[data-leads]');
     if (s && !e.target.closest('button') && !String(getSelection())) s.querySelector('[data-go]')?.click();
-    else if (e.target === box || e.target.matches('.answers, .answers ol')) away();
+    else if (state === 'open' && (e.target === box || e.target.matches('.answers, .answers ol'))) away();
   });
   function key(e) {
     if (told) {
       if (e.key === 'Escape') return (heard(), true);
       return e.code !== 'Tab' && !e.target.closest?.('button');
+    }
+    if (state === 'beside') {
+      // The sheet of details goes first. The arrows belong to the picture
+      if (e.key === 'Escape' && !game.sel && !other()) return away();
+      return e.code === 'KeyJ' && !e.repeat ? (unfold(), true) : false;
     }
     if (state !== 'open') return e.code === 'KeyJ' && !e.repeat ? (state ? aside('aside') : open(), true) : false;
     if (e.key === 'Escape' || e.code === 'KeyJ') return away();
@@ -303,21 +413,28 @@ export function news(game, { pace, dress, jump, look }) {
     return false;
   }
   addEventListener('resize', () => {
-    if (state === 'open' && fits !== innerWidth + 'x' + innerHeight) write();
+    if (!lies() || fits === innerWidth + 'x' + innerHeight) return;
+    if (state === 'open') return write();
+    show('beside', false);
+    game.cam.want.cover = cover();
   });
   return {
     ...{ month, update, tick, open, away, follow, key },
     // Another game lies on the desk
     reset() {
       hide();
+      uncover();
       wire.hidden = true;
       state = '';
-      told = at = due = from = null;
+      told = at = trail = due = from = null;
       for (const who of ['paper', 'wire']) pace.sheet(false, who);
       folded.was = '';
     },
     get at() {
-      return state === 'open' ? at : null;
+      return lies() ? at : null;
+    },
+    get cover() {
+      return cover();
     },
     get state() {
       return told ? 'wire' : state;
@@ -332,8 +449,9 @@ export function news(game, { pace, dress, jump, look }) {
         told = null;
         pace.sheet(false, 'wire');
       }
-      if (state === 'open') away();
+      if (lies()) away();
       else if (state) {
+        uncover();
         state = '';
         at = from = null;
         pace.sheet(false, 'paper');

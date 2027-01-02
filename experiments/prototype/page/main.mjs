@@ -129,7 +129,7 @@ function showMap(x, y, ppm, cover) {
   const { beside } = desk.cabinet;
   if (cam.mode === '3d' && beside.surfaced()) return;
   const l = cam.spot();
-  cam.toMap(x ?? l.x, y ?? l.y, ppm ?? cam.fit(), cover ?? beside.cover ?? undefined);
+  cam.toMap(x ?? l.x, y ?? l.y, ppm ?? cam.fit(), cover ?? beside.cover ?? game.news?.cover ?? undefined);
   document.body.classList.remove('three');
   mapDirty = overDirty = true;
   setHover(null);
@@ -697,7 +697,10 @@ function drawOver() {
           if (w.plots[id]) line(w.plots[id].poly, '#f3d9a0', 1.6, [5, 4]);
   game.layers.over(octx, W, H, three);
   // several places one notice is about
-  for (const id of game.about || []) if (w.plots[id]) line(w.plots[id].poly, '#fbf5e4', 3);
+  for (const id of game.about || []) {
+    const p = w.plots[id] ?? w.fields[id];
+    if (p) line(p.poly, '#fbf5e4', 3);
+  }
   const h = polyOf(hover),
     s = polyOf(game.sel);
   if (h && h !== s) line(h.poly, 'rgba(251, 245, 228, .95)', 1.6);
@@ -782,30 +785,18 @@ function frame(now) {
 
 // ---- Hands ----
 const jumpTo = s => {
-    const [k, id] = [s.slice(0, s.indexOf(':')), s.slice(s.indexOf(':') + 1)];
-    if (k === 'letter') return desk.open('offers', id);
-    if (k === 'proposal' || k === 'dept') return desk.open('cabinet', id);
-    if (k === 'caller') return desk.open('cabinet', s);
-    if (k === 'money') return desk.open('money');
-    if (k === 'site') return desk.goTo(id);
-    if (k === 'goods') return desk.open('goods', id);
-    if (k === 'issue') return paper && game.news.open(+id);
-    if (k === 'road') return desk.turnTo({ road: id });
-    jump({ [k]: id });
-  },
-  // Several places at once: all of them marked, and as much of the country as they need
-  look = plots => {
-    const all = paper.several(game.world, plots);
-    if (!all) return null;
-    desk.close();
-    select(null);
-    game.about = all.plots;
-    if (all.place) go(all.place, all);
-    else showMap(all.x, all.y, all.ppm);
-    notice(all.say, 7000);
-    return all;
-  };
-if (paper) game.news = press(game, { pace, look, dress: paper.dress, jump: jumpTo });
+  const [k, id] = [s.slice(0, s.indexOf(':')), s.slice(s.indexOf(':') + 1)];
+  if (k === 'letter') return desk.open('offers', id);
+  if (k === 'proposal' || k === 'dept') return desk.open('cabinet', id);
+  if (k === 'caller') return desk.open('cabinet', s);
+  if (k === 'money') return desk.open('money');
+  if (k === 'site') return desk.goTo(id);
+  if (k === 'goods') return desk.open('goods', id);
+  if (k === 'issue') return paper && game.news.open(+id);
+  if (k === 'road') return desk.turnTo({ road: id });
+  jump({ [k]: id });
+};
+if (paper) game.news = press(game, { pace, dress: paper.dress, jump: jumpTo });
 document.addEventListener('click', e => {
   const b = e.target.closest('button');
   // The letters and the goods hear their own buttons, but for those that lead away from them

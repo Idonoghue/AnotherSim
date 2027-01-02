@@ -11,7 +11,6 @@ import { frame, signed, signing } from './cards.mjs';
 import { chart as tradeNow, mountTrade } from './trade-panel.mjs';
 import { build, leaf } from './rail.mjs';
 import { wire, away, drop, onDesk, empty } from './stamps.mjs';
-import { several } from '../news/several.mjs';
 import { draw } from './draw.mjs';
 import { quantity, listen, forget } from './scale.mjs';
 import { contract, listenContract, says } from './contract.mjs';
@@ -81,7 +80,6 @@ export const desk = game => {
   sky = () => rail?.sky(),
   tick = () => rail?.tick(),
   date = leaf;
-export { several };
 // ---- The pencil in the hand, over whatever can be moved ----
 function pencil() {
   const c = canvas(32, 32),

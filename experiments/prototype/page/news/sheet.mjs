@@ -1,8 +1,11 @@
 // The newspaper as it is set: The Marrable Advertiser of one month (trade/gazette.mjs has made it) as html, and laid
 // out in three columns on as many pages as it needs.
 //   html(w, issue, o)   o: { page, auto, first, last }. All of it in one heap, and not to be seen yet
-//   lay(root, page)     into columns, by what is there to be seen: the height that it needs and no more, so that a dull
-//                       month is a smaller sheet. -> how many pages there are
+//   lay(root, nth, page) into columns, by what is there to be seen: the height that it needs and no more, so that a
+//   dull
+//                       month is a smaller sheet. Page so many, or the one with the nth piece that leads somewhere.
+//                       -> [that page, how many there are]
+//   strip(root)         all of it on one long sheet of two columns, for beside the picture
 //   front(w, issue, n)  the same, folded small
 import { leads, title } from '../../trade/gazette.mjs';
 import { halftone } from '../portraits/index.mjs';
@@ -85,7 +88,13 @@ export function html(w, q, { auto, first, last, now }) {
 // ---- Into columns. The lead stands at the head of the first, and across two if it matters much; the public works at
 // the
 // head of the last; then whatever comes next goes where there is the most room
-export function lay(root, page) {
+const div = (cls, L) => {
+  const d = document.createElement('div');
+  d.className = cls;
+  d.append(...L);
+  return d;
+};
+export function lay(root, nth, page) {
   const paper = root.querySelector('.newspaper'),
     heap = paper.querySelector('.set'),
     great = paper.classList.contains('great'),
@@ -144,7 +153,9 @@ export function lay(root, page) {
     got = fit(H);
     if (got.pages.length > 1) got = ((q = fit(H, packed)) => (q.pages.length < 2 ? q : got))();
   }
-  const n = Math.min(page, got.pages.length - 1);
+  const there = nth == null ? -1 : B.findIndex(e => e.querySelector(`[data-nth="${nth}"]`)),
+    has = got.pages.findIndex((p, i) => p.some(c => c.includes(there)) || (!i && got.over.includes(there)));
+  const n = has >= 0 ? has : Math.min(page, got.pages.length - 1);
   for (const e of B) {
     e.style.width = '';
     e.remove();
@@ -153,12 +164,6 @@ export function lay(root, page) {
   const { pages, over } = got,
     cols = pages[n].map(L => L.map(i => B[i]));
   heap.classList.toggle('second', n > 0);
-  const div = (cls, L) => {
-    const d = document.createElement('div');
-    d.className = cls;
-    d.append(...L);
-    return d;
-  };
   if (over.length && n === 0) {
     const left = div('across', [B[0], div('pair', [div('col', cols[0]), div('col', cols[1])])]);
     heap.append(left, div('col', cols[2]));
@@ -170,9 +175,36 @@ export function lay(root, page) {
   heap.style.minHeight = Math.round(Math.min(H, room)) + 'px';
   const t = paper.querySelector('.turn');
   t.hidden = got.pages.length < 2;
-  t.textContent = n ? 'Front page' : 'Turn over';
+  t.textContent = n && n === got.pages.length - 1 ? 'Front page' : 'Turn over';
   if (n) paper.dataset.paper = paper.dataset.paper.replace(/\.\d~/, `.${n + 1}~`);
-  return got.pages.length;
+  return [n, got.pages.length];
+}
+// The same pieces, as wide as they are in the full page, two abreast and as long as it takes
+export function strip(root) {
+  const paper = root.querySelector('.newspaper'),
+    heap = paper.querySelector('.set'),
+    great = paper.classList.contains('great'),
+    B = [...heap.children],
+    gap = parseFloat(getComputedStyle(paper).fontSize) * 1.9,
+    col = (heap.clientWidth - gap) / 2,
+    cols = [[], []],
+    down = [0, 0];
+  heap.classList.add('measured');
+  const tall = B.map((e, i) => {
+    e.style.width = (i === 0 && great ? 2 * col + gap : col) + 'px';
+    return e.getBoundingClientRect().height + gap * 0.62;
+  });
+  B.forEach((e, i) => {
+    e.style.width = '';
+    if (!i && great) return;
+    const c = !i ? 0 : down[0] <= down[1] ? 0 : 1;
+    cols[c].push(e);
+    down[c] += tall[i];
+  });
+  heap.classList.remove('measured');
+  heap.classList.add('two');
+  heap.replaceChildren(...(great ? [div('across', [B[0]])] : []), ...cols.map(L => div('col', L)));
+  paper.dataset.paper += '.beside';
 }
 
 export const front = (w, q, { n, until, fresh }) =>
