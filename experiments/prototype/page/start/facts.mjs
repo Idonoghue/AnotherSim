@@ -49,7 +49,7 @@ function work(w) {
     all = Object.entries({
       shops: 'Shops and inns',
       farms: 'Farms',
-      rest: 'Public, building',
+      rest: 'Public and building work',
       carters: 'Carters',
       relief: 'Relief work',
     })

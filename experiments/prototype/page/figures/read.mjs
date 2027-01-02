@@ -85,7 +85,7 @@ function work(w, place) {
   if (carters) rows.push({ id: 'carters', name: 'Carters', value: num(carters), v: carters });
   if (poor) rows.push({ id: 'relief', name: 'Relief work', value: num(poor), v: poor });
   const rest = Math.round(a.jobs || 0) - sum(firms.map(q => q.n)) - shops - carters - poor;
-  if (rest > 0) rows.push({ id: 'rest', name: 'Public, building', value: num(rest), v: rest });
+  if (rest > 0) rows.push({ id: 'rest', name: 'Public and building work', value: num(rest), v: rest });
   rows.sort((p, q) => q.v - p.v);
   const now = [rate];
   return {
