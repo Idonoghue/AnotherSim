@@ -29,6 +29,7 @@ import { takes } from './builders.mjs';
 import { doubt, reckon } from './departments/works-terms.mjs';
 import { MEN, digs, each as gangCost, forJobs, needed, setGangs, toPay } from './gangs.mjs';
 import { stalls } from './market.mjs';
+import { low } from '../trade/goods.mjs';
 import { acres, miles, feet, amount as weight, percent } from '../page/units.mjs';
 import { sterling, shillings, MONTHS } from '../page/words.mjs';
 import { hypot } from '../core/sums.mjs';
@@ -336,7 +337,7 @@ const plans = {
           sum(Object.entries(s.use).map(([k, n]) => (k === g ? 0 : n * E.prices[p.place][k]))) +
           s.work * E.wage;
       return no(
-        `It needs ${called(g)} from the farms near by, and they would want about ${sterling(want)} a ton. The ${called(r.out)} would then cost ${sterling(bill)} a ton to make and would fetch ${sterling(gets)}`,
+        `It needs ${low(g)} from the farms near by, and they would want about ${sterling(want)} a ton. The ${low(r.out)} would then cost ${sterling(bill)} a ton to make and would fetch ${sterling(gets)}`,
       );
     }
     return {
@@ -344,14 +345,14 @@ const plans = {
         w,
         plant * 1.02 + start,
         { kind: 'building', payer: US, place: p.place, work: h.work, pace, ...ready },
-        `${Cap(A(way))} at ${at(w, p)}, to make ${weight(r.out, q)} of ${called(r.out)} a month`,
+        `${Cap(A(way))} at ${at(w, p)}, to make ${weight(r.out, q)} of ${low(r.out)} a month`,
         [
           ...goods(h).map(x =>
             /timber/.test(x.what) ? { ...x, what: 'pounds of machines and timber from Outside' } : x,
           ),
           { what: 'hands at full work', n: Math.round(q * s.work) },
           { what: 'pounds to begin work with', n: Math.round(start) },
-          ...Object.entries(s.use).map(([g, n]) => ({ what: `tons of ${called(g)} a month`, n: r2(n * q) })),
+          ...Object.entries(s.use).map(([g, n]) => ({ what: `tons of ${low(g)} a month`, n: r2(n * q) })),
         ],
         () => {
           let id = title

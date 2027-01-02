@@ -437,9 +437,11 @@ export const test = {
         await calm();
       };
     ok(
-      'whose hope it is, and from when, stands under what comes in',
-      /H\. Hebblewhite hopes for £\d+ from \w+ 190\d, which leaves/.test(await text('.purse .later')),
-      await text('.purse .later'),
+      'what is left each month stands there: now, until it brings something in, and from then on',
+      /^Left over each month Now £\d+ in, £\d+ out £\d+ (left|short) Until \w+ 190\d The loan costs £\d+ £\d+ short From \w+ 190\d It then brings in £\d+ £\d+ (left|short) £\d+ a month (more|less) than now\. Estimate by H\. Hebblewhite\.$/.test(
+        await text('.monthly'),
+      ),
+      await text('.monthly'),
     );
     await press('.steps li:nth-child(1) [data-cab=vary]');
     await move(5500);
@@ -550,8 +552,11 @@ export const test = {
     // ---- What it takes
     const sums = await d.run(async () => {
       const { reckon, abreast } = await import('./cabinet/purse.mjs'),
+        { months } = await import('./cabinet/month.mjs'),
         B = { cash: 11782, left: 196, income: 540, outgo: 310, service: 157 },
         one = (take, b = {}) => reckon({ ...B, ...b }, take)[0],
+        hope = v => ({ v, who: 'H. Hebblewhite', when: 'May 1907' }),
+        each = (take, b = {}) => months({ ...B, ...b }, take),
         fits = (X, L) => X.every((x, i) => x >= -0.5 && x + L[i].w <= 530 && (!i || x >= X[i - 1] + L[i - 1].w));
       const names = [
         { w: 105, from: 0, to: 4 },
@@ -566,28 +571,41 @@ export const test = {
         short: one({ cost: 15000 }),
         held: one({ cost: 11700 }),
         unsure: one({ cost: 8000, more: 0.05 }),
-        month: one({ month: 46 }),
-        over: one({ month: 100 }),
-        gone: one({ month: 46 }, { outgo: 442 }),
-        hope: one({ month: 100, hope: { v: 161, who: 'H. Hebblewhite', when: 'May 1907' } }),
-        little: one({ month: 46, hope: { v: 30, who: 'H. Hebblewhite', when: 'May 1907' } }, { outgo: 442 }),
-        only: one({ hope: { v: 6, who: 'H. Hebblewhite', when: 'May 1907' } }),
+        costs: each({ month: 46 }),
+        hope: each({ month: 100, hope: hope(161), loan: true }),
+        little: each({ month: 46, hope: hope(30) }, { outgo: 442 }),
+        only: each({ hope: hope(6) }),
+        pence: each({ month: 99.6, hope: hope(160.6) }, { income: 540.4, outgo: 309.7 }),
+        same: each({}),
+        unknown: each({ month: 46 }, { income: 0 }),
+        both: reckon(B, { cost: 8040, lent: 6000, month: 36, hope: hope(161) }).map(b => b.kind ?? b.name),
         fits: fits(abreast(names, 530, 13), names),
       };
     });
-    const says = Object.fromEntries(Object.entries(sums).map(([k, b]) => [k, b.say]));
+    const says = Object.fromEntries(Object.entries(sums).map(([k, b]) => [k, b?.say])),
+      nets = k => sums[k].rows.map(r => r.net).join();
     ok('the whole line is what there is, and the loan', sums.loan.whole === 17782 && sums.loan.parts.length === 3);
     ok('what it takes comes out of its end', sums.loan.take.join() === '9742,17782');
     ok(
-      'what is hoped for stands beyond what comes in, and both are said',
-      sums.hope.hope.join() === '540,701' &&
-        sums.hope.say === 'This takes £100. We are £27 a month short' &&
-        sums.hope.later === 'H. Hebblewhite hopes for £161 from May 1907, which leaves £134',
-      sums.hope.later,
+      'a loan that costs each month before it earns: three lines, each with what is left',
+      nets('hope') === '73,-27,134' &&
+        sums.hope.more === 61 &&
+        sums.hope.rows.map(r => `${r.when}: ${r.why}`).join('; ') ===
+          'Now: £540 in, £467 out; Until May 1907: The loan costs £100; From May 1907: It then brings in £161',
+      JSON.stringify(sums.hope),
     );
-    ok('a hope may be too little', /which leaves us £75 short$/.test(sums.little.later), sums.little.later);
-    ok('what takes nothing has the hope alone', !sums.only.say && /leaves £79$/.test(sums.only.later), sums.only.later);
-    ok('what brings nothing in says nothing of it', !sums.month.later && !sums.month.hope);
+    ok('what only costs has two', nets('costs') === '73,27' && sums.costs.rows[1].when === 'With this');
+    ok('a hope may be too little', nets('little') === '-59,-105,-75' && sums.little.more === -16, nets('little'));
+    ok('what costs nothing each month has the hope alone', nets('only') === '73,79' && sums.only.more === 6);
+    ok(
+      'the figures add up as they stand there, to the pound',
+      sums.pence.rows[2].net - sums.pence.rows[0].net === sums.pence.more &&
+        sums.pence.rows[0].net === 540 - 467 &&
+        sums.pence.rows[1].net === 73 - 100,
+      nets('pence'),
+    );
+    ok('where no month changes, or none is known yet, there is no line', !sums.same && !sums.unknown);
+    ok('and it stands under our money', sums.both.join() === 'Our money,months', sums.both.join());
     for (const [k, s] of Object.entries({
       loan: 'This takes £8,040, and leaves £9,546',
       none: 'This takes £8,040, and leaves £3,546',
@@ -596,9 +614,6 @@ export const test = {
       short: 'This takes £15,000. We are £3,414 short',
       held: 'This takes £11,700. With what is promised we are £114 short',
       unsure: 'This takes £8,000, perhaps £400 more, and leaves £3,186 to £3,586',
-      month: 'This takes £46, and leaves £27',
-      over: 'This takes £100. We are £27 a month short',
-      gone: 'We are £59 a month short. This makes it £105',
     }))
       ok(`one line says it: ${k}`, says[k] === s, says[k]);
     ok('names that would run into each other are pushed apart', sums.fits);
@@ -912,9 +927,40 @@ export const test = {
       ok(`no label covers a town's name or another label, ${n}`, many > 0 && !hit, `${many} labels, ${hit} hidden`);
       if (!ppm) await shot('map');
     }
+    // Put off and on again, in the corner and under the layers
+    const plans = () =>
+        d.run(async () => ({
+          on: [...document.querySelectorAll('#plankey, #layers [role=switch]')].map(e => e.ariaChecked).join(),
+          drawn: (await import('./cabinet/plans.mjs')).colours().boxes.length,
+          kept: localStorage.getItem('anothersim.plans'),
+          says: game.desk.jobTip({ road: 'marrable-gant' }),
+        })),
+      shown = await plans();
     await press('#plankey');
-    ok('pressed, the map fades behind them', await d.run(() => stage.matches('.plans')));
-    await press('#plankey');
+    const off = await plans();
+    ok(
+      'pressed, the key takes the plans off the map, and every word of them',
+      shown.on === 'true,true' && shown.drawn > 0 && off.on === 'false,false' && !off.drawn && !/Waits/.test(off.says),
+      JSON.stringify([shown, off]),
+    );
+    ok('the browser keeps it, and the key stays where it is', off.kept === 'no' && !!(await mid('#plankey')));
+    await open(await D(D => D.proposals.find(p => p.act === 'road').id));
+    ok(
+      'an open paper still shows its own place',
+      (await free()) && (await d.run(async () => (await import('./cabinet/plans.mjs')).colours().red)),
+    );
+    await d.run(() => game.desk.close());
+    await calm();
+    await d.run(() => document.querySelector('#layers [role=switch]').focus());
+    await d.key('Enter');
+    await calm();
+    const again = await plans();
+    ok(
+      'by keyboard, under the layers, they come back',
+      again.on === 'true,true' && again.drawn > 0 && again.kept === 'yes' && !!again.says,
+      JSON.stringify(again),
+    );
+    await d.run(() => document.activeElement?.blur());
     const red = await d.run(async () => {
       const { colours } = await import('./cabinet/plans.mjs'),
         { boxes } = colours(),

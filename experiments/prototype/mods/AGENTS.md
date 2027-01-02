@@ -100,7 +100,7 @@ Everything has its years, and nothing changes overnight. `"years": { "from": 190
 - In a quiet game some things never happen: schools shut only when we can't pay the teachers. The check also plays a game in which we can't pay and one with a long slump, and says in which your event was told.
 
 **Departments**
-- It changes the world by `me.put(act, args, { why })` alone. Whether that is done, proposed or left depends on the player, so it may come to nothing for years. What it has to remember it keeps in `me.notes`.
+- It changes the world by `me.put(act, args, { why })` alone. What lies somewhere says so in its arguments by the usual name (`place`, `plot`, `building`, `firm`, `field` or `road`): then the map goes there when the player opens the proposal, and draws it. Whether that is done, proposed or left depends on the player, so it may come to nothing for years. What it has to remember it keeps in `me.notes`.
 - `why` is read by the player: one plain sentence, what it has seen and not what it thinks of it.
 - It begins by asking. `run` in an entry is a fault: only the player leaves something to a department.
 - A figure that somebody has to judge goes through `me.guess('idle:cray', figure)`, or an able head is worth no more than a poor one. `me.books` are true figures.

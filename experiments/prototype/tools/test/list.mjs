@@ -52,6 +52,7 @@ export const TESTS = [
   ['finance', 'sums', 15, ['sim/departments/finance-check.mjs'], []],
   ['staff', 'sums', 60, ['sim/departments/staff-check.mjs'], []],
   ['traits', 'sums', 5, ['sim/departments/traits-check.mjs'], []],
+  ['spots', 'sums', 10, ['page/cabinet/spots-check.mjs'], []],
   ['faces', 'sums', 15, ['page/portraits/check.mjs', '20'], ['packs/base-1904/portraits/', 'core/read.mjs']],
   ['trade', 'sums', 12, ['trade/check.mjs'], []],
   ['newspaper-1', 'sums', 20, ['tools/paper-check.mjs', '1'], []],
@@ -119,6 +120,7 @@ export const TESTS = [
   ['back', 'card', 8, ['page/test-back.mjs'], PAGE],
   ['days', 'card', 15, ['page/test-days.mjs'], [...PAGE, 'page/words.mjs', 'view/']],
   ['gauge', 'card', 15, ['page/test-gauge.mjs'], ['page/gauge.mjs', 'page/main.mjs!']],
+  ['places', 'flat', 20, ['page/test-places.mjs'], [...PAGE, 'page/cabinet/', 'page/camera.mjs!', 'page/desk.mjs!']],
   [
     'offices-page',
     'flat',

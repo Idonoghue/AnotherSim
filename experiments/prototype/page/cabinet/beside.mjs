@@ -10,22 +10,27 @@
 //   b.near(n)           closer to one of the places, and back to all of them
 //   b.drawing(o)        what plans.mjs is to draw of the paper, or null if none lies there
 //   b.click(h)          a press on the map. True if that is all it does
+//   b.shown             whether what is planned lies on the map while no paper is open. b.set(on) puts it on and off,
+//   and
+//                       the browser remembers it. What an open paper is about is drawn all the same
 // On the ground, in 3D, somebody who opens a paper about the same town stays there and glides along it: that town is
 // what they are looking at, and the plan can be drawn on it as well as on the map. Anything further off is shown on the
 // map, which comes up as it does with M, and they are set down again on the same spot afterwards: a street in the wrong
 // town beside the sheet would say nothing. No paper opens by itself, so nobody is taken anywhere they haven't asked
 // for.
 import { esc } from '../words.mjs';
-import { colours, draw, hit, planOf, points } from './plans.mjs';
+import { colours, draw, hit, intends, planOf, points } from './plans.mjs';
 import { places, rows } from './steps.mjs';
 import { told } from './words.mjs';
 
 const $ = s => document.querySelector(s),
-  GROUND = [1.1, 4.4]; // pixels a metre, on a visit: for a whole quarter, and for one plot
+  GROUND = [1.1, 4.4], // pixels a metre, on a visit: for a whole quarter, and for one plot
+  STANDS = [1.3, 2.4], // for what stands there already: near enough to know it again, on the map and on the ground
+  KEY = 'anothersim.plans';
 
 export class Beside {
   constructor(cabinet) {
-    Object.assign(this, { cabinet, paper: '', from: null, visiting: null, closer: 0, lit: 0, fades: false, was: '' });
+    Object.assign(this, { cabinet, paper: '', from: null, visiting: null, closer: 0, lit: 0, was: '' });
     const side = $('#side'),
       point = e => {
         const n = +(e.target.closest?.('#side .proposal [data-n]')?.dataset.n ?? 0);
@@ -49,6 +54,12 @@ export class Beside {
   }
   get placed() {
     return this.rows.filter(r => r.n);
+  }
+  // What the map goes to. An owner who gives something towards a road may have their works at the other end of the
+  // country: it has its number there, and a press on its line leads to it
+  get aims() {
+    const L = this.placed.filter(r => (this.closer ? r.n === this.closer : r.act !== 'send'));
+    return L.length ? L : this.placed;
   }
 
   // ---- The camera
@@ -99,7 +110,7 @@ export class Beside {
     const { cam } = this,
       { view } = this.desk.game,
       [W, H] = cam.size();
-    return this.placed.every(r =>
+    return this.aims.every(r =>
       r.marks.every(m =>
         points(this.desk.w, m).every(p => {
           const [x, y] = cam.mode === '3d' ? view.project([p[0], p[1]]) : cam.toScreen(p[0], p[1]);
@@ -112,18 +123,19 @@ export class Beside {
   go() {
     const { cam } = this,
       { game } = this.desk,
-      L = this.closer ? this.placed.filter(r => r.n === this.closer) : this.placed,
+      L = this.aims,
+      stands = L.every(r => r.marks.length && r.marks.every(m => m.stands)),
       ground =
         cam.mode === '3d' &&
         game.place === this.from?.three &&
-        this.placed.every(r => r.place === game.place && !r.marks.some(m => m.road));
+        L.every(r => r.place === game.place && !r.marks.some(m => m.road));
     this.desk.stir();
     if (ground) {
       // All of it has to lie in the free part there as well, or the map shows it better
-      const to = this.frame(L, 0.8, [0, GROUND[1]]);
+      const to = this.frame(L, 0.8, [0, stands ? STANDS[1] : GROUND[1]]);
       if (to.ppm >= 0.9) return cam.fly({ ...to, cover: this.cover }, 1000);
     }
-    const to = this.frame(L, 0.62, [0, this.closer ? 1.3 : null]);
+    const to = this.frame(L, 0.62, [0, this.closer || stands ? STANDS[0] : null]);
     if (cam.mode === '3d') {
       cam.want.ppm = Math.max(cam.want.ppm, 1); // not as if a hand had drawn back: toMap() would stay where that was
       return this.desk.showMap(to.x, to.y, to.ppm, this.cover);
@@ -138,8 +150,13 @@ export class Beside {
       [l, foot] = this.cover ?? [0, 0],
       P = L.flatMap(r => r.marks.flatMap(m => points(w, m))),
       free = [W - l, H - foot],
-      // The whole town stays in sight round a single plot
-      top = most ?? Math.max(0.42, Math.min(0.9, Math.min(...free) / 780));
+      // A road or a whole town may fill it, but for an edge: it is large enough as it is, and the nearer the better
+      wide = L.some(r => r.marks.some(m => m.road || m.around)),
+      room = free.map(v => (wide ? Math.max(v * part, v - 110) : v * part)),
+      // The whole town stays in sight round a single plot. Streets have to be told from the homes along them, and a
+      // town is the larger the better
+      large = L.some(r => r.marks.some(m => m.around || m.street || m.streets?.length)),
+      top = most ?? Math.max(0.42, Math.min(large ? 1.2 : 0.9, Math.min(...free) / (large ? 500 : 780)));
     let ppm = top,
       to;
     // How the sheet lies depends on how near it is, and so does how much room a thing takes on it
@@ -151,7 +168,7 @@ export class Beside {
         V = P.map(p => p[0] * f[0] + p[1] * f[1]),
         span = Q => Math.max(...Q) - Math.min(...Q),
         mid = Q => (Math.max(...Q) + Math.min(...Q)) / 2,
-        k = Math.min(top, (free[0] * part) / (span(U) + 30), (free[1] * part) / (span(V) + 30));
+        k = Math.min(top, room[0] / (span(U) + 30), room[1] / (span(V) + 30));
       to = { x: mid(U) * r[0] + mid(V) * f[0], y: mid(U) * r[1] + mid(V) * f[1] };
       ppm = Math.max(least, k);
     }
@@ -264,7 +281,7 @@ export class Beside {
       P = this.desk.what === 'cabinet' ? (this.papers ?? []) : [];
     draw(
       { ...o, room: paper?.room ?? this.room(o), keep: paper ? [] : [...P, ...(R ? [[...R, 6]] : [])] },
-      this.hidden ? null : w,
+      this.hidden || (!paper && !this.shown) ? null : w,
       paper,
     );
     this.told(paper, colours());
@@ -311,42 +328,51 @@ export class Beside {
     return id && { plan: id };
   }
 
-  // ---- The key in the corner. Pressed, or under the hand, the map fades behind the plans
+  // ---- The key in the corner. It says what the colours mean, and puts the plans on and off. So does a line under the
+  // layers, where the rest of what lies on the map is chosen
   key() {
-    const e = (this.card = document.createElement('button'));
-    Object.assign(e, { id: 'plankey', type: 'button', hidden: true, title: 'Fade the map' });
-    e.setAttribute('aria-pressed', 'false');
-    e.innerHTML = `<span data-of="red"><svg viewBox="0 0 54 10" aria-hidden="true"><path d="M2 5H52"/></svg>Waits for you</span><span data-of="violet"><svg viewBox="0 0 54 10" aria-hidden="true"><path d="M2 5H52"/></svg>Intended</span>`;
-    e.onclick = () => {
-      this.fades = !this.fades;
-      e.setAttribute('aria-pressed', this.fades);
-      this.fade();
-    };
-    for (const [t, on] of [
-      ['pointerenter', true],
-      ['pointerleave', false],
-    ])
-      e.addEventListener(t, () => {
-        this.held = on;
-        this.fade();
-      });
+    try {
+      this.shown = localStorage.getItem(KEY) !== 'no';
+    } catch {
+      this.shown = true;
+    }
+    const e = (this.card = document.createElement('button')),
+      line = (of, text) =>
+        `<span data-of="${of}"><svg viewBox="0 0 54 10" aria-hidden="true"><path d="M2 5H52"/></svg>${text}</span>`;
+    Object.assign(e, { id: 'plankey', type: 'button', hidden: true });
+    e.setAttribute('role', 'switch');
+    e.innerHTML = `<b><i aria-hidden="true"></i>Plans</b>${line('red', 'Waits for you')}${line('violet', 'Intended')}`;
+    e.onclick = () => this.set(!this.shown);
     document.body.append(e);
+    (this.desk.game.switches ??= []).push({ name: 'Plans', on: () => this.shown, set: on => this.set(on) });
+    this.set(this.shown);
+  }
+  set(on) {
+    this.shown = on;
+    try {
+      localStorage.setItem(KEY, on ? 'yes' : 'no');
+    } catch {
+      // Then it holds until the page is closed
+    }
+    this.card.setAttribute('aria-checked', on);
+    this.card.title = on ? 'Take the plans off the map' : 'Put the plans on the map';
+    this.lay = '';
+    this.desk.game.layers?.panel();
+    this.desk.stir();
   }
   told(paper, { red, violet }) {
-    const lie = [red, violet, !!paper, $('#side').hidden].join();
+    const off = !this.shown,
+      none = !!paper || !(off ? intends(this.desk.w).length : red || violet),
+      lie = [red, violet, none, off, $('#side').hidden].join();
     if (lie === this.lay) return;
     this.lay = lie;
-    this.held = false;
-    this.card.hidden = !!paper || !(red || violet);
-    for (const s of this.card.children) s.hidden = !{ red, violet }[s.dataset.of];
-    const b = this.card.hidden ? null : this.card.getBoundingClientRect(),
+    this.card.hidden = none;
+    for (const s of this.card.querySelectorAll('span')) s.hidden = off || !{ red, violet }[s.dataset.of];
+    const b = none ? null : this.card.getBoundingClientRect(),
       s = b && $('#stage').getBoundingClientRect();
     this.keyBox = b && [b.left - 6, b.top - s.top - 6, b.right + 6, b.bottom - s.top + 6];
-    this.reading = !!paper;
-    this.fade();
+    // Behind the plan of an open paper the map is paler
+    $('#stage').classList.toggle('plans', !!paper);
     this.desk.stir(); // the labels keep clear of it
-  }
-  fade() {
-    $('#stage').classList.toggle('plans', !!(this.reading || (!this.card.hidden && (this.fades || this.held))));
   }
 }

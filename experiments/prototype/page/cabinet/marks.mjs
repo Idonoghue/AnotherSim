@@ -4,10 +4,14 @@
 // Every function takes o = { c, at, three, W, H } as main.mjs has it, and how: { col, lit, off }. lit: somebody points
 // at it. off: left out of what would be signed.
 //   ground(o, poly, how)          a plot, a field, a shape. Too small to be seen, it is drawn larger about its middle
+//   edge(o, poly, how)            round what stands there and stays: a works, a house. It isn't hatched, so that one
+//                                 sees which it is. wide: round a whole town
 //   road(o, pts, how)             along the road there is
-//   street(o, pts, w, how)        one that isn't laid out yet
+//   street(o, pts, w, how)        one that isn't laid out yet: a road like the others, with coloured edges
+//   way(o, pts, how)              how one comes to new ground along the streets there are
 //   spread(o, near, homes, how)   streets somewhere about here, nothing measured yet
-//   quarter(o, m, how)            streets as the surveyor has drawn them: { area, streets, plots }
+//   quarter(o, m, how)            the ground of new streets as the surveyor has drawn it: { area, plots }. False if it
+//                                 is too small for that, and the streets in it as well
 //   spot(o, p, how)               from far off: a small hatched square
 //   labels(o, L, keep)            the labels, clear of each other and of everything in keep, as the lines to them are
 import { lay } from '../build/pencil.mjs';
@@ -116,9 +120,46 @@ export function road(o, pts, how) {
   const Q = lay(o, pts);
   if (Q) pencil(o, Q, false, how, { wide: 6, dash: [18, 10] });
 }
-export function street(o, pts, w, how) {
+export function way(o, pts, how) {
   const Q = lay(o, pts);
-  if (Q) pencil(o, Q, false, how, { wide: o.three ? 6 : 4.6 });
+  if (Q) pencil(o, Q, false, how, { wide: 3, dash: [5, 6] });
+}
+// Its two sides lie on the ground, so that in 3D it grows narrower with the distance as any road does
+export function street(o, pts, w, how) {
+  const { c } = o,
+    m = pts[pts.length >> 1],
+    a = o.at(m),
+    b = o.at([m[0] + 5, m[1] + 5]),
+    k = size(o) * (how.lit ? 1.25 : 1),
+    scale = Math.hypot(b[0] - a[0], b[1] - a[1]) / 7.07,
+    half = Math.max(w, (8 * k) / Math.max(1e-6, scale)) / 2,
+    side = t =>
+      pts.map((p, i) => {
+        const q = pts[Math.max(0, i - 1)],
+          r = pts[Math.min(pts.length - 1, i + 1)],
+          d = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1;
+        return [p[0] - ((r[1] - q[1]) / d) * half * t, p[1] + ((r[0] - q[0]) / d) * half * t];
+      }),
+    Q = lay(o, [...side(1), ...side(-1).reverse()], true);
+  if (!Q) return;
+  c.lineJoin = c.lineCap = 'round';
+  c.setLineDash([]);
+  trace(c, Q, true);
+  c.strokeStyle = `rgba(${PALE}, ${how.off ? 0.6 : 0.9})`;
+  c.lineWidth = 8.5 * k;
+  c.stroke();
+  c.strokeStyle = colour(how);
+  c.lineWidth = 3.6 * k;
+  c.stroke();
+  c.fillStyle = `rgb(${PALE})`;
+  c.fill();
+}
+export function edge(o, poly, how, wide) {
+  const Q = lay(o, poly, true);
+  if (!Q) return;
+  // From far off a single house would be a dot
+  if (!wide && across(Q) < LEAST * size(o)) return ground(o, poly, how);
+  pencil(o, Q, true, how, wide ? { wide: 3.4, dash: [14, 9] } : { wide: 5.4 });
 }
 // A square as large as the homes would take, its edge broken, for nothing has been measured out, and streets in it
 export function spread(o, near, homes, how) {
@@ -150,24 +191,27 @@ export function quarter(o, m, how) {
   const { c } = o,
     Q = lay(o, m.area, true),
     k = size(o);
-  if (!Q) return;
-  if (across(Q) < LEAST * 1.5 * k) return spread(o, middleOf(m.area), 1, how);
-  trace(c, Q, true);
-  c.fillStyle = `rgba(${PALE}, ${how.lit ? 0.6 : 0.36})`;
-  c.fill();
+  if (!Q) return false;
+  if (across(Q) < LEAST * 1.5 * k) return (spread(o, middleOf(m.area), 1, how), false);
+  c.fillStyle = `rgba(${PALE}, ${how.lit ? 0.6 : m.loose ? 0.5 : 0.36})`;
+  if (!m.loose) {
+    trace(c, Q, true);
+    c.fill();
+  }
   if (!how.off) {
     c.beginPath();
     for (const P of m.plots) {
       P.forEach((p, i) => (i ? c.lineTo(...o.at(p)) : c.moveTo(...o.at(p))));
       c.closePath();
     }
+    if (m.loose) c.fill();
     c.setLineDash([]);
     c.strokeStyle = colour(how);
-    c.lineWidth = (o.three ? 2.4 : 1.3) * k;
+    c.lineWidth = (o.three ? 2.4 : m.loose ? 2.2 : 1.3) * k;
     c.stroke();
   }
-  pencil(o, Q, true, how, { wide: 3.6, dash: [9, 6] });
-  for (const s of m.streets) street(o, s.pts, s.w, how);
+  if (!m.loose) pencil(o, Q, true, how, { wide: 3.6, dash: [9, 6] });
+  return true;
 }
 // at: in pixels, for two of them may have been moved apart
 export function spot(o, [x, y], how) {

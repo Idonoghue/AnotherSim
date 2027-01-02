@@ -7,14 +7,14 @@
 // bold begins with the largest and borrows for it, somebody careful with what can be paid twice over, and somebody
 // patient waits for years until there is enough for the one thing they want. Whether the trade is the right one is a
 // question of ability.
-import { G, called } from '../../core/game.mjs';
+import { G } from '../../core/game.mjs';
 import { holds } from '../../core/room.mjs';
 import { drawnAs, priceOf, setUp } from '../acts.mjs';
 import { heads } from '../builders.mjs';
 import { allWorks, houseCost, isLand, known, localPoly, recipe, RV, sizeOf, suited, travels } from '../index.mjs';
 import { clamp, news, sum } from '../money.mjs';
 import { log } from '../../core/sums.mjs';
-import { many } from '../../trade/goods.mjs';
+import { low, many } from '../../trade/goods.mjs';
 import { wouldRaise } from './finance.mjs';
 import { invite } from './planning-firms.mjs';
 import { crowded, elsewhere, worthOfHomes } from './planning-land.mjs';
@@ -316,7 +316,7 @@ export function whyOf(x, o, loan) {
     does = F.length && sum(F.map(f => sum(f.books.slice(-12).map(b => b.profit)))) > 0.08 * sum(F.map(f => f.plant));
   return (
     (does
-      ? `${Cap(called(o.good))} ${many(o.good) ? 'are' : 'is'} made here already, and made to advantage. The hands know the trade.`
+      ? `${Cap(low(o.good))} ${many(o.good) ? 'are' : 'is'} made here already, and made to advantage. The hands know the trade.`
       : brought(x, o.good)) +
     folk +
     lent
@@ -518,13 +518,18 @@ function smaller(x, p, { v }) {
 // d: how it was signed, if the player had a say in it. It may have become another thing by then
 function begun(x, p, d) {
   const { w, N, me } = x;
-  if (d?.changed)
+  if (d?.changed) {
+    const L = (w.departments.promised ?? []).filter(q => q.say === d.args.say),
+      // The streets that were laid out for it belong to it as well
+      laid = [...new Set(L.map(q => w.plots[q.plot]?.on))].map(id => w.streets[id]).filter(s => s?.laid >= d.t);
     Object.assign(p, {
       say: d.args.say ?? p.say,
-      marks: (w.departments.promised ?? [])
-        .filter(q => q.say === d.args.say)
-        .map(({ plot, args: { kit, way } }) => ({ plot, ...(kit ? { kit } : {}), ...(way ? { way } : {}) })),
+      marks: [
+        ...laid.map(s => ({ street: s.pts, w: s.w })),
+        ...L.map(({ plot, args: { kit, way } }) => ({ plot, ...(kit ? { kit } : {}), ...(way ? { way } : {}) })),
+      ],
     });
+  }
   N.rest = w.t + Math.round(9 - 7 * me.leans.daring);
   if (w.departments.promised?.some(q => q.say === p.say)) p.state = 'waiting';
   else drop(x, p);
