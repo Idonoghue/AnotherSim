@@ -123,7 +123,7 @@ export class Cabinet {
     if (sits && !sits.head && filled()) return chair(desk, at.slice(6), this);
     if (/^done/.test(at)) return done(desk, this.book);
     if (at.startsWith('person:') && office(w).of[at.slice(7)]?.head) return person(desk, at.slice(7), this);
-    const [, of, who] = at.match(/^file:([^:]+):(.+)$/) ?? [],
+    const [, of, who] = at.match(/^file:(.+?):((?:in|c|d):.+)$/) ?? [],
       one = of && !office(w).of[of]?.head && find(w, who);
     if (one) return person(desk, of, this, one);
     if (office(this.w).of[at]) return file(desk, at, this);

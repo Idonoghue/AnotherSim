@@ -8,6 +8,7 @@ import { open, reopen, write } from '../core/save.mjs';
 import { deptOf, departments, handed, office } from '../sim/departments/index.mjs';
 import '../sim/departments/all.mjs';
 import { lenders } from '../sim/departments/finance-terms.mjs';
+import { candidates } from '../sim/departments/heads.mjs';
 import { payroll } from '../sim/departments/staff-clerks.mjs';
 import { doorOf, trouble } from '../sim/mods.mjs';
 import { month, ready, start } from '../sim/index.mjs';
@@ -166,6 +167,29 @@ among([MODS['relief-office']], G => {
     }) && doorOf(w).office('moon') === null,
   );
   ok('nothing has failed', !sorry.length, sorry.join('; '));
+});
+
+head('Who sits there');
+among([MODS['relief-office']], () => {
+  // Each of those who could be had, appointed by hand: the clerk of the office and those from Outside
+  const w = fresh(null),
+    said = [],
+    L = candidates(w, OFFICE).map(p => p.id);
+  for (const who of L) {
+    const v = copy(w);
+    act(v, 'dismiss', { dept: OFFICE });
+    const r = act(v, 'appoint', { dept: OFFICE, who });
+    if (r?.ok === false || v.departments.of[OFFICE].head?.id !== who) said.push(`${who}: ${r?.why ?? 'not there'}`);
+  }
+  ok(
+    'the player can appoint any of them',
+    L.length > 1 && L.some(p => /^in:/.test(p)) && !said.length,
+    said.join('; '),
+  );
+  act(w, 'dismiss', { dept: OFFICE });
+  act(w, 'appoint', { dept: OFFICE, who: L.find(p => /^in:/.test(p)) });
+  const next = candidates(w, OFFICE).find(p => /^in:/.test(p.id))?.id;
+  ok('and the next clerk is somebody else', /^in:.*:\d+$/.test(next) && !L.includes(next), next);
 });
 
 head('With the years');

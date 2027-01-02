@@ -158,7 +158,8 @@ export function candidates(w, dept) {
 export function find(w, who) {
   const there = sitting(w).find(h => h.id === who);
   if (there) return there;
-  const [kind, dept, r, i] = String(who).split(':');
+  // A department that came with a mod has a colon in its own id: 'c:relief-office:office:12:0'
+  const [, kind, dept, r, i] = String(who).match(/^(in|c|d):(.+?):(\d+)(?::(\d+))?$/) ?? [];
   if (kind === 'd') return book(w).drawn?.[who] ?? null;
   if (!departments()[dept]) return null;
   if (kind === 'in') return clerk(w, dept).id === who ? clerk(w, dept) : null;
@@ -241,7 +242,7 @@ export function seat(w, dept, p, text = `${p.name} is now ${title(w, dept)}`) {
     // What they did here stands in their life from now on, in place of what came before
     p.life = [cap(`${sat ? years(sat) : 'some months'} here as ${title(w, was)}.`), ...(p.life ?? []).slice(0, 3)];
   }
-  if (p.id.startsWith('in:')) (N.clerks ??= {})[dept] = { k: +p.id.split(':')[2] + 1, t: w.t };
+  if (p.id.startsWith('in:')) (N.clerks ??= {})[dept] = { k: +p.id.split(':').at(-1) + 1, t: w.t };
   const { unpaid, ...q } = p;
   // A larger region pays its heads more. Who moves from one chair to another keeps what they had
   D.of[dept].head = { ...q, since: w.t, pay: was ? p.pay : p.pay * clamp(people(w) / SMALL, 0.7, 5) };
