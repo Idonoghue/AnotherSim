@@ -144,7 +144,8 @@ const { load } = await import('../../core/packs.mjs');
 const { use } = await import('../../core/game.mjs');
 const base = await read(path.join(PROTO, 'packs', 'base-1904'), { trusted: true });
 // In this process there is no Marrable: its land has become the other's
-for (const p of Object.values(base.scripts['regions/marrable'].places)) p.at = [0, 0];
+for (const [at, r] of Object.entries(base.scripts))
+  if (at.startsWith('regions/')) for (const p of Object.values(r.places)) p.at = [0, 0];
 const G = load([base, await read(dir)], { scenario: `${pack.id}:${name}` });
 if (!G.packs.some(p => p.id === pack.id)) throw Error(G.told.map(q => q.text).join('\n'));
 // The rules play with these packs, and with the numbers of the years that this game runs through
