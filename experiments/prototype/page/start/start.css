@@ -38,35 +38,15 @@ body.starting #stage {
   font-size: 26px;
   line-height: 1.15;
 }
-#start .sub {
-  margin: 3px 0 0;
-}
 #start h3 {
   margin: 13px 0 3px;
   font-size: 16px;
-}
-#start dl {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 1px 14px;
-  margin: 0;
-}
-#start dd {
-  margin: 0;
-  text-align: right;
 }
 #start .end {
   display: flex;
   justify-content: space-between;
   align-items: end;
   margin-top: 16px;
-}
-#start .link {
-  text-decoration: underline;
-}
-#start .link[aria-current] {
-  text-decoration: none;
-  font-weight: 700;
 }
 
 /* On paper */
@@ -76,25 +56,9 @@ body.starting #stage {
   font: 16px/1.4 var(--type);
   color: var(--print);
 }
-.paper #start .office .sub {
-  font: italic 16px/1.3 var(--type);
-}
 .paper #start .office h3 {
   border-bottom: 1px solid #8a8578;
   --rule-dye: grey;
-}
-.paper #start .office dd {
-  font:
-    14.6px/1.5 'Cutive Mono',
-    monospace;
-  letter-spacing: -0.02em;
-  --how: type;
-  --dye: clerk;
-}
-.paper #start .signline {
-  min-width: 170px;
-  height: 46px;
-  margin: 0;
 }
 .paper #start .end .do {
   margin: 0;
@@ -168,8 +132,8 @@ body.starting #stage {
 }
 
 .paper #start .few {
-  width: 300px;
-  margin: 10px 0 0 26px;
+  width: 210px;
+  margin: 22px 0 0 26px;
   padding: 12px 20px 16px;
 }
 #start .links {

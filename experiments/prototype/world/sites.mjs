@@ -1,5 +1,7 @@
-// Where everything stands. sites(seed) -> { <place>: what make.mjs needs to lay the place out }. Pure and browser-safe.
-// GIVEN is all that is told: a place's name, its size and what it lives by. The river with its weir, the hills, the
+// Where everything stands. sites(seed, given) -> { <place>: what make.mjs needs to lay the place out }. Pure and
+// browser-safe.
+// given is all that is told: of each place its name, its size and what it lives by, as the region has it
+// (contracts/place.d.ts), with its works as [owner, kit]. The river with its weir, the hills, the
 // railway from Outside and the ends of the roads are the region's (region.mjs). The rest is worked out here from
 // ground, water, roads and neighbours:
 //   lanes       every works, station or church that no road passes gets a lane, by the cheapest way over the ground,
@@ -20,6 +22,7 @@
 //   that climbs to the fresh air. A town grows from its middle outwards, so each stands as near as ground, water and
 //   works let it, and older houses line the road between
 import * as G from './region.mjs';
+import { G as GAME } from '../core/game.mjs';
 import { acos, atan2, cos, hypot, sin } from '../core/sums.mjs';
 const C = G.CENTRES,
   T = Math.PI * 2,
@@ -32,57 +35,6 @@ const C = G.CENTRES,
   round20 = v => Math.round(v / 20) * 20,
   r1 = p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10],
   WIND = [0.94, -0.34]; // the way the wind blows: from the west and a little north
-export const GIVEN = {
-  marrable: {
-    name: 'Marrable',
-    homes: 402,
-    shops: 170,
-    town: { market: 169, rows: 165, villas: 68 },
-    works: [
-      ['ockenden', 'foundry'],
-      ['tolley', 'brewery'],
-    ],
-    free: ['kiln'],
-  },
-  holm: {
-    name: 'Holm Weir',
-    homes: 208,
-    shops: 95,
-    mix: { terrace: 0.72, villa: 0.04 },
-    works: [['pallister', 'mill']],
-    free: ['kiln'],
-    hand: 'falk',
-  },
-  stennet: {
-    name: 'Stennet',
-    homes: 66,
-    shops: 60,
-    mix: { terrace: 0.78, villa: 0 },
-    works: [['broome', 'pit']],
-    free: [],
-    hand: 'falk',
-  },
-  gant: {
-    name: "Gant's End",
-    homes: 70,
-    shops: 60,
-    mix: { terrace: 0.4, villa: 0.06 },
-    works: [],
-    free: ['foundry'],
-    station: true,
-    hand: 'amsel',
-  },
-  cray: { name: 'Cray', homes: 58, shops: 55, mix: { terrace: 0.22, villa: 0.06 }, works: [], free: [], hand: 'amsel' },
-  lowmere: {
-    name: 'Lowmere',
-    homes: 38,
-    shops: 55,
-    mix: { terrace: 0.25, villa: 0.05 },
-    works: [['lorrimer', 'kiln']],
-    free: ['foundry'],
-    hand: 'amsel',
-  },
-};
 export const SIZE = {
   mill: [80, 55],
   pit: [110, 80],
@@ -102,6 +54,7 @@ const NAMES = {
   church: ['Church Lane'],
   foundry: ['Foundry Lane'],
   brewery: ['Brewery Lane'],
+  works: ['Works Lane', 'Engine Lane'],
   back: ['Carr Lane', 'Back Lane', 'Chapel Lane'],
   rows: ['Tanyard', 'Newtown', 'Bankside'],
   villas: ['Overhill', 'The Mount', 'Highfield'],
@@ -127,16 +80,16 @@ const water = (x, y) => Math.min(G.RIVER.d(x, y) - G.HALF, G.BROOK.d(x, y)),
     hypot(G.height(x + e, y) - G.height(x - e, y), G.height(x, y + e) - G.height(x, y - e)) / 2 / e,
   wet = (x, y) => G.RIVER.d(x, y) < G.HALF + 14 || G.BROOK.d(x, y) < 13 || G.marsh(x, y) > 0.45;
 
-export function sites(seed) {
+export function sites(seed, given) {
   const o = {};
-  for (const id of Object.keys(GIVEN)) o[id] = one(id, seed);
+  for (const id of Object.keys(given)) o[id] = one(id, seed, given);
   return o;
 }
 
-function one(id, seed) {
-  const g = GIVEN[id],
+function one(id, seed, given) {
+  const g = given[id],
     c = C[id],
-    no = Object.keys(GIVEN).indexOf(id),
+    no = Object.keys(given).indexOf(id),
     h = (...k) => G.hash(k[0] * 7 + (k[2] || 0), (k[1] || 0) * 13 + no, seed * 97 + k.length),
     roads = Object.keys(G.ROADS).filter(k => k.split('-').includes(id)),
     arms = roads.map(k => ({ road: k, pts: k.startsWith(id) ? G.ROADS[k] : G.ROADS[k].slice().reverse() })),
@@ -246,13 +199,13 @@ function one(id, seed) {
       return p;
     },
     name = (k, n = 0) => {
-      const L = NAMES[k];
+      const L = NAMES[k] ?? NAMES.works;
       return L[Math.floor(h(n, 1, L.length) * L.length)];
     };
   // The best ground for a thing of W by D between two distances from the middle: level, dry, clear of what is there
   // already, and whatever `like` asks. Its front looks to the village.
   const find = (kind, d0, d1, like, { rough = 3.4, angles, far = 0.0035, keep = 22 } = {}) => {
-    const [W, D] = SIZE[kind];
+    const [W, D] = SIZE[kind] ?? GAME.kits[kind].size;
     let best = null;
     for (let d = d0; d <= d1; d += 20)
       for (let i = 0; i < 30; i++) {
@@ -347,7 +300,7 @@ function one(id, seed) {
     if (kind === 'mill') {
       const w = mill(title);
       def.works.push([firm, kind, w.mill]);
-      def.sites.push([g.free[0], w.next]);
+      def.sites.push([g.spare[0], w.next]);
       def.clear = w.clear;
       def.things = [{ kind: 'weir' }];
       continue;
@@ -385,7 +338,7 @@ function one(id, seed) {
     if (b) def.stationTurn = atan2(b.u[1], b.u[0]);
   }
   if (!g.works.some(w => w[1] === 'mill'))
-    for (const k of g.free) {
+    for (const k of g.spare) {
       const b = find(
         k,
         170,

@@ -24,6 +24,8 @@ export interface World {
   t: number;
   /** Year and month (1 to 12) of the first day. Left out in games from before mods: March 1904. */
   starts?: [year: number, month: number];
+  /** Which region it is, if it isn't the first of them, the Marrable Country of 1904. */
+  region?: Id;
   next: number;
   places: Table<Place>;
   roads: Table<Road>;

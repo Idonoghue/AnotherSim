@@ -2,7 +2,7 @@
 // called. Reading only. Whatever is done goes through the door.
 import * as D from '../../sim/departments/index.mjs';
 export { keyOf, settingOf, unit } from '../../sim/departments/index.mjs';
-export { books } from '../../sim/departments/judge.mjs';
+export { books, monthly } from '../../sim/departments/judge.mjs';
 // What a head is like, and who could be had
 export { abilities as abilitiesOf, does, judged, traits as traitsOf } from '../../sim/departments/traits.mjs';
 export { age as ageOf, candidates, find } from '../../sim/departments/heads.mjs';

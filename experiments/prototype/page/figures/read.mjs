@@ -11,8 +11,8 @@ import * as R from '../../record.mjs';
 import { lit, houseCost } from '../../sim/index.mjs';
 import { name as goodName } from '../../trade/goods.mjs';
 import { num, pounds, sterling, when, count, firmName, US } from '../words.mjs';
-const sum = L => L.reduce((s, x) => s + x, 0),
-  percent = x => (x > 0 && x < 0.005 ? 'under 1%' : Math.round(x * 100) + '%');
+const sum = L => L.reduce((s, x) => s + x, 0);
+export const percent = x => (x > 0 && x < 0.005 ? 'under 1%' : Math.round(x * 100) + '%');
 // as inspect.mjs and layers/roads.mjs have it
 export const state = x => (x < 0.2 ? 'Good' : x < 0.5 ? 'Fair' : x < 0.75 ? 'Rutted' : 'Very bad');
 

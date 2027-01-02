@@ -4,6 +4,8 @@
 //                         need to know and keep nothing of it: other packs may be loaded
 //   enter(kind, entries)  puts entries in a registry: packs/base-1904/index.mjs, for the game itself
 //   use(game) -> undo()   plays with another set of packs, as load() in core/packs.mjs gives it
+//   begins()              the scenario that is played: how this game began. One whose mod isn't here counts as the
+//   first
 //   called(id)            what an entry is called where nobody has given it words: cider:press is a press
 //   hire(url)             a worker. It loads the base game by itself, and is told here what else is played with: a
 //                         message { more }, which raise.mjs knows what to do with
@@ -11,6 +13,7 @@
 export const G = {
   ...{ goods: {}, land: {}, trades: {} },
   ...{ kits: {}, signs: {}, surfaces: {}, jobs: {}, timelines: {}, owners: {}, portraits: {} },
+  ...{ regions: {}, scenarios: {} },
   // Which packs these are and how the game began; whose entry each is; what one pack has changed about another's; whose
   // drawing a kit has, and which of them have it only because their own isn't here; and entries that had another name
   ...{ packs: [], scenario: '1904', from: {}, changed: {}, drawn: {}, plain: {}, renamed: {} },
@@ -38,6 +41,7 @@ export const use = game => {
   };
 };
 
+export const begins = () => G.scenarios[G.scenario] ?? Object.values(G.scenarios)[0];
 export const called = id => (id.includes(':') ? id.slice(id.indexOf(':') + 1) : id);
 
 // ---- Workers

@@ -2,6 +2,7 @@
 // page and view without waiting.
 import * as R from './record.mjs';
 import './packs/base-1904/index.mjs'; // whoever makes a region has the goods, trades and kits it is made of
+import { told } from './world/told.mjs';
 export const PLACES = [
   ['marrable', 'Marrable', [5220, 4050], 640],
   ['holm', 'Holm Weir', [1520, 6700], 215],
@@ -10,17 +11,8 @@ export const PLACES = [
   ['cray', 'Cray', [1320, 1800], 75],
   ['lowmere', 'Lowmere', [6320, 850], 65],
 ]; // id, name, at, homes in 1904 (about half the old books, which had far more people than paid work)
-export const FIRMS = [
-  ['pallister', 'Pallister', 'linen mill', 'holm', 'mill', 24],
-  ['broome', 'Broome', 'coal', 'stennet', 'pit', 750],
-  ['ockenden', 'Ockenden', 'foundry', 'marrable', 'foundry', 18],
-  ['lorrimer', 'Lorrimer', 'brickworks', 'lowmere', 'kiln', 150],
-  ['tolley', 'Tolley', 'brewery', 'marrable', 'brewery', 70],
-  ['cray-farms', 'Cray farms', 'grain', 'cray', 'farmyard', 80],
-  ['lowmere-farms', 'Lowmere farms', 'grain', 'lowmere', 'farmyard', 50],
-  ['marrable-farms', 'Marrable farms', 'grain', 'marrable', 'farmyard', 115],
-  ['holm-farms', 'Holm farms', 'grain', 'holm', 'farmyard', 35],
-]; // id, name, way, place, kit, size: tonnes a month
+// Those of 1904, but for two farms that came later than this grid: [id, name, way, place, kit, size: tonnes a month]
+export const FIRMS = told().owners.filter(([id]) => !['stennet-farms', 'gant-farms'].includes(id));
 export function fake(seed = 1) {
   const w = R.empty(seed);
   Object.assign(w.parties.administration, { cash: 14500, debt: 30000 });

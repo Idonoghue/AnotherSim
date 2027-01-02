@@ -80,14 +80,13 @@ const PARTS = {
   pack: [
     'kits/',
     // what the game plays with already
-    ...['index', 'goods', 'land', 'trades', 'kits', 'signs', 'surfaces', 'jobs', 'timelines'].map(
+    ...['index', 'goods', 'land', 'trades', 'kits', 'signs', 'surfaces', 'jobs', 'timelines', 'scenarios'].map(
       f => `packs/base-1904/${f}.mjs`,
     ),
     'packs/base-1904/paper/',
+    'packs/base-1904/regions/',
     'world/region.mjs',
-    'world/roads.mjs',
-    'world/sites.mjs',
-    'fake.mjs', // the region
+    'world/roads.mjs', // the region
     'trade/letters.mjs',
     'trade/replies.mjs',
     'trade/clauses.mjs',
@@ -112,6 +111,7 @@ const PARTS = {
   ],
   tools: [
     'tools/',
+    'fake.mjs',
     'gpu.mjs',
     'page/drive.mjs',
     'page/measure.mjs',

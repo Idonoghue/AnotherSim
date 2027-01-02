@@ -10,7 +10,7 @@
 import * as R from '../record.mjs';
 import { clamp, sum, r2, unit, account, pay, news, nameOf, draw, free, lend, repayLoan } from './money.mjs';
 import { acre, allWorks, isLand, kitOf, listed, offered, recipe, travels } from './goods.mjs';
-import { G, called } from '../core/game.mjs';
+import { G, begins, called } from '../core/game.mjs';
 import { choose, starts } from '../core/time.mjs';
 import { row } from '../core/looks.mjs';
 import { farms, farmName, changes, dry, poorest, turn } from './farms.mjs';
@@ -54,21 +54,6 @@ export const LEAN = {
   restless: 'restless',
   rooted: 'tied to the place',
 };
-const AGE = {
-  pallister: 58,
-  broome: 51,
-  ockenden: 49,
-  tolley: 55,
-  lorrimer: 38,
-  averill: 71,
-  landlords: 60,
-  'cray-farms': 70,
-  'holm-farms': 62,
-  'marrable-farms': 57,
-  'lowmere-farms': 44,
-  'gant-farms': 66,
-  'stennet-farms': 53,
-}; // in 1904. The people are Words'
 const TRADE = {
   farm: { careful: 0.15, rooted: 0.2, restless: -0.2 },
   company: { building: 0.1 },
@@ -79,7 +64,8 @@ export function temper(w, id) {
     lean = TRADE[p?.kind] || {},
     t = {};
   for (const k in LEAN) t[k] = clamp(unit(w, 'temper', id, k) * 0.9 + 0.05 + (lean[k] || 0));
-  const age = (AGE[id] ?? 34 + Math.floor(30 * unit(w, 'temper', id, 'age'))) + R.date(w).year - starts(w)[0];
+  const age =
+    (begins().owners?.[id]?.age ?? 34 + Math.floor(30 * unit(w, 'temper', id, 'age'))) + R.date(w).year - starts(w)[0];
   if (age > 62) {
     t.restless *= 0.6;
     t.careful = clamp(t.careful + 0.1);

@@ -1,11 +1,15 @@
-// Getting into a game. The start page lies on the same table as the map: the region's own sheet on the left, the games
-// on the right. ?go=marrable (or ?at=) leaves it out and begins in that place, for tests.
+// Getting into a game. The start page lies on the same table as the map. With a saved game the first thing is to go on
+// with it; a new one begins with what is taken over (taking.mjs). ?go=marrable (or ?at=) leaves it out and begins in
+// that place, for tests, and ?profile= says in which region (regions.mjs).
 import { mark } from '../../view/index.mjs';
-import { esc, when, num } from '../words.mjs';
+import { esc, when } from '../words.mjs';
 import { link } from './link.mjs';
 import { begun, keep, opened, packs, post, shown, trouble } from './keep.mjs';
 import { REGIONS } from './regions.mjs';
 import { facts } from './facts.mjs';
+import { both, cards, fit, layout } from './layout.mjs';
+import { taking, whole as file } from './taking.mjs';
+import { draw, settle } from './charts.mjs';
 const nap = ms => new Promise(r => setTimeout(r, ms)),
   MONTHS = [
     'January',
@@ -30,11 +34,20 @@ const laid = at => {
 // o: what main.mjs lends us: { game, desk, cam, paper, adopt, go, wayfind, cover, frame }
 export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover, frame }) {
   const q = new URLSearchParams(location.search),
-    town = q.get('go') || q.get('at'),
-    css = document.createElement('link');
-  css.rel = 'stylesheet';
-  css.href = new URL('./start.css', import.meta.url);
-  document.head.append(css);
+    town = q.get('go') || q.get('at');
+  // The sheets are measured as soon as they are written, and for that their styles have to be there
+  const styled = Promise.all(
+    ['start.css', 'taking.css'].map(
+      name =>
+        new Promise(there => {
+          const css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = new URL(name, import.meta.url);
+          css.onload = css.onerror = there;
+          document.head.append(css);
+        }),
+    ),
+  );
   link.watch(game, paper);
   for (;;) {
     const s = await link.state();
@@ -61,23 +74,42 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     game.mods = shown();
     game.layers.add(game.mods.layers);
   };
-  async function survey(r) {
-    // a region as it is on its first day, and the page made ready for it
-    const a = await fetch(r.from);
-    if (!a.ok) throw Error(await a.text());
-    const text = await a.text(),
-      w = JSON.parse(text);
-    region = r;
-    game.first = Object.fromEntries(Object.values(w.plots).map(p => [p.id, String(p.poly[0])]));
-    game.baked = new Map(Object.values(w.buildings).map(b => [b.id, mark(b)]));
+  // The region that one begins in, as the server made it. It may have to make it first: then it answers 503 with how
+  // far it is, or only after a while. Each is asked for once. tell(says): what shows that meanwhile
+  const made = new Map(); // by where it is read: { text, first, baked }
+  async function survey(r, tell = () => {}) {
+    while (!made.has(r.from)) {
+      const a = await fetch(r.from),
+        text = await a.text();
+      if (a.ok) {
+        const w = JSON.parse(text);
+        made.set(r.from, {
+          text,
+          first: Object.fromEntries(Object.values(w.plots).map(p => [p.id, String(p.poly[0])])),
+          baked: new Map(Object.values(w.buildings).map(b => [b.id, mark(b)])),
+        });
+      } else if (a.status !== 503) throw Error(text);
+      else {
+        tell(text);
+        await nap(700);
+      }
+    }
+  }
+  // and the page made ready for it, as it is on its first day. What is begun says which numbers hold (packs.begin), so
+  // it is begun again each time it is chosen
+  function settleIn({ id, from }) {
+    const { text, first, baked } = made.get(from);
+    game.first = first;
+    game.baked = baked;
     game.fresh = () => {
-      const w = begun(text);
+      const w = begun(text, id);
       modded();
       newborn.add(w);
       return w;
     };
-    await nap(30);
-    return game.fresh();
+    const w = game.fresh();
+    region = REGIONS.find(r => r.id === id);
+    return w;
   }
   // told: what the game says once it is open
   game.open = text => {
@@ -87,7 +119,10 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     return world;
   };
   const whole = () => cam.toMap(5500, 4100, cam.fit());
-  let w = await survey(REGIONS[0]);
+  const wanted = REGIONS.find(r => r.id === q.get('profile')) ?? REGIONS[0];
+  await survey(wanted, says => cover(says, 0.3));
+  await nap(30);
+  let w = settleIn(wanted);
   await keep.open(game.server.kept);
   adopt(w);
 
@@ -129,6 +164,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
   // ---- The start page ----
   // not before: the page has to come up even when the desk doesn't
   const { signed } = paper ? await import('../paper/cards.mjs') : { signed: html => html };
+  await styled;
   const body = document.body,
     box = document.createElement('section');
   body.classList.add('starting');
@@ -146,12 +182,13 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
   // The mods there are. Nobody who has none hears of them, and the others have one short line until they ask. Each says
   // what it brings, and of one with code that it can do whatever the game can; what is wrong with one stands under it,
   // and the game goes without
-  const switched = () => {
+  const mods = () => {
       const on = packs.all.filter(q => q.played).length;
       return packs.all.length
-        ? `<p class="links"><button type="button" class="do" data-mods="">Mods</button>${on ? ` ${on} on` : ''}</p>`
+        ? `<button type="button" class="do" data-mods="">Mods${on ? `, ${on} on` : ''}</button>`
         : '';
     },
+    switched = () => (packs.all.length ? `<p class="links">${mods()}</p>` : ''),
     mod = (q, i) =>
       `<li class="${q.on ? 'on' : ''}"><b>${q.on ? `${i + 1}. ` : ''}${esc(q.name)}</b><span class="does">${q.on && i ? `<button type="button" class="do" data-up="${esc(q.folder)}" aria-label="Move ${esc(q.name)} up">Up</button>` : ''}<button type="button" class="do" data-mod="${esc(q.folder)}" aria-pressed="${q.on}">${q.on ? 'Switch off' : sure === q.folder ? 'Switch on all the same' : 'Switch on'}</button></span><p>${esc(q.brings).replace(/(\d) /g, '$1\u00a0')}</p>${q.code ? `<p class="code${sure === q.folder ? ' sure' : ''}">Has code, which can do whatever the game can do.</p>` : ''}${q.wrong
         .slice(0, 3)
@@ -169,7 +206,13 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     turned = false;
   const saved = (s, i) =>
     `<button type="button" class="bundle" data-open="${i}" data-paper="bundle:${i}.start"><b>${i ? esc(s.name.replace(/^Autosave, .*/, 'Autosave')) : 'Go on'}</b><span>${[!i && !s.self ? esc(s.name) : '', s.t != null ? when(s.t) : ''].filter(Boolean).join(', ')}</span><small>${laid(s.at)}</small></button>`;
-  const row = (a, b) => `<dt>${esc(a)}</dt><dd>${b}</dd>`,
+  // A new game: what one takes over. What is worked out of a world is worked out once
+  let tab = 'region', // which folder lies on top, where there is no room for both
+    open = null, // whose personnel file lies over it
+    making = null; // { region, says }: another one that isn't ready yet
+  const known = new WeakMap(),
+    of = w => known.get(w) ?? known.set(w, facts(w)).get(w),
+    told = () => (note ? `<p class="note" role="alert" data-paper="memo:start">${esc(note)}</p>` : ''),
     sheet = {
       games: () =>
         `${saved(L[0], 0)}<section class="new" data-paper="index:new"><button type="button" class="do" data-new="">New game</button></section>${
@@ -181,32 +224,139 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
         }${packs.all.length ? `<section class="new few" data-paper="index:mods">${switched()}</section>` : ''}`,
       mods: () =>
         `<section class="office" data-paper="office:mods.start"><h2>Mods</h2>${listed(q => q.on || !q.example)}${listed(q => !q.on && q.example, 'Examples')}<div class="end"><button type="button" class="do" data-close="">Back</button></div></section>`,
-      region() {
-        const f = facts(w);
-        return `<section class="office" data-paper="office:region.start"><h2>${esc(region.name)}</h2><p class="sub">${f.date}. ${num(f.people)} people</p>${REGIONS.length > 1 ? `<p class="regions">${REGIONS.map((r, i) => `<button type="button" class="link" data-region="${i}" ${r === region ? 'aria-current="true"' : ''}>${esc(r.name)}</button>`).join(' ')}</p>` : ''}<h3>Places</h3><dl>${f.places.map(p => row(p.name, num(p.people))).join('')}</dl><h3>Work</h3><dl>${f.lives.map(x => row(x.name + (x.place ? ', ' + x.place : ''), `${num(x.hands)} hands`)).join('')}</dl>${f.sends.length ? `<h3>Sent out in a month</h3><dl>${f.sends.map(s => row(s.good, s.much)).join('')}</dl>` : ''}${switched()}<div class="end">${L.length ? '<button type="button" class="do" data-back="">Back</button>' : '<span></span>'}${signed('<button class="go first" type="button" data-begin="">Begin</button>')}</div></section>`;
-      },
-    };
-  const lay = () => {
-    box.innerHTML = `<div class="column ${page}">${note ? `<p class="note" role="alert" data-paper="memo:start">${esc(note)}</p>` : ''}${sheet[page]()}</div>`;
+    },
+    table = (top = tab) =>
+      taking({
+        ...{ w, f: of(w), regions: REGIONS, at: region, tab: top, both: both(), making, back: L.length > 0, signed },
+        ...{ note: told(), mods: mods(), k: cards() },
+      });
+  const lay = ({ quiet } = {}) => {
+    const fresh = page === 'region',
+      f = fresh && of(w);
+    body.classList.toggle('taking', fresh);
+    box.classList.toggle('taking', fresh);
+    box.style.fontSize = '';
+    box.innerHTML = fresh ? table() : `<div class="column ${page}">${told()}${sheet[page]()}</div>`;
+    if (fresh) {
+      box.classList.toggle('both', both());
+      layout(box);
+      settle(box, f);
+    }
+    whole();
     paper?.dress(box, game.world);
-    box.querySelector('[data-open], [data-begin]')?.focus({ preventScroll: true });
+    // The first time the charts come when the sheets lie, so that nothing waits for them
+    if (fresh)
+      quiet ? draw(box, f, true) : requestAnimationFrame(() => setTimeout(() => page === 'region' && draw(box, of(w))));
+    if (open) look(open);
+    else if (!quiet) box.querySelector('[data-open], [data-begin]')?.focus({ preventScroll: true });
   };
+  // Somebody's personnel file, over everything else, or none
+  const look = id => {
+    const was = open;
+    open = id;
+    box.querySelector('.st-over')?.remove();
+    for (const e of box.children) e.inert = !!id;
+    if (!id) return box.querySelector(`[data-who="${was}"]`)?.focus({ preventScroll: true });
+    box.insertAdjacentHTML('beforeend', file(w, id));
+    const e = box.querySelector('.st-over');
+    fit(e);
+    paper?.dress(e, game.world);
+    e.querySelector('[data-put]').focus({ preventScroll: true });
+  };
+  // The other folder is laid out where nobody sees it, and its papers are drawn: then it is there at once
+  const ahead = () => {
+    if (page !== 'region' || both() || !paper || making) return;
+    const e = document.createElement('div');
+    e.className = 'ahead';
+    e.inert = true;
+    e.innerHTML = table(tab === 'region' ? 'staff' : 'region');
+    box.append(e);
+    layout(e);
+    settle(e, of(w));
+    paper.dress(e.querySelector('.st-folders'), game.world);
+    e.remove();
+  };
+  // Another region: it may have to be made first, and meanwhile everything else can still be pressed
+  const choose = async r => {
+    if (r.id === (making?.region ?? region).id) return;
+    note = '';
+    making = r.id === region.id ? null : { region: r, says: '' };
+    if (!making) return lay();
+    const mine = making,
+      // One that comes at once is shown at once, without a word about it
+      slow = setTimeout(() => making === mine && page === 'region' && lay(), made.has(r.from) ? 0 : 250);
+    try {
+      await survey(r, says => {
+        if (making !== mine || mine.says === says) return;
+        mine.says = says;
+        if (page === 'region') lay();
+      });
+      await nap(40); // so that the page shows what it is about before the region is begun
+      if (making !== mine) return;
+      again(r);
+      making = null;
+    } catch (e) {
+      if (making !== mine) return;
+      making = null;
+      note = `${r.name} can’t be begun: ${e.message}`;
+    } finally {
+      clearTimeout(slow);
+    }
+    if (page === 'region') lay();
+  };
+  // Begins it, or if that fails the one there was
+  const again = r => {
+    try {
+      w = settleIn(r);
+    } catch (e) {
+      if (r !== region) w = settleIn(region);
+      throw e;
+    } finally {
+      adopt(w);
+    }
+  };
+  box.classList.add('still');
   const keys = e => {
+    box.classList.remove('still');
     if (e.key === 'Escape' && page === 'mods') box.querySelector('[data-close]').click();
+    else if (e.key === 'Escape' && open) box.querySelector('[data-put]').click();
+    else if (/^Arrow(Left|Right)$/.test(e.key) && e.target.matches?.('[data-tab]'))
+      box.querySelector(`[data-tab]:not([data-tab="${tab}"])`).click();
     else if (e.key === 'Escape' && page === 'region' && L.length) {
       page = 'games';
       lay();
     }
     if (!link.away || !e.target.closest?.('#away')) e.stopPropagation();
   };
-  addEventListener('keydown', keys, true);
-  addEventListener('resize', whole); // the game's own keys wait until there is a game
+  addEventListener('keydown', keys, true); // the game's own keys wait until there is a game
+  let calm = 0;
+  const resized = () => {
+    whole();
+    clearTimeout(calm);
+    if (page !== 'region') return;
+    calm = setTimeout(() => {
+      lay({ quiet: true });
+      if (!open) box.querySelector('[data-begin]').focus({ preventScroll: true });
+    }, 140);
+  };
+  addEventListener('resize', resized);
+  // A place pointed at in a list is pointed at on the map
+  const point = id => {
+    if (!game.map || (game.map.hot ?? null) === id) return;
+    game.map.hot = id;
+    cam.dirty = true;
+  };
+  box.addEventListener('pointerover', e => point(e.target.closest?.('[data-at]')?.dataset.at ?? null));
+  box.addEventListener('pointerleave', () => point(null));
   await new Promise(done => {
     const leave = (w, how) => {
+      making = null; // whatever is still being made comes too late
       removeEventListener('keydown', keys, true);
-      removeEventListener('resize', whole);
+      removeEventListener('resize', resized);
+      clearTimeout(calm);
+      point(null);
       box.remove();
-      body.classList.remove('starting');
+      body.classList.remove('starting', 'taking');
       whole();
       dispatchEvent(new Event('resize'));
       play(w, how);
@@ -218,12 +368,14 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
       if (!b) return;
       e.stopPropagation();
       if (busy) return;
+      if (d.region) return choose(REGIONS[d.region]);
       busy = true;
       note = '';
       try {
         if (d.new !== undefined) {
           page = 'region';
           lay();
+          setTimeout(ahead, 700);
         } else if (d.back !== undefined) {
           page = 'games';
           lay();
@@ -233,10 +385,8 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
           lay();
         } else if (d.close !== undefined) {
           // The region as it is with them
-          if (turned) {
-            w = game.fresh();
-            adopt(w);
-          }
+          // (and one that came with a mod may be gone with it)
+          if (turned) again(REGIONS.find(r => r.id === region.id) ?? REGIONS[0]);
           turned = false;
           sure = null;
           page = from;
@@ -256,12 +406,15 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
           }
           lay();
           box.querySelector(`[data-mod="${q.folder}"]`)?.focus({ preventScroll: true });
-        } else if (d.region) {
-          w = await survey(REGIONS[d.region]);
-          adopt(w);
-          lay();
-        } else if (d.begin !== undefined) leave(w, { fresh: true });
-        else if (d.open) {
+        } else if (d.tab) {
+          tab = d.tab;
+          lay({ quiet: true });
+          box.querySelector(`[data-tab="${tab}"]`)?.focus({ preventScroll: true });
+        } else if (d.who) look(d.who);
+        else if (d.put !== undefined) look(null);
+        else if (d.begin !== undefined) {
+          if (!making) leave(w, { fresh: true });
+        } else if (d.open) {
           const s = L[d.open],
             v = game.open(await keep.text(s));
           game.saveName = s.self ? null : s.name;
@@ -270,6 +423,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
         }
       } catch (e) {
         note = `${d.open ? 'It can’t be opened: ' : ''}${e.message}`;
+        if (d.open) again(region);
         lay();
       } finally {
         busy = false;
@@ -277,5 +431,6 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     });
     lay();
     uncover();
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(ahead), 900);
   });
 }

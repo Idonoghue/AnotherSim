@@ -1,6 +1,6 @@
 // Lays out new land in a world that is already there, in many spots, and checks that nothing old moved.   node
 // world/test-extend.mjs [seed] [only=spots:1/3,grow,single,money]     only: a part of it, for several side by side
-import { load, extend, PLACES } from './make.mjs';
+import { load, extend } from './make.mjs';
 import { check } from '../record.mjs';
 import { faults } from './test.mjs';
 import { raise } from '../raise.mjs';
@@ -82,7 +82,7 @@ function fields(a, b, q, at) {
 }
 const inside = ([x, y], w) => live(w).find(f => inPoly(f.poly, [x, y]));
 if (!process.argv.includes('short') && want('spots'))
-  for (const [k, place] of Object.keys(PLACES).entries()) {
+  for (const [k, place] of Object.keys(JSON.parse(base).places).entries()) {
     if (k % of !== nth - 1) {
       for (let i = 0; i < 5; i++) r(); // the same spots for everybody, whoever plays which place
       continue;
@@ -193,7 +193,7 @@ if (!process.argv.includes('short') && want('spots'))
 if (want('grow')) {
   let had = 0,
     lost = 0;
-  for (const place of Object.keys(PLACES)) {
+  for (const place of Object.keys(JSON.parse(base).places)) {
     const C = JSON.parse(base).places[place].centre;
     for (const [dx, dy] of [
       [0, 0],

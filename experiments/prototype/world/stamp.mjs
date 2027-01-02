@@ -1,12 +1,15 @@
-// A mark of the code that makes the region. A saved region with another mark is out of date. Node only.
+// A mark of the code that makes a region, and of what is told of it. A saved one with another mark is out of date. Node
+// only.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { G } from '../core/game.mjs';
 import '../packs/base-1904/index.mjs';
+import { told } from './told.mjs';
 const PROTO = path.join(import.meta.dirname, '..'),
   FROM = [
     'world/make.mjs',
+    'world/told.mjs',
     'world/lay.mjs',
     'world/region.mjs',
     'world/roads.mjs',
@@ -19,7 +22,6 @@ const PROTO = path.join(import.meta.dirname, '..'),
     'core/time.mjs',
     'core/looks.mjs',
     'core/room.mjs',
-    'fake.mjs',
   ];
 // and the planner, which draws the streets
 const planner = () =>
@@ -29,11 +31,11 @@ const planner = () =>
     .sort()
     .map(f => `../planning/${f}`);
 // Line ends are left out, so Windows and Mac agree.
-export const stamp = () => {
+export const stamp = region => {
   const h = crypto.createHash('sha1');
   for (const f of [...FROM, ...planner()])
     h.update(fs.readFileSync(path.join(PROTO, f), 'utf8').replaceAll('\r\n', '\n'));
   // What there was to choose from: each building's look is in the region
-  h.update(JSON.stringify([G.kits, G.signs]));
+  h.update(JSON.stringify([G.kits, G.signs, told(region)]));
   return h.digest('hex');
 };

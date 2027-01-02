@@ -31,6 +31,7 @@ import {
 } from '../cabinet/stocks.mjs';
 import { chest, chestfront, folder, opened, tab } from '../cabinet/furnish.mjs';
 import { askStock, pressStock } from '../news/stocks.mjs';
+import { exchangeStock, returnStock, sumsStock } from '../start/stocks.mjs';
 const CABINET = { chest, chestfront, folder, opened, tab }; // what its papers lie in
 // How a sheet lies: its turn and folds, which the ink has to follow
 const LIE = {
@@ -57,6 +58,9 @@ const LIE = {
   record: (k, w, h) => recordStock(k.slice(6), w, h),
   account: (k, w, h) => accountStock(k.slice(7), w, h),
   standing: (k, w, h) => standingStock(k.slice(8), w, h),
+  return: (k, w, h) => returnStock(k.slice(6), w, h),
+  exchange: (k, w, h) => exchangeStock(k.slice(8), w, h),
+  sums: (k, w, h) => sumsStock(k.slice(4), w, h),
 };
 export function lie(kind, id, w, h, d, facts) {
   const o = kind === 'letter' ? letterStock(facts, facts.letter, id, w, h, d) : LIE[kind]?.(kind + id, w, h, d, facts);
