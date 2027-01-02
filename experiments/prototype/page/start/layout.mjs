@@ -57,14 +57,20 @@ export function layout(box) {
     f => (box.style.fontSize = `${f.toFixed(2)}px`),
     () => folders.every(fits),
   );
-  for (const e of folders)
+  for (const e of folders) {
     largest(
       ...[0, AIR, 0.04],
       v => e.style.setProperty('--air', `${v.toFixed(3)}em`),
       () => fits(e),
     );
+    e.classList.toggle('long', !fits(e));
+  }
   desk.classList.remove('measured');
   if (box.matches('.ahead')) return;
+  // Every name on one line of its card
+  const names = [...take.querySelectorAll('.st-start b')],
+    long = Math.max(1, ...names.map(e => e.scrollWidth / e.clientWidth));
+  take.style.setProperty('--name', Math.max(0.76, 1 / long).toFixed(3));
   // The choice and the line to sign on go by themselves: a long list of starts makes no account smaller
   largest(
     ...[LEAST, Math.min(most, 17.4), 0.25],

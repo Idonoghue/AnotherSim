@@ -1893,7 +1893,7 @@ function record({ w, g, farms, laid, cottages, barns, lab, trace: T, farmOf, ear
       crop: f.crop,
       poly: f.P,
       ha,
-      owner: f === long_ ? 'averill' : firm(f.f.place) || 'landlords',
+      owner: f === long_ && w.parties.averill ? 'averill' : firm(f.f.place) || 'landlords',
       surface: SOIL[f.crop],
       ...(f.kind ? { kind: f.kind } : {}),
       ...(f === long_ ? { name: 'Long Field' } : {}),

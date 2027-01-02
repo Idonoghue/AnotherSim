@@ -1,6 +1,6 @@
 // Getting into a game. The start page lies on the same table as the map. With a saved game the first thing is to go on
 // with it; a new one begins with what is taken over (taking.mjs). ?go=marrable (or ?at=) leaves it out and begins in
-// that place, for tests.
+// that place, for tests, and ?profile= says in which region (regions.mjs).
 import { mark } from '../../view/index.mjs';
 import { esc, when } from '../words.mjs';
 import { link } from './link.mjs';
@@ -74,44 +74,42 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     game.mods = shown();
     game.layers.add(game.mods.layers);
   };
-  // A region as it is on its first day. The server may have to make it first: then it answers 503 with what it is at,
-  // or only after a while. Each is asked for once. tell(says): what it is doing meanwhile
-  const texts = new Map(),
-    worlds = new Map(); // as they begin, until one is played or the mods change
+  // The region that one begins in, as the server made it. It may have to make it first: then it answers 503 with how
+  // far it is, or only after a while. Each is asked for once. tell(says): what shows that meanwhile
+  const made = new Map(); // by where it is read: { text, first, baked }
   async function survey(r, tell = () => {}) {
-    while (!texts.has(r.id)) {
+    while (!made.has(r.from)) {
       const a = await fetch(r.from),
         text = await a.text();
-      if (a.ok) texts.set(r.id, text);
-      else if (a.status !== 503) throw Error(text);
+      if (a.ok) {
+        const w = JSON.parse(text);
+        made.set(r.from, {
+          text,
+          first: Object.fromEntries(Object.values(w.plots).map(p => [p.id, String(p.poly[0])])),
+          baked: new Map(Object.values(w.buildings).map(b => [b.id, mark(b)])),
+        });
+      } else if (a.status !== 503) throw Error(text);
       else {
         tell(text);
         await nap(700);
       }
     }
   }
-  // and the page made ready for it
-  function settleIn(r) {
-    const text = texts.get(r.id);
-    if (!worlds.has(r.id)) {
-      const w = JSON.parse(text);
-      worlds.set(r.id, {
-        first: Object.fromEntries(Object.values(w.plots).map(p => [p.id, String(p.poly[0])])),
-        baked: new Map(Object.values(w.buildings).map(b => [b.id, mark(b)])),
-      });
-    }
-    const q = worlds.get(r.id);
-    game.first = q.first;
-    game.baked = q.baked;
+  // and the page made ready for it, as it is on its first day. What is begun says which numbers hold (packs.begin), so
+  // it is begun again each time it is chosen
+  function settleIn({ id, from }) {
+    const { text, first, baked } = made.get(from);
+    game.first = first;
+    game.baked = baked;
     game.fresh = () => {
-      const w = begun(text);
+      const w = begun(text, id);
       modded();
       newborn.add(w);
       return w;
     };
-    q.w ??= game.fresh();
-    region = r;
-    return q.w;
+    const w = game.fresh();
+    region = REGIONS.find(r => r.id === id);
+    return w;
   }
   // told: what the game says once it is open
   game.open = text => {
@@ -121,9 +119,10 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     return world;
   };
   const whole = () => cam.toMap(5500, 4100, cam.fit());
-  await survey(REGIONS[0]);
+  const wanted = REGIONS.find(r => r.id === q.get('profile')) ?? REGIONS[0];
+  await survey(wanted, says => cover(says, 0.3));
   await nap(30);
-  let w = settleIn(REGIONS[0]);
+  let w = settleIn(wanted);
   await keep.open(game.server.kept);
   adopt(w);
 
@@ -279,13 +278,13 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
   };
   // Another region: it may have to be made first, and meanwhile everything else can still be pressed
   const choose = async r => {
-    if (r === (making?.region ?? region)) return;
+    if (r.id === (making?.region ?? region).id) return;
     note = '';
-    making = r === region ? null : { region: r, says: '' };
+    making = r.id === region.id ? null : { region: r, says: '' };
     if (!making) return lay();
     const mine = making,
       // One that comes at once is shown at once, without a word about it
-      slow = setTimeout(() => making === mine && page === 'region' && lay(), texts.has(r.id) ? 0 : 250);
+      slow = setTimeout(() => making === mine && page === 'region' && lay(), made.has(r.from) ? 0 : 250);
     try {
       await survey(r, says => {
         if (making !== mine || mine.says === says) return;
@@ -294,9 +293,8 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
       });
       await nap(40); // so that the page shows what it is about before the region is begun
       if (making !== mine) return;
-      w = settleIn(r);
+      again(r);
       making = null;
-      adopt(w);
     } catch (e) {
       if (making !== mine) return;
       making = null;
@@ -305,6 +303,17 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
       clearTimeout(slow);
     }
     if (page === 'region') lay();
+  };
+  // Begins it, or if that fails the one there was
+  const again = r => {
+    try {
+      w = settleIn(r);
+    } catch (e) {
+      if (r !== region) w = settleIn(region);
+      throw e;
+    } finally {
+      adopt(w);
+    }
   };
   box.classList.add('still');
   const keys = e => {
@@ -376,11 +385,8 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
           lay();
         } else if (d.close !== undefined) {
           // The region as it is with them
-          if (turned) {
-            for (const q of worlds.values()) q.w = null;
-            w = settleIn(region);
-            adopt(w);
-          }
+          // (and one that came with a mod may be gone with it)
+          if (turned) again(REGIONS.find(r => r.id === region.id) ?? REGIONS[0]);
           turned = false;
           sure = null;
           page = from;
@@ -417,6 +423,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
         }
       } catch (e) {
         note = `${d.open ? 'It can’t be opened: ' : ''}${e.message}`;
+        if (d.open) again(region);
         lay();
       } finally {
         busy = false;

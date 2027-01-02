@@ -3,6 +3,8 @@
 // as well, and then the game doesn't start. A mod with a fault is left out, and says why in the list on the start page.
 //   await packs.open()        asks the server what there is, and loads what is switched on
 //   await packs.choose(L)     switches on these mods, by their folders and in this order, and loads again
+//   packs.begin(scenario)     plays this beginning from here on, by its name: what only holds in it is in packs.game.
+//                             One that nobody knows is kept by its name, and plays as the first there is
 //   packs.game                what is switched on, loaded: for core/save.mjs and kits/index.mjs
 //   packs.all                 every mod there is, those that are on first and in their order:
 //                             { folder, id, name, brings, code, example, on, played, wrong }. code: it has files that
@@ -12,8 +14,9 @@
 // A mod that is off is not run, and nothing of it is read but pack.json and the names of its files.
 import { load } from '../../core/packs.mjs';
 import { read } from '../../core/read.mjs';
+import { list } from './regions.mjs';
 
-const SCENARIO = '1904';
+let scenario = '1904';
 const folder = ({ name, dir, files }, url) => ({
   name,
   dir: dir.replace(/^\/(experiments\/prototype\/)?|\/$/g, ''),
@@ -70,20 +73,25 @@ function glance({ name, files, text, example }) {
 }
 
 let there = null, // as the server lists it
-  base = null;
+  base = null,
+  L = []; // what is switched on, read
 const ask = async (path, how) => {
   const r = await fetch(path, how);
   if (!r.ok) throw Error(await r.text());
   return r.json();
 };
-async function make(on) {
-  base ??= await read(folder(there.base), { trusted: true });
-  const mine = on.map(n => there.mods.find(q => q.name === n)).filter(Boolean),
-    L = await Promise.all(mine.map(q => read(folder(q, true)))),
-    game = load([base, ...L], { scenario: SCENARIO }),
+function together() {
+  const game = load([base, ...L], { scenario }),
     ours = game.told.filter(q => q.kind === 'fault' && q.pack === 'base');
   if (ours.length) throw Error(ours.map(q => q.text).join('. '));
-  packs.game = game;
+  list(game.scenarios);
+  return (packs.game = game);
+}
+async function make(on) {
+  base ??= await read(folder(there.base), { trusted: true });
+  const mine = on.map(n => there.mods.find(q => q.name === n)).filter(Boolean);
+  L = await Promise.all(mine.map(q => read(folder(q, true))));
+  const game = together();
   const row = q => {
     const g = glance(q),
       i = on.indexOf(q.name);
@@ -114,6 +122,11 @@ export const packs = {
       body: JSON.stringify({ on: L }),
     });
     await make(on);
+  },
+  begin(name) {
+    if (name === scenario) return;
+    scenario = name;
+    together();
   },
   nameOf: id => packs.all.find(q => q.id === id.split(':')[0])?.name ?? id,
 };

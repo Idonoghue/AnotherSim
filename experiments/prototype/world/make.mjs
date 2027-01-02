@@ -1,14 +1,14 @@
 // make(seed) -> world: all six places on the region's ground, planned, surveyed and half built, as they stood in March
 // 1904.
-//   node make.mjs [seed]     makes it, saves out/world-<seed>.json and prints the totals.     load(seed) reads that
-//   file, or makes it.
+//   node make.mjs [seed] [region]     makes it, saves it in out/ and prints the totals.     load(seed) reads that file,
+//   or makes it.
 // Browser-safe apart from load(). A place is a window of the region with one planner's drawing in it, or several:
 // Marrable has three.
 import * as R from '../record.mjs';
 import * as G from './region.mjs';
 import { fits, homesIn } from '../core/room.mjs';
 import { remember } from '../core/looks.mjs';
-import { FIRMS } from '../fake.mjs';
+import { FIRST, given, nameOf, told } from './told.mjs';
 import { rng } from '../../buildings/core.mjs';
 import { nearest, simplify, resample } from '../../planning/geo.mjs';
 import { dist, inPoly, mean, sub, add, unit, left, mixp, toSeg } from '../../buildings/parcels.mjs';
@@ -58,18 +58,12 @@ const reach = (c, r, own = () => true) =>
     }
     return [c[0] + u * d, c[1] + v * d];
   });
-// sites: plots nobody has built on that are big enough for a works, [size, where].
-const FARMS = [
-    ['stennet-farms', 'Stennet farms', 'grain', 'stennet', 'farmyard', 8],
-    ['gant-farms', "Gant's End farms", 'grain', 'gant', 'farmyard', 80],
-  ],
-  OWNERS = [...FIRMS, ...FARMS];
 const SHOPS = { road: 0.8, main: 0.8, street: 0.12, lane: 0.1 };
 // zone: shares of [shop side, terrace, villa] near the middle; the rest is cottages. homes: what the village itself
 // should start with; its farms bring a labourer's cottage for every 46 hectares or so besides. free: surveyed plots
 // nobody has built on.
 // Worked out from the ground for each seed: see sites.mjs. PLACES holds those of the region made last.
-export const PLACES = sites(1);
+export const PLACES = {};
 const SIZE = {
     mill: [80, 55],
     pit: [110, 80],
@@ -83,7 +77,7 @@ const SIZE = {
     station: [60, 24],
     villa: [18, 30],
   },
-  shrunk = k => [1, 0.92, 0.84, 0.78].map(f => SIZE[k].map(v => v * f));
+  shrunk = k => [1, 0.92, 0.84, 0.78].map(f => (SIZE[k] ?? GAME.kits[k].size).map(v => v * f));
 const HOME = {
   cottage: [1820, 1902],
   terrace: [1862, 1903],
@@ -247,7 +241,7 @@ function network(def, g) {
   return net;
 }
 
-function place(w, id, def, seed) {
+function place(w, id, def, seed, owners) {
   const r = rng(seed * 101 + id.length * 7 + id.charCodeAt(0)),
     [ox, oy] = def.at,
     loc = p => [p[0] - ox, p[1] - oy],
@@ -499,7 +493,7 @@ function place(w, id, def, seed) {
   addStreets(w, id, net, e => {
     const m = e.pts[e.pts.length >> 1],
       d = dist(m, mid),
-      town = id === 'marrable',
+      town = def.parts.length > 1,
       core = d < (town ? 330 : id === 'holm' ? 170 : 0);
     return {
       surface: e.bridge
@@ -558,7 +552,7 @@ function place(w, id, def, seed) {
         z = (H?.corners || b.poly).map(p => g.h.at(...p));
       b.floor = Math.round((z.reduce((s, v) => s + v, 0) / z.length + 0.15) * 100) / 100;
     }
-    const f = OWNERS.find(q => q[0] === b.firm),
+    const f = owners.find(q => q[0] === b.firm),
       owner = f ? f[0] : b.use === 'farm' ? 'landlords' : 'administration',
       p = addPlot(w, id, net, { ...b, on: on(b.on), owner });
     if (b.site) continue;
@@ -595,10 +589,12 @@ function place(w, id, def, seed) {
       }
     }
   }
+  // Half the inns are a brewer's
+  const brewer = owners.find(o => o[2] === 'brewery')?.[0] ?? 'landlords';
   for (const l of got) {
     const use = l.kit === 'shop' ? 'shop' : l.kit === 'inn' ? 'inn' : 'home',
       company = l.row?.owner,
-      owner = l.free ? 'administration' : company || (use === 'inn' && r() < 0.5 ? 'tolley' : 'landlords'),
+      owner = l.free ? 'administration' : company || (use === 'inn' && r() < 0.5 ? brewer : 'landlords'),
       p = addPlot(w, id, net, {
         ...l,
         use,
@@ -643,13 +639,15 @@ function terrace(year, roll, W) {
 }
 
 export { extend } from './extend.mjs';
-export function make(seed = 1) {
-  Object.assign(PLACES, sites(seed));
+export function make(seed = 1, region = FIRST) {
+  const { places, roads, owners, people, us } = told(region);
+  for (const id in PLACES) delete PLACES[id];
+  Object.assign(PLACES, sites(seed, given({ places, owners })));
   const w = R.empty(seed);
-  Object.assign(w.parties.administration, { cash: 14500, debt: 30000 });
-  R.addParty(w, { id: 'landlords', name: 'Private landlords', kind: 'person', cash: 20000 });
-  R.addParty(w, { id: 'averill', name: 'Averill', kind: 'person', cash: 3000 });
-  for (const [id, name, way, at, kit, size] of OWNERS) {
+  if (region !== FIRST) w.region = region;
+  Object.assign(w.parties.administration, us);
+  for (const [id, name, cash] of people) R.addParty(w, { id, name, kind: 'person', cash });
+  for (const [id, name, way, at, kit, size] of owners) {
     R.addParty(w, { id, name, kind: kit === 'farmyard' ? 'farm' : 'company', cash: 0 });
     w.firms[id] = {
       id,
@@ -666,16 +664,8 @@ export function make(seed = 1) {
       open: true,
     };
   }
-  for (const id of ['marrable', 'holm', 'stennet', 'gant', 'cray', 'lowmere']) place(w, id, PLACES[id], seed);
-  for (const [a, b, mode] of [
-    ['marrable', 'holm', 'road'],
-    ['marrable', 'stennet', 'road'],
-    ['marrable', 'gant', 'marsh'],
-    ['marrable', 'cray', 'road'],
-    ['marrable', 'lowmere', 'road'],
-    ['lowmere', 'gant', 'track'],
-    ['holm', 'stennet', 'track'],
-  ]) {
+  for (const id in places) place(w, id, PLACES[id], seed, owners);
+  for (const [a, b, mode] of roads) {
     const id = `${a}-${b}`,
       pts = G.ROADS[id];
     R.addRoad(w, {
@@ -705,27 +695,28 @@ const known = w => {
   return w;
 };
 // The saved region, or a new one if there is none or the code that makes it has changed. keep: take what is saved,
-// whatever its age.
-export async function load(seed = 1, fresh = false, keep = false) {
+// whatever its age. region: another than the first
+export async function load(seed = 1, fresh = false, keep = false, region = FIRST) {
   const fs = await import('node:fs'),
     path = await import('node:path'),
     { gunzipSync } = await import('node:zlib'),
     { stamp } = await import('./stamp.mjs'),
     dir = path.join(import.meta.dirname, '..', 'out'),
-    file = path.join(dir, `world-${seed}.json`),
-    mark = path.join(dir, `world-${seed}.code`),
-    code = stamp();
+    name = nameOf(seed, region),
+    file = path.join(dir, `world-${name}.json`),
+    mark = path.join(dir, `world-${name}.code`),
+    code = stamp(region);
   if (!fresh && fs.existsSync(file) && (keep || (fs.existsSync(mark) && fs.readFileSync(mark, 'utf8') === code)))
     return known(JSON.parse(fs.readFileSync(file, 'utf8')));
   // ready-1.json.gz holds the region everybody starts with, worked out beforehand: making it takes a slow laptop half a
   // minute. It counts only while the code that made it is the same.   node make.mjs 1 ready   writes it again.
   let w = null;
-  const ready = path.join(import.meta.dirname, `ready-${seed}.json.gz`);
+  const ready = path.join(import.meta.dirname, `ready-${name}.json.gz`);
   if (!fresh && fs.existsSync(ready)) {
     const r = JSON.parse(gunzipSync(fs.readFileSync(ready)));
     if (r.code === code) w = r.world;
   }
-  w ||= make(seed);
+  w ||= make(seed, region);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(file, JSON.stringify(w));
   fs.writeFileSync(mark, code);
@@ -733,7 +724,8 @@ export async function load(seed = 1, fresh = false, keep = false) {
 }
 if (typeof process !== 'undefined' && process.argv[1] && import.meta.filename === process.argv[1]) {
   const t = performance.now(),
-    w = await load(+(process.argv[2] || 1), true);
+    [seed = 1, region = FIRST] = process.argv.slice(2).filter(a => a !== 'ready'),
+    w = await load(+seed, true, false, region);
   console.log(
     'made in',
     ((performance.now() - t) / 1000).toFixed(1),
@@ -763,14 +755,14 @@ if (typeof process !== 'undefined' && process.argv[1] && import.meta.filename ==
       d.lost ? 'NO ROOM: ' + d.lost : '',
     );
   console.log('check', R.check(w));
-  if (process.argv[3] === 'ready') {
+  if (process.argv.includes('ready')) {
     const fs = await import('node:fs'),
       path = await import('node:path'),
       { gzipSync } = await import('node:zlib'),
       { stamp } = await import('./stamp.mjs');
     fs.writeFileSync(
-      path.join(import.meta.dirname, `ready-${w.seed}.json.gz`),
-      gzipSync(JSON.stringify({ code: stamp(), world: w }), { level: 9 }),
+      path.join(import.meta.dirname, `ready-${nameOf.world(w)}.json.gz`),
+      gzipSync(JSON.stringify({ code: stamp(w.region), world: w }), { level: 9 }),
     );
   }
 }

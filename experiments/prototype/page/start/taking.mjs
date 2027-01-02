@@ -134,7 +134,7 @@ function starts({ regions, at, making, k }) {
     few = regions.filter(r => !r.test).length < 7,
     one = r => {
       const i = regions.indexOf(r),
-        on = r === now;
+        on = r.id === now.id;
       return r.test
         ? `<button type="button" class="st-trial" data-region="${i}" aria-pressed="${on}" title="${esc(r.say ?? '')}"><span class="choice${on ? ' on' : ''}">${esc(r.name)}</span></button>`
         : `<button type="button" class="st-start" data-region="${i}" aria-pressed="${on}" data-paper="index:start.${esc(r.id)}~${k}"${few ? '' : ` title="${esc(r.say ?? '')}"`}><b><span class="choice${on ? ' on' : ''}">${esc(r.name)}</span></b>${few && r.say ? `<small>${esc(r.say)}</small>` : ''}</button>`;

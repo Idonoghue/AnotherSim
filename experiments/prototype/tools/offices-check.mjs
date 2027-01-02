@@ -1,7 +1,6 @@
 // Departments that come with mods, and mods that stand for one of ours (contracts/departments.d.ts, Entry), in the
 // running game: played through the door, saved and opened without the mod and with it again, and played again from the
 // list.   node tools/offices-check.mjs
-import './packs/present.mjs';
 import { act, begin, can, list, quote } from '../core/door.mjs';
 import { load } from '../core/packs.mjs';
 import { open, reopen, write } from '../core/save.mjs';

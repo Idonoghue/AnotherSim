@@ -1,7 +1,8 @@
 // Owners whom a mod brings.
-//   first(w)               a game begins: they are settled, the books are opened, and the list of commands
-//   settle(w, id) -> { firm?, place?, size?, why? }     before the first day: their works has stood for thirty years.
-//                                                       null for somebody without one
+//   first(w)               a game begins as its scenario has it (beginning.mjs): everybody is settled, the books are
+//                          opened, and the list of commands
+//   settle(w, id, owner) -> { firm?, place?, size?, why? }     before the first day: their works has stood for thirty
+//                                                       years. null for somebody without one
 //   arrive(w, pack) -> [{ id, place?, why? }]    everybody of that pack who isn't here yet, into a game that is under
 //                                                way (contracts/save.d.ts), between two months
 // Who arrives brings their money from Outside, buys ground and has a works built like anybody else: it opens when it is
@@ -9,10 +10,11 @@
 // knows yet, doesn't come, and the news says so.
 import * as R from '../record.mjs';
 import { act, acts, begin } from '../core/door.mjs';
-import { G, called } from '../core/game.mjs';
+import { G, begins, called } from '../core/game.mjs';
 import { fits } from '../core/room.mjs';
 import { pick } from '../core/time.mjs';
 import { fieldPrice, surveyor } from './acts.mjs';
+import { laid, opened } from './beginning.mjs';
 import { acre, kitOf, known, recipe } from './goods.mjs';
 import { plotPrice, scale, site, start, suited } from './index.mjs';
 import { crops, fields } from './mods.mjs';
@@ -68,9 +70,8 @@ function ground(w, id, kitAt, { place, others }, free) {
   return { why };
 }
 
-export function settle(w, id) {
-  const o = G.owners[id],
-    here = () => R.addParty(w, { id, name: o.name, kind: o.kind ?? 'person', cash: o.cash ?? 0 });
+export function settle(w, id, o = G.owners[id]) {
+  const here = () => R.addParty(w, { id, name: o.name, kind: o.kind ?? 'person', cash: o.cash ?? 0 });
   if (!o.works) {
     here();
     return null;
@@ -90,9 +91,10 @@ export function settle(w, id) {
     ...{ id, name: o.name, owner: id, way, place, building: null, cash: 0, size, hands: 0, out: 0, books: [] },
     open: true,
   };
-  const b = R.build(w, p.id, { kit: t.kit, firm: id, built: 1874 });
+  const built = o.works.built ?? 1874,
+    b = R.build(w, p.id, { kit: t.kit, firm: id, built });
   // Which of its looks it has is chosen now, for the year in which it went up, and written down
-  const look = pick(G, { seed: w.seed, starts: [1874, 1], t: 0, firms: w.firms }, G.kits[t.kit].styles || {}, b.id, {
+  const look = pick(G, { seed: w.seed, starts: [built, 1], t: 0, firms: w.firms }, G.kits[t.kit].styles || {}, b.id, {
     strand: 'works',
   });
   if (look) b.style = look.id;
@@ -149,19 +151,25 @@ function come(w, id) {
   return { id, place };
 }
 // A slip on the desk
-export const stays = (w, id, why) => news(w, `${G.owners[id].name} is not coming: ${why}`, { slip: true });
+export const stays = (w, id, why) =>
+  news(w, `${(G.owners[id] ?? begins().owners[id]).name} is not coming: ${why}`, { slip: true });
 export const arrive = (w, pack) =>
   Object.keys(G.owners)
     .filter(id => id.startsWith(pack + ':') && !w.parties[id])
     .map(id => come(w, id))
     .map(q => (q.why && stays(w, q.id, q.why), q));
 export function first(w) {
-  const mods = Object.keys(G.owners).filter(id => id.includes(':')),
-    not = mods.flatMap(id => {
-      const why = settle(w, id)?.why;
+  const S = begins(),
+    all = [
+      ...laid(w, S).map(id => [id, S.owners[id]]),
+      ...Object.entries(G.owners).filter(([id]) => id.includes(':') && !w.parties[id]),
+    ],
+    not = all.flatMap(([id, o]) => {
+      const why = settle(w, id, o)?.why;
       return why && !w.parties[id] ? [[id, why]] : [];
     });
-  start(w);
+  start(w, S);
+  opened(w, S);
   begin(w);
   for (const [id, why] of not) stays(w, id, why);
   // With which mods it began stands at the head of the list

@@ -60,8 +60,8 @@ body.taking #stage {
   justify-content: space-between;
   gap: 0.55em;
   padding: 0.6em 0.6em 0.65em;
-  overflow: hidden auto;
-  scrollbar-width: none;
+  overflow: clip;
+  overflow-clip-margin: 20px;
   margin: 0 -20px;
   padding-left: calc(20px + 0.6em);
   padding-right: calc(20px + 0.6em);
@@ -73,6 +73,11 @@ body.taking #stage {
 #start .measured .st-sheets {
   flex: none;
   overflow: visible;
+}
+/* Even in the smallest size there is more than fits */
+#start .st-folder.long .st-sheets {
+  overflow: hidden auto;
+  scrollbar-width: none;
 }
 .st-folder.waits .st-sheets {
   opacity: 0.35;
@@ -390,6 +395,9 @@ body.taking #stage {
   --rule-dye: soot;
 }
 /* In a large window there is room for what it all means */
+#start.both .st-state {
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+}
 #start.both .st-heads {
   grid-template-columns: 1fr 1fr;
 }
@@ -511,7 +519,7 @@ body.taking #stage {
 /* ---- What can be begun, and the line to sign on ---- */
 #start .st-starts {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5em 0.6em;
 }
 #start .st-starts.one {
@@ -522,7 +530,9 @@ body.taking #stage {
   grid-column: 1 / -1;
 }
 #start .st-start {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   padding: calc(7px * var(--k)) 14px calc(9px * var(--k)) 16px;
   text-align: left;
   color: var(--print);
@@ -533,7 +543,9 @@ body.taking #stage {
 }
 #start .st-start b {
   display: block;
-  font: 700 calc(17px * var(--k)) / calc(21px * var(--k)) var(--type);
+  /* --name: all names a little smaller, if one of them is long (layout.mjs) */
+  font: 700 calc(17px * var(--k) * var(--name, 1)) / calc(21px * var(--k)) var(--type);
+  white-space: nowrap;
 }
 #start .st-start small {
   display: block;

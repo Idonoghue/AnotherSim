@@ -34,7 +34,8 @@ import {
   flows,
 } from './money.mjs';
 import { acre, allGoods, basket, bought, isLand, listed, PAY, recipe, travels } from './goods.mjs';
-import { G as GAME } from '../core/game.mjs';
+import { G as GAME, begins } from '../core/game.mjs';
+import { lately } from './beginning.mjs';
 import { opened } from './departments/index.mjs';
 import { exp, log, pow } from '../core/sums.mjs';
 export { month };
@@ -75,8 +76,6 @@ export const SPEND = {
   'doctors, teachers, papers': [0.06, 0.7, 5],
   shows: [0.02, 0.5, 6],
 };
-// works already here in 1904 are older and need more hands a tonne than the census average; the pit's seam is thin
-const OLD = { 'linen mill': 11, foundry: 2.1, brewery: 0.45, coal: 0.14 };
 // What a building costs to put up: { work, brick, other }, if people build it by itself. A works' follows from its
 // trade
 export const costOf = kit => GAME.kits[kit]?.cost;
@@ -219,15 +218,23 @@ export const deals = (w, g, more = 0) => {
 };
 export const localOwner = f => f.local && f.owner !== 'administration';
 
-export function start(w) {
+// Works that are here on the first day are older than those the trades tell of: by who has them, or else by another of
+// the same trade
+const old = f => {
+  const { owners = {} } = begins();
+  return (owners[f.id]?.works ?? Object.values(owners).find(o => o.works?.trade === f.way && o.works.work)?.works)
+    ?.work;
+};
+// S: what a scenario says has happened of late (beginning.mjs)
+export function start(w, S = {}) {
   const ids = Object.keys(w.places),
     u = (...k) => unit(w, 'start', ...k),
     station = R.buildingsIn(w).find(b => b.kit === 'station');
   if (!w.parties.outside) R.addParty(w, { id: 'outside', name: 'Outside', kind: 'outside' });
   if (!w.parties.landlords) R.addParty(w, { id: 'landlords', name: 'Private landlords', kind: 'person', cash: 20000 });
   const E = (w.econ = {
-    wage: 5,
-    bank: 4,
+    wage: begins().wage,
+    bank: begins().bank,
     rates: 0.42,
     ratesThere: 0.42,
     harvest: 1,
@@ -249,7 +256,7 @@ export function start(w) {
     crew: { staff: 1, roads: 1, water: 1, schools: 1 },
     marks: [],
     budget: {},
-    bankTold: 4,
+    bankTold: begins().bank,
     pool: { cash: 0, abroad: 0, owes: {} },
     loans: [],
     nextLoan: 1,
@@ -325,7 +332,7 @@ export function start(w) {
         w,
         f.way,
         f.place,
-        OLD[f.way],
+        old(f),
       ),
       plan: 1,
       pay: 1,
@@ -377,6 +384,16 @@ export function start(w) {
   const quiet = E.loans;
   E.loans = [];
   const YEARS = 90;
+  const still = move => {
+    month(w, { still: true, move });
+    const C = census(w);
+    for (const p in w.parties) if (p !== 'outside') w.parties[p].cash = p === 'administration' ? 1e5 : keep[p];
+    for (const f of Object.values(w.firms)) f.cash = f.open ? 1e5 : 0;
+    for (const p of ids) {
+      E.at[p].carters.cash = Math.max(20, E.at[p].carters.cash);
+      E.at[p].cash = Math.max(E.at[p].cash, C[p].people);
+    }
+  };
   for (let i = 0; i < YEARS; i++) {
     if (i === YEARS - 6) E.budget = bills(sum(Object.values(census(w)).map(c => c.people)));
     /* goods too heavy to send away are made for the district, so nobody would have built more than its orders and
@@ -398,15 +415,9 @@ export function start(w) {
           f.size = to;
         }
       }
-    month(w, { still: true, move: i > 8 && i < YEARS - 6 });
-    const C = census(w);
-    for (const p in w.parties) if (p !== 'outside') w.parties[p].cash = p === 'administration' ? 1e5 : keep[p];
-    for (const f of Object.values(w.firms)) f.cash = 1e5;
-    for (const p of ids) {
-      E.at[p].carters.cash = Math.max(20, E.at[p].carters.cash);
-      E.at[p].cash = Math.max(E.at[p].cash, C[p].people);
-    }
+    still(i > 8 && i < YEARS - 6);
   }
+  const past = lately(w, S, () => still(true));
   E.loans = quiet;
   E.custom = { ...E.deal };
   w.t = 0;
@@ -419,10 +430,11 @@ export function start(w) {
   );
   for (const b of R.buildingsIn(w))
     if (b.vacated != null) {
-      const m = Math.floor(30 * u(b.id, 'left'));
+      const since = past.from + past.months - b.vacated,
+        m = since <= past.months ? since : Math.floor(30 * u(b.id, 'left'));
       b.vacated = -m;
       Object.assign(b.state, { empty: Math.max(0.1, Math.round(m / 6) / 2), ruin: 0, vac: m >= 12 });
-    } // they went over the last two or three years
+    } // they went over the last two or three years, or since what the scenario tells of
   all = sum(Object.values((C = census(w))).map(c => c.people));
   E.opened = { people: before, stayed: all };
   {
@@ -464,6 +476,10 @@ export function start(w) {
   E.pool = { cash: saved, abroad: 0, owes: {} };
   for (const p of ids) E.pool.owes['home:' + p] = (saved * C[p].people) / all;
   for (const f of Object.values(w.firms)) {
+    if (!f.open) {
+      Object.assign(f, { cash: 0, books: [], stock: {} });
+      continue;
+    }
     const month1 = f.m.goods + f.m.wages + f.m.upkeep + 1;
     f.cash = Math.round(month1 * (1.5 + 5 * u(f.id, 'cash')));
     f.books = [];

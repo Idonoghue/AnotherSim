@@ -106,10 +106,19 @@ export const test = {
               out.push(`${e.className} ${[b.left, b.top, b.right, b.bottom].map(Math.round)}`);
           }
           for (const e of document.querySelectorAll('#start .st-sheets'))
-            if (e.scrollHeight > e.clientHeight + 1) out.push(`scrolls ${e.scrollHeight} of ${e.clientHeight}`);
+            if (e.parentNode.matches('.long')) out.push('there is more in it than fits');
+          // Nothing written runs over the edge of its paper
           for (const e of document.querySelectorAll('#start .st-sheets section'))
-            if (e.scrollWidth > e.clientWidth + 1)
-              out.push(`${e.className} is ${e.scrollWidth} wide in ${e.clientWidth}`);
+            for (const q of e.querySelectorAll('h3, h4, td, th, dt, dd, span, p')) {
+              const [a, b] = [e, q].map(e => e.getBoundingClientRect());
+              if (
+                b.width &&
+                (b.right > a.right + 1 || q.scrollWidth > q.clientWidth + 1) &&
+                !q.closest('.portrait, .st-field') &&
+                getComputedStyle(q).display !== 'inline'
+              )
+                out.push(`${e.className}: ${q.textContent.slice(0, 30)} runs over`);
+            }
           const s = document.querySelector('#start .signline').getBoundingClientRect();
           if (!document.elementFromPoint(s.left + s.width / 2, s.top + s.height / 2)?.closest('[data-begin]'))
             out.push('something lies over Begin');
@@ -275,18 +284,17 @@ export const test = {
       await d.run(() => document.querySelector('#start [data-open="0"]').textContent),
     );
     ok('the named game is still as it was', fs.readFileSync(MINE, 'utf8') === named);
-    // Several starts. The list and the other regions are made up here: one the server is still making when it is asked
-    // for, and one that can't be made
+    // Several starts. The list is made up here: one that the server is still making when it is asked for, one that
+    // can't be made, and one for testing
     const asked = {},
       b64 = s => Buffer.from(s).toString('base64'),
       REGIONS = [
-        { id: 'marrable', name: 'The Marrable Country', say: 'As it is.', from: '/world' },
-        { id: 'slow', name: 'Deep in debt', say: 'More is owed here.', from: '/world?slow' },
+        { id: '1904', name: 'The Marrable Country', say: 'As it is.', from: '/world' },
+        { id: '1904-hard', name: 'Hard times', say: 'More is owed here.', from: '/world?slow' },
         { id: 'none', name: 'Not to be had', say: 'This one fails.', from: '/world?none' },
         { id: 'try', name: 'For a trial', say: 'Not for play.', from: '/world?try', test: true },
       ],
-      world = JSON.parse(await (await fetch(t.url + 'world')).text());
-    Object.assign(world.parties.administration, { cash: 2100, debt: 64000 });
+      world = await (await fetch(t.url + 'world')).text();
     d.on('Fetch.requestPaused', ({ requestId, request }) => {
       const k = new URL(request.url).search.slice(1),
         give = (responseCode, text, type = 'text/plain') =>
@@ -295,12 +303,12 @@ export const test = {
             responseHeaders: [{ name: 'content-type', value: type }],
           });
       if (/regions\.mjs/.test(request.url))
-        give(200, `export const REGIONS = ${JSON.stringify(REGIONS)}`, 'text/javascript');
+        give(200, `export const REGIONS = ${JSON.stringify(REGIONS)}, list = () => {}`, 'text/javascript');
       else if (k === 'none') give(500, 'There is no ground for it');
       else if ((asked[k] = (asked[k] ?? 0) + 1) < 3) give(503, 'Laying out the roads');
-      else give(200, JSON.stringify(world), 'application/json');
+      else give(200, world, 'application/json');
     });
-    await d.ask('Fetch.enable', { patterns: [{ urlPattern: '*/regions.mjs*' }, { urlPattern: '*/world?*' }] });
+    await d.ask('Fetch.enable', { patterns: [{ urlPattern: '*/regions.mjs*' }, { urlPattern: '*/world\\?*' }] });
     await leave();
     await d.until(() => document.querySelector('#start [data-open="0"]'), 60000);
     ok(
@@ -326,16 +334,16 @@ export const test = {
       'while a region is being made it says so, and can’t be begun yet',
       await d.run(() => document.querySelector('#start [data-begin]').disabled),
     );
-    await d.until(() => /£64,000/.test(document.querySelector('.st-begin').textContent), 30000);
+    await d.until(() => /£52,000/.test(document.querySelector('.st-begin').textContent), 30000);
     await calm();
-    ok('then it is shown', /£2,100/.test(await words()) && /Deep in debt/.test(await words()));
+    ok('then it is shown', /£3,200/.test(await words()) && /Hard times/.test(await words()));
     await press('#start [data-region="2"]');
     await d.until(() => /There is no ground for it/.test(document.body.innerText), 10000);
     ok(
       'one that can’t be made says why, and the one before stays',
       await d.run(
         () =>
-          game.world.parties.administration.cash === 2100 && !document.querySelector('#start [data-begin]').disabled,
+          game.world.parties.administration.cash === 3200 && !document.querySelector('#start [data-begin]').disabled,
       ),
     );
     await calm();
@@ -343,7 +351,7 @@ export const test = {
     await d.until(() => game.ready, 20000);
     ok(
       'and the one that was chosen begins',
-      await d.run(() => game.world.t === 0 && game.world.parties.administration.cash === 2100),
+      await d.run(() => game.world.t === 0 && game.world.parties.administration.cash === 3200),
     );
     await d.ask('Fetch.disable');
     console.log(

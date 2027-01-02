@@ -20,6 +20,8 @@ import { exp } from '../../core/sums.mjs';
 import { RV, census, lit, shopLet } from '../index.mjs';
 import { each } from '../gangs.mjs';
 import { bell, clamp, flows, sum } from '../money.mjs';
+import { paidUp } from '../steps/bills.mjs';
+import { gathers } from './finance-terms.mjs';
 import { payroll } from './staff-clerks.mjs';
 
 const US = 'administration',
@@ -71,6 +73,7 @@ export function monthly(w) {
   if (F.length) return { closed: true, in: by(F.filter(f => f.to === US)), out: by(F.filter(f => f.from === US)) };
   const C = census(w),
     B = E.budget,
+    paid = paidUp(E, gathers(w)), // without enough collectors not everybody pays
     people = sum(Object.values(C).map(c => c.people)),
     // Homes that are lived in, and shops that are open, pay on their rent; works on what they are worth
     rents = Object.keys(C).map(p => C[p].lived * E.rent[p] + C[p].fronts.filter(lit).length * shopLet(w, p)),
@@ -78,9 +81,10 @@ export function monthly(w) {
   return {
     closed: false,
     in: [
-      ['rates', E.rates * (sum(rents) + sum(plant))], // steps/live.mjs, shops.mjs, bills.mjs
+      ['rates', paid * E.rates * (sum(rents) + sum(plant))], // steps/live.mjs, shops.mjs, bills.mjs
       ['school grant', people * 0.012 * clamp(B.schools / 0.021)], // steps/bills.mjs
-      ['market dues', sum(Object.values(E.market?.at ?? {}).map(q => (q.taken ?? 0) * E.market.due))], // market.mjs
+      // market.mjs
+      ['market dues', sum(Object.values(E.market?.at ?? {}).map(q => (q.taken ?? 0) * E.market.due * paid))],
     ],
     out: [
       ['offices', payroll(w) ?? B.staff],

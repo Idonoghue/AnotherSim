@@ -13,7 +13,6 @@
 //   ok      it was looked at and is right
 //   WRONG   it has to be mended: which file, line and field, what was found, what was expected
 //   LOOK    a program can't say. Look, and decide
-import './packs/present.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 

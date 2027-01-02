@@ -73,6 +73,7 @@ export const TESTS = [
   ]),
 
   ['start', 'flat', 10, ['page/test-start.mjs'], [...PAGE, 'page/words.mjs']],
+  ['profiles', 'flat', 15, ['page/test-profiles.mjs'], [...PAGE, 'packs/base-1904/scenarios.mjs', 'core/save.mjs!']],
   ['letters', 'flat', 10, ['page/test-letters.mjs'], [...PAGE, ...POST]],
   ['replay', 'flat', 18, ['page/test-replay.mjs'], [...PAGE, ...POST, 'core/', 'sim/acts.mjs!', 'tools/replay.mjs!']],
   [

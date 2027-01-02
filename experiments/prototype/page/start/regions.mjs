@@ -1,3 +1,19 @@
-// The regions a new game can begin in, first the one that is shown at once. `from`: where its world on the first day is
-// read. With more than one, the start page lets the player choose.
-export const REGIONS = [{ id: 'marrable', name: 'The Marrable Country', from: '/world' }];
+// The regions a new game can begin in, first the one that is shown at once: { id, name, say, from, test? }.
+//   id     the scenario it is (contracts/place.d.ts). ?profile=<id> begins in it, and a saved game remembers it
+//   say    what it is like, in one plain sentence
+//   from   where its world is read, as it was made and before its first day
+//   test   it is for trying something out, and not for playing
+// packs.mjs fills the list whenever packs are loaded, so a mod's are in it as well. Those in a region that a mod brings
+// are left out: the land is always the Marrable Country's so far.
+export const REGIONS = [];
+export const list = scenarios =>
+  REGIONS.splice(
+    0,
+    REGIONS.length,
+    ...Object.entries(scenarios)
+      .filter(([, s]) => !s.region.includes(':'))
+      .map(([id, { name, about = '', region, test }]) => ({
+        ...{ id, name, say: about, from: region === 'marrable' ? '/world' : `/world?region=${region}` },
+        ...(test ? { test } : {}),
+      })),
+  );
