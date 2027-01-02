@@ -56,6 +56,7 @@ export const TESTS = [
   ['trade', 'sums', 12, ['trade/check.mjs'], []],
   ...['1', '2'].map(s => [`newspaper-${s}`, 'sums', 20, ['tools/paper-check.mjs', s], []]),
   ['join', 'sums', 5, ['life/check-join.mjs'], []],
+  ['carts', 'sums', 30, ['life/check-carts.mjs'], []],
   ['flat', 'sums', 12, ['kits/flat-check.mjs'], []],
   ['cards', 'sums', 30, ['tools/cards-check.mjs'], []],
   ['packs', 'sums', 28, ['tools/packs-check.mjs'], [], /costs no more/],

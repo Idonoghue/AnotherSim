@@ -310,17 +310,45 @@ export class Carts {
       return;
     }
     if (this.life.sees(c.x, c.y, 16)) return;
-    c.s = c.was = (c.s / c.line.L) * l.L;
+    // Both go by the same roads but for their ends: it takes up the new one where that passes it, and doesn't stir
+    const ca = Math.cos(c.a),
+      sa = Math.sin(c.a);
+    let to = -1,
+      near = 2.5;
+    for (let i = 0; i < l.n - 1; i++) {
+      const dx = c.x - l.X[i],
+        dy = c.y - l.Y[i],
+        d = dx * dx + dy * dy;
+      if (d > 25) continue;
+      const ux = l.X[i + 1] - l.X[i],
+        uy = l.Y[i + 1] - l.Y[i],
+        long = Math.hypot(ux, uy) || 1,
+        on = (dx * ux + dy * uy) / long,
+        side = (dy * ux - dx * uy) / long;
+      if (on < -0.1 || on > long + 0.1 || (ux * ca + uy * sa) / long < 0.9 || Math.abs(side) > near) continue;
+      near = Math.abs(side);
+      to = l.S[i] + on;
+      c.u = side;
+    }
+    // It was in a yard that isn't there any more: set down where it would have got to, if nobody sees it or is there
+    if (to < 0) {
+      to = (c.s / c.line.L) * l.L;
+      const p = l.at(to, (this.o8 ||= {}));
+      if (this.life.sees(p.x, p.y, 16)) return;
+      for (const q of this.list) if (q !== c && Math.abs(q.x - p.x) < 11 && Math.abs(q.y - p.y) < 11) return;
+      c.u = 0;
+    }
+    c.s = c.was = to;
     c.line = l;
     c.id = null;
-    c.u = c.uWas = 0;
+    c.uWas = c.u;
     c.wait = 0;
     c.turned = false;
     const i = l.stops.findIndex(p => p.s > c.s);
     c.next = i < 0 ? 0 : i;
     const o = l.at(c.s, {});
-    c.x = o.x;
-    c.y = o.y;
+    c.x = o.x - Math.sin(o.a) * c.u;
+    c.y = o.y + Math.cos(o.a) * c.u;
     c.a = o.a;
     c.at = o.i;
   }
@@ -615,7 +643,7 @@ export class Carts {
           const same = Math.cos(q.a - c.a);
           if (
             d > -(q.tail + 3) &&
-            d < (same > 0.4 ? 4 : 7 + q.v * 5) &&
+            d < (same > 0.4 ? 4 : 7 + q.v * 8) &&
             !(same > 0.4 && (q.x - c.x) * Math.cos(c.a) + (q.y - c.y) * Math.sin(c.a) < 0) &&
             !(q.asked != null && c.held > q.held)
           )
@@ -669,6 +697,52 @@ export class Carts {
     }
     return true;
   }
+  // Round a sharp bend whoever goes before us points elsewhere, and is no crossing for all that. How many metres ahead
+  // on
+  // our own way is somebody who goes the same way? 0: he doesn't.
+  before(c, q) {
+    const l = c.line;
+    if (q.line === l) {
+      const d = (((q.s - c.s) % l.L) + l.L) % l.L;
+      if (d < 16) return d;
+    }
+    const o = (this.o7 ||= {});
+    for (let d = 1.5; d < 14; d += 1.5) {
+      l.at(c.s + d, o);
+      if ((q.x - o.x) ** 2 + (q.y - o.y) ** 2 < 1.7 && Math.cos(q.a - o.a) > 0.6) return d;
+    }
+    return 0;
+  }
+  bends(c) {
+    const l = c.line,
+      i = c.at || 0,
+      n = Math.min(l.n - 1, i + Math.ceil(12 / l.step));
+    for (let k = i; k <= n; k++) if (l.K[k] < 3) return true;
+    return false;
+  }
+  // Before it leaves the kerb: is anybody beside it, or about to go by? pressed: it has waited long enough for those
+  // who
+  // are still to come.
+  passed(c, pressed) {
+    const ca = Math.cos(c.a),
+      sa = Math.sin(c.a),
+      gx = Math.floor(c.x / 24),
+      gy = Math.floor(c.y / 24);
+    for (let i = -1; i < 2; i++)
+      for (let j = -1; j < 2; j++)
+        for (const q of this.grid.get((gx + i) * 4096 + gy + j) || []) {
+          if (q === c || q.gang || q.wait > 0) continue;
+          const dx = q.x - c.x,
+            dy = q.y - c.y,
+            d = dx * ca + dy * sa,
+            side = dy * ca - dx * sa,
+            back = d + c.tail + q.nose + 1; // below 0: he is still behind it
+          if (side > -0.3 || side < -4.2 || d > q.tail + 1 || Math.cos(q.a - c.a) < 0.6) continue;
+          // One who stands right behind it is waiting for it, and not going by
+          if (back > 0 ? q.v > 0.3 || side < -1.9 : !pressed && q.v > 0.3 && back > -2.5 * q.v) return true;
+        }
+    return false;
+  }
   step(dt) {
     this.clock += dt;
     const { life } = this,
@@ -721,18 +795,33 @@ export class Carts {
           c.turned = true;
           if (!c.round) c.full = c.next === 1;
         }
+        if (c.wait <= 0 && c.u > 0.3 && this.passed(c, (c.late = (c.late || 0) + dt) > 12)) c.wait = 0.01;
         if (c.wait <= 0) {
+          c.late = 0;
           c.next = (c.next + 1) % l.stops.length;
           c.turned = false;
         }
       } else if (left < 14) {
         u = stop.yard ? 0 : park * clamp((14 - left) / 9);
-        if (left < 0.5 || left > l.L - 3) {
+        const there = left < 0.5 || left > l.L - 3;
+        if (there && c.u < -0.3) {
+          // Somebody stands there already, and it is just going round him: a place further on, or another time round.
+          // Never
+          // in the second row
+          if (stop.bays && c.bay > 0) c.bay--;
+          else {
+            if (!c.round) c.full = c.next === 1;
+            c.next = (c.next + 1) % l.stops.length;
+          }
+        } else if (there) {
           c.wait = stop.wait * (0.8 + 0.4 * c.rank);
           v = 0;
         } else v = Math.min(v, 0.25 + left * 0.35);
       }
       // Whoever is near.
+      c.swings = c.wait <= 0 && l.swings.some(s => c.s + c.nose > s && c.s < s + 14);
+      const bend = this.bends(c);
+      let block = 1e9; // what stands across its way, for one that works its way out
       const gx = Math.floor(c.x / 24),
         gy = Math.floor(c.y / 24);
       for (let i = -1; i < 2; i++)
@@ -745,6 +834,20 @@ export class Carts {
               side = dy * ca - dx * sa;
             if (d < (q.gang ? -30 : -11) || d > (q.gang ? 42 : 28) || Math.abs(side) > 5) continue;
             const same = Math.cos(q.a - c.a);
+            if (bend && same <= 0.4 && !q.gang) {
+              const on = this.before(c, q);
+              if (on) {
+                const free = on - q.tail - c.nose - 0.9;
+                near = Math.min(near, free);
+                block = Math.min(block, free);
+                continue;
+              }
+            }
+            // Somebody turns round before us, or comes out of his yard the wrong way round: he will stand in our way
+            // with
+            // all his length
+            if (q.swings && !c.swings && same <= 0.4 && d > 0 && d < 24 && Math.abs(side) < 3.6)
+              near = Math.min(near, d - q.tail - c.nose - 0.9);
             if (q.gang) {
               /* men at work on our side: out and round them if nobody comes, else wait till they are past */ if (
                 same > 0.4 &&
@@ -764,9 +867,14 @@ export class Carts {
             }
             if (same > 0.4) {
               const free = d - q.tail - c.nose - 0.9;
-              if (Math.abs(d) <= 0.3 && Math.abs(side) < 1.5 && q.wait <= 0 && q.rank < c.rank && q !== c.pass)
-                near = 0;
-              /* two side by side in one lane: one lets the other go */ if (
+              // Who of the two is in front? Each measures along its own way, and where two ways come together each may
+              // have
+              // the other before it. So both go by the same: how much further one is for the other than the other for
+              // it
+              const gone = d + dx * Math.cos(q.a) + dy * Math.sin(q.a),
+                first = q.wait > 0 || (Math.abs(gone) > 0.2 ? gone > 0 : q.rank < c.rank);
+              if (first && Math.abs(d) <= 0.3 && Math.abs(side) < 1.5 && q.wait <= 0 && q !== c.pass) near = 0;
+              if (
                 q.wait > 0 &&
                 c.wait <= 0 &&
                 (left > 16 ||
@@ -783,24 +891,41 @@ export class Carts {
                 if (d > 0 && free < 4 && c.u > u + 0.25) v = Math.min(v, free < 1.5 ? 0.15 : 0.5);
               } else {
                 if (Math.abs(side) < 2) lined.push(d, q);
+                /* out to go by somebody, and the next one before him: in time to come in between the two */ if (
+                  c.pass &&
+                  q !== c.pass &&
+                  d > 0 &&
+                  side > 0.8 &&
+                  side < 3.4
+                )
+                  near = Math.min(near, free);
                 if (q === c.pass) {
                   past = d;
                   if (d < -(c.tail + (q.nose || 2) + 1.2)) c.pass = null;
                   else beside = d < q.tail + c.nose + 1.5;
                 }
-                if (
-                  d > 0.3 &&
-                  Math.abs(side) < (q.kind === 'bicycle' ? 1.35 : 1.8) &&
-                  !(-dx * Math.cos(q.a) - dy * Math.sin(q.a) > 0.3 && c.rank < q.rank)
-                ) {
-                  /* where two ways run together each may have the other in front: then one of them goes */ near =
-                    Math.min(near, free);
+                if (d > 0.3 && Math.abs(side) < (q.kind === 'bicycle' ? 1.35 : 1.8) && first) {
+                  near = Math.min(near, free);
                   if (!slow || d < slow.d) slow = { q, d, free };
                   if (free > -1.5) ahead = Math.min(ahead, free);
                 }
               }
             } else if (same < -0.4) {
               if (d > -7 && d < 17 && w < 5.2) u = Math.max(u, 1 - lane({ w }));
+              /* where two roads meet at a sharp angle each keeps to the left of its own, and both are in one place: then
+               * both in to the kerb, in good time. Not in a turn: whoever waits at the corner stands there */ if (
+                same < -0.95 &&
+                Math.abs(side) < 1.8 &&
+                d > -4 &&
+                d < 24 &&
+                l.K[c.at || 0] > 8 &&
+                c.wait <= 0 &&
+                !c.pass &&
+                !c.aside
+              )
+                u = Math.max(u, park);
+              if (c.ghost > 0 && d > 0.5 && Math.abs(side) < 1.35)
+                block = Math.min(block, d - c.nose - (q.nose || 2) - 0.3);
               /* somebody is on the wrong side of the road: hold back for them */ if (
                 d > 0 &&
                 Math.abs(side) < 1.9 &&
@@ -813,6 +938,8 @@ export class Carts {
               // A way that crosses ours. Is any of it in the way now? Or will it be there before us? Then let it by.
               const sn = Math.sin(q.a - c.a),
                 end = side - sn * q.tail;
+              if (c.ghost > 0 && Math.min(side, end) < 1.35 && Math.max(side, end) > -1.35)
+                block = Math.min(block, d - c.nose - 1.5);
               if (Math.min(side, end) < 1.7 && Math.max(side, end) > -1.7) {
                 if (c.held < (q.rank < c.rank ? 9 : 4) || q.v > 0.2) near = Math.min(near, d - c.nose - 2.2);
               } else if (side * sn < 0 && q.v > 0.3 && c.held < 9) {
@@ -838,6 +965,7 @@ export class Carts {
         slow.q.wait > 0 &&
         !slow.q.gang &&
         !c.holds?.size &&
+        c.u > -0.3 &&
         c.v < 0.6
       ) {
         c.wait = stop.wait * (0.8 + 0.4 * c.rank);
@@ -909,11 +1037,11 @@ export class Carts {
           c.pass = null;
         }
       } // keep to the line round a sharp turn
-      if (c.held > 30) c.ghost = 4;
+      if (c.held > 25) c.ghost = 4;
       if (c.ghost > 0) {
         c.ghost -= dt;
-        near = Math.min(Math.max(near, 3), ahead);
-      } /* past the junction or whoever crosses, but never into the one who stands before it */ // nothing stands for ever: after half a minute it works its way out
+        near = Math.min(Math.max(near, 3), ahead, block > -1.5 ? block : 1e9);
+      } /* past the junction and whoever waits there, but never into anybody, before it or across its way */ // nothing stands for ever: after less than half a minute it works its way out
       if (near < 11) v = Math.min(v, Math.max(0, near * 0.7));
       c.held = v < 0.1 && c.wait <= 0 ? c.held + dt : c.v > 0.5 ? Math.max(0, c.held - dt * 2) : c.held;
       c.v += clamp(v - c.v, -2.1 * dt, 0.75 * dt);
