@@ -14,7 +14,7 @@ import { Desk } from './desk.mjs';
 import { callerOf, callers } from './cabinet/caller.mjs';
 import { link } from './start/link.mjs';
 import { begin } from './start/index.mjs';
-import { ask } from './start/regions.mjs';
+import { ask as where } from './start/regions.mjs';
 import { esc, num, pounds, show, when, dayOf, middle, buildingName, US } from './words.mjs';
 import { Layers } from './layers/draw/layers.mjs';
 import { wire } from './figures/index.mjs';
@@ -185,7 +185,7 @@ async function go(id, o = {}) {
         notice(`${p.name} can't be shown in 3D. ${st.slice(8)}`, 9000);
         return false;
       }
-      if (n % 9 === 0) fetch('/want/' + id + ask(game.region)).catch(() => {});
+      if (n % 9 === 0) fetch('/want/' + id + where(game.region)).catch(() => {});
       if (mine()) notice(`${p.name} hasn't been drawn before. ${s.say}`, 0);
       await nap(700);
       if (!mine()) return false;
@@ -241,8 +241,8 @@ const startView = () =>
           const s = game.server?.places[id];
           if (s !== 'ready' && performance.now() - asked > 3000) {
             asked = performance.now();
-            fetch('/want/' + id + ask(game.region))
-              .then(() => fetch('/state' + ask(game.region)))
+            fetch('/want/' + id + where(game.region))
+              .then(() => fetch('/state' + where(game.region)))
               .then(r => r.json())
               .then(
                 s => {

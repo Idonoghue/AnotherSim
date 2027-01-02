@@ -6,6 +6,7 @@ import path from 'node:path';
 import '../packs/base-1904/index.mjs';
 import { act } from '../core/door.mjs';
 import { load } from '../core/packs.mjs';
+import { open, write } from '../core/save.mjs';
 import { owed, sum } from './money.mjs';
 import { census, lit, month } from './index.mjs';
 import { first } from './newcomers.mjs';
@@ -16,6 +17,8 @@ import { load as region } from '../world/make.mjs';
 import { told } from '../world/told.mjs';
 import { read } from '../tools/packs/read.mjs';
 import { pour } from '../tools/packs/pour.mjs';
+import { parted, replay } from '../tools/replay.mjs';
+import { post } from '../trade/offers.mjs';
 
 let bad = 0;
 const ok = (what, yes, more = '') => {
@@ -118,6 +121,20 @@ if (process.argv.includes('large')) {
     did.every(r => r.ok) && saved.people > 1.08 * hard.people && saved.idle < 0.05,
     did.every(r => r.ok) ? saved : did.map(r => r.why).join(' | '),
   );
+
+  // Saved, and all of it played again from the first day
+  {
+    const w = await begin('1904-hard');
+    act(w, 'rates', { rate: 0.46 });
+    for (let i = 0; i < 5; i++) month(w, { due: post });
+    const save = open(write(w)),
+      again = await replay(save);
+    ok(
+      'a saved game of the hard times says so, and comes out the same when it is played again',
+      save.scenario === '1904-hard' && !again.odd.length && !parted(save.world, again.w).length,
+      JSON.stringify([again.odd, parted(save.world, again.w)]).slice(0, 300),
+    );
+  }
 
   // A mod's own beginning in the same country: what it doesn't say is as usual
   const mod = {

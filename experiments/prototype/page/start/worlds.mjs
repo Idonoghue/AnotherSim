@@ -1,10 +1,11 @@
 // The world of a region as it was made, before its first day, and what the page knows of it while it is played in.
-//   await land(game, region, tell)     the page is ready for that region: its world has been fetched, and what was
+//   await land(game, region, tell, leave)     the page is ready for that region: its world has been fetched, and what
+//   was
 //   drawn
 //                 of another is gone. region: as it stands in a world, and nothing for the first
 //                 (contracts/world.d.ts).
 //                 A large one the server makes only when somebody asks for it, and that may take minutes:
-//                 tell(sentence) hears meanwhile how far it has got
+//                 tell(sentence) hears meanwhile how far it has got. leave() is called when another was open in 3D
 // What it leaves in the game: first, where each plot began, and baked, how each building looked when the places were
 // drawn up, so that only what has changed since is drawn anew. text: the world itself, to begin in.
 import { mark } from '../../view/index.mjs';
@@ -23,7 +24,7 @@ async function fetched(region, tell) {
     await nap(500);
   }
 }
-export async function land(game, region = '', tell = () => {}) {
+export async function land(game, region = '', tell = () => {}, leave = () => {}) {
   if (region === 'marrable') region = '';
   if (!kept.has(region)) {
     const text = await fetched(region, tell),
@@ -37,9 +38,10 @@ export async function land(game, region = '', tell = () => {}) {
   const { text, first, baked } = kept.get(region);
   if (game.region !== undefined && game.region !== region) {
     // Its places go by the same names, so nothing that was drawn of the other may stay
-    game.server = null;
-    game.view?.close();
-    game.view = null;
+    const old = game.view;
+    leave();
+    game.server = game.view = null;
+    old?.close();
   }
   Object.assign(game, { region, first, baked });
   return text;

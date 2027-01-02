@@ -99,7 +99,7 @@ const share = (def, m) => {
   return b.d;
 };
 // Roads, lanes and the planners' streets as one network. Two roads that share a stretch are laid once.
-function network(def, g) {
+function network(def, g, say) {
   const [ox, oy] = def.at,
     loc = p => [p[0] - ox, p[1] - oy],
     out = [],
@@ -175,6 +175,7 @@ function network(def, g) {
   }
   for (const [name, p] of def.extra) lay(p.map(loc), { cls: 'road', w: 6, walk: 1.2, tag: name });
   for (const d of def.parts) {
+    if (d.name) say(`Laying out ${def.name}: ${d.name}`);
     const local = site(def.id, d.at, d.W, d.D, d.main(), {
         centre: d.centre,
         church: def.church,
@@ -241,7 +242,7 @@ function network(def, g) {
   return net;
 }
 
-function place(w, id, def, seed, owners) {
+function place(w, id, def, seed, owners, say) {
   const r = rng(seed * 101 + id.length * 7 + id.charCodeAt(0)),
     [ox, oy] = def.at,
     loc = p => [p[0] - ox, p[1] - oy],
@@ -249,7 +250,8 @@ function place(w, id, def, seed, owners) {
     g = site(id, def.at, W, D, road(def.roads[0]), { centre: C[id] });
   def.id = id;
   R.addPlace(w, { id, name: def.name, at: def.at, W, D, centre: C[id] });
-  let net = network(def, g);
+  let net = network(def, g, say);
+  say(`Laying out ${def.name}: plots and the first buildings`);
   const area = [
       [1, 1],
       [W - 1, 1],
@@ -666,8 +668,8 @@ export function make(seed = 1, region = FIRST, say = () => {}) {
     };
   }
   for (const id in places) {
-    say(`Laying out ${places[id].name}: streets, plots and the first buildings`);
-    place(w, id, PLACES[id], seed, owners);
+    say(`Laying out ${places[id].name}: streets`);
+    place(w, id, PLACES[id], seed, owners, say);
   }
   for (const [a, b, mode] of roads) {
     const id = `${a}-${b}`,

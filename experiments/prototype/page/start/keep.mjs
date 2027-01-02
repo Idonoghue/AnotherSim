@@ -41,6 +41,7 @@ export async function opened(text, made) {
   if (Object.entries(first).some(([id, at]) => String(w.plots[id]?.poly[0]) !== at))
     throw Error('it belongs to an older map');
   packs.begin(id); // for the numbers that hold in that one only
+  if (id !== '1904') w.scenario = id;
   const off = packs.all.filter(q => !q.on).map(q => q.id),
     { game, told } = reopen(save, packs.game, off);
   playing(game);

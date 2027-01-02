@@ -74,7 +74,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
   };
   // A region as it is on its first day, and the page made ready for it
   async function survey(r, tell = say => cover(say, 0.3)) {
-    settle(r, await land(game, r.region, tell));
+    settle(r, await land(game, r.region, tell, leave3d));
     await nap(30);
     return game.fresh();
   }
@@ -82,7 +82,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
   game.open = async text => {
     try {
       const { world, told, scenario } = await opened(text, async w => {
-        const text = await land(game, w.region, say => desk.notice(say, 0));
+        const text = await land(game, w.region, say => desk.notice(say, 0), leave3d);
         return { text, first: game.first };
       });
       const r = REGIONS.find(r => r.id === scenario.id);
@@ -96,6 +96,13 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     }
   };
   const whole = () => cam.toMap(5500, 4100, cam.fit());
+  // Another region: back to the map, for what was drawn is gone
+  function leave3d() {
+    if (cam.mode !== '3d') return;
+    whole();
+    document.body.classList.remove('three');
+    wayfind();
+  }
   let w = await survey(REGIONS.find(r => r.id === q.get('profile')) ?? REGIONS[0]);
   await keep.open(game.server.kept);
   adopt(w);

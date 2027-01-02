@@ -27,7 +27,7 @@ Read one by one at the end of step 2, by what each really imports. **88 go with 
 | Goes with | How many | Which |
 |---|---|---|
 | Words, formats, names | 39 | All 19 for words and units; 8 where the page or a sheet wants a name or a date; the letters' and the paper's own (12) |
-| Regions, scenarios | 20 | All 18 on `world/region.mjs`; the lists of firms and sites |
+| Regions, scenarios | 18 | All 18 on `world/region.mjs`. Places, firms and sites are read from the entries |
 | The card | 12 | `fits`, `homesIn`, `LAST`, `TERRACES` |
 | Goods, land, trades | 9 | Both lists of goods; 7 that ask what a trade needs |
 | Acts, and the month run by the core | 3 | `desk`, `main` and `start` calling the rules |
@@ -89,7 +89,7 @@ Clauses, new reasons to write, new habits of owners, answers to our offers. Regi
 
 ## Where the code of today fits badly, worst first
 
-1. **There is one region.** So the list of mods on the start page says nothing of the regions and beginnings that a mod brings. Its rivers, hills and roads are code that 18 files ask, and town names stand in some 40 places more. It could be made to lay out another valley only by changing the text as it loads: `tools/packs/elsewhere.mjs` does it in some thirty changes.
+1. **There is one land.** A beginning of a mod in the Marrable Country can be chosen on the start page; one in a region of its own can't. The land's rivers, hills and roads are code that 18 files ask, and town names stand in some 40 places more. It could be made to lay out another valley only by changing the text as it loads: `tools/packs/elsewhere.mjs` does it in some thirty changes.
 2. **What our steps leave for each other is theirs alone.** A mod gets people, distances and offers of work, and may look at the rest (`sim/month.mjs` says what it is), but nothing promises it. So it can put something before or after the shops, but hardly run them otherwise.
 3. **Pounds of 1904 stand in the rules**: freight, what a home costs to finish, what people spend, 5.4 for a month's pay. Another year needs them as data.
 4. **Sentences are made while the sums are done.** Borrowing had to be written anew to get at its facts. `build` is only wrapped.

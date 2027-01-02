@@ -29,13 +29,13 @@ import { read } from './packs/read.mjs';
 const copy = x => JSON.parse(JSON.stringify(x));
 const PROTO = path.join(import.meta.dirname, '..'),
   OURS = { ...G };
-// The base game with these mods, as the page loads them
-async function played(ids, folder) {
-  if (!ids.length) return OURS;
+// The base game with these mods, as the page loads them, and as this scenario
+async function played(ids, folder, scenario = '1904') {
+  if (!ids.length && scenario === '1904') return OURS;
   mend(); // a mod writes Math.exp and means the game's. The page's server sees to that in the page
   const packs = [await read(path.join(PROTO, 'packs', 'base-1904'), { trusted: true, bare: true })];
   for (const id of ids) packs.push(await read(path.join(folder, id), { bare: true }));
-  const game = loadPacks(packs, { scenario: '1904' }),
+  const game = loadPacks(packs, { scenario }),
     gone = ids.filter(id => !game.packs.some(p => p.id === id));
   if (gone.length)
     throw Error(
@@ -56,15 +56,16 @@ export async function replay(save, earlier, due = post, folder = path.join(PROTO
     undo = pour(game);
   };
   try {
-    let w = copy(earlier ? earlier.world : await load(save.world.seed));
+    const as = save.scenario;
+    let w = copy(earlier ? earlier.world : await load(save.world.seed, false, false, save.world.region));
     const odd = [];
     if (earlier) {
-      playing(reopen(earlier, await played(mods(at ?? earlier.packs), folder)).game);
+      playing(reopen(earlier, await played(mods(at ?? earlier.packs), folder, as)).game);
       ready(w, earlier.format);
       begin(w, copy({ since: earlier.since, commands: earlier.commands }));
     } else {
       playing(
-        await played(began?.act === 'packs' && !began.t && !began.args.new ? mods(began.args.packs) : [], folder),
+        await played(began?.act === 'packs' && !began.t && !began.args.new ? mods(began.args.packs) : [], folder, as),
       );
       if (save.world.starts) w.starts = save.world.starts;
       first(w);
@@ -79,7 +80,7 @@ export async function replay(save, earlier, due = post, folder = path.join(PROTO
       if (c.act === 'packs') {
         // It was closed, and opened again with other mods
         const now = open(write(w));
-        playing(reopen(now, await played(mods(c.args.packs), folder)).game);
+        playing(reopen(now, await played(mods(c.args.packs), folder, as)).game);
         w = now.world;
         ready(w, now.format);
         begin(w, now);

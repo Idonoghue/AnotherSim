@@ -61,8 +61,17 @@ export const test = {
     ok('and opens as that from another', again.scenario === HARD && again.t === 1 && !again.mill, again);
     const old = JSON.parse(text);
     delete old.scenario;
-    await d.run(async text => game.desk.adopt(await game.open(text)), JSON.stringify(old));
+    delete old.world.scenario;
+    const was = await d.run(async text => {
+      const before = game.world,
+        next = await game.open(text),
+        { write } = await import('/experiments/prototype/core/save.mjs'),
+        said = [before, next].map(w => JSON.parse(write(w)).scenario);
+      game.desk.adopt(next);
+      return said;
+    }, JSON.stringify(old));
     ok('one that says nothing is the first', (await at()).scenario === '1904');
+    ok('and what was played before is still saved as what it was', was.join() === `${HARD},1904`, was);
     const begin = async () => {
       await d.run(() => game.desk.adopt(game.fresh()));
       return at();
