@@ -2,6 +2,8 @@
 // server, looks again every two seconds, and lets whatever was waiting go on when it is back.
 // Importing this also gives the page's own fetch a plain word for a server that is gone, wherever in the page it was
 // asked, in place of the browser's "Failed to fetch".
+import { ask as where } from './regions.mjs';
+
 const real = window.fetch.bind(window),
   nap = ms => new Promise(r => setTimeout(r, ms)),
   SILENT = 'No answer from the server';
@@ -18,7 +20,7 @@ const heard = { lost: [], back: [] };
 const ask = () =>
   (asking ||= (async () => {
     try {
-      const r = await real('/state', { signal: AbortSignal.timeout(5000) }),
+      const r = await real('/state' + where(game?.region), { signal: AbortSignal.timeout(5000) }),
         s = await r.json();
       if (!s.places || !s.kept) throw Error('somebody else is there');
       misses = 0;

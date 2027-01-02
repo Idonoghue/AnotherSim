@@ -7,6 +7,7 @@ import jobs from './jobs.mjs';
 import kits from './kits.mjs';
 import land from './land.mjs';
 import marrable from './regions/marrable.mjs';
+import large from './regions/marrable-large.mjs';
 import scenarios from './scenarios.mjs';
 import signs from './signs.mjs';
 import surfaces from './surfaces.mjs';
@@ -26,7 +27,7 @@ for (const [kind, entries] of Object.entries({
   scenarios,
 }))
   enter(kind, entries);
-enter('regions', { marrable });
+enter('regions', { marrable, 'marrable-large': large });
 // Of all its words only the newspaper's are played with already: trade/press/say.mjs asks for them by their keys
 enter('words', { say: paper });
 G.packs.push({ id: 'base', name: 'The Marrable Country, 1904', version: '1.0.0' }); // as pack.json has it

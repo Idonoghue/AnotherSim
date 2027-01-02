@@ -60,6 +60,24 @@ const NAMES = {
   villas: ['Overhill', 'The Mount', 'Highfield'],
 };
 
+// What the second and third quarters of a kind are called, and those after them
+const MORE = {
+  rows: ['Millfield', 'Gasworks Side', 'Southgate', 'Ropery', 'New Cut', 'Railway Terrace'],
+  villas: ['Park Side', 'The Grange', 'Belle Vue'],
+  works: [
+    ...[
+      'Factory Lane',
+      'Forge Lane',
+      'Union Street',
+      'Engine Street',
+      'Canal Side',
+      'Albert Street',
+      'Commercial Road',
+    ],
+    ...['Victoria Street', 'Wharf Lane', 'Cotton Street', 'Hope Street', 'Foundry Row', 'Gas Street', 'Dock Lane'],
+  ],
+};
+
 const noise = (x, y, s) => {
   const i = Math.floor(x),
     j = Math.floor(y),
@@ -86,6 +104,7 @@ export function sites(seed, given) {
   return o;
 }
 
+const list = x => (Array.isArray(x) ? x : [x]);
 function one(id, seed, given) {
   const g = given[id],
     c = C[id],
@@ -201,13 +220,14 @@ function one(id, seed, given) {
     name = (k, n = 0) => {
       const L = NAMES[k] ?? NAMES.works;
       return L[Math.floor(h(n, 1, L.length) * L.length)];
-    };
+    },
+    called = (k, n) => [...NAMES[k].filter(q => q !== name(k)), ...MORE[k]][n - 1];
   // The best ground for a thing of W by D between two distances from the middle: level, dry, clear of what is there
   // already, and whatever `like` asks. Its front looks to the village.
   const find = (kind, d0, d1, like, { rough = 3.4, angles, far = 0.0035, keep = 22 } = {}) => {
     const [W, D] = SIZE[kind] ?? GAME.kits[kind].size;
     let best = null;
-    for (let d = d0; d <= d1; d += 20)
+    for (let d = Math.round(d0); d <= d1; d += 20)
       for (let i = 0; i < 30; i++) {
         const t = ((i + h(d, 5) * 0.6) / 30) * T,
           m0 = [c[0] + cos(t) * d, c[1] + sin(t) * d];
@@ -290,14 +310,18 @@ function one(id, seed, given) {
     }
     return r1(b.m);
   };
+  // A town with several quarters of a kind, and how much further out its works stand than in a small one
+  const large = !!g.town && (list(g.town.rows).length > 1 || list(g.town.villas).length > 1),
+    wide = Math.max(1, Math.sqrt(g.homes / 420));
   const def = { id, name: g.name, homes: g.homes, shops: g.shops, roads, extra, works: [], sites: [], spots },
     lee = m => ((m[0] - c[0]) * WIND[0] + (m[1] - c[1]) * WIND[1] > 0 ? 1 : 0),
     down = m => ((m[0] - c[0]) * WIND[0] + (m[1] - c[1]) * WIND[1]) / (dist(m, c) || 1);
 
   // 1. What the place lives by goes where the ground offers it.
   for (const [firm, kind] of g.works) {
-    const title = name(kind);
-    if (kind === 'mill') {
+    const used = L => L.find(n => !extra.some(q => q[0] === n)),
+      title = used([name(kind), ...(NAMES[kind] ?? []), ...MORE.works]) ?? name(kind);
+    if (kind === 'mill' && !def.clear && G.RIVER.d(...c) < 700 && dist(c, G.RIVER.at(G.WEIR_S)) < 900) {
       const w = mill(title);
       def.works.push([firm, kind, w.mill]);
       def.sites.push([g.spare[0], w.next]);
@@ -307,20 +331,24 @@ function one(id, seed, given) {
     }
     const b =
       kind === 'pit'
-        ? find('pit', 200, 440, m => 1.7 * coal(...m, seed) + 0.25 * down(m), { rough: 7.5 })
+        ? find('pit', 200, 440 * wide, m => 1.7 * coal(...m, seed) + 0.25 * down(m), { rough: 7.5 })
         : kind === 'kiln'
-          ? find('kiln', 190, 380, m => 1.7 * clay(...m, seed) + 0.4 * down(m))
+          ? find('kiln', 190 * wide, 380 * wide, m => 1.7 * clay(...m, seed) + 0.4 * down(m))
           : kind === 'foundry'
-            ? find('foundry', 230, 400, m => 0.7 * (1 - S((water(...m) - 60) / 260)) + 0.55 * down(m), { far: 0.006 })
-            : find(kind, 130, 270, (m, d) => 0.9 * (1 - S((water(...m) - 50) / 240)) - 0.15 * down(m), { far: 0.008 });
+            ? find('foundry', 230 * wide, 400 * wide, m => 0.7 * (1 - S((water(...m) - 60) / 260)) + 0.55 * down(m), {
+                far: 0.006,
+              })
+            : find(kind, 130 * wide, 270 * wide, (m, d) => 0.9 * (1 - S((water(...m) - 50) / 240)) - 0.15 * down(m), {
+                far: 0.008,
+              });
     def.works.push([firm, kind, settle(b, title)]);
   }
   if (g.station) {
     const r = G.line(G.RAIL),
       b = find(
         'station',
-        110,
-        270,
+        110 * wide,
+        270 * wide,
         m => {
           const q = r.near(...m);
           return -0.006 * q.d + (0.3 * (m[0] - c[0])) / dist(m, c) - (m[0] > G.RAIL[0][0] + 160 ? 2 : 0);
@@ -337,12 +365,12 @@ function one(id, seed, given) {
     def.station = settle(b, name('station'));
     if (b) def.stationTurn = atan2(b.u[1], b.u[0]);
   }
-  if (!g.works.some(w => w[1] === 'mill'))
+  if (!def.clear)
     for (const k of g.spare) {
       const b = find(
         k,
-        170,
-        400,
+        170 * wide,
+        400 * wide,
         m => (k === 'kiln' ? 1.2 * clay(...m, seed) : 0.5 * (1 - S((water(...m) - 60) / 300))) + 0.4 * down(m),
         { far: 0.008 },
       );
@@ -482,17 +510,25 @@ function one(id, seed, given) {
         .sort((a, b) => b.s - a.s)[0];
     def.market = r1(corner.p);
     def.office = r1([c[0] + cos(corner.m + 0.5) * 92, c[1] + sin(corner.m + 0.5) * 92]);
+    // The quarters, the first of each kind nearest to what it looks for: rows down wind on the flat, villas up in the
+    // fresh air. A large town has several of each, and they keep as far apart as they are wide.
+    const kinds = [
+        ...list(g.town.rows).map((n, i) => ({ n, i, rows: true })),
+        ...list(g.town.villas).map((n, i) => ({ n, i, rows: false })),
+      ].sort((a, b) => a.i - b.i || b.rows - a.rows),
+      apart = (n, m) => (large ? 0.64 * (R0(n) + R0(m)) : 0),
+      centre = g.town.market * 0.8;
     const spot = (n, like, not) => {
       let b = null;
       for (const a of A)
-        for (let s = 260; s <= 620; s += 20) {
+        for (let s = 260; s <= (large ? 1400 : 620); s += 20) {
           const [x, y, t] = a.line.at(s);
           let over = false;
           for (let q = 40; q <= s; q += 20) if (G.RIVER.d(...a.line.at(q).slice(0, 2)) < G.HALF + 10) over = true;
-          if (over || dist([x, y], c) < 245) continue;
-          for (const e of [-45, 0, 45]) {
+          if ((over && !large) || dist([x, y], c) < Math.max(245, apart(n, centre))) continue;
+          for (const e of large ? [-200, -130, -45, 0, 45, 130, 200] : [-45, 0, 45]) {
             const p = [x - sin(t) * e, y + cos(t) * e];
-            if (not.some(q => dist(q, p) < 340)) continue;
+            if (not.some(q => dist(q.p, p) < Math.max(340, apart(n, q.n)))) continue;
             let bad = 0;
             for (let i = 0; i < 12; i++)
               for (const d of [80, 170]) {
@@ -501,17 +537,14 @@ function one(id, seed, given) {
               }
             const v =
               like(p, a) - bad / 9 - (s - 260) / 130 + 0.5 * h(s, e, A.indexOf(a)) + 1.5 * h(A.indexOf(a), n, 5);
-            /* and which owner would sell */ if (!b || v > b.s) b = { s: v, p, a };
+            /* and which owner would sell */ if (!b || v > b.s) b = { s: v, p, a, n };
           }
         }
       return b;
     };
-    const low = spot(g.town.rows, p => 0.7 * down(p) - 14 * slope(...p, 40), []),
-      high = spot(g.town.villas, p => 0.035 * clamp(G.height(...p) - G.height(...c), 0, 40) - 0.5 * down(p), [low.p]),
-      rc = grow(c, g.town.market * 0.8),
+    const rc = grow(c, centre),
       quarter = (q, n, x) => {
-        const r = grow(q.p, n),
-          partner = straight([q.a, ...A.filter(a => a !== q.a)]);
+        const r = grow(q.p, n);
         return {
           centre: r1(q.p),
           r,
@@ -526,7 +559,19 @@ function one(id, seed, given) {
           along: q.a.road,
           ...x,
         };
-      };
+      },
+      found = [];
+    for (const k of kinds) {
+      const q = spot(
+        k.n,
+        k.rows
+          ? p => 0.7 * down(p) - 14 * slope(...p, 40)
+          : p => 0.035 * clamp(G.height(...p) - G.height(...c), 0, 40) - 0.5 * down(p),
+        found,
+      );
+      if (q) found.push(Object.assign(k, q));
+      else (def.lost ||= []).push(`a quarter of ${k.n} homes`);
+    }
     def.parts = [
       {
         name: 'Market',
@@ -539,19 +584,18 @@ function one(id, seed, given) {
         homes: g.town.market,
         mix: { terrace: 0.55, villa: 0.05 },
       },
-      quarter(low, g.town.rows, {
-        name: name('rows'),
-        rows: true,
-        hand: 'falk',
-        pattern: h(7, 2) < 0.6 ? 'grid' : 'curvilinear',
-        mix: { terrace: 0.92, villa: 0 },
-      }),
-      quarter(high, g.town.villas, {
-        name: name('villas'),
-        hand: 'falk',
-        pattern: 'curvilinear',
-        mix: { terrace: 0.1, villa: 0.55 },
-      }),
+      // Those with rows first, and then the villas, as they are told
+      ...found
+        .sort((a, b) => b.rows - a.rows || a.i - b.i)
+        .map(k =>
+          quarter(k, k.n, {
+            name: k.i ? called(k.rows ? 'rows' : 'villas', k.i) : name(k.rows ? 'rows' : 'villas'),
+            ...(k.rows ? { rows: true } : {}),
+            hand: 'falk',
+            pattern: k.rows && h(7, 2 + k.i) < 0.6 ? 'grid' : 'curvilinear',
+            mix: k.rows ? { terrace: 0.92, villa: 0 } : { terrace: 0.1, villa: 0.55 },
+          }),
+        ),
     ];
   }
   const school = (o, d0, d1) => {
@@ -573,7 +617,8 @@ function one(id, seed, given) {
     return b && r1(b.m);
   };
   def.school = school(def.parts[0].centre, 95, g.town ? 230 : 185);
-  if (g.town) def.school2 = school(def.parts[1].centre, 50, 150);
+  // Each quarter of rows has one of its own
+  if (g.town) def.schools = def.parts.filter(p => p.rows).map(p => school(p.centre, 50, 150));
 
   // 4. The land to survey: a box round all of it.
   const X = [],
@@ -593,11 +638,15 @@ function one(id, seed, given) {
   def.W = Math.max(800, Math.ceil((x1 - x0) / 20) * 20);
   def.D = Math.max(660, Math.ceil((y1 - y0) / 20) * 20);
   def.at = [round20((x0 + x1) / 2 - def.W / 2), round20((y0 + y1) / 2 - def.D / 2)];
-  for (const p of def.parts)
+  // Each planner's sheet is 760 by 640 metres, or larger for a larger quarter
+  for (const p of def.parts) {
+    p.W = Math.max(760, 20 * Math.ceil((p.r[0] + p.r[2] + 130) / 20));
+    p.D = Math.max(640, 20 * Math.ceil((p.r[1] + p.r[3] + 130) / 20));
     p.at = [
-      clamp(round20(p.centre[0] - 380), def.at[0], def.at[0] + def.W - 760),
-      clamp(round20(p.centre[1] - 320), def.at[1], def.at[1] + def.D - 640),
+      clamp(round20(p.centre[0] - p.W / 2), def.at[0], def.at[0] + def.W - p.W),
+      clamp(round20(p.centre[1] - p.D / 2), def.at[1], def.at[1] + def.D - p.D),
     ].map(round20);
+  }
   return def;
 
   // The mill on the village's side of the river, a little below the weir. Its lane comes down from the nearest road and

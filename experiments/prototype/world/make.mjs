@@ -175,7 +175,7 @@ function network(def, g) {
   }
   for (const [name, p] of def.extra) lay(p.map(loc), { cls: 'road', w: 6, walk: 1.2, tag: name });
   for (const d of def.parts) {
-    const local = site(def.id, d.at, 760, 640, d.main(), {
+    const local = site(def.id, d.at, d.W, d.D, d.main(), {
         centre: d.centre,
         church: def.church,
         area: reach(d.centre, d.r, p => share(def, p) === d),
@@ -304,7 +304,7 @@ function place(w, id, def, seed, owners) {
   put('church', def.church, { use: 'civic' });
   if (def.office) put('villa', def.office, { use: 'civic', name: 'The Administration', kitName: 'villa' });
   put('school', def.school, { use: 'civic' });
-  if (def.school2) put('school', def.school2, { use: 'civic' });
+  for (const p of def.schools ?? []) put('school', p, { use: 'civic' });
   // What each side of each block is for: shops along the main streets near the middle, then whatever the quarter is
   // known for.
   // on the way from the middle of the town to a quarter of it: the older houses
@@ -639,7 +639,8 @@ function terrace(year, roll, W) {
 }
 
 export { extend } from './extend.mjs';
-export function make(seed = 1, region = FIRST) {
+// say(text): how far it has got, for whoever waits
+export function make(seed = 1, region = FIRST, say = () => {}) {
   const { places, roads, owners, people, us } = told(region);
   for (const id in PLACES) delete PLACES[id];
   Object.assign(PLACES, sites(seed, given({ places, owners })));
@@ -664,7 +665,10 @@ export function make(seed = 1, region = FIRST) {
       open: true,
     };
   }
-  for (const id in places) place(w, id, PLACES[id], seed, owners);
+  for (const id in places) {
+    say(`Laying out ${places[id].name}: streets, plots and the first buildings`);
+    place(w, id, PLACES[id], seed, owners);
+  }
   for (const [a, b, mode] of roads) {
     const id = `${a}-${b}`,
       pts = G.ROADS[id];
@@ -679,6 +683,7 @@ export function make(seed = 1, region = FIRST) {
       pts,
     });
   }
+  say('Dividing the land among its farms');
   // Farms, lanes, cottages and fields, on the land the villages leave. country() may refuse nothing: where there is no
   // good land there is no farm.
   Object.defineProperty(w, 'made', {
@@ -695,8 +700,8 @@ const known = w => {
   return w;
 };
 // The saved region, or a new one if there is none or the code that makes it has changed. keep: take what is saved,
-// whatever its age. region: another than the first
-export async function load(seed = 1, fresh = false, keep = false, region = FIRST) {
+// whatever its age. region: another than the first. say: as for make()
+export async function load(seed = 1, fresh = false, keep = false, region = FIRST, say) {
   const fs = await import('node:fs'),
     path = await import('node:path'),
     { gunzipSync } = await import('node:zlib'),
@@ -716,7 +721,7 @@ export async function load(seed = 1, fresh = false, keep = false, region = FIRST
     const r = JSON.parse(gunzipSync(fs.readFileSync(ready)));
     if (r.code === code) w = r.world;
   }
-  w ||= make(seed, region);
+  w ||= make(seed, region, say);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(file, JSON.stringify(w));
   fs.writeFileSync(mark, code);

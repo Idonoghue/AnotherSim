@@ -20,7 +20,7 @@
 //   shots                pictures of fixed views, for comparing before and after (into out/<name>/)
 // Options: --places marrable,holm,stennet (farm: the biggest one in the open country)  --ppm 12,5,1.4  --months
 // 5.5,11.5  --sizes 1280x720,1920x1080  --rounds 3  --hour 11.5  --name before  --query keep=0 (added to the page's
-// address)  --headed  --flags "--a --b"
+// address)  --profile 1904-large (begins in that region: packs/base-1904/scenarios.mjs)  --headed  --flags "--a --b"
 // How: `still` is a frame that waits for the card to finish, at full render scale. `moving` is the same with the camera
 // sliding, so that new ground and light are included.
 // With --rounds 3 everything is measured three times, each round in another order, and the median is given with the
@@ -42,7 +42,8 @@ const PORT = +opt('port', 1988),
   SIZES = list('sizes', '1280x720,1920x1080').map(s => s.split('x').map(Number)),
   ROUNDS = +opt('rounds', 1),
   NAME = opt('name', 'now'),
-  HOUR = +opt('hour', 11.5);
+  HOUR = +opt('hour', 11.5),
+  PROFILE = opt('profile', '');
 // --of: another prototype folder, to compare with
 const OF = path.resolve(opt('of', path.join(import.meta.dirname, '..')));
 const srv = spawn(
@@ -83,7 +84,7 @@ const med = a => [...a].sort((x, y) => x - y)[a.length >> 1],
       'November',
       'December',
     ][Math.floor(m)];
-const url = `http://127.0.0.1:${GOT}/experiments/prototype/page/index.html?go=marrable&paper=0${opt('query', '') && '&' + opt('query', '')}`,
+const url = `http://127.0.0.1:${GOT}/experiments/prototype/page/index.html?go=marrable&paper=0${PROFILE && '&profile=' + PROFILE}${opt('query', '') && '&' + opt('query', '')}`,
   flags = String(opt('flags', '')).split(' ').filter(Boolean);
 let VIEW = 'starting',
   stuck = null;

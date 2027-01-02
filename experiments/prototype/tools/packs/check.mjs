@@ -446,6 +446,27 @@ export async function check(dirs, { base, quick, folder, from, years = 10 }) {
   for (const [i, p] of P.entries()) {
     if (!at(p)) continue;
     head(`Ten years of ${p.manifest.scenarios[at(p)].name}`);
+    const S = G.scenarios[`${p.manifest.id}:${at(p)}`];
+    if (!S.region.includes(':')) {
+      // In one of ours: the game can begin in it as it is
+      const { begins } = await import('./begins.mjs'),
+        { day, years, firms } = await begins(
+          load([base, ...P], { scenario: `${p.manifest.id}:${at(p)}` }),
+          `${p.manifest.id}:${at(p)}`,
+        );
+      for (const id of day.missing) no(`there is no ground for the works of ${id}, or nobody knows its trade`);
+      ok(
+        `on the first day ${day.people} people, ${day.out}% out of work, and we have £${day.cash} and owe £${day.debt}`,
+      );
+      ok(
+        `every other year: people ${years.map(y => y.people).join(', ')}; out of work ${years.map(y => `${y.out}%`).join(', ')}; we have £${years.map(y => y.cash).join(', £')}`,
+      );
+      for (const f of firms)
+        (f.open ? ok : see)(
+          `${f.name}, ${short(f.way)}: ${f.open ? `${f.hands} hands` : f.closed < 0 ? 'shut before the first day, and still so' : `shut in month ${f.closed}`}`,
+        );
+      continue;
+    }
     // In a process of its own, for there the code of today is changed as it loads
     const r = spawnSync(process.execPath, [path.join(import.meta.dirname, 'elsewhere.mjs'), dirs[i], at(p)], {
       encoding: 'utf8',

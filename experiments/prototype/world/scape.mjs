@@ -23,6 +23,7 @@ import { plantBook, plantOut, YARD, h2, cl } from '../../buildings/biome.mjs';
 import { TYPES } from '../../buildings/glsl.mjs';
 import { area, inPoly, mean, mixp, dist, sub, add, unit } from '../../buildings/parcels.mjs';
 import { atan2, cos, exp, hypot, sin } from '../core/sums.mjs';
+const PLANTS = 56000;
 // What will move by itself, and is Life's to draw (view/life*.mjs). STILL: bake them into the picture, standing, as
 // before Life drew them.
 export const STILL = false,
@@ -840,7 +841,23 @@ export function scape(w, id, { each, say = () => {}, lod, month = MONTH, density
           return { s, mid, small, tiny, lump, kind, at: new Float32Array(a) };
         }),
       );
-  stats.plants = plants.reduce((n, p) => n + p.at.length / 4, 0);
+  const many = () => plants.reduce((n, p) => n + p.at.length / 4, 0),
+    full = many();
+  // The renderer can number so many things in one place (view/town.mjs, MOST). A large one with more goes without an
+  // even part of its plants, but for hedges and lamps, where a gap would be seen
+  if (full > PLANTS) {
+    const loose = p => !/^(hedge|lamp)/.test(p.kind ?? ''),
+      may = plants.filter(loose).reduce((n, p) => n + p.at.length / 4, 0),
+      part = 1 - (full - PLANTS) / may;
+    for (const [m, p] of plants.entries())
+      if (loose(p)) {
+        const n = p.at.length / 4,
+          stay = Array.from({ length: n }, (_, i) => i).filter(i => G.hash(i, m, 977) < part);
+        p.at = Float32Array.from(stay.flatMap(i => [...p.at.subarray(i * 4, i * 4 + 4)]));
+      }
+    stats.thinned = full - many();
+  }
+  stats.plants = many();
   stats.palette = pal.length;
   return { ground, plants, loose, h, mid: [c[0], c[1], h(...c)], stats };
 }

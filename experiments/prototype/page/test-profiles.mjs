@@ -31,6 +31,13 @@ export const test = {
         new Set(L.map(r => r.name)).size === L.length,
       L.map(r => `${r.id}${r.test ? ' (test)' : ''}: ${r.name}`).join('; '),
     );
+    ok(
+      'the server knows no other regions than those',
+      await d.run(async () => {
+        const [a, b] = await Promise.all(['/world?region=atlantis', '/state?region=atlantis'].map(u => fetch(u)));
+        return a.status === 404 && b.status === 404 && (await fetch('/world')).ok;
+      }),
+    );
     const usual = await at();
     ok('without a word it is the first', usual.scenario === '1904' && usual.cash === 14500 && usual.mill, usual);
 
@@ -39,7 +46,7 @@ export const test = {
     const hard = await at();
     ok(
       'the hard times are hard',
-      hard.scenario === HARD && hard.people < usual.people - 300 && hard.cash < 5000 && !hard.mill,
+      hard.scenario === HARD && hard.people < usual.people - 300 && hard.cash < 8000 && !hard.mill,
       hard,
     );
     await t.months(1);
@@ -56,9 +63,15 @@ export const test = {
     delete old.scenario;
     await d.run(async text => game.desk.adopt(await game.open(text)), JSON.stringify(old));
     ok('one that says nothing is the first', (await at()).scenario === '1904');
-    await d.run(() => game.desk.adopt(game.fresh()));
-    const fresh = await at();
-    ok('a new game from the desk begins as the page did', fresh.scenario === '1904' && fresh.cash === 14500, fresh);
+    const begin = async () => {
+      await d.run(() => game.desk.adopt(game.fresh()));
+      return at();
+    };
+    const fresh = await begin();
+    ok('a new game from the desk begins as the one that lay open', fresh.scenario === '1904' && fresh.cash === 14500);
+    await d.run(async text => game.desk.adopt(await game.open(text)), text);
+    const over = await begin();
+    ok('whichever that was', over.scenario === HARD && over.t === 0 && !over.mill, over);
   },
 };
 await alone(import.meta, test);

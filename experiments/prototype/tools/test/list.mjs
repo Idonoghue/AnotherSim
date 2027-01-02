@@ -43,6 +43,8 @@ export const TESTS = [
     ['world/test-extend.mjs', `only=${k}`],
     k === 'money' ? [] : ['-rules'],
   ]),
+  ['beginnings', 'sums', 20, ['sim/beginning-check.mjs'], []],
+  ['large', 'sums', 110, ['sim/beginning-check.mjs', 'large'], ['world/', 'packs/base-1904/regions/', '-rules']],
   ['again', 'sums', 20, ['tools/replay-check.mjs'], []],
   ['older', 'sums', 5, ['sim/older-check.mjs'], ['sim/older.json.br']],
   ['departments', 'sums', 15, ['sim/departments/check.mjs'], []],

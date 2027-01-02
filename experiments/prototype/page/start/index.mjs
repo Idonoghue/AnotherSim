@@ -1,11 +1,11 @@
 // Getting into a game. The start page lies on the same table as the map: the region's own sheet on the left, the games
 // on the right. ?go=marrable (or ?at=) leaves it out and begins in that place, for tests, and ?profile= says in which
 // region (regions.mjs).
-import { mark } from '../../view/index.mjs';
 import { esc, when, num } from '../words.mjs';
 import { link } from './link.mjs';
 import { begun, keep, opened, packs, post, shown, trouble } from './keep.mjs';
 import { REGIONS } from './regions.mjs';
+import { land } from './worlds.mjs';
 import { facts } from './facts.mjs';
 const nap = ms => new Promise(r => setTimeout(r, ms)),
   MONTHS = [
@@ -62,30 +62,38 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
     game.mods = shown();
     game.layers.add(game.mods.layers);
   };
-  async function survey(r) {
-    // a region as it is on its first day, and the page made ready for it
-    const a = await fetch(r.from);
-    if (!a.ok) throw Error(await a.text());
-    const text = await a.text(),
-      w = JSON.parse(text);
+  // text: its world as it was made. A new game from the desk begins in the same region again
+  const settle = (r, text) => {
     region = r;
-    game.first = Object.fromEntries(Object.values(w.plots).map(p => [p.id, String(p.poly[0])]));
-    game.baked = new Map(Object.values(w.buildings).map(b => [b.id, mark(b)]));
     game.fresh = () => {
       const w = begun(text, r.id);
       modded();
       newborn.add(w);
       return w;
     };
+  };
+  // A region as it is on its first day, and the page made ready for it
+  async function survey(r, tell = say => cover(say, 0.3)) {
+    settle(r, await land(game, r.region, tell));
     await nap(30);
     return game.fresh();
   }
   // told: what the game says once it is open
-  game.open = text => {
-    const { world, told } = opened(text, game.first);
-    modded();
-    if (told.length) setTimeout(() => desk.notice(told.map(q => `${q.text}.`).join(' '), 12000), 700);
-    return world;
+  game.open = async text => {
+    try {
+      const { world, told, scenario } = await opened(text, async w => {
+        const text = await land(game, w.region, say => desk.notice(say, 0));
+        return { text, first: game.first };
+      });
+      const r = REGIONS.find(r => r.id === scenario.id);
+      if (r) settle(r, scenario.text);
+      modded();
+      if (told.length) setTimeout(() => desk.notice(told.map(q => `${q.text}.`).join(' '), 12000), 700);
+      return world;
+    } catch (e) {
+      await land(game, game.world?.region); // what is being played goes on
+      throw e;
+    }
   };
   const whole = () => cam.toMap(5500, 4100, cam.fit());
   let w = await survey(REGIONS.find(r => r.id === q.get('profile')) ?? REGIONS[0]);
@@ -264,7 +272,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
         } else if (d.begin !== undefined) leave(w, { fresh: true });
         else if (d.open) {
           const s = L[d.open],
-            v = game.open(await keep.text(s));
+            v = await game.open(await keep.text(s));
           game.saveName = s.self ? null : s.name;
           adopt(v);
           leave(v, { going: s.self && !L.some(o => o.run === s.run && o.at > s.at) ? s.run : null });

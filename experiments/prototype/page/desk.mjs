@@ -830,7 +830,7 @@ export class Desk {
       const text = await (await send('/saves/' + encodeURIComponent(name))).text();
       this.notice(`Opening ${name}`, 0);
       await new Promise(r => setTimeout(r, 60));
-      const w = this.game.open(text);
+      const w = await this.game.open(text);
       this.game.saveName = name;
       this.close();
       this.adopt(w);
