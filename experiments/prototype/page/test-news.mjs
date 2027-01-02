@@ -388,35 +388,35 @@ export const test = {
     ok('whoever sets the clock going has done with the paper', (await speed()) === 1 && !(await state()));
     await pace(0);
 
-    // ---- A telegram stops the clock, at Fast too
-    await pace(3);
+    // ---- A telegram stops the clock, at Fast too. Two come on one day, and meanwhile the paper and the telegrams of the
+    // rules are left out, or one of those would stop it as well
     await N(() => {
-      const w = game.world,
-        due = game.due;
-      // As if the news of a works had come that night
+      const due = game.due;
+      let sent = false;
       game.due = Object.assign(x => due(x), {
+        due,
         paper: x => {
-          due.paper(x);
-          const f = Object.values(x.firms).find(f => f.way === 'linen mill');
-          (x.econ.wires ??= []).push({
-            t: x.t,
-            kind: 'shut',
-            text: 'MESSRS PALLISTERS MILL HOLM WEIR SHUT 211 HANDS DISCHARGED',
-            from: 'Holm Weir',
-            clock: '4.10 p.m.',
-            firm: f.id,
-          });
-          game.due = due;
+          if (sent) return;
+          sent = true;
+          const f = Object.values(x.firms).find(f => f.way === 'linen mill'),
+            wire = { t: x.t, from: 'Holm Weir', clock: '4.10 p.m.' };
+          (x.econ.wires ??= []).push(
+            {
+              ...{ ...wire, kind: 'shut', firm: f.id },
+              text: 'MESSRS PALLISTERS MILL HOLM WEIR SHUT 211 HANDS DISCHARGED',
+            },
+            { ...wire, kind: 'unpaid', from: 'The Offices', text: 'COULD NOT PAY ALL WAGES PLEASE INSTRUCT' },
+          );
         },
       });
       game.part = 0.97;
-      return w.t;
     });
+    await pace(3);
     await d.until(() => game.news.state === 'wire', 60000);
     await calm();
     ok(
-      'a telegram stops the clock at Fast',
-      (await speed()) === 0 && /TELEGRAM/i.test(await text('#telegram')),
+      'a telegram stops the clock at Fast, and says that there is another',
+      (await speed()) === 0 && /TELEGRAM.*PALLISTERS.*Next \(1\)/i.test(await text('#telegram')),
       await text('#telegram'),
     );
     await d.shot('news-wire');
@@ -427,9 +427,14 @@ export const test = {
       (await N(() => game.sel?.firm)) === 'pallister' && (await speed()) === 0,
     );
     await N(() => document.querySelector('#side [data-do=shut]').click());
+    await d.until(() => /INSTRUCT/.test(document.querySelector('#telegram').textContent), 30000);
+    ok('back from there, the other one is handed in, and time still stands', (await speed()) === 0);
+    await N(() => document.querySelector('#telegram [data-news=heard]').click());
     await d.until(() => game.speed === 3, 30000);
-    ok('then time goes on as it went', true);
+    ok('then time goes on as it went', !(await state()));
     await pace(0);
+    ok('and both have been read', await N(() => game.world.econ.wires.slice(-2).every(x => x.read != null)));
+    await N(() => (game.due = game.due.due));
     await shut();
 
     // ---- Nothing is cut off, in either window

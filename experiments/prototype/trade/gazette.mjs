@@ -340,6 +340,8 @@ function known(w, P, L, prev) {
       ((q = E.relief?.findLast(r => r.place === p), t = w.t - c.ago) => q && q.until > t && lasting(q.until - t))(),
     // and whether they are at it still
     paid: p => !!E.relief?.some(r => r.place === p && r.until > w.t),
+    // What they ask in the pound in other towns, as the news has it: to a penny of the hundred
+    elsewhere: () => shillings(Math.round(E.ratesThere * 100) / 100),
     // What the rate was before it was what it is
     rateWas: () => H.findLast(h => Math.abs(h.rates - E.rates) > 0.001)?.rates,
     // Up and down between two issues comes to one of them

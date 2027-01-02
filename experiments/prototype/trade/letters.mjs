@@ -3066,7 +3066,10 @@ export function write(w, l, several = false) {
     not = new Set();
   let x;
   for (let i = 0; i < 5; i++) {
-    x = compose(w, l, several, not);
+    const y = compose(w, l, several, not);
+    // Every phrase for it has been tried: sooner the same letter again than an empty sheet
+    if (!y.text && x) break;
+    x = y;
     if (!old.has(x.text) && !(near.has(begins(x.text)) && i < 3)) break;
     for (const id of x.used) if (!/shape/.test(id)) not.add(id);
   }

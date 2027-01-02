@@ -206,7 +206,7 @@ const RULES = [
   [
     /^(.+) has sold an eighth of its machines Outside\. The rates have gone from (\d+)p to (\d+)p/,
     (m, c, e, f) => ({
-      ...{ kind: 'leaving', w: 34, ...c.works(f), here: c.rate(m[3] / 100), there: c.rate(m[2] / 100), mood: -0.15 },
+      ...{ kind: 'leaving', w: 34, ...c.works(f), here: c.rate(m[3] / 100), there: c.elsewhere(), mood: -0.15 },
     }),
   ],
   [/^The seam at (.+) is getting thin/, (m, c, e, f) => ({ kind: 'seam', w: 26, ...c.works(f) })],

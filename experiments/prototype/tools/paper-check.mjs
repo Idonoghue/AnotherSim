@@ -174,6 +174,8 @@ const LOOK = {
   'folk-down': (m, w) => LOOK['folk-up'](m, w),
   'idle-still': (m, w) =>
     !close(n(m.n), w.econ.history.at(-1).places[at(w, m.place)].idle, 3) && 'not so many are idle',
+  leaving: (m, w) =>
+    m.there !== shillings(Math.round(w.econ.ratesThere * 100) / 100) && `elsewhere they pay ${w.econ.ratesThere}`,
   // As it was in the month of which it is told
   idle: (m, w) =>
     m.count &&

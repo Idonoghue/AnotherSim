@@ -289,7 +289,8 @@ export function news(game, { pace, dress, jump }) {
     ) {
       if (state === 'led') {
         state = '';
-        pace.sheet(false, 'wire');
+        // Another may have come the same day, and lay under the one that led away. ring() lets time go on if none has
+        ring();
       } else if (back === 'beside') {
         // Whatever lay there may have moved the picture, and has moved it back
         show('beside', false);
