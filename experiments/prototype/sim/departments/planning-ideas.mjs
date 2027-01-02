@@ -295,7 +295,7 @@ export function sayOf(x, o) {
 }
 export function whyOf(x, o, loan) {
   const a = x.at[o.place],
-    lent = loan ? ` It is more than we have, so ${pounds(loan.amount)} of it is to be borrowed.` : '';
+    lent = loan ? ` Of the cost, ${pounds(loan.amount)} is to be borrowed, so that something is kept in hand.` : '';
   if (o.what === 'homes')
     return `${crowded(x, o.place)}${o.homes > 8 ? ' A house here and there will not mend it.' : ''}${lent}`;
   if (o.what === 'buy') {
