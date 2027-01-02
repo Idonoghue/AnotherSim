@@ -7,6 +7,9 @@
 //   LETTERS[about](c)   -> { facts, go }
 //   ADVERTS(c)          -> [{ kind, facts, go }]
 //   RUMOURS(c)          -> matters, every one of them so in the record, though nobody here has been told
+// always: true, for a matter that is taken whenever it is there, news or no news: the leading articles. rest, same:
+// months
+// before the same sort, or the same thing, is written about again
 // c: as in rules.mjs. h: the month just past in econ.history, and then(n) as it was n months before that
 const US = 'administration',
   by = (o, f) => Object.entries(o).sort((a, b) => f(b[1], b[0]) - f(a[1], a[0]));
@@ -16,7 +19,7 @@ export const FEATURES = {
   year(c) {
     const a = c.h,
       b = c.then(12);
-    if (c.month !== 0 || !b) return;
+    if (!c.has(0) || !b) return;
     const since = c.t - 12,
       F = Object.values(c.w.firms).filter(f => !c.land(f)),
       names = L => c.list(L.map(f => c.works(f).works)),
@@ -31,7 +34,7 @@ export const FEATURES = {
         w: 38,
         year: String(c.year - 1),
         people: c.figure(a.people),
-        homes: a.homes > b.homes && c.n(a.homes - b.homes),
+        homes: a.homes > b.homes + 1 && c.n(a.homes - b.homes),
       },
       ...{
         up: d > 4,
@@ -57,7 +60,7 @@ export const FEATURES = {
   },
   harvest(c) {
     // A harvest that was neither good nor bad isn't told of in the record
-    if (c.month !== 9 || Math.abs(c.w.econ.harvest - 1) >= 0.12) return;
+    if (!c.has(9) || Math.abs(c.w.econ.harvest - 1) >= 0.12) return;
     return { w: 24, usual: true, corn: c.price('grain'), market: c.main };
   },
   'worst-road'(c) {
@@ -66,7 +69,7 @@ export const FEATURES = {
       l => l.wear || 0,
     );
     if (!l || l.wear < 0.5) return;
-    return { w: 18 + 8 * l.wear, of: id, ...c.road(id), times: c.rough(l).toFixed(1), go: { road: id }, mood: -0.03 };
+    return { w: 18 + 8 * l.wear, of: id, ...c.road(id), times: c.times(c.rough(l)), go: { road: id }, mood: -0.03 };
   },
   'empty-houses'(c) {
     const P = c.h.places,
@@ -101,14 +104,14 @@ export const FEATURES = {
     return p && { w: 20, of: p, at: p, ...c.stand(p), place: c.name(p), homes: c.figure(q.homes) };
   },
   'idle-still'(c) {
-    const was = c.then(1)?.places,
+    const was = c.then(c.months)?.places,
       [[p, q]] = by(c.h.places, q => q.idle);
     if (q.idle < 20 || !(was?.[p].idle > 14)) return;
     return { w: 18 + q.idle / 20, of: p, at: p, ...c.stand(p), place: c.name(p), n: c.n(c.fives(q.idle)), mood: -0.03 };
   },
   'shut-year'(c) {
     const f = Object.values(c.w.firms)
-      .filter(f => !f.open && f.closed != null && c.t - f.closed >= 12 && (c.t - f.closed) % 12 < 3)
+      .filter(f => !f.open && f.closed != null && c.t - f.closed >= 12 && (c.t - f.closed) % 12 < Math.max(3, c.every))
       .filter(f => c.w.buildings[f.building]?.gone == null)
       .sort((a, b) => (b.size ?? 0) - (a.size ?? 0))[0];
     if (!f) return;
@@ -184,6 +187,7 @@ export const FEATURES = {
       },
       ...{
         come: many ? 'come' : 'comes',
+        come2: c.many(second) ? 'come' : 'comes',
         it: many ? 'they' : 'it',
         is: many ? 'are' : 'is',
         brought: c.good(back[0]),
@@ -264,6 +268,56 @@ export const FEATURES = {
     );
   },
 };
+// ---- The leading articles: what the editor holds against the Administration, and what he puts down to its credit. He
+// adds up what is in the books, and if it isn't three things he has no case
+const all = (c, k) => Object.values(c.h.places).reduce((n, p) => n + (p[k] ?? 0), 0),
+  article = (c, F, more) =>
+    Object.values(F).filter(Boolean).length > 2 && {
+      ...{ w: 23 + 12 * Math.abs(c.mood), of: '', always: true, rest: 8, same: 8, go: {} },
+      ...more,
+      ...F,
+    };
+Object.assign(FEATURES, {
+  grievances(c) {
+    if (!c.cross) return;
+    const { fares, h } = c,
+      was = c.then(12),
+      shut = Object.values(c.w.firms).filter(f => !f.open && !c.land(f) && f.closed >= c.t - 30).length,
+      road = by(c.w.roads, l => (l.mode === 'rail' || l.shut ? 0 : l.wear || 0))[0],
+      late = c.late(),
+      fewer = was ? was.people - h.people : 0;
+    return article(
+      c,
+      {
+        idle: fares.work < -0.15 && c.n(c.fives(all(c, 'idle'))),
+        shut: shut > 1 && c.n(shut),
+        rate: fares.rates < -0.35 && c.rate(c.w.econ.rates),
+        roads: fares.roads < -0.3 && road?.[1].wear > 0.5 && `from ${c.road(road[0]).a} to ${c.road(road[0]).b}`,
+        late: late > 1 && c.n(late),
+        empty: fares.homes < -0.3 && all(c, 'empty') > 50 && c.n(all(c, 'empty')),
+        fewer: fewer > 24 && c.n(fewer),
+      },
+      { hoard: c.hoard(), owed: c.owed() > 9000 && c.round(c.owed()) },
+    );
+  },
+  blessings(c) {
+    if (!c.pleased) return;
+    const { fares, h } = c,
+      was = c.then(12),
+      two = c.then(24) ?? was,
+      F = Object.values(c.w.firms).filter(f => f.open && !c.land(f) && two && !two.firms[f.id] && h.firms[f.id] > 4),
+      homes = two ? h.homes - two.homes : 0,
+      more = was ? h.people - was.people : 0;
+    return article(c, {
+      work: fares.work > 0.3 && 'work',
+      came: F.length > 0 && F.length < 4 && c.list(F.map(f => c.works(f).works)),
+      homes: homes > 11 && c.n(homes),
+      more: more > 24 && c.n(more),
+      low: c.w.econ.rates < c.w.econ.ratesThere - 0.004 && c.rate(c.w.econ.rates),
+      roads: fares.roads > 0.12 && 'roads',
+    });
+  },
+});
 // A place that has gained or lost many in a year
 function grown(c, way) {
   const was = c.then(12)?.places;
@@ -347,9 +401,14 @@ export const LETTERS = {
   'few-shops': c => c.where(q => q.people > 300 && q.shops < q.people / 90),
   'no-reading': c => c.where((q, p) => q.people > 350 && !c.reading(p)),
   market: c => c.market.some(q => q.taken >= q.pitches) && { place: c.main },
-  late: c => c.told('late', 4),
+  late: c => ((q = c.told('late', 4)) => q && c.undone(q.go) && q)(),
   reading: c => c.told('reading-open', 4),
   schools: c => c.told('schools-shut', 9) && c.w.econ.crewTold?.schools && {},
+  leaving: c =>
+    c.fares.folk < -0.2 && c.where((q, p) => q.people < 0.965 * (c.then(12)?.places[p].people ?? 0) && q.empty > 3),
+  hoard: c => c.cross && c.hoard() && { cash: c.hoard(), go: { money: 'x' } },
+  'new-works': c => c.pleased && c.told('opened', 4),
+  'new-homes': c => c.pleased && c.told('homes-done', 4),
   any: () => ({}),
 };
 
@@ -402,6 +461,14 @@ export function ADVERTS(c) {
   if (hands) L.push({ kind: 'hands', facts: { place: c.name(hands) }, go: { place: hands } });
   if (empty) L.push({ kind: 'houses', facts: { place: c.name(empty) }, go: { place: empty } });
   if (plots) L.push({ kind: 'plots', facts: { place: c.name(plots) }, go: { place: plots } });
+  // What goes with the times, whoever sells it. Nobody is named, and nothing is said that the books would have to know
+  const poor = Object.keys(P).find(p => P[p].idle > 14),
+    now = kind => L.push({ kind, facts: {}, go: {}, now: true });
+  if (c.fares.folk < -0.15 || c.fares.work < -0.3) now('passage');
+  if (c.lean) ['ready-money', 'removals', 'cheap'].forEach(now);
+  if (c.lean && poor) L.push({ kind: 'situation', facts: { place: c.name(poor) }, go: { place: poor }, now: true });
+  if (c.fat) ['piano', 'season', 'outing'].forEach(now);
+  if (c.fat && hands) L.push({ kind: 'apprentice', facts: { place: c.name(hands) }, go: { place: hands }, now: true });
   L.push({ kind: 'bank', facts: { rate: c.percent(c.w.econ.bank) } });
   return L;
 }
@@ -427,7 +494,7 @@ export function RUMOURS(c) {
         go: { firm: f.id },
       });
   for (const q of c.w.econ.callers ?? [])
-    if (q.t >= c.t - 1 && q.until > c.t)
+    if (q.t >= c.prev && q.until > c.t)
       L.push({
         kind: 'caller-talk',
         w: 22,
@@ -436,14 +503,22 @@ export function RUMOURS(c) {
         at: q.place,
         place: c.name(q.place),
       });
+  // What is said of the Offices by those who hold nothing good of them
+  const { cash, got, gave } = c.h,
+    last = gave - got > 1 ? cash / (gave - got) : Infinity,
+    short = Object.values(c.w.departments?.of ?? {}).reduce((n, d) => n + Math.max(0, (d.want ?? 0) - d.staff), 0);
+  if (c.cross && last > 1 && last < 14 && !c.before(null, ['money-talk'], 11))
+    L.push({ kind: 'money-talk', w: 17, long: c.lasting(Math.floor(last)), go: { money: 'x' } });
+  if (c.cross && short > 1 && !c.before(null, ['clerks-talk'], 11))
+    L.push({ kind: 'clerks-talk', w: 15, n: c.n(short), go: { dept: 'staff' } });
   // Who would buy a works of ours: all of them together, and not every month
   const buyers = {};
   for (const l of c.w.trade?.letters ?? [])
-    if (l.state === 'open' && l.kind === 'works' && l.t > c.t - 4)
+    if (l.state === 'open' && l.kind === 'works' && l.t >= c.t - Math.max(3, c.every))
       (buyers[l.offer.give?.find(g => g.k === 'works')?.works] ??= []).push(l);
   for (const [id, X] of Object.entries(buyers)) {
     const f = c.w.firms[id];
-    if (f?.owner !== US || !X.some(l => l.t >= c.t - 1) || c.recent('buy-talk', id, 9)) continue;
+    if (f?.owner !== US || !X.some(l => l.t >= c.prev) || c.recent('buy-talk', id, 9)) continue;
     L.push({
       ...{ kind: 'buy-talk', w: 18, ...c.works(f), who: c.list([...new Set(X.map(l => c.who(l.to).who))]) },
       ...{ at: f.place, go: { firm: id } },

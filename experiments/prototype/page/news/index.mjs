@@ -1,6 +1,7 @@
-// The news: once a month the paper, with what wants an answer beside it, and a telegram for what can't wait.
+// The news: every so many months the paper (core/press.mjs), with what wants an answer beside it, and in between only a
+// telegram for what can't wait.
 //   const n = news(game, o)       o: { pace, dress, jump(go), look(several places) }   game.news
-//   n.month()                     a month has gone by: telegrams at once, the paper on its day
+//   n.month()                     a month has gone by: telegrams at once, and if an issue has come, that on its day
 //   n.update()                    something has changed: what lies there is written again
 //   n.tick()                      every frame. Opens the paper on its day, and brings it back when a sheet that was
 //                                 opened from it has been put away
@@ -9,9 +10,9 @@
 //   n.cover                       what the paper lies on while it is at the side, for the camera; else null
 //   n.paced(speed)                somebody has set the clock: whoever starts it has done with the paper
 //   n.key(event) -> true          a key that was meant for it.   n.reset()   another game
-// At Slow and Play the paper opens by itself on the first Monday and the clock stands until it is put away; then it
-// goes
-// on as it went. At Fast it only comes to lie on the desk. A telegram stops the clock at any speed.
+// At Slow and Play the paper opens by itself on the first Monday of its month and the clock stands until it is put
+// away;
+// then it goes on as it went. At Fast it only comes to lie on the desk. A telegram stops the clock at any speed.
 // What is told of a place leads there, and the paper moves to the side meanwhile ('beside'), in two columns and all of
 // it on one long sheet: the next story leads on from there. J makes it whole again, Esc puts it away.
 // While a sheet of its own is open that was opened from the paper, such as a letter, the paper is only aside: it comes
@@ -99,7 +100,7 @@ export function news(game, { pace, dress, jump }) {
         ? `<section class="notes" data-paper="memo:notes.${q.t}" aria-label="From our own books"><h3>From our own books</h3><ul>${q.notes
             .map(e => {
               const go = leads(e, w());
-              return `<li>${go ? `<button type="button" data-go="${esc(go)}">${esc(e.text)}</button>` : esc(e.text)}</li>`;
+              return `<li>${e.month ? `${e.month.slice(0, 3)}. ` : ''}${go ? `<button type="button" data-go="${esc(go)}">${esc(e.text)}</button>` : esc(e.text)}</li>`;
             })
             .join('')}</ul></section>`
         : '',
@@ -121,7 +122,7 @@ export function news(game, { pace, dress, jump }) {
       (side
         ? `${notes}<p class="ways"><button type="button" class="slip" data-paper="btn:coupon.Full page" data-news="whole" title="The full page (J)">Full page</button><button type="button" class="slip" data-paper="btn:coupon.Close" data-news="away" title="Close (Esc)">Close</button></p>`
         : last
-          ? column(w(), q.t, notes)
+          ? column(w(), notes)
           : notes
             ? `<section class="answers old">${notes}</section>`
             : '');
@@ -268,7 +269,7 @@ export function news(game, { pace, dress, jump }) {
       fast = game.speed > 2;
     due = !fast && game.speed && q?.t === w().t && q.read == null && wish.get() ? q.t : null;
     if (lies() && q) write();
-    fold(true);
+    fold(q?.t === w().t);
     if (waiting().length) ring();
   }
   function tick() {

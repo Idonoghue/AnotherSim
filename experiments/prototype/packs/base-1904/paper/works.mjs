@@ -576,7 +576,7 @@ export default {
   'son.head': ['A son sets up', 'The next generation', 'A venture at {place}'],
   'son.tell': [
     '{who} have set up {kin} at {place} with {what}.[ Nobody in the district has made {good} before, and it was all brought in by the train.] There are to be {hands} hands.',
-    'Another of the family is in business. {who} have put up {kin} at {place} with {what}, for {hands} hands.[ It is a trade that nobody has tried here: {good} has always come in from Outside.]',
+    'Another of the family is in business. {who} have put up {kin} at {place} with {what}, for {hands} hands.[ It is a trade that nobody has tried here: {good} {has} always come in from Outside.]',
     'There is {what} to be built at {place}. {who} are paying for it, and {kin} of theirs will run it, with {hands} hands to begin with.[ Nobody here has made {good} until now.]',
   ],
   'son.more': [
@@ -682,7 +682,7 @@ export default {
   ],
   'money-dear.more': ['Those who owe already may sleep. Their bargain is made.', 'The prudent will wait, if they can.'],
   'money-dear.note': ['Money Outside is dearer, at about {now}.', 'Lenders Outside now ask about {now}.'],
-  'money-cheap.head': ['Money is cheaper', 'A good month for borrowers'],
+  'money-cheap.head': ['Money is cheaper', 'A good time for borrowers'],
   'money-cheap.tell': [
     'Lenders Outside are content with about {now}, and it was {was0}. If anybody has a thing to build and the nerve to build it, this is the time.',
     'Money can be had for about {now}, against {was0} before. We mention it to the Administration, which has been known to owe some.',

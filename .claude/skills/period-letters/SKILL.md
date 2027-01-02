@@ -182,7 +182,8 @@ The user's word on it, and it goes before what the cuttings say: *"Newspaper cop
 - No word and no thing that wasn't there in 1905.
 - No joke for a headline. A dry line in the text is welcome, but one to a piece, and not always at the end: three pieces in a row that close with a neat remark read as if a machine had made them. A fact is a better end than a remark.
 - No wording twice within a year, so each part of each sort of news needs several, and what comes up every few months needs six or more.
-- The paper comes out on the first Monday and tells of the month before. Never "this month".
+- The paper comes out on the first Monday of a quarter and tells of the three months before, and a mod may make that one month or six. So never "this month" or "last month" of the paper itself; "since our last" always holds. A story has its own month printed before it (*Holm Weir, February.*), and "last week" in it is a week of that month.
+- **The editor's temper is heard in every piece.** He has five, from angry to glad, by how people fare (`notes/news.md`), and `packs/base-1904/paper/temper.mjs` has the same news in each. An angry paper of 1904 is cold and exact: it accuses, asks by what right, adds up, says "we protest" and "how long?", and never a word that it would have to take back. It doesn't shout, and has no exclamation marks to speak of. A glad one is proud of the place and generous, and a little surprised at itself. Write the ordinary one first; then ask what the same man would say of the same thing after two bad years, and after two good ones.
 
 **How to work.** The words are in `packs/base-1904/paper/`, and mods add to them by the same keys. `node tools/paper.mjs --seed 1 --years 20` prints every issue as text. Read twenty of them in a row, as a player would, and not one by one: what repeats, what is dull and what is wrong only shows then. `tools/paper-check.mjs` finds figures that aren't so.
 

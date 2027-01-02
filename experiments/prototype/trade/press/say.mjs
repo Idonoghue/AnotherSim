@@ -1,11 +1,13 @@
 // Chooses words for the paper, and remembers what it has used. The tables are in packs/base-1904/paper/index.mjs, and
 // whatever a mod adds to them.
-//   const say = teller(w, P, mood)     P: what the paper remembers (w.econ.press). mood: { cross, pleased }
+//   const say = teller(w, P, mood)     P: what the paper remembers (w.econ.press). mood: what tempers() in mood.mjs
+//   says
 //   say(key, facts, how)   the words, or '' if there are none that fit and have rested. how: { least: months that they
 //                          must have rested, must: take the one that has rested longest, if there is no other }
 //   say.keep()             what has been said since the last keep() was printed, and is remembered.   say.drop() it
 //   wasn't
-// The same game says the same: the choice goes by the seed. Whatever was never used comes first.
+// The same game says the same: the choice goes by the seed. What was written for the temper that the editor is in comes
+// first, as soon as it has rested, for that is how he is heard to change; then whatever was never used.
 import { G } from '../../core/game.mjs';
 import { calendar, on, throwOf, weight } from '../../core/time.mjs';
 import { fill } from '../../core/words.mjs';
@@ -24,6 +26,7 @@ export const so = (cond, F) =>
   !cond ||
   cond.split(/\s+/).every(q => (q[0] === '!' ? !F[q.slice(1)] : F[q] != null && F[q] !== false && F[q] !== ''));
 
+const TEMPER = /(?<!\S)(angry|cross|pleased|glad)(?!\S)/;
 export function teller(w, P, mood = {}) {
   const used = (P.used ??= {});
   let said = [];
@@ -44,12 +47,15 @@ export function teller(w, P, mood = {}) {
             text = fill(q.say, twice ? { ...F, works: `the ${F.noun}` } : F, G.words.formats);
           // What has been written for just such a case goes before what always does
           return (
-            text && { i, text, last: used[key]?.[i] ?? -1, by: throwOf(w.seed, 'paper', key, i) - (q.if ? 0.3 : 0) }
+            text && {
+              ...{ i, text, last: used[key]?.[i] ?? -1, by: throwOf(w.seed, 'paper', key, i) - (q.if ? 0.3 : 0) },
+              temper: TEMPER.test(q.if ?? '') ? 1 : 0,
+            }
           );
         })
         .filter(q => q && !just.includes(q.i)),
       rested = L.filter(q => q.last < 0 || w.t - q.last >= least),
-      [q] = (rested.length || !must ? rested : L).sort((a, b) => a.last - b.last || a.by - b.by);
+      [q] = (rested.length || !must ? rested : L).sort((a, b) => b.temper - a.temper || a.last - b.last || a.by - b.by);
     if (!q) return '';
     said.push([key, q.i]);
     return q.text.trim();

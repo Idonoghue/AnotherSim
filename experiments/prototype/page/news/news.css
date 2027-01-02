@@ -117,13 +117,13 @@
 #press.beside .newspaper h1 {
   font-size: 3.1em;
 }
-.newspaper .set.two {
+.newspaper .set.abreast {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.newspaper .set.two > .across {
+.newspaper .set.abreast > .across {
   grid-column: 1 / 3;
 }
-.newspaper .set.two > .across + .col::before {
+.newspaper .set.abreast > .across + .col::before {
   display: none;
 }
 #press.beside > .notes {
@@ -157,6 +157,16 @@
   width: 4.6em;
   margin-left: -2.3em;
   border-top: 1px solid #1c1a17;
+}
+/* The next place, and the next letter, follow without one */
+.newspaper :is(.col, .measured) > :is(.small, .letter):has(+ .on) {
+  padding-bottom: 0.3em;
+}
+.newspaper .col > :is(.small, .letter):has(+ .on)::after {
+  display: none;
+}
+.newspaper .on > h3 {
+  display: none;
 }
 .newspaper h3 {
   margin: 0 0 0.24em;
@@ -257,10 +267,11 @@
   margin-top: 0.7em;
   border-top: 1px solid #1c1a17;
 }
-.newspaper .small p + p {
-  margin-top: 0.28em;
-}
 .newspaper .small b {
+  font-variant: small-caps;
+  letter-spacing: 0.03em;
+}
+.newspaper .dated b {
   font-variant: small-caps;
   letter-spacing: 0.03em;
 }

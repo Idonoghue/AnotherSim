@@ -28,6 +28,17 @@ export const test = {
           game.part = 0;
           game.desk.changed(true);
         }, n),
+      // To the month before the next issue: one turn more, and it is out
+      before = () =>
+        d.run(async () => {
+          const sim = await import('../sim/index.mjs'),
+            { next } = await import('../core/press.mjs'),
+            w = game.world;
+          for (const t = next(w); w.t < t - 1;) sim.month(w, { due: game.due });
+          for (const x of w.econ.wires ?? []) x.read ??= 0; // none of them is what is asked here
+          game.part = 0;
+          game.desk.changed(true);
+        }),
       text = q => d.run(q => document.querySelector(q)?.innerText.replace(/\s+/g, ' ') ?? '', q),
       shut = async () => {
         while (await state()) {
@@ -75,9 +86,20 @@ export const test = {
       }),
     );
 
+    // ---- It comes once a quarter, and the months between go by without a stop
+    await pace(2);
+    for (let i = 0; i < 2; i++) await turn();
+    await d.until(() => game.part > 0.4, 60000);
+    ok(
+      'May and June bring no issue, and nothing stops',
+      (await speed()) === 2 && !(await state()) && (await N(() => game.world.econ.issues.length)) === 1,
+      await text('#date'),
+    );
+    ok('the one on the desk is still that of April', /April 1904/.test(await text('#news')), await text('#news'));
+
     // ---- At Fast it only lands
     await pace(3);
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 1; i++) {
       await turn();
       await calm();
       // A telegram may come in any month, and does stop the clock. It isn't what is asked here
@@ -89,7 +111,10 @@ export const test = {
     ok('at Fast nothing opens and nothing stops', (await speed()) === 3 && !(await state()));
     await pace(0);
     ok('the newest lies on top, and is new', /New/.test(await text('#news')), await text('#news'));
-    ok('none is lost', (await N(() => game.world.econ.issues.filter(q => q.read == null).length)) >= 2);
+    ok(
+      'and is the issue of July',
+      /July 1904/.test(await text('#news')) && (await N(() => game.world.econ.issues.length)) === 2,
+    );
 
     // ---- The setting on the paper
     await key('j', { code: 'KeyJ' });
@@ -102,6 +127,7 @@ export const test = {
       (await N(() => document.querySelector('#press [data-news=auto]').getAttribute('aria-checked'))) === 'false',
     );
     await shut();
+    await before();
     await pace(2);
     await turn();
     await d.until(() => game.part > 0.5, 60000);
@@ -110,6 +136,7 @@ export const test = {
     await N(() => localStorage.removeItem('anothersim.paper.opens'));
 
     // ---- A hand that is busy isn't disturbed
+    await before();
     await N(() => game.desk.open('build'));
     await pace(2);
     await turn();
@@ -148,7 +175,7 @@ export const test = {
     await shut();
 
     // ---- What is told of a place leads there, and the paper lies beside it
-    await months(8);
+    await months(21);
     const PLACES = '^(building|firm|plot|road|field|place|site|several)',
       // The last issue in which something is told of two places at least
       opened = () =>
@@ -191,6 +218,12 @@ export const test = {
           return {
             ...{ left: p.left, right: p.right, top: p.top, scroll: document.querySelector('#press').scrollTop },
             ...{ nth: e?.dataset.nth, at: e?.getBoundingClientRect().top, x: mid(0), y: mid(1) },
+            level:
+              new Set(
+                [...document.querySelectorAll('#press .col')].map(c =>
+                  Math.round(c.firstElementChild.getBoundingClientRect().top),
+                ),
+              ).size === 1,
             ...{ details: !side.hidden, edge: side.hidden ? innerWidth : side.getBoundingClientRect().left },
           };
         }),
@@ -213,6 +246,7 @@ export const test = {
         n > 1 && (await state()) === 'beside' && a.left >= 0 && a.right < W * 0.45 && a.nth === first.nth,
         JSON.stringify({ n, first, a }),
       );
+      ok('its columns begin at the same height', a.level);
       ok(
         'the place lies in the part left free',
         a.x > a.right && a.x < a.edge && a.y > 0 && a.y < H,
@@ -319,7 +353,7 @@ export const test = {
       'the soonest to lapse first',
       await N(async () => {
         const { asked } = await import('./news/answer.mjs'),
-          U = asked(game.world, game.world.t)
+          U = asked(game.world)
             .filter(q => !q.again)
             .map(q => q.until);
         return U.length > 1 && U.every((u, i) => !i || u >= U[i - 1]);
@@ -330,6 +364,9 @@ export const test = {
       (await N(() => document.querySelectorAll('#press .ask .portrait').length)) >= 3,
     );
     await d.shot('news-answers');
+    await d.run(() => game.world.departments.proposals.forEach(p => (p.t = game.world.econ.issues.at(-1).t + 1)));
+    await N(() => game.news.update());
+    ok('also what has come since the paper did', (await asks()).length === L.length);
     await N(() => document.querySelector('#press .ask.paper button').click());
     await calm();
     ok('pressed, its sheet opens', await N(() => !!document.querySelector('#side .minute')));
@@ -411,7 +448,7 @@ export const test = {
             for (const e of p.querySelectorAll('article, h1, h3, td, li')) {
               const r = e.getBoundingClientRect(),
                 c = e.closest('.col, .across, header')?.getBoundingClientRect();
-              if (c && (r.right > c.right + 2 || r.left < c.left - 2))
+              if (c && r.width && (r.right > c.right + 2 || r.left < c.left - 2))
                 out.push(`${q.t}: ${e.innerText.slice(0, 40)} sticks out`);
             }
             const cols = [...p.querySelectorAll('.col')].map(

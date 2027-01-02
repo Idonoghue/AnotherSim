@@ -119,7 +119,7 @@ export default {
     ['why', '“{why}” So it stands in the minute.'],
     ['why', 'The Offices put it thus: “{why}”'],
     ['clerk cost', 'It was {clerk} who reckoned the {cost}. We have written down both.'],
-    ['road loads', 'About {loads} tons went over it last month, such as it is.'],
+    ['road loads', 'About {loads} tons went over it in the month, such as it is.'],
     [
       '!road empty',
       'There are {empty} houses standing empty at {place} already, and we should like to know how the one goes with the other.',
@@ -266,7 +266,7 @@ export default {
     'Idle hands',
     'Standing at the corner',
     'Who will give them work?',
-    'A hard month at {place}',
+    'A hard time at {place}',
     'At the gate, and sent away',
   ],
   'idle.bank': ['{one} in every {ratio} without a place', ['count', 'About {count} persons looking for work']],
@@ -464,7 +464,7 @@ export default {
   'full-houses.more': [
     ['building', 'Something is being done: {building}.'],
     ['nobuild', 'Nobody is building there, neither the Administration nor anybody else.'],
-    'The landlords are bearing it bravely.',
+    ['!angry', 'The landlords are bearing it bravely.'],
   ],
   'full-houses.view': [
     ['cross nobuild', 'The Administration has a plan, no doubt. One cannot sleep in a plan.'],
@@ -478,7 +478,7 @@ export default {
     'The gate that does not open',
   ],
   'idle-still.tell': [
-    'About {n} persons at {place} want work and cannot get it. It was so last month as well, and it has stopped being news to anybody but themselves.',
+    'About {n} persons at {place} want work and cannot get it. It was so when this paper last came out, and it has stopped being news to anybody but themselves.',
     '{place} has hands to spare, about {n} pairs of them. We say it again, for it is still true.',
     'There is no change at {place}. About {n} are out of work, and the same faces are at the same gates on Monday mornings.',
     'We are asked why we go on about {place}. It is because about {n} persons there go on without work.',
@@ -585,7 +585,7 @@ export default {
   'cheap.bank': ['{price} the ton', 'Not so cheap for {long}'],
   'cheap.tell': [
     '{good} {is} at {price} the ton. It is {long} since {it} could be had for so little.[ A year ago the price was {before}.]',
-    'It is a buyer’s month for {goods}: {price} the ton, and there has been nothing like it for {long}.',
+    'Whoever has to buy {goods} may smile: {price} the ton, and there has been nothing like it for {long}.',
     'Those who sell {goods} are not to be spoken to. {it} {has} gone down to {price} the ton[, from {before} a year ago].',
   ],
   'cheap.more': [
@@ -602,7 +602,7 @@ export default {
   ],
   'busy.tell': [
     'There are {hands} hands at {works} now, and a year ago there were {before}. When the whistle goes it is as well to stand aside.',
-    '{firm} have gone in a year from {before} hands to {hands}.[ It is {goods} that is wanted, and they cannot send enough.]',
+    '{firm} have gone in a year from {before} hands to {hands}.[ What is wanted is {goods}, and they cannot send enough.]',
     'A year ago {before} people worked at {works}. On Saturday {hands} were paid there.[ Somebody Outside has found out about their {goods}.]',
   ],
   'busy.more': [
@@ -717,11 +717,11 @@ export default {
     'Who is who at the Offices? {finance} keeps the purse. {works} has the roads, the walls and the pumps. {planning} says what shall be built, and where.[ And {staff} keeps the peace between them.]',
   ],
   'folk.more': ['They are civil, and there is a bench.', 'The mornings are best, before the post has been opened.'],
-  'quiet.head': ['All quiet', 'A month without news', 'Nothing to alarm anybody', 'Little to report', 'Much as usual'],
+  'quiet.head': ['All quiet', 'Nothing in the net', 'Nothing to alarm anybody', 'Little to report', 'Much as usual'],
   'quiet.tell': [
     'Nobody has opened anything or shut it. We have walked from one end of the district to the other for our readers’ sake, and can report that it is still there.',
-    'It has been a month of plain bread. The works worked, the shops sold, and the children went to school.',
-    'The editor sat with a dry pen. May we have many such months, though they do not sell papers.',
+    'It has been plain bread since our last. The works worked, the shops sold, and the children went to school.',
+    'The editor sat with a dry pen. May we often have to, though it does not sell papers.',
     'There is so little to tell that we give more room than usual to the prices.',
     'No fire, no failure and no fight to speak of. We went round to ask, and were given tea.',
     'Our reporter was sent out for news and came back with a cold.',
