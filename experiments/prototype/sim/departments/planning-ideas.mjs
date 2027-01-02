@@ -7,14 +7,14 @@
 // bold begins with the largest and borrows for it, somebody careful with what can be paid twice over, and somebody
 // patient waits for years until there is enough for the one thing they want. Whether the trade is the right one is a
 // question of ability.
-import { G, called } from '../../core/game.mjs';
+import { G } from '../../core/game.mjs';
 import { holds } from '../../core/room.mjs';
 import { drawnAs, priceOf, setUp } from '../acts.mjs';
 import { heads } from '../builders.mjs';
 import { allWorks, houseCost, isLand, known, localPoly, recipe, RV, sizeOf, suited, travels } from '../index.mjs';
 import { clamp, news, sum } from '../money.mjs';
 import { log } from '../../core/sums.mjs';
-import { many } from '../../trade/goods.mjs';
+import { low, many } from '../../trade/goods.mjs';
 import { wouldRaise } from './finance.mjs';
 import { invite } from './planning-firms.mjs';
 import { crowded, elsewhere, worthOfHomes } from './planning-land.mjs';
@@ -316,7 +316,7 @@ export function whyOf(x, o, loan) {
     does = F.length && sum(F.map(f => sum(f.books.slice(-12).map(b => b.profit)))) > 0.08 * sum(F.map(f => f.plant));
   return (
     (does
-      ? `${Cap(called(o.good))} ${many(o.good) ? 'are' : 'is'} made here already, and made to advantage. The hands know the trade.`
+      ? `${Cap(low(o.good))} ${many(o.good) ? 'are' : 'is'} made here already, and made to advantage. The hands know the trade.`
       : brought(x, o.good)) +
     folk +
     lent
