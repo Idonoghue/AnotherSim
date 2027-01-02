@@ -140,6 +140,11 @@ interface Deed {
   /** What the head thinks it costs and what will come of it. Their own guess: it may be wrong. */
   cost?: number;
   expects?: string;
+  /** What it brings in, pounds a month, after how many months, and what it is worth besides: as in Project. The sheet
+   *  shows it as the head sees it. Given with the proposal, or said by `weigh` when the sheet asks. */
+  brings?: number;
+  after?: number;
+  worth?: number;
   /** What it is about, as 'road:cray-gant': for the map, and so that it isn't proposed twice. */
   key: string;
 }
@@ -152,6 +157,8 @@ export interface Proposal extends Deed {
 export interface Done extends Deed {
   /** The player signed it. Left out: it was done without asking. */
   signed?: true;
+  /** And had changed it before: args are those of what was done. */
+  changed?: true;
   /** What it made: { loan: 'l3' }. */
   made?: { [what: string]: any };
 }
@@ -170,6 +177,9 @@ export interface Me {
   leans: Head['leans'];
   brief?: Brief;
   notes: { [more: string]: any };
+  /** Only in weigh() and objects(): the month in which it was laid before the player. What the head takes things for is
+   *  as it was then. */
+  at?: number;
   quote(act: Id, args?: object): { ok: boolean; why: string; cost?: number; [figure: string]: any };
   /** Is this left to the department at all? 'hand' means no: don't trouble to work it out. */
   setting(act: Id, cost?: number): Setting;
@@ -179,7 +189,16 @@ export interface Me {
   put(
     act: Id,
     args: object,
-    about: { why: string; expects?: string; cost?: number; key?: string; months?: number },
+    about: {
+      why: string;
+      expects?: string;
+      cost?: number;
+      brings?: number;
+      after?: number;
+      worth?: number;
+      key?: string;
+      months?: number;
+    },
   ): { ok: boolean; done?: boolean; asked?: boolean; why?: string; [made: string]: any };
   /** How a true figure looks to this head. judge.mjs. */
   guess(what: string, truth: number, o?: { spread?: number; rosy?: 1 | -1 }): number;
@@ -254,6 +273,25 @@ export interface Verdict {
 // sign, refuse, leave something to a department or give a directive: such an act is refused, and what code has written
 // to the settings by itself is put back.
 //
+// CHANGED BEFORE IT IS SIGNED. Of a project (the act `project`) the player may leave out steps, change the amounts in
+// them, and do without the loan, whoever proposed it. What needs a step goes with it: what stands on ground that the
+// step lays out or buys. If that can't be seen from the arguments, the step says so: { act, args, needs: [0] }. Which
+// amounts of an act of yours can be changed is said by the act: `vary` in acts.d.ts.
+//   What is left has other costs, brings in something else, and others may think otherwise of it. So two more functions
+//   may stand in an entry. They only answer, as often as the sheet asks: nothing can be put, and notes are a copy.
+//
+//     export default {
+//       weigh(world, me, paper) {                          // of a project of yours: what is it worth now?
+//         const boats = paper.args.steps.filter(s => s.act === 'harbour:boat').length;
+//         return { brings: 12 * boats, worth: 300 };
+//       },
+//       objects(world, me, paper) {                        // of somebody else's: are you against it?
+//         return paper.cost > 5000 ? 'We have no money for that' : null;
+//       },
+//     };
+//
+//   Without weigh(), what was given with the proposal (`brings`, `worth`) goes by the part of the cost that is left.
+//
 // WITHOUT ITS MOD a department is an empty room (`away`): its head and clerks stay in the world and are paid, its
 // papers lapse, its acts can't be had, and the page says whose mod is missing. Code isn't lent (save.d.ts). With the
 // mod back they go on where they were.
@@ -294,8 +332,41 @@ export interface Entry extends Pick<Chosen, 'years' | 'timeline' | 'known'> {
   terms?: { [name: string]: number };
   /** Who heads it on the first day. Left out: somebody middling from the office, as with the four. */
   first?(world: World, game: Ask): Head;
+  /** What comes of something it has proposed, true figures as in Project: for the sheet, and again when the player has
+   *  changed it. Null: no money. */
+  weigh?(world: World, me: Me & Seen, paper: Paper, game: Ask): Weighed | null;
+  /** Is it against a project of another department, as the player has changed it? Why, in a sentence. Null: no. */
+  objects?(world: World, me: Me & Seen, paper: Paper, game: Ask): string | null;
   /** Once a month. `game` is the public door in the hands of its mod. */
   decide?(world: World, me: Me & Seen, game: Game, theirs: () => void): void;
+}
+
+/** What lies before the player, as it would be signed now. */
+export interface Paper {
+  act: Id;
+  args: { [name: string]: any };
+  /** As it was proposed. */
+  was: { [name: string]: any };
+  key: string;
+  /** What the quote says it costs, and in how many months it is done. */
+  cost: number;
+  months?: number;
+  /** For objects(): what whoever proposes it says of it. */
+  brings?: number;
+  after?: number;
+  worth?: number;
+  [more: string]: any;
+}
+export interface Weighed {
+  /** Pounds a month, after how many months (left out: once it is done), and what it is worth besides. */
+  brings: number;
+  after?: number;
+  worth?: number;
+  /** What it is called now, why it is wanted, and what they expect. Left out: as it was proposed, without `expects` if
+   *  a step is another. */
+  say?: string;
+  why?: string;
+  expects?: string;
 }
 
 /** What a department's own code needs besides Me. */

@@ -43,6 +43,9 @@ export interface Act<Args = any> {
   /** Whose matter it is: 'finance', 'works', or a department of your own. It is left to them or not by the player's
    *  setting. A department may also claim acts that were another's: `acts` in departments.d.ts. */
   dept?: Id;
+  /** Amounts among its arguments that the player may change where it is a step of a project that is laid before them:
+   *  { boats: { lo: 1, hi: 12, step: 1, what: 'boats' } } */
+  vary?: { [arg: string]: { lo: number; hi: number; step?: number; what?: string } };
   plan(world: World, args: Args, game: Game): Plan | Refusal;
 }
 export interface Refusal {

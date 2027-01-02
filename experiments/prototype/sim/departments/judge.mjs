@@ -70,7 +70,7 @@ export function purse(w, me, B = books(w)) {
 
 export function guess(w, me, what, truth, { spread = 0.6, rosy } = {}) {
   const who = me.head?.id ?? 'clerk',
-    off = (1 - me.able) * spread * clamp(bell(w, 'guess', me.id, who, what, Math.floor(w.t / 12)), -2, 2),
+    off = (1 - me.able) * spread * clamp(bell(w, 'guess', me.id, who, what, Math.floor((me.at ?? w.t) / 12)), -2, 2),
     hope = rosy ? rosy * me.leans.daring * (1 - me.able) * spread * 0.7 : 0;
   return truth * exp(off + hope);
 }

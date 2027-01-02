@@ -26,7 +26,8 @@
 //   w.econ.callers = [{ id, name, plot, text, docket, until, ... }]      planning-firms.mjs has all of it
 //
 // The department's other files: planning-look (how the head sees things), -ideas (projects), -project (the act),
-// -firms (from Outside), -land (homes, streets, fields), -aid (works, relief), -post (letters). planning-check tries
+// -firms (from Outside), -land (homes, streets, fields), -aid (works, relief), -post (letters), -weigh (what a project
+// is hoped to bring, for its sheet). planning-check tries
 // them.
 import { aid, ours, relief, shut } from './planning-aid.mjs';
 import { fields, homes, streets } from './planning-land.mjs';
@@ -35,6 +36,7 @@ import { think } from './planning-ideas.mjs';
 import { A, look } from './planning-look.mjs';
 import { answers } from './planning-post.mjs';
 import { carryOn } from './planning-project.mjs';
+import { weigh } from './planning-weigh.mjs';
 import '../acts.mjs';
 
 // In a few words, for the page
@@ -62,6 +64,7 @@ export default {
   clerks: 1.5,
   set: 'ask',
   sets: {},
+  weigh,
   decide(w, me) {
     if (!w.econ.history.length) return;
     // Signed for, or begun by whoever was here before: it goes on, whoever looks after it now

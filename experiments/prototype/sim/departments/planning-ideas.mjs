@@ -96,7 +96,8 @@ function building(x, place, work) {
     men = sum(Object.keys(H).map(p => (p === place ? H[p] : x.D[place][p].km <= WALK ? 0.5 * H[p] : 0)));
   return 4 + work / Math.max(3, Math.min(work / 14, men * 0.7));
 }
-function worksIdea(x, way, place, plot, hands) {
+// houses: those that are to go with it, if that is settled already
+export function worksIdea(x, way, place, plot, hands, houses) {
   const { w, me, E } = x,
     size = hands / suited(w, way, place).work,
     S = setUp(w, way, place, size),
@@ -104,9 +105,9 @@ function worksIdea(x, way, place, plot, hands) {
     rows = [];
   let want = homesFor(x, place, hands);
   const all = want;
-  for (const r of rowsOf(x, place)) {
-    if (want < 1 || rows.length >= ROWS) break;
-    if (r.homes > want * 1.6) continue;
+  for (const r of houses ?? rowsOf(x, place)) {
+    if (!houses && (want < 1 || rows.length >= ROWS)) break;
+    if (!houses && r.homes > want * 1.6) continue;
     rows.push(r);
     want -= r.homes;
   }
@@ -292,7 +293,7 @@ export function sayOf(x, o) {
       ? `${Cap(few(o.homes))} houses at ${at}`
       : `${x.w.firms[o.firm].name}, to be bought`;
 }
-function whyOf(x, o, loan) {
+export function whyOf(x, o, loan) {
   const a = x.at[o.place],
     lent = loan ? ` It is more than we have, so ${pounds(loan.amount)} of it is to be borrowed.` : '';
   if (o.what === 'homes')
@@ -321,7 +322,7 @@ function whyOf(x, o, loan) {
     lent
   );
 }
-const hopes = (x, o, v) =>
+export const hopes = (x, o, v) =>
   o.what === 'homes'
     ? `Rents and rates of about ${roughly(v.brings * 12)} a year, and room for people who would come.`
     : o.what === 'buy'
@@ -434,7 +435,7 @@ function again(x, p) {
     worth: worthOfHomes(x, p.place, p.homes, p.cost),
   };
 }
-const buyOf = (x, f) => {
+export const buyOf = (x, f) => {
   const y = (pays(x, f.way, f.place, f.size, f.work, 0) * f.plant + sum(f.books.slice(-12).map(b => b.profit))) / 2;
   return {
     ...{ what: 'buy', key: `buy:${f.id}`, place: f.place, firm: f.id, rows: [], homes: 0, hands: f.hands, after: 3 },
@@ -514,8 +515,16 @@ function smaller(x, p, { v }) {
   Object.assign(p, { rows: o.rows, homes: o.homes, cost: Math.round(o.cost), say: sayOf(x, o) });
   return true;
 }
-function begun(x, p) {
+// d: how it was signed, if the player had a say in it. It may have become another thing by then
+function begun(x, p, d) {
   const { w, N, me } = x;
+  if (d?.changed)
+    Object.assign(p, {
+      say: d.args.say ?? p.say,
+      marks: (w.departments.promised ?? [])
+        .filter(q => q.say === d.args.say)
+        .map(({ plot, args: { kit, way } }) => ({ plot, ...(kit ? { kit } : {}), ...(way ? { way } : {}) })),
+    });
   N.rest = w.t + Math.round(9 - 7 * me.leans.daring);
   if (w.departments.promised?.some(q => q.say === p.say)) p.state = 'waiting';
   else drop(x, p);
@@ -528,7 +537,8 @@ function goOn(x, p) {
     if (!D.promised?.some(q => q.say === p.say)) drop(x, p);
   } else if (p.state === 'asked') {
     if (D.proposals.some(q => q.id === p.proposal)) return;
-    if (D.done.some(d => d.key === p.key && d.signed && d.t >= p.t)) return begun(x, p);
+    const d = D.done.find(d => d.key === p.key && d.signed && d.t >= p.t);
+    if (d) return begun(x, p, d);
     // Refused, or nobody signed it. Either way they don't come running with the next
     N.gone = { ...N.gone, [p.key]: w.t + 12 };
     if (p.what === 'homes') (N.was ??= {})[p.key] = p.homes;

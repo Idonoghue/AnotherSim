@@ -147,7 +147,7 @@ export function pays(x, way, place, size = 0, work = undefined, more = size) {
 const who = x => x.me.head?.id ?? 'clerk';
 export const feel = (x, what, truth, much) =>
   truth +
-  (1 - x.me.able) * much * clamp(bell(x.w, 'feel', who(x), what, Math.floor(x.w.t / 12)), -2, 2) +
+  (1 - x.me.able) * much * clamp(bell(x.w, 'feel', who(x), what, Math.floor((x.me.at ?? x.w.t) / 12)), -2, 2) +
   // somebody daring thinks well of what they don't know
   (1 - x.me.able) * much * 0.3 * x.me.leans.daring;
 // What this head has a liking for, 0 to 1. It stays the same as long as they do

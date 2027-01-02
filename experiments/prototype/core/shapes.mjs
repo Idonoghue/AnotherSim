@@ -141,7 +141,11 @@ export const SHAPES = {
     paint: 'code',
   },
   sheets: { of: ['place'], name: 'text', 'layer?': 'layers', read: 'code' },
-  acts: { 'dept?': 'departments', plan: 'code' },
+  acts: {
+    'dept?': 'departments',
+    'vary?': { '*': { lo: 'number', hi: 'number', 'step?': 'positive', 'what?': 'text' } },
+    plan: 'code',
+  },
   departments: {
     'name?': 'called',
     'clerks?': 'curve',
@@ -155,6 +159,8 @@ export const SHAPES = {
     'terms?': { '*': 'number' },
     'first?': 'code',
     'decide?': 'code',
+    'weigh?': 'code',
+    'objects?': 'code',
     'years?': YEARS,
     ...TIMELINE,
   },

@@ -15,7 +15,12 @@
 //   settingOf(w, act, cost)     { dept, set, own }: who looks after this action, and how
 //   keyOf(act, args)            what a command is about: 'road:cray-gant'
 // Through the door, for the player:
-//   sign { id }   refuse { id }                      a proposal
+//   sign { id, change? }   refuse { id }             a proposal. change: a project with a step left out, or with other
+//                                                    amounts (change.mjs). The quote of `sign` is the one of the act,
+//                                                    and with it what the department hopes that it will bring: brings
+//                                                    (pounds a month, as its head sees it), after (months) and
+//                                                    expects, the same in words. Of a changed project also args, list,
+//                                                    reason: why, and against: who is against it now
 //   leaveTo { dept, act?, set }                      a setting: 'hand', 'ask', 'run' or { set: 'run', upTo }. null for
 //                                                    an act: it goes by its department again
 //   brief { dept?, brief }                           what they should aim at. null: what they think right
@@ -29,8 +34,9 @@ import { act, acts, after, can, carry, knows, quote } from '../../core/door.mjs'
 import { G } from '../../core/game.mjs';
 import { art, at, stands } from '../../core/time.mjs';
 import { needed, setGangs } from '../gangs.mjs';
-import { mine, sorry } from '../mods.mjs';
-import { clamp, news, sum } from '../money.mjs';
+import { doorOf, mine, sorry } from '../mods.mjs';
+import { clamp, news, r2, sum } from '../money.mjs';
+import { apart, joined } from './change.mjs';
 import { plain } from './heads.mjs';
 import { books, guess, sound } from './judge.mjs';
 
@@ -316,10 +322,47 @@ export function handed(w, id) {
   return me;
 }
 
+// What one of them says when it is asked about a project, for a sheet: `weigh` or `objects` of its entry. They look at
+// it
+// as on the day on which it was laid before us (at), and nothing may come of it, for the page asks as often as it likes
+function asked(w, id, what, paper, at) {
+  const e = departments(w)[id];
+  if (!e?.[what]) return null;
+  const me = handed(w, id),
+    notes = structuredClone(me.notes),
+    not = () => ({ ok: false, why: 'nothing is done while it is only asked about' });
+  Object.assign(me, { at, notes, dept: { ...me.dept, notes }, put: not });
+  try {
+    return e[what](w, me, paper, doorOf(w)) ?? null;
+  } catch (x) {
+    sorry(id, x);
+    return null;
+  }
+}
+// What the head hopes for. args: the project as it is to be, q: its quote. same: only the loan is another than
+// proposed.
+// Who proposes a thing may say what it brings with the proposal. Then a part of it brings a part of that
+function hoped(w, p, args, q, same = true) {
+  const said = asked(w, p.dept, 'weigh', { ...p, args, was: p.args, cost: q.cost || 0, months: q.months || 0 }, p.t),
+    part = same || !p.cost ? 1 : (q.cost || 0) / p.cost,
+    brings = said?.brings ?? (p.brings ?? 0) * part,
+    worth = said?.worth ?? (p.worth != null ? p.worth * part : undefined),
+    me = handed(w, p.dept);
+  me.at = p.t;
+  return {
+    ...{ said, brings, worth, after: said?.after ?? ((same && p.after) || q.months || 1) },
+    sees: brings > 0 ? me.guess(p.key + ':brings', brings, { rosy: 1 }) : 0,
+  };
+}
+const hope = ({ sees, after, said }, expects = said?.expects) => ({
+  ...(sees > 0 ? { brings: r2(sees), after } : {}),
+  ...(expects ? { expects } : {}),
+});
+
 const keyed = p => `${p.act} ${p.key}`;
 // Does it, lays it before the player, or neither. A thing is proposed once: while it waits, and for a year after it was
 // refused, it isn't brought again
-function put(w, id, name, args, { why, expects, cost, key = keyOf(name, args), months = LAPSE }) {
+function put(w, id, name, args, { why, expects, cost, key = keyOf(name, args), months = LAPSE, ...more }) {
   const D = w.departments;
   if (!why) throw Error(`${id} gives no reason for ${name}`);
   if (forPlayer(name, args)) return { ok: false, why: 'only the player may do that' };
@@ -330,6 +373,7 @@ function put(w, id, name, args, { why, expects, cost, key = keyOf(name, args), m
     set = settingFor(w, id, name, args, much);
   if (set === 'hand') return { ok: false, why: 'it is not left to us' };
   const about = { dept: id, act: name, args, why, key, cost: cost ?? much, ...(expects ? { expects } : {}) };
+  for (const k of ['brings', 'after', 'worth']) if (more[k] != null) about[k] = more[k];
   if (set === 'ask') {
     if (D.proposals.some(p => p.act === name && p.key === key)) return { ok: false, why: 'it waits for a signature' };
     const again = D.lapsed?.[keyed(about)];
@@ -347,12 +391,13 @@ function put(w, id, name, args, { why, expects, cost, key = keyOf(name, args), m
   note(w, about, r);
   return { ...r, ok: true, done: true };
 }
-function note(w, about, r, signed) {
+function note(w, about, r, signed, changed) {
   const D = w.departments,
     made = Object.fromEntries(Object.entries(r ?? {}).filter(([k, v]) => typeof v === 'string' && k !== 'why'));
   D.done.push({
     ...{ id: 'd' + D.next++, t: w.t, ...about },
     ...(signed ? { signed } : {}),
+    ...(changed ? { changed } : {}),
     ...(Object.keys(made).length ? { made } : {}),
   });
   while (D.done[0].t < w.t - KEEP) D.done.shift();
@@ -393,23 +438,78 @@ const no = why => ({ ok: false, why }),
     D.proposals = D.proposals.filter(o => o !== p);
     delete D.lapsed?.[keyed(p)];
   };
+// A project with something else in it than was proposed. Whoever proposed it says what they think of it then, and the
+// others whether they are against it: what they said before was of another project
+function otherwise(w, p, change) {
+  if (p.act !== 'project') return no('Only a project can be changed before it is signed');
+  const { against, for: _, ...was } = p.args,
+    q = quote(w, p.act, { ...was, change });
+  if (!q.ok) return q;
+  const H = hoped(w, p, q.args, q, q.same),
+    names = Object.fromEntries(Object.entries(departments(w)).map(([id, e]) => [id, e.name])),
+    say = H.said?.say ?? q.args.say,
+    args = { steps: q.args.steps, ...(say ? { say } : {}) },
+    about = {
+      ...{ act: p.act, args, was: p.args, key: p.key, cost: q.cost },
+      ...{ brings: H.brings, after: H.after, worth: H.worth },
+    },
+    says = Object.keys(names).flatMap(id => {
+      const why = id === p.dept ? null : asked(w, id, 'objects', about, p.t);
+      return why ? [{ dept: id, why }] : [];
+    }),
+    expects = H.said?.expects ?? (q.same ? p.expects : undefined),
+    why = H.said?.why ?? apart(p.why, names).why;
+  return {
+    ...{ ...q, args, against: says, reason: why, ...hope(H, expects) },
+    do() {
+      const r = carry(w, p.act, args);
+      if (r?.ok === false) return r;
+      take(w, p);
+      note(
+        w,
+        {
+          ...{ dept: p.dept, act: p.act, args, why: joined(why, says, names), key: p.key, cost: q.cost },
+          ...(expects ? { expects } : {}),
+        },
+        r,
+        true,
+        true,
+      );
+      // What we didn't want of it isn't brought again next month
+      if (!q.same) w.departments.ours[p.key] = w.t;
+      return r;
+    },
+  };
+}
+const signing = (w, { id, change }) => {
+  const p = paper(w, id);
+  if (!p) return no('That is no longer before us');
+  if (change) return otherwise(w, p, change);
+  const { id: _, t, until, again, ...about } = p,
+    q = quote(w, p.act, p.args);
+  return {
+    ...q,
+    hopes: () => (q.ok ? hope(hoped(w, p, p.args, q)) : {}),
+    do() {
+      const r = carry(w, p.act, p.args);
+      if (r?.ok === false) return r;
+      take(w, p);
+      note(w, about, r, true);
+      return r;
+    },
+  };
+};
 acts({
-  sign: act2((w, { id }) => {
-    const p = paper(w, id);
-    if (!p) return no('That is no longer before us');
-    const { id: _, t, until, again, ...about } = p,
-      q = quote(w, p.act, p.args);
-    return {
-      ...q,
-      do() {
-        const r = carry(w, p.act, p.args);
-        if (r?.ok === false) return r;
-        take(w, p);
-        note(w, about, r, true);
-        return r;
-      },
-    };
-  }),
+  sign: {
+    quote(w, args) {
+      const { do: _, hopes, ...q } = signing(w, args);
+      return { ...q, ...hopes?.() };
+    },
+    does(w, args) {
+      const { do: go, hopes, ...q } = signing(w, args);
+      return { ...q, ...go?.() };
+    },
+  },
   refuse: act2((w, { id }) => {
     const p = paper(w, id);
     if (!p) return no('That is no longer before us');

@@ -317,6 +317,55 @@ head('What fails');
   ok('two that want the same act', /a and b both look after relief.*it is theirs/.test(both[0]), both[0]);
 }
 
+head('A project of a mod, changed before it is signed');
+{
+  const boats = {
+      name: 'Harbour Board',
+      decide(w, me) {
+        if (w.t !== 1) return;
+        const boat = n => ({ act: 'quay:boat', args: { boats: n } });
+        me.put(
+          'project',
+          { steps: [boat(2), { ...boat(1), needs: [0] }, boat(3)], say: 'Six boats' },
+          { why: 'There is fish.', key: 'boats' },
+        );
+      },
+      weigh(w, me, paper) {
+        me.put('quay:boat', { boats: 99 }, { why: 'nothing may come of this' });
+        me.notes.asked = true;
+        const n = paper.args.steps.reduce((s, q) => s + q.args.boats, 0);
+        return { brings: 12 * n, after: 3, say: `${n} boats` };
+      },
+    },
+    boat = {
+      dept: 'quay:board',
+      vary: { boats: { lo: 1, hi: 9, what: 'boats' } },
+      plan: (w, { boats: n }) => ({ cost: 40 * n, say: 'quay.boat', months: 3, do: () => ({ fleet: 'f' + n }) }),
+    },
+    thrift = { name: 'Thrift', objects: (w, me, paper) => (paper.cost > 200 ? 'We have no money for boats' : null) },
+    quay = { ...mod('quay', { board: boats, thrift }), words: { en: { 'quay.boat': 'Boats' } } };
+  quay.scripts['acts/boat'] = boat;
+  among([quay], () => {
+    const w = on(fresh('ask'), 2),
+      p = w.departments.proposals.find(p => p.key === 'boats'),
+      of = change => quote(w, 'sign', { id: p.id, ...(change ? { change } : {}) }),
+      q = of(),
+      less = of({ out: [0] }),
+      more = of({ set: { 2: { boats: 4 } } });
+    ok('its own head says what it will bring', q.ok && q.brings > 0 && q.after === 3, `${q.brings}`);
+    ok('a step goes with the one it needs', less.args.steps.length === 1 && less.list[1].with === 0);
+    ok('less of it brings less, and is called otherwise', less.brings < q.brings && less.args.say === '3 boats');
+    ok(
+      'another office of the mod is against what it costs, and then no longer',
+      more.against.some(a => a.dept === 'quay:thrift') && !less.against.length,
+      JSON.stringify(more.against),
+    );
+    ok('nothing comes of being asked', !w.departments.of['quay:board'].notes.asked && !sorry.length, sorry.join('; '));
+    const r = act(w, 'sign', { id: p.id, change: { out: [0] } });
+    ok('signed, it is done and written down', r.ok && w.departments.done.at(-1).changed === true);
+  });
+}
+
 head('Without its mod, and with it again');
 {
   let text, name, bill;
