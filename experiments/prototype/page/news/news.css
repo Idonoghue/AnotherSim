@@ -177,17 +177,12 @@
   column-gap: 1.9em;
   font-size: 1.06em;
 }
-/* Somebody's picture, in a ruled frame, with the words running round it. Until there is a halftone to ask for it is any
- * portrait without its colours */
+/* Somebody's picture as a halftone, an oval of dots on our own paper, with the words running round it */
 .newspaper .face {
   float: left;
   width: 5.4em;
   height: 6.9em;
   margin: 0.25em 0.8em 0.2em 0;
-  border: 1px solid #1c1a17;
-  overflow: hidden;
-  filter: grayscale(1) contrast(1.25);
-  mix-blend-mode: multiply;
 }
 .newspaper .lead .face {
   width: 6.6em;
@@ -434,6 +429,7 @@
   height: 3.6em;
   border: 3px solid #f6eedb;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --near: 1.4;
 }
 .ask .portrait svg {
   display: block;

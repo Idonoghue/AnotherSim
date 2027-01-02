@@ -141,13 +141,13 @@ const G = load([base, cider, walks, thirties], { scenario: '1904' });
   );
   ok('only packs with code need the warning', cider.code && walks.code && !thirties.code);
   // The shapes the loader goes by, against the contracts
-  const text = ['goods', 'kit', 'place', 'sheets', 'month', 'acts', 'time']
+  const text = ['goods', 'kit', 'place', 'sheets', 'month', 'acts', 'time', 'departments']
     .map(f => fs.readFileSync(path.join(PROTO, 'contracts', f + '.d.ts'), 'utf8'))
     .join('\n');
   const TYPE = { goods: 'Good', land: 'LandUse', trades: 'Trade', kits: 'Card', owners: 'Owner', regions: 'Region' };
   Object.assign(TYPE, { scenarios: 'Scenario', layers: 'Layer', sheets: 'Sheet', steps: 'Step', events: 'Event' });
   Object.assign(TYPE, { surfaces: 'Surface', materials: 'Material', signs: 'Sign', lamps: 'Lamp', forms: 'Form' });
-  Object.assign(TYPE, { jobs: 'Task', timelines: 'Timeline' });
+  Object.assign(TYPE, { jobs: 'Task', timelines: 'Timeline', portraits: 'Portrait' });
   const off = [];
   for (const [kind, type] of Object.entries(TYPE)) {
     const [, body] = text.match(new RegExp(`export interface ${type}\\b[^{]*\\{\\n([\\s\\S]*?)\\n\\}`));

@@ -62,6 +62,7 @@ function glance({ name, files, text, example }) {
     brings: WORDS.map(([kind, one, many]) => [n(kind), one, many])
       .filter(q => q[0])
       .map(([k, one, many]) => `${k} ${k > 1 ? many : one}`)
+      .concat(files.includes('portraits/list.json') ? 'portraits' : [])
       .join(', '),
     code: files.some(f => f.endsWith('.mjs')),
     example: !!example,

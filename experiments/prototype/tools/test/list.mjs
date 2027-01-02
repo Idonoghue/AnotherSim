@@ -51,6 +51,7 @@ export const TESTS = [
   ['finance', 'sums', 15, ['sim/departments/finance-check.mjs'], []],
   ['staff', 'sums', 60, ['sim/departments/staff-check.mjs'], []],
   ['traits', 'sums', 5, ['sim/departments/traits-check.mjs'], []],
+  ['faces', 'sums', 15, ['page/portraits/check.mjs', '20'], ['packs/base-1904/portraits/', 'core/read.mjs']],
   ['trade', 'sums', 12, ['trade/check.mjs'], []],
   ...['1', '2'].map(s => [`newspaper-${s}`, 'sums', 20, ['tools/paper-check.mjs', s], []]),
   ['join', 'sums', 5, ['life/check-join.mjs'], []],
@@ -73,13 +74,22 @@ export const TESTS = [
   ['letters', 'flat', 10, ['page/test-letters.mjs'], [...PAGE, ...POST]],
   ['replay', 'flat', 18, ['page/test-replay.mjs'], [...PAGE, ...POST, 'core/', 'sim/acts.mjs!', 'tools/replay.mjs!']],
   [
+    'cabinet',
+    'flat',
+    12,
+    ['page/test-cabinet.mjs'],
+    [...PAGE, ...DESK, 'page/cabinet/', 'page/portraits/', 'packs/base-1904/portraits/', 'sim/departments/index.mjs!'],
+  ],
+  [
     'news',
     'flat',
     25,
     ['page/test-news.mjs'],
-    [...PAGE, ...DESK, 'trade/gazette.mjs!', 'trade/press/', 'packs/base-1904/paper/', 'page/cabinet/papers.mjs!'],
+    [
+      ...[...PAGE, ...DESK, 'trade/gazette.mjs!', 'trade/press/', 'packs/base-1904/paper/'],
+      ...['page/cabinet/papers.mjs!', 'page/portraits/'],
+    ],
   ],
-  ['cabinet', 'flat', 12, ['page/test-cabinet.mjs'], [...PAGE, ...DESK, 'page/cabinet/', 'sim/departments/index.mjs!']],
   [
     'by-hand',
     'flat',

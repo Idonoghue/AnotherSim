@@ -1,0 +1,860 @@
+{
+  "man-01": {
+    "sex": "man",
+    "age": 28,
+    "file": "man-01.webp",
+    "halftone": "man-01-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F27049",
+      "page": "https://id.rijksmuseum.nl/200654683",
+      "title": "Portret van een onbekende man",
+      "date": "c. 1888 - c. 1896",
+      "makers": [
+        {
+          "name": "Cornelis Johannes Lodewicus Vermeulen",
+          "born": 1861,
+          "died": 1936
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-02": {
+    "sex": "man",
+    "age": 30,
+    "file": "man-02.webp",
+    "halftone": "man-02-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F27063",
+      "page": "https://id.rijksmuseum.nl/200654854",
+      "title": "Portret van een onbekende man",
+      "date": "c. 1884 - c. 1900",
+      "makers": [
+        {
+          "name": "August Ferdinand Heinrich Harms",
+          "born": 1845,
+          "died": 1916
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-03": {
+    "sex": "man",
+    "age": 32,
+    "file": "man-03.webp",
+    "halftone": "man-03-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F22645",
+      "page": "https://id.rijksmuseum.nl/200329712",
+      "title": "Portret van een onbekende man met snor",
+      "date": "1886 - 1906",
+      "makers": [
+        {
+          "name": "Max Büttinghausen",
+          "born": 1847,
+          "died": 1906
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-04": {
+    "sex": "man",
+    "age": 33,
+    "file": "man-04.webp",
+    "halftone": "man-04-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F22711",
+      "page": "https://id.rijksmuseum.nl/200329778",
+      "title": "Portret van een onbekende man",
+      "date": "1886 - 1902",
+      "makers": [
+        {
+          "name": "Willem Bernard Bekkering",
+          "born": 1858,
+          "died": 1902
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-05": {
+    "sex": "man",
+    "age": 35,
+    "file": "man-05.webp",
+    "halftone": "man-05-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F23798",
+      "page": "https://id.rijksmuseum.nl/200330820",
+      "title": "Portret van een onbekende man, aangeduid als Dr. A. M. Wallstr&#246;m",
+      "date": "1883 - 1900",
+      "makers": [
+        {
+          "name": "Bernhard Hakelier",
+          "born": 1848,
+          "died": 1910
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-06": {
+    "sex": "man",
+    "age": 36,
+    "file": "man-06.webp",
+    "halftone": "man-06-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F22171",
+      "page": "https://id.rijksmuseum.nl/200326618",
+      "title": "Portret van een onbekende man",
+      "date": "1880 - 1900",
+      "makers": [
+        {
+          "name": "Johannes Franciscus Hennequin",
+          "born": 1850,
+          "died": 1925
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-07": {
+    "sex": "man",
+    "age": 38,
+    "file": "man-07.webp",
+    "halftone": "man-07-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F21979",
+      "page": "https://id.rijksmuseum.nl/200326430",
+      "title": "Portret van een onbekende man met snor",
+      "date": "1900 - 1901",
+      "makers": [
+        {
+          "name": "Johannes jr. Baer",
+          "born": 1864,
+          "died": 1940
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-08": {
+    "sex": "man",
+    "age": 40,
+    "file": "man-08.webp",
+    "halftone": "man-08-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F00985-5-1",
+      "page": "https://id.rijksmuseum.nl/200778384",
+      "title": "Portret van een onbekende man met baard",
+      "date": "1892 - 1900",
+      "makers": [
+        {
+          "name": "Wilhelm Höffert",
+          "born": 1832,
+          "died": 1901
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-09": {
+    "sex": "man",
+    "age": 42,
+    "file": "man-09.webp",
+    "halftone": "man-09-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F24045",
+      "page": "https://id.rijksmuseum.nl/200333864",
+      "title": "Portret van een onbekende man",
+      "date": "1891 - 1892",
+      "makers": [
+        {
+          "name": "Frederick William Wilson Vidler",
+          "born": 1860,
+          "died": 1929
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-10": {
+    "sex": "man",
+    "age": 43,
+    "file": "man-10.webp",
+    "halftone": "man-10-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F23897",
+      "page": "https://id.rijksmuseum.nl/200333739",
+      "title": "Portret van een onbekende man met bril",
+      "date": "1880 - 1900",
+      "makers": [
+        {
+          "name": "Jan Hendrik Garlinck",
+          "born": 1833,
+          "died": 1887
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-11": {
+    "sex": "man",
+    "age": 45,
+    "file": "man-11.webp",
+    "halftone": "man-11-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F27054",
+      "page": "https://id.rijksmuseum.nl/200654692",
+      "title": "Portret van een onbekende man met een snor",
+      "date": "c. 1882 - c. 1894",
+      "makers": [
+        {
+          "name": "Jacques Chits",
+          "born": 1835,
+          "died": 1917
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-12": {
+    "sex": "man",
+    "age": 46,
+    "file": "man-12.webp",
+    "halftone": "man-12-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F27061",
+      "page": "https://id.rijksmuseum.nl/200654847",
+      "title": "Portret van een onbekende man",
+      "date": "c. 1884 - c. 1900",
+      "makers": [
+        {
+          "name": "August Ferdinand Heinrich Harms",
+          "born": 1845,
+          "died": 1916
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-13": {
+    "sex": "man",
+    "age": 47,
+    "file": "man-13.webp",
+    "halftone": "man-13-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F21625",
+      "page": "https://id.rijksmuseum.nl/200334261",
+      "title": "Portret van een onbekende man",
+      "date": "1880 - 1887",
+      "makers": [
+        {
+          "name": "Albert Greiner",
+          "born": 1833,
+          "died": 1890
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-14": {
+    "sex": "man",
+    "age": 48,
+    "file": "man-14.webp",
+    "halftone": "man-14-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F18704",
+      "page": "https://id.rijksmuseum.nl/200683683",
+      "title": "Portret van een onbekende man met een snor en een baard",
+      "date": "c. 1882 - c. 1901",
+      "makers": [
+        {
+          "name": "Carel Frederik Cordes",
+          "born": 1851,
+          "died": 1927
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-15": {
+    "sex": "man",
+    "age": 50,
+    "file": "man-15.webp",
+    "halftone": "man-15-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F22273",
+      "page": "https://id.rijksmuseum.nl/200326712",
+      "title": "Portret van een onbekende man met snor",
+      "date": "1884 - 1896",
+      "makers": [
+        {
+          "name": "Friedrich Julius von Kolkow",
+          "born": 1839,
+          "died": 1914
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-16": {
+    "sex": "man",
+    "age": 52,
+    "file": "man-16.webp",
+    "halftone": "man-16-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F22017",
+      "page": "https://id.rijksmuseum.nl/200326469",
+      "title": "Portret van een onbekende man",
+      "date": "1881 - 1887",
+      "makers": [
+        {
+          "name": "Jacques Chits",
+          "born": 1835,
+          "died": 1917
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-17": {
+    "sex": "man",
+    "age": 54,
+    "file": "man-17.webp",
+    "halftone": "man-17-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F18661",
+      "page": "https://id.rijksmuseum.nl/200683519",
+      "title": "Portret van een onbekende man",
+      "date": "c. 1892 - c. 1906",
+      "makers": [
+        {
+          "name": "Johannes Baer",
+          "born": 1840,
+          "died": 1912
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-18": {
+    "sex": "man",
+    "age": 55,
+    "file": "man-18.webp",
+    "halftone": "man-18-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F21945",
+      "page": "https://id.rijksmuseum.nl/200326396",
+      "title": "Portret van een onbekende man met bril",
+      "date": "1888 - 1896",
+      "makers": [
+        {
+          "name": "Cornelis Johannes Lodewicus Vermeulen",
+          "born": 1861,
+          "died": 1936
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-19": {
+    "sex": "man",
+    "age": 57,
+    "file": "man-19.webp",
+    "halftone": "man-19-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F22354",
+      "page": "https://id.rijksmuseum.nl/200326793",
+      "title": "Portret van een onbekende man",
+      "date": "1905 - 1907",
+      "makers": [
+        {
+          "name": "B. Knopper",
+          "born": 1870,
+          "died": 1932
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-20": {
+    "sex": "man",
+    "age": 59,
+    "file": "man-20.webp",
+    "halftone": "man-20-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F18722",
+      "page": "https://id.rijksmuseum.nl/200683709",
+      "title": "Portret van een onbekende man",
+      "date": "c. 1894 - c. 1907",
+      "makers": [
+        {
+          "name": "Eduard Donkersloot",
+          "born": 1860,
+          "died": 1907
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-21": {
+    "sex": "man",
+    "age": 62,
+    "file": "man-21.webp",
+    "halftone": "man-21-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F22814",
+      "page": "https://id.rijksmuseum.nl/200329881",
+      "title": "Portret van een onbekende man met baard",
+      "date": "1883 - 1887",
+      "makers": [
+        {
+          "name": "Albert Greiner",
+          "born": 1833,
+          "died": 1890
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "man-22": {
+    "sex": "man",
+    "age": 65,
+    "file": "man-22.webp",
+    "halftone": "man-22-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F22012",
+      "page": "https://id.rijksmuseum.nl/200326464",
+      "title": "Portret van een onbekende man",
+      "date": "1886 - 1906",
+      "makers": [
+        {
+          "name": "Max Büttinghausen",
+          "born": 1847,
+          "died": 1906
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "woman-01": {
+    "sex": "woman",
+    "age": 28,
+    "file": "woman-01.webp",
+    "halftone": "woman-01-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F27042",
+      "page": "https://id.rijksmuseum.nl/200654662",
+      "title": "Portret van een onbekende vrouw",
+      "date": "c. 1888 - c. 1896",
+      "makers": [
+        {
+          "name": "Cornelis Johannes Lodewicus Vermeulen",
+          "born": 1861,
+          "died": 1936
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "woman-02": {
+    "sex": "woman",
+    "age": 31,
+    "file": "woman-02.webp",
+    "halftone": "woman-02-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F21692",
+      "page": "https://id.rijksmuseum.nl/200326141",
+      "title": "Portret van een onbekende vrouw",
+      "date": "1892 - 1906",
+      "makers": [
+        {
+          "name": "Machiel Hendricus Laddé",
+          "born": 1866,
+          "died": 1932
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "woman-03": {
+    "sex": "woman",
+    "age": 34,
+    "file": "woman-03.webp",
+    "halftone": "woman-03-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F22785",
+      "page": "https://id.rijksmuseum.nl/200329851",
+      "title": "Portret van een onbekende vrouw",
+      "date": "1886 - 1902",
+      "makers": [
+        {
+          "name": "Willem Bernard Bekkering",
+          "born": 1858,
+          "died": 1902
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "woman-04": {
+    "sex": "woman",
+    "age": 37,
+    "file": "woman-04.webp",
+    "halftone": "woman-04-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F21879",
+      "page": "https://id.rijksmuseum.nl/200326330",
+      "title": "Portret van een onbekende vrouw",
+      "date": "1894 - 1898",
+      "makers": [
+        {
+          "name": "Reinier Uges",
+          "born": 1871,
+          "died": 1945
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "woman-05": {
+    "sex": "woman",
+    "age": 41,
+    "file": "woman-05.webp",
+    "halftone": "woman-05-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F27146",
+      "page": "https://id.rijksmuseum.nl/200655383",
+      "title": "Portret van een onbekende vrouw",
+      "date": "c. 1888 - c. 1896",
+      "makers": [
+        {
+          "name": "Cornelis Johannes Lodewicus Vermeulen",
+          "born": 1861,
+          "died": 1936
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "woman-06": {
+    "sex": "woman",
+    "age": 44,
+    "file": "woman-06.webp",
+    "halftone": "woman-06-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F18802",
+      "page": "https://id.rijksmuseum.nl/200691070",
+      "title": "Portret van een onbekende vrouw",
+      "date": "1890 - 1907",
+      "makers": [
+        {
+          "name": "Jean Daniel Matthieu",
+          "born": 1865,
+          "died": 1926
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "woman-07": {
+    "sex": "woman",
+    "age": 47,
+    "file": "woman-07.webp",
+    "halftone": "woman-07-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F21618",
+      "page": "https://id.rijksmuseum.nl/200326068",
+      "title": "Portret van een onbekende vrouw, aangeduid als mevrouw Kieviet de Jonge-Moes",
+      "date": "1892-10-08",
+      "makers": [
+        {
+          "name": "Albert Greiner",
+          "born": 1833,
+          "died": 1890
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "woman-08": {
+    "sex": "woman",
+    "age": 50,
+    "file": "woman-08.webp",
+    "halftone": "woman-08-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F18660",
+      "page": "https://id.rijksmuseum.nl/200683517",
+      "title": "Portret van een onbekende vrouw met een bril",
+      "date": "c. 1892 - c. 1906",
+      "makers": [
+        {
+          "name": "Johannes Baer",
+          "born": 1840,
+          "died": 1912
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "woman-09": {
+    "sex": "woman",
+    "age": 54,
+    "file": "woman-09.webp",
+    "halftone": "woman-09-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F22016",
+      "page": "https://id.rijksmuseum.nl/200326468",
+      "title": "Portret van een onbekende vrouw",
+      "date": "1881 - 1887",
+      "makers": [
+        {
+          "name": "Jacques Chits",
+          "born": 1835,
+          "died": 1917
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "woman-10": {
+    "sex": "woman",
+    "age": 59,
+    "file": "woman-10.webp",
+    "halftone": "woman-10-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F22826",
+      "page": "https://id.rijksmuseum.nl/200329893",
+      "title": "Portret van een onbekende vrouw",
+      "date": "1892 - 1906",
+      "makers": [
+        {
+          "name": "Machiel Hendricus Laddé",
+          "born": 1866,
+          "died": 1932
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  "woman-11": {
+    "sex": "woman",
+    "age": 62,
+    "file": "woman-11.webp",
+    "halftone": "woman-11-dots.webp",
+    "years": {
+      "from": 1880,
+      "until": 1914
+    },
+    "source": {
+      "from": "Rijksmuseum, Amsterdam",
+      "number": "RP-F-F19085",
+      "page": "https://id.rijksmuseum.nl/200697103",
+      "title": "Portret van een onbekende vrouw",
+      "date": "in or after 1890 - c. 1898",
+      "makers": [
+        {
+          "name": "J.W. Wentzel",
+          "born": 1855,
+          "died": 1930
+        }
+      ],
+      "licence": "Public Domain Mark 1.0",
+      "terms": "http://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  }
+}

@@ -15,7 +15,7 @@ const num = x => (Math.abs(x) >= 100 ? Math.round(x).toLocaleString('en-GB') : x
 const inHistory = e => ['history', 'any'].includes(e.timeline ?? 'history');
 // What the economy of today knows. Who lays roads, builds houses and prints forms doesn't go by years yet
 const ECONOMY = ['goods', 'trades', 'land', 'surfaces'];
-const UNSEEN = ['materials', 'signs', 'lamps', 'forms', 'timelines', 'jobs'];
+const UNSEEN = ['portraits', 'materials', 'signs', 'lamps', 'forms', 'timelines', 'jobs'];
 // A step or an event, in milliseconds a month (contracts/game.d.ts)
 const MOST = 0.3;
 const INSTEAD = {

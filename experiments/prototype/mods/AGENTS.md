@@ -38,6 +38,7 @@ To see it in the game: start it as always, press **Mods** on the start page and 
 | A line in the newspaper | the same without `from`. With `"urgent": true` a telegram too | |
 | Another wording for the newspaper | `"paper.road-mud.head": [{ "say": "..." }]` under `say` | It is added to ours. The parts: `packs/base-1904/paper/index.mjs` |
 | An owner with a voice for business | `voices` in `words/en.json` (`list reasons`, `list facts`, `list voices`) | pottery, cider |
+| Other faces for the people in the offices | `portraits/`: the pictures, 480 x 600, and `list.json` that says who is in which. They come beside ours, and whoever is nearest in sex and age is taken (`show portraits/man-01`, `list type Portrait`) | `packs/base-1904/portraits` |
 | "Show me where / which" | `layers/<name>.mjs`, which paints buildings, plots, fields, roads, streets or towns; with figures for each town also `sheets/<name>.mjs` | carts, walks |
 | Another price, another year, something forbidden | `changes`: `{ "goods/coal": { "price": 2 } }` | skelder-1930 |
 | Another time or place | `scenarios` and `regions` | skelder-1930 |
@@ -65,6 +66,7 @@ mods/yours/
   pack.json              { "id": "yours", "name": "...", "version": "1.0.0", "needs": { "base": "1" }, ... }
   layers/dirty.mjs       one file, one entry, with a default export; the file's name is its name
   words/en.json          { "say": { }, "names": { }, "voices": { } }
+  portraits/list.json    { "ada": { "sex": "woman", "age": 41, "file": "ada.webp", "halftone": "ada-dots.webp" } }
 ```
 
 - `id` is the folder's name. Your entries are called `yours:thing` in the game. In your own files write `thing`; `coal` is yours if you have one, else the base game's.

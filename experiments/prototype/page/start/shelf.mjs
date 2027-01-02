@@ -18,7 +18,10 @@ const filesIn = dir =>
 // A mod writes Math.exp as always, and gets the game's: core/math.mjs. In its first line, so that the others keep their
 // numbers
 const SAME = "import { MATH as Math } from '/experiments/prototype/core/math.mjs'; ";
-const TYPE = { '.json': 'application/json', '.mjs': 'text/javascript; charset=utf-8' };
+const TYPE = {
+  ...{ '.json': 'application/json', '.mjs': 'text/javascript; charset=utf-8' },
+  ...{ '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg' },
+};
 
 export function shelf({ base, mods, saves }) {
   const NOTE = path.join(saves, 'mods', 'on.json'),
@@ -70,8 +73,7 @@ export function shelf({ base, mods, saves }) {
       const f = path.resolve(mods, name),
         type = TYPE[path.extname(f)];
       if (!type || !f.startsWith(path.resolve(mods) + path.sep) || !fs.existsSync(f)) return null;
-      const text = fs.readFileSync(f, 'utf8');
-      return { type, text: type === TYPE['.mjs'] ? SAME + text : text };
+      return { type, text: type === TYPE['.mjs'] ? SAME + fs.readFileSync(f, 'utf8') : fs.readFileSync(f) };
     },
   };
 }

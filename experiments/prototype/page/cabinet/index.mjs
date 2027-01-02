@@ -31,6 +31,7 @@ import { alive, callerOf, callers, cost, look, sheet as called } from './caller.
 import { done } from './done.mjs';
 import { draw } from './draw.mjs';
 import { first, leave, line, setting } from './who.mjs';
+import { playing } from '../portraits/index.mjs';
 import { short, sums } from './words.mjs';
 
 for (const f of ['cabinet.css', 'drawer.css', 'proposal.css']) {
@@ -48,6 +49,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export class Cabinet {
   constructor(desk) {
     Object.assign(this, { desk, at: '' });
+    playing(() => this.w);
     this.book = { of: '', leaf: 0 };
     this.fresh();
     this.beside = new Beside(this);
@@ -121,7 +123,7 @@ export class Cabinet {
     if (sits && !sits.head && filled()) return chair(desk, at.slice(6), this);
     if (/^done/.test(at)) return done(desk, this.book);
     if (at.startsWith('person:') && office(w).of[at.slice(7)]?.head) return person(desk, at.slice(7), this);
-    const [, of, who] = at.match(/^file:([^:]+):(.+)$/) ?? [],
+    const [, of, who] = at.match(/^file:(.+?):((?:in|c|d):.+)$/) ?? [],
       one = of && !office(w).of[of]?.head && find(w, who);
     if (one) return person(desk, of, this, one);
     if (office(this.w).of[at]) return file(desk, at, this);

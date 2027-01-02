@@ -62,6 +62,8 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
@@ -240,7 +242,8 @@ function farModels() {
 // ---- Answers
 // -----------------------------------------------------------------------------------------------------------------
 const say = (r, code, text, type = 'text/plain; charset=utf-8') => {
-  r.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' });
+  // A picture stays what it is, and a sheet with it is drawn again and again
+  r.writeHead(code, { 'content-type': type, 'cache-control': type.startsWith('image/') ? 'max-age=600' : 'no-store' });
   r.end(text);
 };
 const body = (q, most = 64e6) =>
