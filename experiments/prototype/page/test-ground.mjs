@@ -78,6 +78,44 @@ export const test = {
       await at(),
     );
     await shot('beside');
+    // The plans are put off and on here as on the map, while no paper lies open
+    await d.key('Escape');
+    await t.calm();
+    const plans = () =>
+        d.run(async () => (await import('./cabinet/plans.mjs')).colours().boxes.filter(b => !/^n\d/.test(b[0])).length),
+      shown = await plans();
+    await d.run(() => document.querySelector('#plankey').click());
+    await t.calm();
+    const off = await plans();
+    await shot('off');
+    await open('build');
+    await t.calm();
+    ok(
+      'taken off the map they are off the ground as well, but for the paper that lies open',
+      shown > 0 && !off && (await drawn()) > 0,
+      [shown, off],
+    );
+    await d.key('Escape');
+    await t.calm();
+    await d.run(() => document.querySelector('#plankey').click());
+    await t.calm();
+    ok('and they come back', (await plans()) === shown);
+    // Help for a works there: close enough to know it again, with its name
+    await d.run(async () => {
+      const { before } = await import('./cabinet/test-kinds.mjs');
+      before(game.world, { act: 'lend', args: { firm: 'pallister', amount: 700, rate: 3, months: 60 } });
+      game.desk.changed(true);
+    });
+    await open('lend');
+    await t.calm();
+    ok(
+      'help for a works goes to its building',
+      (await at())[0] === '3d' &&
+        (await at())[4] > 1.8 &&
+        (await d.run(() => game.desk.cabinet.beside.placed[0].label)) === 'Pallister linen mill',
+      await at(),
+    );
+    await shot('works');
     await d.key('Escape');
     await t.calm();
     ok('and are set back again', like(home, await at()), [home, await at()]);

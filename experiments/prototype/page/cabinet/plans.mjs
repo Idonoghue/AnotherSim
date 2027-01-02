@@ -15,9 +15,10 @@
 //   at(w, h)             what is intended for the plot, field or road under the hand, or for { plan }, in words
 import { middle, pounds } from '../words.mjs';
 import { departments, office } from './read.mjs';
-import { label, placeOf, spot } from './steps.mjs';
-import { told } from './words.mjs';
-import { ground, labels, quarter, RED, road, spot as square, spread, street, VIOLET } from './marks.mjs';
+import { centreOf, label, noted, spot, way } from './spots.mjs';
+import { placeOf, told } from './words.mjs';
+import { edge as round, ground, labels, quarter, RED, road } from './marks.mjs';
+import { spot as square, spread, street, VIOLET, way as along } from './marks.mjs';
 
 const MOST = 14, // more than that is no plan to be read. What waits for us goes first
   NEAR = 0.3, // pixels a metre: further off, the plans of a town stand in one square with one label
@@ -33,6 +34,9 @@ const cap = s => s && s[0].toUpperCase() + s.slice(1),
   SHORT = { planning: 'Planning' },
   dept = id => SHORT[id] ?? departments()[id]?.name ?? id;
 
+// New ground is drawn with the way to it
+const reached = (w, place, marks, what) =>
+  what === 'works' || marks.some(m => m.street) ? [...marks, ...way(w, place, marks)] : marks;
 let was = {};
 export function intends(w) {
   if (!w.departments) return [];
@@ -55,7 +59,12 @@ export function intends(w) {
         },
         ...{ red, label: cap((q.say ?? q.what).replace(/^(an?|the) /i, '').split(/ at |, /)[0]), cost: q.cost },
         ...{ say: q.say, why: q.why, go: red ? `proposal:${q.proposal}` : `dept:${by}` },
-        marks: (q.marks ?? []).flatMap(m => spot(w, 'build', m)),
+        marks: reached(
+          w,
+          q.place,
+          (q.marks ?? []).flatMap(m => spot(w, m.firm ? 'buyWorks' : 'build', m)),
+          q.what,
+        ),
       });
     }
   for (const p of D.proposals) {
@@ -67,6 +76,7 @@ export function intends(w) {
       ...{ id: p.id, by: p.dept, place: placeOf(w, S[0][0].args), state: 'asked', red: true, go: `proposal:${p.id}` },
       ...{ label: N.length > 2 ? `${N.slice(0, 2).join(', ')}, ${N.length - 2} more` : N.join(', '), cost: p.cost },
       ...{ say: told(w, p.act, p.args).do, why: p.why, marks: S.flatMap(([, m]) => m) },
+      ...(S.length === 1 ? { what: noted(w, S[0][0].act, S[0][0].args) } : {}),
     });
   }
   // A firm that has answered waits for us. One that was only written to keeps its ground meanwhile
@@ -86,10 +96,6 @@ export function intends(w) {
   return was.L;
 }
 
-const centreOf = (w, id) => {
-  const p = w.places[id];
-  return p && (p.centre ?? [p.at[0] + p.W / 2, p.at[1] + p.D / 2]);
-};
 const half = P => {
   const D = P.map((p, i) => (i ? Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0)),
     all = D.reduce((a, b) => a + b, 0);
@@ -105,16 +111,25 @@ const half = P => {
 };
 // The middle of a mark, in metres
 export const mid = (w, m) =>
-  m.poly || m.area
-    ? middle({ poly: m.poly ?? m.area })
-    : m.near
-      ? m.near
-      : m.town
-        ? centreOf(w, m.town)
-        : half(m.road ? w.roads[m.road].pts : m.street);
+  m.loose
+    ? m.streets.length
+      ? half(m.streets[0].pts)
+      : middle({ poly: m.plots[0] })
+    : m.poly || m.area
+      ? middle({ poly: m.poly ?? m.area })
+      : m.near
+        ? m.near
+        : m.town
+          ? centreOf(w, m.town)
+          : half(m.road ? w.roads[m.road].pts : (m.street ?? m.way));
 // Every point of it, to find out how much room it needs
 export const points = (w, m) =>
-  m.poly ?? m.area ?? m.street ?? (m.road ? w.roads[m.road].pts : [m.near ?? centreOf(w, m.town)].filter(Boolean));
+  m.poly ??
+  m.area ??
+  m.around ??
+  m.street ??
+  m.way ??
+  (m.road ? w.roads[m.road].pts : [m.near ?? centreOf(w, m.town)].filter(Boolean));
 const mean = L => [0, 1].map(k => L.reduce((s, p) => s + p[k], 0) / L.length);
 
 // ---- Drawing
@@ -127,19 +142,24 @@ const box = (Q, more = 0) => {
     Y = Q.map(q => q[1]);
   return [Math.min(...X) - more, Math.min(...Y) - more, Math.max(...X) + more, Math.max(...Y) + more];
 };
+let streets = []; // drawn after everything else: homes stand along them, and would hide them
 function marked(o, w, marks, how) {
-  const many = marks.length > 3;
+  const many = marks.filter(m => m.poly).length > 3;
   for (const m of marks)
-    if (m.area) quarter(o, m, how);
+    if (m.way) along(o, m.way, how);
     else if (m.road) road(o, w.roads[m.road].pts, how);
-    else if (m.street) street(o, m.street, m.w, how);
+    else if (m.area && quarter(o, m, how)) streets.push(...m.streets.map(s => [s.pts, s.w, how]));
   for (const m of marks)
-    if (m.poly) ground(o, m.poly, how, { faint: many });
+    if (m.stands) round(o, m.poly, how);
+    else if (m.poly) ground(o, m.poly, how, { faint: many });
     else if (m.near) spread(o, m.near, m.homes, how);
+    else if (m.around) round(o, m.around, how, true);
     else if (m.town) square(o, o.at(centreOf(w, m.town)), how);
+  for (const m of marks) if (m.street) streets.push([m.street, m.w, how]);
 }
 export function draw(o, w, paper) {
   seen = { boxes: [] };
+  streets = [];
   if (!w) return;
   const a = o.at([0, 0]),
     b = o.at([1000, 0]),
@@ -161,8 +181,9 @@ export function draw(o, w, paper) {
       marked(o, w, marks, how);
       for (const m of marks) {
         const P = points(w, m);
-        // A road is long and thin: its box would be half the map
-        if (m.road || m.street)
+        // A road is long and thin: its box would be half the map. And a label may well lie on a town
+        if (m.around) keep.push([...box([o.at(mid(w, m))], 14), 1]);
+        else if (m.road || m.street || m.way)
           for (let n = 0; n < P.length; n += Math.ceil(P.length / 24)) {
             const [x, y] = o.at(P[n]);
             keep.push([x - 9, y - 9, x + 9, y + 9, 0.25]);
@@ -172,7 +193,8 @@ export function draw(o, w, paper) {
             least = m.near ? 22 : 14,
             c = mean(Q),
             q = seize(i, [...Q, [c[0] - least, c[1] - least], [c[0] + least, c[1] + least]]);
-          if (mid(w, m).join() === at.join()) edge = [q[2] - q[0], q[3] - q[1]].map(v => Math.min(64, v / 2));
+          if (mid(w, m).join() === at.join())
+            edge = m.loose ? [12, 12] : [q[2] - q[0], q[3] - q[1]].map(v => Math.min(64, v / 2));
         }
       }
       let p = o.at(at);
@@ -191,7 +213,8 @@ export function draw(o, w, paper) {
     },
     // Of several, the one nearest to the middle of them all is where the label belongs
     anchor = marks => {
-      const M = marks.map(m => mid(w, m)),
+      const own = marks.filter(m => !m.way), // the way there is nothing by itself
+        M = (own.some(m => m.stands) ? own.filter(m => m.stands) : own).map(m => mid(w, m)),
         c = mean(M);
       return M.sort((p, q) => Math.hypot(p[0] - c[0], p[1] - c[1]) - Math.hypot(q[0] - c[0], q[1] - c[1]))[0];
     },
@@ -209,14 +232,15 @@ export function draw(o, w, paper) {
         t = { id: 'n' + r.n, lines: [line], sub: r.note, ...how },
         id = 'n' + r.n;
       if (r.gone?.length && near) marked(o, w, r.gone, { ...how, off: true });
-      if (near || r.marks.some(m => m.road)) {
+      if (near || r.marks.some(m => m.road || m.around)) {
         L.push({ ...t, ...onMarks(id, r.marks, how) });
       } else L.push({ ...t, from: from(id, o.at(anchor(r.marks)), how) });
     }
   else {
     const towns = new Map(),
       lit = o.hover?.plan;
-    for (const i of intends(w)) {
+    // What waits for us is drawn last, over what is only intended for the same plot
+    for (const i of intends(w).toReversed()) {
       const col = i.red ? RED : VIOLET,
         c = centreOf(w, i.place),
         at = i.marks.length ? anchor(i.marks) : c;
@@ -224,7 +248,7 @@ export function draw(o, w, paper) {
       const how = { col, lit: lit === i.id },
         t = {
           ...{ id: i.id, ...how, lines: [{ text: i.label + (i.cost > 0.5 ? `, ${pounds(i.cost)}` : '') }] },
-          sub: `${dept(i.by)}. ${STATE[i.state] ?? cap(i.state)}`,
+          sub: `${i.what || dept(i.by)}. ${STATE[i.state] ?? cap(i.state)}`,
         };
       if (i.marks.some(m => m.road)) {
         L.push({ ...t, ...onMarks(i.id, i.marks, how) });
@@ -236,7 +260,9 @@ export function draw(o, w, paper) {
         T.push({ ...i, at, t });
       }
     }
+    L.reverse(); // its label gets the better place
     for (const [place, T] of towns) {
+      T.reverse();
       if (T.length === 1) {
         L.push({ ...T[0].t, from: from(T[0].id, o.at(T[0].at), T[0].t) });
         continue;
@@ -266,6 +292,7 @@ export function draw(o, w, paper) {
       });
     }
   }
+  for (const s of streets) street(o, ...s);
   // Two squares on one spot could not be told apart
   const apart = 27 * Math.max(0.8, Math.min(1.3, o.H / 938));
   for (let n = 0; n < 4; n++)
