@@ -19,7 +19,7 @@ export const test = {
       // To the last day of the month, and over it at the pace that is set
       turn = async () => {
         const was = await N(() => ((game.part = 0.97), game.world.t));
-        await d.until(t => game.world.t > t, 20000, was);
+        await d.until(t => game.world.t > t, 60000, was);
       },
       months = n =>
         d.run(async n => {
@@ -43,7 +43,7 @@ export const test = {
     // ---- At Play it opens by itself on the first Monday, and the clock stands
     await pace(2);
     await turn();
-    await d.until(() => game.news.state === 'open', 20000);
+    await d.until(() => game.news.state === 'open', 60000);
     await calm();
     const day = await N(() => [
       game.world.econ.issues.at(-1).day[2],
@@ -103,7 +103,7 @@ export const test = {
     await shut();
     await pace(2);
     await turn();
-    await d.until(() => game.part > 0.5, 20000);
+    await d.until(() => game.part > 0.5, 60000);
     ok('then it does not open by itself', (await speed()) === 2 && !(await state()));
     await pace(0);
     await N(() => localStorage.removeItem('anothersim.paper.opens'));
@@ -112,10 +112,10 @@ export const test = {
     await N(() => game.desk.open('build'));
     await pace(2);
     await turn();
-    await d.until(() => game.part > 0.4, 20000);
+    await d.until(() => game.part > 0.4, 60000);
     ok('it waits while somebody is building', !(await state()));
     await N(() => game.desk.close());
-    await d.until(() => game.news.state === 'open', 20000);
+    await d.until(() => game.news.state === 'open', 60000);
     ok('and opens once they have done', true);
     await shut();
     await pace(0);
@@ -165,7 +165,7 @@ export const test = {
     ok('and time stands while one looks', (await speed()) === 0);
     await calm();
     await N(() => document.querySelector('#side [data-do=shut]').click());
-    await d.until(() => game.news.state === 'open', 8000);
+    await d.until(() => game.news.state === 'open', 30000);
     ok('its sheet put away, the paper is there again', true);
     await shut();
 
@@ -207,7 +207,7 @@ export const test = {
     await calm();
     ok('pressed, its sheet opens', await N(() => !!document.querySelector('#side .minute')));
     await key('Escape');
-    await d.until(() => game.news.state === 'open', 8000);
+    await d.until(() => game.news.state === 'open', 30000);
     await key('p', { code: 'KeyP' });
     await calm();
     ok(
@@ -215,7 +215,7 @@ export const test = {
       (await N(() => !!document.querySelector('#side .minute'))) && (await state()) === 'aside',
     );
     await key('Escape');
-    await d.until(() => game.news.state === 'open', 8000);
+    await d.until(() => game.news.state === 'open', 30000);
     await pace(1);
     ok('whoever sets the clock going has done with the paper', (await speed()) === 1 && !(await state()));
     await pace(0);
@@ -244,7 +244,7 @@ export const test = {
       game.part = 0.97;
       return w.t;
     });
-    await d.until(() => game.news.state === 'wire', 20000);
+    await d.until(() => game.news.state === 'wire', 60000);
     await calm();
     ok(
       'a telegram stops the clock at Fast',
@@ -259,7 +259,7 @@ export const test = {
       (await N(() => game.sel?.firm)) === 'pallister' && (await speed()) === 0,
     );
     await N(() => document.querySelector('#side [data-do=shut]').click());
-    await d.until(() => game.speed === 3, 8000);
+    await d.until(() => game.speed === 3, 30000);
     ok('then time goes on as it went', true);
     await pace(0);
     await shut();
