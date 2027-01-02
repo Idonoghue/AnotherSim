@@ -41,6 +41,11 @@ body.taking #stage {
   grid-auto-flow: column;
   gap: 0 0.7em;
 }
+/* There is more to read in the second */
+#start.both .st-folders {
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  grid-auto-flow: row;
+}
 #start .st-folder {
   position: relative;
   min-width: 0;
@@ -249,17 +254,16 @@ body.taking #stage {
 }
 #start .st-chart canvas {
   position: absolute;
-  left: 6.4em;
-  right: 7em;
+  left: var(--names, 6.4em);
   top: 0;
-  width: calc(100% - 13.4em);
+  width: calc(100% - var(--names, 6.4em) - var(--much, 7em));
   height: 100%;
 }
 #start .st-row,
 #start .st-sides {
   position: relative;
   display: grid;
-  grid-template-columns: 6.4em minmax(0, 1fr) 7em;
+  grid-template-columns: var(--names, 6.4em) minmax(0, 1fr) var(--much, 7em);
   align-items: center;
   height: calc(1.3em + 1.8 * var(--air, 0em));
   border-bottom: 1px dotted #d5c8a8;
@@ -285,12 +289,25 @@ body.taking #stage {
 #start .st-row .much {
   text-align: right;
 }
+#start .st-row :is(.name, .much) b {
+  display: inline-block;
+  font-weight: 400;
+  white-space: nowrap;
+}
 
 /* ---- The heads ---- */
 #start .st-heads {
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   gap: 0.55em;
+}
+/* Five in a row, with one that a mod brought */
+#start:not(.both) .st-heads.five {
+  font-size: 0.84em;
+}
+#start:not(.both) .st-heads.five .st-head h3 {
+  padding-right: 0;
+  font-size: 0.93em;
 }
 #start .st-head {
   position: relative;
@@ -572,7 +589,7 @@ body.taking #stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.2em 1.4em;
-  padding: 0.85em 1.5em 0.75em 46px;
+  padding: 0.85em 1.4em 0.75em 46px;
 }
 #start .st-begin h2 {
   font: 700 1.62em/1.15 var(--type);
@@ -582,7 +599,7 @@ body.taking #stage {
 }
 #start .st-begin dl {
   display: flex;
-  gap: 0 1.7em;
+  gap: 0 1.55em;
   align-self: end;
 }
 #start .st-begin dt {

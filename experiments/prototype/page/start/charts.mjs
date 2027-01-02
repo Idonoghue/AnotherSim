@@ -53,6 +53,14 @@ function scale(root, f) {
   return { R, W, k, em, mid: room + most('in') * k, hi: most('out'), lo: most('in') };
 }
 export function settle(root, f) {
+  // The field has whatever the names and the tons don't need
+  const chart = root.querySelector('.st-chart'),
+    widest = of => Math.ceil(Math.max(0, ...[...root.querySelectorAll(`.st-row .${of} b`)].map(e => e.offsetWidth)));
+  if (chart) {
+    const [names, much] = [widest('name'), widest('much')];
+    chart.style.setProperty('--names', `${names + 4}px`);
+    chart.style.setProperty('--much', `${much + 18}px`);
+  }
   const S = scale(root, f);
   if (!S) return;
   const { mid, k, W } = S,
@@ -64,8 +72,9 @@ export function settle(root, f) {
     if (b) b.style.left = `${(mid + q.out * k + 6).toFixed(1)}px`;
   });
   const [a, b] = [root.querySelector('.st-sides .in'), root.querySelector('.st-sides .out')];
-  a.style.right = `${Math.min(W - mid + 9, W - a.offsetWidth).toFixed(1)}px`;
-  b.style.left = `${Math.min(mid + 9, W - b.offsetWidth).toFixed(1)}px`;
+  // They may go over the names' and the tons' columns, which are empty beside them
+  a.style.right = `${(W - mid + 9).toFixed(1)}px`;
+  b.style.left = `${(mid + 9).toFixed(1)}px`;
 }
 function goods(root, f) {
   const S = scale(root, f),

@@ -185,7 +185,7 @@ export async function begin({ game, desk, cam, paper, adopt, go, wayfind, cover,
   const mods = () => {
       const on = packs.all.filter(q => q.played).length;
       return packs.all.length
-        ? `<button type="button" class="do" data-mods="">Mods</button>${on ? ` <span>${on} on</span>` : ''}`
+        ? `<button type="button" class="do" data-mods="">Mods${on ? `, ${on} on` : ''}</button>`
         : '';
     },
     switched = () => (packs.all.length ? `<p class="links">${mods()}</p>` : ''),

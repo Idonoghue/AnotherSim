@@ -55,7 +55,7 @@ function goods(f) {
       <div class="st-sides"><span></span><span class="st-field"><b class="in">Comes in ${money(f.goods.in)}</b><b class="out">Goes out ${money(f.goods.out)}</b></span><span></span></div>
       ${R.map(
         q =>
-          `<div class="st-row" data-good="${esc(q.id)}"><span class="name">${esc(q.name)}</span><span class="st-field">${q.in >= 1 ? `<i class="in">${pounds(q.in)}</i>` : ''}${q.out >= 1 ? `<i class="out">${pounds(q.out)}</i>` : ''}</span><span class="much">${esc(q.much)}</span></div>`,
+          `<div class="st-row" data-good="${esc(q.id)}"><span class="name"><b>${esc(q.name)}</b></span><span class="st-field">${q.in >= 1 ? `<i class="in">${pounds(q.in)}</i>` : ''}${q.out >= 1 ? `<i class="out">${pounds(q.out)}</i>` : ''}</span><span class="much"><b>${esc(q.much)}</b></span></div>`,
       ).join('')}</div><p class="st-foot">At the prices Outside, before carriage.</p>`
       : '<p class="st-foot">None.</p>'
   }</section>`;
@@ -124,7 +124,7 @@ function ground(f) {
 const regionOf = f => returns(f) + goods(f),
   staffOf = (w, f) => {
     const L = Object.entries(departments(w));
-    return `<div class="st-heads" style="--n:${L.length > 5 ? Math.ceil(L.length / 2) : L.length}">${L.map(([id, e]) => head(w, id, e)).join('')}</div><div class="st-state">${purse(w, f)}${ground(f)}</div>`;
+    return `<div class="st-heads${L.length === 5 ? ' five' : ''}" style="--n:${L.length > 5 ? Math.ceil(L.length / 2) : L.length}">${L.map(([id, e]) => head(w, id, e)).join('')}</div><div class="st-state">${purse(w, f)}${ground(f)}</div>`;
   };
 
 // ---- What can be begun
